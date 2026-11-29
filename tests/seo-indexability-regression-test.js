@@ -36,8 +36,10 @@ const ROOT = path.resolve(__dirname, '..');
 const SITE = 'https://trustmyrecord.com';
 /* Owner-approved noindex redirect stubs, each with its approval on record. /trustmyrecord-tools/: Nima approved the tools
    hub batch 2026-11-05 11:32 PM PST (old hub -> meta refresh + canonical to /tools/, noindex follow, out of the sitemap;
-   commit 06bbf37c, tmr_app_seo/SEO_DEPLOY_LOG.md). Without this the gate failed every simulator bake from 11/06. */
-const OWNER_APPROVED_NOINDEX_STUBS = new Set([SITE + '/trustmyrecord-tools/']);
+   commit 06bbf37c, tmr_app_seo/SEO_DEPLOY_LOG.md). Without this the gate failed every simulator bake from 11/06.
+   /g/: Nima's own short box score link stub (commit 02915e0a, 2026-11-27 8:29 PM PST, noindex follow, redirects /g/?<id>
+   to the box score); he approved allowlisting it 2026-11-28. Without this every Watchdog publish failed from 11/28. */
+const OWNER_APPROVED_NOINDEX_STUBS = new Set([SITE + '/trustmyrecord-tools/', SITE + '/g/']);
 // Kept in lockstep with EDGE_PLACEHOLDER in scripts/build_profile_pages.py and
 // U_PLACEHOLDER in workers/home-ssr/worker.mjs.
 const U_FALLBACK_PLACEHOLDER = '__TMR_USERNAME__';
