@@ -30170,7 +30170,7 @@
    "away": "MIN",
    "cache": {
     "goalies": {
-     "at": "2026-11-29T21:20:05Z",
+     "at": "2026-11-29T22:20:29Z",
      "data": {
       "away": {
        "name": "Filip Gustavsson",
@@ -30184,13 +30184,13 @@
         },
         "catches": "L",
         "current": {
-         "ga": 2,
-         "gaa": 2.0162,
-         "gp": 1,
-         "record": "1-0-0",
-         "sa": 24,
+         "ga": 5,
+         "gaa": 2.537,
+         "gp": 2,
+         "record": "1-1-0",
+         "sa": 46,
          "so": 0,
-         "sv": 0.91667
+         "sv": 0.8913
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/MIN/8479406.png",
@@ -30217,6 +30217,15 @@
         },
         "name": "Filip Gustavsson",
         "recent": [
+         {
+          "date": "2026-11-29",
+          "dec": "L",
+          "ga": 3,
+          "ha": "R",
+          "opp": "CHI",
+          "sa": 22,
+          "sv": 0.863636
+         },
          {
           "date": "2026-11-23",
           "dec": "W",
@@ -30252,15 +30261,6 @@
           "opp": "DET",
           "sa": 24,
           "sv": 0.833333
-         },
-         {
-          "date": "2026-04-02",
-          "dec": "W",
-          "ga": 2,
-          "ha": "H",
-          "opp": "VAN",
-          "sa": 33,
-          "sv": 0.939394
          }
         ],
         "road": {
@@ -30274,13 +30274,13 @@
         },
         "split_label": "2025-26",
         "vs": {
-         "ga": 13,
-         "gaa": 2.577,
-         "gp": 5,
-         "record": "4-0-1",
-         "sa": 134,
+         "ga": 16,
+         "gaa": 2.6562,
+         "gp": 6,
+         "record": "4-1-1",
+         "sa": 156,
          "so": 0,
-         "sv": 0.90299
+         "sv": 0.89744
         },
         "vs_span": "2024-25 through 2026-27"
        },
@@ -30301,24 +30301,24 @@
         },
         "catches": "L",
         "current": {
-         "ga": 66,
-         "gaa": 3.2099,
-         "gp": 21,
-         "record": "9-11-1",
-         "sa": 630,
+         "ga": 68,
+         "gaa": 3.1538,
+         "gp": 22,
+         "record": "10-11-1",
+         "sa": 653,
          "so": 0,
-         "sv": 0.89524
+         "sv": 0.89587
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CHI/8481519.png",
         "home": {
-         "ga": 41,
-         "gaa": 2.9239,
-         "gp": 14,
-         "record": "7-6-1",
-         "sa": 425,
+         "ga": 43,
+         "gaa": 2.8624,
+         "gp": 15,
+         "record": "8-6-1",
+         "sa": 448,
          "so": 0,
-         "sv": 0.90353
+         "sv": 0.90402
         },
         "id": 8481519,
         "last_label": "2025-26",
@@ -30334,6 +30334,15 @@
         },
         "name": "Spencer Knight",
         "recent": [
+         {
+          "date": "2026-11-29",
+          "dec": "W",
+          "ga": 2,
+          "ha": "H",
+          "opp": "MIN",
+          "sa": 23,
+          "sv": 0.913043
+         },
          {
           "date": "2026-11-27",
           "dec": "W",
@@ -30369,15 +30378,6 @@
           "opp": "CBJ",
           "sa": 32,
           "sv": 0.90625
-         },
-         {
-          "date": "2026-11-17",
-          "dec": "W",
-          "ga": 3,
-          "ha": "H",
-          "opp": "TOR",
-          "sa": 34,
-          "sv": 0.911765
          }
         ],
         "road": {
@@ -30391,13 +30391,13 @@
         },
         "split_label": "2026-27",
         "vs": {
-         "ga": 12,
-         "gaa": 2.6713,
-         "gp": 5,
-         "record": "1-0-3",
-         "sa": 119,
+         "ga": 14,
+         "gaa": 2.5491,
+         "gp": 6,
+         "record": "2-0-3",
+         "sa": 142,
          "so": 0,
-         "sv": 0.89916
+         "sv": 0.90141
         },
         "vs_span": "2024-25 through 2026-27"
        },
@@ -30482,15 +30482,15 @@
      }
     },
     "model": {
-     "at": "2026-11-29T21:50:01Z",
+     "at": "2026-11-29T22:20:29Z",
      "data": {
       "drivers": [
        {
-        "detail": "Minnesota Wild scored 0.84 more goals a game.",
+        "detail": "Minnesota Wild scored 0.8 more goals a game.",
         "label": "Scoring"
        },
        {
-        "detail": "Minnesota Wild allowed 0.96 fewer goals a game.",
+        "detail": "Minnesota Wild allowed 0.92 fewer goals a game.",
         "label": "Defence"
        },
        {
@@ -30498,11 +30498,11 @@
         "label": "Goaltending"
        },
        {
-        "detail": "Chicago Blackhawks run a 20.5% power play against a 79.5% kill; Minnesota Wild run 24.9% against 81.9%. Roughly 3 and 4.1 power plays are expected.",
+        "detail": "Chicago Blackhawks run a 20.8% power play against a 79.3% kill; Minnesota Wild run 24.5% against 82.2%. Roughly 3 and 3.9 power plays are expected.",
         "label": "Special teams"
        },
        {
-        "detail": "Projected shots on goal of 25 for Chicago Blackhawks and 29.9 for Minnesota Wild, against a league average of 27.5.",
+        "detail": "Projected shots on goal of 25 for Chicago Blackhawks and 29.7 for Minnesota Wild, against a league average of 27.5.",
         "label": "Shot volume"
        }
       ],
@@ -30516,18 +30516,18 @@
       },
       "ot": 0.216,
       "puckline": {
-       "away_minus_1_5": 0.495,
-       "home_minus_1_5": 0.126
+       "away_minus_1_5": 0.477,
+       "home_minus_1_5": 0.14
       },
       "score": {
-       "away": 3.52,
-       "home": 2.12
+       "away": 3.43,
+       "home": 2.15
       },
       "sims": 10000,
-      "so": 0.094,
+      "so": 0.093,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.64,
+       "mean": 5.58,
        "p10": 3,
        "p25": 4,
        "p50": 5,
@@ -30536,8 +30536,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.73,
-       "home": 0.27
+       "away": 0.715,
+       "home": 0.285
       }
      }
     },
@@ -30574,7 +30574,7 @@
     "ended": "REG",
     "home": 3
    },
-   "hash": "6a8533604915aba8",
+   "hash": "264dd831667a8104",
    "headline": "Wild vs. Blackhawks Preview, Prediction, Stats and Trends",
    "home": "CHI",
    "logos": {
@@ -30643,10 +30643,10 @@
    },
    "slug": "wild-blackhawks-boldy-vs-kantserov",
    "start": "2026-11-29T19:00:00Z",
-   "state": "FINAL",
+   "state": "OFF",
    "teaser": "The Wild are 6-1-3 in their last 10 games, with 41 goals for and 27 against.",
    "title": "Wild vs. Blackhawks Prediction, Odds & Preview (Nov 29, 2026)",
-   "updated": "2026-11-29T21:50:01Z",
+   "updated": "2026-11-29T22:20:29Z",
    "validation": null
   },
   "2026020431": {
@@ -31305,7 +31305,7 @@
      }
     },
     "model": {
-     "at": "2026-11-29T21:50:01Z",
+     "at": "2026-11-29T22:20:29Z",
      "data": {
       "drivers": [
        {
@@ -31336,18 +31336,18 @@
       "named_goalies": {},
       "ot": 0.229,
       "puckline": {
-       "away_minus_1_5": 0.417,
-       "home_minus_1_5": 0.183
+       "away_minus_1_5": 0.413,
+       "home_minus_1_5": 0.187
       },
       "score": {
-       "away": 3.32,
+       "away": 3.3,
        "home": 2.44
       },
       "sims": 10000,
-      "so": 0.101,
+      "so": 0.099,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.75,
+       "mean": 5.74,
        "p10": 3,
        "p25": 4,
        "p50": 5,
@@ -31356,18 +31356,18 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.647,
-       "home": 0.353
+       "away": 0.645,
+       "home": 0.355
       }
      }
     },
     "odds": {
-     "at": "2026-11-29T21:50:01Z",
+     "at": "2026-11-29T22:20:29Z",
      "data": {
       "book": "DraftKings",
       "ml": {
-       "away": -205,
-       "home": 169
+       "away": -202,
+       "home": 167
       },
       "pl": {
        "away": {
@@ -31380,7 +31380,7 @@
        }
       },
       "total": {
-       "over": 112,
+       "over": 113,
        "point": 6.5,
        "under": -133
       }
@@ -31389,7 +31389,7 @@
    },
    "date": "2026-11-30",
    "et_time": "7:00 PM",
-   "hash": "47ed08ff54183100",
+   "hash": "dd8e305f8c2eb1c5",
    "headline": "Hurricanes vs. Rangers Preview, Prediction, Stats and Trends",
    "home": "NYR",
    "logos": {
@@ -31407,8 +31407,8 @@
    "odds": {
     "book": "DraftKings",
     "ml": {
-     "away": -205,
-     "home": 169
+     "away": -202,
+     "home": 167
     },
     "pl": {
      "away": {
@@ -31421,7 +31421,7 @@
      }
     },
     "total": {
-     "over": 112,
+     "over": 113,
      "point": 6.5,
      "under": -133
     }
@@ -31502,7 +31502,7 @@
    "state": "FUT",
    "teaser": "The Hurricanes are 8-1-1 in their last 10 games, with 43 goals for and 22 against.",
    "title": "Hurricanes vs. Rangers Prediction, Odds & Preview (Nov 30, 2026)",
-   "updated": "2026-11-29T21:50:01Z",
+   "updated": "2026-11-29T22:20:29Z",
    "validation": null
   }
  }
