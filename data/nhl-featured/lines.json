@@ -185634,6 +185634,11 @@
  "2026020415": {
   "away": "MTL",
   "date": "2026-11-28",
+  "final": {
+   "away": 2,
+   "ended": "REG",
+   "home": 6
+  },
   "first": {
    "at": "2026-11-27T00:20:19Z",
    "book": "DraftKings",
@@ -185919,6 +185924,11 @@
  "2026020416": {
   "away": "TBL",
   "date": "2026-11-28",
+  "final": {
+   "away": 2,
+   "ended": "REG",
+   "home": 1
+  },
   "first": {
    "at": "2026-11-27T00:20:19Z",
    "book": "DraftKings",
@@ -186273,6 +186283,11 @@
  "2026020417": {
   "away": "NSH",
   "date": "2026-11-28",
+  "final": {
+   "away": 3,
+   "ended": "REG",
+   "home": 2
+  },
   "first": {
    "at": "2026-11-27T00:20:19Z",
    "book": "DraftKings",
@@ -186627,6 +186642,11 @@
  "2026020418": {
   "away": "WPG",
   "date": "2026-11-28",
+  "final": {
+   "away": 1,
+   "ended": "REG",
+   "home": 2
+  },
   "first": {
    "at": "2026-11-27T00:20:19Z",
    "book": "DraftKings",
@@ -186889,6 +186909,11 @@
  "2026020419": {
   "away": "CGY",
   "date": "2026-11-28",
+  "final": {
+   "away": 0,
+   "ended": "REG",
+   "home": 1
+  },
   "first": {
    "at": "2026-11-27T00:20:19Z",
    "book": "DraftKings",
@@ -187151,6 +187176,11 @@
  "2026020420": {
   "away": "TOR",
   "date": "2026-11-28",
+  "final": {
+   "away": 2,
+   "ended": "OT",
+   "home": 3
+  },
   "first": {
    "at": "2026-11-27T00:20:19Z",
    "book": "DraftKings",
@@ -187459,6 +187489,11 @@
  "2026020421": {
   "away": "OTT",
   "date": "2026-11-28",
+  "final": {
+   "away": 2,
+   "ended": "REG",
+   "home": 3
+  },
   "first": {
    "at": "2026-11-27T00:20:19Z",
    "book": "DraftKings",
@@ -187813,6 +187848,11 @@
  "2026020422": {
   "away": "WSH",
   "date": "2026-11-28",
+  "final": {
+   "away": 4,
+   "ended": "REG",
+   "home": 1
+  },
   "first": {
    "at": "2026-11-27T00:20:19Z",
    "book": "DraftKings",
@@ -188121,6 +188161,11 @@
  "2026020423": {
   "away": "NYI",
   "date": "2026-11-28",
+  "final": {
+   "away": 2,
+   "ended": "REG",
+   "home": 1
+  },
   "first": {
    "at": "2026-11-27T00:20:19Z",
    "book": "DraftKings",
@@ -188360,6 +188405,11 @@
  "2026020424": {
   "away": "UTA",
   "date": "2026-11-28",
+  "final": {
+   "away": 4,
+   "ended": "REG",
+   "home": 7
+  },
   "first": {
    "at": "2026-11-27T00:20:19Z",
    "book": "DraftKings",
@@ -188622,6 +188672,11 @@
  "2026020425": {
   "away": "SJS",
   "date": "2026-11-28",
+  "final": {
+   "away": 3,
+   "ended": "REG",
+   "home": 6
+  },
   "first": {
    "at": "2026-11-27T00:20:19Z",
    "book": "DraftKings",
@@ -189473,5 +189528,113 @@
   ],
   "season": 20262027,
   "start": "2026-11-29T03:00:00Z"
+ },
+ "2026020428": {
+  "away": "MIN",
+  "date": "2026-11-29",
+  "first": {
+   "at": "2026-11-29T04:50:05Z",
+   "book": "DraftKings",
+   "ml": {
+    "away": -244,
+    "home": 200
+   },
+   "pl": {
+    "away": {
+     "point": -1.5,
+     "price": 108
+    },
+    "home": {
+     "point": 1.5,
+     "price": -130
+    }
+   },
+   "total": {
+    "over": -127,
+    "point": 6,
+    "under": 107
+   }
+  },
+  "home": "CHI",
+  "last": {
+   "at": "2026-11-29T04:50:05Z",
+   "book": "DraftKings",
+   "ml": {
+    "away": -244,
+    "home": 200
+   },
+   "pl": {
+    "away": {
+     "point": -1.5,
+     "price": 108
+    },
+    "home": {
+     "point": 1.5,
+     "price": -130
+    }
+   },
+   "total": {
+    "over": -127,
+    "point": 6,
+    "under": 107
+   }
+  },
+  "moves": [],
+  "season": 20262027,
+  "start": "2026-11-29T19:00:00Z"
+ },
+ "2026020429": {
+  "away": "VAN",
+  "date": "2026-11-29",
+  "first": {
+   "at": "2026-11-29T04:50:05Z",
+   "book": "DraftKings",
+   "ml": {
+    "away": 240,
+    "home": -294
+   },
+   "pl": {
+    "away": {
+     "point": 1.5,
+     "price": -105
+    },
+    "home": {
+     "point": -1.5,
+     "price": -115
+    }
+   },
+   "total": {
+    "over": -109,
+    "point": 6.5,
+    "under": -111
+   }
+  },
+  "home": "BOS",
+  "last": {
+   "at": "2026-11-29T04:50:05Z",
+   "book": "DraftKings",
+   "ml": {
+    "away": 240,
+    "home": -294
+   },
+   "pl": {
+    "away": {
+     "point": 1.5,
+     "price": -105
+    },
+    "home": {
+     "point": -1.5,
+     "price": -115
+    }
+   },
+   "total": {
+    "over": -109,
+    "point": 6.5,
+    "under": -111
+   }
+  },
+  "moves": [],
+  "season": 20262027,
+  "start": "2026-11-29T22:00:00Z"
  }
 }
