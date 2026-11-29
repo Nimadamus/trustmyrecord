@@ -2298,7 +2298,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
         } catch (e0) { /* keep the board usable if the query string cannot be read */ }
         function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
         function odds(o) { if (o == null || o === '') return ''; var n = Number(o); return isNaN(n) ? esc(o) : (n > 0 ? '+' + n : String(n)); }
-        function signed(n, d) { if (n == null || isNaN(n)) return 'n/a'; var v = Number(n).toFixed(d == null ? 2 : d); return (n > 0 ? '+' : '') + v; }
+        function signed(n, d) { if (n == null || isNaN(n)) return 'n/a'; var v = Number(n).toFixed(d == null ? 2 : d); if (Number(v) === 0) return Number(0).toFixed(d == null ? 2 : d); return (n > 0 ? '+' : '') + v; }
         function unitsCls(n) { return n == null ? '' : (n > 0 ? 'up' : n < 0 ? 'down' : ''); }
         function kick(iso) {
             var d = new Date(iso); if (isNaN(d.getTime())) return '';
