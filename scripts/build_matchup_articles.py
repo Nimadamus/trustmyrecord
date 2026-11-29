@@ -62,7 +62,7 @@ import sys
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from schema_event import event_description, sports_event  # noqa: E402
+from schema_event import event_description, event_is_complete, sports_event  # noqa: E402
 from team_logos import team_logo  # noqa: E402
 # FEATURED_SOURCE_OF_TRUTH_20260914. The featured article of a managed sport
 # (NFL) is named in data/featured-matchups.json and nowhere else. This bake
@@ -1169,14 +1169,19 @@ def render_article(article, provenance, neighbours):
             start_iso=event_start.isoformat(),
             venue=article.get("venue_name"),
             organizer=SPORT_ORGANIZER.get(sport),
+            league=sport,
             # No game-state field reaches this script - `status` on the payload
             # is the publication state of the Game File, not the state of the
             # fixture - so eventStatus is left to its EventScheduled default
             # rather than derived from a field that means something else.
             image=absolute(article["hero_image_url"]) if article.get("hero_image_url") else None,
         )
-        graph.append(event)
-        graph[0]["about"] = {"@id": url + "#event"}
+        # EVENT_ADDRESS_20261129: an Event whose venue address could not be
+        # read from a feed is left out, never published with a name-only
+        # Place (the Search Console "Missing field address" warning).
+        if event_is_complete(event):
+            graph.append(event)
+            graph[0]["about"] = {"@id": url + "#event"}
 
     graph[0] = {k: v for k, v in graph[0].items() if v is not None}
     jsonld = json.dumps({"@context": "https://schema.org", "@graph": graph},

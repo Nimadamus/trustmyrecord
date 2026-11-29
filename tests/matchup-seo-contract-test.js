@@ -167,6 +167,11 @@ for (const slug of slugs) {
     if (!event.startDate) bad(say('SportsEvent has no startDate'));
     if (!event.homeTeam || !event.awayTeam) bad(say('SportsEvent is missing a club'));
     if (event.url && event.url !== url) bad(say(`SportsEvent url is ${event.url}`));
+    // EVENT_ADDRESS_20261129: Search Console 'Missing field "address" (in "location")'.
+    const addr = event.location && event.location.address;
+    if (!event.location || !event.location.name) bad(say('SportsEvent has no location'));
+    else if (!addr || typeof addr !== 'object' || !addr.addressLocality || !addr.addressCountry)
+      bad(say('SportsEvent location has no PostalAddress with locality and country'));
   }
 
   // ---- discovery ----------------------------------------------------------

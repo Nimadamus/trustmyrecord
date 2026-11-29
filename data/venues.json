@@ -1,0 +1,3199 @@
+{
+ "aliases": {
+  "mlb|american family field": "espn:4242",
+  "mlb|citizens bank park": "espn:84",
+  "mlb|comerica park": "espn:45",
+  "mlb|coors field": "espn:27",
+  "mlb|daikin park": "espn:44",
+  "mlb|dodger stadium": "espn:19",
+  "mlb|great american ball park": "espn:83",
+  "mlb|journey bank ballpark": "espn:223",
+  "mlb|journey bank ballpark at historic bowman field": "espn:223",
+  "mlb|oracle park": "espn:43",
+  "mlb|oriole park at camden yards": "espn:1",
+  "mlb|pnc park": "espn:47",
+  "mlb|progressive field": "espn:5",
+  "mlb|rate field": "espn:4",
+  "mlb|t mobile park": "espn:41",
+  "mlb|target field": "espn:210",
+  "mlb|tropicana field": "espn:31",
+  "mlb|truist park": "espn:218",
+  "mlb|truist park atlanta": "espn:218",
+  "mlb|uniqlo field at dodger stadium": "espn:19",
+  "mlb|wrigley field": "espn:16",
+  "mlb|yankee stadium": "espn:208",
+  "nba|american airlines center": "espn:516",
+  "nba|ball arena": "espn:892",
+  "nba|capital one arena": "espn:1823",
+  "nba|chase center": "espn:6270",
+  "nba|crypto com arena": "espn:1841",
+  "nba|fedexforum": "espn:1392",
+  "nba|frost bank center": "espn:780",
+  "nba|kaseya center": "espn:3438",
+  "nba|kia center": "espn:3432",
+  "nba|little caesars arena": "espn:5404",
+  "nba|moda center": "espn:3423",
+  "nba|paycom center": "espn:2559",
+  "nba|scotiabank arena": "espn:1838",
+  "nba|state farm arena": "espn:1827",
+  "nba|target center": "espn:2029",
+  "nba|td garden": "espn:1824",
+  "nba|toyota center": "espn:1394",
+  "nba|xfinity mobile arena": "espn:1845",
+  "ncaab|acrisure arena": "espn:7524",
+  "ncaab|benchmark international arena": "espn:1396",
+  "ncaab|capital one arena": "espn:1823",
+  "ncaab|fertitta center": "espn:2126",
+  "ncaab|food city center": "espn:2044",
+  "ncaab|frost bank center": "espn:780",
+  "ncaab|john paul jones arena": "espn:1927",
+  "ncaab|lahaina civic center": "espn:1943",
+  "ncaab|mccarthey athletic center": "espn:1979",
+  "ncaab|michelob ultra arena": "espn:4005",
+  "ncaab|moody center": "espn:7317",
+  "ncaab|pauley pavilion": "espn:479",
+  "ncaab|peoplesbank arena": "espn:64",
+  "ncaab|qubein center": "espn:7116",
+  "ncaab|rock hill sports event center": "espn:7239",
+  "ncaab|sanford coyote sports center": "espn:5432",
+  "ncaab|spokane numerica veterans arena": "espn:2228",
+  "ncaab|stephen c o connell center": "espn:360",
+  "ncaab|t mobile arena": "espn:5060",
+  "ncaab|td garden": "espn:1824",
+  "ncaab|tower hill arena": "espn:360",
+  "ncaab|united supermarkets arena": "espn:2047",
+  "ncaaf|acrisure bounce house": "espn:3652",
+  "ncaaf|acrisure stadium": "espn:3752",
+  "ncaaf|amfirst stadium": "espn:3662",
+  "ncaaf|bobby dodd stadium": "espn:721",
+  "ncaaf|broadview stadium": "espn:3965",
+  "ncaaf|bryant denny stadium": "espn:3657",
+  "ncaaf|casino del sol stadium": "espn:3619",
+  "ncaaf|datcu stadium": "espn:3825",
+  "ncaaf|david booth kansas memorial stadium": "espn:3833",
+  "ncaaf|dkr texas memorial stadium": "espn:3910",
+  "ncaaf|doak campbell stadium": "espn:3697",
+  "ncaaf|flagler credit union stadium": "espn:3715",
+  "ncaaf|galaxy stadium": "espn:3784",
+  "ncaaf|glass bowl": "espn:3739",
+  "ncaaf|h a chapman stadium": "espn:3674",
+  "ncaaf|hornet stadium": "espn:3757",
+  "ncaaf|infocision stadium": "espn:3768",
+  "ncaaf|kidd brewer stadium": "espn:3792",
+  "ncaaf|kinnick stadium": "espn:3793",
+  "ncaaf|lambeau field": "espn:3798",
+  "ncaaf|lane stadium": "espn:3799",
+  "ncaaf|lavell edwards stadium": "espn:3801",
+  "ncaaf|lincoln financial field": "espn:3806",
+  "ncaaf|memorial stadium": "espn:3835",
+  "ncaaf|mercedes benz stadium": "espn:5348",
+  "ncaaf|nissan stadium": "espn:3810",
+  "ncaaf|notre dame stadium": "espn:3855",
+  "ncaaf|pitbull stadium": "espn:2031",
+  "ncaaf|protective stadium": "espn:7221",
+  "ncaaf|raymond james stadium": "espn:3886",
+  "ncaaf|rice eccles stadium": "espn:587",
+  "ncaaf|robert w plaster stadium": "espn:3878",
+  "ncaaf|rose bowl": "espn:1056",
+  "ncaaf|ross ade stadium": "espn:3907",
+  "ncaaf|sanford stadium": "espn:3917",
+  "ncaaf|spartan stadium": "espn:3936",
+  "ncaaf|stanford stadium": "espn:3940",
+  "ncaaf|tiger stadium": "espn:3958",
+  "ncaaf|vaught hemingway stadium": "espn:3974",
+  "ncaaf|waldo stadium": "espn:3980",
+  "ncaaf|williams brice stadium": "espn:3994",
+  "ncaaf|yager stadium": "espn:3996",
+  "nfl|allegiant stadium": "espn:6501",
+  "nfl|at t stadium": "espn:3687",
+  "nfl|caesars superdome": "espn:3493",
+  "nfl|empower field at mile high": "espn:3937",
+  "nfl|estadio banorte": "espn:8219",
+  "nfl|ford field": "espn:3727",
+  "nfl|highmark stadium": "espn:11938",
+  "nfl|huntington bank field": "espn:3679",
+  "nfl|lambeau field": "espn:3798",
+  "nfl|levi s stadium": "espn:4738",
+  "nfl|lumen field": "espn:3673",
+  "nfl|m t bank stadium": "espn:3814",
+  "nfl|melbourne cricket ground": "espn:9119",
+  "nfl|metlife stadium": "espn:3839",
+  "nfl|northwest stadium": "espn:3719",
+  "nfl|paycor stadium": "espn:3874",
+  "nfl|reliant stadium": "espn:3891",
+  "nfl|sofi stadium": "espn:7065",
+  "nfl|soldier field": "espn:3933",
+  "nfl|state farm stadium": "espn:3970",
+  "nfl|u s bank stadium": "espn:5239",
+  "nhl|amerant bank arena": "espn:1840",
+  "nhl|ball arena": "espn:892",
+  "nhl|bell centre": "espn:1831",
+  "nhl|benchmark international arena": "espn:1396",
+  "nhl|bridgestone arena": "espn:1834",
+  "nhl|canada life centre": "espn:1397",
+  "nhl|canadian tire centre": "espn:1832",
+  "nhl|capital one arena": "espn:1823",
+  "nhl|climate pledge arena": "espn:7224",
+  "nhl|crypto com arena": "espn:1841",
+  "nhl|delta center": "espn:3093",
+  "nhl|grand casino arena": "espn:1835",
+  "nhl|honda center": "espn:1842",
+  "nhl|keybank center": "espn:1848",
+  "nhl|lenovo center": "espn:999",
+  "nhl|madison square garden": "espn:1830",
+  "nhl|ppg paints arena": "espn:1837",
+  "nhl|princess auto stadium": "espn:4461",
+  "nhl|prudential center": "espn:1826",
+  "nhl|rogers place": "espn:5282",
+  "nhl|sap center at san jose": "espn:1653",
+  "nhl|t mobile arena": "espn:5060",
+  "nhl|td garden": "espn:1824",
+  "nhl|ubs arena": "espn:7226",
+  "soccer|allianz arena": "espn:1935",
+  "soccer|anfield": "espn:192",
+  "soccer|bank of america stadium": "espn:4418",
+  "soccer|bc place": "espn:4370",
+  "soccer|decathlon arena stade pierre mauroy": "espn:4947",
+  "soccer|emirates stadium": "espn:2267",
+  "soccer|estadio benito villamarin": "espn:4408",
+  "soccer|estadio coliseum": "espn:4154",
+  "soccer|estadio jose alvalade": "espn:2352",
+  "soccer|estadio la cartuja": "espn:2781",
+  "soccer|etihad stadium": "espn:4036",
+  "soccer|gtech community stadium": "espn:9658",
+  "soccer|mendizorrotza": "espn:10022",
+  "soccer|new balance arena": "espn:4253",
+  "soccer|nu stadium": "espn:10661",
+  "soccer|olimpico": "espn:10409",
+  "soccer|ramon sanchez pizjuan stadium": "espn:10628",
+  "soccer|rams park": "espn:4987",
+  "soccer|riyadh air metropolitano": "espn:10633",
+  "soccer|san siro": "espn:26",
+  "soccer|santiago bernabeu": "espn:10630",
+  "soccer|scottsmiracle gro field": "espn:8689",
+  "soccer|signal iduna park": "espn:10344",
+  "soccer|sports illustrated stadium": "espn:9606",
+  "soccer|spotify camp nou": "espn:1625",
+  "soccer|stade louis ii": "espn:339",
+  "soccer|stade saputo": "espn:3278",
+  "soccer|stadio olimpico grande torino": "espn:10716",
+  "soccer|wwk arena": "espn:9608",
+  "tennis|adana turkiye": "city:adana-turkiye",
+  "tennis|almaty kazakhstan": "city:almaty-kazakhstan",
+  "tennis|barranquilla colombia": "city:barranquilla-colombia",
+  "tennis|beijing china pr": "city:beijing-china-pr",
+  "tennis|brussels belgium": "city:brussels-belgium",
+  "tennis|buenos aires argentina": "city:buenos-aires-argentina",
+  "tennis|cali colombia": "city:cali-colombia",
+  "tennis|chengdu china pr": "city:chengdu-china-pr",
+  "tennis|colina chile": "city:colina-chile",
+  "tennis|guadalajara mexico": "city:guadalajara-mexico",
+  "tennis|hangzhou china pr": "city:hangzhou-china-pr",
+  "tennis|indian wells tennis garden indian wells usa": "city:indian-wells-usa",
+  "tennis|indian wells usa": "city:indian-wells-usa",
+  "tennis|jingshan china pr": "city:jingshan-china-pr",
+  "tennis|lisboa portugal": "city:lisboa-portugal",
+  "tennis|lyon france": "city:lyon-france",
+  "tennis|montreux switzerland": "city:montreux-switzerland",
+  "tennis|new york usa": "city:new-york-usa",
+  "tennis|ningbo china pr": "city:ningbo-china-pr",
+  "tennis|osaka japan": "city:osaka-japan",
+  "tennis|paris france": "city:paris-france",
+  "tennis|rovereto italy": "city:rovereto-italy",
+  "tennis|samsun turkiye": "city:samsun-turkiye",
+  "tennis|seoul korea republic": "city:seoul-korea-republic",
+  "tennis|shanghai china pr": "city:shanghai-china-pr",
+  "tennis|singapore singapore": "city:singapore-singapore",
+  "tennis|sopo colombia": "city:sopo-colombia",
+  "tennis|stockholm sweden": "city:stockholm-sweden",
+  "tennis|suzhou china pr": "city:suzhou-china-pr",
+  "tennis|tokyo japan": "city:tokyo-japan",
+  "tennis|tolentino italy": "city:tolentino-italy",
+  "tennis|vienna austria": "city:vienna-austria",
+  "tennis|wuhan china pr": "city:wuhan-china-pr"
+ },
+ "games": {
+  "mlb|2026-08-10|new york mets|atlanta braves": "espn:218",
+  "mlb|2026-08-11|cleveland guardians|detroit tigers": "espn:45",
+  "mlb|2026-08-12|new york mets|atlanta braves": "espn:218",
+  "mlb|2026-08-14|milwaukee brewers|los angeles dodgers": "espn:19",
+  "mlb|2026-08-15|milwaukee brewers|los angeles dodgers": "espn:19",
+  "mlb|2026-08-16|milwaukee brewers|los angeles dodgers": "espn:19",
+  "mlb|2026-08-18|atlanta braves|minnesota twins": "espn:210",
+  "mlb|2026-08-18|los angeles dodgers|colorado rockies": "espn:27",
+  "mlb|2026-08-19|chicago white sox|chicago cubs": "espn:16",
+  "mlb|2026-08-20|new york yankees|baltimore orioles": "espn:1",
+  "mlb|2026-08-21|atlanta braves|milwaukee brewers": "espn:4242",
+  "mlb|2026-08-22|toronto blue jays|new york yankees": "espn:208",
+  "mlb|2026-08-23|atlanta braves|milwaukee brewers": "espn:223",
+  "mlb|2026-08-25|los angeles dodgers|atlanta braves": "espn:218",
+  "mlb|2026-08-25|philadelphia phillies|seattle mariners": "espn:41",
+  "mlb|2026-08-26|los angeles dodgers|atlanta braves": "espn:218",
+  "mlb|2026-08-27|los angeles dodgers|atlanta braves": "espn:218",
+  "mlb|2026-08-29|chicago white sox|minnesota twins": "espn:210",
+  "mlb|2026-08-29|texas rangers|milwaukee brewers": "espn:4242",
+  "mlb|2026-08-30|texas rangers|milwaukee brewers": "espn:4242",
+  "mlb|2026-08-31|milwaukee brewers|chicago cubs": "espn:16",
+  "mlb|2026-09-01|milwaukee brewers|chicago cubs": "espn:16",
+  "mlb|2026-09-02|milwaukee brewers|chicago cubs": "espn:16",
+  "mlb|2026-09-03|milwaukee brewers|chicago cubs": "espn:16",
+  "mlb|2026-09-04|atlanta braves|philadelphia phillies": "espn:84",
+  "mlb|2026-09-05|milwaukee brewers|cincinnati reds": "espn:83",
+  "mlb|2026-09-06|atlanta braves|philadelphia phillies": "espn:84",
+  "mlb|2026-09-07|chicago cubs|milwaukee brewers": "espn:4242",
+  "mlb|2026-09-08|chicago cubs|milwaukee brewers": "espn:4242",
+  "mlb|2026-09-09|chicago cubs|milwaukee brewers": "espn:4242",
+  "mlb|2026-09-09|st louis cardinals|san francisco giants": "espn:43",
+  "mlb|2026-09-10|tampa bay rays|atlanta braves": "espn:218",
+  "mlb|2026-09-11|philadelphia phillies|atlanta braves": "espn:218",
+  "mlb|2026-09-12|houston astros|tampa bay rays": "espn:31",
+  "mlb|2026-09-13|cincinnati reds|milwaukee brewers": "espn:4242",
+  "mlb|2026-09-14|chicago white sox|cleveland guardians": "espn:5",
+  "mlb|2026-09-15|milwaukee brewers|pittsburgh pirates": "espn:47",
+  "mlb|2026-09-16|milwaukee brewers|pittsburgh pirates": "espn:47",
+  "mlb|2026-09-17|milwaukee brewers|pittsburgh pirates": "espn:47",
+  "mlb|2026-09-19|atlanta braves|houston astros": "espn:44",
+  "mlb|2026-09-19|milwaukee brewers|baltimore orioles": "espn:1",
+  "mlb|2026-09-20|atlanta braves|houston astros": "espn:44",
+  "mlb|2026-09-26|los angeles dodgers|san francisco giants": "espn:43",
+  "mlb|2026-10-04|san diego padres|milwaukee brewers": "espn:4242",
+  "mlb|2026-10-06|los angeles dodgers|atlanta braves": "espn:218",
+  "mlb|2026-10-06|new york yankees|tampa bay rays": "espn:31",
+  "mlb|2026-10-07|los angeles dodgers|atlanta braves": "espn:218",
+  "mlb|2026-10-09|cleveland guardians|chicago white sox": "espn:4",
+  "mlb|2026-10-11|chicago white sox|cleveland guardians": "espn:5",
+  "mlb|2026-10-12|los angeles dodgers|milwaukee brewers": "espn:4242",
+  "mlb|2026-10-14|cleveland guardians|tampa bay rays": "espn:31",
+  "mlb|2026-10-15|milwaukee brewers|los angeles dodgers": "espn:19",
+  "mlb|2026-10-15|tampa bay rays|cleveland guardians": "espn:5",
+  "mlb|2026-10-17|tampa bay rays|cleveland guardians": "espn:5",
+  "mlb|2026-10-18|tampa bay rays|cleveland guardians": "espn:5",
+  "mlb|2026-10-20|cleveland guardians|tampa bay rays": "espn:31",
+  "mlb|2026-10-24|tampa bay rays|milwaukee brewers": "espn:4242",
+  "mlb|2026-10-25|tampa bay rays|milwaukee brewers": "espn:4242",
+  "nba|2026-10-21|atlanta hawks|orlando magic": "espn:3432",
+  "nba|2026-10-21|oklahoma city thunder|san antonio spurs": "espn:780",
+  "nba|2026-10-23|denver nuggets|oklahoma city thunder": "espn:2559",
+  "nba|2026-10-23|toronto raptors|washington wizards": "espn:1823",
+  "nba|2026-10-25|houston rockets|atlanta hawks": "espn:1827",
+  "nba|2026-10-30|memphis grizzlies|portland trail blazers": "espn:3423",
+  "nba|2026-10-31|houston rockets|dallas mavericks": "espn:516",
+  "nba|2026-11-01|boston celtics|orlando magic": "espn:3432",
+  "nba|2026-11-01|oklahoma city thunder|houston rockets": "espn:1394",
+  "nba|2026-11-03|portland trail blazers|denver nuggets": "espn:892",
+  "nba|2026-11-05|minnesota timberwolves|houston rockets": "espn:1394",
+  "nba|2026-11-06|miami heat|golden state warriors": "espn:6270",
+  "nba|2026-11-07|oklahoma city thunder|memphis grizzlies": "espn:1392",
+  "nba|2026-11-08|los angeles lakers|detroit pistons": "espn:5404",
+  "nba|2026-11-08|san antonio spurs|portland trail blazers": "espn:3423",
+  "nba|2026-11-10|memphis grizzlies|toronto raptors": "espn:1838",
+  "nba|2026-11-11|oklahoma city thunder|portland trail blazers": "espn:3423",
+  "nba|2026-11-12|golden state warriors|houston rockets": "espn:1394",
+  "nba|2026-11-13|detroit pistons|washington wizards": "espn:1823",
+  "nba|2026-11-14|golden state warriors|san antonio spurs": "espn:780",
+  "nba|2026-11-15|dallas mavericks|boston celtics": "espn:1824",
+  "nba|2026-11-15|detroit pistons|miami heat": "espn:3438",
+  "nba|2026-11-17|portland trail blazers|minnesota timberwolves": "espn:2029",
+  "nba|2026-11-18|charlotte hornets|los angeles lakers": "espn:1841",
+  "nba|2026-11-19|boston celtics|denver nuggets": "espn:892",
+  "nba|2026-11-20|new york knicks|minnesota timberwolves": "espn:2029",
+  "nba|2026-11-21|houston rockets|denver nuggets": "espn:892",
+  "nba|2026-11-22|memphis grizzlies|minnesota timberwolves": "espn:2029",
+  "nba|2026-11-22|oklahoma city thunder|miami heat": "espn:3438",
+  "nba|2026-11-24|portland trail blazers|philadelphia 76ers": "espn:1845",
+  "nba|2026-11-25|boston celtics|washington wizards": "espn:1823",
+  "nba|2026-11-26|san antonio spurs|portland trail blazers": "espn:3423",
+  "nba|2026-11-28|los angeles lakers|san antonio spurs": "espn:780",
+  "nba|2026-11-29|boston celtics|san antonio spurs": "espn:780",
+  "nba|2026-11-29|philadelphia 76ers|houston rockets": "espn:1394",
+  "ncaab|2026-11-02|liberty flames|high point panthers": "espn:7239",
+  "ncaab|2026-11-02|miami hurricanes|florida gators": "espn:1396",
+  "ncaab|2026-11-05|northern kentucky norse|south dakota coyotes": "espn:5432",
+  "ncaab|2026-11-06|jacksonville dolphins|florida gators": "espn:360",
+  "ncaab|2026-11-07|new mexico state aggies|gonzaga bulldogs": "espn:1979",
+  "ncaab|2026-11-07|uconn huskies|michigan wolverines": "espn:1824",
+  "ncaab|2026-11-08|arkansas razorbacks|virginia cavaliers": "espn:1823",
+  "ncaab|2026-11-10|grambling tigers|texas longhorns": "espn:7317",
+  "ncaab|2026-11-11|illinois fighting illini|texas tech red raiders": "espn:2047",
+  "ncaab|2026-11-12|jacksonville state gamecocks|houston cougars": "espn:2126",
+  "ncaab|2026-11-13|southern utah thunderbirds|high point panthers": "espn:7116",
+  "ncaab|2026-11-14|lsu tigers|gonzaga bulldogs": "espn:2228",
+  "ncaab|2026-11-14|ohio state buckeyes|uconn huskies": "espn:64",
+  "ncaab|2026-11-15|baylor bears|texas longhorns": "espn:780",
+  "ncaab|2026-11-17|long beach state beach|ucla bruins": "espn:479",
+  "ncaab|2026-11-18|houston cougars|florida gators": "espn:4005",
+  "ncaab|2026-11-18|michigan state spartans|tennessee volunteers": "espn:2044",
+  "ncaab|2026-11-20|houston cougars|kansas jayhawks": "espn:4005",
+  "ncaab|2026-11-21|loyola maryland greyhounds|virginia cavaliers": "espn:1927",
+  "ncaab|2026-11-22|washington state cougars|duke blue devils": "espn:7524",
+  "ncaab|2026-11-23|delaware blue hens|ucla bruins": "espn:479",
+  "ncaab|2026-11-24|colorado state rams|arizona wildcats": "espn:1943",
+  "ncaab|2026-11-25|texas tech red raiders|louisville cardinals": "espn:4005",
+  "ncaab|2026-11-26|uconn huskies|duke blue devils": "espn:5060",
+  "ncaab|2026-11-27|louisville cardinals|st john s red storm": "espn:4005",
+  "ncaab|2026-11-28|tennessee volunteers|louisville cardinals": "espn:4005",
+  "ncaab|2026-11-29|creighton bluejays|louisville cardinals": "espn:4005",
+  "ncaaf|2026-09-04|colorado|georgia tech": "espn:721",
+  "ncaaf|2026-09-05|miami|stanford": "espn:3940",
+  "ncaaf|2026-09-06|clemson|lsu": "espn:3958",
+  "ncaaf|2026-09-06|louisville|ole miss": "espn:3810",
+  "ncaaf|2026-09-06|wisconsin|notre dame": "espn:3798",
+  "ncaaf|2026-09-07|smu|florida state": "espn:3697",
+  "ncaaf|2026-09-12|missouri tigers|kansas jayhawks": "espn:3833",
+  "ncaaf|2026-09-12|ohio state buckeyes|texas longhorns": "espn:3910",
+  "ncaaf|2026-09-17|syracuse orange|pittsburgh panthers": "espn:3752",
+  "ncaaf|2026-09-19|houston cougars|texas tech red raiders": "espn:3784",
+  "ncaaf|2026-09-19|lsu tigers|ole miss rebels": "espn:3974",
+  "ncaaf|2026-10-02|north texas mean green|tulsa golden hurricane": "espn:3674",
+  "ncaaf|2026-10-02|pittsburgh panthers|virginia tech hokies": "espn:3799",
+  "ncaaf|2026-10-03|ohio state buckeyes|iowa hawkeyes": "espn:3793",
+  "ncaaf|2026-10-10|georgia bulldogs|alabama crimson tide": "espn:3657",
+  "ncaaf|2026-10-14|florida international panthers|jacksonville state gamecocks": "espn:3662",
+  "ncaaf|2026-10-14|kennesaw state owls|missouri state bears": "espn:3878",
+  "ncaaf|2026-10-15|east carolina pirates|uab blazers": "espn:7221",
+  "ncaaf|2026-10-17|notre dame fighting irish|byu cougars": "espn:3801",
+  "ncaaf|2026-10-17|washington huskies|purdue boilermakers": "espn:3907",
+  "ncaaf|2026-10-20|middle tennessee blue raiders|florida international panthers": "espn:2031",
+  "ncaaf|2026-10-22|james madison dukes|app state mountaineers": "espn:3792",
+  "ncaaf|2026-10-24|nc state wolfpack|stanford cardinal": "espn:3940",
+  "ncaaf|2026-10-25|houston cougars|utah utes": "espn:587",
+  "ncaaf|2026-10-29|florida atlantic owls|north texas mean green": "espn:3825",
+  "ncaaf|2026-10-30|baylor bears|ucf knights": "espn:3652",
+  "ncaaf|2026-10-31|florida gators|georgia bulldogs": "espn:5348",
+  "ncaaf|2026-11-04|ohio bobcats|akron zips": "espn:3768",
+  "ncaaf|2026-11-05|toledo rockets|sacramento state hornets": "espn:3757",
+  "ncaaf|2026-11-06|utsa roadrunners|florida atlantic owls": "espn:3715",
+  "ncaaf|2026-11-07|tcu horned frogs|arizona wildcats": "espn:3619",
+  "ncaaf|2026-11-08|miami hurricanes|notre dame fighting irish": "espn:3855",
+  "ncaaf|2026-11-11|ohio bobcats|miami oh redhawks": "espn:3996",
+  "ncaaf|2026-11-12|massachusetts minutemen|toledo rockets": "espn:3739",
+  "ncaaf|2026-11-13|memphis tigers|south florida bulls": "espn:3886",
+  "ncaaf|2026-11-14|illinois fighting illini|ucla bruins": "espn:1056",
+  "ncaaf|2026-11-14|missouri tigers|georgia bulldogs": "espn:3917",
+  "ncaaf|2026-11-15|ole miss rebels|oklahoma sooners": "espn:3835",
+  "ncaaf|2026-11-17|eastern michigan eagles|western michigan broncos": "espn:3980",
+  "ncaaf|2026-11-19|central michigan chippewas|buffalo bulls": "espn:3965",
+  "ncaaf|2026-11-20|rice owls|temple owls": "espn:3806",
+  "ncaaf|2026-11-21|oregon ducks|michigan state spartans": "espn:3936",
+  "ncaaf|2026-11-22|georgia bulldogs|south carolina gamecocks": "espn:3994",
+  "ncaaf|2026-11-25|miami oh redhawks|western michigan broncos": "espn:3980",
+  "ncaaf|2026-11-27|tcu horned frogs|texas tech red raiders": "espn:3784",
+  "ncaaf|2026-11-28|usc trojans|ucla bruins": "espn:1056",
+  "ncaaf|2026-11-28|west virginia mountaineers|utah utes": "espn:587",
+  "nfl|2026-09-11|san francisco 49ers|los angeles rams": "espn:9119",
+  "nfl|2026-09-20|seattle seahawks|arizona cardinals": "espn:3970",
+  "nfl|2026-10-04|kansas city chiefs|las vegas raiders": "espn:6501",
+  "nfl|2026-10-06|atlanta falcons|new orleans saints": "espn:3493",
+  "nfl|2026-10-09|tampa bay buccaneers|dallas cowboys": "espn:3687",
+  "nfl|2026-10-11|san francisco 49ers|seattle seahawks": "espn:3673",
+  "nfl|2026-10-13|buffalo bills|los angeles rams": "espn:7065",
+  "nfl|2026-10-16|seattle seahawks|denver broncos": "espn:3937",
+  "nfl|2026-10-18|baltimore ravens|cleveland browns": "espn:3679",
+  "nfl|2026-10-20|washington commanders|san francisco 49ers": "espn:4738",
+  "nfl|2026-10-23|new england patriots|chicago bears": "espn:3933",
+  "nfl|2026-10-30|carolina panthers|green bay packers": "espn:3798",
+  "nfl|2026-11-01|minnesota vikings|detroit lions": "espn:3727",
+  "nfl|2026-11-03|chicago bears|seattle seahawks": "espn:3673",
+  "nfl|2026-11-06|jacksonville jaguars|baltimore ravens": "espn:3814",
+  "nfl|2026-11-08|las vegas raiders|san francisco 49ers": "espn:4738",
+  "nfl|2026-11-10|buffalo bills|minnesota vikings": "espn:5239",
+  "nfl|2026-11-13|washington commanders|new york giants": "espn:3839",
+  "nfl|2026-11-16|pittsburgh steelers|cincinnati bengals": "espn:3874",
+  "nfl|2026-11-17|los angeles chargers|baltimore ravens": "espn:3814",
+  "nfl|2026-11-20|indianapolis colts|houston texans": "espn:3891",
+  "nfl|2026-11-23|minnesota vikings|san francisco 49ers": "espn:8219",
+  "nfl|2026-11-24|cincinnati bengals|washington commanders": "espn:3719",
+  "nfl|2026-11-26|green bay packers|los angeles rams": "espn:7065",
+  "nfl|2026-11-27|kansas city chiefs|buffalo bills": "espn:11938",
+  "nfl|2026-11-29|seattle seahawks|san francisco 49ers": "espn:4738",
+  "nhl|2026-10-02|minnesota wild|nashville predators": "espn:1834",
+  "nhl|2026-10-03|anaheim ducks|vegas golden knights": "espn:5060",
+  "nhl|2026-10-03|montreal canadiens|pittsburgh penguins": "espn:1837",
+  "nhl|2026-10-04|utah mammoth|new york rangers": "espn:1830",
+  "nhl|2026-10-05|ottawa senators|boston bruins": "espn:1824",
+  "nhl|2026-10-07|colorado avalanche|winnipeg jets": "espn:1397",
+  "nhl|2026-10-07|vegas golden knights|seattle kraken": "espn:7224",
+  "nhl|2026-10-08|minnesota wild|tampa bay lightning": "espn:1396",
+  "nhl|2026-10-10|anaheim ducks|winnipeg jets": "espn:1397",
+  "nhl|2026-10-10|edmonton oilers|san jose sharks": "espn:1653",
+  "nhl|2026-10-11|seattle kraken|washington capitals": "espn:1823",
+  "nhl|2026-10-12|ottawa senators|new jersey devils": "espn:1826",
+  "nhl|2026-10-14|edmonton oilers|los angeles kings": "espn:1841",
+  "nhl|2026-10-15|dallas stars|colorado avalanche": "espn:892",
+  "nhl|2026-10-16|utah mammoth|edmonton oilers": "espn:5282",
+  "nhl|2026-10-17|boston bruins|anaheim ducks": "espn:1842",
+  "nhl|2026-10-18|columbus blue jackets|minnesota wild": "espn:1835",
+  "nhl|2026-10-18|edmonton oilers|utah mammoth": "espn:3093",
+  "nhl|2026-10-19|anaheim ducks|new york rangers": "espn:1830",
+  "nhl|2026-10-21|florida panthers|ottawa senators": "espn:1832",
+  "nhl|2026-10-21|tampa bay lightning|vegas golden knights": "espn:5060",
+  "nhl|2026-10-23|carolina hurricanes|edmonton oilers": "espn:5282",
+  "nhl|2026-10-24|tampa bay lightning|colorado avalanche": "espn:892",
+  "nhl|2026-10-25|montreal canadiens|winnipeg jets": "espn:4461",
+  "nhl|2026-10-25|tampa bay lightning|utah mammoth": "espn:3093",
+  "nhl|2026-10-29|columbus blue jackets|carolina hurricanes": "espn:999",
+  "nhl|2026-10-30|new jersey devils|vegas golden knights": "espn:5060",
+  "nhl|2026-10-31|edmonton oilers|new york islanders": "espn:7226",
+  "nhl|2026-11-01|minnesota wild|washington capitals": "espn:1823",
+  "nhl|2026-11-03|vegas golden knights|boston bruins": "espn:1824",
+  "nhl|2026-11-04|edmonton oilers|new jersey devils": "espn:1826",
+  "nhl|2026-11-05|ottawa senators|buffalo sabres": "espn:1848",
+  "nhl|2026-11-06|utah mammoth|montreal canadiens": "espn:1831",
+  "nhl|2026-11-07|san jose sharks|minnesota wild": "espn:1835",
+  "nhl|2026-11-08|florida panthers|boston bruins": "espn:1824",
+  "nhl|2026-11-08|tampa bay lightning|minnesota wild": "espn:1835",
+  "nhl|2026-11-10|new york rangers|edmonton oilers": "espn:5282",
+  "nhl|2026-11-11|minnesota wild|montreal canadiens": "espn:1831",
+  "nhl|2026-11-12|utah mammoth|vegas golden knights": "espn:5060",
+  "nhl|2026-11-13|montreal canadiens|boston bruins": "espn:1824",
+  "nhl|2026-11-14|nashville predators|vegas golden knights": "espn:5060",
+  "nhl|2026-11-15|minnesota wild|boston bruins": "espn:1824",
+  "nhl|2026-11-16|calgary flames|anaheim ducks": "espn:1842",
+  "nhl|2026-11-17|montreal canadiens|new york rangers": "espn:1830",
+  "nhl|2026-11-18|edmonton oilers|florida panthers": "espn:1840",
+  "nhl|2026-11-19|montreal canadiens|new jersey devils": "espn:1826",
+  "nhl|2026-11-20|edmonton oilers|tampa bay lightning": "espn:1396",
+  "nhl|2026-11-21|edmonton oilers|carolina hurricanes": "espn:999",
+  "nhl|2026-11-22|carolina hurricanes|new york rangers": "espn:1830",
+  "nhl|2026-11-24|minnesota wild|san jose sharks": "espn:1653",
+  "nhl|2026-11-25|vegas golden knights|edmonton oilers": "espn:5282",
+  "nhl|2026-11-26|carolina hurricanes|tampa bay lightning": "espn:1396",
+  "nhl|2026-11-28|seattle kraken|edmonton oilers": "espn:5282",
+  "nhl|2026-11-29|ottawa senators|carolina hurricanes": "espn:999",
+  "soccer|2026-09-08|internazionale|real madrid": "espn:10630",
+  "soccer|2026-09-09|charlotte fc|cf montreal": "espn:3278",
+  "soccer|2026-09-12|nashville sc|inter miami cf": "espn:10661",
+  "soccer|2026-09-13|austin fc|vancouver whitecaps": "espn:4370",
+  "soccer|2026-09-15|valencia|alaves": "espn:10022",
+  "soccer|2026-09-16|osasuna|atletico madrid": "espn:10633",
+  "soccer|2026-09-17|getafe|real betis": "espn:4408",
+  "soccer|2026-09-18|lens|as monaco": "espn:339",
+  "soccer|2026-09-19|barcelona|sevilla": "espn:10628",
+  "soccer|2026-09-26|chicago fire fc|charlotte fc": "espn:4418",
+  "soccer|2026-09-27|inter miami cf|columbus crew": "espn:8689",
+  "soccer|2026-09-30|st louis city sc|red bull new york": "espn:9606",
+  "soccer|2026-10-09|werder bremen|borussia dortmund": "espn:10344",
+  "soccer|2026-10-10|bayern munich|fc augsburg": "espn:9608",
+  "soccer|2026-10-11|manchester city|liverpool": "espn:192",
+  "soccer|2026-10-12|udinese|torino": "espn:10716",
+  "soccer|2026-10-13|lille|arsenal": "espn:2267",
+  "soccer|2026-10-14|paris saint germain|manchester city": "espn:4036",
+  "soccer|2026-10-17|barcelona|real betis": "espn:2781",
+  "soccer|2026-10-18|sevilla|real madrid": "espn:10630",
+  "soccer|2026-10-19|rayo vallecano|getafe": "espn:4154",
+  "soccer|2026-10-21|arsenal|bayern munich": "espn:1935",
+  "soccer|2026-10-23|malaga|alaves": "espn:10022",
+  "soccer|2026-10-24|deportivo|atletico madrid": "espn:10633",
+  "soccer|2026-10-30|lens|lille": "espn:4947",
+  "soccer|2026-10-31|brighton hove albion|manchester city": "espn:4036",
+  "soccer|2026-11-01|cagliari|lazio": "espn:10409",
+  "soccer|2026-11-02|parma|atalanta": "espn:4253",
+  "soccer|2026-11-03|aston villa|barcelona": "espn:1625",
+  "soccer|2026-11-04|real betis|borussia dortmund": "espn:10344",
+  "soccer|2026-11-06|alaves|sevilla": "espn:10628",
+  "soccer|2026-11-07|hull city|arsenal": "espn:2267",
+  "soccer|2026-11-08|barcelona|atletico madrid": "espn:10633",
+  "soccer|2026-11-20|fc cologne|bayern munich": "espn:1935",
+  "soccer|2026-11-21|celta vigo|real madrid": "espn:10630",
+  "soccer|2026-11-22|frosinone|ac milan": "espn:26",
+  "soccer|2026-11-23|everton|brentford": "espn:9658",
+  "soccer|2026-11-24|aston villa|galatasaray": "espn:4987",
+  "soccer|2026-11-25|manchester united|sporting cp": "espn:2352",
+  "soccer|2026-11-28|alaves|real madrid": "espn:10630",
+  "tennis|2026-09-06|stefanos tsitsipas|ben shelton": "city:new-york-usa",
+  "tennis|2026-09-07|botic van de zandschulp|arthur gea": "city:new-york-usa",
+  "tennis|2026-09-07|learner tien|karen khachanov": "city:new-york-usa",
+  "tennis|2026-09-07|suzan lamens|kayla day": "city:barranquilla-colombia",
+  "tennis|2026-09-07|zheng qinwen|iga swiatek": "city:new-york-usa",
+  "tennis|2026-09-08|alex michelsen|frances tiafoe": "city:new-york-usa",
+  "tennis|2026-09-08|carlos alcaraz|ben shelton": "city:new-york-usa",
+  "tennis|2026-09-08|claire liu|you xiaodi": "city:barranquilla-colombia",
+  "tennis|2026-09-08|julia riera|dominika salkova": "city:barranquilla-colombia",
+  "tennis|2026-09-08|linda noskova|aryna sabalenka": "city:new-york-usa",
+  "tennis|2026-09-08|mona barthel|fiona ferro": "city:montreux-switzerland",
+  "tennis|2026-09-09|carol young suh lee|emiliana arango": "city:barranquilla-colombia",
+  "tennis|2026-09-09|claire liu|varvara lepchenko": "city:barranquilla-colombia",
+  "tennis|2026-09-09|elena rybakina|zheng qinwen": "city:new-york-usa",
+  "tennis|2026-09-09|elsa jacquemot|kayla day": "city:barranquilla-colombia",
+  "tennis|2026-09-09|mary stoiana|julia riera": "city:barranquilla-colombia",
+  "tennis|2026-09-09|sara sorribes tormo|kaitlin quevedo": "city:barranquilla-colombia",
+  "tennis|2026-09-10|leolia jeanjean|carol young suh lee": "city:barranquilla-colombia",
+  "tennis|2026-09-11|anna blinkova|elsa jacquemot": "city:barranquilla-colombia",
+  "tennis|2026-09-11|ben shelton|frances tiafoe": "city:new-york-usa",
+  "tennis|2026-09-11|claire liu|leolia jeanjean": "city:barranquilla-colombia",
+  "tennis|2026-09-12|anna blinkova|claire liu": "city:barranquilla-colombia",
+  "tennis|2026-09-13|ben shelton|alexander zverev": "city:new-york-usa",
+  "tennis|2026-09-15|peyton stearns|diane parry": "city:guadalajara-mexico",
+  "tennis|2026-09-16|iva jovic|zeynep sonmez": "city:guadalajara-mexico",
+  "tennis|2026-09-17|iva jovic|magdalena frech": "city:guadalajara-mexico",
+  "tennis|2026-09-18|iva jovic|cristina bucsa": "city:guadalajara-mexico",
+  "tennis|2026-09-19|iva jovic|peyton stearns": "city:guadalajara-mexico",
+  "tennis|2026-09-25|kimberly birrell|katie volynets": "city:seoul-korea-republic",
+  "tennis|2026-09-25|maya joint|lanlana tararudee": "city:seoul-korea-republic",
+  "tennis|2026-09-26|jessica pieri|guiomar maristany zuleta de reales": "city:tolentino-italy",
+  "tennis|2026-09-26|maja chwalinska|leylah fernandez": "city:singapore-singapore",
+  "tennis|2026-09-27|chak lam coleman wong|daniil medvedev": "city:hangzhou-china-pr",
+  "tennis|2026-09-27|nikoloz basilashvili|jenson brooksby": "city:chengdu-china-pr",
+  "tennis|2026-09-27|yujia huang|priska nugroho": "city:jingshan-china-pr",
+  "tennis|2026-09-28|marcos giron|jaume munar": "city:tokyo-japan",
+  "tennis|2026-09-28|roman safiullin|daniil medvedev": "city:hangzhou-china-pr",
+  "tennis|2026-09-29|andrey rublev|daniil medvedev": "city:hangzhou-china-pr",
+  "tennis|2026-09-29|darya khamutsianskaya|alevtina ibragimova": "city:jingshan-china-pr",
+  "tennis|2026-09-29|kamil majchrzak|arthur fils": "city:tokyo-japan",
+  "tennis|2026-09-30|anhelina kalinina|janice tjen": "city:beijing-china-pr",
+  "tennis|2026-09-30|lilli tagger|elena gabriela ruse": "city:beijing-china-pr",
+  "tennis|2026-09-30|novak djokovic|nuno borges": "city:beijing-china-pr",
+  "tennis|2026-09-30|stefanos tsitsipas|tomas martin etcheverry": "city:tokyo-japan",
+  "tennis|2026-09-30|tommy paul|alejandro tabilo": "city:tokyo-japan",
+  "tennis|2026-09-30|zizou bergs|jiri lehecka": "city:tokyo-japan",
+  "tennis|2026-10-01|alina charaeva|yuliia starodubtseva": "city:beijing-china-pr",
+  "tennis|2026-10-01|jakub mensik|alexander bublik": "city:beijing-china-pr",
+  "tennis|2026-10-01|kamilla rakhimova|marina bassols ribera": "city:beijing-china-pr",
+  "tennis|2026-10-01|shi han|zheng qinwen": "city:beijing-china-pr",
+  "tennis|2026-10-02|emerson jones|kyoka okamura": "city:jingshan-china-pr",
+  "tennis|2026-10-02|pablo carreno busta|daniil medvedev": "city:beijing-china-pr",
+  "tennis|2026-10-02|teodora kostovic|antonia ruzic": "city:adana-turkiye",
+  "tennis|2026-10-03|alina charaeva|elena rybakina": "city:beijing-china-pr",
+  "tennis|2026-10-03|aliona falei|jessica bouzas maneiro": "city:jingshan-china-pr",
+  "tennis|2026-10-03|chengyiyi yuan|shi han": "city:suzhou-china-pr",
+  "tennis|2026-10-04|arthur fils|valentin vacherot": "city:tokyo-japan",
+  "tennis|2026-10-04|kyrian jacquet|jaume munar": "city:tokyo-japan",
+  "tennis|2026-10-04|li zongyu|lu jia jing": "city:suzhou-china-pr",
+  "tennis|2026-10-04|novak djokovic|alexander zverev": "city:beijing-china-pr",
+  "tennis|2026-10-05|bai zhuoxuan|moyuka uchijima": "city:suzhou-china-pr",
+  "tennis|2026-10-05|daniil medvedev|novak djokovic": "city:beijing-china-pr",
+  "tennis|2026-10-05|jaume munar|carlos alcaraz": "city:tokyo-japan",
+  "tennis|2026-10-05|rebecca sramkova|alevtina ibragimova": "city:suzhou-china-pr",
+  "tennis|2026-10-06|aliona falei|guo hanyu": "city:suzhou-china-pr",
+  "tennis|2026-10-06|caroline werner|elvin egribel": "city:samsun-turkiye",
+  "tennis|2026-10-06|jiri lehecka|carlos alcaraz": "city:tokyo-japan",
+  "tennis|2026-10-06|renata zarazua|shi han": "city:suzhou-china-pr",
+  "tennis|2026-10-06|tamara korpatsch|lu jia jing": "city:suzhou-china-pr",
+  "tennis|2026-10-07|daniel altmaier|holger rune": "city:shanghai-china-pr",
+  "tennis|2026-10-07|elina svitolina|ann li": "city:beijing-china-pr",
+  "tennis|2026-10-07|marin cilic|arthur fery": "city:shanghai-china-pr",
+  "tennis|2026-10-07|zizou bergs|vit kopriva": "city:shanghai-china-pr",
+  "tennis|2026-10-08|mirra andreeva|ekaterina alexandrova": "city:beijing-china-pr",
+  "tennis|2026-10-09|elvina kalieva|aliaksandra sasnovich": "city:suzhou-china-pr",
+  "tennis|2026-10-09|iga swiatek|elise mertens": "city:beijing-china-pr",
+  "tennis|2026-10-10|anna blinkova|lucrezia stefanini": "city:samsun-turkiye",
+  "tennis|2026-10-10|elise mertens|zheng qinwen": "city:beijing-china-pr",
+  "tennis|2026-10-10|elvina kalieva|kyoka okamura": "city:suzhou-china-pr",
+  "tennis|2026-10-10|nikola bartunkova|mirra andreeva": "city:beijing-china-pr",
+  "tennis|2026-10-10|sara sorribes tormo|talia gibson": "city:wuhan-china-pr",
+  "tennis|2026-10-10|viktorija golubic|daria kasatkina": "city:wuhan-china-pr",
+  "tennis|2026-10-11|alycia parks|aoi ito": "city:wuhan-china-pr",
+  "tennis|2026-10-11|aoi ito|magdalena frech": "city:wuhan-china-pr",
+  "tennis|2026-10-11|ashlyn krueger|yulia putintseva": "city:wuhan-china-pr",
+  "tennis|2026-10-11|kyoka okamura|rebecca sramkova": "city:suzhou-china-pr",
+  "tennis|2026-10-11|mirra andreeva|zheng qinwen": "city:beijing-china-pr",
+  "tennis|2026-10-11|sinja kraus|zeynep sonmez": "city:wuhan-china-pr",
+  "tennis|2026-10-12|alice rame|leyre romero gormaz": "city:lisboa-portugal",
+  "tennis|2026-10-12|leylah fernandez|ekaterina alexandrova": "city:wuhan-china-pr",
+  "tennis|2026-10-12|lucia bronzetti|mona barthel": "city:rovereto-italy",
+  "tennis|2026-10-13|alexander bublik|alexander zverev": "city:shanghai-china-pr",
+  "tennis|2026-10-13|katie volynets|kimberly birrell": "city:wuhan-china-pr",
+  "tennis|2026-10-13|mia ristic|bianca andreescu": "city:rovereto-italy",
+  "tennis|2026-10-14|ann li|aryna sabalenka": "city:wuhan-china-pr",
+  "tennis|2026-10-15|alex de minaur|alexander zverev": "city:shanghai-china-pr",
+  "tennis|2026-10-16|casper ruud|rafael jodar": "city:shanghai-china-pr",
+  "tennis|2026-10-16|jelena ostapenko|diana shnaider": "city:wuhan-china-pr",
+  "tennis|2026-10-17|alejandro davidovich fokina|alexander zverev": "city:shanghai-china-pr",
+  "tennis|2026-10-17|kyoka okamura|maya joint": "city:osaka-japan",
+  "tennis|2026-10-18|andrea guerrieri|martin damm": "city:brussels-belgium",
+  "tennis|2026-10-18|beibit zhukayev|adam walton": "city:almaty-kazakhstan",
+  "tennis|2026-10-18|kayla day|maya joint": "city:osaka-japan",
+  "tennis|2026-10-18|maddison inglis|claire liu": "city:osaka-japan",
+  "tennis|2026-10-18|polina kudermetova|anastasia zakharova": "city:ningbo-china-pr",
+  "tennis|2026-10-18|rafael jodar|alejandro davidovich fokina": "city:shanghai-china-pr",
+  "tennis|2026-10-18|yu jun lin|daria snigur": "city:ningbo-china-pr",
+  "tennis|2026-10-18|yulia putintseva|alycia parks": "city:ningbo-china-pr",
+  "tennis|2026-10-19|diane parry|alexandra eala": "city:ningbo-china-pr",
+  "tennis|2026-10-19|himeno sakatsume|katie boulter": "city:osaka-japan",
+  "tennis|2026-10-19|mai hontama|viktorija golubic": "city:osaka-japan",
+  "tennis|2026-10-20|emerson jones|ann li": "city:osaka-japan",
+  "tennis|2026-10-20|raphael collignon|nishesh basavareddy": "city:brussels-belgium",
+  "tennis|2026-10-21|tomas martin etcheverry|mattia bellucci": "city:almaty-kazakhstan",
+  "tennis|2026-10-21|tommy paul|benjamin bonzi": "city:lyon-france",
+  "tennis|2026-10-22|polina kudermetova|elena rybakina": "city:ningbo-china-pr",
+  "tennis|2026-10-23|alex michelsen|arthur fils": "city:brussels-belgium",
+  "tennis|2026-10-24|jan lennard struff|arthur fils": "city:brussels-belgium",
+  "tennis|2026-10-30|daniil medvedev|adrian mannarino": "city:vienna-austria",
+  "tennis|2026-10-31|carlos alcaraz|daniil medvedev": "city:vienna-austria",
+  "tennis|2026-11-01|carlos alcaraz|alex de minaur": "city:vienna-austria",
+  "tennis|2026-11-02|karen khachanov|denis shapovalov": "city:paris-france",
+  "tennis|2026-11-03|cameron norrie|ben shelton": "city:paris-france",
+  "tennis|2026-11-04|carlos alcaraz|alex michelsen": "city:paris-france",
+  "tennis|2026-11-05|leyre romero gormaz|carole monnet": "city:cali-colombia",
+  "tennis|2026-11-06|carlos alcaraz|taylor fritz": "city:paris-france",
+  "tennis|2026-11-07|carlos alcaraz|casper ruud": "city:paris-france",
+  "tennis|2026-11-09|dalila jakupovic|laura pigossi": "city:sopo-colombia",
+  "tennis|2026-11-10|toby samuel|lorenzo musetti": "city:stockholm-sweden",
+  "tennis|2026-11-11|casper ruud|aleksandr shevchenko": "city:stockholm-sweden",
+  "tennis|2026-11-12|ugo humbert|lorenzo musetti": "city:stockholm-sweden",
+  "tennis|2026-11-13|bianca andreescu|polona hercog": "city:sopo-colombia",
+  "tennis|2026-11-14|elina svitolina|linda noskova": "city:indian-wells-usa",
+  "tennis|2026-11-17|miriam bulgaru|polona hercog": "city:colina-chile",
+  "tennis|2026-11-18|polona hercog|rebeka masarova": "city:colina-chile",
+  "tennis|2026-11-19|irene burillo|anastasia zolotareva": "city:colina-chile",
+  "tennis|2026-11-20|irene burillo|leyre romero gormaz": "city:colina-chile",
+  "tennis|2026-11-22|rebeka masarova|leyre romero gormaz": "city:colina-chile",
+  "tennis|2026-11-25|julia riera|ipek oz": "city:buenos-aires-argentina",
+  "tennis|2026-11-26|nuria brancaccio|guiomar maristany zuleta de reales": "city:buenos-aires-argentina",
+  "tennis|2026-11-28|varvara lepchenko|guiomar maristany zuleta de reales": "city:buenos-aires-argentina"
+ },
+ "generated_by": "scripts/build_venue_registry.py",
+ "venues": {
+  "city:adana-turkiye": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "TR",
+    "addressLocality": "Adana"
+   },
+   "name": "Adana, Türkiye",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:almaty-kazakhstan": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "KZ",
+    "addressLocality": "Almaty"
+   },
+   "name": "Almaty, Kazakhstan",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:barranquilla-colombia": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CO",
+    "addressLocality": "Barranquilla"
+   },
+   "name": "Barranquilla, Colombia",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:beijing-china-pr": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CN",
+    "addressLocality": "Beijing"
+   },
+   "name": "Beijing, China PR",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:brussels-belgium": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BE",
+    "addressLocality": "Brussels"
+   },
+   "name": "Brussels, Belgium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:buenos-aires-argentina": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "AR",
+    "addressLocality": "Buenos Aires"
+   },
+   "name": "Buenos Aires, Argentina",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:cali-colombia": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CO",
+    "addressLocality": "Cali"
+   },
+   "name": "Cali, Colombia",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:chengdu-china-pr": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CN",
+    "addressLocality": "Chengdu"
+   },
+   "name": "Chengdu, China PR",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:colina-chile": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CL",
+    "addressLocality": "Colina"
+   },
+   "name": "Colina, Chile",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:guadalajara-mexico": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "MX",
+    "addressLocality": "Guadalajara"
+   },
+   "name": "Guadalajara, Mexico",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:hangzhou-china-pr": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CN",
+    "addressLocality": "Hangzhou"
+   },
+   "name": "Hangzhou, China PR",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:indian-wells-usa": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Indian Wells"
+   },
+   "name": "Indian Wells, USA",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:jingshan-china-pr": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CN",
+    "addressLocality": "Jingshan"
+   },
+   "name": "Jingshan, China PR",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:lisboa-portugal": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "PT",
+    "addressLocality": "Lisboa"
+   },
+   "name": "Lisboa, Portugal",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:lyon-france": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "FR",
+    "addressLocality": "Lyon"
+   },
+   "name": "Lyon, France",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:montreux-switzerland": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CH",
+    "addressLocality": "Montreux"
+   },
+   "name": "Montreux, Switzerland",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:new-york-usa": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "New York"
+   },
+   "name": "New York, USA",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:ningbo-china-pr": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CN",
+    "addressLocality": "Ningbo"
+   },
+   "name": "Ningbo, China PR",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:osaka-japan": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "JP",
+    "addressLocality": "Osaka"
+   },
+   "name": "Osaka, Japan",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:paris-france": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "FR",
+    "addressLocality": "Paris"
+   },
+   "name": "Paris, France",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:rovereto-italy": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "IT",
+    "addressLocality": "Rovereto"
+   },
+   "name": "Rovereto, Italy",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:samsun-turkiye": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "TR",
+    "addressLocality": "Samsun"
+   },
+   "name": "Samsun, Türkiye",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:seoul-korea-republic": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "KR",
+    "addressLocality": "Seoul"
+   },
+   "name": "Seoul, Korea Republic",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:shanghai-china-pr": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CN",
+    "addressLocality": "Shanghai"
+   },
+   "name": "Shanghai, China PR",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:singapore-singapore": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "SG",
+    "addressLocality": "Singapore"
+   },
+   "name": "Singapore, Singapore",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:sopo-colombia": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CO",
+    "addressLocality": "Sopo"
+   },
+   "name": "Sopo, Colombia",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:stockholm-sweden": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "SE",
+    "addressLocality": "Stockholm"
+   },
+   "name": "Stockholm, Sweden",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:suzhou-china-pr": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CN",
+    "addressLocality": "Suzhou"
+   },
+   "name": "Suzhou, China PR",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:tokyo-japan": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "JP",
+    "addressLocality": "Tokyo"
+   },
+   "name": "Tokyo, Japan",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:tolentino-italy": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "IT",
+    "addressLocality": "Tolentino"
+   },
+   "name": "Tolentino, Italy",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:vienna-austria": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "AT",
+    "addressLocality": "Vienna"
+   },
+   "name": "Vienna, Austria",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "city:wuhan-china-pr": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CN",
+    "addressLocality": "Wuhan"
+   },
+   "name": "Wuhan, China PR",
+   "source": "espn-scoreboard",
+   "sports": [
+    "tennis"
+   ]
+  },
+  "espn:1": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Baltimore",
+    "addressRegion": "MD",
+    "postalCode": "21201",
+    "streetAddress": "333 West Camden Street"
+   },
+   "mlb_venue_id": 2,
+   "name": "Oriole Park at Camden Yards",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:10022": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "ES",
+    "addressLocality": "Vitoria-Gasteiz"
+   },
+   "name": "Mendizorrotza",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:10344": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "DE",
+    "addressLocality": "Aue"
+   },
+   "name": "Signal Iduna Park",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:10409": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "IT",
+    "addressLocality": "Roma"
+   },
+   "name": "Olimpico",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:1056": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Pasadena",
+    "addressRegion": "CA"
+   },
+   "name": "Rose Bowl",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:10628": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "ES",
+    "addressLocality": "Sevilla"
+   },
+   "name": "Ramón Sánchez Pizjuán Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:10630": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "ES",
+    "addressLocality": "Madrid"
+   },
+   "name": "Santiago Bernabéu",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:10633": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "ES",
+    "addressLocality": "Madrid"
+   },
+   "name": "Riyadh Air Metropolitano",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:10661": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Miami, Florida"
+   },
+   "name": "Nu Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:10716": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "IT",
+    "addressLocality": "Torino"
+   },
+   "name": "Stadio Olimpico Grande Torino",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:11938": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Orchard Park",
+    "addressRegion": "NY"
+   },
+   "name": "Highmark Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:1392": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Memphis",
+    "addressRegion": "TN"
+   },
+   "name": "FedExForum",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:1394": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Houston",
+    "addressRegion": "TX"
+   },
+   "name": "Toyota Center (Houston)",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:1396": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Tampa",
+    "addressRegion": "FL"
+   },
+   "name": "Benchmark International Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab",
+    "nhl"
+   ]
+  },
+  "espn:1397": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CA",
+    "addressLocality": "Winnipeg",
+    "addressRegion": "MB"
+   },
+   "name": "Canada Life Centre",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:16": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Chicago",
+    "addressRegion": "IL",
+    "postalCode": "60613-4397",
+    "streetAddress": "1060 West Addison"
+   },
+   "mlb_venue_id": 17,
+   "name": "Wrigley Field",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:1625": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "ES",
+    "addressLocality": "Barcelona"
+   },
+   "name": "Spotify Camp Nou",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:1653": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "San Jose",
+    "addressRegion": "CA"
+   },
+   "name": "SAP Center at San Jose",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:1823": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Washington",
+    "addressRegion": "DC"
+   },
+   "name": "Capital One Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba",
+    "ncaab",
+    "nhl"
+   ]
+  },
+  "espn:1824": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Boston",
+    "addressRegion": "MA"
+   },
+   "name": "TD Garden",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba",
+    "ncaab",
+    "nhl"
+   ]
+  },
+  "espn:1826": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Newark",
+    "addressRegion": "NJ"
+   },
+   "name": "Prudential Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:1827": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Atlanta",
+    "addressRegion": "GA"
+   },
+   "name": "State Farm Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:1830": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "New York",
+    "addressRegion": "NY"
+   },
+   "name": "Madison Square Garden",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:1831": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CA",
+    "addressLocality": "Montreal",
+    "addressRegion": "QC"
+   },
+   "name": "Bell Centre",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:1832": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CA",
+    "addressLocality": "Ottawa",
+    "addressRegion": "ON"
+   },
+   "name": "Canadian Tire Centre",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:1834": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Nashville",
+    "addressRegion": "TN"
+   },
+   "name": "Bridgestone Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:1835": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Saint Paul",
+    "addressRegion": "MN"
+   },
+   "name": "Grand Casino Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:1837": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Pittsburgh",
+    "addressRegion": "PA"
+   },
+   "name": "PPG Paints Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:1838": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CA",
+    "addressLocality": "Toronto",
+    "addressRegion": "ON"
+   },
+   "name": "Scotiabank Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:1840": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Sunrise",
+    "addressRegion": "FL"
+   },
+   "name": "Amerant Bank Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:1841": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Los Angeles",
+    "addressRegion": "CA"
+   },
+   "name": "crypto.com Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba",
+    "nhl"
+   ]
+  },
+  "espn:1842": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Anaheim",
+    "addressRegion": "CA"
+   },
+   "name": "Honda Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:1845": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Philadelphia",
+    "addressRegion": "PA"
+   },
+   "name": "Xfinity Mobile Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:1848": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Buffalo",
+    "addressRegion": "NY"
+   },
+   "name": "KeyBank Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:19": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Los Angeles",
+    "addressRegion": "CA"
+   },
+   "name": "Dodger Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:192": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "GB",
+    "addressLocality": "Liverpool",
+    "addressRegion": "England"
+   },
+   "name": "Anfield",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:1927": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Charlottesville",
+    "addressRegion": "VA"
+   },
+   "name": "John Paul Jones Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:1935": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "DE",
+    "addressLocality": "München"
+   },
+   "name": "Allianz Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:1943": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Maui",
+    "addressRegion": "HI"
+   },
+   "name": "Lahaina Civic Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:1979": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Spokane",
+    "addressRegion": "WA"
+   },
+   "name": "McCarthey Athletic Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:2029": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Minneapolis",
+    "addressRegion": "MN"
+   },
+   "name": "Target Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:2031": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Miami",
+    "addressRegion": "FL"
+   },
+   "name": "Pitbull Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:2044": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Knoxville",
+    "addressRegion": "TN"
+   },
+   "name": "Food City Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:2047": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Lubbock",
+    "addressRegion": "TX"
+   },
+   "name": "United Supermarkets Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:208": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Bronx",
+    "addressRegion": "NY",
+    "postalCode": "10451",
+    "streetAddress": "One East 161st Street"
+   },
+   "mlb_venue_id": 3313,
+   "name": "Yankee Stadium",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:210": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Minneapolis",
+    "addressRegion": "MN",
+    "postalCode": "55403",
+    "streetAddress": "1 Twins Way"
+   },
+   "mlb_venue_id": 3312,
+   "name": "Target Field",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:2126": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Houston",
+    "addressRegion": "TX"
+   },
+   "name": "Fertitta Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:218": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Atlanta",
+    "addressRegion": "GA",
+    "postalCode": "30339",
+    "streetAddress": "755 Battery Avenue"
+   },
+   "mlb_venue_id": 4705,
+   "name": "Truist Park",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:2228": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Spokane",
+    "addressRegion": "WA"
+   },
+   "name": "Spokane Numerica Veterans Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:223": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Williamsport",
+    "addressRegion": "PA"
+   },
+   "name": "Journey Bank Ballpark at Historic Bowman Field",
+   "source": "espn-scoreboard",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:2267": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "GB",
+    "addressLocality": "London",
+    "addressRegion": "England"
+   },
+   "name": "Emirates Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:2352": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "PT",
+    "addressLocality": "Lisbon"
+   },
+   "name": "Estádio José Alvalade",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:2559": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Oklahoma City",
+    "addressRegion": "OK"
+   },
+   "name": "Paycom Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:26": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "IT",
+    "addressLocality": "Milano"
+   },
+   "name": "San Siro",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:27": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Denver",
+    "addressRegion": "CO",
+    "postalCode": "80205-2000",
+    "streetAddress": "2001 Blake Street"
+   },
+   "mlb_venue_id": 19,
+   "name": "Coors Field",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:2781": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "ES",
+    "addressLocality": "Sevilla"
+   },
+   "name": "Estadio La Cartuja",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:3093": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Salt Lake City",
+    "addressRegion": "UT"
+   },
+   "name": "Delta Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:31": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "St. Petersburg",
+    "addressRegion": "FL",
+    "postalCode": "33705",
+    "streetAddress": "One Tropicana Drive"
+   },
+   "mlb_venue_id": 12,
+   "name": "Tropicana Field",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:3278": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CA",
+    "addressLocality": "Montreal"
+   },
+   "name": "Stade Saputo",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:339": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "FR",
+    "addressLocality": "Monaco"
+   },
+   "name": "Stade Louis II",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:3423": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Portland",
+    "addressRegion": "OR"
+   },
+   "name": "Moda Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:3432": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Orlando",
+    "addressRegion": "FL"
+   },
+   "name": "Kia Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:3438": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Miami",
+    "addressRegion": "FL"
+   },
+   "name": "Kaseya Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:3493": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "New Orleans",
+    "addressRegion": "LA"
+   },
+   "name": "Caesars Superdome",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:360": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Gainesville",
+    "addressRegion": "FL"
+   },
+   "name": "Tower Hill Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:3619": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Tucson",
+    "addressRegion": "AZ"
+   },
+   "name": "Casino Del Sol Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3652": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Orlando",
+    "addressRegion": "FL"
+   },
+   "name": "Acrisure Bounce House",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3657": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Tuscaloosa",
+    "addressRegion": "AL"
+   },
+   "name": "Bryant-Denny Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3662": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Jacksonville",
+    "addressRegion": "AL"
+   },
+   "name": "AmFirst Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3673": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Seattle",
+    "addressRegion": "WA"
+   },
+   "name": "Lumen Field",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:3674": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Tulsa",
+    "addressRegion": "OK"
+   },
+   "name": "H. A. Chapman Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3679": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Cleveland",
+    "addressRegion": "OH"
+   },
+   "name": "Huntington Bank Field",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:3687": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Arlington",
+    "addressRegion": "TX"
+   },
+   "name": "AT&T Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:3697": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Tallahassee",
+    "addressRegion": "FL"
+   },
+   "name": "Doak Campbell Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3715": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Boca Raton",
+    "addressRegion": "FL"
+   },
+   "name": "Flagler Credit Union Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3719": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Landover",
+    "addressRegion": "MD"
+   },
+   "name": "Northwest Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:3727": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Detroit",
+    "addressRegion": "MI"
+   },
+   "name": "Ford Field",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:3739": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Toledo",
+    "addressRegion": "OH"
+   },
+   "name": "Glass Bowl",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3752": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Pittsburgh",
+    "addressRegion": "PA"
+   },
+   "name": "Acrisure Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3757": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Sacramento",
+    "addressRegion": "CA"
+   },
+   "name": "Hornet Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3768": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Akron",
+    "addressRegion": "OH"
+   },
+   "name": "InfoCision Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3784": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Lubbock",
+    "addressRegion": "TX"
+   },
+   "name": "Galaxy Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3792": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Boone",
+    "addressRegion": "NC"
+   },
+   "name": "Kidd Brewer Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3793": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Iowa City",
+    "addressRegion": "IA"
+   },
+   "name": "Kinnick Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3798": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Green Bay",
+    "addressRegion": "WI"
+   },
+   "name": "Lambeau Field",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf",
+    "nfl"
+   ]
+  },
+  "espn:3799": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Blacksburg",
+    "addressRegion": "VA"
+   },
+   "name": "Lane Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3801": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Provo",
+    "addressRegion": "UT"
+   },
+   "name": "LaVell Edwards Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3806": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Philadelphia",
+    "addressRegion": "PA"
+   },
+   "name": "Lincoln Financial Field",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3810": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Nashville",
+    "addressRegion": "TN"
+   },
+   "name": "Nissan Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3814": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Baltimore",
+    "addressRegion": "MD"
+   },
+   "name": "M&T Bank Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:3825": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Denton",
+    "addressRegion": "TX"
+   },
+   "name": "DATCU Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3833": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Lawrence",
+    "addressRegion": "KS"
+   },
+   "name": "David Booth Kansas Memorial Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3835": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Norman",
+    "addressRegion": "OK"
+   },
+   "name": "Memorial Stadium (Norman, OK)",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3839": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "East Rutherford",
+    "addressRegion": "NJ"
+   },
+   "name": "MetLife Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:3855": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Notre Dame",
+    "addressRegion": "IN"
+   },
+   "name": "Notre Dame Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3874": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Cincinnati",
+    "addressRegion": "OH"
+   },
+   "name": "Paycor Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:3878": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Springfield",
+    "addressRegion": "MO"
+   },
+   "name": "Robert W. Plaster Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3886": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Tampa",
+    "addressRegion": "FL"
+   },
+   "name": "Raymond James Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3891": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Houston",
+    "addressRegion": "TX"
+   },
+   "name": "Reliant Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:3907": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "West Lafayette",
+    "addressRegion": "IN"
+   },
+   "name": "Ross-Ade Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3910": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Austin",
+    "addressRegion": "TX"
+   },
+   "name": "DKR-Texas Memorial Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3917": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Athens",
+    "addressRegion": "GA"
+   },
+   "name": "Sanford Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3933": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Chicago",
+    "addressRegion": "IL"
+   },
+   "name": "Soldier Field",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:3936": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "East Lansing",
+    "addressRegion": "MI"
+   },
+   "name": "Spartan Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3937": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Denver",
+    "addressRegion": "CO"
+   },
+   "name": "Empower Field at Mile High",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:3940": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Stanford",
+    "addressRegion": "CA"
+   },
+   "name": "Stanford Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3958": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Baton Rouge",
+    "addressRegion": "LA"
+   },
+   "name": "Tiger Stadium (LA)",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3965": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Buffalo",
+    "addressRegion": "NY"
+   },
+   "name": "Broadview Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3970": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Glendale",
+    "addressRegion": "AZ"
+   },
+   "name": "State Farm Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:3974": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Oxford",
+    "addressRegion": "MS"
+   },
+   "name": "Vaught-Hemingway Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3980": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Kalamazoo",
+    "addressRegion": "MI"
+   },
+   "name": "Waldo Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3994": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Columbia",
+    "addressRegion": "SC"
+   },
+   "name": "Williams-Brice Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:3996": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Oxford",
+    "addressRegion": "OH"
+   },
+   "name": "Yager Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:4": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Chicago",
+    "addressRegion": "IL",
+    "postalCode": "60616",
+    "streetAddress": "333 West 35th Street"
+   },
+   "mlb_venue_id": 4,
+   "name": "Rate Field",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:4005": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Las Vegas",
+    "addressRegion": "NV"
+   },
+   "name": "Michelob ULTRA Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:4036": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "GB",
+    "addressLocality": "Manchester",
+    "addressRegion": "England"
+   },
+   "name": "Etihad Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:41": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Seattle",
+    "addressRegion": "WA",
+    "postalCode": "98104",
+    "streetAddress": "P.O. Box 4100"
+   },
+   "mlb_venue_id": 680,
+   "name": "T-Mobile Park",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:4154": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "ES",
+    "addressLocality": "Getafe"
+   },
+   "name": "Estadio Coliseum",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:4242": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Milwaukee",
+    "addressRegion": "WI",
+    "postalCode": "53214",
+    "streetAddress": "One Brewers Way"
+   },
+   "mlb_venue_id": 32,
+   "name": "American Family Field",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:4253": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "IT",
+    "addressLocality": "Bergamo"
+   },
+   "name": "New Balance Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:43": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "San Francisco",
+    "addressRegion": "CA",
+    "postalCode": "94107",
+    "streetAddress": "24 Willie Mays Plaza"
+   },
+   "mlb_venue_id": 2395,
+   "name": "Oracle Park",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:4370": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CA",
+    "addressLocality": "Vancouver"
+   },
+   "name": "BC Place",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:44": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Houston",
+    "addressRegion": "TX",
+    "postalCode": "77002",
+    "streetAddress": "501 Crawford Street"
+   },
+   "mlb_venue_id": 2392,
+   "name": "Daikin Park",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:4408": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "ES",
+    "addressLocality": "Sevilla"
+   },
+   "name": "Estadio Benito Villamarín",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:4418": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Charlotte, North Carolina"
+   },
+   "name": "Bank of America Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:4461": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CA",
+    "addressLocality": "Winnipeg",
+    "addressRegion": "MB"
+   },
+   "name": "Princess Auto Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:45": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Detroit",
+    "addressRegion": "MI",
+    "postalCode": "48201",
+    "streetAddress": "2100 Woodward Avenue"
+   },
+   "mlb_venue_id": 2394,
+   "name": "Comerica Park",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:47": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Pittsburgh",
+    "addressRegion": "PA",
+    "postalCode": "15212",
+    "streetAddress": "115 Federal Street"
+   },
+   "mlb_venue_id": 31,
+   "name": "PNC Park",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:4738": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Santa Clara",
+    "addressRegion": "CA"
+   },
+   "name": "Levi's Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:479": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Los Angeles",
+    "addressRegion": "CA"
+   },
+   "name": "Pauley Pavilion",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:4947": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "FR",
+    "addressLocality": "Lille"
+   },
+   "name": "Decathlon Arena - Stade Pierre-Mauroy",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:4987": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "TR",
+    "addressLocality": "Istanbul"
+   },
+   "name": "RAMS Park",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:5": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Cleveland",
+    "addressRegion": "OH",
+    "postalCode": "44115",
+    "streetAddress": "2401 Ontario Street"
+   },
+   "mlb_venue_id": 5,
+   "name": "Progressive Field",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:5060": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Las Vegas",
+    "addressRegion": "NV"
+   },
+   "name": "T-Mobile Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab",
+    "nhl"
+   ]
+  },
+  "espn:516": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Dallas",
+    "addressRegion": "TX"
+   },
+   "name": "American Airlines Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:5239": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Minneapolis",
+    "addressRegion": "MN"
+   },
+   "name": "U.S. Bank Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:5282": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CA",
+    "addressLocality": "Edmonton",
+    "addressRegion": "AB"
+   },
+   "name": "Rogers Place",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:5348": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Atlanta",
+    "addressRegion": "GA"
+   },
+   "name": "Mercedes-Benz Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:5404": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Detroit",
+    "addressRegion": "MI"
+   },
+   "name": "Little Caesars Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:5432": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Vermillion",
+    "addressRegion": "SD"
+   },
+   "name": "Sanford Coyote Sports Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:587": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Salt Lake City",
+    "addressRegion": "UT"
+   },
+   "name": "Rice-Eccles Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:6270": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "San Francisco",
+    "addressRegion": "CA"
+   },
+   "name": "Chase Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba"
+   ]
+  },
+  "espn:64": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Hartford",
+    "addressRegion": "CT"
+   },
+   "name": "PeoplesBank Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:6501": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Las Vegas",
+    "addressRegion": "NV"
+   },
+   "name": "Allegiant Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:7065": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Inglewood",
+    "addressRegion": "CA"
+   },
+   "name": "SoFi Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:7116": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "High Point",
+    "addressRegion": "NC"
+   },
+   "name": "Qubein Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:721": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Atlanta",
+    "addressRegion": "GA"
+   },
+   "name": "Bobby Dodd Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:7221": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Birmingham",
+    "addressRegion": "AL"
+   },
+   "name": "Protective Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaaf"
+   ]
+  },
+  "espn:7224": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Seattle",
+    "addressRegion": "WA"
+   },
+   "name": "Climate Pledge Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:7226": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Elmont",
+    "addressRegion": "NY"
+   },
+   "name": "UBS Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  },
+  "espn:7239": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Rock Hill",
+    "addressRegion": "SC"
+   },
+   "name": "Rock Hill Sports & Event Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:7317": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Austin",
+    "addressRegion": "TX"
+   },
+   "name": "Moody Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:7524": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Palm Springs",
+    "addressRegion": "CA"
+   },
+   "name": "Acrisure Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "ncaab"
+   ]
+  },
+  "espn:780": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "San Antonio",
+    "addressRegion": "TX"
+   },
+   "name": "Frost Bank Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba",
+    "ncaab"
+   ]
+  },
+  "espn:8219": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "MX",
+    "addressLocality": "Mexico City"
+   },
+   "name": "Estadio Banorte",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:83": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Cincinnati",
+    "addressRegion": "OH",
+    "postalCode": "45202-4109",
+    "streetAddress": "100 Main Street"
+   },
+   "mlb_venue_id": 2602,
+   "name": "Great American Ball Park",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:84": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Philadelphia",
+    "addressRegion": "PA",
+    "postalCode": "19148",
+    "streetAddress": "One Citizens Bank Way"
+   },
+   "mlb_venue_id": 2681,
+   "name": "Citizens Bank Park",
+   "source": "espn-scoreboard+mlb-statsapi",
+   "sports": [
+    "mlb"
+   ]
+  },
+  "espn:8689": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Columbus, Ohio"
+   },
+   "name": "ScottsMiracle-Gro Field",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:892": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Denver",
+    "addressRegion": "CO"
+   },
+   "name": "Ball Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nba",
+    "nhl"
+   ]
+  },
+  "espn:9119": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "AU",
+    "addressLocality": "Melbourne",
+    "addressRegion": "VIC"
+   },
+   "name": "Melbourne Cricket Ground",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nfl"
+   ]
+  },
+  "espn:9606": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Harrison, New Jersey"
+   },
+   "name": "Sports Illustrated Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:9608": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "DE",
+    "addressLocality": "Augsburg"
+   },
+   "name": "WWK Arena",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:9658": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "GB",
+    "addressLocality": "Brentford",
+    "addressRegion": "England"
+   },
+   "name": "Gtech Community Stadium",
+   "source": "espn-scoreboard",
+   "sports": [
+    "soccer"
+   ]
+  },
+  "espn:999": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Raleigh",
+    "addressRegion": "NC"
+   },
+   "name": "Lenovo Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
+   ]
+  }
+ }
+}

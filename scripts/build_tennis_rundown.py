@@ -33,6 +33,9 @@ import sys
 import urllib.error
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import venue_registry  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "tennis", "rundown")
 SITE = "https://trustmyrecord.com"
@@ -159,14 +162,26 @@ def page(doc):
         "datePublished": doc.get("built_at"),
         "dateModified": doc.get("built_at"),
         "isPartOf": {"@type": "WebSite", "name": "TrustMyRecord", "url": SITE},
-        "about": [{"@type": "SportsEvent",
-                   "name": "%s vs %s" % (m["players"][0]["name"], m["players"][1]["name"]),
-                   "startDate": m.get("start_utc"),
-                   "sport": "Tennis",
-                   "eventStatus": "https://schema.org/EventScheduled",
-                   "location": {"@type": "Place", "name": m.get("venue") or "Unlisted"}}
-                  for m in matches],
     }
+    # EVENT_ADDRESS_20261129: every listed match carries a complete Place (the
+    # tournament city and country exactly as the feed names them, Google's
+    # documented fallback for an event without a street address). The old
+    # "Unlisted" placeholder venue is gone: a match whose venue the feed does
+    # not name is left out of the list rather than given a made-up location.
+    about = []
+    for m in matches:
+        p0, p1 = m["players"][0]["name"], m["players"][1]["name"]
+        where = venue_registry.place("tennis", m.get("venue"), m.get("start_utc"), p0, p1, live=False)
+        if not (where and m.get("start_utc")):
+            continue
+        about.append({"@type": "SportsEvent", "name": "%s vs %s" % (p0, p1),
+                      "startDate": m.get("start_utc"), "sport": "Tennis",
+                      "eventStatus": "https://schema.org/EventScheduled",
+                      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+                      "location": where,
+                      "competitor": [{"@type": "Person", "name": p0}, {"@type": "Person", "name": p1}]})
+    if about:
+        schema["about"] = about
 
     src = []
     for name, at in sorted(retrieved.items()):

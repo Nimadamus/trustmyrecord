@@ -100,7 +100,8 @@ for (const rel of ['matchups', 'matchups/mlb', 'matchups/tennis', 'matchup-of-th
    matchup-hub-reset-test.js and matchup-calendar-test.js, or the sandbox bake
    dies on ModuleNotFoundError and the runner's gate eats the day. */
 for (const rel of ['scripts/build_matchup_articles.py', 'scripts/build_matchup_graphics.py',
-                   'scripts/schema_event.py', 'scripts/team_logos.py',
+                   'scripts/schema_event.py', 'scripts/venue_registry.py', 'data/venues.json',
+                   'scripts/team_logos.py',
                    'scripts/featured_matchups.py',
                    'data/team-logos.json',
                    'matchups/index.html', 'matchups/mlb/index.html',

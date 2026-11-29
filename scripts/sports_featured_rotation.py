@@ -26,7 +26,8 @@ import unicodedata
 import nfl_featured_rotation as nfl
 import dateless_slug
 import featured_og
-from schema_event import event_status, place_node
+from schema_event import event_is_complete, event_status, place_node
+import venue_registry  # noqa: E402
 
 SOURCE = "rotation"
 URL_STORE = "data/featured-urls.json"
@@ -763,8 +764,8 @@ def featured_ld(event, name, description, canonical, published, image=None):
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": "Matchup of the Day",
              "item": SITE + "/matchup-of-the-day/"},
-            {"@type": "ListItem", "position": 3, "name": name, "item": canonical}]},
-        event]}
+            {"@type": "ListItem", "position": 3, "name": name, "item": canonical}]}]
+        + ([event] if event else [])}
 
 
 def _write_page(root, sport, game, spec, href, headline, lede, when_line, body=None):
@@ -802,20 +803,34 @@ def _write_page(root, sport, game, spec, href, headline, lede, when_line, body=N
     # FEATURED_SCHEMA_20260924: tests/matchup-seo-contract-test.js requires
     # every Matchup of the Day page to carry Article + BreadcrumbList +
     # SportsEvent and an og:image. These pages shipped the event alone.
+    # EVENT_ADDRESS_20261129: the event is named for the fixture, not the
+    # article headline (Google: an Event name is the event, not the page
+    # title); tennis players are Person, not SportsTeam; and location is a
+    # complete Place - this game's venue with a PostalAddress read from the
+    # feed or the venue registry - or the Event is left out. A name-only Place
+    # is what Search Console reported as 'Missing field "address"'.
+    side = "Person" if sport == "tennis" else "SportsTeam"
+    kickoff_iso = game["kickoff"].strftime("%Y-%m-%dT%H:%M:%SZ")
     event = {
         "@type": "SportsEvent",
-        "name": headline,
+        "name": "%s %s %s" % (game["away"]["display"], "vs" if sport == "tennis" else "at",
+                              game["home"]["display"]),
         "sport": label,
-        "startDate": game["kickoff"].strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "startDate": kickoff_iso,
         "url": canonical,
-        "homeTeam": {"@type": "SportsTeam", "name": game["home"]["display"]},
-        "awayTeam": {"@type": "SportsTeam", "name": game["away"]["display"]},
+        "homeTeam": {"@type": side, "name": game["home"]["display"]},
+        "awayTeam": {"@type": side, "name": game["away"]["display"]},
         # EVENT_STATUS_20260930: Search Console 'Missing field "eventStatus"'.
         "eventStatus": event_status(game.get("state")),
     }
-    place = place_node(game.get("venue") or game.get("city"), game.get("venue_address"))
+    place = place_node(game.get("venue") or game.get("city"),
+                       venue_registry.normalise_address(game.get("venue_address") or {}),
+                       league=sport, when=kickoff_iso,
+                       away=game["away"]["display"], home=game["home"]["display"])
     if place:
         event["location"] = place
+    if not event_is_complete(event):
+        event = None
     # MOTD_OG_CARD_20261008: the page's own card (both marks, matchup, start,
     # angle) instead of the site wide og-home card. scripts/featured_og.py.
     card = featured_og.build(root, href.strip("/").split("/")[-1], {

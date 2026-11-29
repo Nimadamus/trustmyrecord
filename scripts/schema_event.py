@@ -29,8 +29,11 @@ the underlying fact is real and held:
                  scheduled stays EventScheduled; postponed, cancelled and
                  suspended games are reported as what they are.
   * startDate    is emitted only when we hold a real first pitch.
-  * location     is emitted only when the venue is known. Its postal address is
-                 emitted only when the feed hands us a real one for that venue.
+  * location     is emitted only as a complete Place: the venue name AND a
+                 PostalAddress copied from a feed (the caller's own, or the
+                 venue registry's ESPN / MLB Stats API read of that game). A
+                 name-only Place is never emitted (EVENT_ADDRESS_20261129); use
+                 event_is_complete() to drop an Event that could not get one.
   * performer    is the two clubs. They are the fixture's participants, which is
                  exactly what schema.org means by performer, and they are the
                  one recommended field a fixture always holds.
@@ -43,6 +46,8 @@ the underlying fact is real and held:
                  back through a caller that forgets the url.
 """
 
+import re
+
 EVENT_STATUS = {
     "postponed": "https://schema.org/EventPostponed",
     "suspended": "https://schema.org/EventPostponed",
@@ -52,6 +57,7 @@ EVENT_STATUS = {
     "moved": "https://schema.org/EventMovedOnline",
 }
 EVENT_SCHEDULED = "https://schema.org/EventScheduled"
+INDIVIDUAL_SPORT = re.compile(r"\btennis\b", re.I)
 OFFLINE = "https://schema.org/OfflineEventAttendanceMode"
 
 # The governing bodies whose fixtures this site publishes, each with its own
@@ -143,18 +149,56 @@ def postal_address(address):
             if value:
                 node[field] = value
                 break
-    return node if node.get("addressLocality") else None
+    if not node.get("addressLocality"):
+        return None
+    if not node.get("addressCountry"):
+        # EVENT_ADDRESS_20261129: feeds (MLB statsapi, ESPN) often omit the
+        # country. Only the country is added, and only when the region is an
+        # unambiguous US state / Canadian province or the feed named it.
+        import venue_registry
+        derived = venue_registry.normalise_address(node) or {}
+        if derived.get("addressCountry"):
+            node["addressCountry"] = derived["addressCountry"]
+    return node
 
 
-def place_node(venue, address=None):
-    """A Place for the venue, carrying its postal address when we hold one."""
+def place_node(venue, address=None, league=None, when=None, away=None, home=None):
+    """A complete Place for the venue - name AND PostalAddress - or None.
+
+    EVENT_ADDRESS_20261129: Google requires location.address on every Event.
+    This used to return a bare {"@type": "Place", "name": venue} when the
+    caller's feed held no address, which is the exact shape Search Console
+    reported on 2026-11-28 ('Missing field "address" (in "location")'). Now:
+      1. the caller's own feed address is used when it has a city;
+      2. else scripts/venue_registry.py resolves the venue of THIS game on THIS
+         date from ESPN (and the MLB Stats API), never from a guess;
+      3. else nothing - a Place without an address never leaves this file.
+    """
     if not venue:
         return None
-    place = {"@type": "Place", "name": venue}
     postal = postal_address(address)
-    if postal:
-        place["address"] = postal
-    return place
+    if not postal:
+        try:
+            import venue_registry
+        except ImportError:  # pragma: no cover - the module ships beside this one
+            venue_registry = None
+        if venue_registry is not None:
+            hit = venue_registry.place(league or "", venue, when, away, home)
+            postal = hit["address"] if hit else None
+    if not postal:
+        return None
+    return {"@type": "Place", "name": venue, "address": postal}
+
+
+def event_is_complete(event):
+    """True when an Event node carries every field Google's Event guide
+    requires: name, startDate, and a location holding a PostalAddress with a
+    locality. Callers drop an incomplete node rather than publish it."""
+    if not isinstance(event, dict) or not event.get("name") or not event.get("startDate"):
+        return False
+    loc = event.get("location")
+    addr = loc.get("address") if isinstance(loc, dict) else None
+    return isinstance(addr, dict) and bool(addr.get("addressLocality"))
 
 
 def event_status(status):
@@ -207,7 +251,7 @@ def event_description(away, home, date_long=None, start=None, venue=None,
 def sports_event(url, away, home, sport, description, node_id=None,
                  start_iso=None, end_iso=None, venue=None, venue_address=None,
                  status=None, organizer=None, organizer_url=None, image=None,
-                 offers=None, away_team=None, home_team=None):
+                 offers=None, away_team=None, home_team=None, league=None):
     """Build one SportsEvent node. The only Event builder on the site.
 
     `description` is required on purpose: a caller that has no facts to describe
@@ -215,23 +259,25 @@ def sports_event(url, away, home, sport, description, node_id=None,
     """
     if not description:
         raise ValueError("sports_event requires a real description")
+    # A tennis match is two players, not two clubs: schema.org types them as
+    # Person (awayTeam/homeTeam/competitor accept Person or SportsTeam).
+    kind = "Person" if INDIVIDUAL_SPORT.search(" ".join(str(x or "") for x in (league, sport))) else "SportsTeam"
+    side = lambda name: {"@type": kind, "name": name}
     event = {
         "@type": "SportsEvent",
-        "name": "%s at %s" % (away, home),
+        "name": ("%s vs %s" if kind == "Person" else "%s at %s") % (away, home),
         "url": url,
         "description": description,
         "sport": sport,
         "eventStatus": event_status(status),
         "eventAttendanceMode": OFFLINE,
-        "awayTeam": {"@type": "SportsTeam", "name": away_team or away},
-        "homeTeam": {"@type": "SportsTeam", "name": home_team or home},
-        "competitor": [{"@type": "SportsTeam", "name": away_team or away},
-                       {"@type": "SportsTeam", "name": home_team or home}],
+        "awayTeam": side(away_team or away),
+        "homeTeam": side(home_team or home),
+        "competitor": [side(away_team or away), side(home_team or home)],
         # The clubs again under the name Google reads. competitor and performer
         # are the same two facts: schema.org calls them competitors, Google's
         # Event guidance asks for performers, and a fixture always holds both.
-        "performer": [{"@type": "SportsTeam", "name": away_team or away},
-                      {"@type": "SportsTeam", "name": home_team or home}],
+        "performer": [side(away_team or away), side(home_team or home)],
     }
     if node_id:
         event["@id"] = node_id
@@ -240,7 +286,12 @@ def sports_event(url, away, home, sport, description, node_id=None,
     if end_iso:
         event["endDate"] = end_iso.replace("Z", "+00:00")
     if venue:
-        event["location"] = place_node(venue, venue_address)
+        # The league code lets the venue registry find this game's own venue
+        # when the caller's feed carried only a name (EVENT_ADDRESS_20261129).
+        place = place_node(venue, venue_address, league=league or sport,
+                           when=start_iso, away=away, home=home)
+        if place:
+            event["location"] = place
     org = organizer_node(organizer, organizer_url)
     if org:
         event["organizer"] = org

@@ -16,6 +16,7 @@ import datetime as dt
 import os
 
 import featured_game_engine as fg
+import venue_registry
 import handicap_ui as ui
 
 SITE = fg.SITE
@@ -895,11 +896,20 @@ def ld_graph(ctx):
         status = "https://schema.org/EventPostponed"
     elif ctx.get("schedule_state") == "CNCL":
         status = "https://schema.org/EventCancelled"
-    addr = {"@type": "PostalAddress", "addressLocality": ctx.get("city") or "",
-            "addressRegion": ctx.get("region") or ""}
+    # EVENT_ADDRESS_20261129: no empty address fields and no name-only Place.
+    # The address is the feed's city and region; when the feed had none, the
+    # venue registry reads this game's venue from ESPN; failing both, the
+    # location (and so the Event) is left out rather than written half empty.
+    addr = {"@type": "PostalAddress"}
+    if ctx.get("city"):
+        addr["addressLocality"] = ctx["city"]
     if ctx.get("region"):
+        addr["addressRegion"] = ctx["region"]
         addr["addressCountry"] = "CA" if ctx["region"] in CANADA else "US"
-    place = {"@type": "Place", "name": ctx.get("venue") or "", "address": addr}
+    place = None
+    if ctx.get("venue"):
+        place = venue_registry.place("nhl", ctx["venue"], ctx.get("start_utc"), a["name"], h["name"],
+                                     address=addr if addr.get("addressLocality") else None)
 
     def team(t):
         out = {"@type": "SportsTeam", "name": t["name"], "sport": "Ice Hockey"}
@@ -917,6 +927,8 @@ def ld_graph(ctx):
              "homeTeam": team(h), "awayTeam": team(a),
              "competitor": [team(a), team(h)]}
     event = {k: v for k, v in event.items() if v is not None}
+    if not place:
+        event = None
     page = {"@type": "WebPage", "@id": url, "url": url, "name": "%s | TrustMyRecord" % art["title"],
             "description": art["description"], "inLanguage": "en-US",
             "isPartOf": {"@type": "WebSite", "@id": SITE + "/#website", "name": "TrustMyRecord", "url": SITE + "/"},
@@ -933,7 +945,10 @@ def ld_graph(ctx):
     crumbs = fg.breadcrumb_ld([("Home", "/"), ("NHL Handicapping", "/handicapping/nhl/"), ("NHL Featured Games", ARCHIVE),
                                ("%s at %s" % (a["common"], h["common"]), ctx["url"])])
     crumbs["@id"] = url + "#breadcrumb"
-    graph = [page, article, event, crumbs, org]
+    if event is None:
+        page.pop("about", None)
+        article.pop("about", None)
+    graph = [n for n in (page, article, event, crumbs, org) if n]
     qa = art.get("faq") or []
     if qa:
         graph.append({"@type": "FAQPage", "@id": url + "#faq", "mainEntity": [

@@ -64,6 +64,12 @@ fs.copyFileSync(path.join(ROOT, 'scripts', 'featured_matchups.py'),
 fs.mkdirSync(path.join(tmp, 'data'), { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'data', 'team-logos.json'),
                 path.join(tmp, 'data', 'team-logos.json'));
+// schema_event resolves each SportsEvent venue address through the venue
+// registry (EVENT_ADDRESS_20261129); without it every Event is dropped.
+fs.copyFileSync(path.join(ROOT, 'scripts', 'venue_registry.py'),
+                path.join(tmp, 'scripts', 'venue_registry.py'));
+fs.copyFileSync(path.join(ROOT, 'data', 'venues.json'),
+                path.join(tmp, 'data', 'venues.json'));
 fs.copyFileSync(path.join(ROOT, 'matchups', 'index.html'),
                 path.join(tmp, 'matchups', 'index.html'));
 fs.copyFileSync(path.join(ROOT, 'matchups', 'mlb', 'index.html'),
