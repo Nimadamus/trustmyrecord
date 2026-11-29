@@ -1413,6 +1413,27 @@ html body.pro-board-page main #board .an-sheet a{color:var(--acc)!important}
 html body.pro-board-page main #board .an-more{width:100%;margin-top:10px;background:var(--card)!important;border:1px solid var(--line2)!important;color:var(--acc)!important;border-radius:10px;padding:10px;font-weight:700;cursor:pointer}
 html body.pro-board-page main #board .an-empty{padding:30px 4px;color:var(--mute)!important}
 html body.pro-board-page main #board .an-foot{margin-top:6px;font-size:13px}
+html body.pro-board-page main #board .an-cmpl{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--mute)!important}
+html body.pro-board-page main #board .an-cmp{background:var(--card)!important;border:1px solid var(--line2)!important;color:var(--ink)!important;border-radius:8px;padding:5px 8px;font-size:13px;max-width:220px}
+html body.pro-board-page main #board .an-cmpbox{border-color:#2f4a6b!important}
+html body.pro-board-page main #board .an-cmpbox .an-bh .an-cx{margin-left:auto;text-transform:none;letter-spacing:0}
+html body.pro-board-page main #board .an-ct td.an-cw1{font-weight:800;color:var(--ink)!important}
+html body.pro-board-page main #board .an-ct td.an-cw1.up{color:#34d399!important}
+html body.pro-board-page main #board .an-ct td.an-cw1.down{color:#f87171!important}
+html body.pro-board-page main #board .an-ct td.an-na{color:var(--dim)!important}
+html body.pro-board-page main #board .an-star{font-style:normal;font-size:8px;vertical-align:middle;color:var(--acc)}
+html body.pro-board-page main #board .an-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+html body.pro-board-page main #board .an-dot.a{background:#5aa9ff}
+html body.pro-board-page main #board .an-dot.b{background:#f5b14c}
+html body.pro-board-page main #board .an-line.ca{stroke:#5aa9ff}
+html body.pro-board-page main #board .an-line.cb{stroke:#f5b14c}
+html body.pro-board-page main #board .an-csvg{cursor:default}
+html body.pro-board-page main #board .an-leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 2px 0;font-size:13px;color:var(--ink2)!important}
+html body.pro-board-page main #board .an-leg em{font-style:normal;font-weight:800}
+html body.pro-board-page main #board .an-cmpbox .an-cw{margin-top:4px}
+html body.pro-board-page main #board .an-cmpbox .an-grid{margin-bottom:12px}
+html body.pro-board-page main #board .an-cnote{margin-top:8px;font-size:12px;color:var(--dim)!important}
+@media (max-width:640px){html body.pro-board-page main #board .an-cmpl{width:100%}html body.pro-board-page main #board .an-cmp{flex:1;max-width:none}html body.pro-board-page main #board .an-ct td,html body.pro-board-page main #board .an-ct th{white-space:normal;font-size:12.5px}}
 html body.pro-board-page main #board .an-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 48px 14px 0;font-size:12.5px}
 html body.pro-board-page main #board .an-nb{background:var(--card)!important;border:1px solid var(--line2)!important;color:var(--ink2)!important;border-radius:8px;padding:6px 10px;font-weight:700;font-size:12.5px;cursor:pointer;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:none!important}
 html body.pro-board-page main #board .an-pos{color:var(--dim)!important;white-space:nowrap}
@@ -2259,7 +2280,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 if (f.bt && f.bt !== 'all') p.set('bt', f.bt);
                 if (f.proven) p.set('proven', '1');
                 if (f.q) p.set('q', f.q);
-                try { var cp = new URLSearchParams(window.location.search).get('capper'); if (cp) p.set('capper', cp); } catch (e2) { }
+                try { var cp = new URLSearchParams(window.location.search).get('capper'); if (cp) p.set('capper', cp); var cv = new URLSearchParams(window.location.search).get('vs'); if (cv) p.set('vs', cv); } catch (e2) { }
                 var qs = p.toString();
                 history.replaceState(history.state, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
             } catch (e) { }
@@ -2693,11 +2714,15 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
         var lockY = null;
         /* PRO_ANALYTICS2_20261128: shareable link to one handicapper's analytics (?capper=key), prev/next browsing, pick search, chart hover */
         var anOrder = [], anBoot = null;
-        try { anBoot = new URLSearchParams(window.location.search).get('capper'); } catch (eb) { }
+        var anBootVs = null;
+        try { anBoot = new URLSearchParams(window.location.search).get('capper'); anBootVs = new URLSearchParams(window.location.search).get('vs'); } catch (eb) { }
+        function anVs(key) {
+            try { var u = new URL(window.location.href); if (key) u.searchParams.set('vs', key); else u.searchParams.delete('vs'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { }
+        }
         function anUrl(key) {
             try { var u = new URL(window.location.href); if (key) u.searchParams.set('capper', key); else u.searchParams.delete('capper'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { }
         }
-        function closePanel() { anUrl(null); var p = document.getElementById('wdPanel'); if (p) { p.hidden = true; p.innerHTML = ''; } document.body.classList.remove('wd-locked'); if (lockY != null) { window.scrollTo(0, lockY); lockY = null; } }
+        function closePanel() { anUrl(null); anVs(null); var p = document.getElementById('wdPanel'); if (p) { p.hidden = true; p.innerHTML = ''; } document.body.classList.remove('wd-locked'); if (lockY != null) { window.scrollTo(0, lockY); lockY = null; } }
         /* PRO_ANALYTICS_20261128 (Nima: "when you click the person's account it shows their advanced analytics
            for all sports everything the whole nine yards"): every graded pick split by sport, bet type,
            favorite or underdog, odds range, month and weekday, a units chart, streaks and a full pick log. */
@@ -2745,6 +2770,68 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 + '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" class="an-svg" role="img" aria-label="Cumulative units"><line x1="0" x2="' + W + '" y1="' + z + '" y2="' + z + '" class="an-zero" vector-effect="non-scaling-stroke"/>'
                 + '<polygon points="0,' + z + ' ' + line + ' ' + W + ',' + z + '" class="an-area ' + cls + '"/><polyline points="' + line + '" class="an-line ' + cls + '" vector-effect="non-scaling-stroke"/></svg></div></div>';
         }
+        /* PRO_COMPARE_20261128: side by side comparison of two handicappers under the same sport and bet type filter */
+        function anGet(key) {
+            if (anCache[key] && Date.now() - anCache[key].at < 5 * 60 * 1000) return Promise.resolve(anCache[key].h);
+            return S.authFetch(API + '/pro/handicapper?key=' + encodeURIComponent(key)).then(function (r) {
+                return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'failed'); return j; });
+            }).then(function (h) { anCache[key] = { at: Date.now(), h: h }; return h; });
+        }
+        function anCompare(hA, rA, hB, st) {
+            var allB = (hB.history && hB.history.length ? hB.history : hB.recent || []);
+            var rB = allB.filter(function (x) { return (st.lg === 'all' || x.league === st.lg) && (st.bt === 'all' || x.bet_type === st.bt); });
+            var byDate = function (r) { return r.slice().sort(function (a, b) { return Date.parse(a.date) - Date.parse(b.date); }); };
+            var aA = byDate(rA), aB = byDate(rB);
+            var met = function (r, asc) {
+                var a = anAgg(r), t = a.w + a.l, ods = r.map(function (x) { return anOdds(x.odds); }).filter(function (o) { return o != null; }).sort(function (x, y) { return x - y; });
+                var l25 = anAgg(asc.slice(-25)), l30 = anAgg(r.filter(function (x) { return Date.now() - Date.parse(x.date) <= 30 * 864e5; })), sk = anStreaks(asc);
+                return { a: a, win: t ? 100 * a.w / t : null, roi: a.n ? 100 * a.u / a.n : null, med: ods.length ? ods[Math.floor(ods.length / 2)] : null, l25: l25, l30: l30, best: sk.best, worst: sk.worst };
+            };
+            var A = met(rA, aA), B = met(rB, aB);
+            var rec = function (a) { return a.n ? a.w + '-' + a.l + (a.p ? '-' + a.p : '') : 'n/a'; };
+            var cell = function (txt, v, o, cls) { var win = v != null && o != null && v > o; return '<td class="n ' + (cls || '') + (win ? ' an-cw1' : '') + '">' + txt + (win ? ' <i class="an-star">&#9679;</i>' : '') + '</td>'; };
+            var row = function (l, va, vb) { return '<tr><td class="an-l">' + l + '</td>' + va + vb + '</tr>'; };
+            var pct = function (v) { return v == null ? 'n/a' : v.toFixed(1) + '%'; };
+            var spct = function (v) { return v == null ? 'n/a' : signed(v, 1) + '%'; };
+            var form = function (a) { return a.n ? rec(a) + ' &middot; ' + signed(a.u) + 'u' : 'n/a'; };
+            var tb = '<table class="an-t an-ct"><thead><tr><th></th><th class="n"><span class="an-dot a"></span>' + esc(hA.name) + '</th><th class="n"><span class="an-dot b"></span>' + esc(hB.name) + '</th></tr></thead><tbody>'
+                + row('Graded picks', '<td class="n">' + A.a.n + '</td>', '<td class="n">' + B.a.n + '</td>')
+                + row('Record', '<td class="n">' + rec(A.a) + '</td>', '<td class="n">' + rec(B.a) + '</td>')
+                + row('Win %', cell(pct(A.win), A.win, B.win), cell(pct(B.win), B.win, A.win))
+                + row('Units', cell(signed(A.a.u) + 'u', A.a.n ? A.a.u : null, B.a.n ? B.a.u : null, unitsCls(A.a.u)), cell(signed(B.a.u) + 'u', B.a.n ? B.a.u : null, A.a.n ? A.a.u : null, unitsCls(B.a.u)))
+                + row('ROI', cell(spct(A.roi), A.roi, B.roi, unitsCls(A.roi)), cell(spct(B.roi), B.roi, A.roi, unitsCls(B.roi)))
+                + row('Last 25', cell(form(A.l25), A.l25.n ? A.l25.u : null, B.l25.n ? B.l25.u : null), cell(form(B.l25), B.l25.n ? B.l25.u : null, A.l25.n ? A.l25.u : null))
+                + row('Last 30 days', cell(form(A.l30), A.l30.n ? A.l30.u : null, B.l30.n ? B.l30.u : null), cell(form(B.l30), B.l30.n ? B.l30.u : null, A.l30.n ? A.l30.u : null))
+                + row('Median odds', '<td class="n">' + (A.med == null ? 'n/a' : odds(A.med)) + '</td>', '<td class="n">' + (B.med == null ? 'n/a' : odds(B.med)) + '</td>')
+                + row('Best run', '<td class="n">' + (A.best ? 'W' + A.best : 'n/a') + '</td>', '<td class="n">' + (B.best ? 'W' + B.best : 'n/a') + '</td>')
+                + row('Worst run', '<td class="n">' + (A.worst ? 'L' + Math.abs(A.worst) : 'n/a') + '</td>', '<td class="n">' + (B.worst ? 'L' + Math.abs(B.worst) : 'n/a') + '</td>')
+                + '</tbody></table>';
+            // by sport (or bet type when one sport is chosen)
+            var fld = st.lg === 'all' ? 'league' : 'bet_type';
+            var gA = anGroup(rA, function (x) { return x[fld]; }), gB = anGroup(rB, function (x) { return x[fld]; });
+            var ks = Object.keys(gA).concat(Object.keys(gB).filter(function (k) { return !gA[k]; })).sort(function (x, y) { return ((gB[y] || []).length + (gA[y] || []).length) - ((gB[x] || []).length + (gA[x] || []).length); }).slice(0, 10);
+            var sc = function (g, o) { if (!g) return '<td class="n an-na">none</td>'; var a = anAgg(g), b = o ? anAgg(o) : null, win = b && a.u > b.u; return '<td class="n ' + unitsCls(a.u) + (win ? ' an-cw1' : '') + '">' + rec(a) + ' &middot; ' + signed(a.u) + 'u</td>'; };
+            var bs = ks.length ? '<table class="an-t an-ct"><thead><tr><th>' + (fld === 'league' ? 'Sport' : 'Bet type') + '</th><th class="n"><span class="an-dot a"></span>' + esc(hA.name) + '</th><th class="n"><span class="an-dot b"></span>' + esc(hB.name) + '</th></tr></thead><tbody>'
+                + ks.map(function (k) { return '<tr><td class="an-l">' + esc(k) + '</td>' + sc(gA[k], gB[k]) + sc(gB[k], gA[k]) + '</tr>'; }).join('') + '</tbody></table>' : '';
+            // overlay chart by date
+            var chart = '';
+            if (aA.length > 1 || aB.length > 1) {
+                var cum = function (asc) { var c = 0; return asc.map(function (x) { c += Number(x.units) || 0; return { t: Date.parse(x.date), v: c }; }).filter(function (p) { return !isNaN(p.t); }); };
+                var pA = cum(aA), pB = cum(aB), allP = pA.concat(pB);
+                if (allP.length > 1) {
+                    var t0 = Math.min.apply(null, allP.map(function (p) { return p.t; })), t1 = Math.max.apply(null, allP.map(function (p) { return p.t; })); if (t1 === t0) t1 = t0 + 1;
+                    var vs = allP.map(function (p) { return p.v; }).concat([0]), mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs); if (mx === mn) { mx += 1; mn -= 1; }
+                    var W = 1000, H = 220, X = function (t) { return ((t - t0) / (t1 - t0) * W).toFixed(1); }, Y = function (v) { return (H - 8 - (v - mn) / (mx - mn) * (H - 16)).toFixed(1); };
+                    var pl = function (pts, c) { if (!pts.length) return ''; var first = pts[0]; return '<polyline class="an-line ' + c + '" vector-effect="non-scaling-stroke" points="' + X(first.t) + ',' + Y(0) + ' ' + pts.map(function (p) { return X(p.t) + ',' + Y(p.v); }).join(' ') + '"/>'; };
+                    chart = '<div class="an-bh">Units over time <span>' + esc(day(new Date(t0).toISOString())) + ' to ' + esc(day(new Date(t1).toISOString())) + '</span></div><div class="an-cw"><div class="an-ax"><span>' + signed(mx, 1) + 'u</span><span>' + signed(mn, 1) + 'u</span></div><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" class="an-svg an-csvg" role="img" aria-label="Cumulative units, both handicappers"><line x1="0" x2="' + W + '" y1="' + Y(0) + '" y2="' + Y(0) + '" class="an-zero" vector-effect="non-scaling-stroke"/>' + pl(pB, 'cb') + pl(pA, 'ca') + '</svg></div>'
+                        + '<div class="an-leg"><span><span class="an-dot a"></span>' + esc(hA.name) + ' <em class="' + unitsCls(A.a.u) + '">' + signed(A.a.u) + 'u</em></span><span><span class="an-dot b"></span>' + esc(hB.name) + ' <em class="' + unitsCls(B.a.u) + '">' + signed(B.a.u) + 'u</em></span></div>';
+                }
+            }
+            var scope = (st.lg === 'all' ? 'All sports' : esc(st.lg)) + ' &middot; ' + (st.bt === 'all' ? 'all bet types' : esc(st.bt));
+            return '<div class="an-box an-cmpbox"><div class="an-bh">Head to head <span>' + scope + '</span><button type="button" class="an-src an-cx" data-ancmpx="1">End comparison</button></div>'
+                + '<div class="an-grid"><div>' + tb + '</div><div>' + bs + '</div></div>' + chart
+                + '<div class="an-cnote">The dot marks the better number. Both sides use the same sport and bet type filter.</div></div>';
+        }
         function anRender(panel, h, st) {
             var sheet = panel.querySelector('.an-sheet'), keepY = sheet ? sheet.scrollTop : 0;
             var all = (h.history && h.history.length ? h.history : h.recent || []).slice();
@@ -2783,14 +2870,20 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             var shown = st.more ? sortRows : sortRows.slice(0, 100);
             var scope = (st.lg === 'all' ? 'All sports' : esc(st.lg)) + ' &middot; ' + (st.bt === 'all' ? 'all bet types' : esc(st.bt));
             var r = h.record || { w: 0, l: 0 };
+            var hB = st.cmp && anCache[st.cmp] ? anCache[st.cmp].h : null;
+            if (st.cmp && !hB && !st.cmpLoading) { st.cmpLoading = st.cmp; anGet(st.cmp).then(function (x) { st.cmpLoading = null; if (!panel.hidden && st.cmp) anRender(panel, h, st); }).catch(function () { st.cmpLoading = null; st.cmpErr = 'That handicapper could not load right now.'; st.cmp = null; anVs(null); if (!panel.hidden) anRender(panel, h, st); }); }
+            var cmpOpts = anOrder.filter(function (o) { return o.key !== st.key; });
+            var cmpSel = cmpOpts.length ? '<label class="an-cmpl">Compare with <select class="an-cmp" aria-label="Compare with another handicapper"><option value="">Pick a handicapper</option>' + cmpOpts.map(function (o) { return '<option value="' + esc(o.key) + '"' + (o.key === st.cmp ? ' selected' : '') + '>' + esc(o.name) + '</option>'; }).join('') + '</select></label>' : '';
             var html = '<div class="wd-sheet an-sheet" role="dialog" aria-label="' + esc(h.name) + ' analytics"><button type="button" class="wd-close" aria-label="Close">&times;</button>'
                 + (ix >= 0 ? '<div class="an-nav">' + (prv ? '<button type="button" class="an-nb" data-annav="' + esc(prv.key) + '" title="Previous handicapper (left arrow)">&#8592; ' + esc(prv.name) + '</button>' : '<span></span>') + '<span class="an-pos">#' + (ix + 1) + ' of ' + anOrder.length + ' on the board</span>' + (nxt ? '<button type="button" class="an-nb" data-annav="' + esc(nxt.key) + '" title="Next handicapper (right arrow)">' + esc(nxt.name) + ' &#8594;</button>' : '<span></span>') + '</div>' : '')
                 + '<div class="an-head"><div class="an-kick">Advanced analytics</div><h3>' + esc(h.name) + '</h3><div class="an-meta">' + srcBadge(h.source)
                 + (h.source ? '<button type="button" class="an-src" data-ansrc="' + esc(h.source) + '">All ' + esc(h.source) + ' handicappers</button>' : '')
                 + (h.tracked_since ? '<span>Tracked since ' + esc(day(h.tracked_since)) + '</span>' : '')
-                + '<span>Career ' + r.w + '-' + r.l + (r.p ? '-' + r.p : '') + ' &middot; <em class="' + unitsCls(h.units) + '">' + signed(h.units) + 'u</em>' + (h.roi != null ? ' &middot; ROI <em class="' + unitsCls(h.roi) + '">' + signed(h.roi, 1) + '%</em>' : '') + '</span></div></div>'
+                + '<span>Career ' + r.w + '-' + r.l + (r.p ? '-' + r.p : '') + ' &middot; <em class="' + unitsCls(h.units) + '">' + signed(h.units) + 'u</em>' + (h.roi != null ? ' &middot; ROI <em class="' + unitsCls(h.roi) + '">' + signed(h.roi, 1) + '%</em>' : '') + '</span>' + cmpSel + '</div></div>'
                 + chips('lg', lgC, st.lg, 'All sports') + chips('bt', btC, st.bt, 'All bet types')
                 + '<div class="an-scope">Showing ' + scope + ' &middot; ' + rows.length + ' graded picks' + (h.history && h.graded > all.length ? ' (latest ' + all.length + ' of ' + h.graded + ')' : '') + '</div>'
+                + (st.cmpErr ? '<div class="an-scope down">' + esc(st.cmpErr) + '</div>' : '')
+                + (st.cmp ? (hB ? anCompare(h, rows, hB, st) : '<div class="an-box an-cmpbox"><div class="an-empty">Loading comparison</div></div>') : '')
                 + (rows.length ? '<div class="an-tiles">' + tile('Record', a.w + '-' + a.l + (a.p ? '-' + a.p : '')) + tile('Win %', anWin(a)) + tile('Units', signed(a.u) + 'u', unitsCls(a.u)) + tile('ROI', anRoi(a), unitsCls(a.u), 'per 1u staked')
                     + tile('Median odds', med == null ? 'n/a' : odds(med)) + tile('Streak now', stk(sk.cur), sk.cur > 0 ? 'up' : sk.cur < 0 ? 'down' : '') + tile('Best run', stk(sk.best), sk.best ? 'up' : '') + tile('Worst run', stk(sk.worst), sk.worst ? 'down' : '')
                     + tile('Last 10', form(10)) + tile('Last 25', form(25)) + tile('Last 50', form(50)) + tile('Last 100', form(100)) + '</div>'
@@ -2822,6 +2915,8 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             Array.prototype.forEach.call(panel.querySelectorAll('[data-anbt]'), function (b) { b.addEventListener('click', function () { st.bt = b.getAttribute('data-anbt'); st.more = false; re(); }); });
             Array.prototype.forEach.call(panel.querySelectorAll('[data-ansort]'), function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-ansort'); st.dir = st.sort === k ? -st.dir : -1; st.sort = k; re(); }); });
             var mb = panel.querySelector('.an-more'); if (mb) mb.addEventListener('click', function () { st.more = true; re(); });
+            var cs = panel.querySelector('.an-cmp'); if (cs) cs.addEventListener('change', function () { st.cmp = cs.value || null; st.cmpErr = null; anVs(st.cmp); ga('pro_compare_open', {}); re(); var bx = panel.querySelector('.an-cmpbox'), sh2 = panel.querySelector('.an-sheet'); if (bx && sh2) sh2.scrollTop = Math.max(0, bx.offsetTop - 12); });
+            var cx = panel.querySelector('[data-ancmpx]'); if (cx) cx.addEventListener('click', function () { st.cmp = null; anVs(null); re(); });
             Array.prototype.forEach.call(panel.querySelectorAll('[data-annav]'), function (b) { b.addEventListener('click', function () { openCapper(b.getAttribute('data-annav'), st); }); });
             var qi = panel.querySelector('.an-q'); if (qi) qi.addEventListener('input', function () { var pos = qi.selectionStart; st.q = qi.value; st.more = false; re(); var n = panel.querySelector('.an-q'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } });
             var svg = panel.querySelector('.an-svg'), tip = panel.querySelector('.an-tip'), cd = anChart.last;
@@ -2839,7 +2934,8 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
         function openCapper(key, keep) {
             var panel = document.getElementById('wdPanel'); if (!panel) return;
             panel.hidden = false; (lockY == null && (lockY = window.scrollY)), document.body.classList.add('wd-locked');
-            var st = { lg: keep ? keep.lg : (boardFilter.league || 'all'), bt: keep ? keep.bt : (boardFilter.bt || 'all'), sort: 'date', dir: -1, more: false, q: '', key: key };
+            var st = { lg: keep ? keep.lg : (boardFilter.league || 'all'), bt: keep ? keep.bt : (boardFilter.bt || 'all'), sort: 'date', dir: -1, more: false, q: '', key: key, cmp: keep && keep.cmp !== key ? keep.cmp || null : null };
+            anVs(st.cmp);
             if (keep) { var osh = panel.querySelector('.an-sheet'); if (osh) osh.scrollTop = 0; }
             anUrl(key);
             if (anCache[key] && Date.now() - anCache[key].at < 5 * 60 * 1000) { anRender(panel, anCache[key].h, st); return; }
@@ -3053,7 +3149,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                         (s.following_without_pending || []).forEach(function (k) { followKeys[k] = true; });
                     }
                     drawBoard();
-                    if (anBoot) { var bk = anBoot; anBoot = null; openCapper(bk); }
+                    if (anBoot) { var bk = anBoot; anBoot = null; openCapper(bk, anBootVs && anBootVs !== bk ? { lg: boardFilter.league || 'all', bt: boardFilter.bt || 'all', cmp: anBootVs } : null); anBootVs = null; }
                     startRefresh();
                     if (s) loadSettled();
                 }).catch(function () {
