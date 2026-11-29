@@ -30784,7 +30784,7 @@
      }
     },
     "model": {
-     "at": "2026-11-29T07:20:02Z",
+     "at": "2026-11-29T07:50:01Z",
      "data": {
       "drivers": [
        {
@@ -30804,7 +30804,7 @@
         "label": "Special teams"
        },
        {
-        "detail": "Projected shots on goal of 25.1 for Chicago Blackhawks and 29.9 for Minnesota Wild, against a league average of 27.5.",
+        "detail": "Projected shots on goal of 25 for Chicago Blackhawks and 29.9 for Minnesota Wild, against a league average of 27.5.",
         "label": "Shot volume"
        }
       ],
@@ -30813,20 +30813,20 @@
        "home": "Spencer Knight"
       },
       "named_goalies": {},
-      "ot": 0.225,
+      "ot": 0.223,
       "puckline": {
-       "away_minus_1_5": 0.45,
-       "home_minus_1_5": 0.158
+       "away_minus_1_5": 0.449,
+       "home_minus_1_5": 0.155
       },
       "score": {
-       "away": 3.42,
+       "away": 3.43,
        "home": 2.31
       },
       "sims": 10000,
-      "so": 0.099,
+      "so": 0.094,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.73,
+       "mean": 5.75,
        "p10": 3,
        "p25": 4,
        "p50": 5,
@@ -30835,13 +30835,13 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.687,
-       "home": 0.313
+       "away": 0.684,
+       "home": 0.316
       }
      }
     },
     "odds": {
-     "at": "2026-11-29T07:20:02Z",
+     "at": "2026-11-29T07:50:01Z",
      "data": {
       "book": "DraftKings",
       "ml": {
@@ -30851,7 +30851,7 @@
       "pl": {
        "away": {
         "point": -1.5,
-        "price": 107
+        "price": 105
        },
        "home": {
         "point": 1.5,
@@ -30859,16 +30859,16 @@
        }
       },
       "total": {
-       "over": -127,
+       "over": -124,
        "point": 6,
-       "under": 107
+       "under": 104
       }
      }
     }
    },
    "date": "2026-11-29",
    "et_time": "2:00 PM",
-   "hash": "4accae3fa5294f25",
+   "hash": "43f7da4a190c060e",
    "headline": "Wild vs. Blackhawks Preview, Prediction, Stats and Trends",
    "home": "CHI",
    "logos": {
@@ -30892,7 +30892,7 @@
     "pl": {
      "away": {
       "point": -1.5,
-      "price": 107
+      "price": 105
      },
      "home": {
       "point": 1.5,
@@ -30900,9 +30900,9 @@
      }
     },
     "total": {
-     "over": -127,
+     "over": -124,
      "point": 6,
-     "under": 107
+     "under": 104
     }
    },
    "pt_time": "11:00 AM",
@@ -30961,7 +30961,7 @@
    "state": "FUT",
    "teaser": "The Wild are 6-1-3 in their last 10 games, with 41 goals for and 27 against.",
    "title": "Wild vs. Blackhawks Prediction, Odds & Preview (Nov 29, 2026)",
-   "updated": "2026-11-29T07:20:02Z",
+   "updated": "2026-11-29T07:50:01Z",
    "validation": null
   }
  }
