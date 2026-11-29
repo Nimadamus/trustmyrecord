@@ -158,6 +158,9 @@
         .sl-tot-bar .sl-tot-tab { background:transparent !important; color:inherit !important; opacity:.75; border:1px solid var(--border) !important; border-radius:999px !important; padding:7px 14px !important; font-weight:800; font-size:.82rem; cursor:pointer; box-shadow:none !important; }
         .sl-tot-bar .sl-tot-tab.on { background:#c9a227 !important; border-color:#c9a227 !important; color:#111 !important; opacity:1; }
         .sl-tot-scroll { overflow:auto; max-height:520px; }
+.sl-tot-scroll th.sl-sort { cursor:pointer; user-select:none; }
+.sl-tot-scroll th.sl-sort:hover { color:#c9a227; }
+.sl-tot-scroll th.sl-sort.on { color:#c9a227; }
         .sl-tot-scroll .sl-lb-table th, .sl-tot-scroll .sl-lb-table td { text-align:right; white-space:nowrap; padding:9px 10px; }
         .sl-tot-scroll .sl-lb-table th:first-child, .sl-tot-scroll .sl-lb-table td:first-child { text-align:left; }
         .sl-lb-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 28px; position: relative; }
@@ -612,18 +615,43 @@
     function f3(x) { return x == null ? '' : Number(x).toFixed(3).replace(/^0\./, '.'); }
     function f2(x) { return x == null ? '' : Number(x).toFixed(2); }
     function td(v) { return '<td>' + esc(v == null ? 0 : v) + '</td>'; }
+    // [key, header, formatter, sort value]. Click a header: highest first; click again: lowest first.
+    var TOT_BAT = [['name', 'Player'], ['g', 'G'], ['ab', 'AB'], ['r', 'R'], ['h', 'H'], ['doubles', '2B'], ['triples', '3B'], ['hr', 'HR'], ['rbi', 'RBI'], ['bb', 'BB'], ['so', 'SO'], ['sb', 'SB'], ['cs', 'CS'], ['sh', 'SH'], ['sf', 'SF'], ['e', 'E'], ['avg', 'AVG', f3], ['obp', 'OBP', f3], ['slg', 'SLG', f3], ['ops', 'OPS', f3]];
+    var TOT_PIT = [['name', 'Pitcher'], ['g', 'G'], ['w', 'W'], ['l', 'L'], ['sv', 'SV'], ['ip', 'IP', null, function (p) { return p.outs; }], ['h', 'H'], ['r', 'R'], ['er', 'ER'], ['bb', 'BB'], ['so', 'SO'], ['era', 'ERA', f2], ['whip', 'WHIP', f2]];
+    var totSort = { b: { k: 'ab', d: 1 }, p: { k: 'ip', d: 1 } };
+    totBody.addEventListener('click', function (e) {
+        var th = e.target.closest && e.target.closest('th[data-k]');
+        if (!th) return;
+        var s = totSort[totView.charAt(1) === 'b' ? 'b' : 'p'], k = th.getAttribute('data-k');
+        if (s.k === k) s.d = -s.d; else { s.k = k; s.d = 1; }
+        totTable();
+    });
     function totTable() {
         var c = totData;
         if (!c || !c.games_with_box) { totBody.innerHTML = '<p class="sl-lb-foot">No box scores yet for this member.</p>'; totNote.textContent = ''; return; }
         var side = totView.charAt(0) === 'm' ? c.mine : c.against, bat = totView.charAt(1) === 'b';
-        var list = (side && (bat ? side.batting : side.pitching)) || [], h;
-        if (bat) {
-            h = '<table class="sl-lb-table"><thead><tr><th>Player</th><th>G</th><th>AB</th><th>R</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>SO</th><th>SB</th><th>AVG</th><th>OBP</th><th>SLG</th><th>OPS</th></tr></thead><tbody>';
-            list.forEach(function (b) { h += '<tr><td><b>' + esc(b.name) + '</b></td>' + td(b.g) + td(b.ab) + td(b.r) + td(b.h) + td(b.doubles) + td(b.triples) + td(b.hr) + td(b.rbi) + td(b.bb) + td(b.so) + td(b.sb) + td(f3(b.avg)) + td(f3(b.obp)) + td(f3(b.slg)) + td(f3(b.ops)) + '</tr>'; });
-        } else {
-            h = '<table class="sl-lb-table"><thead><tr><th>Pitcher</th><th>G</th><th>W</th><th>L</th><th>SV</th><th>IP</th><th>H</th><th>R</th><th>ER</th><th>BB</th><th>SO</th><th>ERA</th><th>WHIP</th></tr></thead><tbody>';
-            list.forEach(function (p) { h += '<tr><td><b>' + esc(p.name) + '</b></td>' + td(p.g) + td(p.w) + td(p.l) + td(p.sv) + td(p.ip) + td(p.h) + td(p.r) + td(p.er) + td(p.bb) + td(p.so) + td(f2(p.era)) + td(f2(p.whip)) + '</tr>'; });
+        var list = ((side && (bat ? side.batting : side.pitching)) || []).slice();
+        var cols = bat ? TOT_BAT : TOT_PIT, sk = totSort[bat ? 'b' : 'p'];
+        var col = cols.filter(function (x) { return x[0] === sk.k; })[0];
+        if (col) {
+            list.sort(function (a, b) {
+                var va = col[3] ? col[3](a) : a[col[0]], vb = col[3] ? col[3](b) : b[col[0]];
+                if (col[0] === 'name') return sk.d * String(va || '').localeCompare(String(vb || ''));
+                va = va == null ? -Infinity : Number(va); vb = vb == null ? -Infinity : Number(vb);
+                if (va === vb) return 0;
+                return sk.d * (vb > va ? 1 : -1);
+            });
         }
+        var h = '<table class="sl-lb-table sl-tot-table"><thead><tr>' + cols.map(function (x) {
+            var on = x[0] === sk.k;
+            return '<th class="sl-sort' + (on ? ' on' : '') + '" data-k="' + x[0] + '" title="Sort by ' + esc(x[1]) + '">' + esc(x[1]) + (on ? (sk.d > 0 ? ' &#9660;' : ' &#9650;') : '') + '</th>';
+        }).join('') + '</tr></thead><tbody>';
+        list.forEach(function (r) {
+            h += '<tr>' + cols.map(function (x, i) {
+                var v = x[2] ? x[2](r[x[0]]) : r[x[0]];
+                return i === 0 ? '<td><b>' + esc(v) + '</b></td>' : td(v);
+            }).join('') + '</tr>';
+        });
         totBody.innerHTML = list.length ? h + '</tbody></table>' : '<p class="sl-lb-foot">Nothing here yet.</p>';
         totNote.textContent = 'Totals from ' + c.games_with_box + (c.games_with_box === 1 ? ' game' : ' games') + ' with a full box score. Opposing players are combined across every opponent.';
     }
