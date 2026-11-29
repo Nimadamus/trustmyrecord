@@ -149,6 +149,7 @@
   "nhl|t mobile arena": "espn:5060",
   "nhl|td garden": "espn:1824",
   "nhl|ubs arena": "espn:7226",
+  "nhl|united center": "espn:1847",
   "soccer|allianz arena": "espn:1935",
   "soccer|anfield": "espn:192",
   "soccer|bank of america stadium": "espn:4418",
@@ -333,6 +334,7 @@
   "ncaab|2026-11-27|louisville cardinals|st john s red storm": "espn:4005",
   "ncaab|2026-11-28|tennessee volunteers|louisville cardinals": "espn:4005",
   "ncaab|2026-11-29|creighton bluejays|louisville cardinals": "espn:4005",
+  "ncaab|2026-11-29|queens university royals|houston cougars": "espn:2126",
   "ncaaf|2026-09-04|colorado|georgia tech": "espn:721",
   "ncaaf|2026-09-05|miami|stanford": "espn:3940",
   "ncaaf|2026-09-06|clemson|lsu": "espn:3958",
@@ -459,6 +461,7 @@
   "nhl|2026-11-25|vegas golden knights|edmonton oilers": "espn:5282",
   "nhl|2026-11-26|carolina hurricanes|tampa bay lightning": "espn:1396",
   "nhl|2026-11-28|seattle kraken|edmonton oilers": "espn:5282",
+  "nhl|2026-11-29|minnesota wild|chicago blackhawks": "espn:1847",
   "nhl|2026-11-29|ottawa senators|carolina hurricanes": "espn:999",
   "soccer|2026-09-08|internazionale|real madrid": "espn:10630",
   "soccer|2026-09-09|charlotte fc|cf montreal": "espn:3278",
@@ -500,6 +503,7 @@
   "soccer|2026-11-24|aston villa|galatasaray": "espn:4987",
   "soccer|2026-11-25|manchester united|sporting cp": "espn:2352",
   "soccer|2026-11-28|alaves|real madrid": "espn:10630",
+  "soccer|2026-11-29|manchester city|arsenal": "espn:2267",
   "tennis|2026-09-06|stefanos tsitsipas|ben shelton": "city:new-york-usa",
   "tennis|2026-09-07|botic van de zandschulp|arthur gea": "city:new-york-usa",
   "tennis|2026-09-07|learner tien|karen khachanov": "city:new-york-usa",
@@ -1458,6 +1462,19 @@
    "source": "espn-scoreboard",
    "sports": [
     "nba"
+   ]
+  },
+  "espn:1847": {
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "US",
+    "addressLocality": "Chicago",
+    "addressRegion": "IL"
+   },
+   "name": "United Center",
+   "source": "espn-scoreboard",
+   "sports": [
+    "nhl"
    ]
   },
   "espn:1848": {
