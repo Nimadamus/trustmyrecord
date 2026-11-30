@@ -121,6 +121,8 @@ body.mh2-page .mh2 .mh2-gate{text-align:center;padding:28px 20px !important;max-
 body.mh2-page .mh2 .mh2-gate h2{margin:0 0 6px;font:700 22px/1.3 Montserrat,Inter,sans-serif !important;color:#fff !important}
 body.mh2-page .mh2 .mh2-gate p{margin:0 auto 14px;max-width:52ch;font-size:15px;line-height:1.55;color:#dbe6f8 !important}
 body.mh2-page .mh2 .mh2-gate a.mh2-sim{margin-top:0}
+/* MEMBER_HOME_ERROR_STATE_20261130: Retry button in the load-error card, same look as the gate link. */
+body.mh2-page .mh2 .mh2-err button.mh2-sim{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:0;cursor:pointer;background:linear-gradient(180deg,#2a8bff,#0d5fe0) !important;padding:8px 28px;border-radius:999px;font:700 16px/1 Inter,sans-serif;color:#fff !important;box-shadow:0 0 14px rgba(24,119,242,.4)}
 
 @media(max-width:1500px){.mh2{padding:0 24px 32px}body.mh2-page .mh2 .mh2-hero{padding-left:20px}body.mh2-page .mh2 .mh2-art{left:-24px;right:-24px}.mh2 .mh2-game{padding-left:16px}.mh2 .mh2-stats{gap:10px}.mh2 .mh2-stat{padding:9px 12px;gap:10px}}
 @media(max-width:1180px){.mh2 .mh2-grid{grid-template-columns:1fr}}

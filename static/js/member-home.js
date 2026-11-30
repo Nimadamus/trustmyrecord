@@ -108,6 +108,23 @@
 
   if (!hasTokens()) return gate();
 
+  /* MEMBER_HOME_ERROR_STATE_20261130: any failure while building the dashboard used to be an
+     unhandled rejection that left the skeleton (or a half-built page) up for good. Now it shows
+     an error card whose Retry button runs the load again. */
+  var SKELETON = root.innerHTML;
+  function failed() {
+    root.textContent = '';
+    var box = el('div', 'mh2-card mh2-gate mh2-err');
+    box.setAttribute('role', 'alert');
+    box.appendChild(el('h2', null, 'Your dashboard did not load'));
+    box.appendChild(el('p', null, 'Something went wrong while loading it. Try again in a moment.'));
+    var btn = el('button', 'mh2-sim', 'Try again'); btn.type = 'button';
+    btn.addEventListener('click', function () { track('member_home_click', { action: 'retry' }); root.innerHTML = SKELETON; load(); });
+    box.appendChild(btn);
+    root.appendChild(box);
+  }
+
+  function load() {
   var me = soft(getAuth('/auth/me'));
   var mine = soft(getAuth('/sim-archive/mine'));
   var prem = soft(getAuth('/premium/me'));
@@ -122,7 +139,7 @@
     return u;
   });
 
-  Promise.all([me, mine, prem, picks]).then(function (res) {
+  return Promise.all([me, mine, prem, picks]).then(function (res) {
     var m = res[0], sims = res[1], p = res[2], pk = res[3];
     if (m === null && sims === null && p === null) {
       // All three authed calls failed: likely a dead session.
@@ -167,12 +184,14 @@
     }));
     var statusP = Promise.all(inSeason.map(function (s) { return soft(getAuth('/simulator-runs/status?sim=' + s)); }));
 
-    Promise.all([gamesP, statusP]).then(function (gs) {
+    return Promise.all([gamesP, statusP]).then(function (gs) {
       render({ user: user, items: items, summary: summary, isPro: isPro, trialDays: trialDays, picks: pk,
         markets: (sims && sims.markets) || null, units: (sims && sims.units) || null, audit: (sims && sims.audit) || null,
         sports: inSeason, games: gs[0], status: gs[1], favTeams: favTeams });
     });
-  });
+  }).catch(failed);
+  }
+  load();
 
   /* SIM_RECORD_AUDIT_20261111: performance card. Reads /api/sim-archive/mine v2 (markets,
      units, per-item markets). Falls back to the old moneyline-only shape if the API is older. */
