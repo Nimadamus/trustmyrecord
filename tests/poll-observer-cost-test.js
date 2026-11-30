@@ -45,6 +45,31 @@ const flush = async () => { for (let i = 0; i < 3; i++) await new Promise((r) =>
     check('tmr-share: ordinary post share buttons stay', d.querySelectorAll('[data-share-type="post"]').length === 3000);
   }
 
+  // ---- tmr-share.js: exactly one foreign-share observer ----
+  // bind() (eval time) and the DOMContentLoaded handler both called
+  // watchForeignProfileShares(); with a body present at eval (a defer page) that
+  // started two observers, doubling the callbacks per DOM change.
+  {
+    const fs = require('fs');
+    const path = require('path');
+    const { JSDOM } = require('jsdom');
+    const SRC = fs.readFileSync(path.join(__dirname, '..', 'static/js/tmr-share.js'), 'utf8');
+    for (const [label, bodyAtEval] of [['body present at eval (defer page)', true], ['no body at eval (head script)', false]]) {
+      const dom = new JSDOM('<!doctype html><html><head></head><body><p>x</p></body></html>', { url: 'https://trustmyrecord.com/forum/', runScripts: 'outside-only' });
+      const w = dom.window;
+      let made = 0, observed = 0;
+      const Real = w.MutationObserver;
+      w.MutationObserver = function (cb) { made++; const o = new Real(cb); const ob = o.observe.bind(o); o.observe = function (t, opt) { observed++; return ob(t, opt); }; return o; };
+      Object.defineProperty(w.document, 'readyState', { configurable: true, get: () => 'loading' });
+      if (!bodyAtEval) Object.defineProperty(w.document, 'body', { configurable: true, get: () => null });
+      w.eval(SRC);
+      if (!bodyAtEval) delete w.document.body;
+      w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+      check('tmr-share: exactly one foreign-share MutationObserver (' + label + ')', made === 1 && observed === 1, 'created ' + made + ', observing ' + observed);
+      w.close();
+    }
+  }
+
   // ---- tmr-sitewide.js: favorite-team badge re-scan ----
   // After every burst of DOM changes it re-ran
   // document.querySelectorAll('[data-tmr-username]:not([data-tmr-badge-attached])')

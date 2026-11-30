@@ -142,14 +142,17 @@
     });
   }
 
+  // SHARE_ONE_OBSERVER_20261130: bind() runs at eval time and DOMContentLoaded runs again;
+  // on a defer page both saw document.body and started a second observer. One is enough.
+  var foreignWatch = null;
   function watchForeignProfileShares() {
     sweepForeignProfileShares(document);
-    if (typeof MutationObserver !== 'function' || !document.body) return;
+    if (foreignWatch || typeof MutationObserver !== 'function' || !document.body) return;
     try {
       // POLL_OBSERVER_COST_20261130: sweep only what was just added. A
       // whole-document query on every DOM change cost a full page scan per
       // tick on live pages (E-02); anything already on the page was swept.
-      new MutationObserver(function (records) {
+      foreignWatch = new MutationObserver(function (records) {
         for (var i = 0; i < records.length; i++) {
           var added = records[i].addedNodes;
           for (var j = 0; added && j < added.length; j++) {
@@ -162,7 +165,8 @@
             if (n.firstElementChild) sweepForeignProfileShares(n);
           }
         }
-      }).observe(document.body, { childList: true, subtree: true });
+      });
+      foreignWatch.observe(document.body, { childList: true, subtree: true });
     } catch (e) {}
   }
 
