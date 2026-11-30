@@ -477,10 +477,19 @@
     function spotlight() {
         if (spotP) return spotP;
         try { var c = JSON.parse(sessionStorage.getItem('tpf_spot') || 'null'); if (c && c.handle) return (spotP = Promise.resolve(c)); } catch (e) { }
-        spotP = fetch('/around-the-web/', { cache: 'default' }).then(function (r) { if (!r.ok) throw new Error('atw ' + r.status); return r.text(); }).then(function (t) {
-            var i = t.indexOf('__ATW_DATA = '); if (i < 0) return null;
-            var j = t.indexOf('</script>', i);
-            var d = JSON.parse(t.slice(i + 13, j).trim().replace(/;\s*$/, ''));
+        /* ATW_HUB_WEIGHT_20261130 (W-12): the directory data moved out of the page into
+           /around-the-web/atw-board.json. Read that first; fall back to the old inline
+           __ATW_DATA blob so the spotlight keeps working whichever hub is live. */
+        function fromPage() {
+            return fetch('/around-the-web/', { cache: 'default' }).then(function (r) { if (!r.ok) throw new Error('atw ' + r.status); return r.text(); }).then(function (t) {
+                var i = t.indexOf('__ATW_DATA = '); if (i < 0) return null;
+                var j = t.indexOf('</script>', i);
+                return JSON.parse(t.slice(i + 13, j).trim().replace(/;\s*$/, ''));
+            });
+        }
+        spotP = fetch('/around-the-web/atw-board.json', { cache: 'default' }).then(function (r) { if (!r.ok) throw new Error('board ' + r.status); return r.json(); })
+            .then(function (d) { return (d && Array.isArray(d.handicappers)) ? d : fromPage(); }, fromPage).then(function (d) {
+            if (!d) return null;
             var cut = Date.now() - 3 * 864e5, best = null;
             (d.handicappers || []).forEach(function (h) {
                 if (!h || (h.unit_picks || 0) < 200 || typeof h.units !== 'number' || h.units <= 0) return;
