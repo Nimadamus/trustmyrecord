@@ -1607,7 +1607,7 @@ function updateStats() {
    it just lands in Community. If the backend ever starts sending a real
    `group`, that value wins over the map. */
 var TMR_FORUM_SECTIONS = [
-    { name: 'Official',       slugs: ['updates'] },
+    { name: 'Official',       slugs: ['updates', 'site-suggestions'] },
     { name: 'Sports Betting', slugs: ['general', 'nfl', 'nba', 'mlb', 'nhl', 'soccer', 'college',
                                       'sportsbooks', 'strategy', 'beats-brags'] },
     { name: 'Community',      slugs: ['off-topic', 'sports-talk', 'contests', 'challenges'] }
