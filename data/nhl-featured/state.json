@@ -30654,7 +30654,7 @@
    "away": "CAR",
    "cache": {
     "goalies": {
-     "at": "2026-11-30T23:07:27Z",
+     "at": "2026-11-30T23:50:01Z",
      "data": {
       "away": {
        "name": "Brandon Bussi",
@@ -30768,10 +30768,10 @@
         },
         "vs_span": "2024-25 through 2026-27"
        },
-       "reported_at": "2026-11-30T16:09:29.138Z",
+       "reported_at": "2026-11-30T23:32:40.110Z",
        "roster": [],
-       "source": "Daily Faceoff, citing Jonny Lazarus",
-       "status": "expected"
+       "source": "Daily Faceoff, citing Stephen Whyno",
+       "status": "confirmed"
       },
       "home": {
        "name": "Joonas Korpisalo",
@@ -30893,15 +30893,15 @@
      }
     },
     "injuries": {
-     "at": "2026-11-30T23:07:27Z",
+     "at": "2026-11-30T23:50:01Z",
      "data": {
       "away": [
        {
         "date": "2026-11-30",
         "name": "Logan Stankoven",
         "pos": "C",
-        "return": "2026-11-30",
-        "status": "Day-To-Day",
+        "return": "2026-12-03",
+        "status": "Out",
         "type": "Undisclosed"
        },
        {
@@ -30950,7 +30950,7 @@
      }
     },
     "model": {
-     "at": "2026-11-30T23:20:05Z",
+     "at": "2026-11-30T23:50:01Z",
      "data": {
       "drivers": [
        {
@@ -30966,7 +30966,7 @@
         "label": "Goaltending"
        },
        {
-        "detail": "New York Rangers run a 22.4% power play against a 81.4% kill; Carolina Hurricanes run 24.5% against 83.7%. Roughly 2.4 and 3 power plays are expected.",
+        "detail": "New York Rangers run a 22.4% power play against a 81.4% kill; Carolina Hurricanes run 24.5% against 83.7%. Roughly 2.5 and 3 power plays are expected.",
         "label": "Special teams"
        },
        {
@@ -30982,20 +30982,20 @@
        "away": "Brandon Bussi",
        "home": "Joonas Korpisalo"
       },
-      "ot": 0.226,
+      "ot": 0.227,
       "puckline": {
-       "away_minus_1_5": 0.408,
-       "home_minus_1_5": 0.197
+       "away_minus_1_5": 0.416,
+       "home_minus_1_5": 0.187
       },
       "score": {
-       "away": 3.39,
-       "home": 2.59
+       "away": 3.42,
+       "home": 2.53
       },
       "sims": 10000,
-      "so": 0.094,
+      "so": 0.098,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.98,
+       "mean": 5.95,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -31004,17 +31004,17 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.632,
-       "home": 0.368
+       "away": 0.647,
+       "home": 0.353
       }
      }
     },
     "odds": {
-     "at": "2026-11-30T22:20:03Z",
+     "at": "2026-11-30T23:50:01Z",
      "data": {
       "book": "DraftKings",
       "ml": {
-       "away": -202,
+       "away": -200,
        "home": 167
       },
       "pl": {
@@ -31037,7 +31037,7 @@
    },
    "date": "2026-11-30",
    "et_time": "7:00 PM",
-   "hash": "0d8c2dfef6cbffa8",
+   "hash": "edeeb276f1061301",
    "headline": "Hurricanes vs. Rangers Preview, Prediction, Stats and Trends",
    "home": "NYR",
    "logos": {
@@ -31055,7 +31055,7 @@
    "odds": {
     "book": "DraftKings",
     "ml": {
-     "away": -202,
+     "away": -200,
      "home": 167
     },
     "pl": {
@@ -31147,10 +31147,10 @@
    },
    "slug": "hurricanes-rangers-aho-vs-fox",
    "start": "2026-12-01T00:00:00Z",
-   "state": "FUT",
+   "state": "PRE",
    "teaser": "The Hurricanes are 8-1-1 in their last 10 games, with 43 goals for and 22 against.",
    "title": "Hurricanes vs. Rangers Prediction, Odds & Preview (Nov 30, 2026)",
-   "updated": "2026-11-30T23:20:05Z",
+   "updated": "2026-11-30T23:50:01Z",
    "validation": null
   }
  }
