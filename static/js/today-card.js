@@ -329,6 +329,9 @@
 
     // What the hero sentence is allowed to say, filled in as modules resolve.
     var summary = { name: null, questions: null, points: null, games: null };
+    /* TODAY_SUB_LOCK_20261130: once #tdSub says the session expired, a later board or
+     * quiz render must not swap it back to the normal "Welcome back" summary. */
+    var subLocked = false;
 
     function token() {
       try {
@@ -490,6 +493,7 @@
     }
 
     function renderSummary() {
+      if (subLocked) return;
       var bits = [];
       if (summary.questions) {
         bits.push('<b>' + esc(summary.questions) + '</b> quiz question' + (summary.questions === 1 ? '' : 's') +
@@ -1066,6 +1070,23 @@
       setCta('tdPollCta', 'Sign in', '/login/');
       var s = el('tdSub');
       if (s) s.textContent = 'Your session expired. Sign in again to see your own card.';
+      subLocked = true;
+    }
+    /* TODAY_REFRESH_5XX_20261130: /auth/refresh failed with a 5xx or a network error, so the
+     * session may be fine; the anonymous quiz and standings are not this member's, and
+     * "session expired" would be false. Say we could not load it and offer a retry. */
+    function sessionUnknownPoll() {
+      el('tdModPoll') && el('tdModPoll').classList.remove('is-done');
+      setChip('tdPollChip', 'Retry', 'warn');
+      setText('tdPollNote', 'We could not load your account just now. Try again in a moment.');
+      setText('tdPollBarCap', 'Your progress could not be loaded');
+      var a = el('tdPollCta');
+      if (a) { a.classList.remove('is-muted'); a.classList.add('primary'); }
+      setCta('tdPollCta', 'Retry', '/today/');
+    }
+    function sessionUnknownStandings() {
+      setChip('tdStandChip', 'Retry', 'warn');
+      setText('tdStandNote', 'We could not load your rank just now. Try again in a moment.');
     }
     function sessionExpiredStandings() {
       setChip('tdStandChip', 'Sign in', 'warn');
@@ -1105,17 +1126,28 @@
        * one member-only call: a 401/403 there (after authFetch's refresh attempt)
        * means the session is gone, and the quiz and standings say so. */
       var who = get('/api/auth/me', true).then(function (d) { return { user: (d && d.user) || null }; },
-        function (e) { return { user: null, expired: !!(e && (e.status === 401 || e.status === 403)) }; });
+        function (e) {
+          if (!(e && (e.status === 401 || e.status === 403))) return { user: null };
+          /* A 401 here can also mean authFetch's refresh hit a 5xx and gave up. Ask the
+           * refresh endpoint for its verdict: only a definitive rejection is "expired". */
+          var S = session();
+          if (!S || typeof S.refresh !== 'function' || !(S.getRefreshToken && S.getRefreshToken())) return { user: null, expired: true };
+          return S.refresh().then(function (outcome) {
+            return outcome === 'invalid' ? { user: null, expired: true } : { user: null, unknown: true };
+          }, function () { return { user: null, unknown: true }; });
+        });
       var me = who.then(function (s) { return s.user; });
 
       var polled = clock.then(loadPoll);
       Promise.all([polled.catch(function () {}), who]).then(function (o) {
         if (o[1].expired) sessionExpiredPoll();
+        else if (o[1].unknown) sessionUnknownPoll();
       });
       me.then(renderWho);
       who.then(function (s) {
         var p = loadStandings(s.user);
         if (s.expired) Promise.resolve(p).then(sessionExpiredStandings, sessionExpiredStandings);
+        else if (s.unknown) Promise.resolve(p).then(sessionUnknownStandings, sessionUnknownStandings);
       });
       loadCommunity();
       loadPicks();

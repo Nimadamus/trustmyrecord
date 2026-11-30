@@ -48,12 +48,15 @@ const QUESTIONS = [
 ];
 
 /* Fake backend: mirrors the real auth rules (backend origin/master):
- *  - optionalAuth (/polls/featured, /polls/leaderboard): a bad or expired token is
- *    IGNORED and the anonymous reply is served with 200 (middleware/auth.js:105-106).
- *  - authenticateToken (/auth/me, /polls/:id/game): a bad token gets 401.
+ *  - optionalAuth (/polls/featured, /polls/leaderboard, /polls/:id/game at
+ *    routes/polls.js:1929): a bad or expired token is IGNORED and the anonymous
+ *    reply is served with 200 (middleware/auth.js:105-106).
+ *  - authenticateToken (/auth/me): a bad token gets 401.
  *  - /polls/featured replies { featured, game } with `game` at the TOP level
  *    (routes/polls.js), not inside `featured`.
- *  opts.refreshStatus forces /auth/refresh to fail with that status. */
+ *  opts.refreshStatus forces /auth/refresh to fail with that status.
+ *  opts.boardDelayMs lists NFL as upcoming in /health and answers the NFL board
+ *  that many ms late, so the board renders AFTER the quiz and session states. */
 function makeApi(opts) {
   const o = opts || {};
   const calls = [];
@@ -67,10 +70,14 @@ function makeApi(opts) {
     const valid = auth === 'Bearer ' + FRESH;
     calls.push({ path: p, authed: !!auth, valid, method: init.method || 'GET' });
     const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body, headers: { get: () => null } });
-    const optional = p === '/api/polls/featured' || p === '/api/polls/leaderboard';
+    const optional = p === '/api/polls/featured' || p === '/api/polls/leaderboard' || /^\/api\/polls\/\d+\/game$/.test(p);
     if (auth && !valid && !optional) return json(401, { error: 'Invalid or expired token' });
     switch (p) {
-      case '/api/health': return json(200, { timestamp: '2026-11-30T23:00:00Z', sports: [] });
+      case '/api/health': return json(200, { timestamp: '2026-11-30T23:00:00Z', sports: [],
+        games: o.boardDelayMs ? { americanfootball_nfl: { upcoming: 1 } } : {} });
+      case '/api/games/board/americanfootball_nfl':
+        await new Promise((r) => setTimeout(r, o.boardDelayMs || 0));
+        return json(200, { games: [{ home_team: 'Detroit Lions', away_team: 'Chicago Bears', commence_time: '2026-12-01T01:20:00Z' }] });
       case '/api/auth/refresh': {
         const body = JSON.parse(init.body || '{}');
         if (o.refreshStatus) return json(o.refreshStatus, {});
@@ -82,9 +89,8 @@ function makeApi(opts) {
         questions_open: 0, questions_open_unanswered: 0, question_count: 2, total_questions: 2,
         total_players: 2, user_answered: valid, user_answered_count: valid ? 2 : 0,
       }, game: { questions: valid ? QUESTIONS : QUESTIONS.map((q) => Object.assign({}, q, { user_answer: null })) } });
-      case '/api/polls/1415/game':
-        if (!valid) return json(401, {});
-        return json(200, { questions: QUESTIONS });
+      case '/api/polls/1415/game':   // optionalAuth: anonymous questions (no user_answer) without a valid token
+        return json(200, { questions: valid ? QUESTIONS : QUESTIONS.map((q) => Object.assign({}, q, { user_answer: null })) });
       case '/api/polls/leaderboard': {
         const rows = [];
         for (let i = 1; i <= 25; i++) rows.push({ rank: i, username: 'u' + i, total_points: 500 - i, polls_entered: 3 });
@@ -113,7 +119,7 @@ async function boot(opts) {
   Object.defineProperty(w.document, 'readyState', { configurable: true, get: () => 'loading' });
   w.eval(TODAY_JS);
   w.eval(SESSION_JS);
-  for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 5));
+  for (let i = 0; i < 40 + Math.ceil((opts.boardDelayMs || 0) / 5); i++) await new Promise((r) => setTimeout(r, 5));
   return { w, $: (id) => w.document.getElementById(id), api };
 }
 
@@ -160,7 +166,6 @@ async function check(name, fn) {
   });
 
   for (const [label, o] of [
-    ['expired token, refresh server down (500)', { access: EXPIRED, refresh: REFRESH, refreshStatus: 500 }],
     ['expired token, refresh token rejected (401)', { access: EXPIRED, refresh: REFRESH, refreshStatus: 401 }],
     ['revoked token, refresh token rejected (401)', { access: jwt(NOW_S + 3600).replace('.sig', '.bad'), refresh: REFRESH, refreshStatus: 401 }],
   ]) {
@@ -175,6 +180,29 @@ async function check(name, fn) {
       w.close();
     });
   }
+
+  for (const st of [500, 503]) {
+    await check('refresh server error (' + st + '): Retry state, never "session expired" and never a silent "Closed" / rank', async () => {
+      const { $, w } = await boot({ access: EXPIRED, refresh: REFRESH, refreshStatus: st });
+      const poll = $('tdPollChip').textContent.trim(), stand = $('tdStandChip').textContent.trim();
+      assert.strictEqual(poll, 'Retry', 'quiz chip reads "' + poll + '"');
+      assert.strictEqual(stand, 'Retry', 'standings chip reads "' + stand + '"');
+      for (const id of ['tdPollNote', 'tdStandNote', 'tdSub']) {
+        assert.ok(!/session expired/i.test($(id).textContent), id + ' says the session expired: ' + $(id).textContent);
+      }
+      assert.strictEqual($('tdPollCta').textContent.trim(), 'Retry', 'quiz CTA: ' + $('tdPollCta').textContent.trim());
+      assert.ok(!/\/login\//.test($('tdPollCta').getAttribute('href') || ''), 'quiz CTA sends a member with a live refresh token to /login/');
+      w.close();
+    });
+  }
+
+  await check('a board that renders after the expired state does not overwrite the "session expired" subtitle', async () => {
+    const { $, api, w } = await boot({ access: EXPIRED, refresh: REFRESH, refreshStatus: 401, boardDelayMs: 150 });
+    assert.ok(api.calls.some((c) => c.path === '/api/games/board/americanfootball_nfl'), 'the board was never requested');
+    assert.ok(/game/i.test($('tdBoardList').textContent) || $('tdBoardList').children.length > 0, 'the board never rendered');
+    assert.ok(/session expired/i.test($('tdSub').textContent), 'tdSub reads "' + $('tdSub').textContent + '"');
+    w.close();
+  });
 
   await check('the quiz questions come from the featured payload: one quiz request, preview still rendered', async () => {
     const { $, api, w } = await boot({ access: FRESH });
