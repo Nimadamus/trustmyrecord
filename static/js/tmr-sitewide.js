@@ -1628,8 +1628,11 @@
             .then(function(r) { return r.ok ? r.json() : null; })
             .then(function(data) {
                 if (!data) { cache[username] = null; return null; }
-                var teams  = Array.isArray(data.favorite_teams)  ? data.favorite_teams  : [];
-                var sports = Array.isArray(data.favorite_sports) ? data.favorite_sports : (data.favorite_sport ? [data.favorite_sport] : []);
+                // MEMBER_UI_FIXES_20261130: GET /api/users/:username answers { user: { favorite_teams, ... } }
+                // (backend routes/users.js). Reading the top level found nothing, so no badge ever rendered.
+                var u = (data.user && typeof data.user === 'object') ? data.user : data;
+                var teams  = Array.isArray(u.favorite_teams)  ? u.favorite_teams  : [];
+                var sports = Array.isArray(u.favorite_sports) ? u.favorite_sports : (u.favorite_sport ? [u.favorite_sport] : []);
                 if (!teams.length) { cache[username] = null; return null; }
                 var entry = { team: String(teams[0]), sport: sports[0] || '' };
                 cache[username] = entry;
