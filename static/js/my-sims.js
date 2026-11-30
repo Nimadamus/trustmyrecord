@@ -153,19 +153,28 @@
     var list = el('div', 'ms-list');
     var rows = items.map(row);
     rows.forEach(function (r) { list.appendChild(r); });
-    [['all', 'All'], ['final', 'Final'], ['pending', 'Pending']].forEach(function (f, i) {
+    /* MY_SIMS_FILTERS_20261130: rows with no matched game ("none") or a game under review
+       ("conflict") matched neither Final nor Pending, so only All showed them. They are never
+       graded, so they get their own filter. A filter with no rows says so. */
+    var FILTER_EMPTY = { final: 'No final games yet.', pending: 'No games pending right now.', other: 'Every simulation here has a real game to grade.' };
+    var none = el('p', 'ms-filter-empty ms-note'); none.hidden = true;
+    function matches(st, key) { return key === 'all' || (key === 'other' ? st !== 'final' && st !== 'pending' : st === key); }
+    [['all', 'All'], ['final', 'Final'], ['pending', 'Pending'], ['other', 'Not graded']].forEach(function (f, i) {
       var b = el('button', null, f[1]);
       b.type = 'button';
       b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
       b.addEventListener('click', function () {
         Array.prototype.forEach.call(filters.children, function (x) { x.setAttribute('aria-pressed', 'false'); });
         b.setAttribute('aria-pressed', 'true');
-        rows.forEach(function (r) { r.style.display = (f[0] === 'all' || r.getAttribute('data-status') === f[0]) ? '' : 'none'; });
+        var shown = 0;
+        rows.forEach(function (r) { var on = matches(r.getAttribute('data-status'), f[0]); r.style.display = on ? '' : 'none'; if (on) shown++; });
+        none.textContent = FILTER_EMPTY[f[0]] || ''; none.hidden = shown > 0;
       });
       filters.appendChild(b);
     });
     root.appendChild(filters);
     root.appendChild(list);
+    root.appendChild(none);
   }
 
   var S = window.TMRSession;
