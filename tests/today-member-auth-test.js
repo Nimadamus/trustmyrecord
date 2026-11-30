@@ -12,8 +12,11 @@
  *     no refresh, so after an hour every member module failed silently. It now
  *     goes through TMRSession.authFetch, resolved at call time (tmr-session.js
  *     loads AFTER today-card.js on the page).
- *  4. The featured payload already carries `game.questions`; the second
- *     /api/polls/{id}/game request was a duplicate.
+ *  4. /api/polls/featured already returns the viewer's game (top-level `game`,
+ *     beside `featured`); the second /api/polls/{id}/game request was a duplicate.
+ *  6. optionalAuth serves a dead token the ANONYMOUS reply with 200, so a member
+ *     whose session was lost (refresh rejected or down) was shown "Closed" and
+ *     "25 ranked" with no hint. They now get a "session expired, sign in" state.
  *  5. today/index.html linked the same Google Fonts stylesheet twice.
  *
  * jsdom, the real today/index.html markup, the real today-card.js and
@@ -44,7 +47,13 @@ const QUESTIONS = [
   { title: 'Total points', base_points: 10, voting_deadline: '2026-11-30T21:00:00Z', user_answer: 'over' },
 ];
 
-/* Fake backend: mirrors the real auth rules (optionalAuth vs authenticateToken). */
+/* Fake backend: mirrors the real auth rules (backend origin/master):
+ *  - optionalAuth (/polls/featured, /polls/leaderboard): a bad or expired token is
+ *    IGNORED and the anonymous reply is served with 200 (middleware/auth.js:105-106).
+ *  - authenticateToken (/auth/me, /polls/:id/game): a bad token gets 401.
+ *  - /polls/featured replies { featured, game } with `game` at the TOP level
+ *    (routes/polls.js), not inside `featured`.
+ *  opts.refreshStatus forces /auth/refresh to fail with that status. */
 function makeApi(opts) {
   const o = opts || {};
   const calls = [];
@@ -58,11 +67,13 @@ function makeApi(opts) {
     const valid = auth === 'Bearer ' + FRESH;
     calls.push({ path: p, authed: !!auth, valid, method: init.method || 'GET' });
     const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body, headers: { get: () => null } });
-    if (auth && !valid) return json(401, { error: 'Invalid or expired token' });
+    const optional = p === '/api/polls/featured' || p === '/api/polls/leaderboard';
+    if (auth && !valid && !optional) return json(401, { error: 'Invalid or expired token' });
     switch (p) {
       case '/api/health': return json(200, { timestamp: '2026-11-30T23:00:00Z', sports: [] });
       case '/api/auth/refresh': {
         const body = JSON.parse(init.body || '{}');
+        if (o.refreshStatus) return json(o.refreshStatus, {});
         if (body.refreshToken !== REFRESH) return json(401, {});
         current = FRESH; return json(200, { accessToken: FRESH });
       }
@@ -70,8 +81,7 @@ function makeApi(opts) {
         id: 1415, title: 'NFL Game Day Challenge', status: 'resolved',
         questions_open: 0, questions_open_unanswered: 0, question_count: 2, total_questions: 2,
         total_players: 2, user_answered: valid, user_answered_count: valid ? 2 : 0,
-        game: { questions: valid ? QUESTIONS : QUESTIONS.map((q) => Object.assign({}, q, { user_answer: null })) },
-      } });
+      }, game: { questions: valid ? QUESTIONS : QUESTIONS.map((q) => Object.assign({}, q, { user_answer: null })) } });
       case '/api/polls/1415/game':
         if (!valid) return json(401, {});
         return json(200, { questions: QUESTIONS });
@@ -148,6 +158,23 @@ async function check(name, fn) {
     assert.strictEqual($('tdPollChip').textContent.trim(), 'Answered');
     w.close();
   });
+
+  for (const [label, o] of [
+    ['expired token, refresh server down (500)', { access: EXPIRED, refresh: REFRESH, refreshStatus: 500 }],
+    ['expired token, refresh token rejected (401)', { access: EXPIRED, refresh: REFRESH, refreshStatus: 401 }],
+    ['revoked token, refresh token rejected (401)', { access: jwt(NOW_S + 3600).replace('.sig', '.bad'), refresh: REFRESH, refreshStatus: 401 }],
+  ]) {
+    await check('session lost (' + label + '): quiz and standings say "sign in", never a silent "Closed" and no rank', async () => {
+      const { $, w } = await boot(o);
+      const poll = $('tdPollChip').textContent.trim(), stand = $('tdStandChip').textContent.trim();
+      assert.ok(!/Closed/.test(poll), 'quiz chip reads "' + poll + '" for a member whose session was lost');
+      assert.ok(!/ranked/.test(stand), 'standings chip reads "' + stand + '" for a member whose session was lost');
+      assert.ok(/sign in/i.test(poll) && /sign in/i.test(stand), 'chips: "' + poll + '" / "' + stand + '"');
+      assert.ok(/session expired/i.test($('tdPollNote').textContent), 'quiz note: ' + $('tdPollNote').textContent);
+      assert.ok(/\/login\//.test($('tdPollCta').getAttribute('href') || ''), 'quiz CTA does not go to /login/');
+      w.close();
+    });
+  }
 
   await check('the quiz questions come from the featured payload: one quiz request, preview still rendered', async () => {
     const { $, api, w } = await boot({ access: FRESH });

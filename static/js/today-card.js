@@ -377,7 +377,9 @@
         clearTimeout(timer);
         if (!r.ok) {
           if (authed === 'optional' && (r.status === 401 || r.status === 403)) return get(path, false);
-          throw new Error('HTTP ' + r.status);
+          var err = new Error('HTTP ' + r.status);
+          err.status = r.status;
+          throw err;
         }
         return r.json();
       }).catch(function (e) { clearTimeout(timer); throw e; });
@@ -603,7 +605,9 @@
         // The questions give the preview list its rows. It is a nice-to-have:
         // if it fails the module is still complete without it. /polls/featured already
         // embeds the same loadGame() payload for this viewer, so only fetch it if absent.
-        var embedded = f.game && Array.isArray(f.game.questions) ? f.game.questions : null;
+        // The backend returns it as a top-level `game`, beside `featured`.
+        var game = (d && d.game) || f.game;
+        var embedded = game && Array.isArray(game.questions) ? game.questions : null;
         var qs = embedded ? Promise.resolve(embedded) : f.id ? get('/api/polls/' + f.id + '/game', true)
           .then(function (g) { return (g && g.questions) || []; })
           .catch(function () { return []; }) : Promise.resolve([]);
@@ -1052,6 +1056,22 @@
       }, true);
     }
 
+    function sessionExpiredPoll() {
+      el('tdModPoll') && el('tdModPoll').classList.remove('is-done');
+      setChip('tdPollChip', 'Sign in', 'warn');
+      setText('tdPollNote', 'Your session expired. Sign in again to see your answers.');
+      setText('tdPollBarCap', 'Sign in to see your progress');
+      var a = el('tdPollCta');
+      if (a) { a.classList.remove('is-muted'); a.classList.add('primary'); }
+      setCta('tdPollCta', 'Sign in', '/login/');
+      var s = el('tdSub');
+      if (s) s.textContent = 'Your session expired. Sign in again to see your own card.';
+    }
+    function sessionExpiredStandings() {
+      setChip('tdStandChip', 'Sign in', 'warn');
+      setText('tdStandNote', 'Your session expired. Sign in again to see your rank.');
+    }
+
     function start() {
       bindClicks();
       if (!token()) {
@@ -1076,14 +1096,27 @@
       // the day-sensitive modules wait on it. The rest start immediately.
       var clock = loadServerNow();
       clock.then(renderDate);
-      clock.then(loadPoll);
       clock.then(loadTrivia);
 
-      var me = get('/api/auth/me', true).then(function (d) { return (d && d.user) || null; })
-        .catch(function () { return null; });
+      /* TODAY_SESSION_EXPIRED_20261130: /polls/featured and /polls/leaderboard are
+       * optionalAuth, which serves a dead token the ANONYMOUS reply with 200. So a
+       * member whose token was rejected and could not be refreshed was shown
+       * "Closed" and "25 ranked" as if that were their own state. /auth/me is the
+       * one member-only call: a 401/403 there (after authFetch's refresh attempt)
+       * means the session is gone, and the quiz and standings say so. */
+      var who = get('/api/auth/me', true).then(function (d) { return { user: (d && d.user) || null }; },
+        function (e) { return { user: null, expired: !!(e && (e.status === 401 || e.status === 403)) }; });
+      var me = who.then(function (s) { return s.user; });
 
+      var polled = clock.then(loadPoll);
+      Promise.all([polled.catch(function () {}), who]).then(function (o) {
+        if (o[1].expired) sessionExpiredPoll();
+      });
       me.then(renderWho);
-      me.then(loadStandings);
+      who.then(function (s) {
+        var p = loadStandings(s.user);
+        if (s.expired) Promise.resolve(p).then(sessionExpiredStandings, sessionExpiredStandings);
+      });
       loadCommunity();
       loadPicks();
 
