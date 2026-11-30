@@ -24,6 +24,18 @@
     { key: 'contests', t: 'Contest updates', s: 'Your finish and final standings when a contest you entered is graded.' },
     { key: 'awards', t: 'Awards and achievements', s: 'Awards you earn and congratulations on your milestones.' }
   ];
+  // NOTIFICATION_EMAILS_ALL_TYPES_20261130: every other notification type gets an email switch too.
+  var EMAIL_ONLY = [
+    { key: 'likes', t: 'Likes', s: 'When someone likes your post or pick.' },
+    { key: 'following', t: 'People you follow', s: 'New picks, threads, posts and grades from cappers and threads you follow.' },
+    { key: 'daily_quiz', t: 'Daily quiz', s: 'When a new daily quiz is ready.' },
+    { key: 'gaming', t: 'Challenges and gaming', s: 'Challenges you get or send, match results and league results.' },
+    { key: 'marketplace', t: 'Purchases, wallet and payouts', s: 'New picks from passes you bought, sales, tips, transfers, wallet updates and contest prizes.' },
+    { key: 'moderation', t: 'Moderation notices', s: 'When a moderator takes action on your forum post or thread.' },
+    { key: 'support', t: 'Support replies', s: 'Replies to your support requests and grading reports.' },
+    { key: 'account_notices', t: 'Account and system notices', s: 'Notices about your account from TrustMyRecord.' },
+    { key: 'other_alerts', t: 'Everything else', s: 'Any other alert in your bell, including new kinds we add later.' }
+  ];
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -148,6 +160,12 @@
                 '<div class="acct-cells"><div class="acct-cell" role="cell"><span class="acct-cell-l">In app</span>' + sw('acctN-' + a.key, v.on, a.t + ' in app') + '</div>' +
                 '<div class="acct-cell" role="cell"><span class="acct-cell-l">Email</span>' + sw('acctNE-' + a.key, !!(email.alerts && email.alerts[a.key]), a.t + ' by email', email.available === false) + '</div></div></div>';
             }).join('') +
+            EMAIL_ONLY.map(function (a) {
+              return '<div class="acct-row" role="row"><div role="cell"><span class="acct-row-t">' + esc(a.t) + '</span>' +
+                '<span class="acct-row-s">' + esc(a.s) + '</span></div>' +
+                '<div class="acct-cells"><div class="acct-cell none" role="cell"></div>' +
+                '<div class="acct-cell" role="cell"><span class="acct-cell-l">Email</span>' + sw('acctNE-' + a.key, !!(email.alerts && email.alerts[a.key]), a.t + ' by email', email.available === false) + '</div></div></div>';
+            }).join('') +
             '<div class="acct-row" role="row"><div role="cell"><span class="acct-row-t">Direct messages</span>' +
               '<span class="acct-row-s">When a member sends you a message. Messages always show in your inbox.</span></div>' +
               '<div class="acct-cells"><div class="acct-cell none" role="cell"></div>' +
@@ -217,7 +235,7 @@
       });
     });
 
-    ALERTS.forEach(function (a) {
+    ALERTS.concat(EMAIL_ONLY).forEach(function (a) {
       var cb = document.getElementById('acctNE-' + a.key);
       if (!cb) return;
       cb.addEventListener('change', function () {
