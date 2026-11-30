@@ -157,6 +157,18 @@
             font-weight: 600;
         }
 
+        select#heardAboutValue {
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            background: #e7eef9;
+            color: #101625;
+            padding: 16px 18px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            min-height: 52px;
+        }
+
         .message {
             display: none;
             margin: 0 0 16px;
@@ -370,6 +382,19 @@
                 <div class="field">
                     <label for="confirmValue">Confirm Password</label>
                     <input id="confirmValue" type="password" autocomplete="new-password" required>
+                </div>
+                <div class="field">
+                    <label for="heardAboutValue">How did you hear about us? <span style="text-transform:none;letter-spacing:0;font-weight:600;opacity:.7">(optional)</span></label>
+                    <select id="heardAboutValue">
+                        <option value="">Choose one</option>
+                        <option value="google_search">Google or another search engine</option>
+                        <option value="ai_chatbot">ChatGPT or another AI assistant</option>
+                        <option value="social_media">X, Instagram, TikTok, Facebook or YouTube</option>
+                        <option value="forum_reddit">A forum or Reddit</option>
+                        <option value="friend_referral">A friend told me</option>
+                        <option value="capper_content">A capper I follow</option>
+                        <option value="other">Other</option>
+                    </select>
                 </div>
 
                 <div class="field" style="margin-bottom:18px;padding:13px 15px;border-radius:14px;border:1px solid rgba(255,143,143,0.35);background:rgba(255,107,107,0.08);">
