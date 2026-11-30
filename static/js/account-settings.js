@@ -146,14 +146,18 @@
                 (v.partial ? ' <span class="acct-chip" title="Some forum reply alerts are off on the Notifications page">Partly on</span>' : '') +
                 '</span><span class="acct-row-s">' + esc(a.s) + '</span></div>' +
                 '<div class="acct-cells"><div class="acct-cell" role="cell"><span class="acct-cell-l">In app</span>' + sw('acctN-' + a.key, v.on, a.t + ' in app') + '</div>' +
-                '<div class="acct-cell none" role="cell"></div></div></div>';
+                '<div class="acct-cell" role="cell"><span class="acct-cell-l">Email</span>' + sw('acctNE-' + a.key, !!(email.alerts && email.alerts[a.key]), a.t + ' by email', email.available === false) + '</div></div></div>';
             }).join('') +
+            '<div class="acct-row" role="row"><div role="cell"><span class="acct-row-t">Direct messages</span>' +
+              '<span class="acct-row-s">When a member sends you a message. Messages always show in your inbox.</span></div>' +
+              '<div class="acct-cells"><div class="acct-cell none" role="cell"></div>' +
+              '<div class="acct-cell" role="cell"><span class="acct-cell-l">Email</span>' + sw('acctE-messages', email.messages !== false, 'Direct messages by email', email.available === false) + '</div></div></div>' +
             '<div class="acct-row" role="row"><div role="cell"><span class="acct-row-t">TMR announcements and product updates</span>' +
               '<span class="acct-row-s">' + esc(ann.locked ? ann.locked_reason : (email.available === false ? 'Add an email address to your account to get these.' : 'New features, contests and occasional news from TrustMyRecord, by email.')) + '</span></div>' +
               '<div class="acct-cells"><div class="acct-cell none" role="cell"></div>' +
               '<div class="acct-cell" role="cell"><span class="acct-cell-l">Email</span>' + sw('acctE-announcements', !!ann.on, 'Announcements by email', ann.locked || email.available === false) + '</div></div></div>' +
           '</div>' +
-          '<p class="acct-essential">' + ICON.shield + '<span>Security and account notices, direct messages, purchases, payouts and support replies are always delivered. More forum alert controls are on the <a href="/notifications/">Notifications page</a>.</span></p>' +
+          '<p class="acct-essential">' + ICON.shield + '<span>Security and account notices, direct messages, purchases, payouts and support replies always reach your bell. Email alerts arrive a few minutes later and skip anything you already read on the site. More forum alert controls are on the <a href="/notifications/">Notifications page</a>.</span></p>' +
         '</div>' +
       '</section>' +
       '</div></div>';
@@ -211,6 +215,22 @@
           if (next) { var chip = cb.closest('.acct-row').querySelector('.acct-chip'); if (chip) chip.remove(); }
         });
       });
+    });
+
+    ALERTS.forEach(function (a) {
+      var cb = document.getElementById('acctNE-' + a.key);
+      if (!cb) return;
+      cb.addEventListener('change', function () {
+        var on = cb.checked, alerts = {};
+        alerts[a.key] = on;
+        save('notifications', { email: { alerts: alerts } }, function () { cb.checked = !on; });
+      });
+    });
+
+    var dm = document.getElementById('acctE-messages');
+    if (dm) dm.addEventListener('change', function () {
+      var on = dm.checked;
+      save('notifications', { email: { messages: on } }, function () { dm.checked = !on; });
     });
 
     var e = document.getElementById('acctE-announcements');
