@@ -154,7 +154,8 @@ async function measure(opts) {
   if (opts.hideAfterSettle) { hidden = true; d.dispatchEvent(new w.Event('visibilitychange')); await flush(); }
   await run(seconds * 1000);
   const intervals = [...timers.values()].filter((t) => t.every).map((t) => t.o + '@' + t.ms + 'ms');
-  const result = { ...c, by, intervals, fetched: fetched.slice(), liveTimers: timers.size, window: w };
+  // advance(ms): keep the virtual clock running after the measured minute.
+  const result = { ...c, by, intervals, fetched: fetched.slice(), liveTimers: timers.size, window: w, advance: run };
   return result;
 }
 

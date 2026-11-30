@@ -45,5 +45,42 @@ const flush = async () => { for (let i = 0; i < 3; i++) await new Promise((r) =>
     check('tmr-share: ordinary post share buttons stay', d.querySelectorAll('[data-share-type="post"]').length === 3000);
   }
 
+  // ---- sportsbook-production-fix-persist-reliability.js: blank-board recovery tick ----
+  // Every second it read gamesListContainer.innerText (a forced style + layout
+  // pass and a text walk over the whole board in a browser) even when the board
+  // plainly had cards, and kept doing it in a background tab.
+  {
+    const games = [];
+    for (let i = 0; i < 16; i++) games.push({ id: 'g' + i, sport_key: 'americanfootball_nfl', home_team: 'Home ' + i, away_team: 'Away ' + i,
+      commence_time: '2026-12-01T01:00:00Z', has_sportsbook_odds: true,
+      market_groups: [{ key: 'h2h', label: 'Moneyline', items: [{ label: 'Home ' + i, odds: -120, price: -120 }, { label: 'Away ' + i, odds: 110, price: 110 }] }] });
+    const fx = '<section id="picks" class="page-section active"><h2 id="selectedSportTitle"></h2><span id="gamesCountBadge"></span>' +
+      '<div id="gamesListContainer"></div><div id="myPicksList"></div></section>';
+    // Count innerText reads; select NFL two seconds in; zero the count when the
+    // measured minute starts (the harness settles for 10 s first).
+    const probe = "console.log = console.warn = console.info = function () {};" +
+      "Object.defineProperty(HTMLElement.prototype, 'innerText', { configurable: true, get: function () {" +
+      " if (this.id === 'gamesListContainer') window.__boardTextReads = (window.__boardTextReads || 0) + 1; return this.textContent; } });" +
+      "setTimeout(function () { window.__tmrSelectSportBoard('NFL'); }, 2000);" +
+      "setTimeout(function () { window.__boardTextReads = 0; }, 9990);";
+    const run = (hidden) => measure({ url: 'https://trustmyrecord.com/sportsbook/', seconds: 60, extraBody: fx, fetchJson: { games, success: true },
+      hideAfterSettle: hidden, parts: [{ code: probe }, { file: 'static/js/sportsbook-production-fix-persist-reliability.js' }] });
+    const vis = await run(false);
+    const vw = vis.window, cards = () => vw.document.querySelectorAll('#gamesListContainer .tmr-market-card, #gamesListContainer .market-card, #gamesListContainer .game-card').length;
+    check('sportsbook: test board rendered (16 games)', (vw.TMR.currentGames || []).length === 16 && cards() > 0, 'cards ' + cards());
+    const reads = vw.__boardTextReads || 0;
+    check('sportsbook: a rendered board is not re-read with innerText every second', reads <= 2, 'board innerText reads in a visible minute: ' + reads);
+    const hid = await run(true);
+    check('sportsbook: no board innerText reads in a background tab', (hid.window.__boardTextReads || 0) === 0,
+      'reads in a hidden minute: ' + (hid.window.__boardTextReads || 0));
+    // Recovery still works: blank the board while visible and it comes back.
+    vw.document.getElementById('gamesListContainer').innerHTML = '';
+    await new Promise((r) => setImmediate(r));
+    check('sportsbook: board blanked for the recovery check', cards() === 0);
+    await vis.advance(3000);
+    check('sportsbook: a blanked board is still rebuilt within 3 s', cards() > 0, 'cards ' + cards());
+    check('sportsbook: no script errors', vis.errors.length === 0 && hid.errors.length === 0, vis.errors.concat(hid.errors).join(' | '));
+  }
+
   process.exit(failures ? 1 : 0);
 })();
