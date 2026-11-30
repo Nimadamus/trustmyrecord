@@ -45,9 +45,12 @@ function makeApi(state) {
     const p = new URL(url).pathname;
     calls.push(p);
     const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body, headers: { get: () => null } });
+    if (state.status && state.status[p]) return json(state.status[p], { error: 'status ' + state.status[p] });
     if (state.allStatus) return json(state.allStatus, { error: 'unavailable' });
     switch (true) {
-      case p === '/api/auth/me': return json(200, { user: { username: 'member1', display_name: 'Member One' } });
+      case p === '/api/auth/me': return json(200, { user: state.throwingName
+        ? { username: 'member1', get display_name() { throw new Error('display_name getter threw'); } }
+        : { username: 'member1', display_name: 'Member One' } });
       case p === '/api/sim-archive/mine': return json(200, {
         items: state.badSim ? [GOOD_SIM, BAD_SIM] : [GOOD_SIM],
         summary: { graded: state.badSim ? 1 : 0, hits: state.badSim ? 1 : 0, misses: 0, pending: 1 },
@@ -135,6 +138,28 @@ async function check(name, fn) {
     const { root, w } = await boot({ allStatus: 401 });
     assert.ok(/Log in to see your dashboard/.test(root.textContent), 'no Log in gate for a dead session: ' + root.textContent.slice(0, 80));
     assert.ok(!retryBtn(root), 'Retry shown for a dead session');
+    w.close();
+  });
+
+  for (const st of [503, 429]) {
+    await check('a dead session while /sim-archive/mine answers ' + st + ' (requireEnabled/readLimiter run before auth) gets Log in, not Retry', async () => {
+      const { root, w } = await boot({ status: { '/api/auth/me': 401, '/api/premium/me': 401, '/api/sim-archive/mine': st, '/api/picks/activation-status': 401 } });
+      assert.ok(/Log in to see your dashboard/.test(root.textContent), 'no Log in gate: ' + root.textContent.trim().slice(0, 80));
+      assert.ok(!retryBtn(root), 'Retry shown for a dead session (it can never succeed)');
+      w.close();
+    });
+  }
+
+  await check('an outage where /auth/me is 503 and the archive is 503 still shows Retry', async () => {
+    const { root, w } = await boot({ status: { '/api/auth/me': 503, '/api/premium/me': 401, '/api/sim-archive/mine': 503 } });
+    assert.ok(retryBtn(root), 'no Retry during an outage of /auth/me');
+    w.close();
+  });
+
+  await check('a throw inside the greeting (me.then) is caught: no unhandled rejection', async () => {
+    const { w, unhandled } = await boot({ throwingName: true });
+    await settle();
+    assert.ok(!unhandled.some((m) => /display_name getter threw/.test(m)), 'unhandled: ' + unhandled.join(' | '));
     w.close();
   });
 

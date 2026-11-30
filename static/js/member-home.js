@@ -127,7 +127,10 @@
   function load() {
   var authErrs = [];
   var me = soft(getAuth('/auth/me'), authErrs);
-  var mine = soft(getAuth('/sim-archive/mine'), authErrs);
+  /* /sim-archive/mine runs requireEnabled (503) and readLimiter (429) BEFORE authenticateToken
+     (routes/simArchive.js:151), so for a dead session it can answer 503/429 instead of 401. */
+  var mineErrs = [];
+  var mine = soft(getAuth('/sim-archive/mine'), mineErrs);
   var prem = soft(getAuth('/premium/me'), authErrs);
   var picks = soft(getAuth('/picks/activation-status'));
 
@@ -138,7 +141,7 @@
     var name = u.display_name || u.displayName || u.username;
     if (t && name) { t.textContent = 'Welcome back, '; t.appendChild(el('em', null, name + '.')); }
     return u;
-  });
+  }).catch(function () { /* the greeting is cosmetic; the dashboard below still renders */ });
 
   return Promise.all([me, mine, prem, picks]).then(function (res) {
     var m = res[0], sims = res[1], p = res[2], pk = res[3];
@@ -146,7 +149,8 @@
       /* MEMBER_HOME_OUTAGE_20261130: only a 401/403 on every call (authFetch already
          tried the refresh) means a dead session. A 5xx, a timeout or a network error
          is an outage: show the Retry card, never "Log in". */
-      var dead = authErrs.length && authErrs.every(function (e) { return e && (e.status === 401 || e.status === 403); });
+      var dead = authErrs.length && authErrs.every(function (e) { return e && (e.status === 401 || e.status === 403); }) &&
+        mineErrs.every(function (e) { return e && (e.status === 401 || e.status === 403 || e.status === 429 || e.status === 503); });
       return dead ? gate() : failed();
     }
     var user = (m && (m.user || m)) || {};
