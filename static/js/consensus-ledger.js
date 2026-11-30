@@ -87,11 +87,50 @@
       '<div class="cl-table-wrap"><table class="cl-table cl-ledger"><caption class="cl-sr">Recent majority side snapshots, newest first</caption><thead><tr><th scope="col">Frozen</th><th scope="col">Game</th><th scope="col">Market</th><th scope="col">Side</th><th scope="col">Share</th><th scope="col">Handicappers</th><th scope="col">Result</th><th scope="col">Snapshot hash</th></tr></thead>' +
       '<tbody data-ledger-rows>' + ledgerRows(d.rows) + '</tbody></table></div>' +
       '<div class="cl-actions">' + (d.next_before_id ? '<button type="button" class="btn btn-outline" data-more>Load older snapshots</button>' : '') +
-      '<a class="btn btn-outline" data-export href="' + esc(exportUrl) + '" rel="nofollow">Download the ledger (JSON, 1,000 rows per page)</a></div>' +
+      '<a class="btn btn-outline" data-export href="' + esc(exportUrl) + '" rel="nofollow" download>Download the full ledger (JSON)</a></div>' +
       '<p class="cl-note" data-more-error role="status" hidden></p>' +
       '<p class="cl-note cl-muted">As of ' + esc(pacific(d.as_of)) + ' &middot; ledger digest <code data-digest>' + esc(d.digest) + '</code></p>';
     var more = body.querySelector('[data-more]');
     if (more) more.addEventListener('click', loadMore);
+    var exp = body.querySelector('[data-export]');
+    if (exp) exp.addEventListener('click', downloadAll);
+  }
+
+  // The export API is paged (1,000 rows per page). The download button walks next_after_id and
+  // saves one file with every row at this as_of, so the digest can be checked against all of it.
+  function downloadAll(ev) {
+    if (typeof Blob === 'undefined' || !window.URL || !URL.createObjectURL) return; // plain link: first page
+    ev.preventDefault();
+    var link = ev.currentTarget;
+    if (link.getAttribute('aria-busy') === 'true') return;
+    var msg = body.querySelector('[data-more-error]');
+    if (msg) { msg.hidden = true; msg.textContent = ''; }
+    link.setAttribute('aria-busy', 'true');
+    var all = []; var head = null;
+    function page(after) {
+      var url = API + '/consensus/ledger/export?as_of=' + encodeURIComponent(state.asOf) + (after != null ? '&after_id=' + encodeURIComponent(after) : '');
+      return fetch(url, { credentials: 'omit' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (d) {
+          if (head && d.digest !== head.digest) throw new Error('digest changed');
+          head = head || d;
+          Array.prototype.push.apply(all, d.rows || []);
+          return d.next_after_id != null ? page(d.next_after_id) : null;
+        });
+    }
+    page(null)
+      .then(function () {
+        var out = { label: head.label, freeze_point: head.freeze_point, as_of: head.as_of, digest: head.digest, snapshots: head.snapshots, rows: all };
+        var href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+        var a = document.createElement('a');
+        a.href = href; a.download = 'tmr-consensus-ledger-' + String(head.as_of).replace(/[:.]/g, '-') + '.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(href); }, 60000);
+      })
+      .catch(function () {
+        if (msg) { msg.textContent = 'The download did not finish. Press the button to retry.'; msg.hidden = false; }
+      })
+      .then(function () { link.removeAttribute('aria-busy'); });
   }
 
   function loadMore(ev) {

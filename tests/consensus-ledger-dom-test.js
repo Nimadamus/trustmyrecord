@@ -94,6 +94,30 @@ async function check(name, fn) {
     assert.strictEqual(btn.disabled, false);
   });
 
+  await check('full-ledger download follows next_after_id and saves every row in one file', async () => {
+    const pages = { '': { rows: [row(1), row(2)], next_after_id: 2 }, 2: { rows: [row(3), row(4)], next_after_id: 4 }, 4: { rows: [row(5)], next_after_id: null } };
+    const seen = [];
+    const w = await page((url) => {
+      if (!/\/ledger\/export/.test(url)) return ok(full)();
+      const m = String(url).match(/after_id=(\d+)/); const k = m ? m[1] : '';
+      seen.push(k);
+      return ok(Object.assign({ label: 'not proven', freeze_point: 'T-60', as_of: full.as_of, digest: full.digest, snapshots: 5, page_size: 2 }, pages[k]))();
+    });
+    let saved = null;
+    w.Blob = function (parts) { this.text = parts.join(''); };
+    w.URL.createObjectURL = (b) => { saved = b; return 'blob:x'; };
+    w.URL.revokeObjectURL = () => {};
+    const link = w.document.querySelector('[data-export]');
+    assert.ok(link && /full ledger/i.test(link.textContent), 'export control does not offer the full ledger');
+    link.click();
+    for (let i = 0; i < 10; i++) await tick();
+    assert.deepStrictEqual(seen, ['', '2', '4'], 'did not walk every export page');
+    assert.ok(saved, 'no file was saved');
+    const out = JSON.parse(saved.text);
+    assert.deepStrictEqual(out.rows.map((r) => r.id), [1, 2, 3, 4, 5]);
+    assert.strictEqual(out.digest, full.digest); assert.strictEqual(out.snapshots, 5);
+  });
+
   await check('API down: the whole ledger section (heading included) is hidden', async () => {
     const w = await page(down);
     const s = w.document.getElementById('consensus-ledger');
