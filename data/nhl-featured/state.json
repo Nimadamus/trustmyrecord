@@ -30893,9 +30893,17 @@
      }
     },
     "injuries": {
-     "at": "2026-11-30T16:20:06Z",
+     "at": "2026-11-30T17:20:02Z",
      "data": {
       "away": [
+       {
+        "date": "2026-11-30",
+        "name": "Logan Stankoven",
+        "pos": "C",
+        "return": "2026-11-30",
+        "status": "Day-To-Day",
+        "type": "Undisclosed"
+       },
        {
         "date": "2026-11-29",
         "name": "Nikolaj Ehlers",
@@ -30947,7 +30955,7 @@
         "type": "Lower Body"
        },
        {
-        "date": "2026-11-24",
+        "date": "2026-11-30",
         "name": "Pavel Dorofeyev",
         "pos": "RW",
         "return": "2026-11-30",
@@ -30958,7 +30966,7 @@
      }
     },
     "model": {
-     "at": "2026-11-30T16:50:01Z",
+     "at": "2026-11-30T17:20:02Z",
      "data": {
       "drivers": [
        {
@@ -30990,20 +30998,20 @@
        "away": "Brandon Bussi",
        "home": "Joonas Korpisalo"
       },
-      "ot": 0.227,
+      "ot": 0.228,
       "puckline": {
-       "away_minus_1_5": 0.415,
-       "home_minus_1_5": 0.189
+       "away_minus_1_5": 0.403,
+       "home_minus_1_5": 0.197
       },
       "score": {
-       "away": 3.39,
-       "home": 2.52
+       "away": 3.34,
+       "home": 2.54
       },
       "sims": 10000,
       "so": 0.098,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.9,
+       "mean": 5.88,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -31012,13 +31020,13 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.645,
-       "home": 0.355
+       "away": 0.635,
+       "home": 0.365
       }
      }
     },
     "odds": {
-     "at": "2026-11-30T16:50:01Z",
+     "at": "2026-11-30T17:20:02Z",
      "data": {
       "book": "DraftKings",
       "ml": {
@@ -31036,16 +31044,16 @@
        }
       },
       "total": {
-       "over": 111,
+       "over": 110,
        "point": 6.5,
-       "under": -132
+       "under": -131
       }
      }
     }
    },
    "date": "2026-11-30",
    "et_time": "7:00 PM",
-   "hash": "d158cdeee64e2202",
+   "hash": "4e4e48adbd889627",
    "headline": "Hurricanes vs. Rangers Preview, Prediction, Stats and Trends",
    "home": "NYR",
    "logos": {
@@ -31077,9 +31085,9 @@
      }
     },
     "total": {
-     "over": 111,
+     "over": 110,
      "point": 6.5,
-     "under": -132
+     "under": -131
     }
    },
    "pt_time": "4:00 PM",
@@ -31158,7 +31166,7 @@
    "state": "FUT",
    "teaser": "The Hurricanes are 8-1-1 in their last 10 games, with 43 goals for and 22 against.",
    "title": "Hurricanes vs. Rangers Prediction, Odds & Preview (Nov 30, 2026)",
-   "updated": "2026-11-30T16:50:01Z",
+   "updated": "2026-11-30T17:20:02Z",
    "validation": null
   }
  }
