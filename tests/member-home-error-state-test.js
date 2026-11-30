@@ -45,6 +45,7 @@ function makeApi(state) {
     const p = new URL(url).pathname;
     calls.push(p);
     const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body, headers: { get: () => null } });
+    if (state.allStatus) return json(state.allStatus, { error: 'unavailable' });
     switch (true) {
       case p === '/api/auth/me': return json(200, { user: { username: 'member1', display_name: 'Member One' } });
       case p === '/api/sim-archive/mine': return json(200, {
@@ -120,6 +121,20 @@ async function check(name, fn) {
     assert.strictEqual(api.calls.filter((c) => c === '/api/sim-archive/mine').length, before + 1, 'Retry did not refetch');
     assert.ok(root.querySelector('.mh2-grid .mh2-col'), 'dashboard not rendered after Retry');
     assert.ok(!retryBtn(root), 'error still showing after a good Retry');
+    w.close();
+  });
+
+  await check('API outage (every endpoint 503) shows the Retry card, not "Log in to see your dashboard"', async () => {
+    const { root, w } = await boot({ allStatus: 503 });
+    assert.ok(!/Log in to see your dashboard/.test(root.textContent), 'a signed-in member was told to log in during an API outage');
+    assert.ok(retryBtn(root), 'no Retry button during an API outage');
+    w.close();
+  });
+
+  await check('a dead session (every member call 401 after refresh) still gets the Log in gate', async () => {
+    const { root, w } = await boot({ allStatus: 401 });
+    assert.ok(/Log in to see your dashboard/.test(root.textContent), 'no Log in gate for a dead session: ' + root.textContent.slice(0, 80));
+    assert.ok(!retryBtn(root), 'Retry shown for a dead session');
     w.close();
   });
 

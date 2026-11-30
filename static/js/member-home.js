@@ -44,7 +44,7 @@
   function getPublic(path) {
     return withTimeout(fetch(BASE + path, { credentials: 'omit' }), 15000).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
   }
-  function soft(p) { return p.then(function (v) { return v; }, function () { return null; }); }
+  function soft(p, errs) { return p.then(function (v) { return v; }, function (e) { if (errs) errs.push(e); return null; }); }
   function pacificMonth() {
     try { return Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'numeric' }).format(new Date())); }
     catch (e) { return new Date().getMonth() + 1; }
@@ -125,9 +125,10 @@
   }
 
   function load() {
-  var me = soft(getAuth('/auth/me'));
-  var mine = soft(getAuth('/sim-archive/mine'));
-  var prem = soft(getAuth('/premium/me'));
+  var authErrs = [];
+  var me = soft(getAuth('/auth/me'), authErrs);
+  var mine = soft(getAuth('/sim-archive/mine'), authErrs);
+  var prem = soft(getAuth('/premium/me'), authErrs);
   var picks = soft(getAuth('/picks/activation-status'));
 
   me.then(function (m) {
@@ -142,8 +143,11 @@
   return Promise.all([me, mine, prem, picks]).then(function (res) {
     var m = res[0], sims = res[1], p = res[2], pk = res[3];
     if (m === null && sims === null && p === null) {
-      // All three authed calls failed: likely a dead session.
-      return gate();
+      /* MEMBER_HOME_OUTAGE_20261130: only a 401/403 on every call (authFetch already
+         tried the refresh) means a dead session. A 5xx, a timeout or a network error
+         is an outage: show the Retry card, never "Log in". */
+      var dead = authErrs.length && authErrs.every(function (e) { return e && (e.status === 401 || e.status === 403); });
+      return dead ? gate() : failed();
     }
     var user = (m && (m.user || m)) || {};
     var items = (sims && sims.items) || [];
