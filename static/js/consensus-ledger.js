@@ -1,0 +1,111 @@
+/* CONSENSUS_LEDGER_20261130 (W-09/W-22): renders the public T-60 consensus snapshot ledger
+   from GET /api/consensus/ledger into #consensus-ledger on /consensus/.
+   Read only. Every number comes from the API response; nothing is computed into a claim here.
+   The label is always "Not proven". */
+(function () {
+  'use strict';
+  var root = document.getElementById('consensus-ledger');
+  if (!root) return;
+  var API = (window.CONFIG && window.CONFIG.api && window.CONFIG.api.baseUrl) || 'https://api.trustmyrecord.com/api';
+  API = String(API).replace(/\/+$/, '');
+  var body = root.querySelector('[data-ledger-body]');
+  var state = { asOf: null, nextBefore: null };
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(v, d) { return v == null || !isFinite(v) ? '-' : Number(v).toFixed(d == null ? 1 : d); }
+  function signed(v) { return v == null ? '-' : (v > 0 ? '+' : '') + num(v); }
+  function pct(v) { return v == null ? '-' : signed(v) + '%'; }
+  function ci(c) { return c && c.length === 2 ? pct(c[0]) + ' to ' + pct(c[1]) : 'n too small'; }
+  function rec(b) { return b.w + '-' + b.l + (b.p ? '-' + b.p : ''); }
+  function pacific(iso) {
+    if (!iso) return '-';
+    try {
+      return new Date(iso).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT';
+    } catch (e) { return iso; }
+  }
+  function sideLabel(r) {
+    var s = r.side.replace(/_/g, ' ');
+    if (r.market === 'moneyline') return s + ' ML' + (r.price != null ? ' (' + (r.price > 0 ? '+' : '') + r.price + ')' : '');
+    if (r.line != null) return s + ' ' + (r.market === 'spread' && r.line > 0 ? '+' : '') + r.line;
+    return s;
+  }
+
+  function statCard(title, b, note) {
+    return '<div class="cl-stat"><div class="cl-stat-k">' + esc(title) + '</div>' +
+      '<div class="cl-stat-v">' + esc(rec(b)) + '</div>' +
+      '<div class="cl-stat-s">n = ' + esc(b.n) + ' graded &middot; ROI ' + esc(pct(b.roi_pct)) + '</div>' +
+      '<div class="cl-stat-s">95% CI ' + esc(ci(b.roi_ci95_pct)) + '</div>' +
+      '<div class="cl-stat-s cl-muted">' + esc(note || (b.ci_spans_zero === false ? 'CI clears zero; still not proven' : 'CI spans zero: not proven')) + '</div></div>';
+  }
+  function breakdownTable(title, rows) {
+    var h = '<div class="cl-table-wrap"><table class="cl-table" data-breakdown="' + esc(title) + '"><caption>' + esc(title) + ' (majority side)</caption>' +
+      '<thead><tr><th>' + esc(title) + '</th><th>Snapshots</th><th>n graded</th><th>Record</th><th>ROI</th><th>95% CI</th></tr></thead><tbody>';
+    rows.forEach(function (b) {
+      h += '<tr><td>' + esc(b.key) + '</td><td>' + esc(b.snapshots) + '</td><td>' + esc(b.n) + '</td><td>' + esc(rec(b)) + '</td><td>' + esc(pct(b.roi_pct)) + '</td><td>' + esc(ci(b.roi_ci95_pct)) + '</td></tr>';
+    });
+    return h + '</tbody></table></div>';
+  }
+  function ledgerRows(rows) {
+    return rows.map(function (r) {
+      var res = r.result === 'not_gradable' ? 'not gradable' : r.result;
+      return '<tr data-id="' + esc(r.id) + '"><td>' + esc(pacific(r.frozen_at)) + '</td><td>' + esc((r.league ? r.league + ' ' : '') + r.game) +
+        '<div class="cl-muted">starts ' + esc(pacific(r.start_at)) + '</div></td><td>' + esc(r.market + (r.period && r.period !== 'game' ? ' ' + r.period : '')) +
+        '</td><td>' + esc(sideLabel(r)) + '</td><td>' + esc(r.majority_share == null ? '-' : num(r.majority_share) + '%') + '</td><td>' + esc(r.handicappers) +
+        '</td><td class="cl-res cl-res-' + esc(r.result) + '">' + esc(res) + (r.final_score ? '<div class="cl-muted">' + esc(r.final_score) + '</div>' : '') +
+        '</td><td><code title="' + esc(r.snapshot_hash) + '">' + esc(String(r.snapshot_hash || '').slice(0, 12)) + '</code></td></tr>';
+    }).join('');
+  }
+
+  function render(d) {
+    var s = d.summary; var c = d.counts.majority;
+    state.asOf = d.as_of; state.nextBefore = d.next_before_id;
+    var exportUrl = API + '/consensus/ledger/export?as_of=' + encodeURIComponent(d.as_of) + '&download=1';
+    body.innerHTML =
+      '<div class="cl-meta"><span class="cl-badge" data-label>' + esc(d.label === 'not proven' ? 'Not proven' : d.label) + '</span>' +
+      '<span>' + esc(d.snapshots) + ' snapshots across ' + esc(d.games) + ' games since ' + esc(pacific(d.first_frozen_at)) + '</span></div>' +
+      '<div class="cl-stats">' +
+        statCard('Majority side, all', s.majority_all) +
+        statCard('Majority side, last 30 days', s.majority_last30d) +
+        statCard('Minority side, all', s.minority_all) +
+      '</div>' +
+      '<p class="cl-note">Majority snapshots: ' + esc(c.snapshots) + ' frozen, ' + esc(c.won + c.lost + c.push) + ' graded, ' + esc(c.pending) + ' waiting for a final score, ' +
+        esc(c.not_gradable) + ' not gradable (team totals, first halves, or no final found). ' +
+        (s.price_assumed_pct != null ? esc(s.price_assumed_pct) + '% of graded rows had no stated price and use an assumed -110.' : '') + '</p>' +
+      '<div class="cl-grid">' + breakdownTable('League', d.by_league) + breakdownTable('Market', d.by_market) + '</div>' +
+      '<h3 class="cl-h3">Recent snapshots</h3>' +
+      '<div class="cl-table-wrap"><table class="cl-table cl-ledger"><thead><tr><th>Frozen</th><th>Game</th><th>Market</th><th>Side</th><th>Share</th><th>Handicappers</th><th>Result</th><th>Snapshot hash</th></tr></thead>' +
+      '<tbody data-ledger-rows>' + ledgerRows(d.rows) + '</tbody></table></div>' +
+      '<div class="cl-actions">' + (d.next_before_id ? '<button type="button" class="btn btn-outline" data-more>Load older snapshots</button>' : '') +
+      '<a class="btn btn-outline" data-export href="' + esc(exportUrl) + '" rel="nofollow">Download the full ledger (JSON)</a></div>' +
+      '<p class="cl-note cl-muted">As of ' + esc(pacific(d.as_of)) + ' &middot; ledger digest <code data-digest>' + esc(d.digest) + '</code></p>';
+    var more = body.querySelector('[data-more]');
+    if (more) more.addEventListener('click', loadMore);
+  }
+
+  function loadMore(ev) {
+    var btn = ev.currentTarget; btn.disabled = true;
+    fetch(API + '/consensus/ledger?limit=20&as_of=' + encodeURIComponent(state.asOf) + '&before_id=' + encodeURIComponent(state.nextBefore), { credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        body.querySelector('[data-ledger-rows]').insertAdjacentHTML('beforeend', ledgerRows(d.rows));
+        state.nextBefore = d.next_before_id;
+        if (d.next_before_id) btn.disabled = false; else btn.remove();
+      })
+      .catch(function () { btn.disabled = false; });
+  }
+
+  root.setAttribute('aria-busy', 'true');
+  fetch(API + '/consensus/ledger?limit=20', { credentials: 'omit' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) { render(d); root.setAttribute('data-state', 'ready'); })
+    .catch(function () {
+      // No internal disclaimers: an unavailable live module closes up silently.
+      var live = root.querySelector('[data-ledger-live]'); if (live) live.hidden = true;
+      root.setAttribute('data-state', 'error');
+    })
+    .then(function () { root.removeAttribute('aria-busy'); });
+})();
