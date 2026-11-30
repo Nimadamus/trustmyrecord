@@ -14,6 +14,8 @@
  *
  *   NODE_PATH=<dir with playwright> node tests/browser/<test>.js
  *   TMR_BROWSER_OUT=<dir> sets where screenshots go (default: OS temp dir).
+ *   TMR_REAL_FONTS=1 fetches the real Google fonts instead of stubbing them.
+ *   TMR_HASHED_AS_BUILT=1 serves committed hashed ds assets instead of their source.
  */
 'use strict';
 const http = require('http');
@@ -45,6 +47,11 @@ function startServer(extra) {
     if (routes[p]) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(routes[p]); return; }
     let f = path.join(ROOT, p);
     if (!f.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
+    /* Hashed design system assets (<name>.<sha12>.<ext>) are built from their source by
+       scripts/build_ds_assets.py in CI on push. Serve the source so a test sees the edit it
+       is checking. TMR_HASHED_AS_BUILT=1 serves the committed hashed bytes instead. */
+    const hm = !process.env.TMR_HASHED_AS_BUILT && /^(.*)\.[0-9a-f]{12}\.(css|js)$/.exec(f);
+    if (hm && fs.existsSync(hm[1] + '.' + hm[2])) f = hm[1] + '.' + hm[2];
     try { if (fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); } catch (e) { /* 404 below */ }
     fs.readFile(f, (err, buf) => {
       if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('not found'); return; }
@@ -130,6 +137,8 @@ async function openPage(browser, origin, url, opts) {
       if (!r) { log.unmocked.push(req.method() + ' ' + u.pathname + u.search); return route.fulfill({ status: 404, headers: cors(), contentType: 'application/json', body: '{"error":"Not found"}' }); }
       return route.fulfill({ status: r.status, headers: cors(), contentType: 'application/json', body: JSON.stringify(r.body) });
     }
+    /* TMR_REAL_FONTS=1 loads the real Google web fonts, so header widths match production. */
+    if (process.env.TMR_REAL_FONTS && /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return route.continue();
     log.stubbedThirdParty++;
     const ext = path.extname(u.pathname).toLowerCase();
     const ct = req.resourceType() === 'stylesheet' || ext === '.css' ? 'text/css' : req.resourceType() === 'script' || ext === '.js' ? 'application/javascript'
