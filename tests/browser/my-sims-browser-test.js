@@ -1,7 +1,8 @@
 /**
  * Real-browser test for /my-sims/ (MY_SIMS_FILTERS_THEME_20261130) at desktop
  * 1366x768 and mobile 390x844 (touch): filter buttons by click / tap, the empty
- * filter message, and text contrast on the cards in dark and light themes.
+ * filter message, and text contrast on the cards and the hero h1 in dark and
+ * light themes.
  *
  *   NODE_PATH=<dir with playwright> node tests/browser/my-sims-browser-test.js
  */
@@ -26,6 +27,32 @@ const CONTRAST = () => {
   });
   return { worst: Math.round(worst * 100) / 100, where };
 };
+
+/* MEMBER_UI_FIXES_20261130: the hero sits on a gradient + photo stage, so the
+   computed background says nothing. Measure the pixels: screenshot the h1 box with
+   its text hidden, decode the PNG in the page (canvas), and compare the rendered
+   text colour with the mean background luminance. */
+async function heroContrast(page) {
+  const h1 = page.locator('#msRoot h1, .ms-hero h1').first();
+  if (!(await h1.count())) return { ratio: 0, where: 'no hero h1' };
+  const info = await h1.evaluate((e) => { const cs = getComputedStyle(e); return { fill: cs.webkitTextFillColor || cs.color, inline: e.getAttribute('style') || '' }; });
+  await h1.scrollIntoViewIfNeeded();
+  const box = await h1.boundingBox();
+  await h1.evaluate((e) => { e.dataset.vis = e.style.visibility; e.style.visibility = 'hidden'; });
+  const png = (await page.screenshot({ clip: box })).toString('base64');
+  await h1.evaluate((e) => { e.style.visibility = e.dataset.vis; });
+  return page.evaluate(async ({ png, info }) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const L = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    let sum = 0, n = 0; for (let i = 0; i < d.length; i += 4) { sum += L(d[i], d[i + 1], d[i + 2]); n++; }
+    const bg = sum / n, t = (info.fill.match(/[\d.]+/g) || []).map(Number), fg = L(t[0], t[1], t[2]);
+    return { ratio: Math.round(((Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05)) * 100) / 100, where: 'text ' + info.fill + ' on mean bg luminance ' + bg.toFixed(3) + (info.inline ? ' inline style: ' + info.inline : '') };
+  }, { png, info });
+}
 
 (async () => {
   const C = H.checker();
@@ -54,6 +81,8 @@ const CONTRAST = () => {
       C.check(tag + ': no horizontal overflow', (await H.overflowX(page)) === 0, (await H.overflowX(page)) + 'px');
       const dark = await page.evaluate(CONTRAST);
       C.check(tag + ': dark theme text contrast >= 4.5', dark.worst >= 4.5, dark.worst + ' at ' + dark.where);
+      const heroD = await heroContrast(page);
+      C.check(tag + ': dark theme hero h1 contrast >= 4.5', heroD.ratio >= 4.5, heroD.ratio + ': ' + heroD.where);
       await H.shot(page, tag + '-dark');
       C.check(tag + ': no page errors', log.pageErrors.length === 0, log.pageErrors.join(' | '));
       let lt = await H.longTasks(page, 200);
@@ -70,6 +99,8 @@ const CONTRAST = () => {
       C.check(tag + ': light theme applied', (await page.getAttribute('html', 'data-tmr-theme')) === 'light');
       const light = await page.evaluate(CONTRAST);
       C.check(tag + ': light theme text contrast >= 4.5', light.worst >= 4.5, light.worst + ' at ' + light.where);
+      const heroL = await heroContrast(page);
+      C.check(tag + ': light theme hero h1 contrast >= 4.5', heroL.ratio >= 4.5, heroL.ratio + ': ' + heroL.where);
       await H.shot(page, tag);
       await ctx.close();
 

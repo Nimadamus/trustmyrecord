@@ -24,7 +24,9 @@
         }
         hero.classList.add('aplus-hero');
         h1.classList.add('aplus-h1');
-        h1.style.setProperty('color', '#fff', 'important'); h1.style.setProperty('-webkit-text-fill-color', '#fff', 'important');
+        heroInk(h1);
+        /* the account appearance can switch the theme after load */
+        if (window.MutationObserver) new MutationObserver(function () { heroInk(h1); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tmr-theme'] });
         var st = document.createElement('div');
         st.className = 'aplus-stage';
         st.setAttribute('aria-hidden', 'true');
@@ -42,6 +44,13 @@
     function ink(k) { if (k.classList.contains('aplus-h1')) return; k.classList.add('aplus-inkfix'); k.style.setProperty('color', '#dbe6f7', 'important'); k.style.setProperty('-webkit-text-fill-color', '#dbe6f7', 'important'); }
     // ACCOUNT_SETTINGS_20261115: these repaint light panels dark; a member on the Light appearance wants them light.
     function lightTheme() { return document.documentElement.getAttribute('data-tmr-theme') === 'light'; }
+    /* MEMBER_UI_FIXES_20261130: the stage is dark only in the dark theme. In the Light appearance
+       tmr-theme-light.css turns .aplus-hero light and inks h1.aplus-h1 #07182A, which an inline
+       white !important overrode (white on light blue, about 1.6:1 on /my-sims/). */
+    function heroInk(h1) {
+        if (lightTheme()) { h1.style.removeProperty('color'); h1.style.removeProperty('-webkit-text-fill-color'); return; }
+        h1.style.setProperty('color', '#fff', 'important'); h1.style.setProperty('-webkit-text-fill-color', '#fff', 'important');
+    }
     function darkfix() {
         if (!document.body || !document.body.classList.contains('tmr-aplus') || lightTheme()) return;
         var skip = /^(IMG|SVG|CANVAS|VIDEO|PICTURE|IFRAME|path|I|svg)$/;
