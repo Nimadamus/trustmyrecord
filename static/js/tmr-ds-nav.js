@@ -1116,3 +1116,25 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
     } catch (e) {}
 })();
+
+/* FIRST_TOUCH_20261130: record where a visitor first arrived from, on every page
+   that loads this shared script (homepage included). Same record and key as
+   static/js/analytics.js captureFirstTouch(), which only 86 pages load, so a
+   visitor who landed on the homepage from a forum link reached /register/ with
+   only an internal referrer and the real source was lost. First visit wins. */
+(function () {
+    try {
+        if (localStorage.getItem('tmr_first_touch')) return;
+        var params = new URLSearchParams(window.location.search);
+        var touch = {
+            referrer: (document.referrer || '').slice(0, 500),
+            landing: (window.location.pathname + window.location.search).slice(0, 500),
+            ts: new Date().toISOString()
+        };
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'].forEach(function (key) {
+            var value = params.get(key);
+            if (value) touch[key] = value.slice(0, 500);
+        });
+        localStorage.setItem('tmr_first_touch', JSON.stringify(touch));
+    } catch (e) { /* storage unavailable */ }
+})();
