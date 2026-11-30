@@ -101,7 +101,7 @@ html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-mainnav > .ds-menu > button {
   border: 0 !important;
   box-shadow: none !important;
   background: none !important;
-  font-family: "Barlow Condensed", "Segoe UI", Arial, sans-serif !important;
+  font-family: "Barlow Condensed", "TMR Nav Fallback W", "TMR Nav Fallback M", "TMR Nav Fallback A", sans-serif !important;
   font-weight: 600 !important;
   /* THE HOMEPAGE'S OWN NUMBERS, not a scaled approximation of them.
      tmr-concept-a.css - the file the shared navbar was copied out of - sets the
@@ -167,6 +167,33 @@ html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-logo .mk {
   border: 0 !important;
   box-shadow: none !important;
 }
+/* The lockup's FACE when Anton is not there yet (MEMBER_UI_FIXES_20261130). The
+   wordmark is Anton, a condensed face, and every page requests it with
+   display=swap. Until it arrives, or when the font request fails, the stack fell
+   through to Barlow Condensed (not loaded on most pages), then Inter, then the
+   system sans, which sets TRUSTMYRECORD about 60% wider: 236px against 147px at
+   1366, 220px against 137px at 390. That pushed the wordmark under the burger at
+   390 and, at 1366, grew the lockup until the centred link row spilled back over
+   it. These faces are the system sans scaled to Anton's width, so the lockup
+   keeps its production footprint on every platform whether or not the web font
+   loads. With Anton loaded nothing changes: Anton stays first. size-adjust is
+   measured against Anton at weight 900 and 0.01em tracking, as the bar sets it. */
+@font-face{font-family:'TMR Lockup Fallback M';src:local('Arial'),local('Helvetica');size-adjust:68%}
+@font-face{font-family:'TMR Lockup Fallback A';src:local('Roboto');size-adjust:67%}
+@font-face{font-family:'TMR Lockup Fallback W';src:local('Segoe UI');size-adjust:77%}
+html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-logo .wd,
+html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-logo .wd * {
+  font-family: Anton, "TMR Lockup Fallback M", "TMR Lockup Fallback A", "TMR Lockup Fallback W", sans-serif !important;
+}
+/* Same failure, same fix, for the link labels. They are Barlow Condensed and fall
+   back to Segoe UI or Arial, which set the row about 30% wider (841px of label
+   against 611px at 1366, signed in). At 1366 that overran the row and, the row
+   being centred, put PICKS BOARD on the wordmark and TMR PRO on Log in. Scaled to
+   Barlow Condensed 600 with the bar's 0.07em tracking taken out; used by the item
+   face in section 3 and the account chip in section 6. */
+@font-face{font-family:'TMR Nav Fallback W';src:local('Segoe UI');size-adjust:75%}
+@font-face{font-family:'TMR Nav Fallback M';src:local('Arial'),local('Helvetica');size-adjust:69%}
+@font-face{font-family:'TMR Nav Fallback A';src:local('Roboto');size-adjust:68%}
 /* The lockup's BOX, not just its colour. .ds-logo is an <a>, so a page that
    pads its links pads the lockup: /account/ and /dashboard/ rendered it 68px
    tall against the homepage's 40, /feed/ 60px, each on its own padding. The
@@ -317,7 +344,7 @@ html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .v2nav-coins #navCoinBalance {
    The value is the approved one (14.5px on the base bar, riding the same
    --home-nav-scale ramp), so nothing moves where nothing was broken. */
 html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .v2nav-menu > .v2nav-user {
-  font-family: "Barlow Condensed", "Segoe UI", Arial, sans-serif !important;
+  font-family: "Barlow Condensed", "TMR Nav Fallback W", "TMR Nav Fallback M", "TMR Nav Fallback A", sans-serif !important;
   font-size: calc(14.5px * var(--home-nav-scale, 1)) !important;
   font-weight: 800 !important;
   letter-spacing: 0 !important;
