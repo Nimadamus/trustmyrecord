@@ -31,6 +31,7 @@
     "test:member-home": "node tests/member-home-error-state-test.js",
     "test:my-sims": "node tests/my-sims-filters-theme-test.js",
     "test:today": "node tests/today-member-auth-test.js && node tests/today-card-test.js",
+    "test:poll-cost": "node tests/poll-observer-cost-test.js",
     "test:uprofile": "node tests/u-profile-edge-fallback-test.mjs",
     "verify:uprofile-live": "node tests/u-profile-live-proof.cjs",
     "test:prerender-isolation": "python tests/prerender-run-isolation-test.py",
