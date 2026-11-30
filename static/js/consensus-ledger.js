@@ -43,9 +43,9 @@
   }
   function breakdownTable(title, rows) {
     var h = '<div class="cl-table-wrap"><table class="cl-table" data-breakdown="' + esc(title) + '"><caption>' + esc(title) + ' (majority side)</caption>' +
-      '<thead><tr><th>' + esc(title) + '</th><th>Snapshots</th><th>n graded</th><th>Record</th><th>ROI</th><th>95% CI</th></tr></thead><tbody>';
+      '<thead><tr><th scope="col">' + esc(title) + '</th><th scope="col">Snapshots</th><th scope="col">n graded</th><th scope="col">Record</th><th scope="col">ROI</th><th scope="col">95% CI</th></tr></thead><tbody>';
     rows.forEach(function (b) {
-      h += '<tr><td>' + esc(b.key) + '</td><td>' + esc(b.snapshots) + '</td><td>' + esc(b.n) + '</td><td>' + esc(rec(b)) + '</td><td>' + esc(pct(b.roi_pct)) + '</td><td>' + esc(ci(b.roi_ci95_pct)) + '</td></tr>';
+      h += '<tr><th scope="row">' + esc(b.key) + '</th><td>' + esc(b.snapshots) + '</td><td>' + esc(b.n) + '</td><td>' + esc(rec(b)) + '</td><td>' + esc(pct(b.roi_pct)) + '</td><td>' + esc(ci(b.roi_ci95_pct)) + '</td></tr>';
     });
     return h + '</tbody></table></div>';
   }
@@ -63,24 +63,32 @@
   function render(d) {
     var s = d.summary; var c = d.counts.majority;
     state.asOf = d.as_of; state.nextBefore = d.next_before_id;
+    var badge = '<span class="cl-badge" data-label>' + esc(d.label === 'not proven' ? 'Not proven' : d.label) + '</span>';
+    if (!d.snapshots) {
+      body.innerHTML = '<div class="cl-meta">' + badge + '</div>' +
+        '<p class="cl-note" data-empty>No snapshots have been published yet. The first ones appear here once a frozen game starts.</p>';
+      return;
+    }
     var exportUrl = API + '/consensus/ledger/export?as_of=' + encodeURIComponent(d.as_of) + '&download=1';
+    var noteParts = ['Majority snapshots: ' + esc(c.snapshots) + ' frozen, ' + esc(c.won + c.lost + c.push) + ' graded, ' + esc(c.pending) + ' waiting for a final score, ' +
+      esc(c.not_gradable) + ' not gradable (team totals, first halves, or no final found).'];
+    if (s.price_assumed_pct != null) noteParts.push(esc(s.price_assumed_pct) + '% of graded rows had no stated price and use an assumed -110.');
     body.innerHTML =
-      '<div class="cl-meta"><span class="cl-badge" data-label>' + esc(d.label === 'not proven' ? 'Not proven' : d.label) + '</span>' +
-      '<span>' + esc(d.snapshots) + ' snapshots across ' + esc(d.games) + ' games since ' + esc(pacific(d.first_frozen_at)) + '</span></div>' +
+      '<div class="cl-meta">' + badge +
+      '<span>' + esc(d.snapshots) + ' snapshots across ' + esc(d.games) + ' games' + (d.first_frozen_at ? ' since ' + esc(pacific(d.first_frozen_at)) : '') + '</span></div>' +
       '<div class="cl-stats">' +
         statCard('Majority side, all', s.majority_all) +
         statCard('Majority side, last 30 days', s.majority_last30d) +
         statCard('Minority side, all', s.minority_all) +
       '</div>' +
-      '<p class="cl-note">Majority snapshots: ' + esc(c.snapshots) + ' frozen, ' + esc(c.won + c.lost + c.push) + ' graded, ' + esc(c.pending) + ' waiting for a final score, ' +
-        esc(c.not_gradable) + ' not gradable (team totals, first halves, or no final found). ' +
-        (s.price_assumed_pct != null ? esc(s.price_assumed_pct) + '% of graded rows had no stated price and use an assumed -110.' : '') + '</p>' +
+      '<p class="cl-note">' + noteParts.join(' ') + '</p>' +
       '<div class="cl-grid">' + breakdownTable('League', d.by_league) + breakdownTable('Market', d.by_market) + '</div>' +
       '<h3 class="cl-h3">Recent snapshots</h3>' +
-      '<div class="cl-table-wrap"><table class="cl-table cl-ledger"><thead><tr><th>Frozen</th><th>Game</th><th>Market</th><th>Side</th><th>Share</th><th>Handicappers</th><th>Result</th><th>Snapshot hash</th></tr></thead>' +
+      '<div class="cl-table-wrap"><table class="cl-table cl-ledger"><caption class="cl-sr">Recent majority side snapshots, newest first</caption><thead><tr><th scope="col">Frozen</th><th scope="col">Game</th><th scope="col">Market</th><th scope="col">Side</th><th scope="col">Share</th><th scope="col">Handicappers</th><th scope="col">Result</th><th scope="col">Snapshot hash</th></tr></thead>' +
       '<tbody data-ledger-rows>' + ledgerRows(d.rows) + '</tbody></table></div>' +
       '<div class="cl-actions">' + (d.next_before_id ? '<button type="button" class="btn btn-outline" data-more>Load older snapshots</button>' : '') +
-      '<a class="btn btn-outline" data-export href="' + esc(exportUrl) + '" rel="nofollow">Download the full ledger (JSON)</a></div>' +
+      '<a class="btn btn-outline" data-export href="' + esc(exportUrl) + '" rel="nofollow">Download the ledger (JSON, 1,000 rows per page)</a></div>' +
+      '<p class="cl-note" data-more-error role="status" hidden></p>' +
       '<p class="cl-note cl-muted">As of ' + esc(pacific(d.as_of)) + ' &middot; ledger digest <code data-digest>' + esc(d.digest) + '</code></p>';
     var more = body.querySelector('[data-more]');
     if (more) more.addEventListener('click', loadMore);
@@ -88,6 +96,8 @@
 
   function loadMore(ev) {
     var btn = ev.currentTarget; btn.disabled = true;
+    var msg = body.querySelector('[data-more-error]');
+    if (msg) { msg.hidden = true; msg.textContent = ''; }
     fetch(API + '/consensus/ledger?limit=20&as_of=' + encodeURIComponent(state.asOf) + '&before_id=' + encodeURIComponent(state.nextBefore), { credentials: 'omit' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
@@ -95,7 +105,10 @@
         state.nextBefore = d.next_before_id;
         if (d.next_before_id) btn.disabled = false; else btn.remove();
       })
-      .catch(function () { btn.disabled = false; });
+      .catch(function () {
+        btn.disabled = false;
+        if (msg) { msg.textContent = 'Older snapshots did not load. Press the button to retry.'; msg.hidden = false; }
+      });
   }
 
   root.setAttribute('aria-busy', 'true');
@@ -103,8 +116,9 @@
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (d) { render(d); root.setAttribute('data-state', 'ready'); })
     .catch(function () {
-      // No internal disclaimers: an unavailable live module closes up silently.
+      // No internal disclaimers: an unavailable live module closes up silently, heading and all.
       var live = root.querySelector('[data-ledger-live]'); if (live) live.hidden = true;
+      root.hidden = true;
       root.setAttribute('data-state', 'error');
     })
     .then(function () { root.removeAttribute('aria-busy'); });

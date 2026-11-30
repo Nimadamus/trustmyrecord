@@ -1,0 +1,106 @@
+/**
+ * CONSENSUS_LEDGER_R2_20261130 (W-09/W-22 review F6) -- runs static/js/consensus-ledger.js against
+ * the real /consensus/ markup in jsdom with a stubbed fetch, and checks accessibility and states:
+ *   - every th has a scope and every table has a caption;
+ *   - an empty ledger says so plainly (never "since -", no trailing space in the note);
+ *   - a failed "Load older snapshots" shows a visible message and re-enables the button;
+ *   - when the API is down the whole ledger section (heading included) is hidden.
+ *
+ *   JSDOM_MODULE=C:/Users/BL/_tmrperf/node_modules/jsdom node tests/consensus-ledger-dom-test.js
+ */
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const { JSDOM } = require(process.env.JSDOM_MODULE || 'jsdom');
+
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'consensus', 'index.html'), 'utf8');
+const js = fs.readFileSync(path.join(root, 'static', 'js', 'consensus-ledger.js'), 'utf8');
+const section = html.match(/<section[^>]+id="consensus-ledger"[\s\S]*?<\/section>/)[0];
+
+const blk = (o) => Object.assign({ n: 3, w: 2, l: 1, p: 0, roi_pct: 4.2, roi_ci95_pct: [-20.1, 28.5], ci_spans_zero: true, snapshots: 4, label: 'not proven' }, o || {});
+const row = (id) => ({ id, frozen_at: '2026-11-29T20:00:00Z', start_at: '2026-11-29T21:00:00Z', league: 'NBA', game: 'A @ B', market: 'spread', period: 'game',
+  side: 'home', is_majority: true, majority_share: 62, handicappers: 8, line: -3.5, price: -110, result: 'won', final_score: '99-104', snapshot_hash: 'a'.repeat(64) });
+const full = {
+  label: 'not proven', freeze_point: 'T-60', as_of: '2026-11-30T22:00:00.000Z', digest: 'd'.repeat(64), snapshots: 4, games: 2,
+  first_frozen_at: '2026-11-21T23:13:00Z', last_frozen_at: '2026-11-29T20:00:00Z',
+  counts: { majority: { snapshots: 4, won: 2, lost: 1, push: 0, void: 0, not_gradable: 0, pending: 1 } },
+  summary: { majority_all: blk(), majority_last30d: blk(), minority_all: blk({ n: 1, w: 0, l: 1, roi_ci95_pct: null }), price_assumed_pct: 25 },
+  by_league: [Object.assign({ key: 'NBA' }, blk())], by_market: [Object.assign({ key: 'spread/game' }, blk())],
+  rows: [row(9), row(8)], next_before_id: 8,
+};
+const empty = {
+  label: 'not proven', freeze_point: 'T-60', as_of: '2026-11-30T22:00:00.000Z', digest: 'e'.repeat(64), snapshots: 0, games: 0,
+  first_frozen_at: null, last_frozen_at: null,
+  counts: { majority: { snapshots: 0, won: 0, lost: 0, push: 0, void: 0, not_gradable: 0, pending: 0 } },
+  summary: { majority_all: blk({ n: 0, w: 0, l: 0, roi_pct: null, roi_ci95_pct: null, ci_spans_zero: null, snapshots: 0 }),
+    majority_last30d: blk({ n: 0, w: 0, l: 0, roi_pct: null, roi_ci95_pct: null, ci_spans_zero: null, snapshots: 0 }),
+    minority_all: blk({ n: 0, w: 0, l: 0, roi_pct: null, roi_ci95_pct: null, ci_spans_zero: null, snapshots: 0 }), price_assumed_pct: null },
+  by_league: [], by_market: [], rows: [], next_before_id: null,
+};
+
+const tick = () => new Promise((r) => setTimeout(r, 20));
+async function page(fetchImpl) {
+  const dom = new JSDOM('<!doctype html><html><body>' + section + '</body></html>', { runScripts: 'outside-only', url: 'http://127.0.0.1/consensus/' });
+  const w = dom.window;
+  w.CONFIG = { api: { baseUrl: 'http://127.0.0.1/api' } };
+  w.fetch = fetchImpl;
+  w.eval(js);
+  for (let i = 0; i < 5; i++) await tick();
+  return w;
+}
+const ok = (body) => () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(JSON.parse(JSON.stringify(body))) });
+const down = () => Promise.resolve({ ok: false, status: 503, json: () => Promise.resolve({}) });
+
+let failed = 0;
+async function check(name, fn) {
+  try { await fn(); console.log('  PASS  ' + name); } catch (e) { failed++; console.log('  FAIL  ' + name + '\n        ' + e.message); }
+}
+
+(async () => {
+  await check('tables: every th has a scope, every table has a caption', async () => {
+    const w = await page(ok(full));
+    const d = w.document;
+    assert.strictEqual(d.getElementById('consensus-ledger').getAttribute('data-state'), 'ready');
+    const ths = [...d.querySelectorAll('#consensus-ledger th')];
+    assert.ok(ths.length >= 20, 'th count ' + ths.length);
+    const bad = ths.filter((t) => !['col', 'row'].includes(t.getAttribute('scope')));
+    assert.strictEqual(bad.length, 0, bad.length + ' th without scope');
+    const tables = [...d.querySelectorAll('#consensus-ledger table')];
+    assert.ok(tables.length >= 3);
+    tables.forEach((t) => assert.ok(t.querySelector('caption') && t.querySelector('caption').textContent.trim(), 'table without caption'));
+  });
+
+  await check('empty ledger: plain empty state, never "since -", no trailing space in the note', async () => {
+    const w = await page(ok(empty));
+    const d = w.document;
+    const text = d.getElementById('consensus-ledger').textContent.replace(/\s+/g, ' ');
+    assert.ok(!/since -/.test(text), 'shows "since -"');
+    assert.ok(/No snapshots have been published yet/.test(text), 'no empty state text');
+    d.querySelectorAll('.cl-note').forEach((p) => assert.strictEqual(p.textContent, p.textContent.trim(), 'note has leading/trailing space: ' + JSON.stringify(p.textContent.slice(-20))));
+  });
+
+  await check('failed "Load older snapshots" shows a visible message and re-enables the button', async () => {
+    let calls = 0;
+    const w = await page(() => (++calls === 1 ? ok(full)() : Promise.reject(new Error('net down'))));
+    const d = w.document;
+    const btn = d.querySelector('[data-more]');
+    assert.ok(btn, 'no Load more button');
+    btn.click();
+    for (let i = 0; i < 5; i++) await tick();
+    const msg = d.querySelector('[data-more-error]');
+    assert.ok(msg && !msg.hidden && msg.textContent.trim().length > 10, 'no visible load-more error');
+    assert.ok(/status|alert/.test(msg.getAttribute('role') || ''), 'message is not announced');
+    assert.strictEqual(btn.disabled, false);
+  });
+
+  await check('API down: the whole ledger section (heading included) is hidden', async () => {
+    const w = await page(down);
+    const s = w.document.getElementById('consensus-ledger');
+    assert.strictEqual(s.getAttribute('data-state'), 'error');
+    assert.strictEqual(s.hidden, true, 'section still visible with its heading');
+  });
+
+  console.log('consensus-ledger-dom-test: ' + (failed ? failed + ' failed' : 'all passed'));
+  process.exit(failed ? 1 : 0);
+})();
