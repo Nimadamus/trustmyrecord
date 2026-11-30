@@ -7,8 +7,9 @@
  *   - tmr-sitewide.js: late [data-tmr-username] nodes get badged; observer cost
  *     while a live region mutates beside a large DOM (CDP ScriptDuration).
  *   - /sportsbook/: the visible board renders rows, a sport tab tap/click
- *     switches the board, the legacy recovery reads innerText only when the
- *     hidden legacy container is blank, and repaints it.
+ *     switches the board, the pending-picks label reads once, and the legacy
+ *     board (opened by selectSportAndShowGames) is not re-read while it has
+ *     cards, is left alone in a hidden tab and is repainted when blanked.
  *
  *   NODE_PATH=<dir with playwright> node tests/browser/polling-browser-test.js
  */
@@ -99,8 +100,12 @@ function sbApi() {
       await page.waitForTimeout(600);
       C.check(tag + ': late foreign shares removed (nested and direct)', await page.locator('#foreign2, #foreign3').count() === 0);
       C.check(tag + ': late username node badged within 600 ms', (await page.getAttribute('#u1', 'data-tmr-badge-attached')) === '1');
-      const badges = await page.locator('.tmr-team-badge').count();
-      console.log('  visible team badges: ' + badges + ' (users API answers the real { user: { favorite_teams } } shape; tmr-sitewide reads data.favorite_teams at the top level)');
+      // MEMBER_UI_FIXES_20261130: the users API answers { user: { favorite_teams } }
+      // (trustmyrecord-backend routes/users.js GET /:username). Both username nodes get a
+      // visible Boston Celtics badge.
+      await page.waitForTimeout(400);
+      const badges = await page.locator('.tmr-team-badge:visible').evaluateAll((e) => e.map((x) => (x.getAttribute('title') || '') + '|' + x.textContent.trim()));
+      C.check(tag + ': favourite team badge shows on both username nodes', badges.length >= 2 && badges.every((b) => /Celtics|BOS/i.test(b)), JSON.stringify(badges));
 
       // Own share opens its menu on tap/click.
       await press(page.locator('#own'));
@@ -149,17 +154,41 @@ function sbApi() {
         C.check(tag + ': sport tab tap target >= 32px tall', box && box.height >= 32, box ? Math.round(box.height) + 'px' : 'none');
         await H.shot(page, tag + ' nhl');
       } else C.check(tag + ': a visible NHL sport tab exists', false);
-      // Recovery: blank the legacy container; the 1 s check repaints from state.
-      const rec = await page.evaluate(() => new Promise((res) => {
-        const c = document.getElementById('gamesListContainer'); if (!c) return res(null);
-        const it = window.__it; c.innerHTML = '';
-        setTimeout(() => res({ reads: window.__it - it, cards: c.querySelectorAll('.tmr-market-card, .market-card, .game-card').length }), 2500);
-      }));
-      console.log('  legacy recovery after blanking: ' + JSON.stringify(rec));
-      // On the live page the legacy container sits in a display:none parent and is never filled
-      // (state.currentBoard stays empty: the visible board is #sbnBoardRows), so the recovery is a
-      // no-op. Assert it costs nothing: no innerText layout read on the hidden container.
-      C.check(tag + ': hidden legacy recovery costs no innerText reads', rec && rec.reads === 0 && legacy && !legacy.shown, JSON.stringify(rec));
+      // The pending-picks link reads its label once (sportsbook-v2.css adds a short
+      // ::after label at <=560px for a link it shrinks to font-size 0; once the embed
+      // moves the link into .sbn-util the full text shows again, so both read).
+      const linkName = await page.locator('.pending-picks-compact-link').first().ariaSnapshot().catch(() => '');
+      const linkAfter = await page.evaluate(() => { const a = document.querySelector('.pending-picks-compact-link'); return a ? getComputedStyle(a, '::after').content : ''; });
+      C.check(tag + ': pending picks link label is not duplicated', (linkName.match(/pending picks/gi) || []).length === 1 && /none|normal/.test(linkAfter), linkName.split(String.fromCharCode(10))[0] + ' ::after ' + linkAfter);
+      // Idle: the legacy container is hidden and empty until a legacy entry point opens it,
+      // and the 1 s recovery tick does nothing to it.
+      C.check(tag + ': legacy #gamesListContainer idle: hidden, no reads', legacy && !legacy.shown && legacy.cards === 0 && itSteady === 0, JSON.stringify(legacy) + ' reads ' + itSteady);
+      // MEMBER_UI_FIXES_20261130: the legacy board is NOT dead. "Open Board" (sportsbook
+      // index), the legacy sport tabs and sim-pick-prefill call window.selectSportAndShowGames,
+      // which shows #gamesListContainer and fills it. Exercise the E-02 recovery on that real
+      // path instead of on the idle hidden container, where it was a no-op.
+      const legacyOpen = await page.evaluate(async () => {
+        await window.selectSportAndShowGames('NHL');
+        await new Promise((r) => setTimeout(r, 2500));
+        const c = document.getElementById('gamesListContainer');
+        return { shown: !!c.offsetParent, cards: c.querySelectorAll('.tmr-market-card, .market-card, .game-card').length };
+      });
+      C.check(tag + ': legacy board opened by selectSportAndShowGames shows cards', legacyOpen.shown && legacyOpen.cards > 0, JSON.stringify(legacyOpen));
+      await H.shot(page, tag + ' legacy board');
+      const cards = 'document.getElementById("gamesListContainer").querySelectorAll(".tmr-market-card, .market-card, .game-card").length';
+      const it1 = await page.evaluate(() => window.__it);
+      await page.waitForTimeout(2500);
+      C.check(tag + ': legacy board with cards: no innerText reads in 2.5 s', (await page.evaluate(() => window.__it)) === it1);
+      // Background tab: blank it; nothing is read or repainted until the tab is visible again.
+      const hid = await page.evaluate((cardsExpr) => new Promise((res) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+        const c = document.getElementById('gamesListContainer'); const it = window.__it; c.innerHTML = '';
+        setTimeout(() => { const out = { reads: window.__it - it, cards: eval(cardsExpr) }; delete document.hidden; res(out); }, 2500);
+      }), cards);
+      C.check(tag + ': hidden tab: blanked legacy board not read or repainted', hid.reads === 0 && hid.cards === 0, JSON.stringify(hid));
+      await page.waitForTimeout(2500);
+      const back = await page.evaluate((cardsExpr) => eval(cardsExpr), cards);
+      C.check(tag + ': visible again: blanked legacy board rebuilt within 2.5 s', back > 0, 'cards ' + back);
       C.check(tag + ': no horizontal overflow', (await H.overflowX(page)) === 0, (await H.overflowX(page)) + 'px');
       C.check(tag + ': no page errors', log.pageErrors.length === 0, log.pageErrors.slice(0, 3).join(' | '));
       const lt2 = await H.longTasks(page, 200);
