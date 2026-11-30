@@ -112,10 +112,31 @@ async function check(name, fn) {
     p.w.close();
   });
 
-  await check('light theme (html[data-tmr-theme="light"]) keeps the light cards', async () => {
+  await check('light theme (html[data-tmr-theme="light"]): white cards with DARK, readable card text', async () => {
     const p = await boot([ITEMS.final], 'light');
-    const bg = p.w.getComputedStyle(p.root.querySelector('.ms-row')).backgroundColor;
+    const cs = (sel) => p.w.getComputedStyle(p.root.querySelector(sel));
+    const bg = cs('.ms-row').backgroundColor;
     assert.ok(/255, 255, 255|#fff/i.test(bg), '.ms-row background in light theme: ' + bg);
+    // WCAG contrast of each card text color against the white card. Light-on-white
+    // text (the dark theme's colors leaking into light mode) fails this.
+    const lum = (c) => {
+      const m = /^rgba?\((\d+), (\d+), (\d+)/.exec(c || ''); if (!m) return null;
+      const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(+m[1]) + 0.7152 * f(+m[2]) + 0.0722 * f(+m[3]);
+    };
+    const bad = [];
+    ['.ms-stat b', '.ms-match', '.ms-meta', '.ms-res'].forEach((sel) => {
+      if (!p.root.querySelector(sel)) return bad.push(sel + ' missing');
+      // jsdom does not inherit `color`: walk up to the first ancestor that sets one,
+      // as a browser would (that is where the dark theme's light text came from).
+      let n = p.root.querySelector(sel), c = '';
+      for (; n && n.nodeType === 1; n = n.parentElement) { c = p.w.getComputedStyle(n).color; if (/^rgb/.test(c)) break; }
+      const L = lum(c);
+      const ratio = L === null ? 0 : 1.05 / (L + 0.05);
+      if (L === null) bad.push(sel + ': no text color set by the page in light theme (inherits the dark theme light body text onto a white card)');
+      else if (ratio < 4.5) bad.push(sel + ' color "' + c + '" contrast ' + ratio.toFixed(2) + ':1 on white');
+    });
+    assert.deepStrictEqual(bad, []);
     p.w.close();
   });
 
