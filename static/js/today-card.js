@@ -346,18 +346,39 @@
       } catch (e) {}
     }
 
+    /* TODAY_MEMBER_AUTH_20261130
+     * authed === true       -> member-only endpoint, rejects with no session.
+     * authed === 'optional' -> optionalAuth endpoint (/polls/featured, /polls/leaderboard):
+     *                          send the token when there is one so the reply carries the
+     *                          member's own answers and rank; on a dead session fall back
+     *                          to the anonymous reply rather than an empty module.
+     * Authed calls go through TMRSession.authFetch (refresh on expiry / 401, retry once).
+     * It is looked up at call time: tmr-session.js loads after this file. */
+    function session() {
+      var S = window.TMRSession;
+      return (S && typeof S.authFetch === 'function') ? S : null;
+    }
     function get(path, authed) {
+      var S = session();
+      var signedIn = !!(token() || (S && S.hasTokens && S.hasTokens()));
+      if (authed === true && !signedIn) return Promise.reject(new Error('no token'));
+      var useAuth = !!authed && signedIn;
       var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
       var timer = setTimeout(function () { try { ctrl && ctrl.abort(); } catch (e) {} }, TIMEOUT_MS);
       var opts = { signal: ctrl ? ctrl.signal : undefined, headers: {} };
-      if (authed) {
-        var t = token();
-        if (!t) { clearTimeout(timer); return Promise.reject(new Error('no token')); }
-        opts.headers.Authorization = 'Bearer ' + t;
+      var req;
+      if (useAuth && S) {
+        req = S.authFetch(API + path, opts);
+      } else {
+        if (useAuth) opts.headers.Authorization = 'Bearer ' + token();
+        req = fetch(API + path, opts);
       }
-      return fetch(API + path, opts).then(function (r) {
+      return req.then(function (r) {
         clearTimeout(timer);
-        if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (!r.ok) {
+          if (authed === 'optional' && (r.status === 401 || r.status === 403)) return get(path, false);
+          throw new Error('HTTP ' + r.status);
+        }
         return r.json();
       }).catch(function (e) { clearTimeout(timer); throw e; });
     }
@@ -543,7 +564,7 @@
     }
 
     function loadPoll() {
-      return get('/api/polls/featured', false).then(function (d) {
+      return get('/api/polls/featured', 'optional').then(function (d) {
         var featured = d && d.featured;
         var res = pollState(featured, serverNow);
         var f = res.poll || featured || {};
@@ -580,8 +601,10 @@
         }
 
         // The questions give the preview list its rows. It is a nice-to-have:
-        // if it fails the module is still complete without it.
-        var qs = f.id ? get('/api/polls/' + f.id + '/game', true)
+        // if it fails the module is still complete without it. /polls/featured already
+        // embeds the same loadGame() payload for this viewer, so only fetch it if absent.
+        var embedded = f.game && Array.isArray(f.game.questions) ? f.game.questions : null;
+        var qs = embedded ? Promise.resolve(embedded) : f.id ? get('/api/polls/' + f.id + '/game', true)
           .then(function (g) { return (g && g.questions) || []; })
           .catch(function () { return []; }) : Promise.resolve([]);
 
@@ -887,7 +910,7 @@
     }
 
     function loadStandings(me) {
-      return get('/api/polls/leaderboard?limit=25', false).then(function (d) {
+      return get('/api/polls/leaderboard?limit=25', 'optional').then(function (d) {
         var rows = (d && d.leaderboard) || [];
         var list = el('tdStandList');
         if (!rows.length) {
@@ -899,6 +922,9 @@
         if (me && me.username) {
           mine = rows.filter(function (r) { return r.username === me.username; })[0] || null;
         }
+        // The backend returns the viewer's own row as `you` (authed call) even when
+        // they rank outside the rows returned.
+        if (!mine && d && d.you && d.you.rank) mine = d.you;
         if (mine) {
           setText('tdStatRank', '#' + nfmt(mine.rank));
           setText('tdStatPollPts', nfmt(mine.total_points));
@@ -917,7 +943,7 @@
 
         if (list) {
           list.innerHTML = top.map(function (r) {
-            var isMe = !!(me && r.username === me.username);
+            var isMe = r === mine || !!(me && r.username === me.username);
             return '<div class="td-lbrow' + (isMe ? ' me' : '') + '">' +
               '<span class="td-lb-rank">' + esc(r.rank) + '</span>' +
               avatarHTML(r.avatar_url, r.display_name || r.username) +
