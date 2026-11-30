@@ -1652,11 +1652,15 @@
             .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    var BADGE_SEL = '[data-tmr-username]:not([data-tmr-badge-attached])';
     window.TMR.attachUserBadges = function(rootSelector) {
         var root = rootSelector ? document.querySelector(rootSelector) : document;
         if (!root) return;
-        var nodes = root.querySelectorAll('[data-tmr-username]:not([data-tmr-badge-attached])');
-        nodes.forEach(function(node) {
+        badgeNodes(root.querySelectorAll(BADGE_SEL));
+    };
+
+    function badgeNodes(nodes) {
+        Array.prototype.forEach.call(nodes, function(node) {
             var username = node.getAttribute('data-tmr-username');
             if (!username) return;
             node.setAttribute('data-tmr-badge-attached', '1');
@@ -1665,7 +1669,16 @@
                 node.insertAdjacentHTML('beforeend', ' ' + badgeHtml(entry));
             });
         });
-    };
+    }
+
+    // POLL_OBSERVER_COST_20261130 (E-02): badge only what was added. A
+    // whole-page query after every burst of DOM changes scanned the full
+    // document on live pages; anything present at load was badged by autoRun.
+    function badgeWithin(el) {
+        if (!el.isConnected) return;
+        if (el.matches && el.matches(BADGE_SEL)) badgeNodes([el]);
+        if (el.firstElementChild) badgeNodes(el.querySelectorAll(BADGE_SEL));
+    }
 
     // Inject the .tmr-team-badge styles once globally so any page can use them.
     if (!document.getElementById('tmrTeamBadgeStyles')) {
@@ -1682,10 +1695,22 @@
     else autoRun();
     // Re-scan when feed/polls/forum lists hydrate. Throttled.
     var pending = false;
-    var observer = new MutationObserver(function() {
-        if (pending) return;
+    var added = [];
+    var observer = new MutationObserver(function(records) {
+        for (var i = 0; i < records.length; i++) {
+            var list = records[i].addedNodes;
+            for (var j = 0; list && j < list.length; j++) {
+                if (list[j].nodeType === 1) added.push(list[j]);
+            }
+        }
+        if (pending || !added.length) return;
         pending = true;
-        setTimeout(function() { pending = false; autoRun(); }, 250);
+        setTimeout(function() {
+            pending = false;
+            var batch = added;
+            added = [];
+            try { batch.forEach(badgeWithin); } catch (e) {}
+        }, 250);
     });
     if (document.body) observer.observe(document.body, { childList: true, subtree: true });
 })();

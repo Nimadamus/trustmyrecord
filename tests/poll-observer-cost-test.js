@@ -45,6 +45,37 @@ const flush = async () => { for (let i = 0; i < 3; i++) await new Promise((r) =>
     check('tmr-share: ordinary post share buttons stay', d.querySelectorAll('[data-share-type="post"]').length === 3000);
   }
 
+  // ---- tmr-sitewide.js: favorite-team badge re-scan ----
+  // After every burst of DOM changes it re-ran
+  // document.querySelectorAll('[data-tmr-username]:not([data-tmr-badge-attached])')
+  // over the whole page, though only the added nodes can hold a new username.
+  {
+    let users = '';
+    for (let i = 0; i < 3000; i++) users += '<div class="post"><a href="/u/x' + i + '" data-tmr-username="x' + i + '">x' + i + '</a><p>t <b>x</b></p></div>';
+    const r = await measure({ scripts: ['static/js/tmr-sitewide.js'], seconds: 60, mutateEveryMs: 1000, extraBody: users, storage: ME });
+    check('tmr-sitewide: no whole-document query per DOM change (60 changes in a minute)', r.docQSA === 0,
+      'whole-document queries ' + r.docQSA + ', observer callbacks ' + r.observerCalls);
+    check('tmr-sitewide: no script errors', r.errors.length === 0, r.errors.join(' | '));
+    const w = r.window, d = w.document;
+    check('tmr-sitewide: names on the page at load were badged', d.querySelectorAll('[data-tmr-badge-attached]').length === 3000);
+    const box = d.createElement('div');
+    box.innerHTML = '<div class="reply"><span><a data-tmr-username="bob" id="lateNested">bob</a></span></div>';
+    d.getElementById('main').appendChild(box);
+    const solo = d.createElement('a'); solo.setAttribute('data-tmr-username', 'carol'); solo.id = 'lateSolo';
+    d.getElementById('main').appendChild(solo);
+    await flush();
+    await r.advance(1000);
+    check('tmr-sitewide: a name inside markup added later is still badged', d.getElementById('lateNested').hasAttribute('data-tmr-badge-attached'));
+    check('tmr-sitewide: a name element added on its own is still badged', d.getElementById('lateSolo').hasAttribute('data-tmr-badge-attached'));
+    check('tmr-sitewide: TMR.attachUserBadges() still scans the whole page on demand', (function () {
+      const x = d.createElement('a'); x.setAttribute('data-tmr-username', 'dave'); x.id = 'manual';
+      d.getElementById('main').appendChild(x);
+      x.removeAttribute('data-tmr-badge-attached');
+      w.TMR.attachUserBadges();
+      return x.hasAttribute('data-tmr-badge-attached');
+    })());
+  }
+
   // ---- sportsbook-production-fix-persist-reliability.js: blank-board recovery tick ----
   // Every second it read gamesListContainer.innerText (a forced style + layout
   // pass and a text walk over the whole board in a browser) even when the board
