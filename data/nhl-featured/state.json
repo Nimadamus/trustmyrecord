@@ -31592,9 +31592,17 @@
      }
     },
     "injuries": {
-     "at": "2026-12-01T13:50:06Z",
+     "at": "2026-12-01T15:50:01Z",
      "data": {
       "away": [
+       {
+        "date": "2026-12-01",
+        "name": "Martin Necas",
+        "pos": "C",
+        "return": "2026-12-03",
+        "status": "Out",
+        "type": "Upper Body"
+       },
        {
         "date": "2026-11-09",
         "name": "Josh Manson",
@@ -31617,14 +31625,6 @@
         "pos": "LW",
         "return": "2026-12-08",
         "status": "Injured Reserve",
-        "type": "Upper Body"
-       },
-       {
-        "date": "2026-11-29",
-        "name": "Martin Necas",
-        "pos": "C",
-        "return": "2026-12-01",
-        "status": "Day-To-Day",
         "type": "Upper Body"
        }
       ],
@@ -31649,7 +31649,7 @@
      }
     },
     "model": {
-     "at": "2026-12-01T15:35:35Z",
+     "at": "2026-12-01T15:50:01Z",
      "data": {
       "drivers": [
        {
@@ -31665,7 +31665,7 @@
         "label": "Goaltending"
        },
        {
-        "detail": "Boston Bruins run a 22.5% power play against a 83.9% kill; Colorado Avalanche run 19.6% against 78.9%. Roughly 2.7 and 4.4 power plays are expected.",
+        "detail": "Boston Bruins run a 22.5% power play against a 83.9% kill; Colorado Avalanche run 19.6% against 78.9%. Roughly 2.8 and 4.4 power plays are expected.",
         "label": "Special teams"
        },
        {
@@ -31678,20 +31678,20 @@
        "home": "Jeremy Swayman"
       },
       "named_goalies": {},
-      "ot": 0.243,
+      "ot": 0.247,
       "puckline": {
-       "away_minus_1_5": 0.313,
-       "home_minus_1_5": 0.267
+       "away_minus_1_5": 0.315,
+       "home_minus_1_5": 0.262
       },
       "score": {
-       "away": 3.08,
-       "home": 2.9
+       "away": 3,
+       "home": 2.81
       },
       "sims": 10000,
-      "so": 0.107,
+      "so": 0.106,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.99,
+       "mean": 5.81,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -31700,8 +31700,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.533,
-       "home": 0.467
+       "away": 0.538,
+       "home": 0.462
       }
      }
     },
@@ -31733,7 +31733,7 @@
    },
    "date": "2026-12-01",
    "et_time": "8:00 PM",
-   "hash": "4d7b476bb2f66e7b",
+   "hash": "0a1b6721a17d8b83",
    "headline": "Avalanche vs. Bruins Preview, Prediction, Stats and Trends",
    "home": "BOS",
    "logos": {
@@ -31861,7 +31861,7 @@
    "state": "FUT",
    "teaser": "The Avalanche are 7-1-2 in their last 10 games, with 40 goals for and 21 against.",
    "title": "Avalanche vs. Bruins Prediction, Odds & Preview (Dec 1, 2026)",
-   "updated": "2026-12-01T15:35:35Z",
+   "updated": "2026-12-01T15:50:01Z",
    "validation": null
   }
  }
