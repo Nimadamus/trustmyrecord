@@ -155,6 +155,36 @@ async function check(name, fn) {
     assert.ok(!clean.querySelector('[data-corrected]') && !clean.querySelector('[data-later-run]') && !/Not counted in any record/.test(clean.body.textContent), 'not counted UI shown with none');
   });
 
+  await check('r7 D-T3: a row that is both corrected and later run (prod shape) shows both badges and is not counted', async () => {
+    const x = JSON.parse(JSON.stringify(full));
+    x.rows[0].correction = 'not_majority'; x.rows[0].later_run = true; x.rows[0].counted = false;
+    x.counts.corrected = { snapshots: 1 }; x.counts.later_run = { snapshots: 0 };
+    const d = (await page(ok(x))).document;
+    const row = d.querySelector('[data-ledger-rows] tr[data-id="9"]');
+    assert.ok(row.querySelector('[data-corrected]') && /Corrected, not counted/.test(row.textContent), 'corrected badge missing');
+    assert.ok(row.querySelector('[data-later-run]') && /Later run, not counted/.test(row.textContent), 'later run badge missing');
+    assert.ok(/1 corrected second majority side and 0 sides first frozen by a later run/.test(d.getElementById('consensus-ledger').textContent), 'note counts wrong');
+  });
+
+  await check('r7 D-U2b: a run recomputed under a newer method shows a visible notice naming both methods; a current run shows none', async () => {
+    const x = JSON.parse(JSON.stringify(full));
+    x.method = { code_version: 'consensus_summary_20261130r6_v2', published_code_version: 'consensus_summary_20261130r5_v2', published_digest: 'ab'.repeat(32), recomputed: true,
+      notice: 'This run was first published under method consensus_summary_20261130r5_v2. It is shown as recomputed under the current method consensus_summary_20261130r6_v2, so its counts and digest differ from what was published at that time (published digest ' + 'ab'.repeat(32) + ').' };
+    const d = (await page(ok(x))).document;
+    const n = d.querySelector('[data-method-notice]');
+    assert.ok(n && !n.hidden, 'no notice');
+    assert.ok(/Recomputed/.test(n.textContent) && /r5_v2/.test(n.textContent) && /r6_v2/.test(n.textContent) && /published digest abab/.test(n.textContent), 'notice text: ' + (n && n.textContent));
+    const y = JSON.parse(JSON.stringify(full)); y.method = { code_version: 'consensus_summary_20261130r6_v2', recomputed: false };
+    assert.ok(!(await page(ok(y))).document.querySelector('[data-method-notice]'), 'notice on a current run');
+    assert.ok(!(await page(ok(full))).document.querySelector('[data-method-notice]'), 'notice with no method field');
+  });
+
+  await check('r7 copy: methodology discloses the recompute notice and the cancelled or postponed hold', async () => {
+    const m = html.match(/id="consensus-methodology"[\s\S]*?<\/ol>/)[0].replace(/\s+/g, ' ');
+    assert.ok(/as long as the counting method has not changed/.test(m) && /shown recomputed under the current method, with a notice/.test(m), 'recompute not disclosed'); // D-U2b
+    assert.ok(/cancelled or postponed and never played is held until 14 days after that game's start/.test(m), 'cancelled hold not disclosed'); // D-A3b
+  });
+
   await check('round 4 D7: minority-only late snapshots still get the note and the second card row', async () => {
     const late = JSON.parse(JSON.stringify(full));
     late.rows[1].frozen_after_start = true;

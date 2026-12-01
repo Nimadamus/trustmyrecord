@@ -92,6 +92,9 @@
     body.innerHTML =
       '<div class="cl-meta">' + badge +
       '<span>' + esc(d.snapshots) + ' snapshots across ' + esc(d.games) + ' games' + (d.first_frozen_at ? ' since ' + esc(pacific(d.first_frozen_at)) : '') + '</span></div>' +
+      // r7 (review r6 D-U2b): a run first published under an older method is served recomputed; say so.
+      (d.method && d.method.recomputed ? '<p class="cl-note" data-method-notice role="note"><strong>Recomputed.</strong> ' + esc(d.method.notice ||
+        ('This run was first published under method ' + d.method.published_code_version + ' and is shown recomputed under the current method ' + d.method.code_version + '.')) + '</p>' : '') +
       '<div class="cl-stats">' +
         statCard('Majority side, all', s.majority_all) +
         statCard('Majority side, last 30 days', s.majority_last30d) +
