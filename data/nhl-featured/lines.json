@@ -194417,11 +194417,11 @@
   },
   "home": "DET",
   "last": {
-   "at": "2026-12-01T11:20:02Z",
+   "at": "2026-12-01T11:50:01Z",
    "book": "DraftKings",
    "ml": {
     "away": 127,
-    "home": -155
+    "home": -153
    },
    "pl": {
     "away": {
@@ -194699,6 +194699,29 @@
     "ml": {
      "away": 127,
      "home": -155
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -204
+     },
+     "home": {
+      "point": -1.5,
+      "price": 168
+     }
+    },
+    "total": {
+     "over": -118,
+     "point": 5.5,
+     "under": -102
+    }
+   },
+   {
+    "at": "2026-12-01T11:50:01Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": 127,
+     "home": -153
     },
     "pl": {
      "away": {
@@ -195626,11 +195649,11 @@
   },
   "home": "BOS",
   "last": {
-   "at": "2026-12-01T11:20:02Z",
+   "at": "2026-12-01T11:50:01Z",
    "book": "DraftKings",
    "ml": {
     "away": -125,
-    "home": 104
+    "home": 105
    },
    "pl": {
     "away": {
@@ -196046,6 +196069,29 @@
     "ml": {
      "away": -125,
      "home": 104
+    },
+    "pl": {
+     "away": {
+      "point": -1.5,
+      "price": 194
+     },
+     "home": {
+      "point": 1.5,
+      "price": -239
+     }
+    },
+    "total": {
+     "over": -105,
+     "point": 6.5,
+     "under": -114
+    }
+   },
+   {
+    "at": "2026-12-01T11:50:01Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": -125,
+     "home": 105
     },
     "pl": {
      "away": {
@@ -196999,5 +197045,167 @@
   ],
   "season": 20262027,
   "start": "2026-12-02T03:00:00Z"
+ },
+ "2026020445": {
+  "away": "TBL",
+  "date": "2026-12-02",
+  "first": {
+   "at": "2026-12-01T11:50:01Z",
+   "book": "DraftKings",
+   "ml": {
+    "away": -120,
+    "home": -100
+   },
+   "pl": {
+    "away": {
+     "point": -1.5,
+     "price": 210
+    },
+    "home": {
+     "point": 1.5,
+     "price": -263
+    }
+   },
+   "total": {
+    "over": -105,
+    "point": 6.5,
+    "under": -116
+   }
+  },
+  "home": "MTL",
+  "last": {
+   "at": "2026-12-01T11:50:01Z",
+   "book": "DraftKings",
+   "ml": {
+    "away": -120,
+    "home": -100
+   },
+   "pl": {
+    "away": {
+     "point": -1.5,
+     "price": 210
+    },
+    "home": {
+     "point": 1.5,
+     "price": -263
+    }
+   },
+   "total": {
+    "over": -105,
+    "point": 6.5,
+    "under": -116
+   }
+  },
+  "moves": [],
+  "season": 20262027,
+  "start": "2026-12-03T00:30:00Z"
+ },
+ "2026020446": {
+  "away": "PIT",
+  "date": "2026-12-02",
+  "first": {
+   "at": "2026-12-01T11:50:01Z",
+   "book": "DraftKings",
+   "ml": {
+    "away": 120,
+    "home": -141
+   },
+   "pl": {
+    "away": {
+     "point": 1.5,
+     "price": -222
+    },
+    "home": {
+     "point": -1.5,
+     "price": 180
+    }
+   },
+   "total": {
+    "over": 105,
+    "point": 6.5,
+    "under": -125
+   }
+  },
+  "home": "STL",
+  "last": {
+   "at": "2026-12-01T11:50:01Z",
+   "book": "DraftKings",
+   "ml": {
+    "away": 120,
+    "home": -141
+   },
+   "pl": {
+    "away": {
+     "point": 1.5,
+     "price": -222
+    },
+    "home": {
+     "point": -1.5,
+     "price": 180
+    }
+   },
+   "total": {
+    "over": 105,
+    "point": 6.5,
+    "under": -125
+   }
+  },
+  "moves": [],
+  "season": 20262027,
+  "start": "2026-12-03T01:00:00Z"
+ },
+ "2026020447": {
+  "away": "WPG",
+  "date": "2026-12-02",
+  "first": {
+   "at": "2026-12-01T11:50:01Z",
+   "book": "DraftKings",
+   "ml": {
+    "away": 115,
+    "home": -135
+   },
+   "pl": {
+    "away": {
+     "point": 1.5,
+     "price": -222
+    },
+    "home": {
+     "point": -1.5,
+     "price": 180
+    }
+   },
+   "total": {
+    "over": -125,
+    "point": 6.5,
+    "under": 105
+   }
+  },
+  "home": "UTA",
+  "last": {
+   "at": "2026-12-01T11:50:01Z",
+   "book": "DraftKings",
+   "ml": {
+    "away": 115,
+    "home": -135
+   },
+   "pl": {
+    "away": {
+     "point": 1.5,
+     "price": -222
+    },
+    "home": {
+     "point": -1.5,
+     "price": 180
+    }
+   },
+   "total": {
+    "over": -125,
+    "point": 6.5,
+    "under": 105
+   }
+  },
+  "moves": [],
+  "season": 20262027,
+  "start": "2026-12-03T02:30:00Z"
  }
 }
