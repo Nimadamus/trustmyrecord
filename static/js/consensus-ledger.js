@@ -34,12 +34,19 @@
     return s;
   }
 
+  // Wording follows the API's ci_position, so the note always agrees with the rounded CI shown.
+  function ciNote(b) {
+    if (b.ci_position === 'below') return 'CI wholly below zero: a losing record, not an edge';
+    if (b.ci_position === 'above') return 'CI above zero; still not proven';
+    if (b.ci_position === 'spans') return 'CI spans zero: not proven';
+    return 'Sample too small: not proven';
+  }
   function statCard(title, b, note) {
     return '<div class="cl-stat"><div class="cl-stat-k">' + esc(title) + '</div>' +
       '<div class="cl-stat-v">' + esc(rec(b)) + '</div>' +
       '<div class="cl-stat-s">n = ' + esc(b.n) + ' graded &middot; ROI ' + esc(pct(b.roi_pct)) + '</div>' +
       '<div class="cl-stat-s">95% CI ' + esc(ci(b.roi_ci95_pct)) + '</div>' +
-      '<div class="cl-stat-s cl-muted">' + esc(note || (b.ci_spans_zero === false ? 'CI clears zero; still not proven' : 'CI spans zero: not proven')) + '</div></div>';
+      '<div class="cl-stat-s cl-muted">' + esc(note || ciNote(b)) + '</div></div>';
   }
   function breakdownTable(title, rows) {
     var h = '<div class="cl-table-wrap"><table class="cl-table" data-breakdown="' + esc(title) + '"><caption>' + esc(title) + ' (majority side)</caption>' +
@@ -56,6 +63,7 @@
         '<div class="cl-muted">starts ' + esc(pacific(r.start_at)) + '</div></td><td>' + esc(r.market + (r.period && r.period !== 'game' ? ' ' + r.period : '')) +
         '</td><td>' + esc(sideLabel(r)) + '</td><td>' + esc(r.majority_share == null ? '-' : num(r.majority_share) + '%') + '</td><td>' + esc(r.handicappers) +
         '</td><td class="cl-res cl-res-' + esc(r.result) + '">' + esc(res) + (r.final_score ? '<div class="cl-muted">' + esc(r.final_score) + '</div>' : '') +
+        (r.frozen_after_start ? '<div class="cl-badge cl-late" data-late>Frozen after start</div>' : '') +
         '</td><td><code title="' + esc(r.snapshot_hash) + '">' + esc(String(r.snapshot_hash || '').slice(0, 12)) + '</code></td></tr>';
     }).join('');
   }
@@ -72,6 +80,7 @@
     var exportUrl = API + '/consensus/ledger/export?as_of=' + encodeURIComponent(d.as_of) + '&download=1';
     var noteParts = ['Majority snapshots: ' + esc(c.snapshots) + ' frozen, ' + esc(c.won + c.lost + c.push) + ' graded, ' + esc(c.pending) + ' waiting for a final score, ' +
       esc(c.not_gradable) + ' not gradable (team totals, first halves, or no final found).'];
+    if (c.frozen_after_start) noteParts.push(esc(c.frozen_after_start) + ' majority snapshots were frozen after their game had started. They stay in the ledger, marked Frozen after start, and the second row of cards leaves them out.');
     if (s.price_assumed_pct != null) noteParts.push(esc(s.price_assumed_pct) + '% of graded rows had no stated price and use an assumed -110.');
     body.innerHTML =
       '<div class="cl-meta">' + badge +
@@ -81,6 +90,12 @@
         statCard('Majority side, last 30 days', s.majority_last30d) +
         statCard('Minority side, all', s.minority_all) +
       '</div>' +
+      (c.frozen_after_start && s.majority_all_frozen_before_start ?
+        '<p class="cl-note" data-before-start-head>Without the snapshots frozen after start:</p><div class="cl-stats" data-before-start>' +
+          statCard('Majority side, all, frozen before start only', s.majority_all_frozen_before_start) +
+          statCard('Majority side, last 30 days, frozen before start only', s.majority_last30d_frozen_before_start) +
+          statCard('Minority side, all, frozen before start only', s.minority_all_frozen_before_start) +
+        '</div>' : '') +
       '<p class="cl-note">' + noteParts.join(' ') + '</p>' +
       '<div class="cl-grid">' + breakdownTable('League', d.by_league) + breakdownTable('Market', d.by_market) + '</div>' +
       '<h3 class="cl-h3">Recent snapshots</h3>' +
@@ -96,7 +111,7 @@
     if (exp) exp.addEventListener('click', downloadAll);
   }
 
-  // The export API is paged (1,000 rows per page). The download button walks next_after_id and
+  // The export API is paged (up to 5,000 rows per page, with its own rate limit). The download button walks next_after_id and
   // saves one file with every row at this as_of, so the digest can be checked against all of it.
   function downloadAll(ev) {
     if (typeof Blob === 'undefined' || !window.URL || !URL.createObjectURL) return; // plain link: first page

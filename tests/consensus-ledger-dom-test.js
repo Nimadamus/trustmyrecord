@@ -118,6 +118,42 @@ async function check(name, fn) {
     assert.strictEqual(out.digest, full.digest); assert.strictEqual(out.snapshots, 5);
   });
 
+  await check('re-review N2: a frozen-after-start row is labelled and headlines show with and without late rows', async () => {
+    const late = JSON.parse(JSON.stringify(full));
+    late.rows[1].frozen_after_start = true;
+    late.counts.majority.frozen_after_start = 1;
+    late.summary.majority_all_frozen_before_start = blk({ n: 2, w: 1, l: 1, roi_pct: -4.5 });
+    late.summary.majority_last30d_frozen_before_start = blk({ n: 2, w: 1, l: 1, roi_pct: -4.5 });
+    late.summary.minority_all_frozen_before_start = blk({ n: 1, w: 0, l: 1, roi_ci95_pct: null });
+    const d = (await page(ok(late))).document;
+    const tagged = [...d.querySelectorAll('[data-ledger-rows] tr')].filter((tr) => tr.querySelector('[data-late]'));
+    assert.deepStrictEqual(tagged.map((tr) => tr.getAttribute('data-id')), ['8'], 'late row not labelled');
+    assert.ok(/frozen after start/i.test(tagged[0].textContent));
+    const both = d.querySelector('[data-before-start]');
+    assert.ok(both, 'no headline cards without the late rows');
+    assert.ok(/before start only/i.test(both.textContent) && /-4\.5%/.test(both.textContent), 'second headline row not labelled or wrong');
+    assert.ok(/1 majority snapshots were frozen after/.test(d.getElementById('consensus-ledger').textContent));
+    const clean = (await page(ok(full))).document;
+    assert.ok(!clean.querySelector('[data-late]') && !clean.querySelector('[data-before-start]'), 'late UI shown with no late rows');
+  });
+
+  await check('re-review N6: CI wholly below zero says losing, spans says not proven, the note follows ci_position', async () => {
+    const neg = JSON.parse(JSON.stringify(full));
+    neg.summary.majority_all = blk({ roi_pct: -30, roi_ci95_pct: [-45.2, -12.1], ci_spans_zero: false, ci_position: 'below' });
+    neg.summary.majority_last30d = blk({ ci_position: 'spans' });
+    const cards = [...(await page(ok(neg))).document.querySelectorAll('.cl-stat')].map((c) => c.textContent);
+    assert.ok(/below zero/i.test(cards[0]) && !/clears zero/i.test(cards[0]), 'below-zero CI card: ' + cards[0]);
+    assert.ok(/spans zero/i.test(cards[1]), 'spans card: ' + cards[1]);
+  });
+
+  await check('re-review: methodology states the real reproducibility guarantee and the late-freeze labelling', async () => {
+    const m = html.match(/id="consensus-methodology"[\s\S]*?<\/ol>/)[0].replace(/\s+/g, ' ');
+    assert.ok(!/can only be written before its game starts/.test(m), 'still claims every snapshot predates its game');
+    assert.ok(/Frozen after start/.test(m) && /with and without/.test(m), 'late-freeze handling not described');
+    assert.ok(/already passed/.test(m) && /can still change/.test(m), 'guarantee not stated');
+    assert.ok(!/1,000 rows/.test(m) && /5,000 rows/.test(m), 'page size wrong');
+  });
+
   await check('API down: the whole ledger section (heading included) is hidden', async () => {
     const w = await page(down);
     const s = w.document.getElementById('consensus-ledger');
