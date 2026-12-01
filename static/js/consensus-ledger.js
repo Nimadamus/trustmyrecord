@@ -49,7 +49,7 @@
       '<div class="cl-stat-s cl-muted">' + esc(note || ciNote(b)) + '</div></div>';
   }
   function breakdownTable(title, rows) {
-    var h = '<div class="cl-table-wrap"><table class="cl-table" data-breakdown="' + esc(title) + '"><caption>' + esc(title) + ' (majority side)</caption>' +
+    var h = '<div class="cl-table-wrap"><table class="cl-table" data-breakdown="' + esc(title) + '"><caption>' + esc(title) + ' (majority side, not proven: small samples, see the 95% CI)</caption>' +
       '<thead><tr><th scope="col">' + esc(title) + '</th><th scope="col">Snapshots</th><th scope="col">n graded</th><th scope="col">Record</th><th scope="col">ROI</th><th scope="col">95% CI</th></tr></thead><tbody>';
     rows.forEach(function (b) {
       h += '<tr><th scope="row">' + esc(b.key) + '</th><td>' + esc(b.snapshots) + '</td><td>' + esc(b.n) + '</td><td>' + esc(rec(b)) + '</td><td>' + esc(pct(b.roi_pct)) + '</td><td>' + esc(ci(b.roi_ci95_pct)) + '</td></tr>';

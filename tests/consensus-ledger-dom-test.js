@@ -69,6 +69,10 @@ async function check(name, fn) {
     const tables = [...d.querySelectorAll('#consensus-ledger table')];
     assert.ok(tables.length >= 3);
     tables.forEach((t) => assert.ok(t.querySelector('caption') && t.querySelector('caption').textContent.trim(), 'table without caption'));
+    // round 5 (D9): the league and market breakdown captions say the split is not proven
+    const bd = [...d.querySelectorAll('table[data-breakdown]')];
+    assert.ok(bd.length >= 2, 'breakdown tables ' + bd.length);
+    bd.forEach((t) => assert.ok(/not proven/i.test(t.querySelector('caption').textContent), 'breakdown caption without not proven: ' + t.querySelector('caption').textContent));
   });
 
   await check('empty ledger: plain empty state, never "since -", no trailing space in the note', async () => {
@@ -163,9 +167,12 @@ async function check(name, fn) {
     const m = html.match(/id="consensus-methodology"[\s\S]*?<\/ol>/)[0].replace(/\s+/g, ' ');
     assert.ok(!/can only be written before its game starts/.test(m), 'still claims every snapshot predates its game');
     assert.ok(/Frozen after start/.test(m) && /with and without/.test(m), 'late-freeze handling not described');
-    assert.ok(/as of time actually used/.test(m) && /same rows and the same digest/.test(m), 'guarantee not stated'); // round 4 (D1): requests round down to a published run
+    assert.ok(/names the run it comes from/.test(m) && /same rows and the same digest/.test(m), 'guarantee not stated'); // round 5 (D5): a non published as_of is redirected to the run it names
     assert.ok(/1,000 rows/.test(m) && !/5,000 rows/.test(m), 'page size wrong'); // round 4 (D2)
-    assert.ok(/rounded down to the newest published run/.test(m), 'as of rounding not described'); // round 4 (D1)
+    assert.ok(/redirected to the newest published run/.test(m), 'as of redirect not described'); // round 5 (D5)
+    assert.ok(!/rounded down/.test(m), 'old rounding copy still present'); // round 5 (D5)
+    assert.ok(/kept for 3 days/.test(m) && /first run of each hour is kept/.test(m), 'retention not described'); // round 5 (D5)
+    assert.ok(/postponed and marked not gradable stays held/.test(m), 'not gradable hold not described'); // round 5 (D2)
     assert.ok(!/two tables that reject/.test(m) && /administrator could still remove a trigger/.test(m), 'insert only overclaimed'); // round 4 (D6)
     assert.ok(!/only written before their game starts/.test(m), 'still claims every snapshot is written before its start');
     assert.ok(!/[–—]/.test(m) && !/ - /.test(m), 'dash in the methodology copy');
