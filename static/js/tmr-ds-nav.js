@@ -732,8 +732,8 @@
      would silently degrade to a plain link to /notifications/. Load the same
      chain the homepage loads, in order, and only what is actually missing. */
   var NOTIF_CHAIN = [
-    '/static/js/config.js?v=60a0696a58ba',
-    '/static/js/backend-api.js?v=58f5508c2120',
+    '/static/js/config.js?v=f01a56720ebf',
+    '/static/js/backend-api.js?v=57be29abbe3c',
     '/static/js/auth-persistent.js?v=b0b217feaa25',
     '/static/js/notifications.js?v=b94cab13e790'
   ];
@@ -894,7 +894,7 @@
     document.documentElement.setAttribute('data-tmr-theme', 'light');
     if (!document.getElementById('tmrThemeLight0')) {
       var l = document.createElement('link');
-      l.rel = 'stylesheet'; l.id = 'tmrThemeLight0'; l.href = '/static/css/tmr-theme-light.css?v=7a6ea6634b49';
+      l.rel = 'stylesheet'; l.id = 'tmrThemeLight0'; l.href = '/static/css/tmr-theme-light.css?v=add918bb1e50';
       document.head.appendChild(l);
     }
   }
@@ -979,7 +979,7 @@
      (MLB, NCAAF, NFL, tennis, soccer, desktop and mobile) opens today's article
      itself, never the /matchup-of-the-day/<sport>/ door. tmr-featured.js reads
      data/featured-matchups.json and points each door link at its article. */
-  loadChain(['/static/js/tmr-featured.js?v=89407293e640']);
+  loadChain(['/static/js/tmr-featured.js?v=5486114a5043']);
 
   /* TMR PRO FUNNEL (2026-09-29, Nima: show the paid products where the traffic already
      is). Live Handicapper Watchdog counts on the Picks Board, homepage, Around the Web

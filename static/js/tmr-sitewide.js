@@ -1477,8 +1477,8 @@
     // they fetch in parallel; any already present on the page already ran
     // before this deferred script, so they're skipped.
     [
-        ["/static/js/config.js?v=60a0696a58ba", "config.js"],
-        ["/static/js/backend-api.js?v=58f5508c2120", "backend-api.js"],
+        ["/static/js/config.js?v=f01a56720ebf", "config.js"],
+        ["/static/js/backend-api.js?v=57be29abbe3c", "backend-api.js"],
         ["/static/js/auth-persistent.js?v=b0b217feaa25", "auth-persistent.js"],
         ["/static/js/notifications.js?v=b94cab13e790", "notifications.js"]
     ].forEach(([src, name]) => {
@@ -1806,7 +1806,7 @@
 (function () {
     if (window.TMRFeatured || document.querySelector('script[src^="/static/js/tmr-featured"]')) return;
     var s = document.createElement('script');
-    s.src = '/static/js/tmr-featured.js?v=89407293e640';
+    s.src = '/static/js/tmr-featured.js?v=5486114a5043';
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();

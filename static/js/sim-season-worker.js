@@ -8,10 +8,10 @@ self.onmessage = function (e) {
   try {
     var result;
     if (m.kind === 'nfl') {
-      if (!self.TMRNflSeason) importScripts('/static/js/nfl-playoff-engine.js?v=25eba966d9fd', '/static/js/nfl-season-project.js?v=066c4afb1edc');
+      if (!self.TMRNflSeason) importScripts('/static/js/nfl-playoff-engine.js?v=c8c97453cbf2', '/static/js/nfl-season-project.js?v=06cc5a0ba7ae');
       result = self.TMRNflSeason.project(m.inputs, m.n, m.seed, m.opts || {});
     } else {
-      if (!self.TMRLeagueSeason) importScripts('/static/js/league-season-engine.js?v=61a061a40ad8');
+      if (!self.TMRLeagueSeason) importScripts('/static/js/league-season-engine.js?v=75cfb60982c1');
       result = self.TMRLeagueSeason.project(m.inputs, m.n, m.seed, m.opts || {});
     }
     self.postMessage({ ok: true, result: result });

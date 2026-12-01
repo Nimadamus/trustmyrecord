@@ -17,7 +17,7 @@
     var sc = document.createElement('script');
     sc.id = 'tmr-drill-js';
     sc.defer = true;
-    sc.src = '/static/js/tmr-drill.js?v=7f4a18e59d84';
+    sc.src = '/static/js/tmr-drill.js?v=1ad6ac796872';
     document.head.appendChild(sc);
   }
   function render(el, rows, label) {
