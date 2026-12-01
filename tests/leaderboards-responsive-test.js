@@ -7,7 +7,7 @@
 //       for both the baked prerender rows and the JS rendered rows.
 //   C1) The ranking text names the final tie-break (username A to Z), matching
 //       compareRanked in the backend canonicalRanking.js.
-// Pixel proof (1280 and 390, light and dark) lives in the w13 evidence folder.
+// Pixel layout with worst-case values: tests/leaderboards-card-layout-test.py.
 
 const assert = require('assert');
 const fs = require('fs');
@@ -29,13 +29,13 @@ assert.match(desk, /thead th:last-child\{width:auto !important\}/, 'D1: Actions 
 // D2
 assert.match(mob, /#leaderboardWrap thead\{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect\(0 0 0 0\)/,
   'D2: header row is visually hidden but still read by screen readers');
-assert.match(mob, /tbody tr\{display:grid;/, 'D2: each row is a grid card');
+assert.match(mob, /tbody tr\{display:flex;flex-wrap:wrap;/, 'D2: each row is a wrapping card');
 for (const [n, label] of [[3, 'Record'], [4, 'ROI'], [5, 'Units'], [6, 'Win%'], [7, 'Picks']]) {
   assert.ok(mob.includes(`td:nth-child(${n})::before{content:"${label}"}`), `D2: card labels column ${n} as ${label}`);
 }
-assert.match(mob, /td:nth-child\(8\)\{grid-column:1 \/ -1/, 'D2: actions take the full card width');
+assert.match(mob, /td:nth-child\(8\)\{flex:1 1 100%\}/, 'D2: actions take the full card width');
 assert.match(mob, /\.mini-link\{[^}]*min-height:40px/, 'D2: 40 px tap targets on cards');
-assert.match(mob, /td:only-child\{grid-column:1 \/ -1/, 'D2: empty/loading single cell rows span the card');
+assert.match(mob, /td:only-child\{flex:1 1 100%\}/, 'D2: empty/loading single cell rows span the card');
 assert.match(mob, /background:transparent !important/, 'D2: light theme cell fills do not patch the card');
 
 // Header order the CSS labels rely on.
