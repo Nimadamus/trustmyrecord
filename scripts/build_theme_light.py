@@ -87,7 +87,7 @@ PAGE_HAND = {
         SCOPE + " body.feed-v2.tmr-site-shell.tmr-dark .fs-brag { color: #7a5600 !important; }\n"
         + SCOPE + " body.feed-v2.tmr-site-shell.tmr-dark .fv-live-tag { color: #08703f !important; }\n"
         # MEMBER_FIX2_20261201: "You're all caught up" read 4.42:1 on the light page.
-        + SCOPE + " body.feed-v2 .fpg-end { color: #4A5F78 !important; }\n"
+        + SCOPE + " body.feed-v2 .fpg-end:not(#tmr-aa) { color: #4A5F78 !important; }  /* id beats the derived #5E7590 rule */\n"
     ),
     # MEMBER_FIX2_20261201: the dark --tmr-text-dim was lifted to #94A3B8 for AA on the dark cards;
     # Light keeps the dim ink it already had.

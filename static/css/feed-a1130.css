@@ -31,7 +31,7 @@ body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fa-comm-card small { display: block; 
 body.feed-v2.tmr-site-shell.tmr-dark.fa30 .sidebar-nav { padding: 8px !important; }
 body.feed-v2.tmr-site-shell.tmr-dark.fa30 .sidebar-link { border-radius: 10px !important; border-bottom: 1px solid rgba(80, 120, 190, .16) !important; }
 body.feed-v2.tmr-site-shell.tmr-dark.fa30 .sidebar-link.active {
-    background: linear-gradient(180deg, #2F8CFF 0%, #1559D6 100%) !important;
+    background: linear-gradient(180deg, #1A6AE0 0%, #1559D6 100%) !important;
     box-shadow: 0 0 0 1px rgba(120, 190, 255, .7), 0 0 18px rgba(43, 140, 255, .65) !important;
     color: #fff !important; border-bottom-color: transparent !important;
 }
@@ -97,7 +97,7 @@ body.feed-v2.tmr-site-shell.tmr-dark.fa30 .composer-top { align-items: center; }
 body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fv-composer-field { border: 1px solid rgba(90, 140, 220, .4) !important; border-radius: 10px !important; background: #071026 !important; }
 body.feed-v2.tmr-site-shell.tmr-dark.fa30 .composer-action.active-analysis { color: var(--fa-purple) !important; background: rgba(155, 107, 255, .16) !important; }
 body.feed-v2.tmr-site-shell.tmr-dark.fa30 .btn-post {
-    background: linear-gradient(180deg, #2F8CFF 0%, #1559D6 100%) !important; color: #fff !important;
+    background: linear-gradient(180deg, #1A6AE0 0%, #1559D6 100%) !important; color: #fff !important;
     border-radius: 10px !important; box-shadow: 0 0 14px rgba(43, 140, 255, .45) !important; font-weight: 800 !important;
 }
 body.feed-v2.tmr-site-shell.tmr-dark.fa30 .btn-post:disabled { opacity: .55; box-shadow: none !important; }
@@ -109,7 +109,7 @@ body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fa-chip {
     cursor: pointer; text-decoration: none;
 }
 body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fa-chip:hover { border-color: var(--fv-blue); color: #fff; }
-body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fa-chip.is-on { background: linear-gradient(180deg, #2F8CFF, #1559D6); border-color: #6DB6FF; color: #fff; box-shadow: 0 0 12px rgba(43, 140, 255, .45); }
+body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fa-chip.is-on { background: linear-gradient(180deg, #1A6AE0, #1559D6); border-color: #6DB6FF; color: #fff; box-shadow: 0 0 12px rgba(43, 140, 255, .45); }
 body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fa-chip[data-fa-type="analysis"].is-on { background: linear-gradient(180deg, #9B6BFF, #6A3FE0); border-color: #C2A6FF; box-shadow: 0 0 12px rgba(155, 107, 255, .45); }
 
 /* ---------- tabs, sport, view ---------- */

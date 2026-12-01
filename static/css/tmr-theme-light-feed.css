@@ -430,4 +430,4 @@ html[data-tmr-theme="light"] body.tmr-light .tmrp-link .tmrp-label:not(.ds-nav *
 /* ---- hand-written (feed) ---- */
 html[data-tmr-theme="light"] body.feed-v2.tmr-site-shell.tmr-dark .fs-brag { color: #7a5600 !important; }
 html[data-tmr-theme="light"] body.feed-v2.tmr-site-shell.tmr-dark .fv-live-tag { color: #08703f !important; }
-html[data-tmr-theme="light"] body.feed-v2 .fpg-end { color: #4A5F78 !important; }
+html[data-tmr-theme="light"] body.feed-v2 .fpg-end:not(#tmr-aa) { color: #4A5F78 !important; }  /* id beats the derived #5E7590 rule */
