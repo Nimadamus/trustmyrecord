@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/static/css/social-home.css?v=0ad29e7583ac">
     <link rel="stylesheet" href="/static/css/tmr-sitewide.css?v=859cacfb660e">
-    <script defer src="/static/js/tmr-sitewide.js?v=36e56d190af0"></script>
+    <script defer src="/static/js/tmr-sitewide.js?v=027f9513c761"></script>
     <style>
         /* Trivia-aligned design tokens (override social-home.css) */
         :root {
@@ -1246,10 +1246,15 @@
 <link rel="stylesheet" href="/static/css/feed-open-picks.css?v=754d1b836094">
 <link rel="stylesheet" href="/static/css/feed-pick-groups.css?v=ad128663ab96">
 <link rel="stylesheet" href="/static/css/tmr-flair.css?v=fca6328f96bc">
+<link rel="stylesheet" href="/static/css/feed-a1130.css?v=d6832c269b54">
 </head>
-<body class="feed-v2 tmr-site-shell tmr-ds-shell tmr-dark tmr-aplus" data-aplus="community">
+<body class="feed-v2 tmr-site-shell tmr-ds-shell tmr-dark tmr-aplus fa30" data-aplus="community">
     <div class="page-layout">
         <aside class="left-sidebar">
+            <div class="fa-comm-card">
+                <span class="fa-comm-shield" aria-hidden="true"><i class="fas fa-shield-halved"></i><b>T</b></span>
+                <div><strong>Community</strong><small>Picks &bull; Discussion &bull; Insights</small></div>
+            </div>
             <nav class="sidebar-nav" aria-label="Community">
                 <a href="/feed/" class="sidebar-link active" aria-current="page"><i class="fas fa-house"></i> Feed</a>
                 <a href="/leaderboards/" class="sidebar-link"><i class="fas fa-ranking-star"></i> Leaderboards</a>
@@ -1271,6 +1276,7 @@
                     <li><i class="fas fa-check"></i> Handicapper Watchdog</li>
                     <li><i class="fas fa-check"></i> Trend Spotter</li>
                     <li><i class="fas fa-check"></i> Model Builder</li>
+                    <li><i class="fas fa-check"></i> Performance Intelligence</li>
                 </ul>
                 <a href="/premium/" class="fv-pro-btn" id="fvProBtn">Upgrade to Pro <i class="fas fa-chevron-right"></i></a>
             </div>
@@ -1280,16 +1286,17 @@
         <main class="main-feed">
             <div class="fv-banner">
                 <div class="fv-banner-art fv-banner-art--l" aria-hidden="true">
-                    <img src="https://a.espncdn.com/i/headshots/nfl/players/full/3139477.png" alt="" width="600" height="436" onerror="this.remove()">
-                    <img src="https://a.espncdn.com/i/headshots/mlb/players/full/33192.png" alt="" width="600" height="436" onerror="this.remove()">
                 </div>
                 <div class="fv-banner-copy">
-                    <h1><span>TMR Feed</span></h1>
-                    <p>Picks <b>&bull;</b> Hot Takes <b>&bull;</b> Discussion <b>&bull;</b> Milestones</p>
+                    <h1 class="fa-banner-h1">The <span>Community</span> Feed</h1>
+                    <p>Picks <b>&bull;</b> Analysis <b>&bull;</b> Discussions <b>&bull;</b> Real-Time Action</p>
                 </div>
-                <div class="fv-banner-art fv-banner-art--r" aria-hidden="true">
-                    <img src="https://a.espncdn.com/i/headshots/nba/players/full/1966.png" alt="" width="600" height="436" onerror="this.remove()">
-                    <img src="https://a.espncdn.com/i/headshots/nhl/players/full/3895074.png" alt="" width="600" height="436" onerror="this.remove()">
+                <div class="fv-banner-art fv-banner-art--r fa-banner-players" aria-hidden="true">
+                    <img src="https://a.espncdn.com/i/headshots/nfl/players/full/3139477.png" alt="" width="600" height="436" decoding="async" onerror="this.remove()">
+                    <img src="https://a.espncdn.com/i/headshots/nba/players/full/1966.png" alt="" width="600" height="436" decoding="async" onerror="this.remove()">
+                    <img src="https://a.espncdn.com/i/headshots/mlb/players/full/33192.png" alt="" width="600" height="436" decoding="async" onerror="this.remove()">
+                    <img src="https://a.espncdn.com/i/headshots/nba/players/full/3975.png" alt="" width="600" height="436" decoding="async" onerror="this.remove()">
+                    <img src="https://a.espncdn.com/i/headshots/nhl/players/full/3895074.png" alt="" width="600" height="436" decoding="async" onerror="this.remove()">
                 </div>
             </div>
 
@@ -1297,12 +1304,13 @@
                 <div class="composer-top">
                     <div class="composer-avatar" id="compAvatar">?</div>
                     <div class="fv-composer-field">
-                        <textarea class="composer-textarea" id="compInput" rows="1" placeholder="Share a pick, hot take, milestone, or opinion..." maxlength="500"></textarea>
+                        <textarea class="composer-textarea" id="compInput" rows="1" placeholder="Share a pick, insight, or start a discussion..." maxlength="500"></textarea>
                         <div class="composer-actions">
-                            <button type="button" class="composer-action" id="fvPhotoBtn" onclick="fvPickPhoto()" title="Photo" aria-label="Add a photo"><i class="far fa-image"></i></button>
+                            <button type="button" class="composer-action" id="fvPhotoBtn" onclick="fvPickPhoto()" title="Attach image" aria-label="Attach an image"><i class="far fa-image"></i></button>
+                            <button type="button" class="composer-action" id="faAnalysisBtn" onclick="toggleType('analysis')" title="Publish analysis" aria-label="Publish analysis"><i class="fas fa-chart-line"></i></button>
+                            <button type="button" class="composer-action" id="recapBtn" onclick="toggleType('pick-recap')" title="Share statistics (pick recap)" aria-label="Share statistics"><i class="fas fa-chart-column"></i></button>
                             <button type="button" class="composer-action" id="takeBtn" onclick="toggleType('hot-take')" title="Hot take" aria-label="Hot take"><i class="fas fa-fire"></i></button>
                             <button type="button" class="composer-action" id="pollBtn" onclick="toggleType('poll')" title="Poll" aria-label="Poll"><i class="fas fa-square-poll-vertical"></i></button>
-                            <button type="button" class="composer-action" id="recapBtn" onclick="toggleType('pick-recap')" title="Pick recap" aria-label="Pick recap"><i class="fas fa-chart-line"></i></button>
                             <button type="button" class="composer-action" id="fvEmojiBtn" onclick="fvToggleEmoji(event)" title="Emoji" aria-label="Emoji" aria-expanded="false"><i class="far fa-face-smile"></i></button>
                         </div>
                     </div>
@@ -1311,6 +1319,14 @@
                 <input type="file" id="fvPhotoInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
                 <div class="fv-photo-tray" id="fvPhotoTray" hidden></div>
                 <div class="fv-emoji" id="fvEmoji" hidden></div>
+                <div class="fa-chips" id="faChips" role="group" aria-label="Post type">
+                    <button type="button" class="fa-chip is-on" data-fa-type="post"><i class="far fa-comments"></i> Discussion</button>
+                    <button type="button" class="fa-chip" data-fa-type="analysis"><i class="fas fa-chart-line"></i> Analysis</button>
+                    <a class="fa-chip" href="/sportsbook/"><i class="fas fa-bullseye"></i> Share a Pick</a>
+                    <button type="button" class="fa-chip" data-fa-type="pick-recap"><i class="fas fa-chart-column"></i> Stats Recap</button>
+                    <button type="button" class="fa-chip" data-fa-type="hot-take"><i class="fas fa-fire"></i> Hot Take</button>
+                    <button type="button" class="fa-chip" data-fa-type="poll"><i class="fas fa-square-poll-vertical"></i> Poll</button>
+                </div>
                 <div class="fv-composer-extra" id="fvComposerExtra">
                     <span class="fv-type-label" id="fvTypeLabel">Post</span>
                     <select class="composer-sport" id="sportPick" aria-label="Sport">
@@ -1349,20 +1365,40 @@
 
             <div class="fv-tabs-row">
                 <div class="feed-tabs" role="tablist">
-                    <button class="feed-tab active" onclick="setFilter('all',this)"><i class="fas fa-water"></i> For You</button>
-                    <button class="feed-tab" onclick="setFilter('picks',this)"><i class="fas fa-bullseye"></i> Picks</button>
-                    <button class="feed-tab" onclick="setFilter('hot-takes',this)"><i class="fas fa-fire"></i> Hot Takes</button>
-                    <button class="feed-tab" onclick="setFilter('milestones',this)"><i class="fas fa-trophy"></i> Milestones</button>
-                    <button class="feed-tab" onclick="setFilter('polls',this)"><i class="fas fa-chart-simple"></i> Polls</button>
-                    <button class="feed-tab" onclick="setFilter('following',this)"><i class="fas fa-user-group"></i> Following</button>
-                    <button class="feed-tab" onclick="setFilter('site-updates',this)"><i class="fas fa-bullhorn"></i> Site Updates</button>
+                    <button class="feed-tab active" onclick="setFilter('all',this)"><i class="fas fa-newspaper"></i> All Posts</button>
+                    <button class="feed-tab" onclick="setFilter('following',this)"><i class="fas fa-user-group"></i> My Feed</button>
+                    <button class="feed-tab" onclick="setFilter('picks',this)"><i class="fas fa-check-double"></i> Picks Only</button>
+                    <button class="feed-tab" onclick="setFilter('hot-takes',this)"><i class="far fa-comment-dots"></i> Discussion</button>
+                    <button class="feed-tab" onclick="setFilter('analysis',this)"><i class="fas fa-chart-line"></i> Analysis</button>
+                    <button class="feed-tab" onclick="setFilter('site-updates',this)"><i class="far fa-newspaper"></i> News</button>
+                    <button class="feed-tab fa-tab-more" id="faTabMil" hidden onclick="setFilter('milestones',this)"><i class="fas fa-trophy"></i> Milestones</button>
+                    <button class="feed-tab fa-tab-more" id="faTabPoll" hidden onclick="setFilter('polls',this)"><i class="fas fa-chart-simple"></i> Polls</button>
+                </div>
+                <label class="fa-sport" for="faSport"><span class="fa-sr">Filter by sport</span>
+                    <select id="faSport">
+                        <option value="">All Sports</option>
+                        <option value="NFL">NFL</option>
+                        <option value="NBA">NBA</option>
+                        <option value="MLB">MLB</option>
+                        <option value="NHL">NHL</option>
+                        <option value="NCAAB">NCAAB</option>
+                        <option value="NCAAF">NCAAF</option>
+                        <option value="SOCCER">Soccer</option>
+                    </select>
+                </label>
+                <div class="fa-view" role="group" aria-label="Feed view">
+                    <button type="button" class="fa-view-btn is-on" data-fa-view="expanded" aria-pressed="true" title="Expanded view"><i class="fas fa-list"></i></button>
+                    <button type="button" class="fa-view-btn" data-fa-view="compact" aria-pressed="false" title="Compact view"><i class="fas fa-grip"></i></button>
                 </div>
                 <div class="fv-sort" id="fvSort">
-                    <button type="button" class="fv-sort-btn" id="fvSortBtn" onclick="fvToggleSort(event)" aria-haspopup="menu" aria-expanded="false"><span id="fvSortLabel">Latest</span> <i class="fas fa-chevron-down"></i></button>
+                    <button type="button" class="fv-sort-btn" id="fvSortBtn" title="Sort and more filters" onclick="fvToggleSort(event)" aria-haspopup="menu" aria-expanded="false"><span id="fvSortLabel">Latest</span> <i class="fas fa-chevron-down"></i></button>
                     <div class="fv-menu" id="fvSortMenu" role="menu" hidden>
                         <button type="button" role="menuitemradio" aria-checked="true" onclick="fvSetSort('latest')">Latest</button>
                         <button type="button" role="menuitemradio" aria-checked="false" onclick="fvSetSort('liked')">Most Liked</button>
                         <button type="button" role="menuitemradio" aria-checked="false" onclick="fvSetSort('discussed')">Most Discussed</button>
+                        <span class="fa-menu-sep" role="separator">Show only</span>
+                        <button type="button" role="menuitem" class="fa-menu-filter" onclick="document.getElementById('faTabMil').click()"><i class="fas fa-trophy"></i> Milestones</button>
+                        <button type="button" role="menuitem" class="fa-menu-filter" onclick="document.getElementById('faTabPoll').click()"><i class="fas fa-chart-simple"></i> Polls</button>
                     </div>
                 </div>
             </div>
@@ -1396,6 +1432,11 @@
                 <div class="rs-title"><i class="fas fa-trophy fv-ico-gold"></i>Feed Highlights</div>
                 <div id="fvHighList"></div>
             </div>
+            <div class="rs-card" id="faActiveCard" hidden>
+                <div class="rs-title"><i class="fas fa-users fv-ico-blue"></i>Active in the Feed <span class="fa-active-n" id="faActiveN"></span></div>
+                <div class="fa-active-list" id="faActiveList"></div>
+                <p class="fa-active-note" id="faActiveNote"></p>
+            </div>
             <div id="tmrQuizOfDay" style="display:none;"></div>
             <div class="rs-card">
                 <div class="rs-title"><i class="fas fa-user-plus fv-ico-blue"></i>Who to Follow</div>
@@ -1412,9 +1453,9 @@
     <script src="/static/js/tmr-drill.js?v=7f4a18e59d84"></script>
     <script src="/static/js/pick-display-format.js?v=319fa778d480"></script>
     <script src="/static/js/social-home.js?v=62bbda61d8d2-drill"></script>
-    <script src="/static/js/feed-ui-overrides.js?v=04a52d65308c-drill"></script>
+    <script src="/static/js/feed-ui-overrides.js?v=d7839b8ecab8-drill"></script>
     <script src="/static/js/tmr-forum-image-upload.js?v=20b8be22ea6a"></script>
-    <script src="/static/js/feed-v2.js?v=6c20531b3519"></script>
+    <script src="/static/js/feed-v2.js?v=6d4e1fe5cd50"></script>
     <script src="/static/js/feed-social.js?v=405221858f30"></script>
     <script src="/static/js/feed-comments.js?v=715bbb545eb6"></script>
     <script src="/static/js/tmr-flair.js?v=dd33420f86f0"></script>
@@ -1422,7 +1463,9 @@
     <script src="/static/js/feed-pick-groups.js?v=1437c97c9b48"></script>
     <script src="/static/js/quiz-of-day.js?v=6a2a74c3911d"></script>
     <script>if(window.TMRQuizOfDay)TMRQuizOfDay.mount('#tmrQuizOfDay');</script>
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.b0039bdf2d1c.js"></script>
+    <script src="/static/js/tmr-team-logo.js?v=3c857a27fcb0"></script>
+    <script src="/static/js/feed-a1130.js?v=20094b5d5d70"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.d5598a9f9907.js"></script>
     <script src="/static/js/tmr-live-chat.js?v=ee595c3e3e4b"></script>
 <style id="dark-text-fix-20260913">
 /* DARK_TEXT_ON_DARK_20260913: the light theme pass recoloured this text navy but left its
