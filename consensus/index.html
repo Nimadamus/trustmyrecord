@@ -109,6 +109,33 @@
         .ss-related-links{display:flex;flex-wrap:wrap;gap:10px;}
         .ss-related-links a{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;background:var(--bg-card);border:1px solid var(--border);color:var(--text-dim);font-size:0.88rem;font-weight:600;}
         .ss-related-links a:hover{border-color:var(--primary);color:var(--text);}
+        /* CONSENSUS_LEDGER_20261130 */
+        .cl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;color:var(--text-dim);font-size:0.95rem;margin-bottom:16px;}
+        .cl-badge{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:rgba(188,55,46,0.1);border:1px solid rgba(188,55,46,0.35);color:var(--accent-red);font-family:var(--font-display);font-weight:800;font-size:0.78rem;letter-spacing:0.04em;text-transform:uppercase;}.cl-late{margin-top:4px;padding:2px 8px;font-size:0.66rem;white-space:nowrap;}
+        .cl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+        .cl-stat{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:18px 18px;}
+        .cl-stat-k{font-size:0.8rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.04em;}
+        .cl-stat-v{font-family:var(--font-display);font-weight:900;font-size:1.7rem;margin:6px 0 4px;color:var(--text);}
+        .cl-stat-s{font-size:0.9rem;color:var(--text-dim);line-height:1.5;}
+        .cl-muted{color:var(--text-muted,var(--text-dim));font-size:0.82rem;}
+        .cl-note{margin-top:14px;color:var(--text-dim);font-size:0.93rem;line-height:1.6;overflow-wrap:anywhere;}
+        .cl-note code,.cl-table code{font-size:0.8rem;overflow-wrap:anywhere;}
+        .cl-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:18px;}
+        .cl-h3{font-family:var(--font-display);font-weight:800;font-size:1.15rem;margin:26px 0 12px;}
+        .cl-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--bg-card);max-width:100%;}
+        table.cl-table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+        table.cl-table caption{text-align:left;padding:12px 14px 4px;font-family:var(--font-display);font-weight:800;color:var(--text);}
+        table.cl-table th,table.cl-table td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);color:var(--text-dim);vertical-align:top;}
+        table.cl-table th{color:var(--text);font-weight:700;white-space:nowrap;}
+        table.cl-ledger{min-width:820px;}
+        table.cl-table[data-breakdown] td,table.cl-ledger td:first-child{white-space:nowrap;}
+        .cl-res-won{color:var(--accent-green)!important;font-weight:700;}.cl-res-lost{color:var(--accent-red)!important;font-weight:700;}
+        .cl-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+        .cl-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+        .cl-method{margin-top:22px;}
+        .cl-method ol{margin:10px 0 0 20px;}.cl-method li{margin-top:8px;}
+        @media(max-width:900px){.cl-stats{grid-template-columns:1fr 1fr;}.cl-grid{grid-template-columns:1fr;}}
+        @media(max-width:560px){.cl-stats{grid-template-columns:1fr;}}
     </style>
 <link rel="stylesheet" href="/static/css/tmr-linkhub.css?v=272776e56183">
 <script defer src="/static/js/tmr-linkhub.js?v=4d1165a8c06a"></script>
@@ -138,6 +165,23 @@
         <div class="ss-hero-actions">
             <a class="btn btn-gold" href="/sportsbook/#consensus"><i class="fas fa-chart-line"></i> Open the Live Board</a>
             <a class="btn btn-outline" href="/leaderboards/"><i class="fas fa-trophy"></i> View Leaderboards</a>
+        </div>
+    </section>
+
+    <section class="ss-section" id="consensus-ledger" data-consensus-ledger>
+        <div class="ss-section-head"><h2>The <span class="gold">T-60</span> consensus ledger</h2>
+            <p>Every Watchdog consensus side is frozen once, about 60 minutes before the game starts, and graded after the final. Nothing is edited after it is frozen. Only games that have already started are shown here.</p></div>
+        <div data-ledger-live><div data-ledger-body><p class="cl-note">Loading the ledger&hellip;</p></div></div>
+        <div class="ss-intro cl-method" id="consensus-methodology">
+            <p><strong>Methodology.</strong> How this ledger is built, and why it is labelled not proven.</p>
+            <ol>
+                <li><strong>T-60 freeze.</strong> Every 10 minutes a job looks at games starting within the next 60 minutes and writes one snapshot per game, market and side: which side the majority of tracked handicappers is on, its share, how many handicappers, the most taken line and the median stated price. The first snapshot inside the window is the only one; later runs never replace it. A side that first appears in a later run than its market's first snapshot is not a T-60 snapshot: it is marked Later run and not counted.</li>
+                <li><strong>Insert only.</strong> Snapshots, grades, release and hold records, hashes and published summaries live in tables whose database triggers reject every UPDATE, DELETE and TRUNCATE (old published summaries that are not an hourly checkpoint are the one exception: they may be pruned after a few days). The site only adds rows. A database administrator could still remove a trigger, so do not take this on trust: keep a downloaded export and its digest, and ask for the same as of time later to check that nothing changed. Snapshots are meant to be written before their game starts. A few were frozen after their game had already started; they were never deleted or regraded, they stay in the ledger marked Frozen after start, and the headline record is shown both with and without them.</li>
+                <li><strong>Grading.</strong> After the game, each full game moneyline, spread and total is graded from the final score. Team totals and first half markets are recorded as not gradable here.</li>
+                <li><strong>Units.</strong> Each graded side risks 1 unit at the median stated price at the freeze. When no price was stated, -110 is assumed and counted in the share shown above.</li>
+                <li><strong>Reproducible.</strong> Every snapshot carries a SHA-256 hash of its frozen fields, and the ledger carries a digest over every snapshot and grade. Which snapshots are shown or held back comes from insert only release and hold records. The ledger is published by a job that runs every few minutes. An as of time that is not itself a published run is redirected to the newest published run at or before it, so the answer always names the run it comes from. Every published run is kept for 3 days; after that the first run of each hour is kept for good, so ask for one of those to get the same rows and the same digest again later, as long as the counting method has not changed since. When it has, the run is shown recomputed under the current method, with a notice that names the method it was first published under and the digest published then. A snapshot is shown only once its game is seen to start. One whose game has no matching TMR game stays held until it is graded; one marked not gradable stays held until its moved game starts, or for 14 days when no TMR game is found, and is then shown as not gradable. One whose game is marked cancelled or postponed and never played is held until 14 days after that game's start, then shown with its grade. Each market has one majority side, the first one frozen; a later second majority side is marked as a correction and not counted. The export comes in pages of up to 1,000 rows, and every page carries the digest of the whole ledger.</li>
+                <li><strong>Not proven.</strong> The record is shown with its sample size and a 95% confidence interval on ROI. The interval is clustered by game, because the moneyline, spread and total of one game are not independent results. Until that interval sits clearly above zero over a long, recent sample, following the majority is not a proven edge, and this page never claims one.</li>
+            </ol>
         </div>
     </section>
 
@@ -193,5 +237,6 @@
 </main>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.d5598a9f9907.js"></script>
     <script src="/static/js/tmr-live-chat.js?v=ee595c3e3e4b"></script>
+    <script defer src="/static/js/consensus-ledger.js?v=20261130"></script>
 </body>
 </html>
