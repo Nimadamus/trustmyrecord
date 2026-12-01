@@ -292,10 +292,18 @@ check('the shared logo table can name a team\'s league', () => {
 
 const nav = read('static/js/tmr-ds-nav.js');
 
-check('the Today nav link is gated on an existing session', () => {
+/* 0d2d3a538976 (2026-08-31) removed the ds-nav Today anchor outright ("the signed-in Today link
+   rendered as the first item in .ds-mainnav ... Both removed in the shared components"), so
+   todayLink() now returns '' for everyone. The old check looked for a hasTokens() gate inside it
+   and failed on every run since. Lock the current rule instead: the ds nav never renders a Today
+   link, so it cannot leak into the public nav. The signed-in Today link lives in the sitewide nav
+   (checked at the end of this file). */
+check('the ds nav renders no Today link (removed in 0d2d3a538976)', () => {
   const fn = nav.slice(nav.indexOf('function todayLink()'), nav.indexOf('function menu('));
-  assert.ok(/if \(!hasTokens\(\)\) return '';/.test(fn),
-    'the Today link is not gated on hasTokens() - it would enter the public nav');
+  assert.ok(fn.length > 0, 'todayLink() not found in tmr-ds-nav.js');
+  assert.ok(/^function todayLink\(\) \{\s*return '';\s*\}/.test(fn.trim()),
+    'todayLink() renders something again - a Today link would enter the public nav');
+  assert.ok(!/class="[^"]*ds-todaylink/.test(nav), 'the ds-todaylink anchor is back in tmr-ds-nav.js');
 });
 
 check('the public nav is otherwise untouched', () => {

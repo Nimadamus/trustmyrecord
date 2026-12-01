@@ -15,6 +15,12 @@ re-pinned by scripts/version_static_refs.py like every other reference.
 
   python scripts/inject_theme_boot.py            # write
   python scripts/inject_theme_boot.py --check    # exit 1 if any page is missing or stale
+  python scripts/inject_theme_boot.py <pages>    # only these pages (repo relative paths)
+  python scripts/inject_theme_boot.py --from-file=<list>  # only the pages listed, one per line
+
+The bake workflows (prerender-directory-refresh, sport-handicapping-hubs) commit with
+[skip ci], so the push workflow that runs this never sees their pages; each bake runs
+it itself before committing (LIGHT_COVERAGE_20261130).
 """
 from __future__ import annotations
 
@@ -36,6 +42,7 @@ PAGE_SHEETS = {
     "index.html": "home", "feed/index.html": "feed", "profile/index.html": "profile",
     "leaderboards/index.html": "leaderboards", "forum/index.html": "forum",
     "handicappers/index.html": "handicappers", "contests/index.html": "contests",
+    "nfl-game-of-the-week/index.html": "nfl-gotw",  # CONTRAST_AA_20261130
 
 }
 
@@ -45,11 +52,25 @@ def vtag(rel: str) -> str:
         return hashlib.sha256(fh.read()).hexdigest()[:12]
 
 
-def sheet_for(rel: str):
+def has_shared_header(html: str) -> bool:
+    """The shared site header: the design-system nav, or the link hub header that
+    tmr-linkhub.js draws on the generated forum boards, forum threads and the user CP.
+    LIGHT_COVERAGE_20261130: the check used to be tmr-ds-nav only, so the 182 link hub
+    pages never received the snippet and could not go light at all."""
+    return "tmr-ds-nav" in html or "/static/js/tmr-linkhub.js" in html
+
+
+def sheet_for(rel: str, html: str = ""):
     if rel in PAGE_SHEETS:
         return PAGE_SHEETS[rel]
-    if re.fullmatch(r"u/[^/]+/index\.html", rel):
+    if re.fullmatch(r"u/[^/]+/index\.html", rel) or rel == "static/prerender/u-fallback.html":
         return "profile"
+    if re.fullmatch(r"forum/thread/.+/index\.html", rel):
+        return "forum-thread"
+    if re.fullmatch(r"forum/[^/]+/index\.html", rel) and "tmr-ds-nav" not in html:
+        return "forum-cat"
+    if rel == "usercp/index.html":
+        return "usercp"
     return None
 
 
@@ -64,11 +85,14 @@ def sheet_for(rel: str):
 DARK_ONLY = re.compile(r"^(sportsbook|pending-picks|trendspotter|premium|tmr-coin|wallet|trivia|polls)/")
 
 
-def snippet(rel: str) -> str:
+def snippet(rel: str, html: str = "") -> str:
     sheets = ["/static/css/tmr-theme-light.css?v=" + vtag("static/css/tmr-theme-light.css")]
-    slug = sheet_for(rel)
-    if slug:
-        p = f"static/css/tmr-theme-light-{slug}.css"
+    slug = sheet_for(rel, html)
+    # Forum threads and boards hydrate into the /forum/ app shell (tmr-forum-*-hydrate.js),
+    # so they also need the forum app's light sheet, loaded before their own.
+    slugs = (["forum"] if slug in ("forum-thread", "forum-cat") else []) + ([slug] if slug else [])
+    for s in slugs:
+        p = f"static/css/tmr-theme-light-{s}.css"
         sheets.append("/" + p + "?v=" + vtag(p))
     arr = ",".join("'" + s + "'" for s in sheets)
     js = (
@@ -97,15 +121,50 @@ def pages():
                 yield full, os.path.relpath(full, ROOT).replace("\\", "/")
 
 
+def norm(arg: str) -> str:
+    """Repo relative page path. Strips a leading "./" PREFIX only (Review 4 D7:
+    lstrip("./") strips a character set, so ".well-known/x.html" lost its dot)."""
+    rel = arg.strip().replace("\\", "/")
+    while rel.startswith("./"):
+        rel = rel[2:]
+    return rel
+
+
+def listed(args):
+    """Page paths from argv plus every line of each --from-file=<list> file."""
+    out = []
+    for a in args:
+        if a.startswith("--from-file="):
+            with io.open(a.split("=", 1)[1], encoding="utf-8") as fh:
+                out += [ln for ln in fh.read().splitlines() if ln.strip()]
+        elif not a.startswith("--"):
+            out.append(a)
+    return [norm(a) for a in out]
+
+
+def selected(only):
+    """Only the listed pages (no repo walk), skipping non-HTML, deleted files and SKIP_DIRS."""
+    for rel in sorted(set(only)):
+        if not rel.endswith(".html") or rel.split("/")[0] in SKIP_DIRS:
+            continue
+        full = os.path.join(ROOT, *rel.split("/"))
+        if os.path.isfile(full):
+            yield full, rel
+
+
 def main():
     check = "--check" in sys.argv
+    # Optional page paths (relative to the repo root, or --from-file=<list>): touch only
+    # those pages. An explicitly empty list (an empty --from-file) touches nothing.
+    only = listed(sys.argv[1:])
+    explicit = any(not a.startswith("--") or a.startswith("--from-file=") for a in sys.argv[1:])
     changed = missing = 0
-    for full, rel in pages():
+    for full, rel in (selected(only) if explicit else pages()):
         with io.open(full, "r", encoding="utf-8", errors="surrogateescape", newline="") as fh:
             html = fh.read()
-        if "tmr-ds-nav" not in html:
+        if not has_shared_header(html):
             continue
-        snip = snippet(rel)
+        snip = snippet(rel, html)
         if START in html:
             new = BLOCK.sub(lambda m: snip, html, count=1)
         else:

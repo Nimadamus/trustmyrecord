@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=354587cc5e4d','/static/css/tmr-theme-light-usercp.css?v=f78dc693b288'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://trustmyrecord.com/usercp/">
@@ -58,9 +59,11 @@ a:hover{color:var(--link-hover);text-decoration:underline}
 .ucp-id-sub{color:#555;font-size:12px;margin-top:2px}
 .ucp-id-sub a{font-weight:bold}
 
-.ucp-avatar-nudge{margin:12px 0 0;padding:11px 13px;border-radius:10px;border:1px solid rgba(53,224,203,.34);background:rgba(53,224,203,.08);color:#cbd5e1;font-size:.86rem;line-height:1.5}
-.ucp-avatar-nudge b{color:#f1f6fb;display:block;margin-bottom:2px}
-.ucp-avatar-nudge a{color:#35e0cb;font-weight:700}
+/* PHOTO_NUDGE_20261130 (Review 4 D8): the class held "avatar", so tmr-ds-avatar.js took the box for an
+   avatar slot and painted a team badge behind the text; the colours were also the dark theme's on a white box. */
+.ucp-photo-nudge{margin:12px 0 0;padding:11px 13px;border-radius:10px;border:1px solid rgba(12,148,140,.34);background:#eef8f7;color:#2e4459;font-size:.86rem;line-height:1.5}
+.ucp-photo-nudge b{color:#07182a;display:block;margin-bottom:2px}
+.ucp-photo-nudge a{color:#07736d;font-weight:700}
 .ucp-stats{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line-soft)}
 .ucp-stats li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:12px}
 .ucp-stats li span:first-child{color:#555}
@@ -140,7 +143,7 @@ a:hover{color:var(--link-hover);text-decoration:underline}
                             <div class="ucp-id-sub"><a href="/profile/" id="ucpViewProfile">View public profile &raquo;</a></div>
                         </div>
                     </div>
-                    <div class="ucp-avatar-nudge" id="ucpAvatarNudge" hidden></div>
+                    <div class="ucp-photo-nudge" id="ucpAvatarNudge" hidden></div>
                     <ul class="ucp-stats" id="ucpStats">
                         <li><span>Member since</span><b id="ucpJoined">&ndash;</b></li>
                         <li><span>Threads started</span><b id="ucpThreadCount">&ndash;</b></li>

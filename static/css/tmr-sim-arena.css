@@ -433,8 +433,8 @@ th.sortable{cursor:pointer;user-select:none;white-space:nowrap;}
 th.sortable:hover{color:var(--ink);}
 th.sortable:focus-visible{outline:2px solid var(--accent,#38bdf8);outline-offset:-2px;}
 th.sortable::after{content:'';opacity:.35;margin-left:.3em;font-size:.8em;}
-th.sortable.sorted-asc::after{content:'91';opacity:1;}
-th.sortable.sorted-desc::after{content:'93';opacity:1;}
+th.sortable.sorted-asc::after{content:'\2191';opacity:1;}
+th.sortable.sorted-desc::after{content:'\2193';opacity:1;}
 
 /* Starters above the line, bench below it, without a heading row that costs a
    whole row of vertical space on a phone. */

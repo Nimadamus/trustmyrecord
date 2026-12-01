@@ -329,6 +329,9 @@
 
     // What the hero sentence is allowed to say, filled in as modules resolve.
     var summary = { name: null, questions: null, points: null, games: null };
+    /* TODAY_SUB_LOCK_20261130: once #tdSub says the session expired, a later board or
+     * quiz render must not swap it back to the normal "Welcome back" summary. */
+    var subLocked = false;
 
     function token() {
       try {
@@ -346,18 +349,41 @@
       } catch (e) {}
     }
 
+    /* TODAY_MEMBER_AUTH_20261130
+     * authed === true       -> member-only endpoint, rejects with no session.
+     * authed === 'optional' -> optionalAuth endpoint (/polls/featured, /polls/leaderboard):
+     *                          send the token when there is one so the reply carries the
+     *                          member's own answers and rank; on a dead session fall back
+     *                          to the anonymous reply rather than an empty module.
+     * Authed calls go through TMRSession.authFetch (refresh on expiry / 401, retry once).
+     * It is looked up at call time: tmr-session.js loads after this file. */
+    function session() {
+      var S = window.TMRSession;
+      return (S && typeof S.authFetch === 'function') ? S : null;
+    }
     function get(path, authed) {
+      var S = session();
+      var signedIn = !!(token() || (S && S.hasTokens && S.hasTokens()));
+      if (authed === true && !signedIn) return Promise.reject(new Error('no token'));
+      var useAuth = !!authed && signedIn;
       var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
       var timer = setTimeout(function () { try { ctrl && ctrl.abort(); } catch (e) {} }, TIMEOUT_MS);
       var opts = { signal: ctrl ? ctrl.signal : undefined, headers: {} };
-      if (authed) {
-        var t = token();
-        if (!t) { clearTimeout(timer); return Promise.reject(new Error('no token')); }
-        opts.headers.Authorization = 'Bearer ' + t;
+      var req;
+      if (useAuth && S) {
+        req = S.authFetch(API + path, opts);
+      } else {
+        if (useAuth) opts.headers.Authorization = 'Bearer ' + token();
+        req = fetch(API + path, opts);
       }
-      return fetch(API + path, opts).then(function (r) {
+      return req.then(function (r) {
         clearTimeout(timer);
-        if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (!r.ok) {
+          if (authed === 'optional' && (r.status === 401 || r.status === 403)) return get(path, false);
+          var err = new Error('HTTP ' + r.status);
+          err.status = r.status;
+          throw err;
+        }
         return r.json();
       }).catch(function (e) { clearTimeout(timer); throw e; });
     }
@@ -467,6 +493,7 @@
     }
 
     function renderSummary() {
+      if (subLocked) return;
       var bits = [];
       if (summary.questions) {
         bits.push('<b>' + esc(summary.questions) + '</b> quiz question' + (summary.questions === 1 ? '' : 's') +
@@ -543,7 +570,7 @@
     }
 
     function loadPoll() {
-      return get('/api/polls/featured', false).then(function (d) {
+      return get('/api/polls/featured', 'optional').then(function (d) {
         var featured = d && d.featured;
         var res = pollState(featured, serverNow);
         var f = res.poll || featured || {};
@@ -580,8 +607,12 @@
         }
 
         // The questions give the preview list its rows. It is a nice-to-have:
-        // if it fails the module is still complete without it.
-        var qs = f.id ? get('/api/polls/' + f.id + '/game', true)
+        // if it fails the module is still complete without it. /polls/featured already
+        // embeds the same loadGame() payload for this viewer, so only fetch it if absent.
+        // The backend returns it as a top-level `game`, beside `featured`.
+        var game = (d && d.game) || f.game;
+        var embedded = game && Array.isArray(game.questions) ? game.questions : null;
+        var qs = embedded ? Promise.resolve(embedded) : f.id ? get('/api/polls/' + f.id + '/game', true)
           .then(function (g) { return (g && g.questions) || []; })
           .catch(function () { return []; }) : Promise.resolve([]);
 
@@ -887,7 +918,7 @@
     }
 
     function loadStandings(me) {
-      return get('/api/polls/leaderboard?limit=25', false).then(function (d) {
+      return get('/api/polls/leaderboard?limit=25', 'optional').then(function (d) {
         var rows = (d && d.leaderboard) || [];
         var list = el('tdStandList');
         if (!rows.length) {
@@ -899,6 +930,9 @@
         if (me && me.username) {
           mine = rows.filter(function (r) { return r.username === me.username; })[0] || null;
         }
+        // The backend returns the viewer's own row as `you` (authed call) even when
+        // they rank outside the rows returned.
+        if (!mine && d && d.you && d.you.rank) mine = d.you;
         if (mine) {
           setText('tdStatRank', '#' + nfmt(mine.rank));
           setText('tdStatPollPts', nfmt(mine.total_points));
@@ -917,7 +951,7 @@
 
         if (list) {
           list.innerHTML = top.map(function (r) {
-            var isMe = !!(me && r.username === me.username);
+            var isMe = r === mine || !!(me && r.username === me.username);
             return '<div class="td-lbrow' + (isMe ? ' me' : '') + '">' +
               '<span class="td-lb-rank">' + esc(r.rank) + '</span>' +
               avatarHTML(r.avatar_url, r.display_name || r.username) +
@@ -1026,6 +1060,39 @@
       }, true);
     }
 
+    function sessionExpiredPoll() {
+      el('tdModPoll') && el('tdModPoll').classList.remove('is-done');
+      setChip('tdPollChip', 'Sign in', 'warn');
+      setText('tdPollNote', 'Your session expired. Sign in again to see your answers.');
+      setText('tdPollBarCap', 'Sign in to see your progress');
+      var a = el('tdPollCta');
+      if (a) { a.classList.remove('is-muted'); a.classList.add('primary'); }
+      setCta('tdPollCta', 'Sign in', '/login/');
+      var s = el('tdSub');
+      if (s) s.textContent = 'Your session expired. Sign in again to see your own card.';
+      subLocked = true;
+    }
+    /* TODAY_REFRESH_5XX_20261130: /auth/refresh failed with a 5xx or a network error, so the
+     * session may be fine; the anonymous quiz and standings are not this member's, and
+     * "session expired" would be false. Say we could not load it and offer a retry. */
+    function sessionUnknownPoll() {
+      el('tdModPoll') && el('tdModPoll').classList.remove('is-done');
+      setChip('tdPollChip', 'Retry', 'warn');
+      setText('tdPollNote', 'We could not load your account just now. Try again in a moment.');
+      setText('tdPollBarCap', 'Your progress could not be loaded');
+      var a = el('tdPollCta');
+      if (a) { a.classList.remove('is-muted'); a.classList.add('primary'); }
+      setCta('tdPollCta', 'Retry', '/today/');
+    }
+    function sessionUnknownStandings() {
+      setChip('tdStandChip', 'Retry', 'warn');
+      setText('tdStandNote', 'We could not load your rank just now. Try again in a moment.');
+    }
+    function sessionExpiredStandings() {
+      setChip('tdStandChip', 'Sign in', 'warn');
+      setText('tdStandNote', 'Your session expired. Sign in again to see your rank.');
+    }
+
     function start() {
       bindClicks();
       if (!token()) {
@@ -1050,14 +1117,38 @@
       // the day-sensitive modules wait on it. The rest start immediately.
       var clock = loadServerNow();
       clock.then(renderDate);
-      clock.then(loadPoll);
       clock.then(loadTrivia);
 
-      var me = get('/api/auth/me', true).then(function (d) { return (d && d.user) || null; })
-        .catch(function () { return null; });
+      /* TODAY_SESSION_EXPIRED_20261130: /polls/featured and /polls/leaderboard are
+       * optionalAuth, which serves a dead token the ANONYMOUS reply with 200. So a
+       * member whose token was rejected and could not be refreshed was shown
+       * "Closed" and "25 ranked" as if that were their own state. /auth/me is the
+       * one member-only call: a 401/403 there (after authFetch's refresh attempt)
+       * means the session is gone, and the quiz and standings say so. */
+      var who = get('/api/auth/me', true).then(function (d) { return { user: (d && d.user) || null }; },
+        function (e) {
+          if (!(e && (e.status === 401 || e.status === 403))) return { user: null };
+          /* A 401 here can also mean authFetch's refresh hit a 5xx and gave up. Ask the
+           * refresh endpoint for its verdict: only a definitive rejection is "expired". */
+          var S = session();
+          if (!S || typeof S.refresh !== 'function' || !(S.getRefreshToken && S.getRefreshToken())) return { user: null, expired: true };
+          return S.refresh().then(function (outcome) {
+            return outcome === 'invalid' ? { user: null, expired: true } : { user: null, unknown: true };
+          }, function () { return { user: null, unknown: true }; });
+        });
+      var me = who.then(function (s) { return s.user; });
 
+      var polled = clock.then(loadPoll);
+      Promise.all([polled.catch(function () {}), who]).then(function (o) {
+        if (o[1].expired) sessionExpiredPoll();
+        else if (o[1].unknown) sessionUnknownPoll();
+      });
       me.then(renderWho);
-      me.then(loadStandings);
+      who.then(function (s) {
+        var p = loadStandings(s.user);
+        if (s.expired) Promise.resolve(p).then(sessionExpiredStandings, sessionExpiredStandings);
+        else if (s.unknown) Promise.resolve(p).then(sessionUnknownStandings, sessionUnknownStandings);
+      });
       loadCommunity();
       loadPicks();
 

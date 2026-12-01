@@ -2776,9 +2776,12 @@
         const container = document.getElementById('gamesListContainer');
         if (!container) return;
         if (!Array.isArray(state.currentBoard) || !state.currentBoard.length) return;
-        const hasCards = !!container.querySelector('.tmr-market-card, .market-card, .game-card');
-        const hasMeaningfulText = (container.innerText || '').trim().length > 0;
-        if (hasCards || hasMeaningfulText) return;
+        // POLL_OBSERVER_COST_20261130 (E-02): this runs every second. Nothing to
+        // repaint in a background tab, and innerText forces a layout pass over
+        // the whole board, so read it only when no card is there.
+        if (document.hidden) return;
+        if (container.querySelector('.tmr-market-card, .market-card, .game-card')) return;
+        if ((container.innerText || '').trim().length > 0) return;
         recordBoardEvent('board_dom_recovered', {
             sport: state.selectedSport || '',
             game_count: state.currentBoard.length

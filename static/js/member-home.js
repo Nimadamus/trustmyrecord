@@ -44,7 +44,7 @@
   function getPublic(path) {
     return withTimeout(fetch(BASE + path, { credentials: 'omit' }), 15000).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
   }
-  function soft(p) { return p.then(function (v) { return v; }, function () { return null; }); }
+  function soft(p, errs) { return p.then(function (v) { return v; }, function (e) { if (errs) errs.push(e); return null; }); }
   function pacificMonth() {
     try { return Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'numeric' }).format(new Date())); }
     catch (e) { return new Date().getMonth() + 1; }
@@ -108,9 +108,30 @@
 
   if (!hasTokens()) return gate();
 
-  var me = soft(getAuth('/auth/me'));
-  var mine = soft(getAuth('/sim-archive/mine'));
-  var prem = soft(getAuth('/premium/me'));
+  /* MEMBER_HOME_ERROR_STATE_20261130: any failure while building the dashboard used to be an
+     unhandled rejection that left the skeleton (or a half-built page) up for good. Now it shows
+     an error card whose Retry button runs the load again. */
+  var SKELETON = root.innerHTML;
+  function failed() {
+    root.textContent = '';
+    var box = el('div', 'mh2-card mh2-gate mh2-err');
+    box.setAttribute('role', 'alert');
+    box.appendChild(el('h2', null, 'Your dashboard did not load'));
+    box.appendChild(el('p', null, 'Something went wrong while loading it. Try again in a moment.'));
+    var btn = el('button', 'mh2-sim', 'Try again'); btn.type = 'button';
+    btn.addEventListener('click', function () { track('member_home_click', { action: 'retry' }); root.innerHTML = SKELETON; load(); });
+    box.appendChild(btn);
+    root.appendChild(box);
+  }
+
+  function load() {
+  var authErrs = [];
+  var me = soft(getAuth('/auth/me'), authErrs);
+  /* /sim-archive/mine runs requireEnabled (503) and readLimiter (429) BEFORE authenticateToken
+     (routes/simArchive.js:151), so for a dead session it can answer 503/429 instead of 401. */
+  var mineErrs = [];
+  var mine = soft(getAuth('/sim-archive/mine'), mineErrs);
+  var prem = soft(getAuth('/premium/me'), authErrs);
   var picks = soft(getAuth('/picks/activation-status'));
 
   me.then(function (m) {
@@ -120,13 +141,17 @@
     var name = u.display_name || u.displayName || u.username;
     if (t && name) { t.textContent = 'Welcome back, '; t.appendChild(el('em', null, name + '.')); }
     return u;
-  });
+  }).catch(function () { /* the greeting is cosmetic; the dashboard below still renders */ });
 
-  Promise.all([me, mine, prem, picks]).then(function (res) {
+  return Promise.all([me, mine, prem, picks]).then(function (res) {
     var m = res[0], sims = res[1], p = res[2], pk = res[3];
     if (m === null && sims === null && p === null) {
-      // All three authed calls failed: likely a dead session.
-      return gate();
+      /* MEMBER_HOME_OUTAGE_20261130: only a 401/403 on every call (authFetch already
+         tried the refresh) means a dead session. A 5xx, a timeout or a network error
+         is an outage: show the Retry card, never "Log in". */
+      var dead = authErrs.length && authErrs.every(function (e) { return e && (e.status === 401 || e.status === 403); }) &&
+        mineErrs.every(function (e) { return e && (e.status === 401 || e.status === 403 || e.status === 429 || e.status === 503); });
+      return dead ? gate() : failed();
     }
     var user = (m && (m.user || m)) || {};
     var items = (sims && sims.items) || [];
@@ -167,12 +192,14 @@
     }));
     var statusP = Promise.all(inSeason.map(function (s) { return soft(getAuth('/simulator-runs/status?sim=' + s)); }));
 
-    Promise.all([gamesP, statusP]).then(function (gs) {
+    return Promise.all([gamesP, statusP]).then(function (gs) {
       render({ user: user, items: items, summary: summary, isPro: isPro, trialDays: trialDays, picks: pk,
         markets: (sims && sims.markets) || null, units: (sims && sims.units) || null, audit: (sims && sims.audit) || null,
         sports: inSeason, games: gs[0], status: gs[1], favTeams: favTeams });
     });
-  });
+  }).catch(failed);
+  }
+  load();
 
   /* SIM_RECORD_AUDIT_20261111: performance card. Reads /api/sim-archive/mine v2 (markets,
      units, per-item markets). Falls back to the old moneyline-only shape if the API is older. */
@@ -223,7 +250,7 @@
   function buildPerf(d, openGlossary) {
     var scard = el('section', 'mh2-card mh2-perf');
     var sh = cardHead('bars', 'Simulator Performance', 'Track how our simulations perform against actual game results and closing betting lines.');
-    var ib = el('button', 'mh2-ib mh2-r'); ib.type = 'button'; ib.setAttribute('aria-label', 'What these numbers mean'); ib.appendChild(icon('info'));
+    var ib = el('button', 'mh2-ib mh2-r'); ib.type = 'button'; ib.setAttribute('aria-label', 'What these numbers mean'); ib.setAttribute('aria-controls', 'mhMeanBody'); ib.appendChild(icon('info'));
     ib.addEventListener('click', openGlossary);
     sh.appendChild(ib);
     scard.appendChild(sh);

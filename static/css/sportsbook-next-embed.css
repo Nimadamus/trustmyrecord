@@ -108,6 +108,13 @@
         white-space: nowrap !important;
         box-shadow: none !important;
     }
+    /* MEMBER_UI_FIXES_20261130: sportsbook-v2.css shrinks this link to font-size 0
+       at <=560px and adds a short ::after label. In .sbn-util the full text is
+       shown again (font-size above wins), so the ::after made it read
+       "Click here to view pending picksPending picks", on screen and to readers. */
+    html.tmr-sbnext .sbn-util .pending-picks-compact-link::after {
+        content: none !important;
+    }
     html.tmr-sbnext .sbn-util .pending-picks-compact-link:hover {
         background: rgba(34, 211, 238, 0.1) !important;
         border-color: rgba(34, 211, 238, 0.45) !important;

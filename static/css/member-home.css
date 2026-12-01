@@ -11,7 +11,7 @@ body.mh2-page main.tmr-shell{max-width:none !important;width:100% !important;mar
 /* hero */
 body.mh2-page .mh2 .mh2-hero{position:relative;display:block;width:auto !important;max-width:none !important;min-height:148px;padding:22px 0 14px 52px;margin:0 !important;background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important}
 body.mh2-page .mh2 .mh2-art{position:absolute;left:-50px;right:-50px;top:0;height:400px;pointer-events:none;width:auto !important;max-width:none !important;margin:0 !important;background:url(/static/img/home/hero-stadium.jpg) center top/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 90%,transparent),linear-gradient(180deg,#000 31%,transparent 50%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 90%,transparent),linear-gradient(180deg,#000 31%,transparent 50%);mask-composite:intersect}
-.mh2 .mh2-eb{position:relative;display:block;color:#27c4ff;font:700 16px/1 'Barlow Condensed',Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+.mh2 .mh2-eb{position:relative;display:block;width:fit-content;padding:4px 9px;border-radius:6px;background:rgba(4,12,24,.82);color:#27c4ff;font:700 16px/1 'Barlow Condensed',Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase}
 body.mh2-page .mh2 .mh2-hero h1{position:relative;margin:6px 0 4px;font:italic 800 46px/1.05 Montserrat,Inter,sans-serif !important;letter-spacing:-.01em;color:#fff !important;text-transform:none;text-shadow:0 2px 14px #030914,0 0 30px #030914}
 body.mh2-page .mh2 .mh2-hero h1 em{color:#2f9bff !important;font-style:italic}
 body.mh2-page .mh2 .mh2-hero p{position:relative;margin:0;font-size:17.5px;line-height:1.4;color:#e6eefc !important;max-width:62ch;text-shadow:0 1px 10px #030914,0 0 18px #030914}
@@ -121,6 +121,8 @@ body.mh2-page .mh2 .mh2-gate{text-align:center;padding:28px 20px !important;max-
 body.mh2-page .mh2 .mh2-gate h2{margin:0 0 6px;font:700 22px/1.3 Montserrat,Inter,sans-serif !important;color:#fff !important}
 body.mh2-page .mh2 .mh2-gate p{margin:0 auto 14px;max-width:52ch;font-size:15px;line-height:1.55;color:#dbe6f8 !important}
 body.mh2-page .mh2 .mh2-gate a.mh2-sim{margin-top:0}
+/* MEMBER_HOME_ERROR_STATE_20261130: Retry button in the load-error card, same look as the gate link. */
+body.mh2-page .mh2 .mh2-err button.mh2-sim{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:0;cursor:pointer;background:linear-gradient(180deg,#2a8bff,#0d5fe0) !important;padding:8px 28px;border-radius:999px;font:700 16px/1 Inter,sans-serif;color:#fff !important;box-shadow:0 0 14px rgba(24,119,242,.4)}
 
 @media(max-width:1500px){.mh2{padding:0 24px 32px}body.mh2-page .mh2 .mh2-hero{padding-left:20px}body.mh2-page .mh2 .mh2-art{left:-24px;right:-24px}.mh2 .mh2-game{padding-left:16px}.mh2 .mh2-stats{gap:10px}.mh2 .mh2-stat{padding:9px 12px;gap:10px}}
 @media(max-width:1180px){.mh2 .mh2-grid{grid-template-columns:1fr}}

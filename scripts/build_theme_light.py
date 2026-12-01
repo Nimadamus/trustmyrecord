@@ -85,14 +85,28 @@ PAGES = {
     "forum": "forum/index.html",
     "handicappers": "handicappers/index.html",
     "contests": "contests/index.html",
+    # LIGHT_COVERAGE_20261130: the link hub pages built by scripts/build_forum_threads.py
+    # (every thread and every board share one template each) and the user CP. One
+    # representative file per template; a missing file is skipped, never fatal.
+    "forum-thread": "forum/thread/8/welcome-all/index.html",
+    "forum-cat": "forum/general/index.html",
+    "usercp": "usercp/index.html",
+    # CONTRAST_AA_20261130 (Review 4): the NFL Game of the Week door paints dark cards in its own
+    # <style>; without a page sheet Light gave them blue link ink on a dark card (1.2:1).
+    "nfl-gotw": "nfl-game-of-the-week/index.html",
 }
 
 # Chrome that keeps its navy look in light mode (and its menus, which render on it).
 KEEP_DARK = re.compile(
     r"ds-nav|v2nav|ds-footer|tmrlh-footer|tmr-global-nav|tmr-global-footer|tmr-account-menu|"
     r"tmr-user-menu|tmr-nav\b|tmr-ticker|scrollbar|::selection|"
-    # photo heroes: white type sits on a photograph, not on a surface
-    r"hero-stadium|stadium|hc-hero|tmr-hc-hero|blp-hero|mb-hero|(^|[\s.>,])(hero|hx|hh)|\.hero-",
+    # photo heroes: white type sits on a photograph, not on a surface.
+    # A generic "(hero|hx|hh)" word alternative used to sit here but was written with a
+    # literal backspace byte (0x08) instead of a word boundary, so it never matched and
+    # every light rule was tuned without it. Restoring it as a real word boundary would
+    # keep ~970 selector groups dark (the whole hh-*/hx-* card and panel families, the
+    # simulator .hero panels), so it was removed rather than revived (Round 4, 2026-11-30).
+    r"hero-stadium|stadium|hc-hero|tmr-hc-hero|blp-hero|mb-hero|\.hero-",
     re.I,
 )
 
@@ -203,7 +217,8 @@ def process(chunk: str, out: list[str]):
         return
     parts = [scope_one(p) for p in sel.split(",") if p.strip()]
     if keep_white_on_accent(body, new_body):
-        new_body = re.sub(r"(^|;)\s*color\s*:[^;]*", r"color:#FFFFFF", new_body)
+        # CONTROL_BYTE_FIX_20261130: the replacement used to hold a raw 0x01 byte instead of the group ref, which ate the ";" and killed the next declaration.
+        new_body = re.sub(r"(^|;)\s*color\s*:[^;]*", r"\1color:#FFFFFF", new_body)
     new_body = important(new_body)
     if CLIP_TEXT.search(body) and re.search(r"(^|;)\s*background\s*:", new_body):
         # the background shorthand resets background-clip: put the text clip back
@@ -240,6 +255,10 @@ def read(rel: str) -> str:
 
 
 def write(rel: str, text: str):
+    # CONTROL_BYTE_FIX_20261130: never ship a control byte (a stray 0x01 once killed 40+ rules)
+    bad = [i for i, ch in enumerate(text) if ord(ch) < 32 and ch not in "\t\n\r"]
+    if bad:
+        raise SystemExit(f"{rel}: control byte at offset {bad[0]} ({len(bad)} total); refusing to write")
     path = os.path.join(ROOT, rel.replace("/", os.sep))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with io.open(path, "w", encoding="utf-8", newline="\n") as fh:
@@ -288,6 +307,8 @@ def main():
     base = chrome_tokens() + chr(10) + read("static/css/tmr-theme-light-base.css")
     write("static/css/tmr-theme-light.css", BANNER + "\n".join(chunks) + "\n\n/* ---- base ---- */\n" + base + "\n")
     for slug, rel in PAGES.items():
+        if not os.path.exists(os.path.join(ROOT, rel)):
+            continue
         html = read(rel)
         css = "\n".join([read("static/css/" + x) for x in PAGE_EXTRA.get(slug, [])] + STYLE_BLOCK.findall(html))
         write(f"static/css/tmr-theme-light-{slug}.css", BANNER + f"/* ---- inline styles of /{rel} ---- */\n" + derive(css) + "\n")
