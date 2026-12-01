@@ -596,10 +596,18 @@
         }
 
         /* ---------- RAIL (sub-leaderboards) ---------- */
-        .rail-list { display: grid; gap: 9px; }
+        /* RAIL_LONG_NAME_20261130 (w13 round 6, D2): a long unbroken display name
+           used to set the rail's min-content width and push the 280 px side column
+           past the viewport. Every rail (streak, volume, trivia creators, active and
+           completed challenges) wraps inside its card instead. */
+        .layout-2col > * { min-width: 0; }
+        .rail-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; min-width: 0; }
 
         .rail-item {
             display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            min-width: 0;
+            overflow-wrap: anywhere;
             gap: 4px;
             padding: 11px 12px;
             border-radius: 12px;
@@ -791,7 +799,10 @@
             padding:12px;border:1px solid var(--line,rgba(148,163,184,.22));border-radius:14px}
         html body #leaderboardWrap tbody td{display:block;padding:0 !important;border:0 !important;min-width:0;background:transparent !important}
         #leaderboardWrap tbody td:nth-child(1){flex:0 0 auto;max-width:72px}
-        #leaderboardWrap tbody td:nth-child(2){flex:1 1 calc(100% - 84px);min-width:0;overflow:hidden}
+        /* D1 (round 6): the arena sheet caps the desktop name column at 250 px
+           (tmr-lb-arena.css); in the card that cap let Record climb onto row 1 and left
+           Picks alone on a row between about 540 and 900 px. The name fills row 1. */
+        #leaderboardWrap tbody td:nth-child(2){flex:1 1 calc(100% - 84px);min-width:0;max-width:none !important;overflow:hidden}
         #leaderboardWrap tbody td:nth-child(2) .person,#leaderboardWrap tbody td:nth-child(2) .person-meta{min-width:0;max-width:100%}
         #leaderboardWrap tbody td:nth-child(2) .person-sub{max-width:100%}
         #leaderboardWrap tbody td:nth-child(n+3):nth-child(-n+7){text-align:center;font-size:.84rem;white-space:normal;

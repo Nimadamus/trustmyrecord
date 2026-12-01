@@ -193,6 +193,32 @@ jobs:
         continue-on-error: true
         run: node tests/mlb-simulator-live-roster-validation-test.js
 
+  leaderboards-guards:
+    # LEADERBOARDS_CI_20261130 (w13 round 6, D3): card layout (headless Chromium,
+    # mocked API, all non-localhost requests aborted), responsive, a11y and methodology.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright for Python (Chromium)
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+
+      - name: Leaderboards card layout, responsive, a11y and methodology tests
+        run: npm run test:leaderboards
+
   predeploy-guard:
     runs-on: windows-latest
     steps:

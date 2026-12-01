@@ -1,4 +1,4 @@
-"""LEADERBOARD_CARD_LAYOUT_20261130 (w13 round 5, N1/N2).
+"""LEADERBOARD_CARD_LAYOUT_20261130 (w13 round 5, N1/N2; round 6, D1/D2).
 
 Renders /leaderboards/ in headless Chromium against a local static server with a
 mocked leaderboard API carrying worst-case values (record 1021-980-40, ROI -100.00%,
@@ -7,6 +7,13 @@ units +105.20u / -136.40u, a 50 character display name with no spaces) at 360, 3
   - nothing inside a cell spills out of the cell (scrollWidth and descendant/text rects),
   - no two cells overlap and every cell stays inside its card,
   - the table wrap and the page have no horizontal overflow.
+Round 6 (D1): also at 540, 600 and 768 px, and every card must follow the documented
+rows: rank + name, then Record / ROI / Units, then Win% / Picks, then actions. Above
+900 px every cell sits on one table row.
+Round 6 (D2): every side rail (hot streaks, sample-size leaders, trivia question
+creators, active matchups, recent winners) is filled with the 50 character name and
+each rail item and its card must stay inside the viewport and its card, with no text
+spilling, at 1440, 1280 and 390 px (plus the other widths).
 Every non-GET and every non-localhost request is aborted.
 usage: python tests/leaderboards-card-layout-test.py [screenshot_dir]
 """
@@ -27,7 +34,7 @@ rows = []
 for i, (n, w, l, p, roi, u) in enumerate(SPECS):
     rows.append({'id': i + 1, 'username': n, 'display_name': n, 'wins': w, 'losses': l, 'pushes': p,
                  'total_picks': w + l + p, 'roi': roi, 'net_units': u, 'win_percentage': 55.0,
-                 'current_streak': -12, 'official_rank': i + 10, 'qualified_count': 140,
+                 'current_streak': 12 if i == 0 else -12, 'official_rank': i + 10, 'qualified_count': 140,
                  'ranking_status': 'Ranked', 'movement': 'down', 'rank_change': -12})
 BOARD = {'success': True, 'leaderboard': rows, 'ranking': {'min_graded_picks': 25, 'qualified_count': 140},
          'snapshot': {'as_of_date': '2026-11-29', 'computed_at': '2026-11-30T08:20:00Z'}}
@@ -91,7 +98,85 @@ CHECK = """() => {
       for (let j = i + 1; j < tds.length; j++) if (rects[j].width > 0 && overlap(R, rects[j])) out.push('row ' + r + ' cells ' + (i + 1) + '/' + (j + 1) + ' overlap');
     });
   });
+  // D1: which row each stat lands on. Two cells share a row when their boxes overlap
+  // vertically; a later group must start below the bottom of the earlier group.
+  const same = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  const below = (a, b) => b.top >= a.bottom - 1;
+  const NAMES = ['rank', 'name', 'record', 'roi', 'units', 'win%', 'picks', 'actions'];
+  const card = window.innerWidth <= 900;
+  trs.forEach((tr, r) => {
+    const R = [...tr.children].map((td) => td.getBoundingClientRect());
+    const groups = card ? [[0, 1], [2, 3, 4], [5, 6], [7]] : [[0, 1, 2, 3, 4, 5, 6, 7]];
+    groups.forEach((g, gi) => {
+      for (let k = 1; k < g.length; k++) if (!same(R[g[0]], R[g[k]]))
+        out.push('row ' + r + ' ' + NAMES[g[k]] + ' not on the ' + NAMES[g[0]] + ' row');
+      if (gi === 0) return;
+      groups[gi - 1].forEach((a) => g.forEach((b) => { if (!below(R[a], R[b]))
+        out.push('row ' + r + ' ' + NAMES[b] + ' not below ' + NAMES[a]); }));
+    });
+    if (card) {  // the stat rows fill the card width (no lone half-empty row)
+      const T = tr.getBoundingClientRect();
+      [[2, 4], [5, 6]].forEach(([a, b]) => { if (R[b].right - R[a].left < (T.width - 24) * 0.9)
+        out.push('row ' + r + ' ' + NAMES[a] + '..' + NAMES[b] + ' does not fill the card'); });
+    }
+  });
   return {problems: out, rowH: trs.map((t) => Math.round(t.getBoundingClientRect().height))};
+}"""
+
+# D2: fill every rail with the long name, then check each rail item stays inside its
+# card and the viewport. Trivia and online rails live on other tabs; their loaders run
+# (API requests aborted -> failure state), then the page's own renderers are called.
+FILL_RAILS = """async (LONG) => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const tab = (name) => { activateTab(name); };
+  const out = {};
+  const sel = (id) => document.getElementById(id);
+  const probe = (ids) => {
+    const vw = document.documentElement.clientWidth;
+    const inside = (a, b) => a.left >= b.left - 1 && a.right <= b.right + 1;
+    const res = [];
+    ids.forEach((id) => {
+      const list = sel(id);
+      const items = [...list.querySelectorAll('.rail-item')];
+      if (!items.length) { res.push(id + ': no rail items rendered'); return; }
+      const cardEl = list.closest('.card');
+      const C = cardEl.getBoundingClientRect();
+      if (C.width < 1) { res.push(id + ': card not visible'); return; }
+      if (C.left < -1 || C.right > vw + 1) res.push(id + ': card ' + Math.round(C.left) + '-' + Math.round(C.right) + ' outside viewport ' + vw);
+      items.forEach((it, i) => {
+        const R = it.getBoundingClientRect();
+        if (!inside(R, C)) res.push(id + ' item ' + i + ': ' + Math.round(R.left) + '-' + Math.round(R.right) + ' outside card ' + Math.round(C.left) + '-' + Math.round(C.right));
+        if (R.right > vw + 1) res.push(id + ' item ' + i + ': right ' + Math.round(R.right) + ' > viewport ' + vw);
+        if (it.scrollWidth > it.clientWidth + 1) res.push(id + ' item ' + i + ': scrollWidth ' + it.scrollWidth + '>' + it.clientWidth);
+        const w = document.createTreeWalker(it, NodeFilter.SHOW_TEXT); let n;
+        while ((n = w.nextNode())) {
+          if (!n.textContent.trim()) continue;
+          const rg = document.createRange(); rg.selectNodeContents(n);
+          for (const q of rg.getClientRects()) if (q.width > 0 && !inside(q, R)) { res.push(id + ' item ' + i + ': text "' + n.textContent.trim().slice(0, 16) + '" spills'); break; }
+        }
+      });
+    });
+    return res;
+  };
+  out.handicappers = probe(['streakRail', 'volumeRail']);
+  const settle = async (done) => { for (let k = 0; k < 80 && !done(); k++) await wait(100); await wait(200); };
+  tab('trivia'); await settle(() => !sel('triviaCreatorRail').querySelector('.loading'));
+  renderTriviaCreators([{username: LONG, display_name: LONG, questions_created: 42}], false);
+  await wait(100);
+  out.trivia = probe(['triviaCreatorRail']);
+  tab('online');
+  await settle(() => ['onlineActiveState', 'onlineCompletedState'].every((id) => sel(id).style.display === 'block'));
+  const ch = {id: 7, game: 'chess', challenger_display: LONG, challenger_username: LONG, challenged_display: LONG + '_b',
+              challenged_username: LONG + '_b', status: 'in_progress', winner_username: LONG,
+              completed_at: '2026-11-29T20:00:00Z', created_at: '2026-11-29T19:00:00Z'};
+  renderActiveChallenges([ch], false);
+  renderCompletedChallenges([ch], false);
+  await wait(100);
+  out.online = probe(['onlineActiveWrap', 'onlineCompletedWrap']);
+  const de = document.documentElement;
+  if (de.scrollWidth > de.clientWidth + 1) out.online.push('page overflow ' + de.scrollWidth + '>' + de.clientWidth);
+  tab('handicappers');
+  return out;
 }"""
 
 
@@ -103,7 +188,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         for theme in ('light', 'dark'):
-            for w in (360, 390, 900, 1280):
+            for w in (360, 390, 540, 600, 768, 900, 1280, 1440):
                 ctx = b.new_context(viewport={'width': w, 'height': 900})
                 ctx.add_init_script("try{localStorage.setItem('tmr_theme','%s')}catch(e){}" % theme)
                 ctx.route('**/*', handler)
@@ -114,6 +199,10 @@ def main():
                 res = pg.evaluate(CHECK)
                 print('%s %d rowH %s problems %d' % (theme, w, res['rowH'], len(res['problems'])))
                 failures += ['%s %d: %s' % (theme, w, x) for x in res['problems']]
+                rails = pg.evaluate(FILL_RAILS, LONG)
+                rp = [x for k in ('handicappers', 'trivia', 'online') for x in rails[k]]
+                print('%s %d rails problems %d' % (theme, w, len(rp)))
+                failures += ['%s %d rail: %s' % (theme, w, x) for x in rp]
                 if SHOTS:
                     os.makedirs(SHOTS, exist_ok=True)
                     pg.evaluate("() => { document.querySelector('#leaderboardBody tr').scrollIntoView({block: 'start'}); window.scrollBy(0, -80); }")

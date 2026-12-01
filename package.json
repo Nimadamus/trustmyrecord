@@ -19,6 +19,7 @@
     "baseline:regression": "playwright test --config=playwright.regression.config.cjs --update-snapshots",
     "verify:audit-regression": "playwright test --config=playwright.regression-audit.config.cjs",
     "test:unit": "node scripts/verify-regression.js --static-only",
+    "test:leaderboards": "node tests/leaderboards-ci-wiring-test.js && node tests/leaderboards-responsive-test.js && node tests/leaderboards-methodology-test.js && node tests/leaderboards-rank-move-a11y-test.js && python tests/leaderboards-card-layout-test.py",
     "test:boarddedupe": "node tests/board-dedupe-test.js",
     "test:atw-spotlight": "node tests/atw-spotlight-board-test.js",
     "test:security": "node tests/recursion-retry-guard-test.js && node ../trustmyrecord-backend/tests/cors-origin-guard-test.js && node ../trustmyrecord-backend/tests/auth-bruteforce-guard-test.js && node ../trustmyrecord-backend/tests/profile-self-view-gate-test.js && node ../trustmyrecord-backend/tests/arena-challenge-detail-privacy-test.js && node ../trustmyrecord-backend/tests/official-pick-isolation-regression-test.js && node ../trustmyrecord-backend/tests/disputed-pick-soft-delete-test.js && node ../trustmyrecord-backend/tests/gaming-favorite-teams-selfheal-test.js",
