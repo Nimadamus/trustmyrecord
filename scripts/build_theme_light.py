@@ -72,8 +72,21 @@ def js_css(src: str) -> str:
 # Page-only sheets ride with their page instead of every light page.
 PAGE_EXTRA = {
     "home": ["tmr-concept-a.css", "home-holo.css"],
-    "feed": ["social-home.css", "feed-v2.css", "feed-social.css", "feed-open-picks.css", "feed-comments.css"],
+    # FEED_LIGHT_20261201: the feed redesign (feed-a1130.css, feed-pick-groups.css) paints dark
+    # !important card gradients; without them here Light kept dark panels under dark ink.
+    "feed": ["social-home.css", "feed-v2.css", "feed-social.css", "feed-open-picks.css", "feed-comments.css",
+             "feed-pick-groups.css", "feed-a1130.css"],
     "forum": ["tmr-forum-app.css", "tmr-forum-arena.css"],
+}
+
+# FEED_LIGHT_20261201: hand-written page rules, appended LAST to that page's sheet. These
+# colours come from custom properties (--fv-gold, --fv-green) the transform cannot remap,
+# so on the light surfaces they fell below WCAG AA (2.86:1 and 4.13:1).
+PAGE_HAND = {
+    "feed": (
+        SCOPE + " body.feed-v2.tmr-site-shell.tmr-dark .fs-brag { color: #7a5600 !important; }\n"
+        + SCOPE + " body.feed-v2.tmr-site-shell.tmr-dark .fv-live-tag { color: #08703f !important; }\n"
+    ),
 }
 
 # Pages whose own <style> blocks carry most of what you see. slug -> html file.
@@ -311,7 +324,8 @@ def main():
             continue
         html = read(rel)
         css = "\n".join([read("static/css/" + x) for x in PAGE_EXTRA.get(slug, [])] + STYLE_BLOCK.findall(html))
-        write(f"static/css/tmr-theme-light-{slug}.css", BANNER + f"/* ---- inline styles of /{rel} ---- */\n" + derive(css) + "\n")
+        write(f"static/css/tmr-theme-light-{slug}.css", BANNER + f"/* ---- inline styles of /{rel} ---- */\n" + derive(css) + "\n"
+              + (f"/* ---- hand-written ({slug}) ---- */\n" + PAGE_HAND[slug] if slug in PAGE_HAND else ""))
 
 
 if __name__ == "__main__":
