@@ -1737,3 +1737,27 @@ html[data-tmr-theme="light"] body .blp .blp-access .blp-btn--primary .arw,html[d
 html[data-tmr-theme="light"] .fthread-missing{background:#FFFFFF !important;border-color:#D5DCE8 !important;color:#3A4558 !important}
 html[data-tmr-theme="light"] .fthread-missing h2{color:#0F1B2D !important}
 
+/* CONTRAST_AA_20261130 (Review 4): accent TEXT that measured under WCAG AA 4.5:1 in Light.
+   The light ramp keeps each accent's surface anchor (#0A8B4E green, #B98505 gold, #BC372E red,
+   #0C948C teal) for text too in these spots; text gets the darker ink of the same hue instead:
+   #087443 green 5.4:1, #8A6100 gold 5.1:1, #A82E26 red 6.4:1, #07736D teal 4.9:1 on #F4F7FA.
+   Form chips carry white type on the darker fill (W 5.8:1, L 5.6:1). :not(#tmr-aa) only lifts specificity. */
+html[data-tmr-theme="light"] body .hx-eyebrow:not(#tmr-aa),
+html[data-tmr-theme="light"] body .hx-gtag--total:not(#tmr-aa),
+html[data-tmr-theme="light"] body .mm-gotw-cta:not(#tmr-aa),
+html[data-tmr-theme="light"] body .u-chip.u-chip--rank:not(#tmr-aa){color:#8A6100 !important;-webkit-text-fill-color:#8A6100 !important}
+html[data-tmr-theme="light"] body .hx-gteam.is-fav .hx-gteam-price:not(#tmr-aa),
+html[data-tmr-theme="light"] body .hx-cstat-v.is-win:not(#tmr-aa),
+html[data-tmr-theme="light"] body .u-win:not(#tmr-aa),
+html[data-tmr-theme="light"] body .u-chip.u-chip--verified:not(#tmr-aa){color:#087443 !important}
+html[data-tmr-theme="light"] body .hx-inj b:not(#tmr-aa){color:#A82E26 !important}
+html[data-tmr-theme="light"] body .u-tag b:not(#tmr-aa){color:#07736D !important}
+html[data-tmr-theme="light"] body .hx-seq i[data-r="W"]:not(#tmr-aa){background:#087443 !important;color:#FFFFFF !important}
+html[data-tmr-theme="light"] body .hx-seq i[data-r="L"]:not(#tmr-aa){background:#A82E26 !important;color:#FFFFFF !important}
+/* CONTRAST_AA2_20261130 (Review 4 re-measure): hot form tags #066A3B on their mint fill (5.6:1),
+   the profile CTA as white type on a deeper teal to blue fill (5.6:1 / 6.4:1), related note ink (6.0:1). */
+html[data-tmr-theme="light"] body .hx-gtag.hx-gtag--hot:not(#tmr-aa){color:#066A3B !important}
+html[data-tmr-theme="light"] body .u-cta:not(#tmr-aa){background:linear-gradient(135deg,#07736D,#1E5BBF) !important;color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important}
+html[data-tmr-theme="light"] body .tmrlh-related-note:not(#tmr-aa){color:#4A5566 !important}
+html[data-tmr-theme="light"] body .u-chip.u-chip--rank:not(#tmr-aa){color:#765300 !important;-webkit-text-fill-color:#765300 !important}
+

@@ -108,6 +108,9 @@
     '  border-radius: 50%; background: #35d07f; border: 2px solid var(--lc-raised);',
     '}',
     '.tmr-lc-label > span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }',
+    // LC_LABEL_CLIP_20261130 (Review 4 D9): the folded label clips its sub line too, so no box
+    // of it reaches past the right edge of the screen (it measured 53 px past at 1280).
+    '.tmr-lc-label small { max-width: 100%; overflow: hidden; }',
     '.tmr-lc-launcher .tmr-lc-label small { font-size: 11px; font-weight: 600; color: var(--lc-muted) !important; }',
     // Light theme repaints every <small> dark; the launcher stays dark, so its caption keeps its own ink (#id in :not lifts specificity over that rule). 20261118
     'html[data-tmr-theme="light"] .tmr-lc-launcher:not(#tmr-lc-x) .tmr-lc-label small { color: var(--lc-muted) !important; }',

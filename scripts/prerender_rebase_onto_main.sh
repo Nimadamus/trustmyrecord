@@ -15,8 +15,16 @@
 # Then version_static_refs.run(_no_sync=True) re-pins every asset ref against the merged tree and the
 # result is folded into the same commit. Exit 0 = rebased and ready to push; non-zero = gave up
 # (the tree is restored to the pre-rebase state, like the old `git rebase --abort`).
+#
+# REBASE_DIRT_20261130 (Review 4 D1): $1 is the bake's path list (scripts/bake_changed.py).
+# The run's commit already holds everything it publishes, so any OTHER unstaged change
+# (around-the-web, a page this job does not own) is dropped before rebasing. That dirt used
+# to make `git rebase` refuse to start; the script then aborted and the bake was lost.
+# The post-rebase re-pin is staged for the listed paths only, never repo wide.
 set -u
+LIST="${1:-}"
 git fetch --quiet origin main || exit 1
+git reset --quiet --hard HEAD
 if git rebase --quiet origin/main >/dev/null 2>&1; then
   exit 0
 fi
@@ -40,11 +48,16 @@ for i in 1 2 3; do
   echo "[prerender-rebase] resolved: $(echo "$conflicted" | wc -l) file(s)"
   if GIT_EDITOR=true git rebase --continue >/dev/null 2>&1; then
     python -c "import sys; sys.path.insert(0, 'scripts'); import version_static_refs as v; v.run(False, _no_sync=True)" >/dev/null || true
-    if ! git diff --quiet; then
+    if [ -n "$LIST" ] && [ -s "$LIST" ]; then
+      git --literal-pathspecs add --pathspec-from-file="$LIST"
+    elif [ -z "$LIST" ]; then
       git add -u -- . ':(exclude)around-the-web'
+    fi
+    if ! git diff --cached --quiet; then
       git commit --quiet --amend --no-edit
       echo "[prerender-rebase] re-pinned asset refs on the merged tree"
     fi
+    git reset --quiet --hard HEAD
     exit 0
   fi
 done

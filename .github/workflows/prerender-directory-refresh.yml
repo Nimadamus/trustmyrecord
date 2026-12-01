@@ -103,7 +103,13 @@ jobs:
         # LIGHT_COVERAGE_20261130: this job commits with [skip ci], so the push
         # workflow that normally injects it never runs on these pages (716 profiles
         # and every forum thread had no light mode).
-        run: python scripts/inject_theme_boot.py
+        # BAKE_PATHS_20261130: snapshot exactly what the bake rebuilt, then inject and
+        # (next step) stage ONLY that list. A repo wide inject left unrelated pages
+        # (around-the-web) dirty, and that dirt made the push-rejected rebase abort.
+        # New files only count under the publish paths; around-the-web is never ours.
+        run: |
+          python scripts/bake_changed.py --out "$RUNNER_TEMP/baked.txt" --exclude around-the-web --untracked-in handicappers/index.html leaderboards/index.html index.html u forum sitemap.xml static/prerender matchup-of-the-day data/featured-matchups.json data/featured-urls.json static/og/featured nfl ncaaf mlb soccer tennis nfl-game-of-the-week
+          python scripts/inject_theme_boot.py --from-file="$RUNNER_TEMP/baked.txt"
 
       - name: Save API ETag cache
         if: always()
@@ -130,15 +136,15 @@ jobs:
           # PATHSPEC_FIX_20260929: `soccer` has no directory yet, and a missing
           # pathspec makes `git add` exit 128, so every run since 2026-09-24
           # baked correctly and then published nothing. Only existing paths are added.
-          PUBLISH=""
-          for p in handicappers/index.html leaderboards/index.html index.html u forum sitemap.xml static/prerender matchup-of-the-day data/featured-matchups.json data/featured-urls.json static/og/featured nfl ncaaf mlb soccer tennis nfl-game-of-the-week; do
-            if [ -e "$p" ]; then PUBLISH="$PUBLISH $p"; fi
-          done
-          git add -A $PUBLISH
+          # BAKE_PATHS_20261130: those paths are now the --untracked-in list of the
+          # bake_changed.py snapshot in the step above, and ONLY that snapshot is staged
+          # (a missing path is never named, so PATHSPEC_FIX_20260929 still holds).
           # ATW_GUARD_20260929: around-the-web/ is owned by the Watchdog publish (it commits fresh records every run).
           # `git add -u` staged this job's stale checkout of it and commit e543980ef68 (Sep 29 6:44 PM PDT) put the board
-          # back on an older record set right after a fresh publish. Never stage it here.
-          git add -u -- . ':(exclude)around-the-web'
+          # back on an older record set right after a fresh publish. The snapshot excludes it.
+          if [ -s "$RUNNER_TEMP/baked.txt" ]; then
+            git --literal-pathspecs add --pathspec-from-file="$RUNNER_TEMP/baked.txt"
+          fi
           if git diff --cached --quiet; then
             echo "No data change in generated output — skipping commit."
             exit 0
@@ -155,7 +161,7 @@ jobs:
             fi
             # PRERENDER_REBASE_20261102: resolves the asset re-pin conflicts that failed ~1 in 4 runs
             # (this run wins for u/ forum/ static/prerender/, main wins elsewhere, then re-pin).
-            bash scripts/prerender_rebase_onto_main.sh || { echo "::error::rebase onto main conflicted; this run's bake was not published"; exit 1; }
+            bash scripts/prerender_rebase_onto_main.sh "$RUNNER_TEMP/baked.txt" || { echo "::error::rebase onto main conflicted; this run's bake was not published"; exit 1; }
           done
           echo "::error::push to main failed three times; this run's bake was not published"
           exit 1

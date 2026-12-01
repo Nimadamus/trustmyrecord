@@ -14,12 +14,18 @@
    2. forum threads, forum boards and the user CP load their own page light sheet, and
       that sheet exists;
    3. both bake workflows run the injector before they commit.
+   4. BOOT_FILLED_20261130 (Review 4 D3): a block that is EMPTY or lacks the light boot
+      (tmrThemeLight) counts as missing. The Watchdog builders stripped every <script>
+      from the head they copy, so all 8,106 around-the-web pages shipped an empty block.
+   5. PINS_CURRENT_20261130 (Review 4 D4): no stale ?v= pin anywhere. Every boot block
+      must equal what scripts/inject_theme_boot.py builds now (current sheet hashes) and
+      every /static/ JS/CSS ref must pass scripts/version_static_refs.py --check.
 
    node tests/theme-boot-coverage-test.js */
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const SKIP = /^(node_modules|workers|artifacts|\.github)\//;
@@ -35,8 +41,9 @@ function pageSheet(rel, html) {
   return null;
 }
 
-let header = 0, missing = 0;
-const missingByDir = {};
+let header = 0, missing = 0, empty = 0;
+const missingByDir = {}, emptyByDir = {};
+const BOOT = /<!-- TMR_THEME_BOOT -->([\s\S]*?)<!-- \/TMR_THEME_BOOT -->/;
 for (const rel of pages) {
   const f = path.join(ROOT, rel);
   if (!fs.existsSync(f)) continue;
@@ -48,6 +55,13 @@ for (const rel of pages) {
     missing++;
     const d = rel.includes('/') ? rel.split('/')[0] : '(root)';
     missingByDir[d] = (missingByDir[d] || 0) + 1;
+    continue;
+  }
+  const inner = (BOOT.exec(html) || [, ''])[1];
+  if (!inner.includes('tmrThemeLight') || !inner.includes("K='tmr_theme'")) {
+    empty++;
+    const d = rel.includes('/') ? rel.split('/')[0] : '(root)';
+    emptyByDir[d] = (emptyByDir[d] || 0) + 1;
     continue;
   }
   const slug = pageSheet(rel, html);
@@ -62,6 +76,20 @@ for (const rel of pages) {
 if (missing) {
   fails.push(`${missing} of ${header} header pages have no light boot snippet: ` +
     Object.entries(missingByDir).sort((a, b) => b[1] - a[1]).map(([d, n]) => `${d} ${n}`).join(', '));
+}
+
+if (empty) {
+  fails.push(`${empty} of ${header} header pages have an EMPTY light boot block (no tmrThemeLight): ` +
+    Object.entries(emptyByDir).sort((a, b) => b[1] - a[1]).map(([d, n]) => `${d} ${n}`).join(', '));
+}
+
+// 5. stale pins: the injector and the static ref pinner both in --check mode (read only)
+const PY = process.env.PYTHON || 'python';
+for (const [script, what] of [['scripts/inject_theme_boot.py', 'boot blocks'], ['scripts/version_static_refs.py', '/static/ ?v= refs']]) {
+  const r = spawnSync(PY, [script, '--check'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (r.status !== 0) {
+    fails.push(`stale ${what}: ${script} --check exit ${r.status}: ` + ((r.stderr || '') + (r.stdout || '')).trim().split('\n').slice(-2).join(' | '));
+  }
 }
 
 for (const slug of ['forum-thread', 'forum-cat', 'usercp']) {
@@ -85,4 +113,5 @@ if (fails.length) {
   process.exit(1);
 }
 console.log(`PASS theme-boot-coverage: ${header} header pages all carry the light boot snippet; ` +
-  'forum threads, boards and user CP load their page sheet; both bake workflows inject before committing');
+  'forum threads, boards and user CP load their page sheet; both bake workflows inject before committing; ' +
+  'no empty boot block; no stale ?v= pin');

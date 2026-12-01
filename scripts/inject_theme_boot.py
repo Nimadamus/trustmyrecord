@@ -16,6 +16,7 @@ re-pinned by scripts/version_static_refs.py like every other reference.
   python scripts/inject_theme_boot.py            # write
   python scripts/inject_theme_boot.py --check    # exit 1 if any page is missing or stale
   python scripts/inject_theme_boot.py <pages>    # only these pages (repo relative paths)
+  python scripts/inject_theme_boot.py --from-file=<list>  # only the pages listed, one per line
 
 The bake workflows (prerender-directory-refresh, sport-handicapping-hubs) commit with
 [skip ci], so the push workflow that runs this never sees their pages; each bake runs
@@ -41,6 +42,7 @@ PAGE_SHEETS = {
     "index.html": "home", "feed/index.html": "feed", "profile/index.html": "profile",
     "leaderboards/index.html": "leaderboards", "forum/index.html": "forum",
     "handicappers/index.html": "handicappers", "contests/index.html": "contests",
+    "nfl-game-of-the-week/index.html": "nfl-gotw",  # CONTRAST_AA_20261130
 
 }
 
@@ -119,14 +121,45 @@ def pages():
                 yield full, os.path.relpath(full, ROOT).replace("\\", "/")
 
 
+def norm(arg: str) -> str:
+    """Repo relative page path. Strips a leading "./" PREFIX only (Review 4 D7:
+    lstrip("./") strips a character set, so ".well-known/x.html" lost its dot)."""
+    rel = arg.strip().replace("\\", "/")
+    while rel.startswith("./"):
+        rel = rel[2:]
+    return rel
+
+
+def listed(args):
+    """Page paths from argv plus every line of each --from-file=<list> file."""
+    out = []
+    for a in args:
+        if a.startswith("--from-file="):
+            with io.open(a.split("=", 1)[1], encoding="utf-8") as fh:
+                out += [ln for ln in fh.read().splitlines() if ln.strip()]
+        elif not a.startswith("--"):
+            out.append(a)
+    return [norm(a) for a in out]
+
+
+def selected(only):
+    """Only the listed pages (no repo walk), skipping non-HTML, deleted files and SKIP_DIRS."""
+    for rel in sorted(set(only)):
+        if not rel.endswith(".html") or rel.split("/")[0] in SKIP_DIRS:
+            continue
+        full = os.path.join(ROOT, *rel.split("/"))
+        if os.path.isfile(full):
+            yield full, rel
+
+
 def main():
     check = "--check" in sys.argv
-    # Optional page paths (relative to the repo root): touch only those pages.
-    only = {a.replace("\\", "/").lstrip("./") for a in sys.argv[1:] if not a.startswith("--")}
+    # Optional page paths (relative to the repo root, or --from-file=<list>): touch only
+    # those pages. An explicitly empty list (an empty --from-file) touches nothing.
+    only = listed(sys.argv[1:])
+    explicit = any(not a.startswith("--") or a.startswith("--from-file=") for a in sys.argv[1:])
     changed = missing = 0
-    for full, rel in pages():
-        if only and rel not in only:
-            continue
+    for full, rel in (selected(only) if explicit else pages()):
         with io.open(full, "r", encoding="utf-8", errors="surrogateescape", newline="") as fh:
             html = fh.read()
         if not has_shared_header(html):

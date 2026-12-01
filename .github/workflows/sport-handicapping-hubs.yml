@@ -75,7 +75,11 @@ jobs:
       - name: Light appearance - put the head boot snippet back on rebaked pages
         # LIGHT_COVERAGE_20261130: this job commits with [skip ci], so the push
         # workflow that normally injects it never runs on these pages.
-        run: python scripts/inject_theme_boot.py
+        # BAKE_PATHS_20261130: inject and stage ONLY what the bake rebuilt (snapshot
+        # taken before anything else writes), never repo wide and never `git add -A`.
+        run: |
+          python scripts/bake_changed.py --out "$RUNNER_TEMP/baked.txt" --exclude around-the-web
+          python scripts/inject_theme_boot.py --from-file="$RUNNER_TEMP/baked.txt"
 
       - uses: actions/setup-node@v5
         with:
@@ -89,7 +93,9 @@ jobs:
 
       - name: Commit only if the bake changed something
         run: |
-          git add -A
+          if [ -s "$RUNNER_TEMP/baked.txt" ]; then
+            git --literal-pathspecs add --pathspec-from-file="$RUNNER_TEMP/baked.txt"
+          fi
           if git diff --cached --quiet; then
             echo "Sport hubs already match the current board."
           else
@@ -104,6 +110,9 @@ jobs:
                 exit 0
               fi
               echo "push rejected (attempt $attempt), rebasing onto origin/main and retrying"
+              # REBASE_DIRT_20261130: the commit holds everything this run publishes; drop any
+              # other unstaged change first or `git pull --rebase` refuses to start.
+              git reset --quiet --hard HEAD
               git pull --rebase origin main || { git rebase --abort; echo "::error::rebase onto main conflicted; this run's bake was not published"; exit 1; }
               sleep $((attempt * 5))
             done

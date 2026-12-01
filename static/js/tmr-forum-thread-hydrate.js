@@ -92,6 +92,22 @@
     });
   } catch (e) { /* preload is an optimisation only; never block the swap */ }
 
+
+  // LIGHT_MODE_CARRY_R5: the /forum/ shell's own TMR_THEME_BOOT block only loads the
+  // main + forum light sheets. Carry THIS page's block into the shell so its page
+  // sheet (forum-thread / forum-cat) still loads after document.write swaps pages.
+  function carryTheme(html) {
+    var ss = document.getElementsByTagName('script'), src = '';
+    for (var i = 0; i < ss.length; i++) {
+      var t = ss[i].text || '';
+      if (t.indexOf("K='tmr_theme'") >= 0 && t.indexOf('tmrThemeLight') >= 0) { src = t; break; }
+    }
+    if (!src) return html;
+    var block = '<!-- TMR_THEME_BOOT --><script>' + src + '<\/script><!-- /TMR_THEME_BOOT -->';
+    var re = /<!-- TMR_THEME_BOOT -->[\s\S]*?<!-- \/TMR_THEME_BOOT -->/;
+    if (re.test(html)) return html.replace(re, function () { return block; });
+    return html.replace(/<head([^>]*)>/i, function (m) { return m + block; });
+  }
   fetch('/forum/', { headers: { Accept: 'text/html' }, credentials: 'same-origin' })
     .then(function (r) {
       if (!r.ok) throw new Error('shell HTTP ' + r.status);
@@ -135,6 +151,7 @@
         'j.textContent=s.ld;document.head.appendChild(j);}' +
         '}());<\/script>';
 
+      html = carryTheme(html);
       html = html.replace(/<head>/i, '<head>' + head);
       if (/<\/head>/i.test(html)) {
         html = html.replace(/<\/head>/i, restore + '</head>');

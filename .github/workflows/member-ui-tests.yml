@@ -1,0 +1,67 @@
+name: Member UI and light mode tests
+
+# MEMBER_UI_CI_20261130 (Review 4 D5): the Review 4 fixes stay fixed.
+#  - bake-paths-test: the bake workflows stage only the files they rebuilt, and a
+#    rejected push followed by the rebase script succeeds with unrelated dirt present.
+#  - theme-boot-coverage-test: every header page carries a FILLED light boot block and
+#    every /static/ ?v= pin matches the current file hash.
+#  - browser tests (local static server, every non-localhost request blocked):
+#    forum light mode after hydrate, usercp nudge, /login/ edge, named AA text.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/inject_theme_boot.py'
+      - 'scripts/build_theme_light.py'
+      - 'scripts/light_theme_transform.py'
+      - 'scripts/version_static_refs.py'
+      - 'scripts/bake_changed.py'
+      - 'scripts/prerender_rebase_onto_main.sh'
+      - 'static/css/**'
+      - 'static/js/**'
+      - 'usercp/**'
+      - 'login/**'
+      - 'forum/index.html'
+      - 'tests/bake-paths-test.js'
+      - 'tests/theme-boot-coverage-test.js'
+      - 'tests/browser/**'
+      - '.github/workflows/prerender-directory-refresh.yml'
+      - '.github/workflows/sport-handicapping-hubs.yml'
+      - '.github/workflows/member-ui-tests.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: member-ui-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  member-ui:
+    runs-on: ubuntu-24.04 # PLAYWRIGHT_RUNNER_PIN_20261113
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: git config --global user.email ci@trustmyrecord.com && git config --global user.name tmr-ci
+      - run: npm install
+      - name: Bake workflows stage only their own files
+        run: node tests/bake-paths-test.js
+      - name: Light boot blocks filled and ?v= pins current
+        run: node tests/theme-boot-coverage-test.js
+      - run: npx playwright install --with-deps chromium
+      - name: Forum keeps light mode after hydrate
+        run: node tests/browser/forum-light-browser-test.js
+      - name: Usercp nudge, login edge, named AA text
+        run: node tests/browser/member-contrast-browser-test.js
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: member-ui-artifacts
+          path: artifacts/**
+          retention-days: 7

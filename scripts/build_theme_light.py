@@ -91,6 +91,9 @@ PAGES = {
     "forum-thread": "forum/thread/8/welcome-all/index.html",
     "forum-cat": "forum/general/index.html",
     "usercp": "usercp/index.html",
+    # CONTRAST_AA_20261130 (Review 4): the NFL Game of the Week door paints dark cards in its own
+    # <style>; without a page sheet Light gave them blue link ink on a dark card (1.2:1).
+    "nfl-gotw": "nfl-game-of-the-week/index.html",
 }
 
 # Chrome that keeps its navy look in light mode (and its menus, which render on it).
