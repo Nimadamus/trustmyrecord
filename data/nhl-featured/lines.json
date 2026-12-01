@@ -191939,6 +191939,11 @@
  "2026020432": {
   "away": "CBJ",
   "date": "2026-11-30",
+  "final": {
+   "away": 5,
+   "ended": "REG",
+   "home": 3
+  },
   "first": {
    "at": "2026-11-29T12:20:06Z",
    "book": "DraftKings",
@@ -194824,11 +194829,11 @@
   },
   "home": "NYI",
   "last": {
-   "at": "2026-12-01T01:50:05Z",
+   "at": "2026-12-01T02:50:02Z",
    "book": "DraftKings",
    "ml": {
     "away": -135,
-    "home": 114
+    "home": 113
    },
    "pl": {
     "away": {
@@ -195053,6 +195058,29 @@
      "point": 5.5,
      "under": -102
     }
+   },
+   {
+    "at": "2026-12-01T02:50:02Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": -135,
+     "home": 113
+    },
+    "pl": {
+     "away": {
+      "point": -1.5,
+      "price": 185
+     },
+     "home": {
+      "point": 1.5,
+      "price": -227
+     }
+    },
+    "total": {
+     "over": -118,
+     "point": 5.5,
+     "under": -102
+    }
    }
   ],
   "season": 20262027,
@@ -195086,7 +195114,7 @@
   },
   "home": "WSH",
   "last": {
-   "at": "2026-12-01T01:50:05Z",
+   "at": "2026-12-01T02:50:02Z",
    "book": "DraftKings",
    "ml": {
     "away": 260,
@@ -195103,9 +195131,9 @@
     }
    },
    "total": {
-    "over": -122,
+    "over": -124,
     "point": 6.5,
-    "under": 103
+    "under": 104
    }
   },
   "moves": [
@@ -195383,6 +195411,29 @@
      "over": -122,
      "point": 6.5,
      "under": 103
+    }
+   },
+   {
+    "at": "2026-12-01T02:50:02Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": 260,
+     "home": -325
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": 109
+     },
+     "home": {
+      "point": -1.5,
+      "price": -129
+     }
+    },
+    "total": {
+     "over": -124,
+     "point": 6.5,
+     "under": 104
     }
    }
   ],
