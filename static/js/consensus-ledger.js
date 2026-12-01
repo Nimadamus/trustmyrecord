@@ -64,6 +64,9 @@
         '</td><td>' + esc(sideLabel(r)) + '</td><td>' + esc(r.majority_share == null ? '-' : num(r.majority_share) + '%') + '</td><td>' + esc(r.handicappers) +
         '</td><td class="cl-res cl-res-' + esc(r.result) + '">' + esc(res) + (r.final_score ? '<div class="cl-muted">' + esc(r.final_score) + '</div>' : '') +
         (r.frozen_after_start ? '<div class="cl-badge cl-late" data-late>Frozen after start</div>' : '') +
+        // r6 (review r5 D-A1, D-A2): rows the record leaves out are marked as such.
+        (r.correction === 'not_majority' ? '<div class="cl-badge cl-late" data-corrected>Corrected, not counted</div>' : '') +
+        (r.later_run ? '<div class="cl-badge cl-late" data-later-run>Later run, not counted</div>' : '') +
         '</td><td><code title="' + esc(r.snapshot_hash) + '">' + esc(String(r.snapshot_hash || '').slice(0, 12)) + '</code></td></tr>';
     }).join('');
   }
@@ -82,6 +85,9 @@
     var noteParts = ['Majority snapshots: ' + esc(c.snapshots) + ' frozen, ' + esc(c.won + c.lost + c.push) + ' graded, ' + esc(c.pending) + ' waiting for a final score, ' +
       esc(c.not_gradable) + ' not gradable (team totals, first halves, or no final found).'];
     if (lateAny) noteParts.push(esc(c.frozen_after_start || 0) + ' majority and ' + esc(cm.frozen_after_start || 0) + ' minority snapshots were frozen after their game had started. They stay in the ledger, marked Frozen after start, and the second row of cards leaves them out.');
+    var cc = (d.counts && d.counts.corrected) || {}; var cl = (d.counts && d.counts.later_run) || {};
+    if (cc.snapshots || cl.snapshots) noteParts.push('Not counted in any record above: ' + esc(cc.snapshots || 0) + ' corrected second majority ' + ((cc.snapshots || 0) === 1 ? 'side' : 'sides') +
+      ' and ' + esc(cl.snapshots || 0) + ' ' + ((cl.snapshots || 0) === 1 ? 'side' : 'sides') + ' first frozen by a later run. They stay in the ledger, marked as such.');
     if (s.price_assumed_pct != null) noteParts.push(esc(s.price_assumed_pct) + '% of graded rows had no stated price and use an assumed -110.');
     body.innerHTML =
       '<div class="cl-meta">' + badge +

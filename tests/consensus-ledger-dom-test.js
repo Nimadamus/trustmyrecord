@@ -141,6 +141,20 @@ async function check(name, fn) {
     assert.ok(!clean.querySelector('[data-late]') && !clean.querySelector('[data-before-start]'), 'late UI shown with no late rows');
   });
 
+  await check('r6 D-A1/D-A2: corrected and later run rows are marked not counted and the note gives both counts', async () => {
+    const x = JSON.parse(JSON.stringify(full));
+    x.rows[0].correction = 'not_majority'; x.rows[0].counted = false;
+    x.rows[1].later_run = true; x.rows[1].counted = false;
+    x.counts.corrected = { snapshots: 1 }; x.counts.later_run = { snapshots: 3 };
+    const d = (await page(ok(x))).document;
+    const tr = (id) => d.querySelector('[data-ledger-rows] tr[data-id="' + id + '"]');
+    assert.ok(tr(9).querySelector('[data-corrected]') && /Corrected, not counted/.test(tr(9).textContent), 'corrected row not marked');
+    assert.ok(tr(8).querySelector('[data-later-run]') && /Later run, not counted/.test(tr(8).textContent), 'later run row not marked');
+    assert.ok(/Not counted in any record above: 1 corrected second majority side and 3 sides first frozen by a later run/.test(d.getElementById('consensus-ledger').textContent), 'not counted note missing');
+    const clean = (await page(ok(full))).document;
+    assert.ok(!clean.querySelector('[data-corrected]') && !clean.querySelector('[data-later-run]') && !/Not counted in any record/.test(clean.body.textContent), 'not counted UI shown with none');
+  });
+
   await check('round 4 D7: minority-only late snapshots still get the note and the second card row', async () => {
     const late = JSON.parse(JSON.stringify(full));
     late.rows[1].frozen_after_start = true;
@@ -172,7 +186,9 @@ async function check(name, fn) {
     assert.ok(/redirected to the newest published run/.test(m), 'as of redirect not described'); // round 5 (D5)
     assert.ok(!/rounded down/.test(m), 'old rounding copy still present'); // round 5 (D5)
     assert.ok(/kept for 3 days/.test(m) && /first run of each hour is kept/.test(m), 'retention not described'); // round 5 (D5)
-    assert.ok(/postponed and marked not gradable stays held/.test(m), 'not gradable hold not described'); // round 5 (D2)
+    assert.ok(/marked not gradable stays held until its moved game starts, or for 14 days when no TMR game is found/.test(m), 'not gradable hold not described'); // round 5 (D2), r6 (D-A3)
+    assert.ok(/marked Later run and not counted/.test(m), 'later run sides not described'); // r6 (D-A2)
+    assert.ok(/marked as a correction and not counted/.test(m), 'correction not described'); // r6 (D-A1)
     assert.ok(!/two tables that reject/.test(m) && /administrator could still remove a trigger/.test(m), 'insert only overclaimed'); // round 4 (D6)
     assert.ok(!/only written before their game starts/.test(m), 'still claims every snapshot is written before its start');
     assert.ok(!/[–—]/.test(m) && !/ - /.test(m), 'dash in the methodology copy');
