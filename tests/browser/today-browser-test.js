@@ -10,6 +10,8 @@
 'use strict';
 const H = require('./lib/browser-harness');
 const V = require('./lib/visual-checks');
+const { measure } = require('./lib/contrast');
+const DARK_TD = ['rgb(219, 230, 247)'];
 
 const NOW_S = Math.floor(Date.now() / 1000);
 const FRESH = H.jwt(NOW_S + 3600);
@@ -173,6 +175,15 @@ const text = (page, id) => page.evaluate((i) => { const e = document.getElementB
           '.td-main .tmrlh-crumbs .tmrlh-home > span:not(.tmrlh-home-mark)', '.td-main .tmrlh-crumbs .tmrlh-home-mark']) {
           const r = await V.pixelContrast(page, sel);
           C.check(tag + ': ' + sel + ' contrast >= 4.5', r.ratio >= 4.5, r.ratio + ' ' + r.where);
+        }
+        // MEMBER_FIX2_20261201 (review2 #6): light muted and gold text meets AA on every surface it sits on;
+        // dark keeps its colours.
+        {
+          const rows = await measure(page, '.td-big span, .td-foot-note, .td-chip.warn, .td-chip.warn *');
+          const bad = rows.filter((r) => r.ratio < r.need);
+          C.check(tag + ': muted and gold text found', rows.length > 0, rows.length + ' rows');
+          if (theme === 'light') C.check(tag + ': muted and gold text meets AA', bad.length === 0, bad.slice(0, 4).map((r) => r.ratio + ' ' + r.fg + ' on ' + r.bg + ' ' + r.text.slice(0, 20)).join(' | '));
+          else C.check(tag + ': dark muted and gold colours unchanged', rows.every((r) => DARK_TD.indexOf(r.fg) !== -1), Array.from(new Set(rows.map((r) => r.fg))).join(' | '));
         }
         // (f) an empty quiz question list takes no room (it held a 132px blank band).
         const ql = await page.evaluate(() => { const e = document.getElementById('tdPollList'); return e ? { kids: e.children.length, h: Math.round(e.getBoundingClientRect().height) } : null; });

@@ -251,7 +251,7 @@ body.feed-v2.tmr-site-shell.tmr-dark.fa30.fa30-compact .fi-avatar, body.feed-v2.
     body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fa-banner-players { width: 44%; }
 }
 @media (max-width: 640px) {
-    body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fv-banner { height: 108px !important; }
+    body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fv-banner { height: auto !important; min-height: 108px !important; padding-top: 14px !important; padding-bottom: 14px !important; }
     body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fv-banner-copy { padding-left: 16px; max-width: 70%; }
     body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fa-banner-h1 { font-size: 1.85rem !important; white-space: normal; }
     body.feed-v2.tmr-site-shell.tmr-dark.fa30 .fv-banner p { font-size: .74rem !important; white-space: normal; line-height: 1.3 !important; margin-top: 6px !important; }

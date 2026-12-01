@@ -552,7 +552,29 @@ function applyFeedAuthUi(user) {
     }
 }
 
+// MEMBER_FIX2_20261201: with a stored session and no restored profile, the sign in panel stays
+// hidden (html.tmr-auth-pending, set before the first paint) until auth answers either way:
+// tmr-auth-changed with the member, the session cleared, or a fallback timer.
+function _feedAuthStoredGone() {
+    try {
+        if (typeof api !== 'undefined' && typeof api.loadTokens === 'function') { api.loadTokens(); return !(api.token || api.refreshToken); }
+    } catch (e) {}
+    return false;
+}
+let _feedAuthPending = false;
+let _feedAuthTimer = null;
+function settleFeedAuth() {
+    if (!_feedAuthPending) return;
+    _feedAuthPending = false;
+    if (_feedAuthTimer) { clearTimeout(_feedAuthTimer); _feedAuthTimer = null; }
+    const user = (typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser : null;
+    viewerUser = user;
+    try { applyFeedAuthUi(user); } catch (e) {}
+    document.documentElement.classList.remove('tmr-auth-pending');
+}
+
 window.addEventListener('tmr-auth-changed', function () {
+    if (_feedAuthPending) { settleFeedAuth(); return; }
     const user = (typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser : null;
     if (!!user === !!viewerUser) return;
     viewerUser = user;
@@ -577,7 +599,17 @@ async function initAuth() {
     }
     const user = (typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser : null;
     viewerUser = user;
-    applyFeedAuthUi(user);
+    if (!user && hasStoredSession && !_feedAuthStoredGone()) {
+        // The member is still being resolved: show neither the composer nor the sign in panel yet.
+        _feedAuthPending = true;
+        const composerCard = document.getElementById('composerCard');
+        if (composerCard) composerCard.style.display = 'none';
+        document.documentElement.classList.add('tmr-auth-pending');
+        _feedAuthTimer = setTimeout(settleFeedAuth, 8000);
+    } else {
+        applyFeedAuthUi(user);
+        document.documentElement.classList.remove('tmr-auth-pending');
+    }
 
     const compInput = document.getElementById('compInput');
     const postBtn = document.getElementById('postBtn');

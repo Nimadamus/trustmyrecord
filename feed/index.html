@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=0b930f32e51e','/static/css/tmr-theme-light-feed.css?v=65659364d246'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
+    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=bfbb55ac8e24','/static/css/tmr-theme-light-feed.css?v=d7b65b59cf4f'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
 
     <link rel="canonical" href="https://trustmyrecord.com/feed/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1240,13 +1240,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-aplus.css?v=8b894834b70c">
 <script defer src="/static/js/tmr-aplus.js?v=642522ce8b7c"></script>
-<link rel="stylesheet" href="/static/css/feed-v2.css?v=50f8987c449d">
+<link rel="stylesheet" href="/static/css/feed-v2.css?v=ce0fc712d2a9">
 <link rel="stylesheet" href="/static/css/feed-social.css?v=f443c413a9eb">
 <link rel="stylesheet" href="/static/css/feed-comments.css?v=08cb6d71b69b">
 <link rel="stylesheet" href="/static/css/feed-open-picks.css?v=754d1b836094">
 <link rel="stylesheet" href="/static/css/feed-pick-groups.css?v=ad128663ab96">
 <link rel="stylesheet" href="/static/css/tmr-flair.css?v=fca6328f96bc">
-<link rel="stylesheet" href="/static/css/feed-a1130.css?v=d6832c269b54">
+<link rel="stylesheet" href="/static/css/feed-a1130.css?v=832428a21f5f">
 </head>
 <body class="feed-v2 tmr-site-shell tmr-ds-shell tmr-dark tmr-aplus fa30" data-aplus="community">
     <div class="page-layout">
@@ -1349,6 +1349,10 @@
                     <button class="poll-add" onclick="addPollOpt()">+ Add Option</button>
                 </div>
             </div>
+            <!-- MEMBER_FIX2_20261201: a stored session keeps the sign in panel hidden from the first paint
+                 until auth settles (feed-ui-overrides.js removes the class), so a member never sees it. -->
+            <style>html.tmr-auth-pending #loginBanner{display:none !important}</style>
+            <script>(function(){try{var s=window.localStorage,k=['trustmyrecord_token','trustmyrecord_refresh_token','accessToken','access_token','token','tmr_token'];for(var i=0;i<k.length;i++){if(s.getItem(k[i])){document.documentElement.classList.add('tmr-auth-pending');return;}}}catch(e){}})();</script>
             <div class="composer-login-state" id="loginBanner">
                 <div>
                     <strong>Sign in to post to the feed.</strong>
@@ -1453,7 +1457,7 @@
     <script src="/static/js/tmr-drill.js?v=7f4a18e59d84"></script>
     <script src="/static/js/pick-display-format.js?v=319fa778d480"></script>
     <script src="/static/js/social-home.js?v=62bbda61d8d2-drill"></script>
-    <script src="/static/js/feed-ui-overrides.js?v=d7839b8ecab8-drill"></script>
+    <script src="/static/js/feed-ui-overrides.js?v=e9f4de62ca2d-drill"></script>
     <script src="/static/js/tmr-forum-image-upload.js?v=20b8be22ea6a"></script>
     <script src="/static/js/feed-v2.js?v=6d4e1fe5cd50"></script>
     <script src="/static/js/feed-social.js?v=405221858f30"></script>
@@ -1466,7 +1470,7 @@
     <script src="/static/js/tmr-team-logo.js?v=3c857a27fcb0"></script>
     <script src="/static/js/feed-a1130.js?v=20094b5d5d70"></script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.bb70346ac960.js"></script>
-    <script src="/static/js/tmr-live-chat.js?v=d25f2205cf95"></script>
+    <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>
 <style id="dark-text-fix-20260913">
 /* DARK_TEXT_ON_DARK_20260913: the light theme pass recoloured this text navy but left its
    surface dark, so it read navy on navy on every device. Light text restored. */

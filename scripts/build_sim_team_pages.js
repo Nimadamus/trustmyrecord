@@ -24,6 +24,7 @@
  */
 
 const fs = require('fs');
+const PINS = require('./sim-pins.js');   // MEMBER_FIX2_20261201: asset pins computed at build time
 const SIMUX = require('./sim-ux.js');   // SIM_UX_20261030: shared UX layer on every sim page
 
 /**
@@ -237,11 +238,11 @@ ${JSON.stringify({
     })),
   })}
 </script>
-<link rel="stylesheet" href="/static/css/tmr-sim-arena.css?v=${cssHash}">
-<link rel="stylesheet" href="/static/css/tmr-linkhub.css?v=fa4ea64c6c4a">
-<script defer src="/static/js/tmr-linkhub.js?v=f315d279d2ec"></script>
-<script src="/static/js/tmr-analytics.js?v=d9a28154fb06"></script>
-<link rel="stylesheet" href="/static/css/tmr-ds.9daf47af9804.css">
+<link rel="stylesheet" href="${PINS.pinned('static/css/tmr-sim-arena.css')}">
+<link rel="stylesheet" href="${PINS.pinned('static/css/tmr-linkhub.css')}">
+<script defer src="${PINS.pinned('static/js/tmr-linkhub.js')}"></script>
+<script src="${PINS.pinned('static/js/tmr-analytics.js')}"></script>
+<link rel="stylesheet" href="${PINS.dsAsset('static/css/tmr-ds.css')}">
 </head>
 <body class="tmr-ds-shell tmr-ds--dark">
 <div id="dsNavReserve" aria-hidden="true" style="height:70px"></div>
@@ -281,7 +282,7 @@ ${o.faq.map((f) => `    <div class="qa"><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></
 
   <p class="disc">${esc(o.disclaimer)}</p>
 </main>
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.41ec65370d4b.js"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="${PINS.dsAsset('static/js/tmr-ds-nav.js')}"></script>
 </body>
 </html>
 `;

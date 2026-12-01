@@ -109,3 +109,5 @@ html[data-tmr-theme="light"] body .hx-gtag.hx-gtag--hot:not(#tmr-aa){color:#066A
 html[data-tmr-theme="light"] body .u-cta:not(#tmr-aa){background:linear-gradient(135deg,#07736D,#1E5BBF) !important;color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important}
 html[data-tmr-theme="light"] body .tmrlh-related-note:not(#tmr-aa){color:#4A5566 !important}
 html[data-tmr-theme="light"] body .u-chip.u-chip--rank:not(#tmr-aa){color:#765300 !important;-webkit-text-fill-color:#765300 !important}
+/* MEMBER_FIX2_20261201: the footer "Resources" label kept its dark theme #5AA9FF on the light footer (2.28:1). */
+html[data-tmr-theme="light"] body .tmr-global-footer__resources-label:not(#tmr-aa){color:#1F5FAE !important}

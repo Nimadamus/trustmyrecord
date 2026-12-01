@@ -86,7 +86,12 @@ PAGE_HAND = {
     "feed": (
         SCOPE + " body.feed-v2.tmr-site-shell.tmr-dark .fs-brag { color: #7a5600 !important; }\n"
         + SCOPE + " body.feed-v2.tmr-site-shell.tmr-dark .fv-live-tag { color: #08703f !important; }\n"
+        # MEMBER_FIX2_20261201: "You're all caught up" read 4.42:1 on the light page.
+        + SCOPE + " body.feed-v2 .fpg-end { color: #4A5F78 !important; }\n"
     ),
+    # MEMBER_FIX2_20261201: the dark --tmr-text-dim was lifted to #94A3B8 for AA on the dark cards;
+    # Light keeps the dim ink it already had.
+    "profile": SCOPE + " { --tmr-text-dim: #5E7590 !important; }\n",
 }
 
 # Pages whose own <style> blocks carry most of what you see. slug -> html file.

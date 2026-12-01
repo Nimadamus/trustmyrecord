@@ -114,6 +114,10 @@
     '.tmr-lc-launcher .tmr-lc-label small { font-size: 11px; font-weight: 600; color: var(--lc-muted) !important; }',
     // Light theme repaints every <small> dark; the launcher stays dark, so its caption keeps its own ink (#id in :not lifts specificity over that rule). 20261118
     'html[data-tmr-theme="light"] .tmr-lc-launcher:not(#tmr-lc-x) .tmr-lc-label small { color: var(--lc-muted) !important; }',
+    // MEMBER_FIX2_20261201: the profile light sheet painted the launcher see-through, which left that
+    // light caption on white (2.51:1). The launcher keeps its own dark surface and ink in light.
+    'html[data-tmr-theme="light"] .tmr-lc .tmr-lc-launcher:not(#tmr-lc-x) { background: var(--lc-raised) !important; color: var(--lc-ink) !important; }',
+    'html[data-tmr-theme="light"] .tmr-lc .tmr-lc-launcher:not(#tmr-lc-x) .tmr-lc-label > span { color: var(--lc-ink) !important; }',
     '.tmr-lc-panel {',
     '  display: none; flex-direction: column; width: 360px; max-width: calc(100vw - 32px);',
     '  height: 520px; max-height: calc(100vh - 120px); background: var(--lc-surface);',

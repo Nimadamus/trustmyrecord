@@ -126,7 +126,7 @@ body.feed-v2.tmr-site-shell.tmr-dark .sidebar-link i {
 }
 body.feed-v2.tmr-site-shell.tmr-dark .sidebar-link:hover { background: rgba(43, 140, 255, .12) !important; border-radius: 10px !important; }
 body.feed-v2.tmr-site-shell.tmr-dark .sidebar-link.active {
-    background: linear-gradient(180deg, #2E90FF 0%, #0C54D6 100%) !important;
+    background: linear-gradient(180deg, #1A6AE0 0%, #0C54D6 100%) !important;
     border: 1px solid #7FC0FF !important;
     border-radius: 11px !important;
     box-shadow: 0 0 18px rgba(43, 140, 255, .55), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
@@ -330,7 +330,7 @@ body.feed-v2.tmr-site-shell.tmr-dark .btn-post {
     min-width: 92px; height: 46px; padding: 0 24px !important;
     border-radius: 10px !important;
     border: 1px solid #7FC0FF !important;
-    background: linear-gradient(180deg, #2E90FF 0%, #0C54D6 100%) !important;
+    background: linear-gradient(180deg, #1A6AE0 0%, #0C54D6 100%) !important;
     box-shadow: 0 0 16px rgba(43, 140, 255, .5), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
     color: #fff !important;
     font: 700 1.05rem/1 'Inter', sans-serif !important;
@@ -377,7 +377,7 @@ body.feed-v2.tmr-site-shell.tmr-dark .composer-login-state span { color: var(--f
 body.feed-v2.tmr-site-shell.tmr-dark .composer-login-state a {
     flex: 0 0 auto; padding: 11px 24px; border-radius: 10px;
     border: 1px solid #7FC0FF;
-    background: linear-gradient(180deg, #2E90FF 0%, #0C54D6 100%) !important;
+    background: linear-gradient(180deg, #1A6AE0 0%, #0C54D6 100%) !important;
     box-shadow: 0 0 16px rgba(43, 140, 255, .45);
     color: #fff !important; font-weight: 700; text-decoration: none !important;
 }
@@ -411,7 +411,7 @@ body.feed-v2.tmr-site-shell.tmr-dark .feed-tab .fa-bullseye { color: #FF5A6A; }
 body.feed-v2.tmr-site-shell.tmr-dark .feed-tab .fa-fire { color: var(--fv-orange); }
 body.feed-v2.tmr-site-shell.tmr-dark .feed-tab:hover { border-color: var(--fv-blue) !important; background: #0F1D3B !important; }
 body.feed-v2.tmr-site-shell.tmr-dark .feed-tab.active {
-    background: linear-gradient(180deg, #2E90FF 0%, #0C54D6 100%) !important;
+    background: linear-gradient(180deg, #1A6AE0 0%, #0C54D6 100%) !important;
     border-color: #7FC0FF !important;
     box-shadow: 0 0 16px rgba(43, 140, 255, .55), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
     color: #fff !important;
@@ -615,7 +615,7 @@ body.feed-v2.tmr-site-shell.tmr-dark .cmt-input::placeholder { color: var(--fv-m
 body.feed-v2.tmr-site-shell.tmr-dark .cmt-submit {
     height: 40px; padding: 0 18px !important; border-radius: 10px !important;
     border: 1px solid #7FC0FF !important;
-    background: linear-gradient(180deg, #2E90FF 0%, #0C54D6 100%) !important;
+    background: linear-gradient(180deg, #1A6AE0 0%, #0C54D6 100%) !important;
     color: #fff !important; font-weight: 700 !important; cursor: pointer;
 }
 body.feed-v2.tmr-site-shell.tmr-dark .cmt-item { background: none !important; border: 0 !important; padding: 8px 0 !important; }

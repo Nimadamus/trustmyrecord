@@ -507,7 +507,7 @@
       '.tmr-fi-logo-fallback{border:0;background:transparent;color:#cfd5e6}',
       '.tmr-fi-chip-sport{padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.12);color:#cfd5e6;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}',
       '.tmr-fi-chip-x{background:none;border:0;color:inherit;opacity:.7;font-size:16px;line-height:1;cursor:pointer;padding:0 0 0 1px;font-weight:700}.tmr-fi-chip-x:hover{opacity:1}',
-      '.tmr-fi-empty{color:#6b7280;font-size:12.5px;padding:8px 0;font-style:italic}',
+      '.tmr-fi-empty{color:#9aa3b2;font-size:12.5px;padding:8px 0;font-style:italic}',
       // "Who do you rep?" — the fallback-avatar nudge. Encouragement, not a gate.
       '.tmr-fi-rep{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 16px;padding:14px 16px;background:#0f1320;border:1px solid #232a3b;border-radius:12px}',
       '.tmr-fi-rep.is-quiet{padding:11px 14px;background:rgba(15,19,32,.6)}',
@@ -526,7 +526,7 @@
       '.tmr-fi-rep-btn:hover{background:rgba(255,255,255,.11)}',
       '.tmr-fi-rep-btn.is-primary{background:rgba(0,174,255,.14);border-color:rgba(0,174,255,.42);color:#7cd4ff}',
       '.tmr-fi-rep-btn.is-primary:hover{background:rgba(0,174,255,.22)}',
-      '.tmr-fi-empty-inline{color:#6b7280;font-size:12px;font-style:italic}',
+      '.tmr-fi-empty-inline{color:#9aa3b2;font-size:12px;font-style:italic}',
       // stats
       '.tmr-fi-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}',
       '.tmr-fi-stat{background:#0f1320;border:1px solid #232a3b;border-radius:12px;padding:14px;text-align:center}.tmr-fi-stat.is-soon{opacity:.72}',
