@@ -758,6 +758,49 @@
         html body.tmr-ds--dark .mini-link{min-height:40px !important;display:inline-flex;align-items:center;justify-content:center}
         body.tmr-ds--dark .rail-picks{min-height:40px;display:inline-flex;align-items:center;margin-top:0;margin-bottom:0}
     }
+        /* LEADERBOARD_RESPONSIVE_20261130 (w13 round 4, D1/D2): the 8 column
+           table needed 945 px inside an 873 px pane at 1280, so Actions was cut
+           off, and at 390 only Rank showed. Desktop: tighter cells, wrapping
+           actions, every column fits. Phones and tablets: each row becomes a
+           card (rank + name, then labelled Record / ROI / Units / Win% / Picks,
+           then actions), so nothing hides behind a horizontal scroll. */
+    @media (min-width:901px){
+        #leaderboardWrap table{min-width:0}
+        #leaderboardWrap thead th,#leaderboardWrap tbody td{padding:10px 7px}
+        #leaderboardWrap thead th:first-child,#leaderboardWrap tbody td:first-child{padding-left:12px}
+        #leaderboardWrap thead th:last-child{width:auto !important}
+        #leaderboardWrap td:nth-child(2) .person-sub{max-width:170px}
+        #leaderboardWrap td:nth-child(3),#leaderboardWrap td:nth-child(4),#leaderboardWrap td:nth-child(5),
+        #leaderboardWrap td:nth-child(6),#leaderboardWrap td:nth-child(7){white-space:nowrap}
+        html body #leaderboardWrap .link-actions{flex-wrap:wrap;gap:5px;max-width:150px}
+        html body #leaderboardWrap .link-actions .mini-link{padding-left:8px;padding-right:8px}
+        #leaderboardWrap .link-actions .mini-link--picks{flex:1 0 100%}
+    }
+    @media (max-width:900px){
+        #leaderboardWrap{overflow-x:visible}
+        #leaderboardWrap table{min-width:0;display:block}
+        #leaderboardWrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+        #leaderboardWrap tbody{display:grid;gap:10px}
+        #leaderboardWrap tbody tr{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1.1fr)) minmax(0,.8fr);column-gap:4px;row-gap:8px;
+            padding:12px;border:1px solid var(--line,rgba(148,163,184,.22));border-radius:14px;align-items:center}
+        html body #leaderboardWrap tbody td{display:block;padding:0 !important;border:0 !important;min-width:0;background:transparent !important}
+        #leaderboardWrap tbody td:nth-child(1){grid-column:1;grid-row:1}
+        #leaderboardWrap tbody td:nth-child(2){grid-column:2 / -1;grid-row:1}
+        #leaderboardWrap tbody td:nth-child(2) .person-sub{max-width:none}
+        #leaderboardWrap tbody td:nth-child(n+3):nth-child(-n+7){grid-row:2;text-align:center;font-size:.8rem;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+        #leaderboardWrap tbody td:nth-child(n+3):nth-child(-n+7)::before{display:block;margin-bottom:2px;font-size:.66rem;
+            font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+        #leaderboardWrap tbody td:nth-child(3)::before{content:"Record"}
+        #leaderboardWrap tbody td:nth-child(4)::before{content:"ROI"}
+        #leaderboardWrap tbody td:nth-child(5)::before{content:"Units"}
+        #leaderboardWrap tbody td:nth-child(6)::before{content:"Win%"}
+        #leaderboardWrap tbody td:nth-child(7)::before{content:"Picks"}
+        #leaderboardWrap tbody td:nth-child(8){grid-column:1 / -1;grid-row:3}
+        html body #leaderboardWrap .link-actions{display:flex;flex-wrap:nowrap;gap:6px}
+        html body #leaderboardWrap .link-actions .mini-link{flex:1 1 0;min-height:40px;padding-left:6px;padding-right:6px;white-space:nowrap}
+        #leaderboardWrap tbody td:only-child{grid-column:1 / -1;grid-row:auto}
+        #leaderboardWrap tbody td:only-child::before{content:none}
+    }
     </style>
 <!--SCHEMA_ORG_BLOCK-->
 <script type="application/ld+json">
@@ -958,7 +1001,7 @@
                              appears. setFilterFoot() rewrites it from the live
                              response, so the numbers here can never drift from
                              the ones the query used. -->
-                        <p class="filters-foot" id="filtersFoot">An official TMR rank needs 25 graded public picks. Ranked handicappers are ordered by total net units, with ties broken by ROI, then graded picks, then risk adjusted score. Minimum picks only changes which records are listed. Choosing a sport recalculates every record, unit, ROI and streak from that sport's picks only.</p>
+                        <p class="filters-foot" id="filtersFoot">An official TMR rank needs 25 graded public picks. Ranked handicappers are ordered by total net units, with ties broken by ROI, then graded picks, then risk adjusted score, then username (A to Z). Minimum picks only changes which records are listed. Choosing a sport recalculates every record, unit, ROI and streak from that sport's picks only.</p>
                         <p class="filters-foot" id="boardFreshness" hidden></p>
                     </div>
 
@@ -1788,7 +1831,7 @@
             const qualified = Number.isFinite(Number(ranking.qualified_count)) && ranking.qualified_count !== null
                 ? num(ranking.qualified_count) : null;
             let text = 'An official ' + of + 'rank needs ' + minGraded + ' graded ' + of + 'picks. '
-                + 'Ranked handicappers are ordered by total net units, with ties broken by ROI, then graded picks, then risk adjusted score'
+                + 'Ranked handicappers are ordered by total net units, with ties broken by ROI, then graded picks, then risk adjusted score, then username (A to Z)'
                 + (qualified !== null ? ' (' + qualified + ' qualified in this scope). ' : '. ')
                 + 'Listing records with ' + boardMeta.minPicks + '+ graded picks; unranked records show NR.';
             if (label && boardMeta.lastGradedAt && !boardMeta.inSeason) {
