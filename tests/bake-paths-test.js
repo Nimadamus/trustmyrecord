@@ -41,6 +41,8 @@ function setup(name) {
   write(seed, 'forum/thread/1/a/index.html', '<p>thread</p>\n');
   write(seed, 'around-the-web/x/index.html', '<p>atw fresh</p>\n');
   write(seed, 'about.html', '<p>about</p>\n');
+  write(seed, 'u/carol/index.html', '<p>carol</p>\n');
+  write(seed, 'static/css/x.css', 'a{color:red}\n');
   fs.mkdirSync(path.join(seed, 'scripts'), { recursive: true });
   for (const s of ['prerender_rebase_onto_main.sh', 'bake_changed.py', 'version_static_refs.py', 'ci_sync_main.py']) fs.copyFileSync(path.join(ROOT, 'scripts', s), path.join(seed, 'scripts', s));
   git(seed, 'add', '-A'); git(seed, 'commit', '-qm', 'seed'); git(seed, 'push', '-q', 'origin', 'main');
@@ -55,10 +57,11 @@ function setup(name) {
 
 /* One CI run: the bake rewrites its pages, an unrelated tracked file is left dirty,
    the bake list is snapshotted and staged, and origin moves on before the push. */
-function run(name, otherEdits) {
+function run(name, otherEdits, bake) {
   const r = setup(name);
   write(r.ci, 'u/alice/index.html', '<p>alice 11-4</p>\n');
   write(r.ci, 'u/bob/index.html', '<p>bob new</p>\n');
+  if (bake) bake(r.ci);
   write(r.ci, 'around-the-web/x/index.html', '<p>atw STALE checkout + snippet</p>\n');
   write(r.ci, 'scratch-cache.json', '{}\n');
   const list = path.join(tmp, name + '-baked.txt');
@@ -98,6 +101,28 @@ try {
     check('conflict: this run wins for u/ (alice 11-4)', read(b.r.other, 'u/alice/index.html').includes('11-4'));
     check('conflict: around-the-web untouched on origin', read(b.r.other, 'around-the-web/x/index.html').includes('atw fresh'));
   }
+
+  // --- 1c. N1 (Review 5): the bake DELETED a tracked page, then the rebase re-pins --------
+  // Main re-pinned alice (conflict) and changed x.css, so the merged tree needs a fresh
+  // ?v= on alice. The bake list holds the deleted u/carol path, which is neither on disk
+  // nor in the index after the rebase; `git add --pathspec-from-file` used to exit 128,
+  // stage nothing, and the re-pin was dropped while the script still exited 0.
+  const c = run('deleted', { 'u/alice/index.html': '<p>alice 10-4 repinned <link href="/static/css/x.css?v=main"></p>\n', 'static/css/x.css': 'a{color:blue}\n' },
+    (ci) => { fs.rmSync(path.join(ci, 'u/carol/index.html')); write(ci, 'u/alice/index.html', '<p>alice 11-4 <link href="/static/css/x.css?v=old"></p>\n'); });
+  const want = require('crypto').createHash('sha256').update('a{color:blue}\n').digest('hex').slice(0, 12);
+  check('deleted: bake list carries the deleted u/carol path', c.listed.includes('u/carol/index.html'), c.listed.join(','));
+  check('deleted: rebase script exits 0', c.reb.status === 0, (c.reb.stderr || c.reb.stdout || '').trim().slice(0, 300));
+  check('deleted: retried push succeeds', c.push2.status === 0);
+  if (c.push2.status === 0) {
+    git(c.r.other, 'pull', '-q', 'origin', 'main');
+    const alice = read(c.r.other, 'u/alice/index.html');
+    check('deleted: origin has the bake (alice 11-4)', alice.includes('11-4'), alice.trim());
+    check('deleted: the re-pin was kept (alice pins x.css?v=' + want + ')', alice.includes('/static/css/x.css?v=' + want), alice.trim());
+    check('deleted: u/carol is deleted on origin', !fs.existsSync(path.join(c.r.other, 'u/carol/index.html')));
+  }
+  // a failed re-pin or staging step must fail the script, never exit 0 with the re-pin lost
+  const sh = fs.readFileSync(path.join(ROOT, 'scripts/prerender_rebase_onto_main.sh'), 'utf8');
+  check('rebase script: the re-pin is not followed by "|| true"', !/version_static_refs[^\n]*\|\|\s*true/.test(sh));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
@@ -112,7 +137,10 @@ for (const wf of ['prerender-directory-refresh.yml', 'sport-handicapping-hubs.ym
     && !lines.some((l) => /inject_theme_boot\.py\s*$/.test(l)));
   check(wf + ': stages only the list', /git --literal-pathspecs add --pathspec-from-file="\$RUNNER_TEMP\/baked\.txt"/.test(code));
   check(wf + ': no git add -A / -u / repo wide add', !lines.some((l) => /\bgit add\b.*(\s-A\b|\s-u\b|\s--all\b|\s\.(\s|$))/.test(l)));
-  check(wf + ': snapshot runs right after the bake, before any gate', code.indexOf('bake_changed.py') < code.indexOf('git commit'));
+  // N3 (Review 5): each marker must exist, or an indexOf of -1 passes the order check vacuously
+  const iSnap = code.indexOf('python scripts/bake_changed.py'), iInj = code.indexOf('inject_theme_boot.py --from-file'), iCommit = code.indexOf('git commit');
+  check(wf + ': snapshot, inject and commit steps all exist', iSnap >= 0 && iInj >= 0 && iCommit >= 0, `snapshot ${iSnap}, inject ${iInj}, commit ${iCommit}`);
+  check(wf + ': snapshot runs right after the bake, before any gate', iSnap >= 0 && iInj >= 0 && iCommit >= 0 && iSnap < iInj && iInj < iCommit);
 }
 check('prerender passes the list to the rebase script', /prerender_rebase_onto_main\.sh "\$RUNNER_TEMP\/baked\.txt"/.test(fs.readFileSync(path.join(ROOT, '.github/workflows/prerender-directory-refresh.yml'), 'utf8')));
 check('hubs drops unrelated dirt before git pull --rebase', /git reset --quiet --hard HEAD\s*\n\s*git pull --rebase origin main/.test(fs.readFileSync(path.join(ROOT, '.github/workflows/sport-handicapping-hubs.yml'), 'utf8').replace(/\r/g, '')));

@@ -94,8 +94,7 @@ html[data-tmr-theme="light"] .fthread-missing h2{color:#0F1B2D !important}
    Form chips carry white type on the darker fill (W 5.8:1, L 5.6:1). :not(#tmr-aa) only lifts specificity. */
 html[data-tmr-theme="light"] body .hx-eyebrow:not(#tmr-aa),
 html[data-tmr-theme="light"] body .hx-gtag--total:not(#tmr-aa),
-html[data-tmr-theme="light"] body .mm-gotw-cta:not(#tmr-aa),
-html[data-tmr-theme="light"] body .u-chip.u-chip--rank:not(#tmr-aa){color:#8A6100 !important;-webkit-text-fill-color:#8A6100 !important}
+html[data-tmr-theme="light"] body .mm-gotw-cta:not(#tmr-aa){color:#8A6100 !important;-webkit-text-fill-color:#8A6100 !important}
 html[data-tmr-theme="light"] body .hx-gteam.is-fav .hx-gteam-price:not(#tmr-aa),
 html[data-tmr-theme="light"] body .hx-cstat-v.is-win:not(#tmr-aa),
 html[data-tmr-theme="light"] body .u-win:not(#tmr-aa),

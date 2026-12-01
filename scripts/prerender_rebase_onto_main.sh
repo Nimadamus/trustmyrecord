@@ -47,14 +47,32 @@ for i in 1 2 3; do
   done <<< "$conflicted"
   echo "[prerender-rebase] resolved: $(echo "$conflicted" | wc -l) file(s)"
   if GIT_EDITOR=true git rebase --continue >/dev/null 2>&1; then
-    python -c "import sys; sys.path.insert(0, 'scripts'); import version_static_refs as v; v.run(False, _no_sync=True)" >/dev/null || true
+    # REPIN_STAGE_20261201 (Review 5 N1): every step of the re-pin fails loudly. A bake
+    # that DELETED a tracked page lists that path; after the rebase the deletion is
+    # already committed, so the path is neither on disk nor in the index and
+    # `git add --pathspec-from-file` used to exit 128, stage nothing and silently drop
+    # the re-pin. Only paths that exist or are still in the index are staged now.
+    python -c "import sys; sys.path.insert(0, 'scripts'); import version_static_refs as v; v.run(False, _no_sync=True)" >/dev/null || { echo "[prerender-rebase] ERROR: re-pin (version_static_refs) failed" >&2; exit 1; }
     if [ -n "$LIST" ] && [ -s "$LIST" ]; then
-      git --literal-pathspecs add --pathspec-from-file="$LIST"
+      # stdin, not a temp file: the list must reach a native git.exe on Windows runners too
+      STAGE=""
+      while IFS= read -r p || [ -n "$p" ]; do
+        p="${p%$'\r'}"
+        [ -z "$p" ] && continue
+        if [ -e "$p" ] || [ -n "$(git --literal-pathspecs ls-files -- "$p")" ]; then
+          STAGE="$STAGE$p"$'\n'
+        fi
+      done < "$LIST"
+      if [ -n "$STAGE" ]; then
+        printf '%s' "$STAGE" | git --literal-pathspecs add --pathspec-from-file=-
+        rc=$?
+        [ "$rc" -eq 0 ] || { echo "[prerender-rebase] ERROR: staging the re-pin failed (git add exit $rc)" >&2; exit 1; }
+      fi
     elif [ -z "$LIST" ]; then
-      git add -u -- . ':(exclude)around-the-web'
+      git add -u -- . ':(exclude)around-the-web' || { echo "[prerender-rebase] ERROR: staging the re-pin failed" >&2; exit 1; }
     fi
     if ! git diff --cached --quiet; then
-      git commit --quiet --amend --no-edit
+      git commit --quiet --amend --no-edit || { echo "[prerender-rebase] ERROR: folding the re-pin into the bake commit failed" >&2; exit 1; }
       echo "[prerender-rebase] re-pinned asset refs on the merged tree"
     fi
     git reset --quiet --hard HEAD
