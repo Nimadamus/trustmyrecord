@@ -551,7 +551,7 @@ function fvSetSort(mode) {
 
 // ==================== COMPOSER ====================
 const FV_EMOJI = ['🔥', '💰', '🎯', '🏆', '📈', '📉', '🔒', '✅', '❌', '👀', '😂', '😤', '🤝', '🙌', '💪', '🧊', '🏈', '🏀', '⚾', '🏒', '⚽', '🎾', '🥊', '🐐'];
-const FV_PLACEHOLDER = 'Share a pick, hot take, milestone, or opinion...';
+const FV_PLACEHOLDER = 'Share a pick, insight, or start a discussion...';
 const FV_TYPE_LABELS = { 'post': 'Post', 'hot-take': 'Hot Take', 'poll': 'Poll', 'pick-recap': 'Pick Recap' };
 
 function fvSyncComposer() {
