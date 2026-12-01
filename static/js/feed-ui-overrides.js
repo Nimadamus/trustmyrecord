@@ -826,7 +826,7 @@ function startFeedSources(filter, offset) {
     // FEED_POLLS_TAB_20261116: the API has no 'polls' filter (it answered
     // "Invalid value" and the tab showed "Feed unavailable"). Poll posts are
     // posts; active polls come from /polls/active below.
-    const filterParam = (filter === 'hot-takes' || filter === 'polls') ? 'posts'
+    const filterParam = (filter === 'hot-takes' || filter === 'polls' || filter === 'analysis') ? 'posts'
         : filter === 'site-updates' ? 'site_updates'
         : filter;
     const viewer = (typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser : null;
@@ -1125,6 +1125,8 @@ async function loadFeedItems() {
             if (currentFilter === 'hot-takes') items = items.filter(i => i.post_type === 'hot_take' || (i.item_type === 'feed_post' && (i.post_type === 'text' || i.post_type === 'status')));
             if (currentFilter === 'picks') items = items.filter(i => i.item_type === 'pick' || i.item_type === 'open_pick' || i.post_type === 'pick' || i.post_type === 'pick_share');
             if (currentFilter === 'polls') items = items.filter(i => i.item_type === 'poll' || i.post_type === 'poll');
+            // FEED_A1130: Analysis = long form breakdowns and pick recaps.
+            if (currentFilter === 'analysis') items = items.filter(i => i.post_type === 'article' || i.post_type === 'pick_recap');
             if (currentFilter === 'milestones') items = items.filter(i => i.item_type === 'milestone');
             if (typeof fvSortItems === 'function') items = fvSortItems(items);
         }
@@ -1246,7 +1248,8 @@ async function loadFeedItems() {
             'hot-takes': ['fa-fire', 'No hot takes yet.', 'Post the first one from the composer above.'],
             milestones: ['fa-trophy', 'No milestones yet.', 'Milestones show up here as members hit records, streaks and firsts.'],
             following: ['fa-user-group', 'Nothing in your Following feed yet.', '<a href="/handicappers/">Discover handicappers</a> to follow. Their picks, posts and results show up here.'],
-            'site-updates': ['fa-bullhorn', 'No site updates yet.', '']
+            'site-updates': ['fa-bullhorn', 'No site updates yet.', ''],
+            analysis: ['fa-chart-line', 'No analysis posts yet.', 'Publish a breakdown from the composer above with the Analysis button.']
         };
         const em = emptyByTab[currentFilter] || ['fa-stream', 'No activity yet.', 'Follow handicappers or make your first pick to start building the feed.'];
         c.innerHTML = '<div class="empty-state"><i class="fas ' + em[0] + '"></i><h3>' + em[1] + '</h3>' + (em[2] ? '<p>' + em[2] + '</p>' : '') + '</div>';
@@ -1282,7 +1285,8 @@ function updateHeroCounts(visibleCount) {
         'hot-takes': 'Hot Takes',
         polls: 'Polls',
         following: 'Following',
-        'site-updates': 'Site Updates'
+        'site-updates': 'Site Updates',
+        analysis: 'Analysis'
     };
 
     if (activityEl) activityEl.textContent = visibleCount > 0 ? String(visibleCount) : 'Live';
@@ -1419,7 +1423,7 @@ function toggleType(type) {
 (function () {
     try {
         const f = new URLSearchParams(location.search).get('filter');
-        const valid = ['all', 'picks', 'milestones', 'hot-takes', 'polls', 'following', 'site-updates'];
+        const valid = ['all', 'picks', 'milestones', 'hot-takes', 'polls', 'following', 'site-updates', 'analysis'];
         if (f && valid.indexOf(f) !== -1 && typeof currentFilter !== 'undefined') {
             currentFilter = f;
             document.addEventListener('DOMContentLoaded', function () {
