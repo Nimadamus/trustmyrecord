@@ -72,6 +72,11 @@ jobs:
           TMR_BAKE_KEY: ${{ secrets.TMR_BAKE_KEY }}
         run: python scripts/build_sport_matchup_pages.py ${{ inputs.sports }}
 
+      - name: Light appearance - put the head boot snippet back on rebaked pages
+        # LIGHT_COVERAGE_20261130: this job commits with [skip ci], so the push
+        # workflow that normally injects it never runs on these pages.
+        run: python scripts/inject_theme_boot.py
+
       - uses: actions/setup-node@v5
         with:
           node-version: 22

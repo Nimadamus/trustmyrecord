@@ -85,14 +85,25 @@ PAGES = {
     "forum": "forum/index.html",
     "handicappers": "handicappers/index.html",
     "contests": "contests/index.html",
+    # LIGHT_COVERAGE_20261130: the link hub pages built by scripts/build_forum_threads.py
+    # (every thread and every board share one template each) and the user CP. One
+    # representative file per template; a missing file is skipped, never fatal.
+    "forum-thread": "forum/thread/8/welcome-all/index.html",
+    "forum-cat": "forum/general/index.html",
+    "usercp": "usercp/index.html",
 }
 
 # Chrome that keeps its navy look in light mode (and its menus, which render on it).
 KEEP_DARK = re.compile(
     r"ds-nav|v2nav|ds-footer|tmrlh-footer|tmr-global-nav|tmr-global-footer|tmr-account-menu|"
     r"tmr-user-menu|tmr-nav\b|tmr-ticker|scrollbar|::selection|"
-    # photo heroes: white type sits on a photograph, not on a surface
-    r"hero-stadium|stadium|hc-hero|tmr-hc-hero|blp-hero|mb-hero|(^|[\s.>,])(hero|hx|hh)|\.hero-",
+    # photo heroes: white type sits on a photograph, not on a surface.
+    # A generic "(hero|hx|hh)" word alternative used to sit here but was written with a
+    # literal backspace byte (0x08) instead of a word boundary, so it never matched and
+    # every light rule was tuned without it. Restoring it as a real word boundary would
+    # keep ~970 selector groups dark (the whole hh-*/hx-* card and panel families, the
+    # simulator .hero panels), so it was removed rather than revived (Round 4, 2026-11-30).
+    r"hero-stadium|stadium|hc-hero|tmr-hc-hero|blp-hero|mb-hero|\.hero-",
     re.I,
 )
 
@@ -293,6 +304,8 @@ def main():
     base = chrome_tokens() + chr(10) + read("static/css/tmr-theme-light-base.css")
     write("static/css/tmr-theme-light.css", BANNER + "\n".join(chunks) + "\n\n/* ---- base ---- */\n" + base + "\n")
     for slug, rel in PAGES.items():
+        if not os.path.exists(os.path.join(ROOT, rel)):
+            continue
         html = read(rel)
         css = "\n".join([read("static/css/" + x) for x in PAGE_EXTRA.get(slug, [])] + STYLE_BLOCK.findall(html))
         write(f"static/css/tmr-theme-light-{slug}.css", BANNER + f"/* ---- inline styles of /{rel} ---- */\n" + derive(css) + "\n")

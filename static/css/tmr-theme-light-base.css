@@ -81,3 +81,8 @@ html[data-tmr-theme="light"] .mh2 .mh2-stat:not(.g) svg[stroke="#3ddc84"],html[d
    Keep their gold in Light too (#171000 on gold, about 12:1). */
 html[data-tmr-theme="light"] body .blp .blp-access .blp-btn--primary,html[data-tmr-theme="light"] body .blp .blp-hero-cta .blp-btn--primary,html[data-tmr-theme="light"] body .blp .blp-tmrpro .blp-btn--primary{background:linear-gradient(180deg,#ffd85e 0%,#f5b417 100%) !important;color:#171000 !important;-webkit-text-fill-color:#171000 !important}
 html[data-tmr-theme="light"] body .blp .blp-access .blp-btn--primary .arw,html[data-tmr-theme="light"] body .blp .blp-hero-cta .blp-btn--primary .arw,html[data-tmr-theme="light"] body .blp .blp-tmrpro .blp-btn--primary .arw{color:#171000 !important;-webkit-text-fill-color:#171000 !important}
+
+/* LIGHT_COVERAGE_20261130: tmr-forum-app.js draws the "Thread not found" / empty panel with inline dark
+   styles (#13131c), so in Light its heading inherited dark ink on a dark panel. Inline styles need !important. */
+html[data-tmr-theme="light"] .fthread-missing{background:#FFFFFF !important;border-color:#D5DCE8 !important;color:#3A4558 !important}
+html[data-tmr-theme="light"] .fthread-missing h2{color:#0F1B2D !important}

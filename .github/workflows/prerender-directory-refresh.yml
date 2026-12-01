@@ -99,6 +99,12 @@ jobs:
           PRERENDER_RATE_KEY: ${{ secrets.PRERENDER_RATE_KEY }}
         run: python scripts/prerender_run.py
 
+      - name: Light appearance - put the head boot snippet back on rebaked pages
+        # LIGHT_COVERAGE_20261130: this job commits with [skip ci], so the push
+        # workflow that normally injects it never runs on these pages (716 profiles
+        # and every forum thread had no light mode).
+        run: python scripts/inject_theme_boot.py
+
       - name: Save API ETag cache
         if: always()
         continue-on-error: true

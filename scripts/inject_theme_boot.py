@@ -15,6 +15,11 @@ re-pinned by scripts/version_static_refs.py like every other reference.
 
   python scripts/inject_theme_boot.py            # write
   python scripts/inject_theme_boot.py --check    # exit 1 if any page is missing or stale
+  python scripts/inject_theme_boot.py <pages>    # only these pages (repo relative paths)
+
+The bake workflows (prerender-directory-refresh, sport-handicapping-hubs) commit with
+[skip ci], so the push workflow that runs this never sees their pages; each bake runs
+it itself before committing (LIGHT_COVERAGE_20261130).
 """
 from __future__ import annotations
 
@@ -45,11 +50,25 @@ def vtag(rel: str) -> str:
         return hashlib.sha256(fh.read()).hexdigest()[:12]
 
 
-def sheet_for(rel: str):
+def has_shared_header(html: str) -> bool:
+    """The shared site header: the design-system nav, or the link hub header that
+    tmr-linkhub.js draws on the generated forum boards, forum threads and the user CP.
+    LIGHT_COVERAGE_20261130: the check used to be tmr-ds-nav only, so the 182 link hub
+    pages never received the snippet and could not go light at all."""
+    return "tmr-ds-nav" in html or "/static/js/tmr-linkhub.js" in html
+
+
+def sheet_for(rel: str, html: str = ""):
     if rel in PAGE_SHEETS:
         return PAGE_SHEETS[rel]
-    if re.fullmatch(r"u/[^/]+/index\.html", rel):
+    if re.fullmatch(r"u/[^/]+/index\.html", rel) or rel == "static/prerender/u-fallback.html":
         return "profile"
+    if re.fullmatch(r"forum/thread/.+/index\.html", rel):
+        return "forum-thread"
+    if re.fullmatch(r"forum/[^/]+/index\.html", rel) and "tmr-ds-nav" not in html:
+        return "forum-cat"
+    if rel == "usercp/index.html":
+        return "usercp"
     return None
 
 
@@ -64,11 +83,14 @@ def sheet_for(rel: str):
 DARK_ONLY = re.compile(r"^(sportsbook|pending-picks|trendspotter|premium|tmr-coin|wallet|trivia|polls)/")
 
 
-def snippet(rel: str) -> str:
+def snippet(rel: str, html: str = "") -> str:
     sheets = ["/static/css/tmr-theme-light.css?v=" + vtag("static/css/tmr-theme-light.css")]
-    slug = sheet_for(rel)
-    if slug:
-        p = f"static/css/tmr-theme-light-{slug}.css"
+    slug = sheet_for(rel, html)
+    # Forum threads and boards hydrate into the /forum/ app shell (tmr-forum-*-hydrate.js),
+    # so they also need the forum app's light sheet, loaded before their own.
+    slugs = (["forum"] if slug in ("forum-thread", "forum-cat") else []) + ([slug] if slug else [])
+    for s in slugs:
+        p = f"static/css/tmr-theme-light-{s}.css"
         sheets.append("/" + p + "?v=" + vtag(p))
     arr = ",".join("'" + s + "'" for s in sheets)
     js = (
@@ -99,13 +121,17 @@ def pages():
 
 def main():
     check = "--check" in sys.argv
+    # Optional page paths (relative to the repo root): touch only those pages.
+    only = {a.replace("\\", "/").lstrip("./") for a in sys.argv[1:] if not a.startswith("--")}
     changed = missing = 0
     for full, rel in pages():
+        if only and rel not in only:
+            continue
         with io.open(full, "r", encoding="utf-8", errors="surrogateescape", newline="") as fh:
             html = fh.read()
-        if "tmr-ds-nav" not in html:
+        if not has_shared_header(html):
             continue
-        snip = snippet(rel)
+        snip = snippet(rel, html)
         if START in html:
             new = BLOCK.sub(lambda m: snip, html, count=1)
         else:
