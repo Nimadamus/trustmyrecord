@@ -57,6 +57,10 @@ jobs:
           python scripts/build_theme_light.py
           python scripts/inject_theme_boot.py
 
+      - name: No control bytes in shipped CSS or JS
+        # CONTROL_BYTE_FIX_20261130: a stray 0x01 once killed 73 light-theme rules
+        run: node tests/static-control-bytes-test.js
+
       - name: Re-pin every reference to its content hash
         # inject again: the featured sync inside version_static_refs rebakes pages
         run: |

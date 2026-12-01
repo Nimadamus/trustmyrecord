@@ -110,6 +110,9 @@ const settle = (page) => page.waitForFunction(() => {
           r = await V.pixelContrast(page, '.mh2 .mh2-pill.' + k);
           C.check(tag + ': ' + k + ' pill contrast >= 4.5', r.ratio >= 4.5, r.ratio + ' ' + r.where);
         }
+        // MEMBER_UI_ROUND3_20261130: every stat tile shows its icon (the white Pending clock vanished on the white Light tile).
+        r = await V.iconContrast(page, '.mh2 .mh2-stat > svg');
+        C.check(tag + ': every stat tile icon visible (>= 3:1)', r.ratio >= 3, r.ratio + ' ' + r.where);
         await page.evaluate(() => window.scrollTo(0, 0));
         await H.shot(page, 'r2 ' + tag);
         // (g) the info button opens the collapsed "What It All Means" card and says which element it controls.

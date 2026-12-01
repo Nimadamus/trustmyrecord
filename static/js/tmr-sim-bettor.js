@@ -324,7 +324,7 @@
   // gap, not a finding. The section only renders in preview (?props_preview=1)
   // until the prop ledger shows the distributions are calibrated.
   function propsEnabled() {
-    try { return global.TMR_SIM_PROPS === true || /[?&]props_preview=1/.test(global.location.search); } catch (e) { return false; }
+    try { return global.TMR_SIM_PROPS === true || /[?&]props_preview=1\b/.test(global.location.search); } catch (e) { return false; }
   }
   function addProps(panel, app, d) {
     var sport = app && app.sport;

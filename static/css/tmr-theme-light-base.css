@@ -63,3 +63,21 @@ html[data-tmr-theme="light"] body.tmr-aplus .ap-photo{opacity:.35 !important}
 html[data-tmr-theme="light"] body.tmr-aplus .aplus-hero{box-shadow:0 12px 34px rgba(7,24,42,.09) !important}
 html[data-tmr-theme="light"] body.tmr-aplus h1.aplus-h1{color:#07182A !important;-webkit-text-fill-color:#07182A !important;text-shadow:none !important}
 html[data-tmr-theme="light"] body.tmr-aplus .aplus-hero p{color:#2A3F55 !important}
+
+/* MEMBER_UI_ROUND2_20261130: Member Home light fixes. They live here because tmr-theme-light.css is regenerated on every push. */
+html[data-tmr-theme="light"] .mh2 .mh2-eb:not(.ds-nav *,.ds-footer *,.tmrlh-footer *,.hero *){color:#07736D !important;display:block !important;width:fit-content !important;padding:4px 9px !important;border-radius:6px !important;background:rgba(255,255,255,.94) !important;box-shadow:0 1px 2px rgba(7,24,42,.12) !important}
+html[data-tmr-theme="light"] body.mh2-page .mh2 .mh2-hero h1 em:not(.ds-nav *,.ds-footer *,.tmrlh-footer *,.hero *){color:#123F86 !important}
+html[data-tmr-theme="light"] body.mh2-page .mh2 .mh2-art{opacity:.2 !important}
+html[data-tmr-theme="light"] .mh2 .mh2-pill.hit:not(.ds-nav *,.ds-footer *,.tmrlh-footer *,.hero *){background:#087A44 !important;border-color:#087A44 !important;color:#FFFFFF !important}
+html[data-tmr-theme="light"] .mh2 .mh2-pill.push:not(.ds-nav *,.ds-footer *,.tmrlh-footer *,.hero *){color:#6E4C00 !important}
+/* MEMBER_UI_ROUND3_20261130: the Pending clock (stat tile + glossary) is drawn white for the navy dark tiles; on the white Light tiles it vanished and left an empty icon slot. */
+html[data-tmr-theme="light"] .mh2 .mh2-stat:not(.g) svg[stroke="#fff"],html[data-tmr-theme="light"] .mh2 .mh2-mean svg[stroke="#fff"]{stroke:#1E5BBF !important}
+/* The Hit rate target and Graded check are pale neon strokes (1.8:1 on white); give them the same hue at 3:1+ so all four tiles read alike. */
+html[data-tmr-theme="light"] .mh2 .mh2-stat:not(.g) svg[stroke="#27c4ff"],html[data-tmr-theme="light"] .mh2 .mh2-mean svg[stroke="#27c4ff"]{stroke:#0A6E9E !important}
+html[data-tmr-theme="light"] .mh2 .mh2-stat:not(.g) svg[stroke="#3ddc84"],html[data-tmr-theme="light"] .mh2 .mh2-mean svg[stroke="#3ddc84"]{stroke:#087A44 !important}
+
+/* LIGHT_REPAIR_20261130: repairing the control byte revived the generic "primary = brand blue" rule,
+   which turned BetLegend Pro's gold stadium CTAs (dark panels, blp-hero-stadium.css) blue with a gold glow.
+   Keep their gold in Light too (#171000 on gold, about 12:1). */
+html[data-tmr-theme="light"] body .blp .blp-access .blp-btn--primary,html[data-tmr-theme="light"] body .blp .blp-hero-cta .blp-btn--primary,html[data-tmr-theme="light"] body .blp .blp-tmrpro .blp-btn--primary{background:linear-gradient(180deg,#ffd85e 0%,#f5b417 100%) !important;color:#171000 !important;-webkit-text-fill-color:#171000 !important}
+html[data-tmr-theme="light"] body .blp .blp-access .blp-btn--primary .arw,html[data-tmr-theme="light"] body .blp .blp-hero-cta .blp-btn--primary .arw,html[data-tmr-theme="light"] body .blp .blp-tmrpro .blp-btn--primary .arw{color:#171000 !important;-webkit-text-fill-color:#171000 !important}

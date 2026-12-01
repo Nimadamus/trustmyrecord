@@ -70,4 +70,38 @@ function textOverlap(page, scopeSel, textSel, otherSel) {
   }) : [], { scopeSel, textSel, otherSel });
 }
 
-module.exports = { pixelContrast, textOverlap };
+/* iconContrast (MEMBER_UI_ROUND3_20261130): an icon is a graphic, so WCAG 1.4.11 asks 3:1
+   against what is behind it. Shoot each matching icon's box as rendered, then again with the
+   icon hidden, and report the strongest pixel contrast between the two shots (p98, so one
+   anti-aliased pixel cannot pass a blank slot). A white icon on a white tile reads 1.0.
+   Returns the worst icon across all matches. */
+async function iconContrast(page, selector) {
+  const n = await page.locator(selector).count();
+  if (!n) return { ratio: 0, where: 'missing ' + selector };
+  let worst = null;
+  for (let k = 0; k < n; k++) {
+    const loc = page.locator(selector).nth(k);
+    await loc.scrollIntoViewIfNeeded().catch(() => {});
+    const box = await loc.boundingBox();
+    if (!box || box.width < 2 || box.height < 2) continue;
+    const a = (await page.screenshot({ clip: box })).toString('base64');
+    await loc.evaluate((e) => { e.dataset.vcVis = e.style.visibility; e.style.visibility = 'hidden'; });
+    const b = (await page.screenshot({ clip: box })).toString('base64');
+    await loc.evaluate((e) => { e.style.visibility = e.dataset.vcVis; delete e.dataset.vcVis; if (!e.getAttribute('style')) e.removeAttribute('style'); });
+    const ratio = await page.evaluate(async ({ a, b }) => {
+      const px = async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode();
+        const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
+      const A = await px(a), B = await px(b);
+      const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      const L = (d, i) => 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]);
+      const rs = [];
+      for (let i = 0; i < A.length; i += 4) { const p = L(A, i), q = L(B, i); rs.push((Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05)); }
+      rs.sort((x, y) => x - y);
+      return Math.round(rs[Math.floor(rs.length * 0.98)] * 100) / 100;
+    }, { a, b });
+    if (!worst || ratio < worst.ratio) worst = { ratio, where: selector + ' #' + k + ' of ' + n };
+  }
+  return worst || { ratio: 0, where: 'not rendered ' + selector };
+}
+
+module.exports = { pixelContrast, textOverlap, iconContrast };

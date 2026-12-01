@@ -131,6 +131,27 @@ const text = (page, id) => page.evaluate((i) => { const e = document.getElementB
       }
     }
 
+    /* MEMBER_UI_ROUND3_20261130: the navy welcome counts were a race. tmr-aplus.js inkfix() lifts dark
+       text only at boot, +1.5 s and +4 s; renderSummary() rebuilds #tdSub with fresh <b> nodes whenever
+       /api/auth/me or the board lands, and those take .td-sub b{color:var(--ink)} (navy). A fast mock
+       always rendered before the 1.5 s pass, so the round 2 check passed with or without the fix.
+       Force the bad order: hold /api/auth/me until after the last inkfix pass, so only CSS can colour it. */
+    for (const view of ['laptop', 'mobile']) {
+      const tag = 'today ' + view + ' dark late counts';
+      console.log('\n' + tag);
+      const base = makeApi({});
+      const api = async (m, p, q, h, b) => { if (p === '/api/auth/me') await new Promise((r) => setTimeout(r, 5200)); return base(m, p, q, h, b); };
+      const { ctx, page } = await H.openPage(browser, origin, '/today/', { view, colorScheme: 'dark', storage: { trustmyrecord_token: FRESH }, api });
+      await page.waitForFunction(() => /Member One/.test((document.getElementById('tdSub') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(300);
+      const st = await page.evaluate(() => [].map.call(document.querySelectorAll('#tdSub b'), (b) => ({ t: b.textContent, inked: b.classList.contains('aplus-inkfix'), c: getComputedStyle(b).webkitTextFillColor || getComputedStyle(b).color })));
+      C.check(tag + ': counts rendered after the last inkfix pass (order forced)', st.length > 0 && st.every((s) => !s.inked), JSON.stringify(st));
+      const r = await V.pixelContrast(page, '#tdSub b');
+      C.check(tag + ': #tdSub b contrast >= 4.5', r.ratio >= 4.5, r.ratio + ' ' + r.where + ' ' + JSON.stringify(st.map((s) => s.c)));
+      await H.shot(page, 'r3 ' + tag);
+      await ctx.close();
+    }
+
     // MEMBER_UI_ROUND2_20261130: layout and contrast the reviewer measured, at 1280 and 390, dark and light.
     for (const view of ['laptop', 'mobile']) {
       for (const theme of ['dark', 'light']) {

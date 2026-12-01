@@ -48,7 +48,7 @@
         // once is enough for a whole verification session, and ?props=board
         // turns it back off.
         var m = null, ls = null;
-        try { m = /[?&]props=(lazy|board)/.exec(window.location.search || ''); } catch (e) { m = null; }
+        try { m = /[?&]props=(lazy|board)\b/.exec(window.location.search || ''); } catch (e) { m = null; }
         try { ls = window.localStorage.getItem('tmr_props_mode'); } catch (e) { ls = null; }
         if (m) { try { window.localStorage.setItem('tmr_props_mode', m[1]); } catch (e) {} }
         /* PROPS_LAZY_DEFAULT_20260912. Lazy is the DEFAULT for every

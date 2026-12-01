@@ -203,7 +203,8 @@ def process(chunk: str, out: list[str]):
         return
     parts = [scope_one(p) for p in sel.split(",") if p.strip()]
     if keep_white_on_accent(body, new_body):
-        new_body = re.sub(r"(^|;)\s*color\s*:[^;]*", r"color:#FFFFFF", new_body)
+        # CONTROL_BYTE_FIX_20261130: the replacement used to hold a raw 0x01 byte instead of the group ref, which ate the ";" and killed the next declaration.
+        new_body = re.sub(r"(^|;)\s*color\s*:[^;]*", r"\1color:#FFFFFF", new_body)
     new_body = important(new_body)
     if CLIP_TEXT.search(body) and re.search(r"(^|;)\s*background\s*:", new_body):
         # the background shorthand resets background-clip: put the text clip back
@@ -240,6 +241,10 @@ def read(rel: str) -> str:
 
 
 def write(rel: str, text: str):
+    # CONTROL_BYTE_FIX_20261130: never ship a control byte (a stray 0x01 once killed 40+ rules)
+    bad = [i for i, ch in enumerate(text) if ord(ch) < 32 and ch not in "\t\n\r"]
+    if bad:
+        raise SystemExit(f"{rel}: control byte at offset {bad[0]} ({len(bad)} total); refusing to write")
     path = os.path.join(ROOT, rel.replace("/", os.sep))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with io.open(path, "w", encoding="utf-8", newline="\n") as fh:
