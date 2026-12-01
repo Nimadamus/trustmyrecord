@@ -69,7 +69,8 @@
   }
 
   function render(d) {
-    var s = d.summary; var c = d.counts.majority;
+    var s = d.summary; var c = d.counts.majority; var cm = (d.counts && d.counts.minority) || {};
+    var lateAny = (c.frozen_after_start || 0) + (cm.frozen_after_start || 0); // round 4 (D7): either side
     state.asOf = d.as_of; state.nextBefore = d.next_before_id;
     var badge = '<span class="cl-badge" data-label>' + esc(d.label === 'not proven' ? 'Not proven' : d.label) + '</span>';
     if (!d.snapshots) {
@@ -80,7 +81,7 @@
     var exportUrl = API + '/consensus/ledger/export?as_of=' + encodeURIComponent(d.as_of) + '&download=1';
     var noteParts = ['Majority snapshots: ' + esc(c.snapshots) + ' frozen, ' + esc(c.won + c.lost + c.push) + ' graded, ' + esc(c.pending) + ' waiting for a final score, ' +
       esc(c.not_gradable) + ' not gradable (team totals, first halves, or no final found).'];
-    if (c.frozen_after_start) noteParts.push(esc(c.frozen_after_start) + ' majority snapshots were frozen after their game had started. They stay in the ledger, marked Frozen after start, and the second row of cards leaves them out.');
+    if (lateAny) noteParts.push(esc(c.frozen_after_start || 0) + ' majority and ' + esc(cm.frozen_after_start || 0) + ' minority snapshots were frozen after their game had started. They stay in the ledger, marked Frozen after start, and the second row of cards leaves them out.');
     if (s.price_assumed_pct != null) noteParts.push(esc(s.price_assumed_pct) + '% of graded rows had no stated price and use an assumed -110.');
     body.innerHTML =
       '<div class="cl-meta">' + badge +
@@ -90,7 +91,7 @@
         statCard('Majority side, last 30 days', s.majority_last30d) +
         statCard('Minority side, all', s.minority_all) +
       '</div>' +
-      (c.frozen_after_start && s.majority_all_frozen_before_start ?
+      (lateAny && s.majority_all_frozen_before_start ?
         '<p class="cl-note" data-before-start-head>Without the snapshots frozen after start:</p><div class="cl-stats" data-before-start>' +
           statCard('Majority side, all, frozen before start only', s.majority_all_frozen_before_start) +
           statCard('Majority side, last 30 days, frozen before start only', s.majority_last30d_frozen_before_start) +
@@ -111,8 +112,9 @@
     if (exp) exp.addEventListener('click', downloadAll);
   }
 
-  // The export API is paged (up to 5,000 rows per page, with its own rate limit). The download button walks next_after_id and
-  // saves one file with every row at this as_of, so the digest can be checked against all of it.
+  // The export API is paged (up to 1,000 rows per page, 60 pages a minute per visitor). The download button walks next_after_id
+  // and saves one file with every row at the as_of the API served, so the digest can be checked against all of it. A 429 or 503
+  // page is retried after the Retry-After the API sends.
   function downloadAll(ev) {
     if (typeof Blob === 'undefined' || !window.URL || !URL.createObjectURL) return; // plain link: first page
     ev.preventDefault();
@@ -121,13 +123,25 @@
     var msg = body.querySelector('[data-more-error]');
     if (msg) { msg.hidden = true; msg.textContent = ''; }
     link.setAttribute('aria-busy', 'true');
-    var all = []; var head = null;
+    var all = []; var head = null; var retries = 0;
     function page(after) {
-      var url = API + '/consensus/ledger/export?as_of=' + encodeURIComponent(state.asOf) + (after != null ? '&after_id=' + encodeURIComponent(after) : '');
+      var asOf = head ? head.as_of : state.asOf; // the as_of the API served (requests are rounded down to a published run)
+      var url = API + '/consensus/ledger/export?as_of=' + encodeURIComponent(asOf) + (after != null ? '&after_id=' + encodeURIComponent(after) : '');
       return fetch(url, { credentials: 'omit' })
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function (d) {
-          if (head && d.digest !== head.digest) throw new Error('digest changed');
+        .then(function (r) {
+          if ((r.status === 429 || r.status === 503) && retries < 20) {
+            retries++;
+            var wait = Math.min(120, Math.max(1, parseInt(r.headers.get('Retry-After'), 10) || 30));
+            if (msg) { msg.textContent = 'Downloading ' + all.length + ' rows so far; the server asked to wait ' + wait + ' seconds.'; msg.hidden = false; }
+            return new Promise(function (res) { setTimeout(res, wait * 1000); }).then(function () { return page(after); });
+          }
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json().then(function (d) { return { d: d }; });
+        })
+        .then(function (x) {
+          if (!x || !x.d) return null; // a retried page already continued the walk
+          var d = x.d;
+          if (head && (d.digest !== head.digest || d.as_of !== head.as_of)) throw new Error('digest changed');
           head = head || d;
           Array.prototype.push.apply(all, d.rows || []);
           return d.next_after_id != null ? page(d.next_after_id) : null;
@@ -135,6 +149,7 @@
     }
     page(null)
       .then(function () {
+        if (msg) { msg.hidden = true; msg.textContent = ''; }
         var out = { label: head.label, freeze_point: head.freeze_point, as_of: head.as_of, digest: head.digest, snapshots: head.snapshots, rows: all };
         var href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
         var a = document.createElement('a');

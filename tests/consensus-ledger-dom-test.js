@@ -132,9 +132,22 @@ async function check(name, fn) {
     const both = d.querySelector('[data-before-start]');
     assert.ok(both, 'no headline cards without the late rows');
     assert.ok(/before start only/i.test(both.textContent) && /-4\.5%/.test(both.textContent), 'second headline row not labelled or wrong');
-    assert.ok(/1 majority snapshots were frozen after/.test(d.getElementById('consensus-ledger').textContent));
+    assert.ok(/1 majority and 0 minority snapshots were frozen after/.test(d.getElementById('consensus-ledger').textContent));
     const clean = (await page(ok(full))).document;
     assert.ok(!clean.querySelector('[data-late]') && !clean.querySelector('[data-before-start]'), 'late UI shown with no late rows');
+  });
+
+  await check('round 4 D7: minority-only late snapshots still get the note and the second card row', async () => {
+    const late = JSON.parse(JSON.stringify(full));
+    late.rows[1].frozen_after_start = true;
+    late.counts.majority.frozen_after_start = 0;
+    late.counts.minority = Object.assign({}, late.counts.minority || late.counts.majority, { frozen_after_start: 2 });
+    late.summary.majority_all_frozen_before_start = blk({ n: 2, w: 1, l: 1, roi_pct: -4.5 });
+    late.summary.majority_last30d_frozen_before_start = blk({ n: 2, w: 1, l: 1, roi_pct: -4.5 });
+    late.summary.minority_all_frozen_before_start = blk({ n: 1, w: 0, l: 1, roi_ci95_pct: null });
+    const d = (await page(ok(late))).document;
+    assert.ok(d.querySelector('[data-before-start]'), 'second card row hidden when only minority rows are late');
+    assert.ok(/0 majority and 2 minority snapshots were frozen after/.test(d.getElementById('consensus-ledger').textContent), 'late note missing');
   });
 
   await check('re-review N6: CI wholly below zero says losing, spans says not proven, the note follows ci_position', async () => {
@@ -150,8 +163,12 @@ async function check(name, fn) {
     const m = html.match(/id="consensus-methodology"[\s\S]*?<\/ol>/)[0].replace(/\s+/g, ' ');
     assert.ok(!/can only be written before its game starts/.test(m), 'still claims every snapshot predates its game');
     assert.ok(/Frozen after start/.test(m) && /with and without/.test(m), 'late-freeze handling not described');
-    assert.ok(/already passed/.test(m) && /can still change/.test(m), 'guarantee not stated');
-    assert.ok(!/1,000 rows/.test(m) && /5,000 rows/.test(m), 'page size wrong');
+    assert.ok(/as of time actually used/.test(m) && /same rows and the same digest/.test(m), 'guarantee not stated'); // round 4 (D1): requests round down to a published run
+    assert.ok(/1,000 rows/.test(m) && !/5,000 rows/.test(m), 'page size wrong'); // round 4 (D2)
+    assert.ok(/rounded down to the newest published run/.test(m), 'as of rounding not described'); // round 4 (D1)
+    assert.ok(!/two tables that reject/.test(m) && /administrator could still remove a trigger/.test(m), 'insert only overclaimed'); // round 4 (D6)
+    assert.ok(!/only written before their game starts/.test(m), 'still claims every snapshot is written before its start');
+    assert.ok(!/[–—]/.test(m) && !/ - /.test(m), 'dash in the methodology copy');
   });
 
   await check('API down: the whole ledger section (heading included) is hidden', async () => {

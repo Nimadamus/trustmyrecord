@@ -53,6 +53,8 @@ const site = http.createServer((req, res) => {
           state: root.getAttribute('data-state'),
           title: document.title,
           badge: q('[data-label]') && q('[data-label]').textContent,
+          beforeStart: !!q('[data-before-start]'),
+          lateNote: /1 majority and 2 minority snapshots were frozen after/.test(root.textContent),
           stats: [...root.querySelectorAll('.cl-stat')].map((x) => x.innerText.replace(/\s+/g, ' ')),
           ledgerRows: root.querySelectorAll('[data-ledger-rows] tr').length,
           leagueRows: root.querySelectorAll('table[data-breakdown="League"] tbody tr').length,
@@ -75,7 +77,10 @@ const site = http.createServer((req, res) => {
       const problems = [];
       if (r.state !== 'ready') problems.push('state ' + r.state);
       if (r.badge !== 'Not proven') problems.push('badge ' + r.badge);
-      if (r.stats.length !== 3 || !r.stats.every((s) => /n = \d+ graded/.test(s) && /95% CI/.test(s))) problems.push('stats ' + JSON.stringify(r.stats));
+      // Round 4 (D7/D10): the fixture has late rows on both sides (game 3) and on the minority side only (game 6),
+      // so the note and the second, frozen before start card row must show.
+      if (!r.beforeStart || !r.lateNote) problems.push('late rows not labelled: beforeStart=' + r.beforeStart + ' note=' + r.lateNote);
+      if (r.stats.length !== 6 || !r.stats.every((s) => /n = \d+ graded/.test(s) && /95% CI/.test(s))) problems.push('stats ' + JSON.stringify(r.stats));
       if (!r.ledgerRows || !r.leagueRows || !r.marketRows) problems.push('tables empty');
       if (r.afterLoadMore != null && !(r.afterLoadMore > r.ledgerRows)) problems.push('load more added nothing');
       if (!/^[0-9a-f]{64}$/.test(r.digest || '')) problems.push('digest');
