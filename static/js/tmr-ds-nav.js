@@ -894,7 +894,7 @@
     document.documentElement.setAttribute('data-tmr-theme', 'light');
     if (!document.getElementById('tmrThemeLight0')) {
       var l = document.createElement('link');
-      l.rel = 'stylesheet'; l.id = 'tmrThemeLight0'; l.href = '/static/css/tmr-theme-light.css?v=add918bb1e50';
+      l.rel = 'stylesheet'; l.id = 'tmrThemeLight0'; l.href = '/static/css/tmr-theme-light.css?v=354587cc5e4d';
       document.head.appendChild(l);
     }
   }
