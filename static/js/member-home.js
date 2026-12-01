@@ -250,7 +250,7 @@
   function buildPerf(d, openGlossary) {
     var scard = el('section', 'mh2-card mh2-perf');
     var sh = cardHead('bars', 'Simulator Performance', 'Track how our simulations perform against actual game results and closing betting lines.');
-    var ib = el('button', 'mh2-ib mh2-r'); ib.type = 'button'; ib.setAttribute('aria-label', 'What these numbers mean'); ib.appendChild(icon('info'));
+    var ib = el('button', 'mh2-ib mh2-r'); ib.type = 'button'; ib.setAttribute('aria-label', 'What these numbers mean'); ib.setAttribute('aria-controls', 'mhMeanBody'); ib.appendChild(icon('info'));
     ib.addEventListener('click', openGlossary);
     sh.appendChild(ib);
     scard.appendChild(sh);

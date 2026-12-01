@@ -794,6 +794,46 @@
 
   /* Progress fill ended in near-white mint on an almost-white track. */
   body.tmr-ds .td-main .td-bar i{background:linear-gradient(90deg,#0B4FA8,#1D7FE8)}
+  /* MEMBER_UI_ROUND2_20261130 ------------------------------------------------
+     (a) Rail card heads: at 1280 the italic h2 ("Community", "Sports Trivia",
+     "Quiz Standings") ran under its status chip because .l was allowed to
+     shrink below its text. The head now wraps: the chip drops to its own line,
+     right aligned, whenever title + chip do not fit side by side. */
+  .td-card-head{flex-wrap:wrap;row-gap:8px}
+  .td-card-head .l{min-width:auto}
+  .td-card-head .td-chip{margin-left:auto}
+
+  /* (f) Hero stat tiles sat almost transparent over the hero art, so the
+     10px labels (and the gold "340") lost their background. Give the tiles a
+     real surface per theme and lift the label ink. */
+  html:not([data-tmr-theme="light"]) body.tmr-ds .td-main .td-stat{background:rgba(6,16,32,.86)}
+  html:not([data-tmr-theme="light"]) body.tmr-ds .td-main .td-stat span{color:#AFC2D8}
+  html[data-tmr-theme="light"] body.tmr-ds .td-main .td-stat{background:rgba(255,255,255,.94)}
+  html[data-tmr-theme="light"] body.tmr-ds .td-main .td-stat span{color:#3C5468}
+
+  /* (f) Dark crumb bar: the light-tone tokens above (#5C6675 muted) were
+     painted on the dark page (3.0:1). Dark pages get the dark-tone ink. */
+  html:not([data-tmr-theme="light"]) body.tmr-ds .td-main .tmrlh-crumbs[data-tone="dark"]{
+    --tmrlh-fg:#E6EEF8; --tmrlh-muted:#A9B8CC;
+    --tmrlh-link:#9CC8FF; --tmrlh-link-hover:#C9E1FF;
+  }
+  html:not([data-tmr-theme="light"]) body.tmr-ds .td-main nav.tmrlh-crumbs a.tmrlh-home > span:not(.tmrlh-home-mark){color:#C3D2E4 !important}
+  /* Light: the TMR mark printed navy ink (inherited text fill) on a pale-to-blue gradient chip (2.8:1). */
+  html[data-tmr-theme="light"] body.tmr-ds .td-main nav.tmrlh-crumbs .tmrlh-home-mark{color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;background:#1E5BBF !important}
+
+  /* Dark: the bold counts in the welcome line inherit --ink (#0A1B2E, the light page ink) and only
+     turned light when tmr-aplus.js darkfix happened to run after the summary rendered; at 1280 it often
+     ran first and left "Member One", "11", "1,140" navy on the dark hero. */
+  html:not([data-tmr-theme="light"]) body.tmr-ds .td-main .td-sub b{color:#FFFFFF;-webkit-text-fill-color:#FFFFFF}
+
+  /* (f) An empty quiz list (quiz unavailable / closed) kept a 132px blank band. */
+  .td-qlist:empty{min-height:0;margin:0}
+
+  /* (d) "Playing MLB tonight?" ships dark-page inline colours (#8FA6BC text,
+     #22D2C0 link); on the light page they read 2.3:1. */
+  html[data-tmr-theme="light"] body.tmr-ds p.tmr-mlbx{color:#3A5068 !important;border-top-color:rgba(7,24,42,.12) !important}
+  html[data-tmr-theme="light"] body.tmr-ds p.tmr-mlbx a{color:#06706A !important}
+
 </style>
 
 <!-- The one approved navbar: the shared header component (tmr-ds-nav.js)

@@ -9,6 +9,7 @@
 'use strict';
 const H = require('./lib/browser-harness');
 const M = require('./lib/member-api');
+const V = require('./lib/visual-checks');
 
 /* WCAG contrast of each row's text against the first opaque background up its ancestor chain. */
 const CONTRAST = () => {
@@ -59,7 +60,7 @@ async function heroContrast(page) {
   const { server, origin } = await H.startServer();
   const browser = await H.launch();
   try {
-    for (const view of ['desktop', 'mobile']) {
+    for (const view of ['desktop', 'laptop', 'mobile']) {
       const press = (loc) => (view === 'mobile' ? loc.tap() : loc.click());
       let tag = 'my-sims ' + view;
       console.log('\n' + tag);
@@ -83,6 +84,9 @@ async function heroContrast(page) {
       C.check(tag + ': dark theme text contrast >= 4.5', dark.worst >= 4.5, dark.worst + ' at ' + dark.where);
       const heroD = await heroContrast(page);
       C.check(tag + ': dark theme hero h1 contrast >= 4.5', heroD.ratio >= 4.5, heroD.ratio + ': ' + heroD.where);
+      // MEMBER_UI_ROUND2_20261130 (e): the pressed filter (white on blue) reads >= 4.5:1.
+      const pressedD = await V.pixelContrast(page, '#msRoot .ms-filters button[aria-pressed="true"]');
+      C.check(tag + ': pressed filter contrast >= 4.5', pressedD.ratio >= 4.5, pressedD.ratio + ' ' + pressedD.where);
       await H.shot(page, tag + '-dark');
       C.check(tag + ': no page errors', log.pageErrors.length === 0, log.pageErrors.join(' | '));
       let lt = await H.longTasks(page, 200);
@@ -99,6 +103,9 @@ async function heroContrast(page) {
       C.check(tag + ': light theme applied', (await page.getAttribute('html', 'data-tmr-theme')) === 'light');
       const light = await page.evaluate(CONTRAST);
       C.check(tag + ': light theme text contrast >= 4.5', light.worst >= 4.5, light.worst + ' at ' + light.where);
+      // MEMBER_UI_ROUND2_20261130 (e): the pressed filter (white on blue) reads >= 4.5:1.
+      const pressedL = await V.pixelContrast(page, '#msRoot .ms-filters button[aria-pressed="true"]');
+      C.check(tag + ': pressed filter contrast >= 4.5', pressedL.ratio >= 4.5, pressedL.ratio + ' ' + pressedL.where);
       const heroL = await heroContrast(page);
       C.check(tag + ': light theme hero h1 contrast >= 4.5', heroL.ratio >= 4.5, heroL.ratio + ': ' + heroL.where);
       await H.shot(page, tag);

@@ -7,6 +7,7 @@
 'use strict';
 const H = require('./lib/browser-harness');
 const M = require('./lib/member-api');
+const V = require('./lib/visual-checks');
 
 const settle = (page) => page.waitForFunction(() => {
   const r = document.getElementById('mhRoot'), t = document.getElementById('mhTitle');
@@ -78,6 +79,46 @@ const settle = (page) => page.waitForFunction(() => {
           C.check(tag + ': Log in ' + (view === 'mobile' ? 'tap' : 'click') + ' opens /login/?next=/home/', /\/login\/\?next=%2Fhome%2F/.test(page.url()), page.url());
         }
         C.check(tag + ': no page errors', log.pageErrors.length === 0, log.pageErrors.join(' | '));
+        await ctx.close();
+      }
+    }
+
+    // MEMBER_UI_ROUND2_20261130: eyebrow on the hero photo, result pills, and the
+    // "What these numbers mean" button, at 1280 and 390, dark and light.
+    for (const view of ['laptop', 'mobile']) {
+      for (const theme of ['dark', 'light']) {
+        const tag = 'home ' + view + ' ' + theme + ' visual';
+        console.log('\n' + tag);
+        const base = M.memberApi();
+        const api = theme === 'light' ? async (m, p, q, h, b) => (p === '/api/account/appearance' ? { status: 200, body: { theme: 'light' } } : base(m, p, q, h, b)) : base;
+        const storage = Object.assign({ trustmyrecord_token: M.FRESH, tmr_home_means: '0' }, theme === 'light' ? { tmr_theme: 'light' } : {});
+        const { ctx, page } = await H.openPage(browser, origin, '/home/', { view, colorScheme: theme, storage, api });
+        await settle(page);
+        await page.evaluate(() => document.fonts && document.fonts.ready);
+        C.check(tag + ': theme applied', ((await page.getAttribute('html', 'data-tmr-theme')) === 'light') === (theme === 'light'));
+        // (b) "Your dashboard" eyebrow over the stadium photo.
+        let r = await V.pixelContrast(page, '.mh2 .mh2-eb');
+        C.check(tag + ': eyebrow contrast >= 4.5', r.ratio >= 4.5, r.ratio + ' ' + r.where);
+        // The hero title and lede sit on the same stadium photo (navy ink on the dark photo in light at 1280).
+        for (const [sel, min] of [['.mh2 .mh2-hero h1', 3], ['.mh2 .mh2-hero h1 em', 3], ['.mh2 .mh2-hero p', 4.5]]) {
+          const q = await V.pixelContrast(page, sel);
+          C.check(tag + ': ' + sel + ' contrast >= ' + min, q.ratio >= min, q.ratio + ' ' + q.where);
+        }
+        // (c) every result pill kind that renders.
+        for (const k of ['hit', 'miss', 'push', 'pending', 'none']) {
+          if (!(await page.locator('.mh2 .mh2-pill.' + k).count())) continue;
+          r = await V.pixelContrast(page, '.mh2 .mh2-pill.' + k);
+          C.check(tag + ': ' + k + ' pill contrast >= 4.5', r.ratio >= 4.5, r.ratio + ' ' + r.where);
+        }
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await H.shot(page, 'r2 ' + tag);
+        // (g) the info button opens the collapsed "What It All Means" card and says which element it controls.
+        const ib = page.locator('.mh2 button[aria-label="What these numbers mean"]');
+        C.check(tag + ': glossary starts collapsed', await page.locator('#mhMeanBody').isHidden());
+        C.check(tag + ': info button names its target (aria-controls=mhMeanBody)', (await ib.getAttribute('aria-controls')) === 'mhMeanBody', String(await ib.getAttribute('aria-controls')));
+        await (view === 'mobile' ? ib.tap() : ib.click());
+        const g = await page.evaluate(() => { const b = document.getElementById('mhMeanBody'), r = b.getBoundingClientRect(); return { hidden: b.hidden, inView: r.top < innerHeight && r.bottom > 0, focus: document.activeElement && document.activeElement.id }; });
+        C.check(tag + ': ' + (view === 'mobile' ? 'tap' : 'click') + ' opens the glossary in view with focus', !g.hidden && g.inView && g.focus === 'mhMeans', JSON.stringify(g));
         await ctx.close();
       }
     }

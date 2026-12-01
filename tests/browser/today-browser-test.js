@@ -9,6 +9,7 @@
  */
 'use strict';
 const H = require('./lib/browser-harness');
+const V = require('./lib/visual-checks');
 
 const NOW_S = Math.floor(Date.now() / 1000);
 const FRESH = H.jwt(NOW_S + 3600);
@@ -110,6 +111,9 @@ const text = (page, id) => page.evaluate((i) => { const e = document.getElementB
         C.check(tag + ': no horizontal overflow', ox === 0, ox + 'px');
         C.check(tag + ': no page errors', log.pageErrors.length === 0, log.pageErrors.join(' | '));
         const lt = await H.longTasks(page, 200);
+        // MEMBER_UI_ROUND2_20261130 (f): an empty quiz question list takes no room in any state (it held a 132px blank band).
+        const qlist = await page.evaluate(() => { const e = document.getElementById('tdPollList'); return e ? { kids: e.children.length, h: Math.round(e.getBoundingClientRect().height) } : null; });
+        C.check(tag + ': empty quiz list collapses', !qlist || qlist.kids > 0 || qlist.h <= 1, JSON.stringify(qlist));
         const file = await H.shot(page, tag);
 
         // Real interaction: the quiz CTA in the session-lost state goes to /login/ (tap on mobile).
@@ -123,6 +127,38 @@ const text = (page, id) => page.evaluate((i) => { const e = document.getElementB
         }
         summary.push({ tag, poll, stand, longTasks: lt, consoleErrors: log.consoleErrors.length, unmocked: log.unmocked, shot: file });
         console.log('  long tasks >200ms: ' + JSON.stringify(lt) + '; console errors: ' + log.consoleErrors.length + (log.consoleErrors.length ? ' [' + log.consoleErrors.slice(0, 3).join(' | ') + ']' : '') + '; unmocked: ' + log.unmocked.join(', '));
+        await ctx.close();
+      }
+    }
+
+    // MEMBER_UI_ROUND2_20261130: layout and contrast the reviewer measured, at 1280 and 390, dark and light.
+    for (const view of ['laptop', 'mobile']) {
+      for (const theme of ['dark', 'light']) {
+        const tag = 'today ' + view + ' ' + theme + ' visual';
+        console.log('\n' + tag);
+        const base = makeApi({});
+        const api = theme === 'light' ? async (m, p, q, h, b) => (p === '/api/account/appearance' ? { status: 200, body: { theme: 'light' } } : base(m, p, q, h, b)) : base;
+        const storage = Object.assign({ trustmyrecord_token: FRESH }, theme === 'light' ? { tmr_theme: 'light' } : {});
+        const { ctx, page } = await H.openPage(browser, origin, '/today/', { view, colorScheme: theme, storage, api });
+        await page.waitForFunction(() => { const e = document.getElementById('tdPollChip'); return e && e.textContent.trim() && !/load/i.test(e.textContent); }, null, { timeout: 15000 }).catch(() => {});
+        await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+        await page.evaluate(() => document.fonts && document.fonts.ready);
+        C.check(tag + ': theme applied', ((await page.getAttribute('html', 'data-tmr-theme')) === 'light') === (theme === 'light'));
+        // (a) a card title never runs under its status chip ("Community" vs "Unavailable").
+        const ov = (await V.textOverlap(page, '.td-card-head', 'h2', '.td-chip')).filter((r) => r.area > 0);
+        C.check(tag + ': card titles clear of their chips', ov.length === 0, JSON.stringify(ov));
+        // (d) "Playing MLB tonight?" line and its link; (f) hero stat labels and the crumb bar.
+        for (const sel of ['#tdSub b', 'p.tmr-mlbx', 'p.tmr-mlbx a', '.td-stat.is-gold span', '.td-stat.is-green span', '.td-stat.is-brand span',
+          '.td-main .tmrlh-crumbs .tmrlh-home > span:not(.tmrlh-home-mark)', '.td-main .tmrlh-crumbs .tmrlh-home-mark']) {
+          const r = await V.pixelContrast(page, sel);
+          C.check(tag + ': ' + sel + ' contrast >= 4.5', r.ratio >= 4.5, r.ratio + ' ' + r.where);
+        }
+        // (f) an empty quiz question list takes no room (it held a 132px blank band).
+        const ql = await page.evaluate(() => { const e = document.getElementById('tdPollList'); return e ? { kids: e.children.length, h: Math.round(e.getBoundingClientRect().height) } : null; });
+        C.check(tag + ': empty quiz list collapses', !ql || ql.kids > 0 || ql.h <= 1, JSON.stringify(ql));
+        await H.shot(page, 'r2 ' + tag);
+        await page.evaluate(() => { const e = document.getElementById('tdModCommunity'); if (e) e.scrollIntoView({ block: 'center' }); }); await page.waitForTimeout(400);
+        await H.shot(page, 'r2 ' + tag + ' community');
         await ctx.close();
       }
     }
