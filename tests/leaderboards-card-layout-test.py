@@ -14,6 +14,10 @@ Round 6 (D2): every side rail (hot streaks, sample-size leaders, trivia question
 creators, active matchups, recent winners) is filled with the 50 character name and
 each rail item and its card must stay inside the viewport and its card, with no text
 spilling, at 1440, 1280 and 390 px (plus the other widths).
+Round 7 (review 6): also at 320 px; every stat value must sit on one line (no
+"1021-980- / 40" breaks). Every green/red stat cell (td.pos / td.neg) must really be
+green / red in both themes (the light theme used to force #07182A) and reach WCAG AA
+contrast (>= 4.5:1) against its background, including the top-3 row tints.
 Every non-GET and every non-localhost request is aborted.
 usage: python tests/leaderboards-card-layout-test.py [screenshot_dir]
 """
@@ -114,11 +118,41 @@ CHECK = """() => {
       groups[gi - 1].forEach((a) => g.forEach((b) => { if (!below(R[a], R[b]))
         out.push('row ' + r + ' ' + NAMES[b] + ' not below ' + NAMES[a]); }));
     });
+    if (card) [2, 3, 4, 5, 6].forEach((i) => {  // review 6 D2: a value never breaks mid-value
+      const td = tr.children[i];
+      const tops = new Set();
+      const w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())) { if (!n.textContent.trim()) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n);
+        for (const q of rg.getClientRects()) if (q.width > 0) tops.add(Math.round(q.top)); }
+      if (tops.size > 1) out.push('row ' + r + ' ' + NAMES[i] + ' value "' + td.textContent.trim() + '" breaks over ' + tops.size + ' lines');
+    });
     if (card) {  // the stat rows fill the card width (no lone half-empty row)
       const T = tr.getBoundingClientRect();
       [[2, 4], [5, 6]].forEach(([a, b]) => { if (R[b].right - R[a].left < (T.width - 24) * 0.9)
         out.push('row ' + r + ' ' + NAMES[a] + '..' + NAMES[b] + ' does not fill the card'); });
     }
+  });
+  // review 6 D1: green/red survive the theme and pass AA contrast.
+  const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null;
+    const v = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
+  const over = (f, b) => [0, 1, 2].map((k) => f[k] * f[3] + b[k] * (1 - f[3]));
+  const lum = (c) => { const x = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * x[0] + 0.7152 * x[1] + 0.0722 * x[2]; };
+  const ratio = (a, b) => { const [lo, hi] = [lum(a), lum(b)].sort((p, q) => p - q); return (hi + 0.05) / (lo + 0.05); };
+  document.querySelectorAll('#leaderboardBody td.pos, #leaderboardBody td.neg').forEach((td, k) => {
+    const chain = []; for (let e = td; e; e = e.parentElement) chain.unshift(e);
+    let base = [255, 255, 255]; const stops = [];
+    chain.forEach((e) => { const cs = getComputedStyle(e); const c = parse(cs.backgroundColor);
+      if (c && c[3] > 0) base = over(c, base);
+      (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).forEach((g) => stops.push(parse(g))); });
+    const bgs = [base].concat(stops.filter((g) => g && g[3] > 0).map((g) => over(g, base)));
+    const fg = parse(getComputedStyle(td).color);
+    const isPos = td.classList.contains('pos');
+    const hueOk = isPos ? fg[1] > fg[0] + 40 && fg[1] > fg[2] : fg[0] > fg[1] + 40 && fg[0] > fg[2];
+    if (!hueOk) out.push('stat ' + k + ' ' + (isPos ? 'pos' : 'neg') + ' colour ' + getComputedStyle(td).color + ' is not ' + (isPos ? 'green' : 'red'));
+    const worst = Math.min(...bgs.map((b) => ratio(fg.slice(0, 3), b)));
+    if (worst < 4.5) out.push('stat ' + k + ' ' + (isPos ? 'pos' : 'neg') + ' contrast ' + worst.toFixed(2) + ' < 4.5');
   });
   return {problems: out, rowH: trs.map((t) => Math.round(t.getBoundingClientRect().height))};
 }"""
@@ -188,7 +222,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         for theme in ('light', 'dark'):
-            for w in (360, 390, 540, 600, 768, 900, 1280, 1440):
+            for w in (320, 360, 390, 540, 600, 768, 900, 1280, 1440):
                 ctx = b.new_context(viewport={'width': w, 'height': 900})
                 ctx.add_init_script("try{localStorage.setItem('tmr_theme','%s')}catch(e){}" % theme)
                 ctx.route('**/*', handler)

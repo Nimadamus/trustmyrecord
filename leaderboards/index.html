@@ -829,6 +829,22 @@
         #leaderboardWrap tbody td:nth-child(n+3):nth-child(-n+7){font-size:.78rem;padding:6px 2px !important}
         #leaderboardWrap tbody td:nth-child(n+3):nth-child(-n+7)::before{font-size:.62rem;letter-spacing:.04em}
     }
+    /* CARD_320_20261130 (w13 round 7, D2): at 320 px "1021-980-40" and "-100.00%" broke
+       mid-value and "Challenge" overflowed its cell by 9 px. Narrower stat type, a wider
+       Record basis and tighter action buttons keep every value on one line. */
+    @media (max-width:340px){
+        #leaderboardWrap tbody td:nth-child(n+3):nth-child(-n+7){font-size:.72rem;letter-spacing:-.01em;padding:6px 1px !important}
+        #leaderboardWrap tbody td:nth-child(3){flex-basis:38%}
+        #leaderboardWrap tbody td:nth-child(4),#leaderboardWrap tbody td:nth-child(5){flex-basis:25%}
+        html body #leaderboardWrap .link-actions{gap:4px}
+        html body #leaderboardWrap .link-actions .mini-link{padding-left:2px;padding-right:2px;font-size:.64rem;letter-spacing:0;min-width:0}
+    }
+    /* LIGHT_POSNEG_20261130 (w13 round 7, D1): the light theme's site-wide
+       ".tmr-site-shell table td{color:#07182A !important}" (tmr-theme-light.css) stripped the
+       green/red from Record / ROI / Units / Win%. Scoped to this page's tables only; both
+       colours pass WCAG AA (>= 4.5:1) on the light card and stat backgrounds. */
+    html[data-tmr-theme="light"] body.tmr-site-shell table td.pos{color:#06703F !important}
+    html[data-tmr-theme="light"] body.tmr-site-shell table td.neg{color:#A8302A !important}
     </style>
 <!--SCHEMA_ORG_BLOCK-->
 <script type="application/ld+json">
