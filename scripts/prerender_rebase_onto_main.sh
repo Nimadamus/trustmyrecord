@@ -13,8 +13,11 @@
 #   * every other file: MAIN wins (a human or another bot changed it; this job rebuilds its own
 #     output on the next run, so dropping one run's copy loses nothing).
 # Then version_static_refs.run(_no_sync=True) re-pins every asset ref against the merged tree and the
-# result is folded into the same commit. Exit 0 = rebased and ready to push; non-zero = gave up
-# (the tree is restored to the pre-rebase state, like the old `git rebase --abort`).
+# result is folded into the same commit. Exit 0 = rebased and ready to push. Non-zero BEFORE the
+# rebase finishes = gave up via `git rebase --abort` (tree restored to the pre-rebase state).
+# Non-zero AFTER it finishes (re-pin, staging or amend failed) = the tree is NOT restored: HEAD is
+# the rebased bake commit, possibly with an unfolded re-pin left in the index/worktree. Either
+# way the caller must not push.
 #
 # REBASE_DIRT_20261130 (Review 4 D1): $1 is the bake's path list (scripts/bake_changed.py).
 # The run's commit already holds everything it publishes, so any OTHER unstaged change
@@ -38,10 +41,20 @@ for i in 1 2 3; do
     [ -z "$f" ] && continue
     case "$f" in
       u/*|forum/*|static/prerender/*)
-        # during a rebase "theirs" = the commit being replayed = this run's bake
-        git checkout --theirs -- "$f" && git add -- "$f" ;;
+        # during a rebase "theirs" = the commit being replayed = this run's bake.
+        # MODDEL_20261201 (Review 6 D1): no stage 3 = the bake DELETED a page main modified
+        # (modify/delete); checkout --theirs has nothing to take, so the deletion wins.
+        if [ -n "$(git ls-files -u -- "$f" | awk '$3==3')" ]; then
+          git checkout --theirs -- "$f" && git add -- "$f"
+        else
+          git rm -q -- "$f"
+        fi ;;
       *)
-        git checkout --ours -- "$f" && git add -- "$f"
+        if [ -n "$(git ls-files -u -- "$f" | awk '$3==2')" ]; then
+          git checkout --ours -- "$f" && git add -- "$f"
+        else
+          git rm -q -- "$f"
+        fi
         echo "[prerender-rebase] main wins for $f (rebuilt next run)" ;;
     esac
   done <<< "$conflicted"

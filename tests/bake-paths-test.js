@@ -120,6 +120,19 @@ try {
     check('deleted: the re-pin was kept (alice pins x.css?v=' + want + ')', alice.includes('/static/css/x.css?v=' + want), alice.trim());
     check('deleted: u/carol is deleted on origin', !fs.existsSync(path.join(c.r.other, 'u/carol/index.html')));
   }
+  // --- 1d. D1 (Review 6): the bake DELETED a page that main just re-pinned ----------------
+  // modify/delete conflict: the replayed bake commit has no "theirs" stage for u/carol, so
+  // `git checkout --theirs` failed, the loop retried 3 times and the bake was lost (exit 1).
+  const d = run('moddel', { 'u/carol/index.html': '<p>carol repinned</p>\n', 'about.html': '<p>about v4</p>\n' },
+    (ci) => { fs.rmSync(path.join(ci, 'u/carol/index.html')); });
+  check('moddel: rebase script exits 0', d.reb.status === 0, (d.reb.stderr || d.reb.stdout || '').trim().slice(0, 300));
+  check('moddel: retried push succeeds', d.push2.status === 0);
+  if (d.push2.status === 0) {
+    git(d.r.other, 'pull', '-q', 'origin', 'main');
+    check('moddel: the bake deletion wins (u/carol gone on origin)', !fs.existsSync(path.join(d.r.other, 'u/carol/index.html')));
+    check('moddel: origin has the bake (alice 11-4) and main\'s about v4', read(d.r.other, 'u/alice/index.html').includes('11-4') && read(d.r.other, 'about.html').includes('v4'));
+  }
+
   // a failed re-pin or staging step must fail the script, never exit 0 with the re-pin lost
   const sh = fs.readFileSync(path.join(ROOT, 'scripts/prerender_rebase_onto_main.sh'), 'utf8');
   check('rebase script: the re-pin is not followed by "|| true"', !/version_static_refs[^\n]*\|\|\s*true/.test(sh));
