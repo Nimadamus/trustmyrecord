@@ -450,19 +450,27 @@ check('the page writes nothing', () => {
    reading the file's own prose. It failed on the sentence "Never Date dot now"
    written in a comment, while a real browser-clock call would have slipped past
    on any line that also carried a `//`. Fixed 2026-08-16. */
-function executableCode(relativePath) {
-  return read(relativePath)
+function stripComments(src) {
+  return src
     .replace(/\r\n/g, '\n')
     .replace(/\/\*[\s\S]*?\*\//g, ' ')
     .split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
 }
+function executableCode(relativePath) {
+  return stripComments(read(relativePath));
+}
 
+/* Line-ending agnostic: the checkout may be LF or CRLF (git autocrlf), so the
+   stripper is exercised on BOTH forms of the real file instead of assuming
+   which one shipped. Dropping the CRLF normalisation still fails the CRLF leg. */
 check('the comment stripper actually strips (CRLF regression)', () => {
-  const raw = read('static/js/today-card.js');
-  assert.ok(/\r\n/.test(raw), 'fixture assumption: this file ships CRLF');
-  const code = executableCode('static/js/today-card.js');
-  assert.ok(!/from a server response body/.test(code),
-    'comments are surviving the strip, so this guard is scanning prose, not code');
+  const lf = read('static/js/today-card.js').replace(/\r\n/g, '\n');
+  assert.ok(/from a server response body/.test(lf),
+    'fixture assumption: the prose marker is no longer in today-card.js');
+  for (const [label, src] of [['LF', lf], ['CRLF', lf.replace(/\n/g, '\r\n')]]) {
+    assert.ok(!/from a server response body/.test(stripComments(src)),
+      `comments survive the strip on ${label} input, so this guard is scanning prose, not code`);
+  }
 });
 
 check('the browser clock is never used for a day decision', () => {
