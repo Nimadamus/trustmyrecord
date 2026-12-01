@@ -417,6 +417,10 @@
         .rank-move.up { color: #4ade80; }
         .rank-move.down { color: #f87171; }
         .rank-move.new { color: #93c5fd; }
+        /* Review D5: 0.62rem text needs 4.5:1 on the light rows (#FFFFFF / #F4F7FA). */
+        html[data-tmr-theme="light"] .rank-move.up { color: #047A43; }
+        html[data-tmr-theme="light"] .rank-move.down { color: #B42318; }
+        html[data-tmr-theme="light"] .rank-move.new { color: #1E5BBF; }
 
         .person {
             display: flex;
@@ -1503,12 +1507,12 @@
 
         function rankMoveMark(entry) {
             if (entry.movement === 'new') {
-                return '<span class="rank-move new" title="New to the ranks since the last daily snapshot">new</span>';
+                return '<span class="rank-move new" role="img" title="New to the ranks since the last daily snapshot" aria-label="New to the ranks">new</span>';
             }
             const step = Math.abs(num(entry.rankChange));
             if ((entry.movement === 'up' || entry.movement === 'down') && step > 0) {
                 const word = entry.movement === 'up' ? 'Up ' : 'Down ';
-                return '<span class="rank-move ' + entry.movement + '" title="' + word + step + ' since the last daily snapshot" aria-label="' + word + step + '">'
+                return '<span class="rank-move ' + entry.movement + '" role="img" title="' + word + step + ' since the last daily snapshot" aria-label="' + word + step + '">'
                     + (entry.movement === 'up' ? '&#9650;' : '&#9660;') + step + '</span>';
             }
             return '';
