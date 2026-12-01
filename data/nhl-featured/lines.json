@@ -193780,6 +193780,11 @@
  "2026020435": {
   "away": "MTL",
   "date": "2026-11-30",
+  "final": {
+   "away": 0,
+   "ended": "OT",
+   "home": 1
+  },
   "first": {
    "at": "2026-11-29T12:20:06Z",
    "book": "DraftKings",
@@ -195506,11 +195511,11 @@
   },
   "home": "BOS",
   "last": {
-   "at": "2026-12-01T04:20:11Z",
+   "at": "2026-12-01T05:20:04Z",
    "book": "DraftKings",
    "ml": {
     "away": -125,
-    "home": 105
+    "home": 104
    },
    "pl": {
     "away": {
@@ -195834,6 +195839,29 @@
     "ml": {
      "away": -125,
      "home": 105
+    },
+    "pl": {
+     "away": {
+      "point": -1.5,
+      "price": 195
+     },
+     "home": {
+      "point": 1.5,
+      "price": -239
+     }
+    },
+    "total": {
+     "over": 107,
+     "point": 6.5,
+     "under": -129
+    }
+   },
+   {
+    "at": "2026-12-01T05:20:04Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": -125,
+     "home": 104
     },
     "pl": {
      "away": {
