@@ -412,6 +412,11 @@
         .rank.top-3 { background: rgba(194,120,70,0.24); color: #ffd3b5; }
         /* CANONICAL_RANKING_20260914: an unranked row shows NR, never a row number. */
         .rank.rank-nr { font-size: 0.62rem; color: rgba(255,255,255,0.55); background: rgba(255,255,255,0.04); }
+        /* LEADERBOARD_SNAPSHOTS_20261130: rank change vs the prior daily snapshot. */
+        .rank-move { display: inline-block; margin-left: 4px; font-size: 0.62rem; font-weight: 800; vertical-align: middle; white-space: nowrap; }
+        .rank-move.up { color: #4ade80; }
+        .rank-move.down { color: #f87171; }
+        .rank-move.new { color: #93c5fd; }
 
         .person {
             display: flex;
@@ -949,7 +954,8 @@
                              appears. setFilterFoot() rewrites it from the live
                              response, so the numbers here can never drift from
                              the ones the query used. -->
-                        <p class="filters-foot" id="filtersFoot">An official TMR rank needs 25 graded picks, a graded pick in the last 30 days, positive units and ROI, and at least 3 qualified handicappers in the same scope. Minimum picks only changes which records are listed. Choosing a sport recalculates every record, unit, ROI and streak from that sport's picks only.</p>
+                        <p class="filters-foot" id="filtersFoot">An official TMR rank needs 25 graded public picks. Ranked handicappers are ordered by total net units, with ties broken by ROI, then graded picks, then risk adjusted score. Minimum picks only changes which records are listed. Choosing a sport recalculates every record, unit, ROI and streak from that sport's picks only.</p>
+                        <p class="filters-foot" id="boardFreshness" hidden></p>
                     </div>
 
                     <div class="card">
@@ -1488,14 +1494,30 @@
                 officialRank: num(entry.official_rank) > 0 ? num(entry.official_rank) : null,
                 qualifiedCount: num(entry.qualified_count),
                 rankingStatus: String(entry.ranking_status || 'Not Ranked'),
+                // LEADERBOARD_SNAPSHOTS_20261130: movement vs the prior daily snapshot.
+                movement: entry.movement || null,
+                rankChange: entry.rank_change == null ? null : num(entry.rank_change),
                 serverOrder: 0
             };
+        }
+
+        function rankMoveMark(entry) {
+            if (entry.movement === 'new') {
+                return '<span class="rank-move new" title="New to the ranks since the last daily snapshot">new</span>';
+            }
+            const step = Math.abs(num(entry.rankChange));
+            if ((entry.movement === 'up' || entry.movement === 'down') && step > 0) {
+                const word = entry.movement === 'up' ? 'Up ' : 'Down ';
+                return '<span class="rank-move ' + entry.movement + '" title="' + word + step + ' since the last daily snapshot" aria-label="' + word + step + '">'
+                    + (entry.movement === 'up' ? '&#9650;' : '&#9660;') + step + '</span>';
+            }
+            return '';
         }
 
         function officialRankCell(entry) {
             if (entry.officialRank) {
                 const medal = entry.officialRank <= 3 ? ' top-' + entry.officialRank : '';
-                return '<span class="rank' + medal + '" title="' + escapeHtml(entry.rankingStatus) + '" aria-label="' + escapeHtml(entry.rankingStatus) + '">#' + entry.officialRank + '</span>';
+                return '<span class="rank' + medal + '" title="' + escapeHtml(entry.rankingStatus) + '" aria-label="' + escapeHtml(entry.rankingStatus) + '">#' + entry.officialRank + '</span>' + rankMoveMark(entry);
             }
             return '<span class="rank rank-nr" title="' + escapeHtml(entry.rankingStatus) + '" aria-label="' + escapeHtml(entry.rankingStatus) + '">NR</span>';
         }
@@ -1569,9 +1591,8 @@
                     icon: '★',
                     title: 'No ranked ' + sportLabel + ' handicappers at this threshold',
                     body: boardMeta.scopeEligible + ' ' + (boardMeta.scopeEligible === 1 ? 'member has' : 'members have')
-                        + ' posted graded ' + sportLabel + ' picks, but none hold both '
-                        + filters.minPicks + '+ of them and a graded ' + sportLabel + ' pick in '
-                        + activityWindowPhrase(sportLabel) + '. '
+                        + ' posted graded ' + sportLabel + ' picks, but none hold '
+                        + filters.minPicks + '+ of them. '
                         + (atFloor
                             ? 'That is the whole ' + sportLabel + ' record on the site so far.'
                             : 'Drop the minimum picks filter to ' + MIN_PICKS_FLOOR + ' to see every '
@@ -1587,8 +1608,7 @@
                 icon: '★',
                 title: 'No ranked handicappers yet',
                 body: 'Lock graded picks to build a public record. This board lists records with '
-                    + filters.minPicks + '+ graded picks and a graded pick in '
-                    + activityWindowPhrase('') + '. An official rank needs 25 graded picks, positive units and ROI, and 3 qualified handicappers.',
+                    + filters.minPicks + '+ graded picks. An official rank needs 25 graded public picks.',
                 ctas: [
                     { label: 'Lock Your First Pick', href: '/sportsbook/', primary: true },
                     { label: 'Invite A Rival', href: '/arena/' }
@@ -1757,16 +1777,54 @@
             if (!foot || !boardMeta || boardMeta.failed) return;
             const label = currentSportLabel();
             const of = label ? label + ' ' : '';
-            let text = 'An official ' + of + 'rank needs 25 graded ' + of + 'picks, a graded ' + of + 'pick in '
-                + activityWindowPhrase(label) + ', positive units and ROI, and at least 3 qualified handicappers. '
+            // LEADERBOARD_METHODOLOGY_20261130: the rule comes from data.ranking, the
+            // same meta the API ranked with (min_graded_picks, qualified_count).
+            const ranking = boardMeta.ranking || {};
+            const minGraded = num(ranking.min_graded_picks) || 25;
+            const qualified = Number.isFinite(Number(ranking.qualified_count)) && ranking.qualified_count !== null
+                ? num(ranking.qualified_count) : null;
+            let text = 'An official ' + of + 'rank needs ' + minGraded + ' graded ' + of + 'picks. '
+                + 'Ranked handicappers are ordered by total net units, with ties broken by ROI, then graded picks, then risk adjusted score'
+                + (qualified !== null ? ' (' + qualified + ' qualified in this scope). ' : '. ')
                 + 'Listing records with ' + boardMeta.minPicks + '+ graded picks; unranked records show NR.';
             if (label && boardMeta.lastGradedAt && !boardMeta.inSeason) {
-                text += ' ' + label + ' is between seasons, so these are the records from its last run of play and no ranks are issued until it resumes.';
+                text += ' ' + label + ' is between seasons, so these are the records from its last run of play.';
             }
             text += label
                 ? ' Every record, unit, ROI and streak below is computed from ' + label + ' picks only.'
                 : ' Choosing a sport recalculates every record, unit, ROI and streak from that sport alone.';
             foot.textContent = text;
+        }
+
+        // Board times are stated in Pacific time, the clock the daily snapshot uses.
+        function pacificStamp(value) {
+            const date = new Date(value);
+            if (!value || isNaN(date.getTime())) return '';
+            return date.toLocaleString('en-US', {
+                timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric',
+                hour: 'numeric', minute: '2-digit'
+            }) + ' PT';
+        }
+
+        // LEADERBOARD_FRESHNESS_20261130: when this board was computed, the newest
+        // graded pick inside it, and which daily snapshot the rank arrows compare to.
+        // Written only from data.freshness; no data, no line.
+        function setBoardFreshness() {
+            const el = document.getElementById('boardFreshness');
+            if (!el) return;
+            const fresh = boardMeta && !boardMeta.failed ? boardMeta.freshness : null;
+            const updated = fresh ? pacificStamp(fresh.computed_at) : '';
+            if (!updated) { el.textContent = ''; el.hidden = true; return; }
+            let text = 'Updated ' + updated + '.';
+            const graded = pacificStamp(fresh.last_graded_at);
+            if (graded) text += ' Last graded pick ' + graded + '.';
+            if (fresh.snapshot_as_of) {
+                const day = new Date(String(fresh.snapshot_as_of).slice(0, 10) + 'T12:00:00Z');
+                const label = isNaN(day.getTime()) ? '' : day.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' });
+                if (label) text += ' Rank arrows compare with the ' + label + ' daily snapshot.';
+            }
+            el.textContent = text;
+            el.hidden = false;
         }
 
         function setRailScope(sportLabel) {
@@ -1994,7 +2052,9 @@
                     // The scope's own clock: the date the activity window is
                     // anchored to, and whether that scope is currently playing.
                     lastGradedAt: (data && data.scope_last_graded_at) || null,
-                    inSeason: !(data && data.scope_in_season === false)
+                    inSeason: !(data && data.scope_in_season === false),
+                    ranking: (data && data.ranking) || null,
+                    freshness: (data && data.freshness) || null
                 };
 
                 // The hero card stays the PLATFORM total on every scope. It
@@ -2013,6 +2073,7 @@
                 // profile page prints.
                 setRailScope(scopeLabelForRails());
                 setFilterFoot();
+                setBoardFreshness();
                 renderStreakRail(fullLeaderboard
                     .filter(function(entry) { return entry.streak > 0; })
                     .sort(function(a, b) { return b.streak - a.streak; })

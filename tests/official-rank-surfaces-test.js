@@ -43,7 +43,7 @@ ok(/<option value="25" selected>25 picks<\/option>/.test(lb), 'leaderboards: 25 
 ok(/rank: 'rank'/.test(lb), 'leaderboards: the rank sort maps to the API rank order');
 {
   const sandbox = {};
-  vm.runInNewContext(`${fnSource(lb, 'escapeHtml')}\n${fnSource(lb, 'officialRankCell')}\nthis.cell = officialRankCell;`, sandbox);
+  vm.runInNewContext(`${fnSource(lb, 'escapeHtml')}\n${fnSource(lb, 'num')}\n${fnSource(lb, 'rankMoveMark')}\n${fnSource(lb, 'officialRankCell')}\nthis.cell = officialRankCell;`, sandbox);
   ok(/>#2<\/span>$/.test(sandbox.cell({ officialRank: 2, rankingStatus: '#2 of 6 qualified' })), 'leaderboards: ranked cell prints #2');
   ok(/top-2/.test(sandbox.cell({ officialRank: 2, rankingStatus: '#2 of 6 qualified' })), 'leaderboards: medal follows the official rank');
   ok(/>NR<\/span>$/.test(sandbox.cell({ officialRank: null, rankingStatus: 'Not Ranked: below break even' })), 'leaderboards: unranked cell prints NR');
