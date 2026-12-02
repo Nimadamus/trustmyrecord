@@ -15,389 +15,7 @@
     <link rel="stylesheet" href="/static/css/tmr-sitewide.css?v=859cacfb660e">
     <script defer src="/static/js/tmr-sitewide.js?v=c8df74b79578"></script>
     <script src="/static/js/tmr-doubleheader.js?v=412bebae16e9"></script>
-    <style>
-        :root {
-            --page-bg: #02050A;
-            --panel: #0E1620;
-            --panel-2: #0E1620;
-            --line: #D2DEEA;
-            --text: #07182A;
-            --muted: #2E4459;
-            --teal: #0B4FA8;
-            --green: #0B6B3E;
-            --gold: #8A6206;
-            --navy: #FFFFFF;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background:
-                radial-gradient(circle at 14% 0%, rgba(11, 79, 168,0.14), transparent 30%),
-                linear-gradient(180deg, #02050A 0%, var(--page-bg) 44%, #02050A 100%);
-            color: var(--text);
-            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        }
-        .pending-page {
-            width: min(1180px, calc(100% - 32px));
-            margin: 0 auto;
-            padding: 112px 0 56px;
-        }
-        .pending-head {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 22px;
-            margin-bottom: 22px;
-        }
-        .pending-kicker {
-            margin: 0 0 10px;
-            color: var(--gold);
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-        }
-        h1 {
-            margin: 0;
-            font-family: Barlow, Inter, sans-serif;
-            font-size: clamp(36px, 5vw, 62px);
-            line-height: 0.95;
-            letter-spacing: 0;
-        }
-        .pending-subtitle {
-            margin: 12px 0 0;
-            max-width: 620px;
-            color: var(--muted);
-            font-size: 15px;
-            line-height: 1.55;
-        }
-        .pending-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-        }
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 42px;
-            padding: 0 15px;
-            border-radius: 8px;
-            border: 1px solid rgba(11, 79, 168,.28);
-            color: #07182A;
-            background: #0E1620;
-            text-decoration: none;
-            font-weight: 800;
-            font-size: 13px;
-        }
-        .btn-primary {
-            border-color: rgba(10,139,78,.28);
-            background: linear-gradient(135deg, var(--green), #0A8B4E);
-            color: #031109;
-        }
-        .summary-strip {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
-            margin: 0 0 18px;
-        }
-        .summary-item {
-            min-height: 104px;
-            padding: 18px;
-            border: 1px solid rgba(11, 79, 168,.28);
-            border-radius: 8px;
-            background: linear-gradient(180deg, #0E1620, #0B121B);
-        }
-        .summary-label {
-            margin: 0 0 8px;
-            color: var(--muted);
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.13em;
-            text-transform: uppercase;
-        }
-        .summary-value {
-            margin: 0;
-            color: var(--text);
-            font-family: Barlow, Inter, sans-serif;
-            font-size: 32px;
-            font-weight: 800;
-            line-height: 1;
-        }
-        .summary-hint {
-            margin: 8px 0 0;
-            color: #0B4FA8;
-            font-size: 12px;
-            line-height: 1.4;
-        }
-        .pending-panel {
-            overflow: hidden;
-            border: 1px solid #D2DEEA;
-            border-radius: 8px;
-            background: #0B121B;
-            box-shadow: 0 24px 70px rgba(7,24,42,0.1);
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            table-layout: fixed;
-        }
-        th, td {
-            padding: 16px 14px;
-            border-bottom: 1px solid #D2DEEA;
-            text-align: left;
-            vertical-align: top;
-        }
-        th {
-            background: #0E1620;
-            color: #2E4459;
-            font-size: 10px;
-            font-weight: 900;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-        td {
-            color: #07182A;
-            font-size: 13px;
-            line-height: 1.35;
-        }
-        tbody tr:nth-child(even) td { background: rgba(7,24,42,0.02); }
-        tbody tr:hover td { background: rgba(11, 79, 168,0.08); }
-        .pick-main { font-weight: 800; color: #07182A; }
-        .pick-sub { display: block; margin-top: 4px; color: #2E4459; font-size: 12px; }
-        .league-chip {
-            display: inline-flex;
-            padding: 5px 8px;
-            border-radius: 6px;
-            background: rgba(11, 79, 168,0.1);
-            color: #0B4FA8;
-            font-size: 11px;
-            font-weight: 900;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            min-height: 30px;
-            padding: 0 10px;
-            border-radius: 999px;
-            border: 1px solid rgba(185,133,5,.30);
-            background: rgba(185,133,5,0.12);
-            color: #8A6206;
-            font-size: 11px;
-            font-weight: 900;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-        .mobile-cards { display: none; }
-        .empty-state, .auth-state {
-            padding: 42px 22px;
-            text-align: center;
-            border: 1px dashed #D2DEEA;
-            border-radius: 8px;
-            background: rgba(7,24,42,0.06);
-        }
-        .empty-state h2, .auth-state h2 {
-            margin: 0 0 8px;
-            font-family: Barlow, Inter, sans-serif;
-            font-size: 28px;
-        }
-        .empty-state p, .auth-state p {
-            margin: 0 auto 18px;
-            max-width: 520px;
-            color: var(--muted);
-            line-height: 1.55;
-        }
-        /* Compact loading skeleton (mirrors summary strip + pick rows) */
-        .skeleton { pointer-events: none; }
-        .skeleton .summary-strip { margin-bottom: 18px; }
-        .sk-block { position: relative; overflow: hidden; background: rgba(7,24,42,0.017); border-radius: 6px; }
-        .sk-block::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
-            background: linear-gradient(90deg, transparent, rgba(7,24,42,0.026), transparent);
-            animation: sk-shimmer 1.15s infinite; }
-        @keyframes sk-shimmer { 100% { transform: translateX(100%); } }
-        .sk-summary { padding: 18px; border: 1px solid #D2DEEA; border-radius: 8px; background: rgba(7,24,42,0.06); }
-        .sk-line { height: 12px; margin: 8px 0; }
-        .sk-line.lg { height: 22px; width: 60%; }
-        .sk-line.sm { width: 40%; }
-        .sk-rows { margin-top: 14px; border: 1px solid #D2DEEA; border-radius: 8px; overflow: hidden; }
-        .sk-row { display: grid; grid-template-columns: 1.4fr 0.7fr 1.3fr 0.6fr 0.6fr 0.6fr 0.6fr 1fr 0.8fr 1fr; gap: 14px;
-            padding: 16px 18px; border-bottom: 1px solid #D2DEEA; }
-        .sk-row:last-child { border-bottom: 0; }
-        .sk-cell { height: 14px; }
-        @media (prefers-reduced-motion: reduce) { .sk-block::after { animation: none; } }
-        @media (max-width: 820px) { .sk-rows { display: none; } }
-        [hidden] { display: none !important; }
-        @media (max-width: 820px) {
-            .pending-page { width: min(100% - 22px, 620px); padding-top: 92px; }
-            .pending-head { display: block; }
-            .pending-actions { justify-content: flex-start; margin-top: 18px; }
-            .summary-strip { grid-template-columns: 1fr; }
-            .table-wrap { display: none; }
-            .mobile-cards { display: grid; gap: 12px; padding: 12px; }
-            .pending-card {
-                border: 1px solid #D2DEEA;
-                border-radius: 8px;
-                background: linear-gradient(180deg, #0E1620, #0B121B);
-                padding: 15px;
-            }
-            .pending-card-row {
-                display: grid;
-                grid-template-columns: 116px 1fr;
-                gap: 12px;
-                padding: 9px 0;
-                border-bottom: 1px solid #D2DEEA;
-            }
-            .pending-card-row:last-child { border-bottom: 0; }
-            .pending-card-label {
-                color: #2E4459;
-                font-size: 10px;
-                font-weight: 900;
-                letter-spacing: 0.12em;
-                text-transform: uppercase;
-            }
-            .pending-card-value {
-                min-width: 0;
-                color: #07182A;
-                font-size: 13px;
-                font-weight: 700;
-                overflow-wrap: anywhere;
-            }
-        }
-        /* REPORT_UNGRADED_WAGER_20260830: escalation lives on the ticket itself.
-           Two clicks from here - Report Ungraded Wager, then Submit Report. */
-        .report-btn {
-            display: inline-block;
-            max-width: 100%;
-            border: 1px solid #2C7BE5;
-            border-radius: 6px;
-            background: linear-gradient(135deg, #1663C7, #0B4FA8);
-            color: #F2F8FF;
-            padding: 8px 10px;
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.03em;
-            line-height: 1.25;
-            text-align: left;
-            cursor: pointer;
-        }
-        .report-btn:hover { background: linear-gradient(135deg, #2C7BE5, #1663C7); }
-        .report-btn:focus-visible { outline: 3px solid #7FB6FF; outline-offset: 2px; }
-        .report-state {
-            display: block;
-            color: #C3D6EA;
-            font-size: 11px;
-            font-weight: 700;
-            line-height: 1.4;
-        }
-        .report-state .report-when { display: block; margin-top: 2px; font-weight: 800; color: #DCE7F4; }
-        .report-state.reported { color: #4FD18B; }
-        .report-state.reported .report-when { color: #9FE9C4; }
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 1200;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 18px;
-            background: rgba(2,5,10,0.78);
-        }
-        .modal-card {
-            width: min(560px, 100%);
-            max-height: calc(100vh - 36px);
-            overflow: auto;
-            border: 1px solid rgba(44,123,229,.38);
-            border-radius: 10px;
-            background: linear-gradient(180deg, #101A26, #0B121B);
-            box-shadow: 0 30px 80px rgba(0,0,0,0.6);
-            padding: 22px;
-            color: #DCE7F4;
-        }
-        .modal-card h2 { margin: 0; font-family: Barlow, Inter, sans-serif; font-size: 22px; font-weight: 800; color: #F2F8FF; }
-        .modal-card .modal-sub { margin: 8px 0 16px; color: #C3D6EA; font-size: 13px; line-height: 1.5; }
-        .modal-facts { border: 1px solid rgba(44,123,229,.24); border-radius: 8px; background: #0B121B; padding: 4px 14px; margin-bottom: 16px; }
-        .modal-fact { display: grid; grid-template-columns: 132px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(195,214,234,.14); }
-        .modal-fact:last-child { border-bottom: 0; }
-        .modal-fact dt { margin: 0; color: #9FBBD8; font-size: 10px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; }
-        .modal-fact dd { margin: 0; color: #DCE7F4; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
-        .modal-card label { display: block; color: #9FBBD8; font-size: 11px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
-        .modal-card textarea {
-            width: 100%;
-            min-height: 78px;
-            border: 1px solid rgba(44,123,229,.32);
-            border-radius: 8px;
-            background: #060C14;
-            padding: 10px 12px;
-            font-family: inherit;
-            font-size: 13px;
-            color: #DCE7F4;
-            resize: vertical;
-        }
-        .modal-card textarea::placeholder { color: #7E97B2; }
-        .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-        .modal-msg { margin: 14px 0 0; font-size: 13px; font-weight: 700; line-height: 1.5; }
-        .modal-msg.ok { color: #4FD18B; }
-        .modal-msg.err { color: #FF8B8B; }
-        /* PENDING_PICKS_CONTRAST_20260831: readability pass only, no layout change.
-           Two problems, both cascade: the sitewide light theme forces every <p>
-           to the muted slate #2E4459, which lands dark-on-dark inside the navy
-           summary cards, and the picks table kept its dark-theme ink after the
-           table surface turned white. Scoped to this route so nothing else moves. */
-        body.tmr-light[data-tmr-route="my-pending-picks"] .summary-label { color: #7FB6FF !important; }
-        body.tmr-light[data-tmr-route="my-pending-picks"] .summary-value { color: #FFFFFF !important; }
-        body.tmr-light[data-tmr-route="my-pending-picks"] .summary-hint { color: #AFC7DF !important; }
-        body.tmr-light[data-tmr-route="my-pending-picks"] .table-wrap th { color: #0B2137 !important; }
-        body.tmr-light[data-tmr-route="my-pending-picks"] .table-wrap td { color: #07182A !important; }
-        body.tmr-light[data-tmr-route="my-pending-picks"] .table-wrap .pick-main { color: #0B4FA8 !important; }
-        body.tmr-light[data-tmr-route="my-pending-picks"] .table-wrap .pick-sub { color: #2E4459 !important; }
-        body.tmr-light[data-tmr-route="my-pending-picks"] .table-wrap .league-chip {
-            background: rgba(11,79,168,0.16) !important;
-            color: #0B4FA8 !important;
-        }
-        body.tmr-light[data-tmr-route="my-pending-picks"] .table-wrap .report-state { color: #4A6076 !important; }
-        body.tmr-light[data-tmr-route="my-pending-picks"] .table-wrap .report-state .report-when { color: #2E4459 !important; }
-        body.tmr-light[data-tmr-route="my-pending-picks"] .table-wrap .report-state.reported { color: #07733F !important; }
-        body.tmr-light[data-tmr-route="my-pending-picks"] .table-wrap .report-state.reported .report-when { color: #065C33 !important; }
-        /* Same gold badge, one shade down so the lettering clears 4.5:1 on white.
-           The mobile card copy sits on navy and keeps the original #B98505. */
-        body.tmr-light[data-tmr-route="my-pending-picks"] .table-wrap .status-pill { color: #855D00 !important; }
-        /* PENDING_MOBILE_LIGHT_20260913: on phones the cards painted navy text
-           (#07182A) on a navy card, so the pick and line were invisible and only
-           the grey market label ("Spread") showed. Mobile now uses light panels. */
-        @media (max-width: 820px) {
-            body.tmr-light[data-tmr-route="my-pending-picks"] .summary-item,
-            body.tmr-light[data-tmr-route="my-pending-picks"] .pending-panel,
-            body.tmr-light[data-tmr-route="my-pending-picks"] .pending-card {
-                background: #FFFFFF !important;
-                border-color: #D2DEEA !important;
-                box-shadow: 0 6px 18px rgba(7,24,42,0.06) !important;
-            }
-            body.tmr-light[data-tmr-route="my-pending-picks"] .pending-panel { background: #F4F7FA !important; }
-            body.tmr-light[data-tmr-route="my-pending-picks"] .summary-label,
-            body.tmr-light[data-tmr-route="my-pending-picks"] .pending-card-label { color: #4A6076 !important; }
-            body.tmr-light[data-tmr-route="my-pending-picks"] .summary-value,
-            body.tmr-light[data-tmr-route="my-pending-picks"] .pending-card-value { color: #07182A !important; }
-            body.tmr-light[data-tmr-route="my-pending-picks"] .summary-hint { color: #0B4FA8 !important; }
-            body.tmr-light[data-tmr-route="my-pending-picks"] .pending-card .pick-main { color: #0B4FA8 !important; font-size: 15px; }
-            body.tmr-light[data-tmr-route="my-pending-picks"] .pending-card .pick-sub { color: #2E4459 !important; }
-            body.tmr-light[data-tmr-route="my-pending-picks"] .pending-card .status-pill { color: #855D00 !important; }
-            body.tmr-light[data-tmr-route="my-pending-picks"] .pending-card .report-state { color: #4A6076 !important; }
-            body.tmr-light[data-tmr-route="my-pending-picks"] .pending-card .report-state .report-when { color: #2E4459 !important; }
-            body.tmr-light[data-tmr-route="my-pending-picks"] .pending-card .report-state.reported { color: #07733F !important; }
-            body.tmr-light[data-tmr-route="my-pending-picks"] .pending-card .report-state.reported .report-when { color: #065C33 !important; }
-        }
-        @media print {
-            body { background: #02050A; }
-            .pending-page { padding-top: 24px; }
-            .pending-actions { display: none; }
-        }
-    </style>
+
 <link rel="stylesheet" href="/static/css/tmr-linkhub.css?v=272776e56183">
 <script defer src="/static/js/tmr-linkhub.js?v=4d1165a8c06a"></script>
 <link rel="stylesheet" href="/static/css/tmr-ds.d4d41a955166.css">
@@ -412,12 +30,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-aplus.css?v=8b894834b70c">
 <script defer src="/static/js/tmr-aplus.js?v=642522ce8b7c"></script>
+<link rel="stylesheet" href="/static/css/pending-a1201.css?v=1201h">
+<script src="/static/js/pending-logos.js?v=1201h"></script>
 </head>
 <body class="tmr-site-shell tmr-ds-shell tmr-dark tmr-aplus" data-aplus="picks" data-tmr-route="my-pending-picks">
     <main class="pending-page">
-        <header class="pending-head">
-            <div>
-                <p class="pending-kicker">Private ledger</p>
+        <header class="pp-hero">
+            <div class="pp-hero-copy">
+                <p class="pending-kicker pp-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Private ledger</p>
                 <h1>Pending Picks</h1>
                 <p class="pending-subtitle">Locked picks waiting for final grading.</p>
             </div>
@@ -451,22 +71,30 @@
         <section id="pendingContent" hidden>
             <div class="summary-strip" aria-label="Pending picks summary">
                 <div class="summary-item">
-                    <p class="summary-label">Total Pending Picks</p>
-                    <p class="summary-value" id="summaryCount">0</p>
-                    <p class="summary-hint">Private to your account</p>
+                    <div class="summary-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></div>
+                    <div class="summary-body">
+                        <p class="summary-label">Total Pending Picks</p>
+                        <p class="summary-value" id="summaryCount">0</p>
+                        <p class="summary-hint">Private to your account</p>
+                    </div>
                 </div>
-                <div class="summary-item">
-                    <p class="summary-label">Total Pending Units</p>
-                    <p class="summary-value" id="summaryUnits">0u</p>
-                    <p class="summary-hint">Open exposure awaiting grade</p>
+                <div class="summary-item is-units">
+                    <div class="summary-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></div>
+                    <div class="summary-body">
+                        <p class="summary-label">Total Pending Units</p>
+                        <p class="summary-value" id="summaryUnits">0u</p>
+                        <p class="summary-hint" id="summaryUnitsHint">Units risked on open picks</p>
+                    </div>
                 </div>
-                <div class="summary-item">
-                    <p class="summary-label">Earliest Upcoming Game</p>
-                    <p class="summary-value" id="summaryEarliest">None</p>
-                    <p class="summary-hint" id="summaryEarliestHint">No pending starts</p>
+                <div class="summary-item is-time">
+                    <div class="summary-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+                    <div class="summary-body">
+                        <p class="summary-label">Earliest Upcoming Game</p>
+                        <p class="summary-value" id="summaryEarliest">None</p>
+                        <p class="summary-hint" id="summaryEarliestHint">No pending starts</p>
+                    </div>
                 </div>
             </div>
-
             <div id="emptyState" class="empty-state" hidden>
                 <h2>No pending picks right now.</h2>
                 <p>Locked picks will appear here after you submit them and before the grader settles the final result.</p>
@@ -474,21 +102,20 @@
             </div>
 
             <section id="pendingPanel" class="pending-panel" hidden aria-label="My pending pick details">
+                <div class="pp-panel-head"><h2 class="pp-panel-title">Open tickets</h2><span class="pp-panel-note">All times Eastern (ET)</span></div>
                 <div class="table-wrap">
-                    <table>
+                    <table class="pp-table">
                         <thead>
                             <tr>
-                                <th>Date of Game (ET)</th>
-                                <th>League</th>
-                                <th>Pick</th>
-                                <th>Line</th>
-                                <th>Odds</th>
-                                <th>Risk</th>
-                                <th>To Win</th>
-                                <th>Time Submitted (ET)</th>
-                                <th>Status</th>
-                                <th>Ticket #</th>
-                                <th>Report</th>
+                                <th class="col-game">Game (ET)</th>
+                                <th class="col-pick">Pick</th>
+                                <th class="col-line num">Line</th>
+                                <th class="col-odds num">Odds</th>
+                                <th class="col-risk num">Risk</th>
+                                <th class="col-win num">To Win</th>
+                                <th class="col-sub">Submitted (ET)</th>
+                                <th class="col-status">Status / Ticket #</th>
+                                <th class="col-rep">Report</th>
                             </tr>
                         </thead>
                         <tbody id="pendingRows"></tbody>
@@ -746,40 +373,102 @@
             return '<span class="report-state">-</span>';
         }
 
+        // ---- PENDING_A1201 render helpers --------------------------------
+        function sportIcon(key) {
+            var k = String(key || '').toLowerCase();
+            var o = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+            var inner;
+            if (k.indexOf('basketball') === 0) inner = '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>';
+            else if (k.indexOf('americanfootball') === 0) inner = '<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10.5 10.5l1 1M12.5 12.5l1 1"/>';
+            else if (k.indexOf('baseball') === 0) inner = '<circle cx="12" cy="12" r="9"/><path d="M6 5.5c2.5 3 2.5 10 0 13M18 5.5c-2.5 3-2.5 10 0 13"/>';
+            else if (k.indexOf('icehockey') === 0) inner = '<ellipse cx="12" cy="9" rx="8" ry="3.5"/><path d="M4 9v5c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5V9"/>';
+            else if (k.indexOf('soccer') === 0) inner = '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.5 2.5-1.3 4h-4.4l-1.3-4zM12 8V3M15.5 10.5L20 9M14.2 14.5l2.6 3.7M9.8 14.5l-2.6 3.7M8.5 10.5L4 9"/>';
+            else inner = '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>';
+            return '<svg viewBox="0 0 24 24" ' + o + ' aria-hidden="true">' + inner + '</svg>';
+        }
+        function initials(name) {
+            var w = String(name || '').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean);
+            if (!w.length) return '?';
+            if (w.length === 1) return w[0].slice(0, 3).toUpperCase();
+            return (w[w.length - 2].charAt(0) + w[w.length - 1].charAt(0)).toUpperCase();
+        }
+        function teamBadge(sportKey, team) {
+            var src = window.TMR_PENDING_LOGOS ? window.TMR_PENDING_LOGOS.logo(sportKey, team) : null;
+            if (src) return '<span class="pp-logo"><img src="' + esc(src) + '" alt="" width="20" height="20" loading="lazy" decoding="async"></span>';
+            return '<span class="pp-mono" aria-hidden="true">' + esc(initials(team)) + '</span>';
+        }
+        function matchupHtml(pick) {
+            var away = pick.away_team, home = pick.home_team;
+            if (!away && !home) return '<span class="pp-matchup"><span class="pp-matchup-text">Matchup pending</span></span>';
+            var logos = '<span class="pp-logos">' + (away ? teamBadge(pick.sport_key, away) : '') + (home ? teamBadge(pick.sport_key, home) : '') + '</span>';
+            return '<span class="pp-matchup">' + logos + '<span class="pp-matchup-text">' + esc(matchup(pick)) + '</span></span>';
+        }
+        function gameParts(value) {
+            if (!value) return { date: 'TBD', time: '', tbd: true };
+            var d = new Date(value);
+            if (isNaN(d.getTime())) return { date: 'TBD', time: '', tbd: true };
+            return {
+                date: d.toLocaleDateString('en-US', withTz({ weekday: 'short', month: 'short', day: 'numeric' })),
+                time: d.toLocaleTimeString('en-US', withTz({ hour: 'numeric', minute: '2-digit' })) + ' ET'
+            };
+        }
+        function gameHtml(pick) {
+            var g = gameParts(pick.commence_time);
+            return '<span class="pp-cell-date">' + esc(g.date) + '</span>'
+                + (g.time ? '<span class="pp-cell-time">' + esc(g.time) + '</span>' : '<span class="pp-cell-time pp-tbd">Time TBD</span>');
+        }
+        function leagueHtml(pick) {
+            return '<span class="pp-league">' + sportIcon(pick.sport_key) + esc(sportLabel(pick.sport_key)) + '</span>';
+        }
+        function numHtml(text, cls) {
+            var dash = (text === '-' || text === '');
+            return '<span class="pp-num ' + (dash ? 'pp-dash' : (cls || '')) + '">' + esc(dash ? '—' : text) + '</span>';
+        }
+        function submittedHtml(pick) {
+            var t = fmtSubmittedAt(pick);
+            return '<span class="pp-stamp' + (t === 'Unknown' ? ' pp-unk' : '') + '">' + esc(t) + '</span>';
+        }
+        function pickBlockHtml(pick) {
+            return '<span class="pick-main">' + esc(pickText(pick)) + '</span>'
+                + '<span class="pp-pick-meta"><span class="pp-market">' + esc(marketLabel(pick.market_type)) + '</span>' + matchupHtml(pick) + '</span>';
+        }
+        function ticketHtml(pick) {
+            var t = ticketId(pick);
+            return t ? '<span class="pp-ticket"><span class="pp-ticket-label">#</span>' + esc(t) + '</span>' : '';
+        }
         function rowHtml(pick) {
-            var pickLabel = pickText(pick);
             var stake = stakeAmounts(pick);
             return '<tr>'
-                + '<td>' + esc(fmtDate(pick.commence_time)) + '<span class="pick-sub">' + esc(matchup(pick)) + '</span></td>'
-                + '<td><span class="league-chip">' + esc(sportLabel(pick.sport_key)) + '</span></td>'
-                + '<td><span class="pick-main">' + esc(pickLabel) + '</span><span class="pick-sub">' + esc(marketLabel(pick.market_type)) + '</span></td>'
-                + '<td>' + esc(fmtPickLine(pick)) + '</td>'
-                + '<td>' + esc(fmtOdds(pick.odds_snapshot)) + '</td>'
-                + '<td>' + esc(fmtUnits(stake.risk)) + '</td>'
-                + '<td>' + esc(fmtUnits(stake.toWin)) + '</td>'
-                + '<td>' + esc(fmtSubmittedAt(pick)) + '</td>'
-                + '<td><span class="status-pill">' + esc(statusText(pick)) + '</span></td>'
-                + '<td>' + esc(ticketId(pick)) + '</td>'
+                + '<td>' + gameHtml(pick) + leagueHtml(pick) + '</td>'
+                + '<td>' + pickBlockHtml(pick) + '</td>'
+                + '<td class="num">' + numHtml(fmtPickLine(pick)) + '</td>'
+                + '<td class="num">' + numHtml(fmtOdds(pick.odds_snapshot), 'pp-odds') + '</td>'
+                + '<td class="num">' + numHtml(fmtUnits(stake.risk)) + '</td>'
+                + '<td class="num">' + numHtml(fmtUnits(stake.toWin), 'pp-win') + '</td>'
+                + '<td>' + submittedHtml(pick) + '</td>'
+                + '<td><span class="status-pill">' + esc(statusText(pick)) + '</span><br>' + ticketHtml(pick) + '</td>'
                 + '<td>' + reportCellHtml(pick) + '</td>'
                 + '</tr>';
         }
-        function cardRow(label, value) {
-            return '<div class="pending-card-row"><div class="pending-card-label">' + esc(label) + '</div><div class="pending-card-value">' + value + '</div></div>';
+        function statBox(label, inner) {
+            return '<div class="pp-stat"><span class="pp-stat-label">' + esc(label) + '</span>' + inner + '</div>';
         }
         function cardHtml(pick) {
             var stake = stakeAmounts(pick);
-            return '<article class="pending-card">'
-                + cardRow('Date of Game', esc(fmtDate(pick.commence_time)) + '<span class="pick-sub">' + esc(matchup(pick)) + '</span>')
-                + cardRow('League', '<span class="league-chip">' + esc(sportLabel(pick.sport_key)) + '</span>')
-                + cardRow('Pick', '<span class="pick-main">' + esc(pickText(pick)) + '</span><span class="pick-sub">' + esc(marketLabel(pick.market_type)) + '</span>')
-                + cardRow('Line', esc(fmtPickLine(pick)))
-                + cardRow('Odds', esc(fmtOdds(pick.odds_snapshot)))
-                + cardRow('Risk', esc(fmtUnits(stake.risk)))
-                + cardRow('To Win', esc(fmtUnits(stake.toWin)))
-                + cardRow('Time Submitted', fmtSubmittedAt(pick))
-                + cardRow('Status', '<span class="status-pill">' + esc(statusText(pick)) + '</span>')
-                + cardRow('Ticket #', esc(ticketId(pick)))
-                + cardRow('Report', reportCellHtml(pick))
+            return '<article class="pp-card pending-card">'
+                + '<div class="pp-card-top"><div>' + gameHtml(pick) + leagueHtml(pick) + '</div><span class="status-pill">' + esc(statusText(pick)) + '</span></div>'
+                + '<div class="pp-card-body">' + pickBlockHtml(pick) + '</div>'
+                + '<div class="pp-stats">'
+                + statBox('Line', numHtml(fmtPickLine(pick)))
+                + statBox('Odds', numHtml(fmtOdds(pick.odds_snapshot), 'pp-odds'))
+                + statBox('Risk', numHtml(fmtUnits(stake.risk)))
+                + statBox('To Win', numHtml(fmtUnits(stake.toWin), 'pp-win'))
+                + '</div>'
+                + '<div class="pp-card-foot">'
+                + '<div class="pp-foot-row"><span>Submitted (ET)</span><span>' + esc(fmtSubmittedAt(pick)) + '</span></div>'
+                + '<div class="pp-foot-row"><span>Ticket #</span><span>' + esc(ticketId(pick) || '—') + '</span></div>'
+                + '<div class="pp-foot-row"><span>Report</span><div class="pp-foot-report">' + reportCellHtml(pick) + '</div></div>'
+                + '</div>'
                 + '</article>';
         }
         var currentPicks = [];
@@ -789,11 +478,20 @@
             });
             currentPicks = pending;
             skeleton.hidden = true;
-            var totalUnits = pending.reduce(function (sum, pick) { return sum + Number(pick.units || 0); }, 0);
+            // Units shown = units RISKED (stake.risk), not the raw "units" field,
+            // which holds the to-win amount for picks entered in to-win mode.
+            var totalRisk = 0, totalWin = 0, winKnown = true;
+            pending.forEach(function (pick) {
+                var st = stakeAmounts(pick) || {};
+                var r = Number(st.risk), w = Number(st.toWin);
+                if (st.risk != null && Number.isFinite(r)) totalRisk += r;
+                if (st.toWin != null && Number.isFinite(w)) totalWin += w; else winKnown = false;
+            });
             var earliest = pending.map(function (pick) { return pick.commence_time; }).filter(Boolean).sort()[0] || null;
 
             document.getElementById('summaryCount').textContent = String(pending.length);
-            document.getElementById('summaryUnits').textContent = fmtUnits(totalUnits);
+            document.getElementById('summaryUnits').textContent = fmtUnits(totalRisk);
+            document.getElementById('summaryUnitsHint').textContent = winKnown && pending.length ? 'Units risked \u00b7 ' + fmtUnits(totalWin) + ' to win' : 'Units risked on open picks';
             document.getElementById('summaryEarliest').textContent = fmtShortDate(earliest);
             document.getElementById('summaryEarliestHint').textContent = earliest ? fmtDate(earliest) : 'No pending starts';
 
