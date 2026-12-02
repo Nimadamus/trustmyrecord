@@ -32013,7 +32013,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-02T16:20:06Z",
+     "at": "2026-12-02T16:50:00Z",
      "data": {
       "away": [
        {
@@ -32067,12 +32067,20 @@
       ],
       "home": [
        {
-        "date": "2026-11-15",
-        "name": "Josh Anderson",
+        "date": "2026-12-02",
+        "name": "Kaiden Guhle",
+        "pos": "D",
+        "return": "2026-12-05",
+        "status": "Out",
+        "type": "Upper Body"
+       },
+       {
+        "date": "2026-12-02",
+        "name": "Zack Bolduc",
         "pos": "RW",
-        "return": "2026-12-14",
-        "status": "Injured Reserve",
-        "type": "Lower Body"
+        "return": "2026-12-05",
+        "status": "Out",
+        "type": "Undisclosed"
        },
        {
         "date": "2026-09-29",
@@ -32089,28 +32097,12 @@
         "return": "2026-12-05",
         "status": "Injured Reserve",
         "type": "Lower Body"
-       },
-       {
-        "date": "2026-12-01",
-        "name": "Kaiden Guhle",
-        "pos": "D",
-        "return": "2026-12-02",
-        "status": "Day-To-Day",
-        "type": "Upper Body"
-       },
-       {
-        "date": "2026-12-01",
-        "name": "Zack Bolduc",
-        "pos": "RW",
-        "return": "2026-12-02",
-        "status": "Day-To-Day",
-        "type": "Undisclosed"
        }
       ]
      }
     },
     "model": {
-     "at": "2026-12-02T16:20:06Z",
+     "at": "2026-12-02T16:50:00Z",
      "data": {
       "drivers": [
        {
@@ -32126,7 +32118,7 @@
         "label": "Goaltending"
        },
        {
-        "detail": "Montréal Canadiens run a 18.2% power play against a 79.7% kill; Tampa Bay Lightning run 20.6% against 77.5%. Roughly 4.8 and 3.1 power plays are expected.",
+        "detail": "Montréal Canadiens run a 18.2% power play against a 79.7% kill; Tampa Bay Lightning run 20.6% against 77.5%. Roughly 4.8 and 3.2 power plays are expected.",
         "label": "Special teams"
        },
        {
@@ -32141,20 +32133,20 @@
       "named_goalies": {
        "home": "Jacob Fowler"
       },
-      "ot": 0.238,
+      "ot": 0.239,
       "puckline": {
-       "away_minus_1_5": 0.241,
-       "home_minus_1_5": 0.337
+       "away_minus_1_5": 0.247,
+       "home_minus_1_5": 0.331
       },
       "score": {
        "away": 2.64,
-       "home": 2.99
+       "home": 2.96
       },
       "sims": 10000,
-      "so": 0.099,
+      "so": 0.102,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.63,
+       "mean": 5.6,
        "p10": 3,
        "p25": 4,
        "p50": 5,
@@ -32163,8 +32155,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.438,
-       "home": 0.562
+       "away": 0.443,
+       "home": 0.557
       }
      }
     },
@@ -32196,7 +32188,7 @@
    },
    "date": "2026-12-02",
    "et_time": "7:30 PM",
-   "hash": "d85521075a6e5b53",
+   "hash": "2c1f1acf385af1d4",
    "headline": "Lightning vs. Canadiens Preview, Prediction, Stats and Trends",
    "home": "MTL",
    "logos": {
@@ -32278,7 +32270,7 @@
    "state": "FUT",
    "teaser": "The Lightning are 5-5-0 in their last 10 games, with 29 goals for and 29 against.",
    "title": "Lightning vs. Canadiens Prediction, Odds & Preview (Dec 2, 2026)",
-   "updated": "2026-12-02T16:20:06Z",
+   "updated": "2026-12-02T16:50:00Z",
    "validation": {
     "errors": [],
     "warnings": [
