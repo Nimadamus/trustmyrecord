@@ -31152,27 +31152,27 @@
    "away": "COL",
    "cache": {
     "goalies": {
-     "at": "2026-12-02T02:38:13Z",
+     "at": "2026-12-02T04:20:01Z",
      "data": {
       "away": {
        "name": "Mackenzie Blackwood",
        "profile": {
         "career": {
-         "gaa": 2.868455,
-         "gp": 310,
-         "record": "139-117-31",
+         "gaa": 2.868959,
+         "gp": 311,
+         "record": "140-117-31",
          "so": 19,
-         "sv": 0.905639
+         "sv": 0.905546
         },
         "catches": "L",
         "current": {
-         "ga": 45,
-         "gaa": 2.4386,
-         "gp": 19,
-         "record": "13-4-1",
-         "sa": 488,
+         "ga": 48,
+         "gaa": 2.4681,
+         "gp": 20,
+         "record": "14-4-1",
+         "sa": 511,
          "so": 2,
-         "sv": 0.90779
+         "sv": 0.90607
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/COL/8478406.png",
@@ -31199,6 +31199,15 @@
         },
         "name": "Mackenzie Blackwood",
         "recent": [
+         {
+          "date": "2026-12-01",
+          "dec": "W",
+          "ga": 3,
+          "ha": "R",
+          "opp": "BOS",
+          "sa": 23,
+          "sv": 0.869565
+         },
          {
           "date": "2026-11-27",
           "dec": "W",
@@ -31234,28 +31243,27 @@
           "opp": "MTL",
           "sa": 26,
           "sv": 0.961538
-         },
-         {
-          "date": "2026-11-10",
-          "dec": "W",
-          "ga": 3,
-          "ha": "R",
-          "opp": "TOR",
-          "sa": 31,
-          "sv": 0.903226
          }
         ],
         "road": {
-         "ga": 23,
-         "gaa": 2.7123,
-         "gp": 9,
-         "record": "5-3-0",
-         "sa": 214,
+         "ga": 26,
+         "gaa": 2.7441,
+         "gp": 10,
+         "record": "6-3-0",
+         "sa": 237,
          "so": 0,
-         "sv": 0.89252
+         "sv": 0.8903
         },
         "split_label": "2026-27",
-        "vs": null,
+        "vs": {
+         "ga": 3,
+         "gaa": 3.0159,
+         "gp": 1,
+         "record": "1-0-0",
+         "sa": 23,
+         "so": 0,
+         "sv": 0.86957
+        },
         "vs_span": "2024-25 through 2026-27"
        },
        "reported_at": "2026-12-01T17:23:19.900Z",
@@ -31267,32 +31275,32 @@
        "name": "Jeremy Swayman",
        "profile": {
         "career": {
-         "gaa": 2.614342,
-         "gp": 264,
-         "record": "143-87-27",
+         "gaa": 2.620044,
+         "gp": 265,
+         "record": "143-88-27",
          "so": 19,
-         "sv": 0.909029
+         "sv": 0.908955
         },
         "catches": "L",
         "current": {
-         "ga": 50,
-         "gaa": 2.6998,
-         "gp": 19,
-         "record": "11-7-1",
-         "sa": 496,
+         "ga": 54,
+         "gaa": 2.7705,
+         "gp": 20,
+         "record": "11-8-1",
+         "sa": 534,
          "so": 1,
-         "sv": 0.89919
+         "sv": 0.89888
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/BOS/8480280.png",
         "home": {
-         "ga": 33,
-         "gaa": 2.8815,
-         "gp": 12,
-         "record": "7-5-0",
-         "sa": 304,
+         "ga": 37,
+         "gaa": 2.9782,
+         "gp": 13,
+         "record": "7-6-0",
+         "sa": 342,
          "so": 1,
-         "sv": 0.89145
+         "sv": 0.89181
         },
         "id": 8480280,
         "last_label": "2025-26",
@@ -31308,6 +31316,15 @@
         },
         "name": "Jeremy Swayman",
         "recent": [
+         {
+          "date": "2026-12-01",
+          "dec": "L",
+          "ga": 4,
+          "ha": "H",
+          "opp": "COL",
+          "sa": 38,
+          "sv": 0.894737
+         },
          {
           "date": "2026-11-27",
           "dec": "L",
@@ -31343,15 +31360,6 @@
           "opp": "DET",
           "sa": 22,
           "sv": 0.954545
-         },
-         {
-          "date": "2026-11-14",
-          "dec": "L",
-          "ga": 5,
-          "ha": "H",
-          "opp": "MIN",
-          "sa": 24,
-          "sv": 0.791667
          }
         ],
         "road": {
@@ -31365,13 +31373,13 @@
         },
         "split_label": "2026-27",
         "vs": {
-         "ga": 6,
-         "gaa": 2.0086,
-         "gp": 3,
-         "record": "2-1-0",
-         "sa": 98,
+         "ga": 10,
+         "gaa": 2.5261,
+         "gp": 4,
+         "record": "2-2-0",
+         "sa": 136,
          "so": 0,
-         "sv": 0.93878
+         "sv": 0.92647
         },
         "vs_span": "2024-25 through 2026-27"
        },
@@ -31448,7 +31456,7 @@
      }
     },
     "model": {
-     "at": "2026-12-02T03:50:01Z",
+     "at": "2026-12-02T04:20:01Z",
      "data": {
       "drivers": [
        {
@@ -31480,20 +31488,20 @@
        "away": "Mackenzie Blackwood",
        "home": "Jeremy Swayman"
       },
-      "ot": 0.243,
+      "ot": 0.248,
       "puckline": {
-       "away_minus_1_5": 0.303,
-       "home_minus_1_5": 0.271
+       "away_minus_1_5": 0.301,
+       "home_minus_1_5": 0.268
       },
       "score": {
-       "away": 2.98,
+       "away": 2.97,
        "home": 2.86
       },
       "sims": 10000,
       "so": 0.108,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.84,
+       "mean": 5.83,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -31540,7 +31548,7 @@
     "ended": "REG",
     "home": 3
    },
-   "hash": "bab2746d3b07f459",
+   "hash": "401e5167c4fe3e45",
    "headline": "Avalanche vs. Bruins Preview, Prediction, Stats and Trends",
    "home": "BOS",
    "logos": {
@@ -31644,10 +31652,10 @@
    },
    "slug": "avalanche-bruins-nelson-vs-geekie",
    "start": "2026-12-02T01:00:00Z",
-   "state": "FINAL",
+   "state": "OFF",
    "teaser": "The Avalanche are 7-1-2 in their last 10 games, with 40 goals for and 21 against.",
    "title": "Avalanche vs. Bruins Prediction, Odds & Preview (Dec 1, 2026)",
-   "updated": "2026-12-02T03:50:01Z",
+   "updated": "2026-12-02T04:20:01Z",
    "validation": null
   },
   "2026020445": {
@@ -32220,7 +32228,7 @@
      }
     },
     "model": {
-     "at": "2026-12-02T03:50:01Z",
+     "at": "2026-12-02T04:20:01Z",
      "data": {
       "drivers": [
        {
@@ -32249,20 +32257,20 @@
        "home": "Jacob Fowler"
       },
       "named_goalies": {},
-      "ot": 0.252,
+      "ot": 0.25,
       "puckline": {
-       "away_minus_1_5": 0.246,
-       "home_minus_1_5": 0.321
+       "away_minus_1_5": 0.244,
+       "home_minus_1_5": 0.322
       },
       "score": {
        "away": 2.65,
        "home": 2.93
       },
       "sims": 10000,
-      "so": 0.11,
+      "so": 0.108,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.58,
+       "mean": 5.57,
        "p10": 3,
        "p25": 4,
        "p50": 5,
@@ -32271,8 +32279,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.452,
-       "home": 0.548
+       "away": 0.454,
+       "home": 0.546
       }
      }
     },
@@ -32304,7 +32312,7 @@
    },
    "date": "2026-12-02",
    "et_time": "7:30 PM",
-   "hash": "10bd36f373360a63",
+   "hash": "8c6d3b86ae00ec07",
    "headline": "Lightning vs. Canadiens Preview, Prediction, Stats and Trends",
    "home": "MTL",
    "logos": {
@@ -32407,7 +32415,7 @@
    "state": "FUT",
    "teaser": "The Lightning are 5-5-0 in their last 10 games, with 29 goals for and 29 against.",
    "title": "Lightning vs. Canadiens Prediction, Odds & Preview (Dec 2, 2026)",
-   "updated": "2026-12-02T03:50:01Z",
+   "updated": "2026-12-02T04:20:01Z",
    "validation": null
   }
  }
