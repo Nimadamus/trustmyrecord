@@ -31902,7 +31902,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-02T17:20:05Z",
+     "at": "2026-12-02T19:09:36Z",
      "data": {
       "away": [
        {
@@ -31980,12 +31980,20 @@
         "type": "Undisclosed"
        },
        {
+        "date": "2026-11-15",
+        "name": "Chris Kreider",
+        "pos": "LW",
+        "return": "2027-01-02",
+        "status": "Injured Reserve",
+        "type": "Lower Body"
+       },
+       {
         "date": "2026-09-29",
         "name": "Lucas Condotta",
         "pos": "LW",
-        "return": "2026-12-27",
+        "return": null,
         "status": "Injured Reserve",
-        "type": "Undisclosed"
+        "type": null
        },
        {
         "date": "2026-11-24",
@@ -31999,7 +32007,7 @@
      }
     },
     "model": {
-     "at": "2026-12-02T18:50:00Z",
+     "at": "2026-12-02T19:09:36Z",
      "data": {
       "drivers": [
        {
@@ -32031,20 +32039,20 @@
        "away": "Andrei Vasilevskiy",
        "home": "Jacob Fowler"
       },
-      "ot": 0.237,
+      "ot": 0.246,
       "puckline": {
-       "away_minus_1_5": 0.254,
-       "home_minus_1_5": 0.33
+       "away_minus_1_5": 0.246,
+       "home_minus_1_5": 0.339
       },
       "score": {
-       "away": 2.7,
-       "home": 2.99
+       "away": 2.68,
+       "home": 3.02
       },
       "sims": 10000,
-      "so": 0.101,
+      "so": 0.105,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.69,
+       "mean": 5.7,
        "p10": 3,
        "p25": 4,
        "p50": 5,
@@ -32053,8 +32061,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.448,
-       "home": 0.552
+       "away": 0.437,
+       "home": 0.563
       }
      }
     },
@@ -32086,7 +32094,7 @@
    },
    "date": "2026-12-02",
    "et_time": "7:30 PM",
-   "hash": "f944bb09ee2b88ed",
+   "hash": "2eb7e0146138428a",
    "headline": "Lightning vs. Canadiens Preview, Prediction, Stats and Trends",
    "home": "MTL",
    "logos": {
@@ -32168,7 +32176,7 @@
    "state": "FUT",
    "teaser": "The Lightning are 5-5-0 in their last 10 games, with 29 goals for and 29 against.",
    "title": "Lightning vs. Canadiens Prediction, Odds & Preview (Dec 2, 2026)",
-   "updated": "2026-12-02T18:50:00Z",
+   "updated": "2026-12-02T19:09:36Z",
    "validation": {
     "errors": [],
     "warnings": [
