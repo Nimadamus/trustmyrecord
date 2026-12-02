@@ -31427,7 +31427,7 @@
      }
     },
     "model": {
-     "at": "2026-12-02T00:20:10Z",
+     "at": "2026-12-02T01:20:00Z",
      "data": {
       "drivers": [
        {
@@ -31459,20 +31459,20 @@
        "away": "Mackenzie Blackwood",
        "home": "Jeremy Swayman"
       },
-      "ot": 0.248,
+      "ot": 0.243,
       "puckline": {
-       "away_minus_1_5": 0.297,
-       "home_minus_1_5": 0.269
+       "away_minus_1_5": 0.296,
+       "home_minus_1_5": 0.278
       },
       "score": {
-       "away": 2.97,
-       "home": 2.86
+       "away": 2.93,
+       "home": 2.87
       },
       "sims": 10000,
-      "so": 0.105,
+      "so": 0.102,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.83,
+       "mean": 5.8,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -31481,8 +31481,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.522,
-       "home": 0.478
+       "away": 0.511,
+       "home": 0.489
       }
      }
     },
@@ -31514,7 +31514,7 @@
    },
    "date": "2026-12-01",
    "et_time": "8:00 PM",
-   "hash": "d7a836c03affaa8c",
+   "hash": "9a5b1044d18c6c82",
    "headline": "Avalanche vs. Bruins Preview, Prediction, Stats and Trends",
    "home": "BOS",
    "logos": {
@@ -31529,28 +31529,7 @@
     "home": "Boston Bruins",
     "home_common": "Bruins"
    },
-   "odds": {
-    "book": "DraftKings",
-    "ml": {
-     "away": -120,
-     "home": -100
-    },
-    "pl": {
-     "away": {
-      "point": -1.5,
-      "price": 202
-     },
-     "home": {
-      "point": 1.5,
-      "price": -250
-     }
-    },
-    "total": {
-     "over": -131,
-     "point": 5.5,
-     "under": 111
-    }
-   },
+   "odds": null,
    "pt_time": "5:00 PM",
    "published": "2026-12-01T03:20:03Z",
    "records": {
@@ -31639,10 +31618,10 @@
    },
    "slug": "avalanche-bruins-nelson-vs-geekie",
    "start": "2026-12-02T01:00:00Z",
-   "state": "PRE",
+   "state": "LIVE",
    "teaser": "The Avalanche are 7-1-2 in their last 10 games, with 40 goals for and 21 against.",
    "title": "Avalanche vs. Bruins Prediction, Odds & Preview (Dec 1, 2026)",
-   "updated": "2026-12-02T00:50:01Z",
+   "updated": "2026-12-02T01:20:00Z",
    "validation": null
   }
  }
