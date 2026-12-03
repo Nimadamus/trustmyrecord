@@ -314,6 +314,11 @@
    "game_id": 2026020445,
    "score": 42.6,
    "selected_at": "2026-12-02T03:50:01Z"
+  },
+  "2026-12-03": {
+   "game_id": 2026020449,
+   "score": 42.9,
+   "selected_at": "2026-12-03T03:50:01Z"
   }
  },
  "games": {
@@ -31999,7 +32004,7 @@
      }
     },
     "model": {
-     "at": "2026-12-03T02:50:00Z",
+     "at": "2026-12-03T03:50:01Z",
      "data": {
       "drivers": [
        {
@@ -32028,20 +32033,20 @@
        "home": "Jacob Fowler"
       },
       "named_goalies": {},
-      "ot": 0.24,
+      "ot": 0.248,
       "puckline": {
-       "away_minus_1_5": 0.21,
-       "home_minus_1_5": 0.373
+       "away_minus_1_5": 0.212,
+       "home_minus_1_5": 0.359
       },
       "score": {
-       "away": 2.49,
-       "home": 3.07
+       "away": 2.46,
+       "home": 3
       },
       "sims": 10000,
-      "so": 0.101,
+      "so": 0.105,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.57,
+       "mean": 5.46,
        "p10": 3,
        "p25": 4,
        "p50": 5,
@@ -32050,8 +32055,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.395,
-       "home": 0.605
+       "away": 0.406,
+       "home": 0.594
       }
      }
     },
@@ -32083,7 +32088,12 @@
    },
    "date": "2026-12-02",
    "et_time": "7:30 PM",
-   "hash": "573404f0646965c1",
+   "final": {
+    "away": 2,
+    "ended": "REG",
+    "home": 1
+   },
+   "hash": "6ec8d10e4710dec5",
    "headline": "Lightning vs. Canadiens Preview, Prediction, Stats and Trends",
    "home": "MTL",
    "logos": {
@@ -32162,10 +32172,276 @@
    },
    "slug": "lightning-canadiens-guentzel-vs-newhook",
    "start": "2026-12-03T00:30:00Z",
-   "state": "LIVE",
+   "state": "FINAL",
    "teaser": "The Lightning are 5-5-0 in their last 10 games, with 29 goals for and 29 against.",
    "title": "Lightning vs. Canadiens Prediction, Odds & Preview (Dec 2, 2026)",
-   "updated": "2026-12-03T02:50:00Z",
+   "updated": "2026-12-03T03:50:01Z",
+   "validation": null
+  },
+  "2026020449": {
+   "away": "NJD",
+   "cache": {
+    "injuries": {
+     "at": "2026-12-03T03:50:01Z",
+     "data": {
+      "away": [
+       {
+        "date": "2026-12-02",
+        "name": "Jesper Bratt",
+        "pos": "LW",
+        "return": "2026-12-05",
+        "status": "Out",
+        "type": "Upper Body"
+       },
+       {
+        "date": "2026-11-17",
+        "name": "Anthony Mantha",
+        "pos": "RW",
+        "return": "2026-12-17",
+        "status": "Injured Reserve",
+        "type": "Neck"
+       },
+       {
+        "date": "2026-11-17",
+        "name": "Johnathan Kovacevic",
+        "pos": "D",
+        "return": "2026-12-12",
+        "status": "Injured Reserve",
+        "type": "Ankle"
+       },
+       {
+        "date": "2026-11-26",
+        "name": "Brenden Dillon",
+        "pos": "D",
+        "return": "2026-12-05",
+        "status": "Suspension",
+        "type": "Suspension"
+       }
+      ],
+      "home": [
+       {
+        "date": "2026-11-16",
+        "name": "Warren Foegele",
+        "pos": "LW",
+        "return": "2026-12-05",
+        "status": "Injured Reserve",
+        "type": "Knee"
+       },
+       {
+        "date": "2026-12-02",
+        "name": "William Eklund",
+        "pos": "LW",
+        "return": "2026-12-27",
+        "status": "Injured Reserve",
+        "type": "Ankle"
+       }
+      ]
+     }
+    },
+    "model": {
+     "at": "2026-12-03T03:50:01Z",
+     "data": {
+      "drivers": [
+       {
+        "detail": "Both teams scored at a similar rate, so the projection leans on defence and goaltending.",
+        "label": "Scoring"
+       },
+       {
+        "detail": "Neither team separates itself on goals against.",
+        "label": "Defence"
+       },
+       {
+        "detail": "Linus Ullmark (0.899) against Connor Hellebuyck (0.897). The two starters graded within half a percentage point of each other.",
+        "label": "Goaltending"
+       },
+       {
+        "detail": "Ottawa Senators run a 17.9% power play against a 74.2% kill; New Jersey Devils run 21.7% against 76.7%. Roughly 2.5 and 2.8 power plays are expected.",
+        "label": "Special teams"
+       },
+       {
+        "detail": "Projected shots on goal of 26.7 for Ottawa Senators and 29 for New Jersey Devils, against a league average of 27.5.",
+        "label": "Shot volume"
+       }
+      ],
+      "goalies": {
+       "away": "Connor Hellebuyck",
+       "home": "Linus Ullmark"
+      },
+      "named_goalies": {},
+      "ot": 0.23,
+      "puckline": {
+       "away_minus_1_5": 0.254,
+       "home_minus_1_5": 0.343
+      },
+      "score": {
+       "away": 3.02,
+       "home": 3.35
+      },
+      "sims": 10000,
+      "so": 0.102,
+      "stats_season": "2025-26",
+      "total": {
+       "mean": 6.37,
+       "p10": 3,
+       "p25": 5,
+       "p50": 6,
+       "p75": 8,
+       "p90": 10
+      },
+      "version": "tmr-nhl-sim-1.1.0",
+      "win": {
+       "away": 0.446,
+       "home": 0.554
+      }
+     }
+    }
+   },
+   "date": "2026-12-03",
+   "et_time": "7:00 PM",
+   "hash": "97c8cbbefd214ec4",
+   "headline": "Devils vs. Senators Preview, Prediction, Stats and Trends",
+   "home": "OTT",
+   "logos": {
+    "away": "https://a.espncdn.com/i/teamlogos/nhl/500/nj.png",
+    "home": "https://a.espncdn.com/i/teamlogos/nhl/500/ott.png"
+   },
+   "long_date": "Thursday, December 3, 2026",
+   "matchup": "New Jersey Devils at Ottawa Senators",
+   "names": {
+    "away": "New Jersey Devils",
+    "away_common": "Devils",
+    "home": "Ottawa Senators",
+    "home_common": "Senators"
+   },
+   "odds": {
+    "book": "DraftKings",
+    "ml": {
+     "away": 115,
+     "home": -135
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -230
+     },
+     "home": {
+      "point": -1.5,
+      "price": 187
+     }
+    },
+    "total": {
+     "over": -110,
+     "point": 6,
+     "under": -110
+    }
+   },
+   "pt_time": "4:00 PM",
+   "published": "2026-12-03T03:50:01Z",
+   "records": {
+    "away": "20-8-0",
+    "home": "18-8-3"
+   },
+   "selection": {
+    "board": [
+     {
+      "id": 2026020449,
+      "matchup": "NJD at OTT",
+      "score": 42.9
+     },
+     {
+      "id": 2026020458,
+      "matchup": "UTA at VGK",
+      "score": 33.5
+     },
+     {
+      "id": 2026020450,
+      "matchup": "COL at DET",
+      "score": 30.0
+     },
+     {
+      "id": 2026020456,
+      "matchup": "WSH at EDM",
+      "score": 29.9
+     },
+     {
+      "id": 2026020453,
+      "matchup": "CBJ at CAR",
+      "score": 29.3
+     },
+     {
+      "id": 2026020448,
+      "matchup": "FLA at TOR",
+      "score": 28.5
+     },
+     {
+      "id": 2026020459,
+      "matchup": "MIN at LAK",
+      "score": 28.3
+     },
+     {
+      "id": 2026020457,
+      "matchup": "DAL at SEA",
+      "score": 25.4
+     },
+     {
+      "id": 2026020454,
+      "matchup": "CHI at NSH",
+      "score": 24.8
+     },
+     {
+      "id": 2026020452,
+      "matchup": "NYI at PHI",
+      "score": 24.1
+     },
+     {
+      "id": 2026020455,
+      "matchup": "BUF at CGY",
+      "score": 16.4
+     },
+     {
+      "id": 2026020451,
+      "matchup": "SJS at NYR",
+      "score": 12.8
+     }
+    ],
+    "factors": [
+     {
+      "detail": "Combined points percentage this season of 0.693",
+      "label": "Team quality",
+      "points": 23.5
+     },
+     {
+      "detail": "Even the weaker side sits at 0.672",
+      "label": "Two good teams",
+      "points": 6.9
+     },
+     {
+      "detail": "Combined points rate over the last ten of 0.725",
+      "label": "Recent form",
+      "points": 5.8
+     },
+     {
+      "detail": "Both clubs play in the Eastern Conference",
+      "label": "Conference game",
+      "points": 3
+     },
+     {
+      "detail": "The moneyline makes it close to a coin flip (home side 55.3% with the margin removed)",
+      "label": "Betting interest",
+      "points": 3.7
+     }
+    ],
+    "score": 42.9,
+    "selected_at": "2026-12-03T03:50:01Z",
+    "selected_pt": "December 2, 2026, 7:50 PM PT",
+    "slate_games": 12
+   },
+   "slug": "devils-senators-hughes-vs-amadio",
+   "start": "2026-12-04T00:00:00Z",
+   "state": "FUT",
+   "teaser": "The Devils are 7-3-0 in their last 10 games, with 40 goals for and 32 against.",
+   "title": "Devils vs. Senators Prediction, Odds & Preview (Dec 3, 2026)",
+   "updated": "2026-12-03T03:50:01Z",
    "validation": null
   }
  }
