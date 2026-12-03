@@ -152,7 +152,7 @@
         .sl-empty { text-align: center; color: var(--text-dim); padding: 40px 16px; border: 1px dashed var(--border); border-radius: 12px; }
         .sl-empty i { font-size: 1.6rem; color: var(--text-muted); display: block; margin-bottom: 10px; }
 
-        /* LEADERBOARD + CUMULATIVE STATS. Presentation only. STAT_TABLE_READ_20261203 */
+        /* LEADERBOARD + CUMULATIVE STATS. Presentation only. STAT_TABLE_READ_20261203 STAT_NAMES_20261203 */
         .sl-wide {
             width: min(1760px, calc(100vw - 32px));
             margin-left: calc(50% - min(880px, 50vw - 16px));
@@ -231,7 +231,7 @@
         body.tmr-dark.tmr-aplus main.sl-wrap table.sl-tot-table th.sl-key,
         body.tmr-dark.tmr-aplus main.sl-wrap table.sl-tot-table td.sl-key { min-width:68px; }
         body.tmr-dark.tmr-aplus main.sl-wrap table.sl-lb-table th:first-child,
-        body.tmr-dark.tmr-aplus main.sl-wrap table.sl-lb-table td:first-child { min-width:156px; }
+        body.tmr-dark.tmr-aplus main.sl-wrap table.sl-lb-table td:first-child { min-width:232px; }
         body.tmr-dark.tmr-aplus main.sl-wrap .sl-th-label {
             font-family:Inter, system-ui, sans-serif !important; font-size:13.5px !important; font-weight:700 !important;
             letter-spacing:0.02em !important; line-height:1.25 !important; text-transform:uppercase !important; color:inherit !important;
@@ -264,7 +264,7 @@
             body.tmr-dark.tmr-aplus main.sl-wrap table.sl-lb-table td:first-child,
             body.tmr-dark.tmr-aplus main.sl-wrap table.sl-lb-table td.sl-key { font-size:14.5px !important; }
             body.tmr-dark.tmr-aplus main.sl-wrap table.sl-lb-table th:first-child,
-            body.tmr-dark.tmr-aplus main.sl-wrap table.sl-lb-table td:first-child { min-width:148px; }
+            body.tmr-dark.tmr-aplus main.sl-wrap table.sl-lb-table td:first-child { min-width:210px; }
         }
 
         @media (max-width: 900px) {
@@ -559,6 +559,7 @@
 
 </main>
 
+<script src="show-names.js?v=d755e294724c"></script>
 <script>
 (function () {
     var API = 'https://api.trustmyrecord.com';
@@ -736,7 +737,7 @@
         if (col) {
             list.sort(function (a, b) {
                 var va = col[3] ? col[3](a) : a[col[0]], vb = col[3] ? col[3](b) : b[col[0]];
-                if (col[0] === 'name') return sk.d * String(va || '').localeCompare(String(vb || ''));
+                if (col[0] === 'name') return sk.d * String(shownName(a) || '').localeCompare(String(shownName(b) || ''));
                 va = va == null ? -Infinity : Number(va); vb = vb == null ? -Infinity : Number(vb);
                 if (va === vb) return 0;
                 return sk.d * (vb > va ? 1 : -1);
@@ -749,21 +750,45 @@
             return '<th class="' + cls + '" data-k="' + x[0] + '" scope="col" title="' + esc(tip) + '" aria-sort="' + (on ? (sk.d > 0 ? 'descending' : 'ascending') : 'none') + '"><span class="sl-th-label sl-tip" data-tip="' + esc(tip) + '">' + esc(x[1]) + '</span></th>';
         }).join('') + '</tr></thead><tbody>';
         list.forEach(function (r) {
-            h += '<tr>' + cols.map(function (x, i) {
+            h += '<tr data-player="' + esc(r.name) + '">' + cols.map(function (x, i) {
                 var v = x[2] ? x[2](r[x[0]]) : r[x[0]];
-                if (i === 0) return '<td class="sl-name"><b>' + esc(v) + '</b></td>';
+                if (i === 0) return '<td class="sl-name"><b>' + esc(shownName(r)) + '</b></td>';
                 return td(v, STAT_KEY[x[0]] ? 'sl-key' : '');
             }).join('') + '</tr>';
         });
         totBody.innerHTML = list.length ? h + '</tbody></table>' : '<p class="sl-lb-foot">Nothing here yet.</p>';
         totNote.textContent = 'Totals from ' + c.games_with_box + (c.games_with_box === 1 ? ' game' : ' games') + ' with a full box score. Opposing players are combined across every opponent.';
     }
+    var nameMap = {}, nameGen = 0;
+    function shownName(r) {
+        var side = totView.charAt(0) === 'm' ? 'mine' : 'against';
+        var kind = totView.charAt(1) === 'b' ? 'bat' : 'pit';
+        return (nameMap[side + '|' + kind + '|' + r.name]) || r.name;
+    }
     function loadTotals(u) {
+        var gen = ++nameGen;
+        nameMap = {};
         totBody.innerHTML = '<p class="sl-lb-foot"><i class="fas fa-circle-notch fa-spin"></i> Loading stats...</p>';
         fetch(API + '/api/gaming/theshow/player/' + encodeURIComponent(u) + '?_=' + Date.now())
             .then(function (r) { return r.ok ? r.json() : {}; })
-            .then(function (d) { totData = (d && d.cumulative) || null; totTable(); })
-            .catch(function () { totData = null; totTable(); });
+            .then(function (d) {
+                if (gen !== nameGen) return;
+                totData = (d && d.cumulative) || null;
+                totTable();
+                var ids = ((d && d.games) || []).filter(function (g) { return g && g.has_box && g.id != null; }).map(function (g) { return g.id; });
+                if (!ids.length || !window.SLShowNames) return;
+                return Promise.all(ids.map(function (id) {
+                    return fetch(API + '/api/gaming/theshow/game/' + encodeURIComponent(id) + '?_=' + Date.now())
+                        .then(function (r) { if (!r.ok) throw new Error('box'); return r.json(); });
+                })).then(function (rows) {
+                    if (gen !== nameGen) return;
+                    var games = rows.map(function (x) { return x && x.game; });
+                    if (games.some(function (g) { return !g; })) return;
+                    nameMap = SLShowNames.labelsFromGames(u, games) || {};
+                    totTable();
+                }).catch(function () {});
+            })
+            .catch(function () { if (gen !== nameGen) return; totData = null; totTable(); });
     }
     function initTotals(rows) {
         var users = rows.filter(function (r) { return r.username; });
