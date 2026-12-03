@@ -238,15 +238,6 @@
         }
         body.tmr-dark.tmr-aplus main.sl-wrap th.sl-sort { cursor:pointer; user-select:none; }
         body.tmr-dark.tmr-aplus main.sl-wrap th.sl-sort:hover { color:#FFC93C !important; }
-        body.tmr-dark.tmr-aplus main.sl-wrap .sl-caret {
-            display:inline-block; margin-left:6px; font-family:Inter, system-ui, sans-serif !important;
-            font-size:16px !important; font-weight:800 !important; letter-spacing:0 !important; line-height:1 !important;
-            color:#E7F0FA !important; text-transform:none !important; vertical-align:-1px;
-        }
-        body.tmr-dark.tmr-aplus main.sl-wrap .sl-caret::before { content:"\2195"; }
-        body.tmr-dark.tmr-aplus main.sl-wrap th.sl-sort.on .sl-caret { color:#FFC93C !important; font-size:15px !important; }
-        body.tmr-dark.tmr-aplus main.sl-wrap th.sl-sort.on.sl-desc .sl-caret::before { content:"\25BC"; }
-        body.tmr-dark.tmr-aplus main.sl-wrap th.sl-sort.on.sl-asc .sl-caret::before { content:"\25B2"; }
         body.tmr-dark.tmr-aplus main.sl-wrap .sl-tip { position:relative; border-bottom:1px dotted rgba(255,201,60,.7); cursor:help; }
         body.tmr-dark.tmr-aplus main.sl-wrap .sl-tip:hover::after,
         body.tmr-dark.tmr-aplus main.sl-wrap .sl-tip:focus::after {
@@ -755,7 +746,7 @@
             var on = x[0] === sk.k;
             var tip = STAT_TIP[x[0]] || x[1];
             var cls = 'sl-sort' + (on ? ' on ' + (sk.d > 0 ? 'sl-desc' : 'sl-asc') : '') + (STAT_KEY[x[0]] ? ' sl-key' : '');
-            return '<th class="' + cls + '" data-k="' + x[0] + '" scope="col" title="' + esc(tip) + '" aria-sort="' + (on ? (sk.d > 0 ? 'descending' : 'ascending') : 'none') + '"><span class="sl-th-label sl-tip" data-tip="' + esc(tip) + '">' + esc(x[1]) + '</span><span class="sl-caret" aria-hidden="true"></span></th>';
+            return '<th class="' + cls + '" data-k="' + x[0] + '" scope="col" title="' + esc(tip) + '" aria-sort="' + (on ? (sk.d > 0 ? 'descending' : 'ascending') : 'none') + '"><span class="sl-th-label sl-tip" data-tip="' + esc(tip) + '">' + esc(x[1]) + '</span></th>';
         }).join('') + '</tr></thead><tbody>';
         list.forEach(function (r) {
             h += '<tr>' + cols.map(function (x, i) {
