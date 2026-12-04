@@ -32422,7 +32422,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-03T21:50:05Z",
+     "at": "2026-12-04T00:20:04Z",
      "data": {
       "away": [
        {
@@ -32431,7 +32431,7 @@
         "pos": "LW",
         "return": "2026-12-09",
         "status": "Out",
-        "type": "Upper Body"
+        "type": "Face"
        },
        {
         "date": "2026-11-26",
@@ -32455,7 +32455,7 @@
      }
     },
     "model": {
-     "at": "2026-12-03T23:50:00Z",
+     "at": "2026-12-04T00:20:04Z",
      "data": {
       "drivers": [
        {
@@ -32487,30 +32487,30 @@
        "away": "Connor Hellebuyck",
        "home": "Linus Ullmark"
       },
-      "ot": 0.219,
+      "ot": 0.237,
       "puckline": {
-       "away_minus_1_5": 0.245,
-       "home_minus_1_5": 0.357
+       "away_minus_1_5": 0.252,
+       "home_minus_1_5": 0.337
       },
       "score": {
-       "away": 2.97,
-       "home": 3.4
+       "away": 2.99,
+       "home": 3.33
       },
       "sims": 10000,
-      "so": 0.097,
+      "so": 0.104,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6.37,
+       "mean": 6.33,
        "p10": 3,
        "p25": 5,
        "p50": 6,
        "p75": 8,
-       "p90": 10
+       "p90": 9
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.432,
-       "home": 0.568
+       "away": 0.443,
+       "home": 0.557
       }
      }
     },
@@ -32542,7 +32542,7 @@
    },
    "date": "2026-12-03",
    "et_time": "7:00 PM",
-   "hash": "d866b93b11d9343c",
+   "hash": "999c68413be42fc7",
    "headline": "Devils vs. Senators Preview, Prediction, Stats and Trends",
    "home": "OTT",
    "logos": {
@@ -32661,16 +32661,11 @@
    },
    "slug": "devils-senators-hughes-vs-amadio",
    "start": "2026-12-04T00:00:00Z",
-   "state": "PRE",
+   "state": "LIVE",
    "teaser": "The Devils are 7-3-0 in their last 10 games, with 40 goals for and 32 against.",
    "title": "Devils vs. Senators Prediction, Odds & Preview (Dec 3, 2026)",
-   "updated": "2026-12-03T23:50:00Z",
-   "validation": {
-    "errors": [],
-    "warnings": [
-     "no current odds within 12 hours of puck drop"
-    ]
-   }
+   "updated": "2026-12-04T00:20:04Z",
+   "validation": null
   }
  }
 }
