@@ -118,12 +118,14 @@ function snapMeta(card, requestUrl) {
   const d = requestUrl.searchParams.get('d') || '';
   const page = requestUrl.origin + '/sim/r/?d=' + d;
   const image = requestUrl.origin + '/sim/r/card.svg?d=' + d;
-  const imageOk = image.length < 2000;
+  // X, Facebook and WhatsApp reject SVG previews, so the preview image is the
+  // site PNG; the result itself rides in the title and description.
+  const imageOk = false;
   return {
-    ok: true, type: 'snap', socialOnly: true, noGenericImage: true,
+    ok: true, type: 'snap', socialOnly: true,
     title, description: (title + '. Simulated result, not a real game. TrustMyRecord.com').slice(0, 300),
-    url: page, image: imageOk ? image : '', imageAlt: 'Simulated result, not a real game.',
-    ogType: 'article', twitterCard: imageOk ? 'summary_large_image' : 'summary',
+    url: page, image: imageOk ? image : 'https://trustmyrecord.com/static/og/og-home.png', imageAlt: 'Simulated result, not a real game.',
+    ogType: 'article', twitterCard: 'summary_large_image',
   };
 }
 

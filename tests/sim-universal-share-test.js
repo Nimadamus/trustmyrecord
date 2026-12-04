@@ -114,7 +114,7 @@ class Response2 {
   const shared = await worker.fetch({ method: 'GET', url: 'https://trustmyrecord.com/sim/r/?d=' + d });
   const html = await shared.text();
   ok('snapshot og title is this game', /og:title" content="Simulated NHL: BOS 3, TOR 4"/.test(html));
-  ok('snapshot og image is this card', html.indexOf('/sim/r/card.svg?d=' + d) > 0 && html.indexOf('og-home.png') < 0);
+  ok('snapshot og image is a PNG (not SVG)', html.indexOf('og:image" content="https://trustmyrecord.com/static/og/og-home.png') > 0 && html.indexOf('card.svg') < 0);
   ok('snapshot canonical is untouched', (html.match(/rel="canonical"/g) || []).length === 1 && html.indexOf('href="https://trustmyrecord.com/sim/r/"') > 0);
   ok('snapshot title tag is untouched', (html.match(/<title>/g) || []).length === 1 && html.indexOf('<title>Shared simulation | TrustMyRecord</title>') > 0);
   ok('snapshot adds no robots tag', (html.match(/name="robots"/g) || []).length === (origin.match(/name="robots"/g) || []).length);
