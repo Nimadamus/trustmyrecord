@@ -32188,17 +32188,17 @@
    "away": "NJD",
    "cache": {
     "goalies": {
-     "at": "2026-12-04T03:20:00Z",
+     "at": "2026-12-04T03:50:01Z",
      "data": {
       "away": {
        "name": "Connor Hellebuyck",
        "profile": {
         "career": {
-         "gaa": 2.581722,
-         "gp": 638,
-         "record": "356-209-55",
+         "gaa": 2.57917,
+         "gp": 639,
+         "record": "357-209-55",
          "so": 46,
-         "sv": 0.91561
+         "sv": 0.915673
         },
         "catches": "L",
         "current": {
@@ -32311,11 +32311,11 @@
        "name": "Linus Ullmark",
        "profile": {
         "career": {
-         "gaa": 2.529198,
-         "gp": 357,
-         "record": "205-101-34",
+         "gaa": 2.533493,
+         "gp": 358,
+         "record": "205-102-34",
          "so": 15,
-         "sv": 0.91472
+         "sv": 0.914494
         },
         "catches": "L",
         "current": {
@@ -32468,7 +32468,7 @@
      }
     },
     "model": {
-     "at": "2026-12-04T03:20:00Z",
+     "at": "2026-12-04T03:50:01Z",
      "data": {
       "drivers": [
        {
@@ -32480,15 +32480,15 @@
         "label": "Defence"
        },
        {
-        "detail": "Linus Ullmark (0.899) against Connor Hellebuyck (0.897). The two starters graded within half a percentage point of each other.",
+        "detail": "Linus Ullmark (0.898) against Connor Hellebuyck (0.898). The two starters graded within half a percentage point of each other.",
         "label": "Goaltending"
        },
        {
-        "detail": "Ottawa Senators run a 17.9% power play against a 74.2% kill; New Jersey Devils run 21.7% against 76.7%. Roughly 2.5 and 2.8 power plays are expected.",
+        "detail": "Ottawa Senators run a 17.7% power play against a 74.6% kill; New Jersey Devils run 21.5% against 76.9%. Roughly 2.5 and 2.8 power plays are expected.",
         "label": "Special teams"
        },
        {
-        "detail": "Projected shots on goal of 26.6 for Ottawa Senators and 29 for New Jersey Devils, against a league average of 27.5.",
+        "detail": "Projected shots on goal of 26.6 for Ottawa Senators and 28.8 for New Jersey Devils, against a league average of 27.5.",
         "label": "Shot volume"
        }
       ],
@@ -32500,30 +32500,30 @@
        "away": "Connor Hellebuyck",
        "home": "Linus Ullmark"
       },
-      "ot": 0.234,
+      "ot": 0.241,
       "puckline": {
-       "away_minus_1_5": 0.257,
-       "home_minus_1_5": 0.335
+       "away_minus_1_5": 0.278,
+       "home_minus_1_5": 0.312
       },
       "score": {
-       "away": 3.02,
-       "home": 3.33
+       "away": 3.12,
+       "home": 3.28
       },
       "sims": 10000,
-      "so": 0.103,
+      "so": 0.104,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6.35,
+       "mean": 6.41,
        "p10": 3,
        "p25": 5,
        "p50": 6,
        "p75": 8,
-       "p90": 9
+       "p90": 10
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.451,
-       "home": 0.549
+       "away": 0.473,
+       "home": 0.527
       }
      }
     },
@@ -32560,7 +32560,8 @@
     "ended": "REG",
     "home": 1
    },
-   "hash": "1c3491010cf7a31d",
+   "frozen": true,
+   "hash": "f6ccb3672ef86c41",
    "headline": "Devils vs. Senators Preview, Prediction, Stats and Trends",
    "home": "OTT",
    "logos": {
@@ -32682,7 +32683,7 @@
    "state": "OFF",
    "teaser": "The Devils are 7-3-0 in their last 10 games, with 40 goals for and 32 against.",
    "title": "Devils vs. Senators Prediction, Odds & Preview (Dec 3, 2026)",
-   "updated": "2026-12-04T03:20:00Z",
+   "updated": "2026-12-04T03:50:01Z",
    "validation": null
   },
   "2026020461": {
@@ -33063,7 +33064,7 @@
      }
     },
     "model": {
-     "at": "2026-12-04T03:20:00Z",
+     "at": "2026-12-04T03:50:01Z",
      "data": {
       "drivers": [
        {
@@ -33083,7 +33084,7 @@
         "label": "Special teams"
        },
        {
-        "detail": "Projected shots on goal of 28.1 for St. Louis Blues and 26.1 for Chicago Blackhawks, against a league average of 27.5.",
+        "detail": "Projected shots on goal of 28.1 for St. Louis Blues and 26 for Chicago Blackhawks, against a league average of 27.5.",
         "label": "Shot volume"
        }
       ],
@@ -33097,17 +33098,17 @@
       "ot": 0.218,
       "puckline": {
        "away_minus_1_5": 0.162,
-       "home_minus_1_5": 0.459
+       "home_minus_1_5": 0.457
       },
       "score": {
-       "away": 2.41,
+       "away": 2.42,
        "home": 3.55
       },
       "sims": 10000,
-      "so": 0.091,
+      "so": 0.093,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.96,
+       "mean": 5.97,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -33116,15 +33117,15 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.309,
-       "home": 0.691
+       "away": 0.314,
+       "home": 0.686
       }
      }
     }
    },
    "date": "2026-12-04",
    "et_time": "8:00 PM",
-   "hash": "b6463e2a30bbadf7",
+   "hash": "16b8096c2495a816",
    "headline": "Blackhawks vs. Blues Preview, Prediction, Stats and Trends",
    "home": "STL",
    "logos": {
@@ -33143,7 +33144,7 @@
    "pt_time": "5:00 PM",
    "published": "2026-12-04T02:50:04Z",
    "records": {
-    "away": "12-14-2",
+    "away": "12-15-2",
     "home": "14-11-3"
    },
    "selection": {
@@ -33199,9 +33200,9 @@
    "slug": "blackhawks-blues-kantserov-vs-buchnevich",
    "start": "2026-12-05T01:00:00Z",
    "state": "FUT",
-   "teaser": "The Blackhawks are 8-1-1 in their last 10 games, with 36 goals for and 26 against.",
+   "teaser": "The Blackhawks are 7-2-1 in their last 10 games, with 33 goals for and 30 against.",
    "title": "Blackhawks vs. Blues Prediction, Odds & Preview (Dec 4, 2026)",
-   "updated": "2026-12-04T03:20:00Z",
+   "updated": "2026-12-04T03:50:01Z",
    "validation": null
   }
  }
