@@ -52,7 +52,7 @@
     root.textContent = '';
     var box = el('div', 'ms-empty');
     box.appendChild(el('h2', null, 'No simulations yet'));
-    box.appendChild(el('p', null, 'Run a game on any simulator. It appears here, and once the real game is played you see whether the simulated favorite won.'));
+    box.appendChild(el('p', null, 'Run a game on any simulator. It appears here, and once the real game is played you see whether your simulated score had the winner.'));
     box.appendChild(link('ms-btn', '/welcome/?from=my_sims', 'Choose a simulator'));
     root.appendChild(box);
   }
@@ -89,9 +89,20 @@
     var mid = el('div', 'ms-res');
     var fav = it.call ? (it.call === 'home' ? it.home : it.away) : null;
     var l1 = el('div');
-    l1.appendChild(document.createTextNode('Simulated favorite: '));
-    l1.appendChild(el('b', null, fav ? (fav.abbr || fav.name) + ' ' + pct(it.win_probability[it.call]) : 'none (even)'));
+    var sc = it.simulated_score;
+    if (sc && sc.away != null && sc.home != null) {
+      l1.appendChild(document.createTextNode('Your simulation: '));
+      l1.appendChild(el('b', null, (it.away.abbr || 'Away') + ' ' + sc.away + ', ' + (it.home.abbr || 'Home') + ' ' + sc.home));
+    } else {
+      l1.appendChild(document.createTextNode('Your simulation: '));
+      l1.appendChild(el('b', null, 'score not stored'));
+    }
     mid.appendChild(l1);
+    var l1b = el('div');
+    l1b.appendChild(document.createTextNode('Graded pick: '));
+    l1b.appendChild(el('b', null, fav ? (fav.abbr || fav.name) + ' ML' : 'no side'));
+    if (it.probability_disagrees) l1b.appendChild(document.createTextNode(' (win chance names the other side)'));
+    mid.appendChild(l1b);
     var l2 = el('div');
     if (it.game && it.game.status === 'final' && it.game.final) {
       l2.appendChild(document.createTextNode('Final: '));
@@ -135,8 +146,8 @@
     if (!items.length) return empty();
     root.textContent = '';
     var stats = el('div', 'ms-stats');
-    [[(data && data.items_total) || items.length, 'Matchups simulated'], [s.graded ? s.hits + '-' + s.misses : '0-0', 'Favorite record'],
-     [s.graded ? Math.round(100 * s.hits / s.graded) + '%' : '-', 'Favorite won'], [s.pending, 'Games pending']].forEach(function (x) {
+    [[(data && data.items_total) || items.length, 'Matchups simulated'], [s.graded ? s.hits + '-' + s.misses : '0-0', 'Moneyline record'],
+     [s.graded ? Math.round(100 * s.hits / s.graded) + '%' : '-', 'Moneyline hit rate'], [s.pending, 'Games pending']].forEach(function (x) {
       var c = el('div', 'ms-stat'); c.appendChild(el('b', null, x[0])); c.appendChild(el('span', null, x[1])); stats.appendChild(c);
     });
     root.appendChild(stats);
@@ -146,8 +157,8 @@
       root.appendChild(el('p', 'ms-note', 'Against the ESPN closing line: Spread ' + rec(mk.spread) + ' · Totals ' + rec(mk.total) +
         '. Pushes and games with no closing line are not losses. This is simulation accuracy, not betting results.'));
     }
-    root.appendChild(el('p', 'ms-note', 'A simulation gives probabilities, not guarantees: a 60% favorite should still lose about 4 times in 10. ' +
-      'Each real game counts once: your last run saved before it started. Matchups with no real game, and even 50/50 runs, are never graded.'));
+    root.appendChild(el('p', 'ms-note', 'Each real game counts once: your last run saved before it started. The graded pick is the winner of that simulated score. ' +
+      'A stored win chance that names the other side is shown and is not the graded pick. Matchups with no real game are never graded.'));
 
     var filters = el('div', 'ms-filters');
     var list = el('div', 'ms-list');

@@ -235,9 +235,11 @@
     var A = it.away.abbr || it.away.name, H = it.home.abbr || it.home.name;
     if (!x) return '–';
     if (mk === 'moneyline') {
-      if (!x.pick) return 'No favorite';
+      if (!x.pick) return 'No side';
+      var side = x.pick === 'home' ? H : A;
+      if (it.graded_from === 'simulated_game') return side + ' ML';
       var wp = it.win_probability && it.win_probability[x.pick];
-      return (x.pick === 'home' ? H : A) + (wp != null ? ' ' + pct(wp) : '');
+      return side + (wp != null ? ' ' + pct(wp) : ' ML');
     }
     if (mk === 'spread') {
       if (x.pick && x.line) return x.pick === 'home' ? H + ' ' + odds(x.line.home) : A + ' ' + odds(x.line.away);
@@ -249,7 +251,7 @@
 
   function buildPerf(d, openGlossary) {
     var scard = el('section', 'mh2-card mh2-perf');
-    var sh = cardHead('bars', 'Simulator Performance', 'Track how our simulations perform against actual game results and closing betting lines.');
+    var sh = cardHead('bars', 'Simulator Performance', 'Your saved simulations, graded against the actual result and the closing line.');
     var ib = el('button', 'mh2-ib mh2-r'); ib.type = 'button'; ib.setAttribute('aria-label', 'What these numbers mean'); ib.setAttribute('aria-controls', 'mhMeanBody'); ib.appendChild(icon('info'));
     ib.addEventListener('click', openGlossary);
     sh.appendChild(ib);
@@ -335,7 +337,7 @@
         body.appendChild(el('p', 'mh2-empty', state.sport === 'all' ? 'No simulated real games yet for this market.' : 'No simulated ' + SPORTS[state.sport].label + ' games yet.'));
       } else {
         var list = el('div', 'mh2-xl'); list.setAttribute('aria-label', 'Graded predictions, newest first');
-        var hd = el('div', 'mh2-xh'); ['Game', 'Simulated pick', 'Result'].forEach(function (t) { hd.appendChild(el('span', null, t)); });
+        var hd = el('div', 'mh2-xh'); ['Game', 'Your pick', 'Result'].forEach(function (t) { hd.appendChild(el('span', null, t)); });
         list.appendChild(hd);
         var CAP = 6, extra = [];
         rows.forEach(function (it, i) {
@@ -362,6 +364,7 @@
     function xrow(it, mk) {
       var x = itemMarket(it, mk);
       var A = it.away.abbr || it.away.name, H = it.home.abbr || it.home.name;
+      var sc = it.simulated_score;
       var det = el('details', 'mh2-xr');
       var su = el('summary');
       var gm = el('div', 'mh2-gm');
@@ -371,6 +374,7 @@
       var line = String(it.sport).toUpperCase() + ' · ' + (it.game && it.game.start ? whenPT(it.game.start) : '');
       if (it.game && it.game.final) line = String(it.sport).toUpperCase() + ' · Final ' + A + ' ' + it.game.final.away + ', ' + H + ' ' + it.game.final.home;
       info.appendChild(el('small', null, line));
+      if (sc && sc.away != null && sc.home != null) info.appendChild(el('small', 'mh2-your', 'Your simulation: ' + A + ' ' + sc.away + ' – ' + H + ' ' + sc.home));
       gm.appendChild(info); su.appendChild(gm);
       su.appendChild(el('span', 'mh2-xp', pickText(it, mk, x)));
       var rk = RES[x.result] || ['none', 'Not graded'];
@@ -379,8 +383,11 @@
 
       var dl = el('dl', 'mh2-xd');
       var add = function (k, v) { if (v === null || v === undefined || v === '') return; dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)); };
-      add('Simulation saved', it.recorded_at ? new Date(it.recorded_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT, before the game started' : '');
-      if (it.win_probability) add('Simulated win chance', A + ' ' + pct(it.win_probability.away) + ', ' + H + ' ' + pct(it.win_probability.home));
+      add('Simulation saved', it.recorded_at ? new Date(it.recorded_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT' : '');
+      add('Counts toward your record', 'Yes. This is your last run saved before the start.');
+      if (sc && sc.away != null && sc.home != null) add('Your simulation', A + ' ' + sc.away + ' – ' + H + ' ' + sc.home);
+      if (it.projection && it.projection.score) add('Model average', A + ' ' + it.projection.score.away + ', ' + H + ' ' + it.projection.score.home + ' (not the graded score)');
+      if (it.win_probability) add('Stored win chance', A + ' ' + pct(it.win_probability.away) + ', ' + H + ' ' + pct(it.win_probability.home) + (it.probability_disagrees ? ' (not the graded pick)' : ''));
       if (it.projection) {
         if (mk === 'spread' && it.projection.margin_home != null) add('Projected margin', H + ' ' + signed(it.projection.margin_home) + ' (' + (it.projection.basis || 'simulation') + ')');
         if (mk === 'total' && it.projection.total != null) add('Projected total', String(it.projection.total) + ' (' + (it.projection.basis || 'simulation') + ')');
@@ -392,9 +399,22 @@
       if (x.line && it.game && it.game.line_source) add('Line source', it.game.line_source);
       if (!x.line && mk !== 'moneyline' && (x.result === 'line_unavailable')) add('Closing line', 'Not available for this game');
       if (it.game) add('Actual result', it.game.final ? A + ' ' + it.game.final.away + ', ' + H + ' ' + it.game.final.home + ' (final)' : (it.game.status === 'pending' ? 'Not final yet, starts ' + whenPT(it.game.start) : 'Under review'));
+      if (sc && it.game && it.game.final && sc.away != null && sc.home != null) {
+        var err = Math.abs((Number(sc.away) + Number(sc.home)) - (Number(it.game.final.away) + Number(it.game.final.home)));
+        add('Combined score prediction error', err + (err === 1 ? ' point' : ' points'));
+      }
       add('How it was graded', x.explanation || '');
       if (typeof x.units === 'number') add('Hypothetical 1 unit', u2(x.units) + 'u at ' + odds(x.price));
-      if (it.earlier_runs && it.earlier_runs.length) add('Earlier runs of this game', it.earlier_runs.length + ' (not counted; the last run before the start is the one graded)');
+      if (it.earlier_runs && it.earlier_runs.length) {
+        it.earlier_runs.forEach(function (er, n) {
+          var es = er.simulated_score;
+          var eml = er.markets && er.markets.moneyline;
+          var bit = es && es.away != null ? (A + ' ' + es.away + ', ' + H + ' ' + es.home) : 'score not stored';
+          if (eml && eml.result) bit += ' · ' + eml.result + ', not counted';
+          var when = er.recorded_at ? new Date(er.recorded_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT' : '';
+          add('Earlier run ' + (n + 1), (when ? when + ' · ' : '') + bit);
+        });
+      }
       det.appendChild(dl);
       det.addEventListener('toggle', function () { if (det.open) track('member_home_click', { action: 'perf_expand', market: mk }); });
       return det;
@@ -565,7 +585,7 @@
     [['gTrophy', 'Record' + (graded ? ' (moneyline ' + hits + '–' + misses + ')' : ''),
       'Wins and losses of the simulator’s pick on each real game you simulated. Each game counts once, using your last run saved before the start.'],
      ['gTarget', 'Moneyline, Spread, Totals',
-      'Moneyline: did the simulated favorite win. Spread: projected margin against the closing point spread. Totals: projected combined score against the closing over/under. Each has its own record.'],
+      'Moneyline: the winner of the simulated score on your last run before the start. Spread: that score’s margin against the closing spread. Totals: that score’s combined points against the closing total. A win probability that names the other side is shown and is not the graded pick.'],
      ['gCheck', 'Hit rate' + (graded ? ' (moneyline ' + rate + ')' : ''),
       'Wins divided by wins plus losses. Pushes (a final exactly on the line, or a tie), pending games and games with no verified closing line are left out, and are never counted as losses.'],
      ['gClock', 'Pending (' + pending + ')', 'Simulated games that have not finished yet.']].forEach(function (x) {
