@@ -582,3 +582,389 @@ body.trivia-v2.tmr-site-shell.tmr-dark .trivia-info-row .glass-card strong { col
 /* FULL_BLEED_SCROLLBAR_20261120: the hero breaks out with calc(50% - 50vw), and 100vw counts the
    scrollbar, so on desktop the page was 9 px wider than the window and scrolled sideways. */
 html:has(> body.trivia-v2), body.trivia-v2.tmr-site-shell.tmr-dark { overflow-x: clip; }
+
+/* TRIVIA_ANSWER_CONTRAST_20261203
+   The arena used to paint a light card while answer text inherited
+   --text-primary, which the dark hub pins near white. Letters and the
+   question had their own colors, so only the answer words disappeared.
+   The quiz now owns one surface/ink pair. Dark is the default (production
+   body.tmr-dark, no data-tmr-theme). Light is html[data-tmr-theme="light"].
+   Every paint rule reads these variables, so a theme change moves the
+   card and the type together. color-scheme uses "only" so the OS scheme
+   cannot recolor one without the other. Category cards, view tabs and
+   the create form are not restyled here. */
+body.trivia-v2 .quiz-overlay,
+body.trivia-v2 .quiz-container {
+    color-scheme: dark;
+    color-scheme: only dark;
+    --qz-page: #050B18;
+    --qz-card: #0C1830;
+    --qz-top: #10203C;
+    --qz-option: #152848;
+    --qz-line: #4C6E96;
+    --qz-hover: #1C3964;
+    --qz-selected: #1A3E72;
+    --qz-selected-line: #8EBEFF;
+    --qz-ink: #F4F8FE;
+    --qz-soft: #D7E4F5;
+    --qz-muted: #D0DDED;
+    --qz-letter: #243E64;
+    --qz-disabled: #101C33;
+    --qz-good: #123524;
+    --qz-good-line: #3DDC84;
+    --qz-bad: #3F1A1C;
+    --qz-bad-line: #FF8A82;
+    --qz-warn: #F6C445;
+    --qz-danger: #FF8D86;
+    --qz-accent: #0B4FA8;
+    --qz-on-accent: #FFFFFF;
+    --qz-points: #3DDC84;
+    --qz-track: #1E3358;
+    --qz-fill: #3D8BFF;
+    --qz-chip: #152848;
+    --qz-easy-bg: #123524;
+    --qz-easy-ink: #B6F5D4;
+    --qz-med-bg: #132E58;
+    --qz-med-ink: #C5DCFF;
+    --qz-hard-bg: #3F1A1C;
+    --qz-hard-ink: #FFD0CC;
+    --qz-pts-bg: #3A2C10;
+    --qz-pts-ink: #FFE7A3;
+}
+html[data-tmr-theme="light"] body.trivia-v2 .quiz-overlay,
+html[data-tmr-theme="light"] body.trivia-v2 .quiz-container {
+    color-scheme: light;
+    color-scheme: only light;
+    --qz-page: #F4F7FA;
+    --qz-card: #FFFFFF;
+    --qz-top: #F6F9FC;
+    --qz-option: #FFFFFF;
+    --qz-line: #B7C6D6;
+    --qz-hover: #E7F0FA;
+    --qz-selected: #E7F0FA;
+    --qz-selected-line: #0B4FA8;
+    --qz-ink: #07182A;
+    --qz-soft: #2E4459;
+    --qz-muted: #3E5570;
+    --qz-letter: #E6EEF6;
+    --qz-disabled: #F4F7FA;
+    --qz-good: #E5F6EC;
+    --qz-good-line: #06703F;
+    --qz-bad: #FDECEA;
+    --qz-bad-line: #BC372E;
+    --qz-warn: #8A6206;
+    --qz-danger: #BC372E;
+    --qz-accent: #0B4FA8;
+    --qz-on-accent: #FFFFFF;
+    --qz-points: #06703F;
+    --qz-track: #D5E0EB;
+    --qz-fill: #0B4FA8;
+    --qz-chip: #E8EEF5;
+    --qz-easy-bg: #E5F6EC;
+    --qz-easy-ink: #06703F;
+    --qz-med-bg: #E7F0FA;
+    --qz-med-ink: #0B4FA8;
+    --qz-hard-bg: #FDECEA;
+    --qz-hard-ink: #9E2E27;
+    --qz-pts-bg: #FBF3DC;
+    --qz-pts-ink: #6E4E05;
+}
+body.trivia-v2 .quiz-overlay {
+    background-color: var(--qz-page) !important;
+    background-image: none !important;
+    color: var(--qz-ink);
+    -webkit-text-fill-color: var(--qz-ink);
+}
+body.trivia-v2 .quiz-container {
+    background-color: var(--qz-card) !important;
+    background-image: none !important;
+    border-color: var(--qz-line) !important;
+    color: var(--qz-ink) !important;
+    -webkit-text-fill-color: var(--qz-ink);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .45) !important;
+}
+body.trivia-v2 .quiz-top-bar {
+    background-color: var(--qz-top) !important;
+    background-image: none !important;
+    border-bottom-color: var(--qz-line) !important;
+}
+body.trivia-v2 .quiz-timer-track {
+    background-color: var(--qz-track) !important;
+    background-image: none !important;
+}
+body.trivia-v2 .quiz-timer-fill {
+    background-color: var(--qz-fill) !important;
+    background-image: none !important;
+}
+body.trivia-v2 .quiz-timer-fill.is-warning { background-color: var(--qz-warn) !important; background-image: none !important; }
+body.trivia-v2 .quiz-timer-fill.is-danger { background-color: var(--qz-danger) !important; background-image: none !important; }
+body.trivia-v2 .quiz-timer {
+    color: var(--qz-ink) !important;
+    -webkit-text-fill-color: var(--qz-ink) !important;
+}
+body.trivia-v2 .quiz-timer.warning { color: var(--qz-warn) !important; -webkit-text-fill-color: var(--qz-warn) !important; }
+body.trivia-v2 .quiz-timer.danger { color: var(--qz-danger) !important; -webkit-text-fill-color: var(--qz-danger) !important; }
+body.trivia-v2 .qz-ring .qz-ring-bg { stroke: var(--qz-line) !important; }
+body.trivia-v2 .qz-ring .qz-ring-arc { stroke: var(--qz-fill) !important; }
+body.trivia-v2 .qz-ring.is-warning .qz-ring-arc { stroke: var(--qz-warn) !important; }
+body.trivia-v2 .qz-ring.is-danger .qz-ring-arc { stroke: var(--qz-danger) !important; }
+body.trivia-v2 .qz-dot { background-color: var(--qz-line) !important; box-shadow: none !important; }
+body.trivia-v2 .qz-dot.is-correct { background-color: var(--qz-good-line) !important; }
+body.trivia-v2 .qz-dot.is-wrong { background-color: var(--qz-bad-line) !important; }
+body.trivia-v2 .qz-dot.is-forfeit,
+body.trivia-v2 .qz-dot.is-expired { background-color: var(--qz-warn) !important; }
+body.trivia-v2 .qz-dot.is-current { background-color: var(--qz-fill) !important; }
+body.trivia-v2 .quiz-progress-text,
+body.trivia-v2 .quiz-close-btn,
+body.trivia-v2 .qz-hint,
+body.trivia-v2 .qz-hint b {
+    color: var(--qz-soft) !important;
+    -webkit-text-fill-color: var(--qz-soft) !important;
+    opacity: 1 !important;
+}
+body.trivia-v2 .quiz-close-btn {
+    background-color: var(--qz-option) !important;
+    background-image: none !important;
+}
+body.trivia-v2 .quiz-question-text {
+    color: var(--qz-ink) !important;
+    -webkit-text-fill-color: var(--qz-ink) !important;
+    background-color: transparent !important;
+    background-image: none !important;
+}
+body.trivia-v2 .quiz-chip {
+    background-color: var(--qz-chip) !important;
+    color: var(--qz-ink) !important;
+    -webkit-text-fill-color: var(--qz-ink) !important;
+}
+body.trivia-v2 .quiz-chip--easy { background-color: var(--qz-easy-bg) !important; color: var(--qz-easy-ink) !important; -webkit-text-fill-color: var(--qz-easy-ink) !important; }
+body.trivia-v2 .quiz-chip--medium { background-color: var(--qz-med-bg) !important; color: var(--qz-med-ink) !important; -webkit-text-fill-color: var(--qz-med-ink) !important; }
+body.trivia-v2 .quiz-chip--hard { background-color: var(--qz-hard-bg) !important; color: var(--qz-hard-ink) !important; -webkit-text-fill-color: var(--qz-hard-ink) !important; }
+body.trivia-v2 .quiz-chip--pts { background-color: var(--qz-pts-bg) !important; color: var(--qz-pts-ink) !important; -webkit-text-fill-color: var(--qz-pts-ink) !important; }
+body.trivia-v2 .quiz-option {
+    color: var(--qz-ink) !important;
+    -webkit-text-fill-color: var(--qz-ink) !important;
+    background-color: var(--qz-option) !important;
+    background-image: none !important;
+    border-color: var(--qz-line) !important;
+    opacity: 1 !important;
+}
+body.trivia-v2 .option-text {
+    color: var(--qz-ink) !important;
+    -webkit-text-fill-color: var(--qz-ink) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    opacity: 1 !important;
+}
+body.trivia-v2 .option-letter {
+    background-color: var(--qz-letter) !important;
+    background-image: none !important;
+    color: var(--qz-ink) !important;
+    -webkit-text-fill-color: var(--qz-ink) !important;
+}
+body.trivia-v2 .qz-key {
+    color: var(--qz-soft) !important;
+    -webkit-text-fill-color: var(--qz-soft) !important;
+}
+body.trivia-v2 .quiz-option:not([disabled]):hover,
+body.trivia-v2 .quiz-option.selected {
+    background-color: var(--qz-selected) !important;
+    background-image: none !important;
+    border-color: var(--qz-selected-line) !important;
+}
+body.trivia-v2 .quiz-option.selected .option-letter {
+    background-color: var(--qz-accent) !important;
+    color: var(--qz-on-accent) !important;
+    -webkit-text-fill-color: var(--qz-on-accent) !important;
+}
+body.trivia-v2 .quiz-option.correct {
+    background-color: var(--qz-good) !important;
+    background-image: none !important;
+    border-color: var(--qz-good-line) !important;
+}
+body.trivia-v2 .quiz-option.correct .option-letter {
+    background-color: #06703F !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+body.trivia-v2 .quiz-option.wrong {
+    background-color: var(--qz-bad) !important;
+    background-image: none !important;
+    border-color: var(--qz-bad-line) !important;
+}
+body.trivia-v2 .quiz-option.wrong .option-letter {
+    background-color: #BC372E !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+body.trivia-v2 .quiz-option.correct .option-text,
+body.trivia-v2 .quiz-option.wrong .option-text,
+body.trivia-v2 .quiz-option.selected .option-text,
+body.trivia-v2 .quiz-option:not([disabled]):hover .option-text {
+    color: var(--qz-ink) !important;
+    -webkit-text-fill-color: var(--qz-ink) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+}
+body.trivia-v2 .quiz-option.disabled {
+    opacity: 1 !important;
+    background-color: var(--qz-disabled) !important;
+    background-image: none !important;
+    border-color: var(--qz-line) !important;
+}
+body.trivia-v2 .quiz-option.disabled .option-text {
+    color: var(--qz-muted) !important;
+    -webkit-text-fill-color: var(--qz-muted) !important;
+}
+body.trivia-v2 .quiz-option.disabled.correct,
+body.trivia-v2 .quiz-option.disabled.wrong {
+    opacity: 1 !important;
+}
+body.trivia-v2 .quiz-option.disabled.correct {
+    background-color: var(--qz-good) !important;
+    border-color: var(--qz-good-line) !important;
+}
+body.trivia-v2 .quiz-option.disabled.wrong {
+    background-color: var(--qz-bad) !important;
+    border-color: var(--qz-bad-line) !important;
+}
+body.trivia-v2 .quiz-option.disabled.correct .option-text,
+body.trivia-v2 .quiz-option.disabled.wrong .option-text {
+    color: var(--qz-ink) !important;
+    -webkit-text-fill-color: var(--qz-ink) !important;
+}
+body.trivia-v2 .quiz-live-stat,
+body.trivia-v2 .quiz-live-stat b {
+    color: var(--qz-soft) !important;
+    -webkit-text-fill-color: var(--qz-soft) !important;
+    background-color: var(--qz-option) !important;
+    border-color: var(--qz-line) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    opacity: 1 !important;
+}
+body.trivia-v2 .quiz-submit-btn {
+    background-color: var(--qz-accent) !important;
+    background-image: none !important;
+    color: var(--qz-on-accent) !important;
+    -webkit-text-fill-color: var(--qz-on-accent) !important;
+    opacity: 1 !important;
+}
+body.trivia-v2 .quiz-submit-btn.is-correct {
+    background-color: #06703F !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+body.trivia-v2 .quiz-submit-btn.is-wrong {
+    background-color: #BC372E !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+body.trivia-v2 .quiz-submit-btn.is-expired,
+body.trivia-v2 .quiz-submit-btn.is-forfeit {
+    background-color: #8A6206 !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+body.trivia-v2 .quiz-submit-btn.is-warn {
+    background-color: var(--qz-bad) !important;
+    background-image: none !important;
+    color: var(--qz-ink) !important;
+    -webkit-text-fill-color: var(--qz-ink) !important;
+}
+body.trivia-v2 .quiz-submit-btn:disabled:not(.is-correct):not(.is-wrong):not(.is-expired):not(.is-forfeit) {
+    background-color: var(--qz-disabled) !important;
+    background-image: none !important;
+    color: var(--qz-muted) !important;
+    -webkit-text-fill-color: var(--qz-muted) !important;
+    opacity: 1 !important;
+}
+body.trivia-v2 .quiz-result-box {
+    background-color: var(--qz-top) !important;
+    background-image: none !important;
+    border-color: var(--qz-line) !important;
+    color: var(--qz-ink) !important;
+}
+body.trivia-v2 .quiz-result-box.is-correct { background-color: var(--qz-good) !important; border-color: var(--qz-good-line) !important; }
+body.trivia-v2 .quiz-result-box.is-wrong { background-color: var(--qz-bad) !important; border-color: var(--qz-bad-line) !important; }
+body.trivia-v2 .quiz-result-box.is-expired,
+body.trivia-v2 .quiz-result-box.is-forfeit { background-color: var(--qz-pts-bg) !important; border-color: var(--qz-warn) !important; }
+body.trivia-v2 .qr-headline,
+body.trivia-v2 .qr-correct,
+body.trivia-v2 .qr-explain,
+body.trivia-v2 .qr-next,
+body.trivia-v2 .results-screen h2,
+body.trivia-v2 .qz-scorering .inner .big,
+body.trivia-v2 .results-detail-box .rdv {
+    color: var(--qz-ink) !important;
+    -webkit-text-fill-color: var(--qz-ink) !important;
+}
+body.trivia-v2 .qr-next {
+    background-color: var(--qz-accent) !important;
+    background-image: none !important;
+    border-color: var(--qz-accent) !important;
+    color: var(--qz-on-accent) !important;
+    -webkit-text-fill-color: var(--qz-on-accent) !important;
+}
+body.trivia-v2 .qr-math,
+body.trivia-v2 .qr-reason,
+body.trivia-v2 .qr-streak,
+body.trivia-v2 .results-screen .result-pct,
+body.trivia-v2 .results-detail-box .rdl,
+body.trivia-v2 .qz-points-label,
+body.trivia-v2 .qz-scorering .inner .sub {
+    color: var(--qz-soft) !important;
+    -webkit-text-fill-color: var(--qz-soft) !important;
+}
+body.trivia-v2 .qz-points-earned {
+    color: var(--qz-points) !important;
+    -webkit-text-fill-color: var(--qz-points) !important;
+}
+body.trivia-v2 .results-detail-box {
+    background-color: var(--qz-option) !important;
+    background-image: none !important;
+    border-color: var(--qz-line) !important;
+}
+body.trivia-v2 .results-screen .btn-primary-action {
+    background-color: var(--qz-accent) !important;
+    background-image: none !important;
+    color: var(--qz-on-accent) !important;
+    -webkit-text-fill-color: var(--qz-on-accent) !important;
+}
+body.trivia-v2 .results-screen .btn-secondary-action {
+    background-color: var(--qz-option) !important;
+    background-image: none !important;
+    color: var(--qz-ink) !important;
+    -webkit-text-fill-color: var(--qz-ink) !important;
+    border-color: var(--qz-line) !important;
+}
+@media (max-width: 560px) {
+    body.trivia-v2 .option-text {
+        font-size: 16px !important;
+        font-weight: 600 !important;
+    }
+}
+html[data-tmr-theme="light"] body.trivia-v2.tmr-site-shell.tmr-dark .tv-tagline,
+html[data-tmr-theme="light"] body.trivia-v2.tmr-site-shell.tmr-dark .tv-tagline h1,
+html[data-tmr-theme="light"] body.trivia-v2.tmr-site-shell.tmr-dark .tv-tagline b {
+    color: #07182A !important;
+    -webkit-text-fill-color: #07182A !important;
+}
+html[data-tmr-theme="light"] body.trivia-v2.tmr-site-shell.tmr-dark .tv-intro p {
+    color: #2E4459 !important;
+    -webkit-text-fill-color: #2E4459 !important;
+}
+/* The light sheet paints every disabled button #07182A. That sits on the
+   green/red/gold result buttons (measured 2.9:1). These selectors outrank
+   html[data-tmr-theme="light"] body button:disabled. */
+html[data-tmr-theme="light"] body.trivia-v2.tmr-site-shell.tmr-dark button.quiz-submit-btn.is-correct:disabled,
+html[data-tmr-theme="light"] body.trivia-v2.tmr-site-shell.tmr-dark button.quiz-submit-btn.is-wrong:disabled,
+html[data-tmr-theme="light"] body.trivia-v2.tmr-site-shell.tmr-dark button.quiz-submit-btn.is-expired:disabled,
+html[data-tmr-theme="light"] body.trivia-v2.tmr-site-shell.tmr-dark button.quiz-submit-btn.is-forfeit:disabled {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
