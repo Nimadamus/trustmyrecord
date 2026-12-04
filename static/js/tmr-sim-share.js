@@ -101,11 +101,19 @@
     return out;
   }
 
+  function safeUrl(u, allowEspn) {
+    u = String(u == null ? '' : u);
+    if (/^\/(?!\/)/.test(u)) return u;
+    if (/^https:\/\/(www\.)?trustmyrecord\.com(\/|$|#|\?)/i.test(u)) return u;
+    if (allowEspn && /^https:\/\/a\.espncdn\.com\//i.test(u)) return u;
+    return '';
+  }
+
   function inflate(o) {
     if (!o || o.v !== 1) return null;
     function sd(x) {
       if (!x) return null;
-      return { abbr: x.a || '', name: x.n || x.a || '', score: x.c == null ? null : x.c, winProb: num(x.w), logo: x.l || '' };
+      return { abbr: x.a || '', name: x.n || x.a || '', score: x.c == null ? null : x.c, winProb: num(x.w), logo: safeUrl(x.l, 1) };
     }
     return {
       kind: o.k || 'game',
@@ -120,12 +128,12 @@
       away: sd(o.away),
       home: sd(o.home),
       projected: o.projected || null,
-      champion: o.champ ? { abbr: o.champ.a, name: o.champ.n, logo: o.champ.l || '' } : null,
+      champion: o.champ ? { abbr: o.champ.a, name: o.champ.n, logo: safeUrl(o.champ.l, 1) } : null,
       rows: (o.rows || []).map(function (r) {
-        return { abbr: r.a, name: r.n, stat: r.s, playoff: r.p, title: r.t, logo: r.l || '' };
+        return { abbr: r.a, name: r.n, stat: r.s, playoff: r.p, title: r.t, logo: safeUrl(r.l, 1) };
       }),
-      bracket: o.bracket || null,
-      page: o.page || null,
+      bracket: safeUrl(o.bracket) || null,
+      page: safeUrl(o.page) || null,
       params: o.params || null
     };
   }
