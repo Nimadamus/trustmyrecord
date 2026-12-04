@@ -319,6 +319,11 @@
    "game_id": 2026020449,
    "score": 42.9,
    "selected_at": "2026-12-03T03:50:01Z"
+  },
+  "2026-12-04": {
+   "game_id": 2026020461,
+   "score": 30.7,
+   "selected_at": "2026-12-04T02:50:04Z"
   }
  },
  "games": {
@@ -32422,7 +32427,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-04T00:20:04Z",
+     "at": "2026-12-04T02:50:04Z",
      "data": {
       "away": [
        {
@@ -32455,7 +32460,7 @@
      }
     },
     "model": {
-     "at": "2026-12-04T00:20:04Z",
+     "at": "2026-12-04T02:50:04Z",
      "data": {
       "drivers": [
        {
@@ -32542,7 +32547,12 @@
    },
    "date": "2026-12-03",
    "et_time": "7:00 PM",
-   "hash": "999c68413be42fc7",
+   "final": {
+    "away": 5,
+    "ended": "REG",
+    "home": 1
+   },
+   "hash": "53ef0e93741f4f92",
    "headline": "Devils vs. Senators Preview, Prediction, Stats and Trends",
    "home": "OTT",
    "logos": {
@@ -32661,10 +32671,638 @@
    },
    "slug": "devils-senators-hughes-vs-amadio",
    "start": "2026-12-04T00:00:00Z",
-   "state": "LIVE",
+   "state": "FINAL",
    "teaser": "The Devils are 7-3-0 in their last 10 games, with 40 goals for and 32 against.",
    "title": "Devils vs. Senators Prediction, Odds & Preview (Dec 3, 2026)",
-   "updated": "2026-12-04T00:20:04Z",
+   "updated": "2026-12-04T02:50:04Z",
+   "validation": null
+  },
+  "2026020461": {
+   "away": "CHI",
+   "cache": {
+    "goalies": {
+     "at": "2026-12-04T02:50:04Z",
+     "data": {
+      "away": {
+       "profile": null,
+       "reported_at": null,
+       "roster": [
+        {
+         "career": {
+          "gaa": 2.577064,
+          "gp": 7,
+          "record": "4-2-0",
+          "so": 1,
+          "sv": 0.901235
+         },
+         "catches": "L",
+         "current": {
+          "ga": 5,
+          "gaa": 2.5115,
+          "gp": 2,
+          "record": "2-0-0",
+          "sa": 51,
+          "so": 0,
+          "sv": 0.90196
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CHI/8482123.png",
+         "home": {
+          "ga": 7,
+          "gaa": 3.4506,
+          "gp": 2,
+          "record": "1-1-0",
+          "sa": 49,
+          "so": 0,
+          "sv": 0.85714
+         },
+         "id": 8482123,
+         "last_label": "2025-26",
+         "last_name": "Commesso",
+         "last_season": {
+          "ga": 7,
+          "gaa": 2.3113,
+          "gp": 3,
+          "record": "2-1-0",
+          "sa": 85,
+          "so": 1,
+          "sv": 0.91765
+         },
+         "name": "Drew Commesso",
+         "recent": [
+          {
+           "date": "2026-11-30",
+           "dec": "W",
+           "ga": 2,
+           "ha": "R",
+           "opp": "WPG",
+           "sa": 26,
+           "sv": 0.923077
+          },
+          {
+           "date": "2026-11-22",
+           "dec": "W",
+           "ga": 3,
+           "ha": "R",
+           "opp": "VAN",
+           "sa": 25,
+           "sv": 0.88
+          },
+          {
+           "date": "2026-03-09",
+           "dec": "W",
+           "ga": 2,
+           "ha": "H",
+           "opp": "UTA",
+           "sa": 25,
+           "sv": 0.92
+          },
+          {
+           "date": "2026-01-10",
+           "dec": "W",
+           "ga": 0,
+           "ha": "R",
+           "opp": "NSH",
+           "sa": 36,
+           "sv": 1.0
+          },
+          {
+           "date": "2026-01-09",
+           "dec": "L",
+           "ga": 5,
+           "ha": "H",
+           "opp": "WSH",
+           "sa": 24,
+           "sv": 0.791667
+          }
+         ],
+         "road": {
+          "ga": 0,
+          "gaa": 0.0,
+          "gp": 1,
+          "record": "1-0-0",
+          "sa": 36,
+          "so": 1,
+          "sv": 1.0
+         },
+         "split_label": "2025-26",
+         "vs": null,
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 2.871086,
+          "gp": 172,
+          "record": "78-69-21",
+          "so": 8,
+          "sv": 0.902454
+         },
+         "catches": "L",
+         "current": {
+          "ga": 68,
+          "gaa": 3.1538,
+          "gp": 22,
+          "record": "10-11-1",
+          "sa": 653,
+          "so": 0,
+          "sv": 0.89587
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CHI/8481519.png",
+         "home": {
+          "ga": 43,
+          "gaa": 2.8624,
+          "gp": 15,
+          "record": "8-6-1",
+          "sa": 448,
+          "so": 0,
+          "sv": 0.90402
+         },
+         "id": 8481519,
+         "last_label": "2025-26",
+         "last_name": "Knight",
+         "last_season": {
+          "ga": 155,
+          "gaa": 2.824,
+          "gp": 55,
+          "record": "19-25-11",
+          "sa": 1583,
+          "so": 3,
+          "sv": 0.90208
+         },
+         "name": "Spencer Knight",
+         "recent": [
+          {
+           "date": "2026-11-29",
+           "dec": "W",
+           "ga": 2,
+           "ha": "H",
+           "opp": "MIN",
+           "sa": 23,
+           "sv": 0.913043
+          },
+          {
+           "date": "2026-11-27",
+           "dec": "W",
+           "ga": 1,
+           "ha": "H",
+           "opp": "NYR",
+           "sa": 31,
+           "sv": 0.967742
+          },
+          {
+           "date": "2026-11-25",
+           "dec": "W",
+           "ga": 1,
+           "ha": "R",
+           "opp": "SEA",
+           "sa": 30,
+           "sv": 0.966667
+          },
+          {
+           "date": "2026-11-21",
+           "dec": "W",
+           "ga": 3,
+           "ha": "R",
+           "opp": "CGY",
+           "sa": 36,
+           "sv": 0.916667
+          },
+          {
+           "date": "2026-11-19",
+           "dec": "L",
+           "ga": 3,
+           "ha": "H",
+           "opp": "CBJ",
+           "sa": 32,
+           "sv": 0.90625
+          }
+         ],
+         "road": {
+          "ga": 25,
+          "gaa": 3.8233,
+          "gp": 7,
+          "record": "2-5-0",
+          "sa": 205,
+          "so": 0,
+          "sv": 0.87805
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 10,
+          "gaa": 2.527,
+          "gp": 4,
+          "record": "3-1-0",
+          "sa": 105,
+          "so": 0,
+          "sv": 0.90476
+         },
+         "vs_span": "2024-25 through 2026-27"
+        }
+       ],
+       "source": null,
+       "status": "unknown"
+      },
+      "home": {
+       "profile": null,
+       "reported_at": null,
+       "roster": [
+        {
+         "career": {
+          "gaa": 2.873473,
+          "gp": 385,
+          "record": "189-140-44",
+          "so": 19,
+          "sv": 0.902229
+         },
+         "catches": "L",
+         "current": {
+          "ga": 37,
+          "gaa": 4.6742,
+          "gp": 8,
+          "record": "3-4-1",
+          "sa": 248,
+          "so": 0,
+          "sv": 0.85081
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/STL/8476412.png",
+         "home": {
+          "ga": 21,
+          "gaa": 4.2877,
+          "gp": 5,
+          "record": "3-2-0",
+          "sa": 151,
+          "so": 0,
+          "sv": 0.86093
+         },
+         "id": 8476412,
+         "last_label": "2025-26",
+         "last_name": "Binnington",
+         "last_season": {
+          "ga": 128,
+          "gaa": 3.3278,
+          "gp": 41,
+          "record": "13-20-7",
+          "sa": 1010,
+          "so": 1,
+          "sv": 0.87327
+         },
+         "name": "Jordan Binnington",
+         "recent": [
+          {
+           "date": "2026-11-28",
+           "dec": "L",
+           "ga": 4,
+           "ha": "H",
+           "opp": "WSH",
+           "sa": 33,
+           "sv": 0.878788
+          },
+          {
+           "date": "2026-11-21",
+           "dec": "W",
+           "ga": 6,
+           "ha": "H",
+           "opp": "NJD",
+           "sa": 43,
+           "sv": 0.860465
+          },
+          {
+           "date": "2026-11-17",
+           "dec": "W",
+           "ga": 6,
+           "ha": "H",
+           "opp": "ANA",
+           "sa": 31,
+           "sv": 0.806452
+          },
+          {
+           "date": "2026-11-05",
+           "dec": "O",
+           "ga": 5,
+           "ha": "R",
+           "opp": "NJD",
+           "sa": 37,
+           "sv": 0.864865
+          },
+          {
+           "date": "2026-10-27",
+           "dec": "L",
+           "ga": 2,
+           "ha": "H",
+           "opp": "MTL",
+           "sa": 21,
+           "sv": 0.904762
+          }
+         ],
+         "road": {
+          "ga": 16,
+          "gaa": 5.3014,
+          "gp": 3,
+          "record": "0-2-1",
+          "sa": 97,
+          "so": 0,
+          "sv": 0.83505
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 15,
+          "gaa": 4.5794,
+          "gp": 4,
+          "record": "2-1-0",
+          "sa": 93,
+          "so": 0,
+          "sv": 0.83871
+         },
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 2.623129,
+          "gp": 135,
+          "record": "70-42-12",
+          "so": 10,
+          "sv": 0.910036
+         },
+         "catches": "L",
+         "current": {
+          "ga": 48,
+          "gaa": 2.3908,
+          "gp": 20,
+          "record": "11-7-2",
+          "sa": 581,
+          "so": 2,
+          "sv": 0.91738
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/STL/8480981.png",
+         "home": {
+          "ga": 27,
+          "gaa": 2.686,
+          "gp": 10,
+          "record": "6-3-1",
+          "sa": 304,
+          "so": 0,
+          "sv": 0.91118
+         },
+         "id": 8480981,
+         "last_label": "2025-26",
+         "last_name": "Hofer",
+         "last_season": {
+          "ga": 114,
+          "gaa": 2.6061,
+          "gp": 46,
+          "record": "24-13-5",
+          "sa": 1250,
+          "so": 6,
+          "sv": 0.9088
+         },
+         "name": "Joel Hofer",
+         "recent": [
+          {
+           "date": "2026-12-02",
+           "dec": "L",
+           "ga": 3,
+           "ha": "H",
+           "opp": "PIT",
+           "sa": 28,
+           "sv": 0.892857
+          },
+          {
+           "date": "2026-11-27",
+           "dec": "W",
+           "ga": 3,
+           "ha": "H",
+           "opp": "DAL",
+           "sa": 28,
+           "sv": 0.892857
+          },
+          {
+           "date": "2026-11-25",
+           "dec": "O",
+           "ga": 2,
+           "ha": "R",
+           "opp": "NYI",
+           "sa": 29,
+           "sv": 0.931034
+          },
+          {
+           "date": "2026-11-22",
+           "dec": "W",
+           "ga": 4,
+           "ha": "H",
+           "opp": "EDM",
+           "sa": 31,
+           "sv": 0.870968
+          },
+          {
+           "date": "2026-11-19",
+           "dec": "W",
+           "ga": 2,
+           "ha": "R",
+           "opp": "PIT",
+           "sa": 33,
+           "sv": 0.939394
+          }
+         ],
+         "road": {
+          "ga": 21,
+          "gaa": 2.0948,
+          "gp": 10,
+          "record": "5-4-1",
+          "sa": 277,
+          "so": 2,
+          "sv": 0.92419
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 15,
+          "gaa": 3.1481,
+          "gp": 5,
+          "record": "3-2-0",
+          "sa": 131,
+          "so": 0,
+          "sv": 0.8855
+         },
+         "vs_span": "2024-25 through 2026-27"
+        }
+       ],
+       "source": null,
+       "status": "unknown"
+      }
+     }
+    },
+    "injuries": {
+     "at": "2026-12-04T02:50:04Z",
+     "data": {
+      "away": [
+       {
+        "date": "2026-11-21",
+        "name": "Bowen Byram",
+        "pos": "D",
+        "return": "2026-12-06",
+        "status": "Injured Reserve",
+        "type": "Upper Body"
+       },
+       {
+        "date": "2026-11-24",
+        "name": "Connor Bedard",
+        "pos": "C",
+        "return": "2027-03-23",
+        "status": "Injured Reserve",
+        "type": "Shoulder"
+       },
+       {
+        "date": "2026-11-27",
+        "name": "Patrick Kane",
+        "pos": "RW",
+        "return": "2026-12-06",
+        "status": "Injured Reserve",
+        "type": "Lower Body"
+       }
+      ],
+      "home": []
+     }
+    },
+    "model": {
+     "at": "2026-12-04T02:50:04Z",
+     "data": {
+      "drivers": [
+       {
+        "detail": "St. Louis Blues scored 0.4 more goals a game.",
+        "label": "Scoring"
+       },
+       {
+        "detail": "St. Louis Blues allowed 0.32 fewer goals a game.",
+        "label": "Defence"
+       },
+       {
+        "detail": "Joel Hofer (0.906) against Spencer Knight (0.899). Joel Hofer carries the better save percentage, which is worth about 0.15 of a goal in this projection.",
+        "label": "Goaltending"
+       },
+       {
+        "detail": "St. Louis Blues run a 19.7% power play against a 82.4% kill; Chicago Blackhawks run 21% against 78.9%. Roughly 3 and 2.3 power plays are expected.",
+        "label": "Special teams"
+       },
+       {
+        "detail": "Projected shots on goal of 28.1 for St. Louis Blues and 26.1 for Chicago Blackhawks, against a league average of 27.5.",
+        "label": "Shot volume"
+       }
+      ],
+      "goalies": {
+       "away": "Spencer Knight",
+       "home": "Joel Hofer"
+      },
+      "named_goalies": {},
+      "ot": 0.22,
+      "puckline": {
+       "away_minus_1_5": 0.164,
+       "home_minus_1_5": 0.461
+      },
+      "score": {
+       "away": 2.4,
+       "home": 3.54
+      },
+      "sims": 10000,
+      "so": 0.093,
+      "stats_season": "2025-26",
+      "total": {
+       "mean": 5.94,
+       "p10": 3,
+       "p25": 4,
+       "p50": 6,
+       "p75": 7,
+       "p90": 9
+      },
+      "version": "tmr-nhl-sim-1.1.0",
+      "win": {
+       "away": 0.313,
+       "home": 0.687
+      }
+     }
+    }
+   },
+   "date": "2026-12-04",
+   "et_time": "8:00 PM",
+   "hash": "05eda27f5e0d57bd",
+   "headline": "Blackhawks vs. Blues Preview, Prediction, Stats and Trends",
+   "home": "STL",
+   "logos": {
+    "away": "https://a.espncdn.com/i/teamlogos/nhl/500/chi.png",
+    "home": "https://a.espncdn.com/i/teamlogos/nhl/500/stl.png"
+   },
+   "long_date": "Friday, December 4, 2026",
+   "matchup": "Chicago Blackhawks at St. Louis Blues",
+   "names": {
+    "away": "Chicago Blackhawks",
+    "away_common": "Blackhawks",
+    "home": "St. Louis Blues",
+    "home_common": "Blues"
+   },
+   "odds": null,
+   "pt_time": "5:00 PM",
+   "published": "2026-12-04T02:50:04Z",
+   "records": {
+    "away": "12-14-2",
+    "home": "14-11-3"
+   },
+   "selection": {
+    "board": [
+     {
+      "id": 2026020461,
+      "matchup": "CHI at STL",
+      "score": 30.7
+     },
+     {
+      "id": 2026020460,
+      "matchup": "SJS at NYI",
+      "score": 18.9
+     },
+     {
+      "id": 2026020463,
+      "matchup": "SEA at ANA",
+      "score": 17.0
+     },
+     {
+      "id": 2026020462,
+      "matchup": "BUF at VAN",
+      "score": 8.3
+     }
+    ],
+    "factors": [
+     {
+      "detail": "Combined points percentage this season of 0.509",
+      "label": "Team quality",
+      "points": 8.7
+     },
+     {
+      "detail": "Combined points rate over the last ten of 0.750",
+      "label": "Recent form",
+      "points": 6.0
+     },
+     {
+      "detail": "Both clubs play in the Central Division",
+      "label": "Division game",
+      "points": 6
+     },
+     {
+      "detail": "Blackhawks and Blues",
+      "label": "Rivalry",
+      "points": 10
+     }
+    ],
+    "score": 30.7,
+    "selected_at": "2026-12-04T02:50:04Z",
+    "selected_pt": "December 3, 2026, 6:50 PM PT",
+    "slate_games": 4
+   },
+   "slug": "blackhawks-blues-kantserov-vs-buchnevich",
+   "start": "2026-12-05T01:00:00Z",
+   "state": "FUT",
+   "teaser": "The Blackhawks are 8-1-1 in their last 10 games, with 36 goals for and 26 against.",
+   "title": "Blackhawks vs. Blues Prediction, Odds & Preview (Dec 4, 2026)",
+   "updated": "2026-12-04T02:50:04Z",
    "validation": null
   }
  }
