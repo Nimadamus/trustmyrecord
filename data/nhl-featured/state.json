@@ -32690,7 +32690,7 @@
    "away": "CHI",
    "cache": {
     "goalies": {
-     "at": "2026-12-04T03:20:00Z",
+     "at": "2026-12-04T04:08:37Z",
      "data": {
       "away": {
        "name": "Drew Commesso",
@@ -32704,25 +32704,17 @@
         },
         "catches": "L",
         "current": {
-         "ga": 5,
-         "gaa": 2.5115,
-         "gp": 2,
+         "ga": 6,
+         "gaa": 2.4083,
+         "gp": 3,
          "record": "2-0-0",
-         "sa": 51,
+         "sa": 68,
          "so": 0,
-         "sv": 0.90196
+         "sv": 0.91176
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CHI/8482123.png",
-        "home": {
-         "ga": 7,
-         "gaa": 3.4506,
-         "gp": 2,
-         "record": "1-1-0",
-         "sa": 49,
-         "so": 0,
-         "sv": 0.85714
-        },
+        "home": null,
         "id": 8482123,
         "last_label": "2025-26",
         "last_name": "Commesso",
@@ -32737,6 +32729,15 @@
         },
         "name": "Drew Commesso",
         "recent": [
+         {
+          "date": "2026-12-03",
+          "dec": "ND",
+          "ga": 1,
+          "ha": "R",
+          "opp": "NSH",
+          "sa": 17,
+          "sv": 0.941176
+         },
          {
           "date": "2026-11-30",
           "dec": "W",
@@ -32772,27 +32773,18 @@
           "opp": "NSH",
           "sa": 36,
           "sv": 1.0
-         },
-         {
-          "date": "2026-01-09",
-          "dec": "L",
-          "ga": 5,
-          "ha": "H",
-          "opp": "WSH",
-          "sa": 24,
-          "sv": 0.791667
          }
         ],
         "road": {
-         "ga": 0,
-         "gaa": 0.0,
-         "gp": 1,
-         "record": "1-0-0",
-         "sa": 36,
-         "so": 1,
-         "sv": 1.0
+         "ga": 6,
+         "gaa": 2.4083,
+         "gp": 3,
+         "record": "2-0-0",
+         "sa": 68,
+         "so": 0,
+         "sv": 0.91176
         },
-        "split_label": "2025-26",
+        "split_label": "2026-27",
         "vs": null,
         "vs_span": "2024-25 through 2026-27"
        },
@@ -33032,7 +33024,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-04T02:50:04Z",
+     "at": "2026-12-04T04:08:37Z",
      "data": {
       "away": [
        {
@@ -33060,11 +33052,36 @@
         "type": "Lower Body"
        }
       ],
-      "home": []
+      "home": [
+       {
+        "date": "2026-10-10",
+        "name": "Dillon Dube",
+        "pos": "C",
+        "return": "2026-12-04",
+        "status": "Injured Reserve",
+        "type": "Neck"
+       },
+       {
+        "date": "2026-10-13",
+        "name": "Torey Krug",
+        "pos": "D",
+        "return": "2027-07-01",
+        "status": "Injured Reserve",
+        "type": "Ankle"
+       },
+       {
+        "date": "2026-09-30",
+        "name": "Tyler Tucker",
+        "pos": "D",
+        "return": "2026-12-12",
+        "status": "Injured Reserve",
+        "type": "Knee"
+       }
+      ]
      }
     },
     "model": {
-     "at": "2026-12-04T03:50:01Z",
+     "at": "2026-12-04T04:08:37Z",
      "data": {
       "drivers": [
        {
@@ -33095,37 +33112,62 @@
       "named_goalies": {
        "away": "Drew Commesso"
       },
-      "ot": 0.218,
+      "ot": 0.227,
       "puckline": {
-       "away_minus_1_5": 0.162,
-       "home_minus_1_5": 0.457
+       "away_minus_1_5": 0.156,
+       "home_minus_1_5": 0.448
       },
       "score": {
-       "away": 2.42,
-       "home": 3.55
+       "away": 2.31,
+       "home": 3.43
       },
       "sims": 10000,
-      "so": 0.093,
+      "so": 0.096,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.97,
+       "mean": 5.73,
        "p10": 3,
        "p25": 4,
-       "p50": 6,
+       "p50": 5,
        "p75": 7,
        "p90": 9
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.314,
-       "home": 0.686
+       "away": 0.315,
+       "home": 0.685
+      }
+     }
+    },
+    "odds": {
+     "at": "2026-12-04T04:08:37Z",
+     "data": {
+      "book": "DraftKings",
+      "ml": {
+       "away": 220,
+       "home": -275
+      },
+      "pl": {
+       "away": {
+        "point": 1.5,
+        "price": -114
+       },
+       "home": {
+        "point": -1.5,
+        "price": -104
+       }
+      },
+      "total": {
+       "over": 109,
+       "point": 6.5,
+       "under": -129
       }
      }
     }
    },
    "date": "2026-12-04",
    "et_time": "8:00 PM",
-   "hash": "16b8096c2495a816",
+   "hash": "74e9f644de99ca08",
    "headline": "Blackhawks vs. Blues Preview, Prediction, Stats and Trends",
    "home": "STL",
    "logos": {
@@ -33140,7 +33182,28 @@
     "home": "St. Louis Blues",
     "home_common": "Blues"
    },
-   "odds": null,
+   "odds": {
+    "book": "DraftKings",
+    "ml": {
+     "away": 220,
+     "home": -275
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -114
+     },
+     "home": {
+      "point": -1.5,
+      "price": -104
+     }
+    },
+    "total": {
+     "over": 109,
+     "point": 6.5,
+     "under": -129
+    }
+   },
    "pt_time": "5:00 PM",
    "published": "2026-12-04T02:50:04Z",
    "records": {
@@ -33202,7 +33265,7 @@
    "state": "FUT",
    "teaser": "The Blackhawks are 7-2-1 in their last 10 games, with 33 goals for and 30 against.",
    "title": "Blackhawks vs. Blues Prediction, Odds & Preview (Dec 4, 2026)",
-   "updated": "2026-12-04T03:50:01Z",
+   "updated": "2026-12-04T04:08:37Z",
    "validation": null
   }
  }
