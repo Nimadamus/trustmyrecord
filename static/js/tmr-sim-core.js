@@ -1224,7 +1224,10 @@
       }
     }, 'Go back to the team pickers');
 
-    add('Share result', '', function () {
+    add('Share Results', 'tmr-ss-launch', function () {
+      try {
+        if (global.TMRSimShare && app && app.lastResult && global.TMRSimShare.openLeague(app)) return;
+      } catch (e) { /* the link copy below still works */ }
       var url = global.location.href;
       try { var su = new URL(url); if (su.searchParams.get('seed')) { su.searchParams.set('shared', '1'); url = su.toString(); } } catch (e) { /* plain link */ }
       var boxScore = false;

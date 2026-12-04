@@ -434,6 +434,8 @@ ${NAV_RESERVE}
   </section>
 </main>
 <div class="foot wrap">TrustMyRecord ${esc(h1)} &middot; a model projection, not betting advice &middot; <a href="${url}#faq">FAQ</a></div>
+<link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=${assetV('static/css/tmr-sim-share.css')}">
+<script defer src="/static/js/tmr-sim-share.js?v=${assetV('static/js/tmr-sim-share.js')}"></script>
 <script defer src="/static/js/league-season-engine.js?v=${LS_ENGINE_V}"></script>
 <script defer src="/static/js/league-season-sim.js?v=${LS_SIM_V}"></script>
 <script defer src="/static/js/sim-run-gate.js" data-sport="${sport}_${mode}"></script>
@@ -696,6 +698,8 @@ ${nba ? '' : (() => { const e = nhlEvidence(inputs); return `    <h2>How far to 
   </section>
 </main>
 <div class="foot wrap">TrustMyRecord ${esc(h1)} &middot; a model projection, not betting advice &middot; <a href="${url}#faq">FAQ</a></div>
+<link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=${assetV('static/css/tmr-sim-share.css')}">
+<script defer src="/static/js/tmr-sim-share.js?v=${assetV('static/js/tmr-sim-share.js')}"></script>
 <script defer src="/static/js/league-season-engine.js?v=${LS_ENGINE_V}"></script>
 <script defer src="/static/js/league-season-sim.js?v=${LS_SIM_V}"></script>
 <script defer src="/static/js/playoff-bracket.js?v=${PB_JS_V}"></script>

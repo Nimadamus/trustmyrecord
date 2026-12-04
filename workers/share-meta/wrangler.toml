@@ -3,11 +3,12 @@ main = "worker.js"
 compatibility_date = "2026-07-01"
 workers_dev = false
 
-# Only two URL shapes reach this Worker. Everything else on the site is served
+# URL shapes that reach this Worker. Everything else on the site is served
 # straight from the origin and is never in its path.
 #   /pick*                  -> a shared individual pick (/pick/?id=<n>)
 #   /forum/thread/*         -> a shared individual reply (?post=<n>);
 #                              a plain thread URL is passed through untouched
+#   /sim/r*                 -> a shared simulation snapshot. Social tags only.
 #                              because the baked page already has its metadata.
 routes = [
   { pattern = "trustmyrecord.com/pick", zone_name = "trustmyrecord.com" },
@@ -27,4 +28,9 @@ routes = [
   { pattern = "www.trustmyrecord.com/nba-simulator/results/run*", zone_name = "trustmyrecord.com" },
   { pattern = "www.trustmyrecord.com/mlb-simulator/results/run*", zone_name = "trustmyrecord.com" },
   { pattern = "www.trustmyrecord.com/nhl-simulator/results/run*", zone_name = "trustmyrecord.com" },
+  # Snapshot share pages. Title, canonical and robots stay as the origin wrote them.
+  { pattern = "trustmyrecord.com/sim/r", zone_name = "trustmyrecord.com" },
+  { pattern = "trustmyrecord.com/sim/r/*", zone_name = "trustmyrecord.com" },
+  { pattern = "www.trustmyrecord.com/sim/r", zone_name = "trustmyrecord.com" },
+  { pattern = "www.trustmyrecord.com/sim/r/*", zone_name = "trustmyrecord.com" },
 ]

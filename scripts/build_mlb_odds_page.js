@@ -31,6 +31,15 @@ const UI = require('../static/js/league-season-sim.js');
 const H = require('./build_league_sim_pages.js');
 const SS = require('./mlb_season_state.js');
 
+const crypto = require('crypto');
+const { execFileSync } = require('child_process');
+function assetV(rel) {
+  let bytes;
+  try { bytes = execFileSync('git', ['show', `HEAD:${rel}`], { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); }
+  catch (e) { bytes = fs.readFileSync(path.join(ROOT, rel)); }
+  return crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+}
+
 const ROOT = path.resolve(__dirname, '..');
 const SITE = 'https://trustmyrecord.com';
 const URL = '/mlb-playoff-odds/';
@@ -458,6 +467,8 @@ ${H.NAV_RESERVE}
   </section>
 </main>
 <div class="foot wrap">TrustMyRecord MLB Playoff Odds &middot; a model projection, not betting advice &middot; <a href="${URL}#faq">FAQ</a></div>
+<link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=${assetV('static/css/tmr-sim-share.css')}">
+<script defer src="/static/js/tmr-sim-share.js?v=${assetV('static/js/tmr-sim-share.js')}"></script>
 ${done ? '' : `<script defer src="/static/js/league-season-engine.js"></script>
 <script defer src="/static/js/league-season-sim.js"></script>
 <script defer src="/static/js/sim-run-gate.js" data-sport="mlb_odds"></script>`}

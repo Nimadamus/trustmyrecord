@@ -280,6 +280,8 @@ ${P.data}
 <script defer src="/static/js/nfl-playoff-engine.js?v=${assetV('static/js/nfl-playoff-engine.js')}"></script>
 <script defer src="/static/js/nfl-season-project.js?v=${assetV('static/js/nfl-season-project.js')}"></script>
 <script defer src="/static/js/nfl-season-picks.js?v=${assetV('static/js/nfl-season-picks.js')}"></script>
+<link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=${assetV('static/css/tmr-sim-share.css')}">
+<script defer src="/static/js/tmr-sim-share.js?v=${assetV('static/js/tmr-sim-share.js')}"></script>
 <script defer src="/static/js/nfl-season-sim.js?v=${assetV('static/js/nfl-season-sim.js')}"></script>
 <script defer src="/static/js/playoff-bracket.js?v=${assetV('static/js/playoff-bracket.js')}"></script>
 <script defer src="/static/js/sim-run-gate.js?v=${assetV('static/js/sim-run-gate.js')}" data-sport="nfl_season"></script>

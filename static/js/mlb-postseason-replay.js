@@ -158,7 +158,7 @@
     }
     // The four clubs with a bye are in the Division Series by right.
     field.all.forEach(function (t) { if (t.seed <= 2) tally[t.abbr].ds = n; });
-    return { n: n, tally: tally };
+    return { n: n, tally: tally, seed: seed >>> 0 };
   }
 
   /* ------------------------------------------------------------------ page */
@@ -284,6 +284,7 @@
           + '<button type="button" class="mpr-btn gold" data-act="sim"' + (done ? ' disabled' : '') + '>Simulate the rest</button>'
           + '<button type="button" class="mpr-btn" data-act="odds">Run 10,000 postseasons</button>'
           + '<button type="button" class="mpr-btn" data-act="reset"' + (Object.keys(S.picks).length ? '' : ' disabled') + '>Start over</button>'
+          + ((champ || S.odds) ? '<button type="button" class="mpr-btn tmr-ss-launch" data-act="share">Share Results</button>' : '')
           + '</div>'
           + (champ ? '<p class="mpr-champ" role="status">Your World Series champion: ' + esc(champ.name) + '.</p>' : '')
           + '<div class="mpr-grid">' + cols.map(function (c, i) { return '<div class="mpr-col"><h3>' + ROUNDS[i] + '</h3>' + c + '</div>'; }).join('') + '</div>';
@@ -312,6 +313,35 @@
           S.picks = r.picks; S.odds = null; save(); render();
         } else if (act === 'reset') {
           S.picks = {}; S.detail = {}; S.odds = null; save(); render();
+        } else if (act === 'share') {
+          if (window.TMRSimShare) {
+            var settledNow = settle(field, list, S.picks);
+            var champNow = settledNow.winners.ws;
+            var shareRows = [];
+            if (S.odds && S.odds.tally) {
+              field.all.slice().sort(function (a, b) { return S.odds.tally[b.abbr].win - S.odds.tally[a.abbr].win; }).slice(0, 12).forEach(function (team) {
+                var o = S.odds.tally[team.abbr];
+                shareRows.push({ abbr: team.abbr, name: team.name, logo: logo(team), stat: pct(o.win / S.odds.n) + ' title', playoff: pct(o.ws / S.odds.n) + ' WS', title: '' });
+              });
+            } else {
+              list.forEach(function (s) {
+                var winner = settledNow.winners[s.id];
+                if (!winner) return;
+                shareRows.push({ abbr: winner.abbr, name: winner.name, logo: logo(winner), stat: s.r === 3 ? 'World Series' : 'series', playoff: S.detail[s.id] || '', title: '' });
+              });
+            }
+            window.TMRSimShare.open({
+              kind: 'playoff', sport: 'mlb',
+              title: (mount.getAttribute('data-season') || '') + ' MLB postseason',
+              headline: champNow ? (champNow.name + ' to win the World Series') : 'MLB postseason simulation',
+              champion: champNow ? { name: champNow.name, abbr: champNow.abbr, logo: logo(champNow) } : null,
+              sims: S.odds ? S.odds.n : null,
+              seed: S.odds && S.odds.seed != null ? String(S.odds.seed) : null,
+              rows: shareRows,
+              page: location.pathname || '/mlb-playoff-simulator/',
+              params: { picks: S.picks }
+            });
+          }
         } else if (act === 'odds') {
           // A finished bracket has nothing left to simulate, so the odds are for the open field.
           var full = list.every(function (s) { return S.picks[s.id]; });

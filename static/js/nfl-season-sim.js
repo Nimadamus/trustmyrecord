@@ -112,6 +112,9 @@
           settle(true);
           keepSave(['lsimTables', 'lsimStamp'], status.textContent);
           keepReveal('lsimTables');
+          if (window.TMRSimShare) {
+            window.TMRSimShare.remember('#nflSeason', window.TMRSimShare.fromSeasonResult('nfl', result, { seed: seed, kind: 'season' }));
+          }
         });
       }).catch(function () {
         status.textContent = 'The live schedule did not load. The projection above is the latest published one.';

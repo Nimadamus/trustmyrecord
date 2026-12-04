@@ -5,12 +5,10 @@
  *   - Public profiles (/u/<user>/) and forum threads (/forum/thread/<id>/<slug>/)
  *     are STATIC pages whose social metadata is baked by the existing Python
  *     prerenderers. This Worker does not touch them.
- *   - Individual picks (/pick/?id=<n>) and individual forum replies
- *     (/forum/thread/<id>/<slug>/?post=<n>) are unbounded in number and change
- *     the moment they are graded or posted, so baking them would mean either a
- *     stale preview or thousands of generated files. For those two cases only,
- *     this Worker rewrites the <head> of the origin response with per-item
- *     metadata read from /api/share/meta.
+ *   - Individual picks (/pick/?id=<n>), individual forum replies
+ *     (/forum/thread/<id>/<slug>/?post=<n>), archived simulations, and a
+ *     shared simulation snapshot (/sim/r/?d=<payload>) are unbounded, so this
+ *     Worker rewrites only the social tags a link preview reads.
  *
  * Non-negotiables encoded here:
  *   - FAIL OPEN. Any error, timeout, non-HTML response, non-GET method or
@@ -60,7 +58,92 @@ function resolveTarget(url) {
     return null;
   }
 
+  // SIM_SHARE_SNAPSHOT_20261204: the exact card is in ?d=. Decode it here.
+  // No API and no account. An unreadable payload fails open on the HTML page.
+  if (/^\/sim\/r\/?$/.test(path)) {
+    const card = decodePayload(params.get('d'));
+    if (!card) return null;
+    return { type: 'snap', id: 'snap', card, d: params.get('d') };
+  }
+  if (/^\/sim\/r\/card\.svg$/.test(path)) {
+    return { type: 'card', id: 'card', card: decodePayload(params.get('d')), d: params.get('d') };
+  }
+
   return null;
+}
+
+function b64urlDecode(s) {
+  const t = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+  const pad = t + '='.repeat((4 - (t.length % 4)) % 4);
+  const bytes = atob(pad);
+  try { return decodeURIComponent(escape(bytes)); } catch (err) { return bytes; }
+}
+
+function decodePayload(s) {
+  if (!s || String(s).length > 7500) return null;
+  try {
+    const o = JSON.parse(b64urlDecode(s));
+    if (!o || o.v !== 1) return null;
+    const side = (x) => x ? { abbr: x.a || '', name: x.n || x.a || '', score: x.c == null ? null : x.c, winProb: x.w, logo: x.l || '' } : null;
+    return {
+      kind: o.k || 'game', sport: o.s || '', sims: o.n, seed: o.seed, model: o.model,
+      title: o.title || '', headline: o.headline || '', spread: o.spread, total: o.total,
+      away: side(o.away), home: side(o.home),
+      champion: o.champ ? { abbr: o.champ.a, name: o.champ.n, logo: o.champ.l || '' } : null,
+      rows: (o.rows || []).map((r) => ({ abbr: r.a, name: r.n, stat: r.s, playoff: r.p, title: r.t })),
+    };
+  } catch (err) {
+    return null;
+  }
+}
+
+function sportLabel(s) {
+  return ({ nfl: 'NFL', nba: 'NBA', mlb: 'MLB', nhl: 'NHL' })[String(s || '').toLowerCase()] || String(s || '').toUpperCase();
+}
+
+function summaryFrom(card) {
+  if (card.kind === 'game' && card.away && card.home) {
+    const a = card.away, h = card.home;
+    const score = (a.score != null && h.score != null) ? `${a.abbr} ${a.score}, ${h.abbr} ${h.score}` : `${a.name} at ${h.name}`;
+    return `Simulated ${sportLabel(card.sport)}: ${score}`;
+  }
+  if (card.champion && card.champion.name) {
+    return `Simulated ${sportLabel(card.sport)} ${card.kind === 'playoff' ? 'playoffs' : 'season'}: ${card.champion.name}`;
+  }
+  return card.headline || card.title || 'TrustMyRecord simulation';
+}
+
+function snapMeta(card, requestUrl) {
+  const title = summaryFrom(card).slice(0, 180);
+  const d = requestUrl.searchParams.get('d') || '';
+  const page = requestUrl.origin + '/sim/r/?d=' + d;
+  const image = requestUrl.origin + '/sim/r/card.svg?d=' + d;
+  const imageOk = image.length < 2000;
+  return {
+    ok: true, type: 'snap', socialOnly: true, noGenericImage: true,
+    title, description: (title + '. Simulated result, not a real game. TrustMyRecord.com').slice(0, 300),
+    url: page, image: imageOk ? image : '', imageAlt: 'Simulated result, not a real game.',
+    ogType: 'article', twitterCard: imageOk ? 'summary_large_image' : 'summary',
+  };
+}
+
+function cardSvg(card) {
+  const title = esc(summaryFrom(card)).slice(0, 80);
+  let body = '';
+  if (card.kind === 'game' && card.away && card.home) {
+    body = `<text x="600" y="280" text-anchor="middle" fill="#f4f7fb" font-size="72" font-weight="800">${esc(card.away.score)}   ${esc(card.home.score)}</text>`
+      + `<text x="600" y="340" text-anchor="middle" fill="#d6b25e" font-size="28">${esc(card.away.abbr)} at ${esc(card.home.abbr)}</text>`;
+  } else {
+    (card.rows || []).slice(0, 6).forEach((r, i) => {
+      body += `<text x="72" y="${190 + i * 52}" fill="#e8eef7" font-size="24">${esc((r.name || r.abbr || '').slice(0, 32))}</text>`;
+    });
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">`
+    + `<rect width="1200" height="630" fill="#0c1c33"/><rect width="1200" height="8" fill="#d6b25e"/>`
+    + `<text x="56" y="58" fill="#d6b25e" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">TRUST MY RECORD</text>`
+    + `<text x="56" y="120" fill="#e8eef7" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700">${title}</text>`
+    + body
+    + `<text x="56" y="590" fill="#9fb3c8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20">Simulated result, not a real game. TrustMyRecord.com</text></svg>`;
 }
 
 async function fetchMeta(target) {
@@ -96,7 +179,7 @@ class HeadInjector {
 
   element(head) {
     const m = this.meta;
-    const image = m.image || 'https://trustmyrecord.com/static/og/og-home.png';
+    const image = m.image || (m.noGenericImage ? '' : 'https://trustmyrecord.com/static/og/og-home.png');
     // Canonical is the clean, parameter-free URL the API declares - never the
     // tagged link the visitor happened to click.
     const canonical = m.canonical || m.url || this.requestUrl;
@@ -109,27 +192,30 @@ class HeadInjector {
       `<link rel="canonical" href="${esc(canonical)}">`,
       `<meta name="robots" content="index, follow">`,
     ];
+    const imageTags = image ? [
+      `<meta property="og:image" content="${esc(image)}">`,
+      `<meta property="og:image:width" content="1200">`,
+      `<meta property="og:image:height" content="630">`,
+      `<meta property="og:image:alt" content="${esc(m.imageAlt || m.title)}">`,
+      `<meta name="twitter:image" content="${esc(image)}">`,
+      `<meta name="twitter:image:alt" content="${esc(m.imageAlt || m.title)}">`,
+    ] : [];
     const tags = pageTags.concat([
       `<meta property="og:site_name" content="TrustMyRecord">`,
       `<meta property="og:type" content="${esc(m.ogType || 'article')}">`,
       `<meta property="og:title" content="${esc(m.title)}">`,
       `<meta property="og:description" content="${esc(m.description)}">`,
       `<meta property="og:url" content="${esc(m.url || canonical)}">`,
-      `<meta property="og:image" content="${esc(image)}">`,
-      `<meta property="og:image:width" content="1200">`,
-      `<meta property="og:image:height" content="630">`,
-      `<meta property="og:image:alt" content="${esc(m.imageAlt || m.title)}">`,
-      `<meta name="twitter:card" content="${esc(m.twitterCard || 'summary_large_image')}">`,
+      `<meta name="twitter:card" content="${esc(image ? (m.twitterCard || 'summary_large_image') : 'summary')}">`,
       `<meta name="twitter:title" content="${esc(m.title)}">`,
       `<meta name="twitter:description" content="${esc(m.description)}">`,
-      `<meta name="twitter:image" content="${esc(image)}">`,
-      `<meta name="twitter:image:alt" content="${esc(m.imageAlt || m.title)}">`,
-    ]).join('\n');
+    ], imageTags).join('\n');
     head.append(`\n<!-- tmr-share-meta -->\n${tags}\n<!-- /tmr-share-meta -->\n`, { html: true });
   }
 }
 
 export default {
+  decodePayload,
   async fetch(request, env, ctx) {
     // Anything this Worker is not certain about goes straight to the origin.
     let originResponse;
@@ -140,6 +226,12 @@ export default {
 
       const url = new URL(request.url);
       const target = resolveTarget(url);
+      if (target && target.type === 'card') {
+        if (!target.card) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+        return new Response(cardSvg(target.card), {
+          headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-tmr-share-meta': 'card:snap' },
+        });
+      }
       originResponse = await fetch(request);
       if (!target) return originResponse;
 
@@ -147,7 +239,7 @@ export default {
       if (!contentType.includes('text/html')) return originResponse;
       if (!originResponse.ok) return originResponse;
 
-      const meta = await fetchMeta(target);
+      const meta = target.type === 'snap' ? snapMeta(target.card, url) : await fetchMeta(target);
       if (!meta) return originResponse;
 
       let rewriter = new HTMLRewriter();

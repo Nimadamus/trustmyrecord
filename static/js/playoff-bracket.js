@@ -445,6 +445,11 @@
       if (act === 'share') {
         if (btn.disabled) return;
         var url = location.origin + location.pathname + '#bracket=' + encode(state);
+        if (window.TMRSimShare) {
+          window.TMRSimShare.open(window.TMRSimShare.fromBracket(cfg, state, url));
+          say('Share this bracket. The link opens these exact picks.');
+          return;
+        }
         var done = function () { say('Link copied. Anyone who opens it sees this bracket.'); };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { say(url); });
         else say(url);

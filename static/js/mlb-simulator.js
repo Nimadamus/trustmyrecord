@@ -9020,6 +9020,13 @@
             b.addEventListener('click', handler);
             row.appendChild(b);
         }
+        add('shareResultsButton', 'Share Results', function () {
+            if (window.TMRSimShare && state.simulation) {
+                var card = window.TMRSimShare.fromMlb(state.simulation);
+                if (card) { window.TMRSimShare.open(card); return; }
+            }
+            copyText(shareTextFor(state.simulation), 'Result copied. Paste it anywhere; the link opens this exact game.');
+        });
         add('copyResultButton', 'Copy Result', function () { copyText(shareTextFor(state.simulation), 'Result copied. Paste it anywhere; the link opens this exact game.'); });
         add('copyShareLinkButton', 'Copy Share Link', function () { copyText(shareLinkFor(state.simulation), 'Share link copied.'); });
     }

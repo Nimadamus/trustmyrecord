@@ -212,6 +212,11 @@
     var ready = divs === 6 && state.world_series_champion;
     var btn = el('ss-lock-btn');
     if (btn && !locked) { btn.disabled = !ready; btn.title = ready ? '' : 'Pick all 6 division winners and a World Series champion to lock'; }
+    var shareBtn = el('ss-share-btn');
+    if (shareBtn) {
+      var anyPick = !!(state.world_series_champion || state.al_champion || state.nl_champion || Object.keys(state.division_winners).length || (state.wild_card_teams.AL || []).length || (state.wild_card_teams.NL || []).length);
+      shareBtn.disabled = !anyPick;
+    }
   }
   function pill(label, val, done) {
     return '<span class="ss-pill' + (done ? ' done' : '') + '"><i class="fas ' + (done ? 'fa-circle-check' : 'fa-circle') + '"></i>' + label + ' <b>' + val + '</b></span>';
@@ -416,6 +421,42 @@
     if (closed) showClosedState(null);
     var pub = el('ss-public-toggle');
     if (pub) pub.addEventListener('change', function () { state.is_public = pub.checked; });
+    var actions = el('ss-actions');
+    if (actions && !el('ss-share-btn')) {
+      var shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.id = 'ss-share-btn';
+      shareBtn.className = 'btn btn-outline tmr-ss-launch';
+      shareBtn.textContent = 'Share Results';
+      shareBtn.disabled = true;
+      shareBtn.addEventListener('click', function () {
+        if (!window.TMRSimShare || shareBtn.disabled) return;
+        var rows = [];
+        Object.keys(state.division_winners).forEach(function (k) {
+          var a = state.division_winners[k];
+          if (a) rows.push({ abbr: a, name: nameOf(a), stat: k, playoff: '', title: '' });
+        });
+        ['AL', 'NL'].forEach(function (lg) {
+          (state.wild_card_teams[lg] || []).forEach(function (a) {
+            if (a) rows.push({ abbr: a, name: nameOf(a), stat: lg + ' wild card', playoff: '', title: '' });
+          });
+        });
+        if (state.al_champion) rows.push({ abbr: state.al_champion, name: nameOf(state.al_champion), stat: 'AL champion', playoff: '', title: '' });
+        if (state.nl_champion) rows.push({ abbr: state.nl_champion, name: nameOf(state.nl_champion), stat: 'NL champion', playoff: '', title: '' });
+        var champ = state.world_series_champion;
+        window.TMRSimShare.open({
+          kind: 'season',
+          sport: 'mlb',
+          title: SEASON + ' MLB season picks',
+          headline: champ ? (nameOf(champ) + ' to win the World Series') : 'MLB season picks',
+          champion: champ ? { name: nameOf(champ), abbr: champ, logo: '' } : null,
+          rows: rows.slice(0, 16),
+          page: location.pathname,
+          params: { season: SEASON }
+        });
+      });
+      actions.appendChild(shareBtn);
+    }
     el('ss-lock-btn').addEventListener('click', function () {
       if (confirm('Lock your ' + SEASON + ' MLB season predictions? Once locked they are timestamped and cannot be changed.')) submit(true);
     });

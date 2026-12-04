@@ -430,6 +430,11 @@
             settle(true);
             keepSave(['lsimTables', 'lsimOdds', 'lsimBracket', 'lsimStamp'], status.textContent);
             keepReveal('lsimTables');
+            if (root.TMRSimShare) {
+              root.TMRSimShare.remember('#lsim', root.TMRSimShare.fromSeasonResult(sport, result, {
+                seed: seed, kind: mode === 'odds' ? 'playoff' : 'season'
+              }));
+            }
           }).catch(function () {
             status.textContent = 'The simulation did not finish. The projection above is the latest published one.';
             btn.disabled = false;
