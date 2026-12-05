@@ -33152,7 +33152,7 @@
    "away": "TBL",
    "cache": {
     "goalies": {
-     "at": "2026-12-05T07:20:00Z",
+     "at": "2026-12-05T13:01:39Z",
      "data": {
       "away": {
        "profile": null,
@@ -33694,7 +33694,7 @@
      }
     },
     "model": {
-     "at": "2026-12-05T12:50:00Z",
+     "at": "2026-12-05T13:01:39Z",
      "data": {
       "drivers": [
        {
@@ -33725,18 +33725,18 @@
       "named_goalies": {},
       "ot": 0.233,
       "puckline": {
-       "away_minus_1_5": 0.263,
-       "home_minus_1_5": 0.334
+       "away_minus_1_5": 0.264,
+       "home_minus_1_5": 0.33
       },
       "score": {
-       "away": 2.96,
-       "home": 3.23
+       "away": 2.99,
+       "home": 3.25
       },
       "sims": 10000,
-      "so": 0.102,
+      "so": 0.104,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6.2,
+       "mean": 6.24,
        "p10": 3,
        "p25": 5,
        "p50": 6,
@@ -33745,15 +33745,40 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.455,
-       "home": 0.545
+       "away": 0.459,
+       "home": 0.541
+      }
+     }
+    },
+    "odds": {
+     "at": "2026-12-05T13:01:39Z",
+     "data": {
+      "book": "DraftKings",
+      "ml": {
+       "away": 106,
+       "home": -129
+      },
+      "pl": {
+       "away": {
+        "point": 1.5,
+        "price": -236
+       },
+       "home": {
+        "point": -1.5,
+        "price": 190
+       }
+      },
+      "total": {
+       "over": -123,
+       "point": 5.5,
+       "under": 100
       }
      }
     }
    },
    "date": "2026-12-05",
    "et_time": "7:00 PM",
-   "hash": "d10b96457a9fb926",
+   "hash": "8fcfb23b2bd976b2",
    "headline": "Lightning vs. Senators Preview, Prediction, Stats and Trends",
    "home": "OTT",
    "logos": {
@@ -33768,7 +33793,28 @@
     "home": "Ottawa Senators",
     "home_common": "Senators"
    },
-   "odds": null,
+   "odds": {
+    "book": "DraftKings",
+    "ml": {
+     "away": 106,
+     "home": -129
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -236
+     },
+     "home": {
+      "point": -1.5,
+      "price": 190
+     }
+    },
+    "total": {
+     "over": -123,
+     "point": 5.5,
+     "under": 100
+    }
+   },
    "pt_time": "4:00 PM",
    "published": "2026-12-05T04:50:02Z",
    "records": {
@@ -33880,13 +33926,8 @@
    "state": "FUT",
    "teaser": "The Lightning are 6-4-0 in their last 10 games, with 28 goals for and 26 against.",
    "title": "Lightning vs. Senators Prediction, Odds & Preview (Dec 5, 2026)",
-   "updated": "2026-12-05T12:50:00Z",
-   "validation": {
-    "errors": [],
-    "warnings": [
-     "no current odds within 12 hours of puck drop"
-    ]
-   }
+   "updated": "2026-12-05T13:01:39Z",
+   "validation": null
   }
  }
 }
