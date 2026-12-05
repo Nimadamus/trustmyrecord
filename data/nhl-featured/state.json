@@ -32913,7 +32913,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-04T22:50:00Z",
+     "at": "2026-12-05T00:20:00Z",
      "data": {
       "away": [
        {
@@ -32941,11 +32941,20 @@
         "type": "Lower Body"
        }
       ],
-      "home": []
+      "home": [
+       {
+        "date": "2026-12-04",
+        "name": "Pavel Buchnevich",
+        "pos": "LW",
+        "return": "2026-12-06",
+        "status": "Out",
+        "type": "Upper Body"
+       }
+      ]
      }
     },
     "model": {
-     "at": "2026-12-04T22:20:01Z",
+     "at": "2026-12-05T00:20:00Z",
      "data": {
       "drivers": [
        {
@@ -32977,20 +32986,20 @@
        "away": "Drew Commesso",
        "home": "Joel Hofer"
       },
-      "ot": 0.216,
+      "ot": 0.219,
       "puckline": {
-       "away_minus_1_5": 0.133,
-       "home_minus_1_5": 0.489
+       "away_minus_1_5": 0.132,
+       "home_minus_1_5": 0.485
       },
       "score": {
-       "away": 2.19,
-       "home": 3.53
+       "away": 2.18,
+       "home": 3.5
       },
       "sims": 10000,
-      "so": 0.088,
+      "so": 0.096,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.72,
+       "mean": 5.68,
        "p10": 3,
        "p25": 4,
        "p50": 5,
@@ -33032,7 +33041,7 @@
    },
    "date": "2026-12-04",
    "et_time": "8:00 PM",
-   "hash": "08adaa9a29162987",
+   "hash": "3a07df6b9881616d",
    "headline": "Blackhawks vs. Blues Preview, Prediction, Stats and Trends",
    "home": "STL",
    "logos": {
@@ -33130,7 +33139,7 @@
    "state": "FUT",
    "teaser": "The Blackhawks are 7-2-1 in their last 10 games, with 33 goals for and 30 against.",
    "title": "Blackhawks vs. Blues Prediction, Odds & Preview (Dec 4, 2026)",
-   "updated": "2026-12-04T23:20:01Z",
+   "updated": "2026-12-05T00:20:00Z",
    "validation": null
   }
  }
