@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-aplus.css?v=8b894834b70c">
 <script defer src="/static/js/tmr-aplus.js?v=642522ce8b7c"></script>
-<link rel="stylesheet" href="/static/css/pending-a1201.css?v=1fa8d04f4db3">
+<link rel="stylesheet" href="/static/css/pending-a1201.css?v=ppchip1205">
 <script src="/static/js/pending-logos.js?v=b43d75c525de"></script>
 </head>
 <body class="tmr-site-shell tmr-ds-shell tmr-dark tmr-aplus" data-aplus="picks" data-tmr-route="my-pending-picks">
@@ -42,7 +42,7 @@
                 <p class="pending-subtitle">Locked picks waiting for final grading.</p>
             </div>
             <nav class="pending-actions" aria-label="Pending picks actions">
-                <a class="btn" href="/profile/">Profile</a>
+                <a class="btn pp-me" id="ppMe" href="/profile/"><span class="pp-me-ava" id="ppMeAva" hidden><img id="ppMeImg" alt="" width="34" height="34"></span><span class="pp-me-name" id="ppMeName">Profile</span></a>
                 <a class="btn btn-primary" href="/sportsbook/">Make Picks</a>
             </nav>
         </header>
@@ -741,6 +741,26 @@
     })();
     </script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.01ba85938e6a.js"></script>
+<script>
+/* PP_USER_CHIP_20261205: hero Profile button becomes the signed-in user's avatar + username (same avatar resolver as every other surface). */
+(function(){
+  function go(){
+    var S=window.TMRSession, u=S&&S.getCachedUser&&S.getCachedUser();
+    var name=u&&(u.username||'');
+    if(!name) return;
+    var a=document.getElementById('ppMe'); if(!a) return;
+    var base=(window.CONFIG&&window.CONFIG.api&&window.CONFIG.api.baseUrl)||'https://api.trustmyrecord.com/api';
+    var fb=base+'/users/'+encodeURIComponent(name)+'/avatar';
+    var img=document.getElementById('ppMeImg'), box=document.getElementById('ppMeAva');
+    img.onerror=function(){img.onerror=null;img.src=fb;};
+    img.src=u.avatar_url||u.avatarUrl||fb; box.hidden=false;
+    document.getElementById('ppMeName').textContent=u.display_name||u.displayName||name;
+    a.href='/u/'+encodeURIComponent(name)+'/';
+    a.setAttribute('aria-label','Your profile: '+name);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
+</script>
     <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>
 </body>
 </html>

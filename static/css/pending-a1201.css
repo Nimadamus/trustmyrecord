@@ -219,6 +219,15 @@ body[data-tmr-route="my-pending-picks"] .summary-strip .summary-hint { margin: 6
 .modal-msg { margin: 14px 0 0; font-size: 15px; font-weight: 700; line-height: 1.5; }
 .modal-msg.ok { color: #4BE3A0; } .modal-msg.err { color: #FF9A9A; }
 
+/* PP_USER_CHIP_20261205 */
+.btn.pp-me { gap: 10px; padding: 0 18px 0 6px; max-width: 280px; }
+.pp-me-ava { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; overflow: hidden; border: 1px solid rgba(159,203,255,.55); background: rgba(255,255,255,.1); }
+.pp-me-ava[hidden] { display: none; }
+.pp-me-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pp-me-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn.pp-me:has(.pp-me-ava[hidden]) { padding: 0 20px; }
+@media (max-width: 640px) { .btn.pp-me { max-width: none; } }
+
 @media print {
   body[data-tmr-route="my-pending-picks"] { background: #fff !important; }
   .pending-page { padding-top: 24px; }
