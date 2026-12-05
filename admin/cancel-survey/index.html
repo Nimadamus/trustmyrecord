@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Cancellation survey | TMR admin</title>
+<style>
+:root{--bg:#0b1220;--card:#121b2e;--line:#243250;--ink:#e8eef8;--mute:#9fb0cc;--accent:#2fd18b;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 14px 70px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+.mute{color:var(--mute)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+input,select,button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit}
+button{cursor:pointer;background:var(--accent);color:#04231a;border:0;font-weight:700}
+button.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}
+.tile,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font-size:26px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.row{display:grid;grid-template-columns:minmax(120px,40%) 1fr 36px;gap:8px;align-items:center;margin:5px 0;font-size:14px}
+.row i{display:block;height:10px;border-radius:5px;background:var(--accent)}
+.row span:last-child{text-align:right;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tablewrap{overflow-x:auto}
+.err{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cancellation survey</h1>
+  <div class="mute">Why TMR Pro members cancelled. Admin only.</div>
+  <div class="bar">
+    <input id="tok" type="password" placeholder="Admin token" autocomplete="off">
+    <select id="days"><option value="30">30 days</option><option value="90">90 days</option><option value="365" selected>1 year</option><option value="1000">All</option></select>
+    <button id="load">Load</button>
+    <button id="csv" class="sec">Download CSV</button>
+  </div>
+  <div id="err" class="err"></div>
+  <div id="out"></div>
+</div>
+<script>
+(function () {
+  var API = 'https://api.trustmyrecord.com/api/cancel-survey/admin';
+  var tok = document.getElementById('tok'), out = document.getElementById('out'), err = document.getElementById('err');
+  tok.value = localStorage.getItem('tmr_admin_token') || '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function get(path) {
+    return fetch(API + path, { headers: { 'x-admin-token': tok.value.trim() } }).then(function (r) {
+      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Admin token refused.' : 'Request failed (' + r.status + ').');
+      return r;
+    });
+  }
+  function label(map, k) { return map[k] || String(k).replace(/_/g, ' '); }
+  function labels(list) { var m = {}; (list || []).forEach(function (o) { m[o[0] || o.key || o] = o[1] || o.label || o; }); return m; }
+  function bars(title, items, map) {
+    var max = items.reduce(function (m, x) { return Math.max(m, x.count); }, 1);
+    return '<div class="card"><h2>' + esc(title) + '</h2>' + (items.length ? items.map(function (x) {
+      return '<div class="row"><span>' + esc(label(map, x.key)) + '</span><span><i style="width:' + Math.round(x.count / max * 100) + '%"></i></span><span>' + x.count + '</span></div>';
+    }).join('') : '<div class="mute">No answers yet.</div>') + '</div>';
+  }
+  function show(s, rows) {
+    var o = s.options || {}, m = {};
+    ['REASONS', 'PRICE_FEEL', 'FAIR_PRICE', 'FEATURES', 'WIN_BACK', 'ALTERNATIVE'].forEach(function (k) {
+      (o[k] || []).forEach(function (x) { if (Array.isArray(x)) m[x[0]] = x[1]; else if (x && x.key) m[x.key] = x.label; });
+    });
+    var rt = Object.keys(s.ratings || {}).map(function (k) { return { key: k, count: s.ratings[k].avg == null ? 0 : s.ratings[k].avg, n: s.ratings[k].n }; });
+    var h = '<div class="tiles">' +
+      '<div class="tile"><span class="mute">Responses</span><b>' + s.responses + '</b></div>' +
+      '<div class="tile"><span class="mute">Cancellations</span><b>' + s.cancellations_recorded + '</b></div>' +
+      '<div class="tile"><span class="mute">Response rate</span><b>' + (s.response_rate == null ? 'n/a' : s.response_rate + '%') + '</b></div>' +
+      '<div class="tile"><span class="mute">NPS</span><b>' + (s.nps == null ? 'n/a' : s.nps) + '</b></div></div>' +
+      '<div class="cols">' + bars('Main reason', s.reasons, m) + bars('Also played a part', s.other_reasons, m) + bars('Price felt', s.price_feel, m) + bars('Fair monthly price', s.fair_price, m) +
+      bars('Features used', s.features_used, m) + bars('Most valuable', s.best_feature, m) + bars('What would win them back', s.win_back, m) + bars('Doing instead', s.alternative, m) + bars('Free month status', s.reward, m) +
+      '<div class="card"><h2>Average rating (1 to 5)</h2>' + (rt.map(function (x) { return '<div class="row"><span>' + esc(label({}, x.key)) + '</span><span><i style="width:' + Math.round(x.count / 5 * 100) + '%"></i></span><span>' + (x.n ? x.count : 'n/a') + '</span></div>'; }).join('')) + '</div></div>' +
+      '<h2 style="margin-top:20px">Latest answers</h2><div class="card tablewrap"><table><thead><tr><th>Date</th><th>Member</th><th>Reason</th><th>In their words</th><th>Missing</th><th>NPS</th></tr></thead><tbody>' +
+      (rows.length ? rows.map(function (r) {
+        var a = r.answers || {};
+        return '<tr><td>' + esc(new Date(r.created_at).toLocaleDateString()) + '</td><td>' + esc(r.username) + '</td><td>' + esc(label(m, r.main_reason)) + '</td><td>' + esc(a.main_reason_detail) + '</td><td>' + esc(a.missing) + '</td><td>' + esc(r.nps) + '</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="mute">No responses yet.</td></tr>') + '</tbody></table></div>';
+    out.innerHTML = h;
+  }
+  function load() {
+    err.textContent = '';
+    localStorage.setItem('tmr_admin_token', tok.value.trim());
+    var d = document.getElementById('days').value;
+    Promise.all([get('/summary?days=' + d).then(function (r) { return r.json(); }), get('/responses?limit=100').then(function (r) { return r.json(); })])
+      .then(function (x) { show(x[0], x[1].rows || []); })
+      .catch(function (e) { err.textContent = e.message; });
+  }
+  document.getElementById('load').onclick = load;
+  document.getElementById('csv').onclick = function () {
+    err.textContent = '';
+    get('/responses?format=csv&limit=500').then(function (r) { return r.blob(); }).then(function (b) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'cancel-survey.csv'; document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function (e) { err.textContent = e.message; });
+  };
+  if (tok.value) load();
+})();
+</script>
+</body>
+</html>

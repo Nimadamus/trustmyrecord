@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Tell us why you left | TMR Pro | TrustMyRecord</title>
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1220;--card:#121b2e;--line:#243250;--ink:#e8eef8;--mute:#9fb0cc;--accent:#2fd18b;--accent-ink:#04231a;--warn:#ffb454;--bad:#ff6b6b}
+@media (prefers-color-scheme: light){:root{--bg:#f3f6fb;--card:#fff;--line:#d6deec;--ink:#14213a;--mute:#566684;--accent:#0f9d63;--accent-ink:#fff;--warn:#a85d00;--bad:#c62828}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 80px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.top a{color:var(--mute);text-decoration:none;font-size:14px}
+h1{font-size:28px;line-height:1.2;margin:8px 0 8px;font-weight:800}
+.lead{color:var(--mute);margin:0 0 18px}
+.gift{border:1px solid var(--accent);background:rgba(47,209,139,.08);border-radius:14px;padding:14px 16px;margin:0 0 20px}
+.gift b{color:var(--accent)}
+.gift small{display:block;color:var(--mute);margin-top:4px}
+.progress{height:6px;background:var(--line);border-radius:6px;margin:0 0 22px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px 16px 14px;margin:0 0 16px}
+legend{padding:0 6px;font-weight:700;font-size:15px}
+.q{font-weight:600;margin:0 0 4px}
+.help{color:var(--mute);font-size:13px;margin:0 0 10px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:0 0 8px;cursor:pointer;min-height:44px}
+.opt input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.opt:has(input:checked){border-color:var(--accent);background:rgba(47,209,139,.08)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.rate{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.rate:first-of-type{border-top:0}
+.rate span.n{flex:1;font-size:15px}
+.stars{display:flex;gap:6px}
+.stars label{position:relative}
+.stars input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.stars span{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;font-weight:700}
+.stars input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.stars input:focus-visible+span{outline:2px solid var(--ink)}
+.scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.scale label{position:relative}
+.scale input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.scale span{display:flex;height:40px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600}
+.scale input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-top:4px}
+@media(max-width:560px){.scale{grid-template-columns:repeat(6,1fr)}}
+textarea{width:100%;min-height:96px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical}
+textarea:focus{outline:2px solid var(--accent)}
+.count{color:var(--mute);font-size:12px;text-align:right}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+button.go{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:700 17px Inter,sans-serif;cursor:pointer}
+button.go[disabled]{opacity:.5;cursor:not-allowed}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0;min-height:1.2em}
+.note{color:var(--mute);font-size:13px;margin-top:12px}
+.done{text-align:center;padding:30px 10px}
+.done h1{color:var(--accent)}
+.box{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/premium/">&larr; TMR Pro</a><a href="/">TrustMyRecord</a></div>
+  <div id="root"><div class="box">Loading&hellip;</div></div>
+</div>
+<script src="/static/js/tmr-session.66e52858e490.js"></script>
+<script>
+(function () {
+  var API = 'https://api.trustmyrecord.com/api';
+  var S = window.TMRSession;
+  var root = document.getElementById('root');
+  var REASONS = [
+    ['too_expensive', 'It cost more than it was worth to me'],
+    ['inaccurate_or_untrustworthy', 'I did not trust the records or the numbers'],
+    ['missing_features', 'It was missing something I needed'],
+    ['not_enough_picks', 'Not enough picks, handicappers or sports I care about'],
+    ['hard_to_use', 'It was hard to use or understand'],
+    ['unused', 'I did not use it enough'],
+    ['found_alternative', 'I found something better'],
+    ['seasonal_or_temporary', 'I only needed it for a while'],
+    ['poor_support', 'I did not get the help I needed'],
+    ['other', 'Something else']
+  ];
+  var PRICE_FEEL = [['far_too_high', 'Far too high'], ['a_bit_high', 'A bit high'], ['fair', 'Fair'], ['a_bargain', 'A bargain']];
+  var FAIR_PRICE = [['under_5', 'Under $5'], ['5_to_9', '$5 to $9'], ['10_to_14', '$10 to $14'], ['15_to_19', '$15 to $19'], ['20_to_29', '$20 to $29'], ['30_plus', '$30 or more'], ['would_not_pay', 'I would not pay for this']];
+  var RATINGS = [['accuracy', 'Accuracy of the records and numbers'], ['ease_of_use', 'Ease of use'], ['depth_of_data', 'Depth of the data'], ['value_for_money', 'Value for the money'], ['mobile', 'Phone and tablet experience'], ['support', 'Help when I needed it']];
+  var FEATURES = [['handicapper_board', 'Handicapper board'], ['handicapper_profiles', 'Handicapper profiles'], ['record_verification', 'Record checking'], ['pick_alerts', 'Pick alerts'], ['consensus', 'Consensus picks'], ['simulators', 'Simulators'], ['bet_tracking', 'Bet tracking'], ['compare_tool', 'Compare tool'], ['research_exports', 'Research and exports'], ['none', 'I did not really use any']];
+  var WIN_BACK = [['lower_price', 'A lower price'], ['annual_discount', 'A yearly plan discount'], ['more_sports', 'More sports and leagues'], ['better_alerts', 'Better alerts'], ['more_handicappers', 'More handicappers'], ['better_mobile', 'A better phone experience'], ['fix_accuracy', 'More accurate, verified records'], ['more_detail', 'More detail on each handicapper'], ['nothing', 'Nothing, I am not coming back']];
+  var ALT = [['free_tools', 'Free tools and sites'], ['other_paid_service', 'Another paid service'], ['following_handicappers_directly', 'Following handicappers directly'], ['nothing_stopped_betting', 'Nothing, I stopped betting'], ['other', 'Something else']];
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function radios(name, list) { return list.map(function (o) { return '<label class="opt"><input type="radio" name="' + name + '" value="' + o[0] + '"><span>' + esc(o[1]) + '</span></label>'; }).join(''); }
+  function checks(name, list) { return list.map(function (o) { return '<label class="opt"><input type="checkbox" name="' + name + '" value="' + o[0] + '"><span>' + esc(o[1]) + '</span></label>'; }).join(''); }
+
+  function msg(title, body, link) {
+    root.innerHTML = '<div class="box"><h1 style="font-size:22px">' + esc(title) + '</h1><p class="lead">' + body + '</p>' + (link || '') + '</div>';
+  }
+
+  function render(st) {
+    var reward = st.reward_live
+      ? '<div class="gift"><b>One free month of TMR Pro</b> when you finish this survey.<small>Complimentary access for ' + st.reward_days + ' days. It does not renew and nothing is charged. You decide if you ever want to subscribe again.</small></div>'
+      : '<div class="gift"><b>Your answers matter.</b> Finish this survey and your free month of TMR Pro is saved to your account.<small>Complimentary access for ' + st.reward_days + ' days. It does not renew and nothing is charged.</small></div>';
+    root.innerHTML =
+      '<h1>Help us earn you back</h1><p class="lead">Your subscription is cancelled. About 4 minutes, honest answers only. We read every one.</p>' + reward +
+      '<div class="progress"><i id="bar"></i></div>' +
+      '<form id="f" novalidate>' +
+      '<fieldset><legend>1. Why you left</legend><p class="q">What was the main reason you cancelled?</p><p class="help">Pick one.</p>' + radios('main_reason', REASONS) +
+        '<p class="q" style="margin-top:14px">Anything else that played a part?</p><p class="help">Optional. Pick any.</p><div id="others">' + checks('other_reasons', REASONS) + '</div>' +
+        '<p class="q" style="margin-top:14px">Tell us more about your main reason.</p><textarea name="main_reason_detail" maxlength="1500" placeholder="Be specific. What happened, what did you expect?"></textarea><div class="count" data-for="main_reason_detail">0 / 20 minimum</div></fieldset>' +
+      '<fieldset><legend>2. Price and value</legend><p class="q">How did the price feel for what you got?</p>' + radios('price_feel', PRICE_FEEL) +
+        '<p class="q" style="margin-top:14px">What monthly price would feel fair?</p><div class="grid">' + radios('fair_price', FAIR_PRICE) + '</div></fieldset>' +
+      '<fieldset><legend>3. How we did</legend><p class="help">1 is poor, 5 is excellent.</p>' + RATINGS.map(function (r) {
+        return '<div class="rate"><span class="n">' + esc(r[1]) + '</span><div class="stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<label><input type="radio" name="r_' + r[0] + '" value="' + n + '" aria-label="' + esc(r[1]) + ' ' + n + '"><span>' + n + '</span></label>'; }).join('') + '</div></div>';
+      }).join('') + '</fieldset>' +
+      '<fieldset><legend>4. Features</legend><p class="q">Which did you use?</p><p class="help">Pick all that apply.</p><div class="grid">' + checks('features_used', FEATURES) + '</div>' +
+        '<p class="q" style="margin-top:14px">Which one was most valuable?</p><div class="grid">' + radios('best_feature', FEATURES.filter(function (x) { return x[0] !== 'none'; })) + '</div>' +
+        '<p class="q" style="margin-top:14px">What was missing, or did not work the way you expected?</p><textarea name="missing" maxlength="1500" placeholder="Features, data, sports, anything."></textarea><div class="count" data-for="missing">0 / 15 minimum</div></fieldset>' +
+      '<fieldset><legend>5. What would change your mind</legend><p class="q">What would bring you back?</p><p class="help">Pick all that apply.</p>' + checks('win_back', WIN_BACK) +
+        '<p class="q" style="margin-top:14px">What are you doing instead?</p>' + radios('alternative', ALT) + '</fieldset>' +
+      '<fieldset><legend>6. Last two</legend><p class="q">How likely are you to recommend TMR Pro to a friend?</p><div class="scale">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<label><input type="radio" name="nps" value="' + n + '" aria-label="' + n + ' out of 10"><span>' + n + '</span></label>'; }).join('') + '</div><div class="ends"><span>Not likely</span><span>Very likely</span></div>' +
+        '<p class="q" style="margin-top:14px">Anything else we should know?</p><textarea name="anything_else" maxlength="2000" placeholder="Optional"></textarea>' +
+        '<label class="opt" style="margin-top:10px"><input type="checkbox" name="may_contact"><span>You may email me about my answers. Never marketing.</span></label></fieldset>' +
+      '<div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>' +
+      '<button class="go" id="go" type="submit">Submit and claim my free month</button><div class="err" id="err" role="alert"></div>' +
+      '<p class="note">One free month per member. It is access only: no card charge, no automatic renewal. Your answers are used to improve TMR Pro and are read by the TrustMyRecord team.</p></form>';
+    wire();
+  }
+
+  function val(f, n) { var e = f.querySelector('[name="' + n + '"]:checked'); return e ? e.value : null; }
+  function many(f, n) { return Array.prototype.map.call(f.querySelectorAll('[name="' + n + '"]:checked'), function (e) { return e.value; }); }
+
+  function collect(f) {
+    var ratings = {};
+    RATINGS.forEach(function (r) { var v = val(f, 'r_' + r[0]); ratings[r[0]] = v ? Number(v) : null; });
+    var nps = val(f, 'nps');
+    return {
+      main_reason: val(f, 'main_reason'), other_reasons: many(f, 'other_reasons'),
+      main_reason_detail: f.main_reason_detail.value.trim(), price_feel: val(f, 'price_feel'), fair_price: val(f, 'fair_price'),
+      ratings: ratings, features_used: many(f, 'features_used'), best_feature: val(f, 'best_feature'),
+      missing: f.missing.value.trim(), win_back: many(f, 'win_back'), alternative: val(f, 'alternative'),
+      nps: nps === null ? null : Number(nps), anything_else: f.anything_else.value.trim(), may_contact: f.may_contact.checked, website: f.website.value
+    };
+  }
+  function problem(a) {
+    if (!a.main_reason) return 'Pick the main reason you cancelled.';
+    if (a.main_reason_detail.length < 20) return 'Tell us a bit more about your main reason (a full sentence).';
+    if (!a.price_feel) return 'Tell us how the price felt.';
+    if (!a.fair_price) return 'Pick the monthly price you would consider fair.';
+    for (var i = 0; i < RATINGS.length; i++) if (!a.ratings[RATINGS[i][0]]) return 'Please rate every area from 1 to 5.';
+    if (!a.features_used.length) return 'Pick the features you used, or "I did not really use any".';
+    if (a.missing.length < 15) return 'Tell us what was missing or did not work as expected.';
+    if (!a.win_back.length) return 'Pick what would bring you back, or "Nothing".';
+    if (!a.alternative) return 'Tell us what you are doing instead.';
+    if (a.nps === null) return 'Tell us how likely you are to recommend TMR Pro.';
+    return '';
+  }
+
+  function wire() {
+    var f = document.getElementById('f'), bar = document.getElementById('bar'), err = document.getElementById('err'), go = document.getElementById('go');
+    function progress() {
+      var a = collect(f), done = 0, total = 10;
+      done += a.main_reason ? 1 : 0; done += a.main_reason_detail.length >= 20 ? 1 : 0; done += a.price_feel ? 1 : 0; done += a.fair_price ? 1 : 0;
+      done += RATINGS.every(function (r) { return a.ratings[r[0]]; }) ? 1 : 0; done += a.features_used.length ? 1 : 0; done += a.missing.length >= 15 ? 1 : 0;
+      done += a.win_back.length ? 1 : 0; done += a.alternative ? 1 : 0; done += a.nps !== null ? 1 : 0;
+      bar.style.width = (done / total * 100) + '%';
+      Array.prototype.forEach.call(f.querySelectorAll('.count'), function (c) { var t = f[c.getAttribute('data-for')]; c.textContent = t.value.trim().length + ' / ' + (t.name === 'missing' ? 15 : 20) + ' minimum'; });
+    }
+    f.addEventListener('input', progress); f.addEventListener('change', function () {
+      var m = val(f, 'main_reason'); Array.prototype.forEach.call(f.querySelectorAll('[name="other_reasons"]'), function (c) { if (c.value === m) { c.checked = false; c.disabled = true; } else c.disabled = false; });
+      var none = f.querySelector('[name="features_used"][value="none"]'); progress();
+    });
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault(); err.textContent = '';
+      var a = collect(f), p = problem(a);
+      if (p) { err.textContent = p; return; }
+      go.disabled = true; go.textContent = 'Sending…';
+      S.authFetch(API + '/cancel-survey/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(a) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; }); })
+        .then(function (x) {
+          if (x.r.ok && x.b.ok) { thanks(x.b); return; }
+          err.textContent = x.b.error || 'Your answers were not saved. Please try again in a minute.';
+          go.disabled = false; go.textContent = 'Submit and claim my free month';
+        }).catch(function () { err.textContent = 'Your answers were not saved. Please try again in a minute.'; go.disabled = false; go.textContent = 'Submit and claim my free month'; });
+    });
+    progress();
+  }
+
+  function thanks(b) {
+    var until = b.access_until ? new Date(b.access_until).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+    root.innerHTML = '<div class="done box"><h1>Thank you</h1>' + (b.reward_status === 'granted'
+      ? '<p class="lead">Your free month is active. You have TMR Pro through <b>' + esc(until) + '</b>. It will not renew and you will not be charged.</p>'
+      : '<p class="lead">Your answers are saved and your free month is reserved. It will be added to your account when we switch it on. It will not renew and you will not be charged.</p>') +
+      '<p><a class="go" style="display:inline-block;padding:14px 22px;text-decoration:none;background:var(--accent);color:var(--accent-ink);border-radius:12px;font-weight:700" href="/pro/picks/">Open TMR Pro</a></p></div>';
+  }
+
+  if (!S) { msg('Please sign in', 'Sign in to the account you used for TMR Pro to take this survey.', '<p><a href="/">Go to sign in</a></p>'); return; }
+  S.authFetch(API + '/cancel-survey/status').then(function (r) { return r.json(); }).then(function (st) {
+    if (!st.enabled) return msg('This survey is not open yet', 'Please check back soon.', '');
+    if (st.eligible) return render(st);
+    var why = {
+      already_answered: 'You already completed this survey. Thank you.',
+      already_answered_on_billing_account: 'This billing account already completed the survey. Thank you.',
+      still_renewing: 'Your subscription is still active and renewing, so there is nothing to answer yet.',
+      no_recent_cancellation: 'We could not find a recent TMR Pro cancellation on this account.',
+      not_real_account: 'This survey is for member accounts.',
+      no_billing_account: 'We could not find a TMR Pro subscription on this account.'
+    };
+    msg('Survey not available', why[st.code] || 'This survey is not available on your account.', '<p><a href="/premium/">Back to TMR Pro</a></p>');
+  }).catch(function () { msg('Could not load the survey', 'Please try again in a minute.', ''); });
+})();
+</script>
+</body>
+</html>
