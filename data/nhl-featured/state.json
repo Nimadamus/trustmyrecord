@@ -33502,9 +33502,33 @@
      }
     },
     "injuries": {
-     "at": "2026-12-05T16:20:04Z",
+     "at": "2026-12-05T17:20:01Z",
      "data": {
       "away": [
+       {
+        "date": "2026-12-05",
+        "name": "Anthony Cirelli",
+        "pos": "C",
+        "return": "2026-12-07",
+        "status": "Out",
+        "type": "Undisclosed"
+       },
+       {
+        "date": "2026-12-05",
+        "name": "Nikita Kucherov",
+        "pos": "RW",
+        "return": "2026-12-07",
+        "status": "Out",
+        "type": "Undisclosed"
+       },
+       {
+        "date": "2026-12-05",
+        "name": "Sam O'Reilly",
+        "pos": "RW",
+        "return": "2026-12-07",
+        "status": "Out",
+        "type": "Undisclosed"
+       },
        {
         "date": "2026-12-05",
         "name": "Brandon Hagel",
@@ -33538,35 +33562,11 @@
         "type": "Lower Body"
        },
        {
-        "date": "2026-12-02",
+        "date": "2026-12-05",
         "name": "Victor Hedman",
         "pos": "D",
-        "return": "2026-12-05",
+        "return": "2026-12-07",
         "status": "Injured Reserve",
-        "type": "Undisclosed"
-       },
-       {
-        "date": "2026-12-03",
-        "name": "Anthony Cirelli",
-        "pos": "C",
-        "return": "2026-12-05",
-        "status": "Day-To-Day",
-        "type": "Undisclosed"
-       },
-       {
-        "date": "2026-12-03",
-        "name": "Nikita Kucherov",
-        "pos": "RW",
-        "return": "2026-12-05",
-        "status": "Day-To-Day",
-        "type": "Undisclosed"
-       },
-       {
-        "date": "2026-12-03",
-        "name": "Sam O'Reilly",
-        "pos": "RW",
-        "return": "2026-12-05",
-        "status": "Day-To-Day",
         "type": "Undisclosed"
        }
       ],
@@ -33583,7 +33583,7 @@
      }
     },
     "model": {
-     "at": "2026-12-05T16:50:00Z",
+     "at": "2026-12-05T17:20:01Z",
      "data": {
       "drivers": [
        {
@@ -33595,11 +33595,11 @@
         "label": "Defence"
        },
        {
-        "detail": "Linus Ullmark (0.898) against Andrei Vasilevskiy (0.905). Andrei Vasilevskiy carries the better save percentage, which is worth about 0.03 of a goal in this projection.",
+        "detail": "Linus Ullmark (0.898) against Andrei Vasilevskiy (0.905). Andrei Vasilevskiy carries the better save percentage, which is worth about 0.02 of a goal in this projection.",
         "label": "Goaltending"
        },
        {
-        "detail": "Ottawa Senators run a 17.7% power play against a 80.1% kill; Tampa Bay Lightning run 20.2% against 76.9%. Roughly 3.6 and 2.8 power plays are expected.",
+        "detail": "Ottawa Senators run a 17.7% power play against a 80.1% kill; Tampa Bay Lightning run 20.2% against 76.9%. Roughly 4.8 and 2.7 power plays are expected.",
         "label": "Special teams"
        },
        {
@@ -33614,30 +33614,30 @@
       "named_goalies": {
        "home": "Linus Ullmark"
       },
-      "ot": 0.239,
+      "ot": 0.247,
       "puckline": {
-       "away_minus_1_5": 0.248,
-       "home_minus_1_5": 0.339
+       "away_minus_1_5": 0.224,
+       "home_minus_1_5": 0.352
       },
       "score": {
-       "away": 2.82,
-       "home": 3.16
+       "away": 2.57,
+       "home": 3.05
       },
       "sims": 10000,
-      "so": 0.101,
+      "so": 0.106,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.97,
+       "mean": 5.62,
        "p10": 3,
        "p25": 4,
-       "p50": 6,
+       "p50": 5,
        "p75": 7,
        "p90": 9
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.442,
-       "home": 0.558
+       "away": 0.416,
+       "home": 0.584
       }
      }
     },
@@ -33669,7 +33669,7 @@
    },
    "date": "2026-12-05",
    "et_time": "7:00 PM",
-   "hash": "c689a7c48befd1f9",
+   "hash": "7d7d4e4a04285628",
    "headline": "Lightning vs. Senators Preview, Prediction, Stats and Trends",
    "home": "OTT",
    "logos": {
@@ -33817,7 +33817,7 @@
    "state": "FUT",
    "teaser": "The Lightning are 6-4-0 in their last 10 games, with 28 goals for and 26 against.",
    "title": "Lightning vs. Senators Prediction, Odds & Preview (Dec 5, 2026)",
-   "updated": "2026-12-05T16:50:00Z",
+   "updated": "2026-12-05T17:20:01Z",
    "validation": null
   }
  }
