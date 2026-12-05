@@ -2838,6 +2838,41 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 if (t) return l < 40 ? 'Total under 40' : l < 50 ? 'Total 40 to 49.5' : l < 200 ? 'Total 50 to 199.5' : 'Total 200 and up';
                 return l < 3 ? 'Line under 3' : l < 7 ? 'Line 3 to 6.5' : l < 10 ? 'Line 7 to 9.5' : 'Line 10 and up';
             });
+            var ov = R.overview || {}, D = R.dims || {};
+            if (ov.streaks) { tiles.push(tile('Longest win streak', 'W' + ov.streaks.longest_win, 'up')); tiles.push(tile('Longest loss streak', 'L' + ov.streaks.longest_loss, 'down')); tiles.push(tile('Streak now', esc(ov.streaks.current || 'n/a'))); }
+            if (ov.avg_odds != null) tiles.push(tile('Average odds', odds(ov.avg_odds)));
+            if (adv.push_rate != null) tiles.push(tile('Push rate', Number(adv.push_rate).toFixed(1) + '%'));
+            if (adv.clv && adv.clv.n) tiles.push(tile('Closing line value', signed(adv.clv.avg_pts, 2) + ' pts', adv.clv.avg_pts > 0 ? 'up' : 'down', 'beat the close ' + adv.clv.beat_pct + '% of ' + adv.clv.n));
+            if (ov.sports) tiles.push(tile('Sports covered', ov.sports));
+            if (ov.first_game) tiles.push(tile('First graded game', esc(day(ov.first_game))));
+            var Hs = H.slice().sort(function (a, b) { return Date.parse(a.game) - Date.parse(b.game); });
+            var eq = '';
+            if (Hs.length > 2) {
+                var c = 0, pk = 0, pts = [0], dd = [0];
+                Hs.forEach(function (x) { c += Number(x.pl) || 0; if (c > pk) pk = c; pts.push(c); dd.push(c - pk); });
+                var W = 1000, Ht = 200, n = pts.length - 1, mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts); if (mx === mn) { mx += 1; mn -= 1; }
+                var X = function (i) { return (i / n * W).toFixed(1); }, Y = function (v) { return (Ht - 8 - (v - mn) / (mx - mn) * (Ht - 16)).toFixed(1); };
+                var ln = pts.map(function (v, i) { return X(i) + ',' + Y(v); }).join(' ');
+                var dmn = Math.min.apply(null, dd) || -1, YD = function (v) { return (8 + (v / dmn) * (Ht - 16)).toFixed(1); };
+                var dl = dd.map(function (v, i) { return X(i) + ',' + YD(v); }).join(' ');
+                eq = '<div class="an-box an-chart"><div class="an-bh">Equity curve <span>' + n + ' graded picks, by game date</span><b class="' + unitsCls(pts[n]) + '">' + signed(pts[n]) + 'u</b></div>'
+                    + '<div class="an-cw"><div class="an-ax"><span>' + signed(mx, 1) + 'u</span><span>' + signed(mn, 1) + 'u</span></div><svg viewBox="0 0 ' + W + ' ' + Ht + '" preserveAspectRatio="none" class="an-svg" role="img" aria-label="Equity curve"><line x1="0" x2="' + W + '" y1="' + Y(0) + '" y2="' + Y(0) + '" class="an-zero" vector-effect="non-scaling-stroke"/><polyline points="' + ln + '" class="an-line ' + (pts[n] >= 0 ? 'pos' : 'neg') + '" vector-effect="non-scaling-stroke"/></svg></div>'
+                    + '<div class="an-bh" style="margin-top:10px">Drawdown from peak <span>worst ' + signed(Math.min.apply(null, dd)) + 'u</span></div>'
+                    + '<div class="an-cw"><div class="an-ax"><span>0u</span><span>' + signed(dmn, 1) + 'u</span></div><svg viewBox="0 0 ' + W + ' ' + Ht + '" preserveAspectRatio="none" class="an-svg" role="img" aria-label="Drawdown"><polygon points="0,' + YD(0) + ' ' + dl + ' ' + W + ',' + YD(0) + '" class="an-area neg"/><polyline points="' + dl + '" class="an-line neg" vector-effect="non-scaling-stroke"/></svg></div></div>';
+            }
+            var rl = '', r10 = R.rolling10 || [];
+            if (r10.length > 2) {
+                var vals = r10.map(function (x) { return Number(x.net) || 0; }), n2 = vals.length - 1, W2 = 1000, H2 = 160, m1 = Math.min.apply(null, vals.concat([0])), m2 = Math.max.apply(null, vals.concat([0])); if (m1 === m2) m2 += 1;
+                var X2 = function (i) { return (i / n2 * W2).toFixed(1); }, Y2 = function (v) { return (H2 - 8 - (v - m1) / (m2 - m1) * (H2 - 16)).toFixed(1); };
+                var lastr = r10[r10.length - 1];
+                rl = '<div class="an-box an-chart"><div class="an-bh">Rolling form, last 10 picks <span>units in each 10 pick window</span><b>' + lastr.w + '-' + lastr.l + (lastr.p ? '-' + lastr.p : '') + ' &middot; ' + signed(lastr.net) + 'u now</b></div>'
+                    + '<div class="an-cw"><div class="an-ax"><span>' + signed(m2, 1) + 'u</span><span>' + signed(m1, 1) + 'u</span></div><svg viewBox="0 0 ' + W2 + ' ' + H2 + '" preserveAspectRatio="none" class="an-svg" role="img" aria-label="Rolling ten pick units"><line x1="0" x2="' + W2 + '" y1="' + Y2(0) + '" y2="' + Y2(0) + '" class="an-zero" vector-effect="non-scaling-stroke"/><polyline points="' + vals.map(function (v, i) { return X2(i) + ',' + Y2(v); }).join(' ') + '" class="an-line ' + (lastr.net >= 0 ? 'pos' : 'neg') + '" vector-effect="non-scaling-stroke"/></svg></div></div>';
+            }
+            var sd = function (k, i) { return (D[k] || [])[i]; };
+            var haSport = rGroup(H, function (x) { var b = x.b || {}, s = sd('sp', b.sp), h = sd('ha', b.ha); return s && h ? s + ' · ' + h : null; });
+            var teamSplit = rGroup(H, function (x) { var b = x.b || {}, t = sd('tb', b.tb), h = sd('ha', b.ha); return t && h ? String(t).replace('|', ' · ') + ' · ' + h : null; });
+            var streakRows = []; ['sports', 'market_detail', 'weekday', 'home_away', 'over_under', 'fav_dog'].forEach(function (k) { (R[k] || []).forEach(function (d) { if (d.picks >= 8 && d.streaks) streakRows.push({ label: String(d.key).replace(/\|/g, ' · '), s: d.streaks, l10: d.last10 }); }); });
+            var stT = streakRows.length ? '<div class="an-box"><div class="an-bh">Streaks and form by category <span>8+ picks</span></div><table class="an-t"><thead><tr><th></th><th class="n">Best run</th><th class="n">Worst run</th><th class="n">Now</th><th class="n">Last 10</th></tr></thead><tbody>' + streakRows.slice(0, 18).map(function (z) { return '<tr><td class="an-l">' + esc(z.label) + '</td><td class="n up">W' + z.s.longest_win + '</td><td class="n down">L' + z.s.longest_loss + '</td><td class="n">' + esc(z.s.current || '') + '</td><td class="n">' + (z.l10 ? z.l10.w + '-' + z.l10.l + ' &middot; ' + signed(z.l10.net) + 'u' : 'n/a') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '';
             var all = [];
             [['Sport', 'sports'], ['Market', 'market_detail'], ['Odds range', 'odds_buckets'], ['Over or under', 'over_under'], ['Home or away', 'home_away'], ['Teams backed', 'teams_backing'], ['Teams faded', 'teams_fading'], ['Day', 'weekday'], ['Season', 'season'], ['Conference', 'conference_backing'], ['Division', 'division_backing'], ['After', 'after']].forEach(function (d) {
                 (R[d[1]] || []).forEach(function (x) { if (x.picks >= 8 && x.roi != null) all.push({ cat: d[0], d: x }); });
@@ -2847,7 +2882,10 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             var bestWorst = all.length >= 4 ? '<div class="an-box"><div class="an-bh">Best categories <span>8+ picks</span></div>' + bw(all.slice(0, 5)) + '</div><div class="an-box"><div class="an-bh">Worst categories <span>8+ picks</span></div>' + bw(all.slice(-5).reverse()) + '</div>' : '';
             return '<div class="an-kick" style="margin:18px 0 6px">Full research &middot; all ' + H.length + ' graded picks</div>'
                 + (tiles.length ? '<div class="an-tiles">' + tiles.join('') + '</div>' : '')
+                + eq + rl
                 + '<div class="an-grid">'
+                + dims(['Favorite or underdog', 'fav_dog']) + dims(['Odds ranges', 'odds_buckets']) + dims(['Day of week (full)', 'weekday']) + dims(['Month by month', 'month']) + dims(['Sport', 'sports'])
+                + rTable('Home vs away by sport', haSport, { limit: 16 }) + rTable('Team splits, home vs away', teamSplit, { limit: 16 }) + stT
                 + dims(['After a win or a loss', 'after']) + dims(['Home or away', 'home_away']) + dims(['Over or under', 'over_under']) + dims(['Plus money', 'plus_money'])
                 + dims(['Market by sport', 'market_detail'], 14) + dims(['By season', 'season'], 10)
                 + rTable('Bet timing before the game', timing, { order: tOrder, min: 2 }) + rTable('Day or night games (PT)', dn, { min: 2 }) + rTable('Unit size', unit, { min: 2 })
