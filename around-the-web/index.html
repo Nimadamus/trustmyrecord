@@ -1293,7 +1293,7 @@ var WD_ADJ=["Amber","Arctic","Ashen","Atlantic","Autumn","Azure","Birch","Bronze
       readUrl();
       render(false);
       /* signed in TMR Pro members go straight to their board */
-      try { if (localStorage.getItem("tmr_pro_member_hint")) { var c = document.getElementById("wddProCta"); c.textContent = "Open today’s pending picks"; c.href = "/pro/board/"; } } catch (e) {}
+      try { if (localStorage.getItem("tmr_pro_member_hint")) { var c = document.getElementById("wddProCta"); c.textContent = "Open today’s pending picks"; c.href = "/pro/picks/"; } } catch (e) {}
     });
   }
   document.addEventListener("click", function(e){

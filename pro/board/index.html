@@ -1340,7 +1340,7 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
                     <p id="proWelcomeText">Everything in TMR Pro is unlocked on your account. Open any tool below.</p>
                 </div>
                 <ol class="pd-onboard" id="pdOnboard" hidden>
-                    <li data-k="watchdog"><a href="#board"><b>Open the Watchdog</b></a> to see the pending picks outside handicappers have posted for upcoming games.</li>
+                    <li data-k="watchdog"><a href="/pro/picks/"><b>Open the Watchdog</b></a> to see the pending picks outside handicappers have posted for upcoming games.</li>
                     <li data-k="blp"><a href="/betlegend-pro/app/"><b>Use Bet Legend Pro</b></a> for deep historical matchup and situation research.</li>
                     <li data-k="sims"><a href="/sports-simulators/"><b>Run the simulators</b></a> as often as you like. There is no daily limit on your account.</li>
                     <li data-k="trends"><a href="/trendspotter/"><b>Open Trend Spotter</b></a> to see the units, ROI and prices behind any trend.</li>
@@ -1355,10 +1355,15 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
                     <p class="pd-recap-note" id="pdRecapNote"></p>
                 </section>
                 <div class="pd-grid">
-                    <a class="pd-card pd-card-lead" href="#board">
+                    <a class="pd-card pd-card-lead" href="/pro/picks/">
                         <span class="pd-card-k">Handicapper Watchdog</span>
                         <strong>Open Handicapper Watchdog</strong>
                         <span class="pd-card-d">Pending picks from tracked outside handicappers, each beside that handicapper's record, units and streak.</span>
+                    </a>
+                    <a class="pd-card" href="/pro/dashboard/">
+                        <span class="pd-card-k">My handicappers</span>
+                        <strong>My TMR Pro dashboard</strong>
+                        <span class="pd-card-d">The handicappers you follow and their current pending picks, plus everything in your plan.</span>
                     </a>
                     <a class="pd-card" href="/betlegend-pro/app/">
                         <span class="pd-card-k">Bet Legend Pro</span>
@@ -2152,7 +2157,7 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
                 + '<p class="wdv-sub">' + sub + '</p>'
                 + (lgs ? '<ul class="wdv-lgs">' + lgs + '</ul>' : '')
                 + (isMember ? '<a class="wdv-cta" href="/pro/picks/">Open the Leaderboard</a>'
-                    : '<a class="wdv-cta" href="/premium/?src=watchdog_board#pricing" onclick="try{window.proPulse(\'click\',\'watchdog_board\',\'pro\');sessionStorage.setItem(\'tmr_pro_entry\',\'watchdog_board\')}catch(e){}">Get TMR Pro</a><p class="wdv-note">$49.99/mo. Cancel any time.</p>')
+                    : '<a class="wdv-cta" href="/premium/?src=watchdog_board#pricing" onclick="try{window.proPulse(\'click\',\'watchdog_board\',\'pro\');sessionStorage.setItem(\'tmr_pro_entry\',\'watchdog_board\')}catch(e){}">Get TMR Pro</a><p class="wdv-note">$49.99/mo. Cancel any time.</p><p class="wdv-note"><a href="/web-watchdog/">What is Web Watchdog?</a></p>')
                 + (signedOut ? '<p class="wdv-note">Already a member? <a href="/login/?next=' + encodeURIComponent(location.pathname) + '">Log in</a></p>' : '')
                 + '</div>';
         }

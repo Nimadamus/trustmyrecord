@@ -819,7 +819,7 @@
           '<a href="/home/" role="menuitem">My Dashboard</a>' +  // MEMBER_HOME_20261101
           '<a href="/u/' + encodeURIComponent(name) + '/" role="menuitem">My Profile</a>' +
           '<a href="/account/settings/" role="menuitem">Account Settings</a>' +  // ACCOUNT_SETTINGS_20261115
-          '<a href="/premium/#dashboard" role="menuitem">TMR Pro Dashboard</a>' +
+          '<a href="/pro/dashboard/" role="menuitem">TMR Pro Dashboard</a>' +
           '<a href="/contact/" role="menuitem">Help &amp; Support</a>' +
           '<button type="button" class="v2nav-logout" role="menuitem" data-tmr-logout>Log Out</button>' +
         '</div>' +

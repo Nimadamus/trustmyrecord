@@ -536,7 +536,7 @@
       var ph = cardHead('crown', 'Your TMR Pro', 'You are a Pro member. Everything is unlocked.');
       ph.appendChild(link('mh2-pbtn', '/premium/?src=home', 'Plan & Billing →', 'pro_account'));
       pcard.appendChild(ph);
-      li(link(null, '/around-the-web/?src=home', 'Handicapper Watchdog', 'pro_watchdog'));
+      li(link(null, '/pro/dashboard/?src=home', 'Handicapper Watchdog', 'pro_watchdog'));
       li(link(null, '/' + d.sports[0] + '-simulator/?src=home_pro', 'Unlimited ' + SPORTS[d.sports[0]].label + ' runs', 'pro_sim'));
       li(el('span', null, 'BetLegend Pro included'));
       pcard.appendChild(ul);
@@ -550,7 +550,7 @@
       fh.appendChild(pb);
       pcard.appendChild(fh);
       if (used.length) pcard.appendChild(el('p', 'mh2-used', 'You have used today’s free ' + used.map(function (s) { return SPORTS[s].label; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' run' + (used.length > 1 ? 's' : '') + '.'));
-      li(el('span', null, 'Handicapper Watchdog board of graded handicappers outside TMR'));
+      li(link(null, '/web-watchdog/?src=home', 'Handicapper Watchdog board of graded handicappers outside TMR', 'watchdog_info'));
       li(el('span', null, 'Unlimited runs on every simulator'));
       li(el('span', null, 'BetLegend Pro included'));
       pcard.appendChild(ul);
