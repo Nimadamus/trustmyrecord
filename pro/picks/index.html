@@ -3429,6 +3429,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                         var until = x.b.access_until ? fmtDate(x.b.access_until) : '';
                         banner('Your subscription is cancelled. You keep TMR Pro until ' + (until || 'the end of the paid period') + ', and you will not be charged again. Thank you for telling us why.', 'good');
                         loadMe().then(drawAccount).catch(function () {});
+                        S.authFetch(API + '/cancel-survey/status').then(function (r) { return r.json(); }).then(function (st) { if (st && st.enabled && st.eligible) { setTimeout(function () { location.href = '/premium/survey/'; }, 1800); } }).catch(function () { });
                         return;
                     }
                     pcdErr.textContent = x.b.error || 'The cancellation did not go through. Please try again in a minute.';
