@@ -2775,7 +2775,85 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             if (anCache[key] && Date.now() - anCache[key].at < 5 * 60 * 1000) return Promise.resolve(anCache[key].h);
             return S.authFetch(API + '/pro/handicapper?key=' + encodeURIComponent(key)).then(function (r) {
                 return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'failed'); return j; });
-            }).then(function (h) { anCache[key] = { at: Date.now(), h: h }; return h; });
+            }).then(function (h) {
+                return S.authFetch(API + '/pro/handicapper/research?key=' + encodeURIComponent(key)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+                    .then(function (R) { h.research = R; anCache[key] = { at: Date.now(), h: h }; return h; });
+            });
+        }
+        /* WD_PRO_RESEARCH_20261204 (Nima: "make sure watchdog pro has all the stats and in depth analytics that my own tmr profile does"):
+           the research object adds every split the TMR profile has: market detail, over/under, home/away, teams, conferences, after a
+           win or loss, seasons, unit size, bet timing, day vs night, props by stat, period, by the number, advanced metrics, best and worst. */
+        function rAgg(rows) {
+            var a = { n: rows.length, w: 0, l: 0, p: 0, u: 0, risk: 0, ip: 0, ipn: 0 };
+            rows.forEach(function (x) { if (x.result === 'won') a.w++; else if (x.result === 'lost') a.l++; else a.p++; a.u += Number(x.pl) || 0; a.risk += Number(x.risk) || 0; });
+            a.u = Math.round(a.u * 100) / 100; return a;
+        }
+        function rLine(label, a, sub) {
+            var t = a.w + a.l, roi = a.risk ? 100 * a.u / a.risk : null;
+            return { label: label, n: a.n, rec: a.w + '-' + a.l + (a.p ? '-' + a.p : ''), win: t ? 100 * a.w / t : null, u: a.u, roi: roi, odds: sub == null ? null : sub };
+        }
+        function rFromDim(d) {
+            var t = d.w + d.l;
+            return { label: String(d.key).replace(/\|/g, ' \u00b7 '), n: d.picks, rec: d.w + '-' + d.l + (d.p ? '-' + d.p : ''), win: t ? 100 * d.w / t : null, u: d.net, roi: d.roi, odds: d.avg_odds };
+        }
+        function rTable(title, lines, o) {
+            o = o || {};
+            lines = lines.filter(function (x) { return x && x.n > 0; });
+            if (o.order) lines.sort(function (a, b) { return o.order.indexOf(a.label) - o.order.indexOf(b.label); }); else lines.sort(function (a, b) { return b.n - a.n; });
+            if (o.limit) lines = lines.slice(0, o.limit);
+            if (!lines.length || (o.min && lines.length < o.min)) return '';
+            return '<div class="an-box"><div class="an-bh">' + title + '</div><table class="an-t"><thead><tr><th></th><th>Record</th><th class="n">Win %</th><th class="n">Units</th><th class="n">ROI</th></tr></thead><tbody>'
+                + lines.map(function (x) {
+                    return '<tr><td class="an-l">' + esc(x.label) + '</td><td>' + x.rec + '</td><td class="n">' + (x.win == null ? 'n/a' : x.win.toFixed(1) + '%') + '</td><td class="n ' + unitsCls(x.u) + '">' + signed(x.u) + 'u</td><td class="n ' + unitsCls(x.u) + '">' + (x.roi == null ? 'n/a' : signed(x.roi, 1) + '%') + '</td></tr>';
+                }).join('') + '</tbody></table></div>';
+        }
+        function rGroup(rows, fn, order, limit, min) {
+            var g = anGroup(rows, fn);
+            return Object.keys(g).map(function (k) { return rLine(k, rAgg(g[k])); }).sort(function (a, b) { return b.n - a.n; });
+        }
+        function anResearch(R) {
+            if (!R || !Array.isArray(R.history) || !R.history.length) return '';
+            var H = R.history, dims = function (k, lim, min) { return rTable(k[0], (R[k[1]] || []).map(rFromDim), { limit: lim, min: min }); };
+            var adv = R.advanced || {}, tiles = [], tile = function (l, v, cls, sub) { return '<div class="an-tile"><span>' + l + '</span><b class="' + (cls || '') + '">' + v + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</div>'; };
+            if (adv.max_drawdown != null) tiles.push(tile('Max drawdown', signed(adv.max_drawdown) + 'u', 'down'));
+            if (adv.peak_units != null) tiles.push(tile('Peak units', signed(adv.peak_units) + 'u', 'up'));
+            if (adv.volatility != null) tiles.push(tile('Volatility', Number(adv.volatility).toFixed(2), '', adv.volatility_n ? 'per priced pick, n ' + adv.volatility_n : ''));
+            if (adv.avg_stake != null) tiles.push(tile('Avg stake', Number(adv.avg_stake).toFixed(2) + 'u'));
+            if (adv.avg_win_payout != null) tiles.push(tile('Avg win payout', Number(adv.avg_win_payout).toFixed(2) + 'u'));
+            if (adv.break_even && adv.break_even.needed_pct != null) tiles.push(tile('Break even', adv.break_even.needed_pct.toFixed(1) + '%', '', 'needs this win %, has ' + (adv.break_even.actual_pct == null ? 'n/a' : adv.break_even.actual_pct.toFixed(1) + '%')));
+            if (adv.z && adv.z.expected != null) tiles.push(tile('Wins vs expected', adv.z.wins + ' vs ' + Number(adv.z.expected).toFixed(1), adv.z.wins >= adv.z.expected ? 'up' : 'down', 'z ' + signed(adv.z.z, 2) + ', n ' + adv.z.n));
+            if (adv.unpriced) tiles.push(tile('Unpriced picks', adv.unpriced, '', 'in record, not in units'));
+            var rv = R.recent_vs_lifetime || {};
+            ['recent20', 'lifetime'].forEach(function (k) { var d = rv[k]; if (d && d.picks) tiles.push(tile(k === 'lifetime' ? 'Lifetime' : 'Last 20', d.w + '-' + d.l + (d.p ? '-' + d.p : '') + ' &middot; ' + signed(d.net) + 'u', d.net > 0 ? 'up' : d.net < 0 ? 'down' : '', d.roi == null ? '' : 'ROI ' + signed(d.roi, 1) + '%')); });
+            var PT = 'America/Los_Angeles';
+            var hrs = function (x) { var g = Date.parse(x.game), q = Date.parse(x.posted); return isNaN(g) || isNaN(q) ? null : (g - q) / 36e5; };
+            var timing = rGroup(H, function (x) { var h = hrs(x); return h == null ? null : h < 0 ? 'Posted after the start' : h < 1 ? 'Under 1 hour before' : h < 3 ? '1 to 3 hours before' : h < 12 ? '3 to 12 hours before' : h < 24 ? '12 to 24 hours before' : 'More than a day before'; });
+            var tOrder = ['More than a day before', '12 to 24 hours before', '3 to 12 hours before', '1 to 3 hours before', 'Under 1 hour before', 'Posted after the start'];
+            var dn = rGroup(H, function (x) { var t = new Date(x.game); if (isNaN(t)) return null; var h = Number(t.toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: PT })) % 24; return h >= 6 && h < 17 ? 'Day games (before 5 PM PT)' : 'Night games (5 PM PT on)'; });
+            var props = rGroup(H.filter(function (x) { return /^Player prop/i.test(x.market || ''); }), function (x) { return String(x.market).replace(/^Player prop:\s*/i, ''); });
+            var period = rGroup(H, function (x) { var m = String(x.market || ''); return /first half|1st half/i.test(m) ? 'First half' : /first 5/i.test(m) ? 'First 5 innings' : /quarter|1st q/i.test(m) ? 'Quarter' : /period/i.test(m) ? 'Period' : /^Player prop/i.test(m) ? null : 'Full game'; });
+            var unit = rGroup(H.filter(function (x) { return Number(x.risk) > 0; }), function (x) { var r = Number(x.risk); return r < 1 ? 'Under 1 unit' : r === 1 ? '1 unit' : r <= 2 ? 'Over 1 to 2 units' : 'Over 2 units'; });
+            var num = rGroup(H.filter(function (x) { return x.line != null && /^(Spread|Total|Run line|Puck line|First half spread|First half total|First 5 total)$/.test(x.market || ''); }), function (x) {
+                var l = Math.abs(Number(x.line)); if (isNaN(l)) return null; var t = /total/i.test(x.market);
+                if (t) return l < 40 ? 'Total under 40' : l < 50 ? 'Total 40 to 49.5' : l < 200 ? 'Total 50 to 199.5' : 'Total 200 and up';
+                return l < 3 ? 'Line under 3' : l < 7 ? 'Line 3 to 6.5' : l < 10 ? 'Line 7 to 9.5' : 'Line 10 and up';
+            });
+            var all = [];
+            [['Sport', 'sports'], ['Market', 'market_detail'], ['Odds range', 'odds_buckets'], ['Over or under', 'over_under'], ['Home or away', 'home_away'], ['Teams backed', 'teams_backing'], ['Teams faded', 'teams_fading'], ['Day', 'weekday'], ['Season', 'season'], ['Conference', 'conference_backing'], ['Division', 'division_backing'], ['After', 'after']].forEach(function (d) {
+                (R[d[1]] || []).forEach(function (x) { if (x.picks >= 8 && x.roi != null) all.push({ cat: d[0], d: x }); });
+            });
+            all.sort(function (a, b) { return b.d.roi - a.d.roi; });
+            var bw = function (arr) { return '<table class="an-t"><tbody>' + arr.map(function (z) { var x = rFromDim(z.d); return '<tr><td class="an-l">' + esc(z.cat) + ': ' + esc(x.label) + '</td><td>' + x.rec + '</td><td class="n ' + unitsCls(x.u) + '">' + signed(x.u) + 'u</td><td class="n ' + unitsCls(x.u) + '">' + signed(x.roi, 1) + '%</td></tr>'; }).join('') + '</tbody></table>'; };
+            var bestWorst = all.length >= 4 ? '<div class="an-box"><div class="an-bh">Best categories <span>8+ picks</span></div>' + bw(all.slice(0, 5)) + '</div><div class="an-box"><div class="an-bh">Worst categories <span>8+ picks</span></div>' + bw(all.slice(-5).reverse()) + '</div>' : '';
+            return '<div class="an-kick" style="margin:18px 0 6px">Full research &middot; all ' + H.length + ' graded picks</div>'
+                + (tiles.length ? '<div class="an-tiles">' + tiles.join('') + '</div>' : '')
+                + '<div class="an-grid">'
+                + dims(['After a win or a loss', 'after']) + dims(['Home or away', 'home_away']) + dims(['Over or under', 'over_under']) + dims(['Plus money', 'plus_money'])
+                + dims(['Market by sport', 'market_detail'], 14) + dims(['By season', 'season'], 10)
+                + rTable('Bet timing before the game', timing, { order: tOrder, min: 2 }) + rTable('Day or night games (PT)', dn, { min: 2 }) + rTable('Unit size', unit, { min: 2 })
+                + rTable('Player props by stat', props, { limit: 12 }) + rTable('Period', period, { min: 2 }) + rTable('By the number', num, { min: 2 })
+                + dims(['Teams backed', 'teams_backing'], 12) + dims(['Teams faded', 'teams_fading'], 12) + dims(['Conferences backed', 'conference_backing'], 10) + dims(['Divisions backed', 'division_backing'], 10)
+                + bestWorst + '</div>';
         }
         function anCompare(hA, rA, hB, st) {
             var allB = (hB.history && hB.history.length ? hB.history : hB.recent || []);
@@ -2897,7 +2975,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                     + anTable('Sport and bet type', anGroup(rows, function (x) { return x.league && x.bet_type ? x.league + ' ' + x.bet_type : null; }), null, 12)
                     + anTable('By month', mon, monKeys, 12)
                     + anTable('By weekday (PT)', wd, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
-                    + '</div>' : '<div class="an-empty">No graded picks in this selection yet.</div>')
+                    + '</div>' + anResearch(h.research) : '<div class="an-empty">No graded picks in this selection yet.</div>')
                 + (h.pending && h.pending.length ? '<div class="an-box"><div class="an-bh">Pending picks <span>' + h.pending.length + '</span></div><div class="an-pend">' + h.pending.map(function (p) {
                     return '<div class="an-pk"><div class="an-pkt"><span class="dk-lg">' + esc(p.league || '') + '</span><span>' + esc(kick(p.start)) + '</span></div><div class="an-pkm">' + esc(p.matchup || '') + '</div><div class="an-pks">' + pickLabel(p) + '</div><div class="an-pkx">' + esc(p.bet_type || 'Pick') + (p.units != null ? ' &middot; ' + esc(p.units) + 'u' : '')
                         + (p.home && p.away && /^(NFL|NBA|MLB|NHL)$/.test(String(p.league || '')) ? ' &middot; <a href="/betlegend-pro/app/?sport=' + esc(p.league) + '&amp;away=' + encodeURIComponent(p.away) + '&amp;home=' + encodeURIComponent(p.home) + '">Research in Bet Legend Pro</a>' : '') + '</div></div>';
