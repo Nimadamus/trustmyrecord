@@ -41,7 +41,7 @@
   var TOOLS = [
     ['/sports-simulators/', 'Simulators', '', '<rect x="5" y="26" width="9" height="16" rx="1.5"/><rect x="19.500" y="16" width="9" height="26" rx="1.5"/><rect x="34" y="6" width="9" height="36" rx="1.5"/>'],
     ['/betlegend-pro/', 'BetLegend Pro', 'gold', '<path d="M24 4a20 20 0 1 0 20 20h-5a15 15 0 1 1-15-15z"/><path d="M24 13a11 11 0 1 0 11 11h-5a6 6 0 1 1-6-6z"/><path d="M22 26l14-14 3 1 1 3-14 14z"/>'],
-    ['/premium/#watchdog', 'Watchdog', 'ln', '<circle cx="13" cy="30" r="8"/><circle cx="35" cy="30" r="8"/><path d="M21 30h6M9 23l4-13h6l2 12M39 23l-4-13h-6l-2 12"/>'],
+    ['/web-watchdog/', 'Watchdog', 'ln', '<circle cx="13" cy="30" r="8"/><circle cx="35" cy="30" r="8"/><path d="M21 30h6M9 23l4-13h6l2 12M39 23l-4-13h-6l-2 12"/>'],
     ['/tmr-coin/', 'TMR Coin', 'gold', '<ellipse cx="20" cy="12" rx="14" ry="6"/><path d="M6 17c0 3.300 6.300 6 14 6s14-2.700 14-6v5c0 3.300-6.300 6-14 6S6 25.300 6 22z"/><path d="M6 27c0 3.300 6.300 6 14 6s14-2.700 14-6v5c0 3.300-6.300 6-14 6S6 35.300 6 32z"/><circle cx="36" cy="34" r="9"/>'],
     ['/leaderboards/', 'Leaderboards', 'gold', '<path d="M13 5h22v5h8v6a8 8 0 0 1-8.400 8A11 11 0 0 1 27 31v6h6v6H15v-6h6v-6a11 11 0 0 1-7.600-7A8 8 0 0 1 5 16v-6h8zm0 9H9v2a4 4 0 0 0 4 4zm22 0v6a4 4 0 0 0 4-4v-2z"/>'],
     ['/tools/', 'Stats &amp; Trends', 'ln', '<path d="M6 42V30M17 42V22M28 42V26M39 42V14"/><path d="M5 20l11-9 10 5L42 4M33 4h9v9"/>']
