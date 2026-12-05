@@ -324,6 +324,11 @@
    "game_id": 2026020461,
    "score": 30.7,
    "selected_at": "2026-12-04T02:50:04Z"
+  },
+  "2026-12-05": {
+   "game_id": 2026020469,
+   "score": 45.8,
+   "selected_at": "2026-12-05T04:50:02Z"
   }
  },
  "games": {
@@ -32690,27 +32695,27 @@
    "away": "CHI",
    "cache": {
     "goalies": {
-     "at": "2026-12-05T00:50:00Z",
+     "at": "2026-12-05T04:50:02Z",
      "data": {
       "away": {
        "name": "Drew Commesso",
        "profile": {
         "career": {
-         "gaa": 2.533846,
-         "gp": 8,
-         "record": "4-2-0",
+         "gaa": 2.470295,
+         "gp": 9,
+         "record": "4-3-0",
          "so": 1,
-         "sv": 0.905028
+         "sv": 0.910377
         },
         "catches": "L",
         "current": {
-         "ga": 6,
-         "gaa": 2.4083,
-         "gp": 3,
-         "record": "2-0-0",
-         "sa": 68,
+         "ga": 8,
+         "gaa": 2.3031,
+         "gp": 4,
+         "record": "2-1-0",
+         "sa": 101,
          "so": 0,
-         "sv": 0.91176
+         "sv": 0.92079
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CHI/8482123.png",
@@ -32729,6 +32734,15 @@
         },
         "name": "Drew Commesso",
         "recent": [
+         {
+          "date": "2026-12-04",
+          "dec": "L",
+          "ga": 2,
+          "ha": "R",
+          "opp": "STL",
+          "sa": 33,
+          "sv": 0.939394
+         },
          {
           "date": "2026-12-03",
           "dec": "ND",
@@ -32764,28 +32778,27 @@
           "opp": "UTA",
           "sa": 25,
           "sv": 0.92
-         },
-         {
-          "date": "2026-01-10",
-          "dec": "W",
-          "ga": 0,
-          "ha": "R",
-          "opp": "NSH",
-          "sa": 36,
-          "sv": 1.0
          }
         ],
         "road": {
-         "ga": 6,
-         "gaa": 2.4083,
-         "gp": 3,
-         "record": "2-0-0",
-         "sa": 68,
+         "ga": 8,
+         "gaa": 2.3031,
+         "gp": 4,
+         "record": "2-1-0",
+         "sa": 101,
          "so": 0,
-         "sv": 0.91176
+         "sv": 0.92079
         },
         "split_label": "2026-27",
-        "vs": null,
+        "vs": {
+         "ga": 2,
+         "gaa": 2.0362,
+         "gp": 1,
+         "record": "0-1-0",
+         "sa": 33,
+         "so": 0,
+         "sv": 0.93939
+        },
         "vs_span": "2024-25 through 2026-27"
        },
        "reported_at": "2026-12-05T00:32:00.079Z",
@@ -32797,32 +32810,32 @@
        "name": "Joel Hofer",
        "profile": {
         "career": {
-         "gaa": 2.623129,
-         "gp": 135,
-         "record": "70-42-12",
-         "so": 10,
-         "sv": 0.910036
+         "gaa": 2.602505,
+         "gp": 136,
+         "record": "71-42-12",
+         "so": 11,
+         "sv": 0.910501
         },
         "catches": "L",
         "current": {
          "ga": 48,
-         "gaa": 2.3908,
-         "gp": 20,
-         "record": "11-7-2",
-         "sa": 581,
-         "so": 2,
-         "sv": 0.91738
+         "gaa": 2.2773,
+         "gp": 21,
+         "record": "12-7-2",
+         "sa": 600,
+         "so": 3,
+         "sv": 0.92
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/STL/8480981.png",
         "home": {
          "ga": 27,
-         "gaa": 2.686,
-         "gp": 10,
-         "record": "6-3-1",
-         "sa": 304,
-         "so": 0,
-         "sv": 0.91118
+         "gaa": 2.4429,
+         "gp": 11,
+         "record": "7-3-1",
+         "sa": 323,
+         "so": 1,
+         "sv": 0.91641
         },
         "id": 8480981,
         "last_label": "2025-26",
@@ -32838,6 +32851,15 @@
         },
         "name": "Joel Hofer",
         "recent": [
+         {
+          "date": "2026-12-04",
+          "dec": "W",
+          "ga": 0,
+          "ha": "H",
+          "opp": "CHI",
+          "sa": 19,
+          "sv": 1.0
+         },
          {
           "date": "2026-12-02",
           "dec": "L",
@@ -32873,15 +32895,6 @@
           "opp": "EDM",
           "sa": 31,
           "sv": 0.870968
-         },
-         {
-          "date": "2026-11-19",
-          "dec": "W",
-          "ga": 2,
-          "ha": "R",
-          "opp": "PIT",
-          "sa": 33,
-          "sv": 0.939394
          }
         ],
         "road": {
@@ -32896,12 +32909,12 @@
         "split_label": "2026-27",
         "vs": {
          "ga": 15,
-         "gaa": 3.1481,
-         "gp": 5,
-         "record": "3-2-0",
-         "sa": 131,
-         "so": 0,
-         "sv": 0.8855
+         "gaa": 2.602,
+         "gp": 6,
+         "record": "4-2-0",
+         "sa": 150,
+         "so": 1,
+         "sv": 0.9
         },
         "vs_span": "2024-25 through 2026-27"
        },
@@ -32913,9 +32926,17 @@
      }
     },
     "injuries": {
-     "at": "2026-12-05T00:20:00Z",
+     "at": "2026-12-05T04:50:02Z",
      "data": {
       "away": [
+       {
+        "date": "2026-12-05",
+        "name": "Kevin Korchinski",
+        "pos": "D",
+        "return": "2026-12-08",
+        "status": "Out",
+        "type": "Undisclosed"
+       },
        {
         "date": "2026-11-21",
         "name": "Bowen Byram",
@@ -32954,7 +32975,7 @@
      }
     },
     "model": {
-     "at": "2026-12-05T02:03:52Z",
+     "at": "2026-12-05T04:50:02Z",
      "data": {
       "drivers": [
        {
@@ -32986,20 +33007,20 @@
        "away": "Drew Commesso",
        "home": "Joel Hofer"
       },
-      "ot": 0.215,
+      "ot": 0.207,
       "puckline": {
-       "away_minus_1_5": 0.135,
-       "home_minus_1_5": 0.49
+       "away_minus_1_5": 0.129,
+       "home_minus_1_5": 0.507
       },
       "score": {
-       "away": 2.26,
+       "away": 2.18,
        "home": 3.62
       },
       "sims": 10000,
-      "so": 0.094,
+      "so": 0.091,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.88,
+       "mean": 5.8,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -33008,8 +33029,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.281,
-       "home": 0.719
+       "away": 0.273,
+       "home": 0.727
       }
      }
     },
@@ -33041,7 +33062,13 @@
    },
    "date": "2026-12-04",
    "et_time": "8:00 PM",
-   "hash": "2852cd0cd12f1426",
+   "final": {
+    "away": 0,
+    "ended": "REG",
+    "home": 3
+   },
+   "frozen": true,
+   "hash": "d6bf201042ed6607",
    "headline": "Blackhawks vs. Blues Preview, Prediction, Stats and Trends",
    "home": "STL",
    "logos": {
@@ -33115,10 +33142,766 @@
    },
    "slug": "blackhawks-blues-kantserov-vs-buchnevich",
    "start": "2026-12-05T01:00:00Z",
-   "state": "LIVE",
+   "state": "OFF",
    "teaser": "The Blackhawks are 7-2-1 in their last 10 games, with 33 goals for and 30 against.",
    "title": "Blackhawks vs. Blues Prediction, Odds & Preview (Dec 4, 2026)",
-   "updated": "2026-12-05T02:03:52Z",
+   "updated": "2026-12-05T04:50:02Z",
+   "validation": null
+  },
+  "2026020469": {
+   "away": "TBL",
+   "cache": {
+    "goalies": {
+     "at": "2026-12-05T04:50:02Z",
+     "data": {
+      "away": {
+       "profile": null,
+       "reported_at": null,
+       "roster": [
+        {
+         "career": {
+          "gaa": 3.078752,
+          "gp": 33,
+          "record": "12-12-5",
+          "so": 1,
+          "sv": 0.897843
+         },
+         "catches": "L",
+         "current": {
+          "ga": 24,
+          "gaa": 3.4012,
+          "gp": 7,
+          "record": "4-2-1",
+          "sa": 177,
+          "so": 0,
+          "sv": 0.86441
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/TBL/8483710.png",
+         "home": {
+          "ga": 15,
+          "gaa": 3.7752,
+          "gp": 4,
+          "record": "2-2-0",
+          "sa": 98,
+          "so": 0,
+          "sv": 0.84694
+         },
+         "id": 8483710,
+         "last_label": "2025-26",
+         "last_name": "Hildeby",
+         "last_season": {
+          "ga": 48,
+          "gaa": 2.8551,
+          "gp": 20,
+          "record": "5-7-4",
+          "sa": 548,
+          "so": 1,
+          "sv": 0.91241
+         },
+         "name": "Dennis Hildeby",
+         "recent": [
+          {
+           "date": "2026-11-27",
+           "dec": "L",
+           "ga": 6,
+           "ha": "H",
+           "opp": "OTT",
+           "sa": 21,
+           "sv": 0.714286
+          },
+          {
+           "date": "2026-11-22",
+           "dec": "L",
+           "ga": 5,
+           "ha": "H",
+           "opp": "BUF",
+           "sa": 27,
+           "sv": 0.814815
+          },
+          {
+           "date": "2026-11-12",
+           "dec": "W",
+           "ga": 1,
+           "ha": "R",
+           "opp": "CBJ",
+           "sa": 29,
+           "sv": 0.965517
+          },
+          {
+           "date": "2026-11-07",
+           "dec": "W",
+           "ga": 3,
+           "ha": "R",
+           "opp": "MIN",
+           "sa": 22,
+           "sv": 0.863636
+          },
+          {
+           "date": "2026-10-24",
+           "dec": "O",
+           "ga": 5,
+           "ha": "R",
+           "opp": "UTA",
+           "sa": 28,
+           "sv": 0.821429
+          }
+         ],
+         "road": {
+          "ga": 9,
+          "gaa": 2.9192,
+          "gp": 3,
+          "record": "2-0-1",
+          "sa": 79,
+          "so": 0,
+          "sv": 0.88608
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 8,
+          "gaa": 4.0632,
+          "gp": 2,
+          "record": "0-2-0",
+          "sa": 58,
+          "so": 0,
+          "sv": 0.86207
+         },
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 2.495952,
+          "gp": 618,
+          "record": "383-184-40",
+          "so": 42,
+          "sv": 0.916353
+         },
+         "catches": "L",
+         "current": {
+          "ga": 48,
+          "gaa": 2.4068,
+          "gp": 20,
+          "record": "13-6-1",
+          "sa": 486,
+          "so": 0,
+          "sv": 0.90123
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/TBL/8476883.png",
+         "home": {
+          "ga": 18,
+          "gaa": 1.8039,
+          "gp": 10,
+          "record": "8-2-0",
+          "sa": 231,
+          "so": 0,
+          "sv": 0.92208
+         },
+         "id": 8476883,
+         "last_label": "2025-26",
+         "last_name": "Vasilevskiy",
+         "last_season": {
+          "ga": 132,
+          "gaa": 2.3085,
+          "gp": 58,
+          "record": "39-15-4",
+          "sa": 1483,
+          "so": 2,
+          "sv": 0.91099
+         },
+         "name": "Andrei Vasilevskiy",
+         "recent": [
+          {
+           "date": "2026-12-02",
+           "dec": "W",
+           "ga": 1,
+           "ha": "R",
+           "opp": "MTL",
+           "sa": 22,
+           "sv": 0.954545
+          },
+          {
+           "date": "2026-11-28",
+           "dec": "W",
+           "ga": 1,
+           "ha": "R",
+           "opp": "FLA",
+           "sa": 17,
+           "sv": 0.941176
+          },
+          {
+           "date": "2026-11-25",
+           "dec": "L",
+           "ga": 2,
+           "ha": "H",
+           "opp": "CAR",
+           "sa": 29,
+           "sv": 0.931034
+          },
+          {
+           "date": "2026-11-19",
+           "dec": "W",
+           "ga": 1,
+           "ha": "H",
+           "opp": "EDM",
+           "sa": 23,
+           "sv": 0.956522
+          },
+          {
+           "date": "2026-11-17",
+           "dec": "W",
+           "ga": 2,
+           "ha": "H",
+           "opp": "WSH",
+           "sa": 27,
+           "sv": 0.925926
+          }
+         ],
+         "road": {
+          "ga": 30,
+          "gaa": 3.0105,
+          "gp": 10,
+          "record": "5-4-1",
+          "sa": 255,
+          "so": 0,
+          "sv": 0.88235
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 17,
+          "gaa": 2.8827,
+          "gp": 6,
+          "record": "3-3-0",
+          "sa": 164,
+          "so": 0,
+          "sv": 0.89634
+         },
+         "vs_span": "2024-25 through 2026-27"
+        }
+       ],
+       "source": null,
+       "status": "unknown"
+      },
+      "home": {
+       "profile": null,
+       "reported_at": null,
+       "roster": [
+        {
+         "career": {
+          "gaa": 3.041104,
+          "gp": 155,
+          "record": "68-54-20",
+          "so": 7,
+          "sv": 0.883589
+         },
+         "catches": "L",
+         "current": {
+          "ga": 34,
+          "gaa": 3.3974,
+          "gp": 12,
+          "record": "3-4-3",
+          "sa": 274,
+          "so": 0,
+          "sv": 0.87591
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/OTT/8481035.png",
+         "home": {
+          "ga": 22,
+          "gaa": 4.2195,
+          "gp": 6,
+          "record": "1-2-2",
+          "sa": 122,
+          "so": 0,
+          "sv": 0.81967
+         },
+         "id": 8481035,
+         "last_label": "2025-26",
+         "last_name": "Ersson",
+         "last_season": {
+          "ga": 97,
+          "gaa": 3.118,
+          "gp": 33,
+          "record": "14-11-5",
+          "sa": 744,
+          "so": 0,
+          "sv": 0.86962
+         },
+         "name": "Samuel Ersson",
+         "recent": [
+          {
+           "date": "2026-11-28",
+           "dec": "L",
+           "ga": 3,
+           "ha": "R",
+           "opp": "CAR",
+           "sa": 38,
+           "sv": 0.921053
+          },
+          {
+           "date": "2026-11-19",
+           "dec": "O",
+           "ga": 6,
+           "ha": "H",
+           "opp": "PHI",
+           "sa": 19,
+           "sv": 0.684211
+          },
+          {
+           "date": "2026-11-10",
+           "dec": "O",
+           "ga": 3,
+           "ha": "H",
+           "opp": "WSH",
+           "sa": 17,
+           "sv": 0.823529
+          },
+          {
+           "date": "2026-11-07",
+           "dec": "W",
+           "ga": 2,
+           "ha": "H",
+           "opp": "UTA",
+           "sa": 33,
+           "sv": 0.939394
+          },
+          {
+           "date": "2026-11-04",
+           "dec": "W",
+           "ga": 1,
+           "ha": "R",
+           "opp": "BUF",
+           "sa": 25,
+           "sv": 0.96
+          }
+         ],
+         "road": {
+          "ga": 12,
+          "gaa": 2.5032,
+          "gp": 6,
+          "record": "2-2-1",
+          "sa": 152,
+          "so": 0,
+          "sv": 0.92105
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 12,
+          "gaa": 3.923,
+          "gp": 3,
+          "record": "1-2-0",
+          "sa": 60,
+          "so": 0,
+          "sv": 0.8
+         },
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 2.533493,
+          "gp": 358,
+          "record": "205-102-34",
+          "so": 15,
+          "sv": 0.914502
+         },
+         "catches": "L",
+         "current": {
+          "ga": 30,
+          "gaa": 1.8208,
+          "gp": 17,
+          "record": "14-3-0",
+          "sa": 406,
+          "so": 0,
+          "sv": 0.92611
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/OTT/8476999.png",
+         "home": {
+          "ga": 15,
+          "gaa": 1.898,
+          "gp": 8,
+          "record": "7-1-0",
+          "sa": 192,
+          "so": 0,
+          "sv": 0.92188
+         },
+         "id": 8476999,
+         "last_label": "2025-26",
+         "last_name": "Ullmark",
+         "last_season": {
+          "ga": 131,
+          "gaa": 2.7259,
+          "gp": 49,
+          "record": "28-12-8",
+          "sa": 1198,
+          "so": 3,
+          "sv": 0.89065
+         },
+         "name": "Linus Ullmark",
+         "recent": [
+          {
+           "date": "2026-12-03",
+           "dec": "L",
+           "ga": 4,
+           "ha": "H",
+           "opp": "NJD",
+           "sa": 21,
+           "sv": 0.809524
+          },
+          {
+           "date": "2026-11-30",
+           "dec": "W",
+           "ga": 2,
+           "ha": "R",
+           "opp": "NSH",
+           "sa": 28,
+           "sv": 0.928571
+          },
+          {
+           "date": "2026-11-27",
+           "dec": "W",
+           "ga": 2,
+           "ha": "R",
+           "opp": "TBL",
+           "sa": 21,
+           "sv": 0.904762
+          },
+          {
+           "date": "2026-11-25",
+           "dec": "L",
+           "ga": 4,
+           "ha": "R",
+           "opp": "FLA",
+           "sa": 31,
+           "sv": 0.870968
+          },
+          {
+           "date": "2026-11-23",
+           "dec": "W",
+           "ga": 1,
+           "ha": "H",
+           "opp": "CGY",
+           "sa": 35,
+           "sv": 0.971429
+          }
+         ],
+         "road": {
+          "ga": 15,
+          "gaa": 1.7496,
+          "gp": 9,
+          "record": "7-2-0",
+          "sa": 214,
+          "so": 0,
+          "sv": 0.92991
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 12,
+          "gaa": 2.4172,
+          "gp": 5,
+          "record": "4-1-0",
+          "sa": 145,
+          "so": 0,
+          "sv": 0.91724
+         },
+         "vs_span": "2024-25 through 2026-27"
+        }
+       ],
+       "source": null,
+       "status": "unknown"
+      }
+     }
+    },
+    "injuries": {
+     "at": "2026-12-05T04:50:02Z",
+     "data": {
+      "away": [
+       {
+        "date": "2026-11-24",
+        "name": "Conor Geekie",
+        "pos": "C",
+        "return": "2027-03-30",
+        "status": "Injured Reserve",
+        "type": "Shoulder"
+       },
+       {
+        "date": "2026-12-02",
+        "name": "Erik Cernak",
+        "pos": "D",
+        "return": "2026-12-07",
+        "status": "Injured Reserve",
+        "type": "Illness"
+       },
+       {
+        "date": "2026-11-27",
+        "name": "Pontus Holmberg",
+        "pos": "RW",
+        "return": "2026-12-26",
+        "status": "Injured Reserve",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-12-02",
+        "name": "Victor Hedman",
+        "pos": "D",
+        "return": "2026-12-05",
+        "status": "Injured Reserve",
+        "type": "Undisclosed"
+       },
+       {
+        "date": "2026-12-03",
+        "name": "Anthony Cirelli",
+        "pos": "C",
+        "return": "2026-12-05",
+        "status": "Day-To-Day",
+        "type": "Undisclosed"
+       },
+       {
+        "date": "2026-12-03",
+        "name": "Brandon Hagel",
+        "pos": "LW",
+        "return": "2026-12-05",
+        "status": "Day-To-Day",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-12-03",
+        "name": "Nikita Kucherov",
+        "pos": "RW",
+        "return": "2026-12-05",
+        "status": "Day-To-Day",
+        "type": "Undisclosed"
+       },
+       {
+        "date": "2026-12-03",
+        "name": "Sam O'Reilly",
+        "pos": "RW",
+        "return": "2026-12-05",
+        "status": "Day-To-Day",
+        "type": "Undisclosed"
+       }
+      ],
+      "home": [
+       {
+        "date": "2026-12-02",
+        "name": "William Eklund",
+        "pos": "LW",
+        "return": "2026-12-27",
+        "status": "Injured Reserve",
+        "type": "Ankle"
+       }
+      ]
+     }
+    },
+    "model": {
+     "at": "2026-12-05T04:50:02Z",
+     "data": {
+      "drivers": [
+       {
+        "detail": "Tampa Bay Lightning scored 0.19 more goals a game.",
+        "label": "Scoring"
+       },
+       {
+        "detail": "Neither team separates itself on goals against.",
+        "label": "Defence"
+       },
+       {
+        "detail": "Linus Ullmark (0.898) against Andrei Vasilevskiy (0.905). Andrei Vasilevskiy carries the better save percentage, which is worth about 0.03 of a goal in this projection.",
+        "label": "Goaltending"
+       },
+       {
+        "detail": "Ottawa Senators run a 17.7% power play against a 80.1% kill; Tampa Bay Lightning run 20.2% against 76.9%. Roughly 3.7 and 2.8 power plays are expected.",
+        "label": "Special teams"
+       },
+       {
+        "detail": "Projected shots on goal of 26.1 for Ottawa Senators and 26.9 for Tampa Bay Lightning, against a league average of 27.5.",
+        "label": "Shot volume"
+       }
+      ],
+      "goalies": {
+       "away": "Andrei Vasilevskiy",
+       "home": "Linus Ullmark"
+      },
+      "named_goalies": {},
+      "ot": 0.235,
+      "puckline": {
+       "away_minus_1_5": 0.264,
+       "home_minus_1_5": 0.326
+      },
+      "score": {
+       "away": 3,
+       "home": 3.24
+      },
+      "sims": 10000,
+      "so": 0.106,
+      "stats_season": "2025-26",
+      "total": {
+       "mean": 6.25,
+       "p10": 3,
+       "p25": 5,
+       "p50": 6,
+       "p75": 8,
+       "p90": 9
+      },
+      "version": "tmr-nhl-sim-1.1.0",
+      "win": {
+       "away": 0.463,
+       "home": 0.537
+      }
+     }
+    }
+   },
+   "date": "2026-12-05",
+   "et_time": "7:00 PM",
+   "hash": "a7f587630f53fd0c",
+   "headline": "Lightning vs. Senators Preview, Prediction, Stats and Trends",
+   "home": "OTT",
+   "logos": {
+    "away": "https://a.espncdn.com/i/teamlogos/nhl/500/tb.png",
+    "home": "https://a.espncdn.com/i/teamlogos/nhl/500/ott.png"
+   },
+   "long_date": "Saturday, December 5, 2026",
+   "matchup": "Tampa Bay Lightning at Ottawa Senators",
+   "names": {
+    "away": "Tampa Bay Lightning",
+    "away_common": "Lightning",
+    "home": "Ottawa Senators",
+    "home_common": "Senators"
+   },
+   "odds": {
+    "book": "DraftKings",
+    "ml": {
+     "away": 107,
+     "home": -130
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -239
+     },
+     "home": {
+      "point": -1.5,
+      "price": 194
+     }
+    },
+    "total": {
+     "over": -120,
+     "point": 5.5,
+     "under": -100
+    }
+   },
+   "pt_time": "4:00 PM",
+   "published": "2026-12-05T04:50:02Z",
+   "records": {
+    "away": "17-8-2",
+    "home": "18-9-3"
+   },
+   "selection": {
+    "board": [
+     {
+      "id": 2026020469,
+      "matchup": "TBL at OTT",
+      "score": 45.8
+     },
+     {
+      "id": 2026020465,
+      "matchup": "FLA at MTL",
+      "score": 34.1
+     },
+     {
+      "id": 2026020472,
+      "matchup": "WPG at VGK",
+      "score": 33.2
+     },
+     {
+      "id": 2026020471,
+      "matchup": "TOR at CAR",
+      "score": 29.5
+     },
+     {
+      "id": 2026020470,
+      "matchup": "COL at NYR",
+      "score": 28.7
+     },
+     {
+      "id": 2026020464,
+      "matchup": "DET at BOS",
+      "score": 28.0
+     },
+     {
+      "id": 2026020467,
+      "matchup": "NJD at PIT",
+      "score": 26.9
+     },
+     {
+      "id": 2026020474,
+      "matchup": "UTA at LAK",
+      "score": 21.5
+     },
+     {
+      "id": 2026020473,
+      "matchup": "PHI at MIN",
+      "score": 20.1
+     },
+     {
+      "id": 2026020466,
+      "matchup": "CBJ at NSH",
+      "score": 19.7
+     },
+     {
+      "id": 2026020468,
+      "matchup": "WSH at CGY",
+      "score": 14.7
+     },
+     {
+      "id": 2026020475,
+      "matchup": "DAL at VAN",
+      "score": 13.9
+     }
+    ],
+    "factors": [
+     {
+      "detail": "Combined points percentage this season of 0.658",
+      "label": "Team quality",
+      "points": 20.7
+     },
+     {
+      "detail": "Even the weaker side sits at 0.650",
+      "label": "Two good teams",
+      "points": 6.0
+     },
+     {
+      "detail": "Combined points rate over the last ten of 0.625",
+      "label": "Recent form",
+      "points": 5.0
+     },
+     {
+      "detail": "Both clubs play in the Atlantic Division",
+      "label": "Division game",
+      "points": 6
+     },
+     {
+      "detail": "The moneyline makes it close to a coin flip (home side 53.8% with the margin removed)",
+      "label": "Betting interest",
+      "points": 4.1
+     },
+     {
+      "detail": "National Canadian broadcast on SN1, TVAS",
+      "label": "National TV",
+      "points": 4
+     }
+    ],
+    "score": 45.8,
+    "selected_at": "2026-12-05T04:50:02Z",
+    "selected_pt": "December 4, 2026, 8:50 PM PT",
+    "slate_games": 12
+   },
+   "slug": "lightning-senators-guentzel-vs-pinto",
+   "start": "2026-12-06T00:00:00Z",
+   "state": "FUT",
+   "teaser": "The Lightning are 6-4-0 in their last 10 games, with 28 goals for and 26 against.",
+   "title": "Lightning vs. Senators Prediction, Odds & Preview (Dec 5, 2026)",
+   "updated": "2026-12-05T04:50:02Z",
    "validation": null
   }
  }
