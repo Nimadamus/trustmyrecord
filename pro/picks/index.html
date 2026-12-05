@@ -3063,10 +3063,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             panel.innerHTML = '<div class="wd-sheet an-sheet"><button type="button" class="wd-close" aria-label="Close">&times;</button><div class="an-empty">Loading advanced analytics</div></div>';
             panel.querySelector('.wd-close').addEventListener('click', closePanel);
             ga('pro_watchdog_profile_open', {});
-            S.authFetch(API + '/pro/handicapper?key=' + encodeURIComponent(key)).then(function (r) {
-                return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'failed'); return j; });
-            }).then(function (h) {
-                anCache[key] = { at: Date.now(), h: h };
+            anGet(key).then(function (h) {
                 if (!panel.hidden) anRender(panel, h, st);
             }).catch(function (e) {
                 panel.innerHTML = '<div class="wd-sheet an-sheet"><button type="button" class="wd-close" aria-label="Close">&times;</button><div class="an-empty">' + esc(e.message || 'That profile could not load right now.') + '</div></div>';
