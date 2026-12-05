@@ -49,11 +49,37 @@
     cards.forEach(function (c) { m[c[0]] = 1; });
     return Object.keys(m);
   }
-  var FORCED = { wagner: { bat: 'Honus Wagner', pit: 'Billy Wagner' } };
+  var FORCED = {
+    wagner: { bat: 'Honus Wagner', pit: 'Billy Wagner' },
+    turner: { bat: 'Trea Turner' },
+    jones: { bat: 'Chipper Jones' },
+    alvarez: { bat: 'Yordan Alvarez' },
+    williams: { bat: 'Ted Williams', pit: 'Gavin Williams' },
+    contreras: { bat: 'William Contreras' },
+    ramirez: { bat: 'Manny Ramirez' },
+    ortiz: { bat: 'David Ortiz' },
+    aaron: { bat: 'Hank Aaron' },
+    rodriguez: { bat: 'Julio Rodriguez', batC: 'Ivan Rodriguez' },
+    hernandez: { bat: 'Teoscar Hernandez' },
+    abreu: { bat: 'Bobby Abreu' },
+    hill: { bat: 'Pete Hill' },
+    soto: { bat: 'Juan Soto' },
+    miller: { pit: 'Mason Miller' },
+    smith: { pit: 'Cade Smith' },
+    gibson: { pit: 'Bob Gibson' },
+    megill: { pit: 'Trevor Megill' },
+    gilbert: { pit: 'Logan Gilbert' },
+    franco: { pit: 'John Franco' },
+    'c lee': { pit: 'Cliff Lee' }
+  };
   function resolve(raw, kind) {
     var core = String(raw || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/,.*$/, '').replace(/^\d+-/, '').replace(/^[A-Za-z]-(?=[A-Za-z])/, '').replace(/\.\.\.$/, '').trim();
-    var forced = FORCED[fold(core)];
-    if (forced && forced[kind]) return forced[kind];
+    var forced = FORCED[fold(core).replace(/\s+/g, ' ')];
+    if (forced) {
+      var pm = /,\s*([A-Za-z0-9]+)/.exec(String(raw || ''));
+      if (kind === 'bat' && forced.batC && pm && pm[1].toUpperCase() === 'C') return forced.batC;
+      if (forced[kind]) return forced[kind];
+    }
     return resolveCard(raw, kind);
   }
   function resolveCard(raw, kind) {
