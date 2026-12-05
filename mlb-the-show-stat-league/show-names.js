@@ -49,7 +49,14 @@
     cards.forEach(function (c) { m[c[0]] = 1; });
     return Object.keys(m);
   }
+  var FORCED = { wagner: { bat: 'Honus Wagner', pit: 'Billy Wagner' } };
   function resolve(raw, kind) {
+    var core = String(raw || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/,.*$/, '').replace(/^\d+-/, '').replace(/^[A-Za-z]-(?=[A-Za-z])/, '').replace(/\.\.\.$/, '').trim();
+    var forced = FORCED[fold(core)];
+    if (forced && forced[kind]) return forced[kind];
+    return resolveCard(raw, kind);
+  }
+  function resolveCard(raw, kind) {
     var s = String(raw || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
     var head = s.replace(/,.*$/, '').trim();
     if (/^[A-Za-z]-/.test(s) && !(INDEX[fold(head)] || []).length) s = s.replace(/^[A-Za-z]-/, '');
