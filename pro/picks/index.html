@@ -2402,7 +2402,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             var r = c.record || { w: 0, l: 0, p: 0 };
             return '<span class="wdg-rec">' + r.w + '-' + r.l + (r.p ? '-' + r.p : '') + '</span>'
                 + '<span class="' + unitsCls(c.units) + '">' + signed(c.units) + 'u</span>'
-                + '<span class="hide-s ' + unitsCls(c.roi) + '">' + (c.roi == null ? 'ROI n/a' : signed(c.roi, 1) + '% ROI') + '</span>'
+                + '<span class="hide-s ' + unitsCls(c.roi) + '">' + (c.roi == null ? (c.flat_roi == null ? 'ROI n/a' : signed(c.flat_roi, 1) + '% flat-stake ROI') : signed(c.roi, 1) + '% ROI') + '</span>'
                 + '<span class="hide-s">' + streakTag(c.streak) + '</span>';
         }
         function drawGames(d, f, q) {
@@ -2517,9 +2517,10 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             var stat = function (l, v, cls) { return '<div class="dk-stat"><span>' + l + '</span><b class="' + (cls || '') + '">' + v + '</b></div>'; };
             return '<div class="dk-dhead"><div><h3 class="dk-an" data-full="' + esc(c.key) + '" title="Open advanced analytics">' + esc(c.name) + ' <span>&#8599;</span></h3><div class="dk-links">' + srcBadge(c.source)
                 + (c.profile_url ? '<a href="' + esc(c.profile_url) + '">TMR profile &#8599;</a>' : '')
+                + (tpUrl(c) ? '<a href="' + tpUrl(c) + '">Full analytics &#8599;</a>' : '')
                 + (c.source_url ? '<a href="' + esc(c.source_url) + '" target="_blank" rel="noopener nofollow">' + esc(c.source || 'Source') + ' account &#8599;</a>' : '') + '</div></div>'
                 + '<div class="dk-dside"><span class="dk-allsp">All sports</span>' + (canFollow ? '<button type="button" class="wd-follow dk-fol' + (fol ? ' on' : '') + '" data-follow="' + esc(c.key) + '">' + (fol ? 'Following' : 'Follow') + '</button>' : '') + '</div></div>'
-                + '<div class="dk-stats">' + stat('Record', recTxt(r)) + stat('Units', signed(c.units) + 'u', unitsCls(c.units)) + stat('ROI', c.roi == null ? 'n/a' : signed(c.roi, 1) + '%', unitsCls(c.roi)) + stat('Win %', winPct(r)) + '</div>'
+                + '<div class="dk-stats">' + stat('Record', recTxt(r)) + stat('Units', signed(c.units) + 'u', unitsCls(c.units)) + stat('ROI', c.roi == null ? 'n/a' : signed(c.roi, 1) + '%', unitsCls(c.roi)) + (c.flat_roi != null ? stat('Flat-stake ROI', signed(c.flat_roi, 1) + '%', unitsCls(c.flat_roi)) : '') + stat('Win %', winPct(r)) + '</div>'
                 + '<div class="dk-h4">Pending picks <span>' + c.shown.length + ' pick' + (c.shown.length === 1 ? '' : 's') + '</span></div>'
                 + c.shown.map(function (p) {
                     var sel = String(p.selection || '');
@@ -2571,7 +2572,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                         + '<td class="hide-s">' + srcBadge(c.source) + '</td>'
                         + '<td class="dk-rec hide-xs">' + recTxt(c.record) + '</td>'
                         + '<td class="n dk-u ' + unitsCls(c.units) + '">' + signed(c.units) + 'u</td>'
-                        + '<td class="n hide-s ' + unitsCls(c.roi) + '">' + (c.roi == null ? 'n/a' : signed(c.roi, 1) + '%') + '</td>'
+                        + '<td class="n hide-s ' + unitsCls(c.roi) + '">' + (c.roi == null ? (c.flat_roi == null ? 'n/a' : '<span title="Flat stake: net units per decided pick. ROI on units risked is not available for this handicapper yet.">' + signed(c.flat_roi, 1) + '% flat</span>') : signed(c.roi, 1) + '%') + '</td>'
                         + '<td class="n hide-s">' + winPct(c.record) + '</td>'
                         + '<td class="n hide-s">' + c.graded + '</td>'
                         + '<td class="n hide-s ' + unitsCls(l10) + '">' + (l10 == null ? 'n/a' : signed(l10) + 'u') + '</td>'
@@ -2718,6 +2719,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
         }
         var lockY = null;
         /* PRO_ANALYTICS2_20261128: shareable link to one handicapper's analytics (?capper=key), prev/next browsing, pick search, chart hover */
+        function tpUrl(x) { var m = /\/around-the-web\/(th-\d+)\/?/i.exec(String((x && x.profile_url) || '')); return m ? '/profile/?user=' + m[1].toLowerCase() : null; }
         var anOrder = [], anBoot = null;
         var anBootVs = null;
         try { anBoot = new URLSearchParams(window.location.search).get('capper'); anBootVs = new URLSearchParams(window.location.search).get('vs'); } catch (eb) { }
@@ -2999,6 +3001,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 + (ix >= 0 ? '<div class="an-nav">' + (prv ? '<button type="button" class="an-nb" data-annav="' + esc(prv.key) + '" title="Previous handicapper (left arrow)">&#8592; ' + esc(prv.name) + '</button>' : '<span></span>') + '<span class="an-pos">#' + (ix + 1) + ' of ' + anOrder.length + ' on the board</span>' + (nxt ? '<button type="button" class="an-nb" data-annav="' + esc(nxt.key) + '" title="Next handicapper (right arrow)">' + esc(nxt.name) + ' &#8594;</button>' : '<span></span>') + '</div>' : '')
                 + '<div class="an-head"><div class="an-kick">Advanced analytics</div><h3>' + esc(h.name) + '</h3><div class="an-meta">' + srcBadge(h.source)
                 + (h.source ? '<button type="button" class="an-src" data-ansrc="' + esc(h.source) + '">All ' + esc(h.source) + ' handicappers</button>' : '')
+                + (tpUrl(h) ? '<a class="an-src" href="' + tpUrl(h) + '">Open full profile</a>' : '')
                 + (h.tracked_since ? '<span>Tracked since ' + esc(day(h.tracked_since)) + '</span>' : '')
                 + '<span>Career ' + r.w + '-' + r.l + (r.p ? '-' + r.p : '') + ' &middot; <em class="' + unitsCls(h.units) + '">' + signed(h.units) + 'u</em>' + (h.roi != null ? ' &middot; ROI <em class="' + unitsCls(h.roi) + '">' + signed(h.roi, 1) + '%</em>' : '') + '</span>' + cmpSel + '</div></div>'
                 + chips('lg', lgC, st.lg, 'All sports') + chips('bt', btC, st.bt, 'All bet types')
