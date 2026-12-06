@@ -273,6 +273,7 @@ html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
     var hasLine = p.line != null && sel.indexOf(String(Math.abs(Number(p.line)))) === -1;
     return esc(sel) + (hasLine ? ' ' + esc(p.line) : '') + (p.odds != null ? '<span class="odds">' + odds(p.odds) + '</span>' : '');
   }
+  function tpSlug(c, m) { var x = /\/around-the-web\/(th-\d+)\/?/i.exec(String((c && c.profile_url) || (m && m.profile_url) || '')); return x ? x[1].toLowerCase() : null; }
   function card(c, meta) {
     var m = meta || {}, r = c.record || m.record || { w: 0, l: 0, p: 0 };
     var units = c.units != null ? c.units : m.units, roi = c.roi != null ? c.roi : m.roi;
@@ -280,7 +281,7 @@ html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
     var lis = items.length ? items.map(function (p) {
       return '<li><span>' + pick(p) + '</span><em>' + esc(p.league || '') + (p.matchup ? ' &middot; ' + esc(p.matchup) : '') + (p.start ? ' &middot; ' + esc(kick(p.start)) : '') + '</em></li>';
     }).join('') : '<li class="wdd-none">No pending picks right now.</li>';
-    return '<article class="wdd-cap"><header><b>' + esc(c.name || m.name || 'Handicapper') + '</b><span>' + r.w + '-' + r.l + (r.p ? '-' + r.p : '') + ' &middot; <span class="' + cls(units) + '">' + (units == null ? 'units n/a' : sgn(units, 1) + 'u') + '</span> &middot; '
+    return '<article class="wdd-cap"><header><b>' + (tpSlug(c, m) ? '<a href="/profile/?user=' + tpSlug(c, m) + '" style="color:inherit;text-decoration:none" title="Full profile">' + esc(c.name || m.name || 'Handicapper') + ' &#8599;</a>' : esc(c.name || m.name || 'Handicapper')) + '</b><span>' + r.w + '-' + r.l + (r.p ? '-' + r.p : '') + ' &middot; <span class="' + cls(units) + '">' + (units == null ? 'units n/a' : sgn(units, 1) + 'u') + '</span> &middot; '
       + (roi == null ? 'ROI n/a' : sgn(roi, 1) + '% ROI') + '</span></header><ul>' + lis + '</ul></article>';
   }
   function board() {
