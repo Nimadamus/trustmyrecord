@@ -262,7 +262,28 @@ class TrustMyRecordAPI {
         return /^\/(users\/[^/]+(\/(metrics|stats\/[a-z-]+))?|picks|coins\/balance|notifications\/unread-count|messages\/unread-count|notifications)(\?|$)/;
     }
 
+    /* UNIFIED_PROFILE_20261206: a tracked handicapper (th-NNNN) opens in the real TMR profile page. Its reads go to the
+       /tracked adapter, which returns the same JSON shapes as /users/<member>; member-only features (gaming, arena,
+       follow, social) answer 404 at once so the page hides them instead of waiting on a member that does not exist. */
+    _trackedRewrite(endpoint) {
+        const e = String(endpoint || '');
+        let m = /^\/users\/(th-\d{1,6})(\/[^?]*)?(\?.*)?$/i.exec(e);
+        if (m) return '/tracked/' + m[1].toLowerCase() + (m[2] || '') + (m[3] || '');
+        m = /^\/picks\?(?:.*&)?username=(th-\d{1,6})(?:&|$)/i.exec(e);
+        if (m) return '/tracked/' + m[1].toLowerCase() + '/picks?' + e.split('?')[1].replace(/(^|&)username=[^&]*/i, '').replace(/^&/, '');
+        if (/^\/picks\?/.test(e) && !/[?&](?:username|user_id|userId)=/.test(e) && typeof location !== 'undefined' && /^\/profile\/?$/.test(location.pathname)) {
+            const sp = new URLSearchParams(location.search);
+            const t = String(sp.get('user') || sp.get('username') || '').trim().toLowerCase();
+            if (/^th-\d{1,6}$/.test(t)) return '/tracked/' + t + '/picks?' + e.split('?')[1];   // never the viewer's or everyone's picks
+        }
+        m = /^\/(?:gaming|arena|tmr-challenges|follow|social)\/[^?]*(th-\d{1,6})/i.exec(e);
+        if (m) return '/tracked/none';
+        return null;
+    }
+
     async request(endpoint, options = {}) {
+        const trk = this._trackedRewrite(endpoint);
+        if (trk) endpoint = trk;
         const method = (options.method || 'GET').toUpperCase();
         if (method !== 'GET' || options.body || options.__noCoalesce) {
             if (method !== 'GET' && this._readCoalesce) {

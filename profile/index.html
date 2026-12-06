@@ -1748,6 +1748,29 @@
   body.tmr-persona-profile.profile-page.tmr-social-profile .profile-header::after { content: "TMR Persona" !important; }
   body.tmr-persona-profile.profile-page.tmr-social-profile .profile-header { grid-template-columns: 1fr !important; }
 </style>
+<script>
+/* UNIFIED_PROFILE_20261206: ?user=th-NNNN is a tracked handicapper. It opens in THIS page (same components, charts, tables,
+   mobile layout as a TMR member) fed by /api/tracked via backend-api.js. Member-only features do not exist for a tracked
+   handicapper and are hidden, never faked. Full analytics stay TMR Pro (the API answers 402 to everyone else). */
+(function(){try{
+  var sp=new URLSearchParams(location.search),u=String(sp.get('user')||sp.get('username')||'').trim().toLowerCase();
+  if(!/^th-\d{1,6}$/.test(u))return;
+  window.TMR_TRACKED_SLUG=u;document.documentElement.setAttribute('data-tracked','1');
+  var m=document.createElement('meta');m.name='robots';m.content='noindex,follow';document.head.appendChild(m);
+  var st=document.createElement('style');st.textContent=
+   'html[data-tracked] .profile-tab[data-tab="social"],html[data-tracked] .profile-tab[data-tab="challenges"],html[data-tracked] .profile-tab[data-tab="gaming"],'+
+   'html[data-tracked] .profile-tab[data-tab="trivia"],html[data-tracked] .profile-tab[data-tab="awards"],html[data-tracked] .profile-tab[data-tab="inbox"],'+
+   'html[data-tracked] .awd-card-wrap,html[data-tracked] .profile-followcounts,html[data-tracked] [data-tmr-embed-btn],html[data-tracked] .profile-crosslinks,html[data-tracked] .profile-awards-preview{display:none!important}'+
+   'html[data-tracked] body.profile-page.tmr-social-profile .profile-header::after{content:"Tracked Record"!important}'+
+   '.tracked-banner{margin:12px auto 0;max-width:1100px;padding:10px 14px;border:1px solid rgba(96,165,250,.35);border-radius:10px;background:rgba(37,99,235,.10);color:#cbd5e1;font-size:.9rem;line-height:1.4}'+
+   '.tracked-banner b{color:#93c5fd}.tracked-banner a{color:#93c5fd}';
+  document.head.appendChild(st);
+  document.addEventListener('DOMContentLoaded',function(){var h=document.querySelector('.profile-header-section .container');if(!h)return;
+   var d=document.createElement('div');d.className='tracked-banner';
+   d.innerHTML='<b>Tracked handicapper.</b> This is not a TMR member. Every pick below was graded from a public record that TMR tracks; held, duplicate and policy-excluded picks are not counted. Full analytics are part of <a href="/pro/">TMR Pro</a>.';
+   h.insertBefore(d,h.firstChild);});
+}catch(e){}})();
+</script>
 </head>
 <body class="tmr-ds-shell profile-page tmr-social-profile tmr-aplus" data-aplus="picks">
     <div class="profile-top-strip">
