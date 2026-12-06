@@ -191,6 +191,8 @@ button.go[disabled]{opacity:.5;cursor:not-allowed}
     var until = b.access_until ? new Date(b.access_until).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
     root.innerHTML = '<div class="done box"><h1>Thank you</h1>' + (b.reward_status === 'granted'
       ? '<p class="lead">Your free month is active. You have TMR Pro through <b>' + esc(until) + '</b>. It will not renew and you will not be charged.</p>'
+      : b.reward_status === 'not_needed'
+      ? '<p class="lead">Your answers are saved. You already have TMR Pro access that runs longer than a free month, so nothing more is needed.</p>'
       : '<p class="lead">Your answers are saved and your free month is reserved. It will be added to your account when we switch it on. It will not renew and you will not be charged.</p>') +
       '<p><a class="go" style="display:inline-block;padding:14px 22px;text-decoration:none;background:var(--accent);color:var(--accent-ink);border-radius:12px;font-weight:700" href="/pro/picks/">Open TMR Pro</a></p></div>';
   }
