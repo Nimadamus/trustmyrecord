@@ -2829,7 +2829,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             if (adv.z && adv.z.expected != null) tiles.push(tile('Wins vs expected', adv.z.wins + ' vs ' + Number(adv.z.expected).toFixed(1), adv.z.wins >= adv.z.expected ? 'up' : 'down', 'z ' + signed(adv.z.z, 2) + ', n ' + adv.z.n));
             if (adv.unpriced) tiles.push(tile('Unpriced picks', adv.unpriced, '', 'in record, not in units'));
             var rv = R.recent_vs_lifetime || {};
-            ['recent20', 'lifetime'].forEach(function (k) { var d = rv[k]; if (d && d.picks) tiles.push(tile(k === 'lifetime' ? 'Lifetime' : 'Last 20', d.w + '-' + d.l + (d.p ? '-' + d.p : '') + ' &middot; ' + signed(d.net) + 'u', d.net > 0 ? 'up' : d.net < 0 ? 'down' : '', d.roi == null ? '' : 'ROI ' + signed(d.roi, 1) + '%')); });
+            ['recent20', 'lifetime'].forEach(function (k) { var d = rv[k]; if (d && d.picks) tiles.push(tile(k === 'lifetime' ? 'Lifetime' : 'Last 20', d.w + '-' + d.l + (d.p ? '-' + d.p : '') + ' &middot; ' + signed(d.net) + 'u', d.net > 0 ? 'up' : d.net < 0 ? 'down' : '', d.roi == null ? '' : 'ROI ' + signed(d.roi, 1) + '%' + (k === 'lifetime' ? ' per priced pick' : ''))); });
             var PT = 'America/Los_Angeles';
             var hrs = function (x) { var g = Date.parse(x.game), q = Date.parse(x.posted); return isNaN(g) || isNaN(q) ? null : (g - q) / 36e5; };
             var timing = rGroup(H, function (x) { var h = hrs(x); return h == null ? null : h < 0 ? 'Posted after the start' : h < 1 ? 'Under 1 hour before' : h < 3 ? '1 to 3 hours before' : h < 12 ? '3 to 12 hours before' : h < 24 ? '12 to 24 hours before' : 'More than a day before'; });
@@ -2847,7 +2847,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             if (ov.streaks) { tiles.push(tile('Longest win streak', 'W' + ov.streaks.longest_win, 'up')); tiles.push(tile('Longest loss streak', 'L' + ov.streaks.longest_loss, 'down')); tiles.push(tile('Streak now', esc(ov.streaks.current || 'n/a'))); }
             if (ov.avg_odds != null) tiles.push(tile('Average odds', odds(ov.avg_odds)));
             if (adv.push_rate != null) tiles.push(tile('Push rate', Number(adv.push_rate).toFixed(1) + '%'));
-            if (adv.clv && adv.clv.n) tiles.push(tile('Closing line value', signed(adv.clv.avg_pts, 2) + ' pts', adv.clv.avg_pts > 0 ? 'up' : 'down', 'beat the close ' + adv.clv.beat_pct + '% of ' + adv.clv.n));
+            if (adv.clv && adv.clv.n >= 5 && adv.clv.avg_pts != null && adv.clv.beat_pct != null) tiles.push(tile('Closing line value', signed(adv.clv.avg_pts, 2) + ' pts', adv.clv.avg_pts > 0 ? 'up' : 'down', 'beat the close ' + adv.clv.beat_pct + '% of ' + adv.clv.n));
             if (ov.sports) tiles.push(tile('Sports covered', ov.sports));
             if (ov.first_game) tiles.push(tile('First graded game', esc(day(ov.first_game))));
             var Hs = H.slice().sort(function (a, b) { return Date.parse(a.game) - Date.parse(b.game); });
