@@ -280,6 +280,12 @@ console.log('\nnoindex allowlist');
     // must not see or access live redemption yet"). Linked from nowhere; it shows only "TMR has
     // no cash value" until the backend reports LIVE. Remove from this list when it launches.
     SITE + '/wallet/redeem/',
+    // Cancellation exit survey (premium/survey) and its admin results page (admin/cancel-survey), added 12/05/2026 in
+    // 7d9b1de3. Private and not for search: the member page is reached only from the post-cancel link and the admin
+    // page needs an admin session. noindex,nofollow is intentional on both. Allowlisted 2026-12-06 on the site owner's
+    // order to restore the Watchdog publish, per SEO_INDEXING_PROTOCOL.md section 2. Exactly these two routes.
+    SITE + '/admin/cancel-survey/',
+    SITE + '/premium/survey/',
     SITE + '/betlegend-pro/app/',
     // The service worker's offline fallback for the page above. Same private,
     // per-account surface, and it is not a page anyone navigates to: it is
