@@ -10984,6 +10984,7 @@
 
     function init() {
         state.pendingShare = readShareParams();
+        if (state.pendingShare && typeof window !== 'undefined' && window.TMRSimShare && window.TMRSimShare.verifyReplay) window.TMRSimShare.verifyReplay(function () { return window.TMRSimShare.fromMlb(state.simulation); });
         wireEvents();
         renderSelectors();
         renderResult(null);

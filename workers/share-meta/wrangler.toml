@@ -34,3 +34,8 @@ routes = [
   { pattern = "www.trustmyrecord.com/sim/r", zone_name = "trustmyrecord.com" },
   { pattern = "www.trustmyrecord.com/sim/r/*", zone_name = "trustmyrecord.com" },
 ]
+
+[[rules]]
+type = "Data"
+globs = ["**/*.ttf"]
+fallthrough = true

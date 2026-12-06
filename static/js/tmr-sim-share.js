@@ -86,7 +86,7 @@
       champ: card.champion ? { a: card.champion.abbr, n: card.champion.name, l: card.champion.logo || '' } : null,
       rows: rows,
       bracket: card.bracket || null,
-      page: card.page || null,
+      page: card.page ? String(card.page).replace(/^https?:\/\/(www\.)?trustmyrecord\.com(?=\/)/, '').replace(origin(), '') || null : null,
       params: cleanParams(card.params)
     };
   }
@@ -171,7 +171,10 @@
   function primaryUrl(card) {
     // SIM_SHARE_FULLPAGE_20261206: the link opens the simulator page itself, replaying this exact
     // seeded game with every stat and detail. The box score page and the snapshot stay as fallbacks.
-    if (card && card.page && /[?&](seed|simSeed)=[A-Za-z0-9]/.test(card.page)) return card.page;
+    if (card && card.page && /[?&](seed|simSeed)=[A-Za-z0-9]/.test(card.page)) {
+      var sn = snapshotUrl(card);
+      return sn.indexOf('/sim/r/?d=') > -1 ? sn : card.page;
+    }
     if (card && card.archiveUrl) return card.archiveUrl;
     return snapshotUrl(card || {});
   }
@@ -543,7 +546,7 @@
     } catch (e) { return ''; }
   }
 
-  function openLeague(app) {
+  function openLeague(app, dry) {
     var d = app && app.lastResult;
     if (!d || !d.matchup || !d.result || !d.result.final) return false;
     var p = d.projection || {};
@@ -575,7 +578,7 @@
       page: seedLink(),
       params: { sims: meta.simulations || null, seed: meta.seed != null ? String(meta.seed) : null, venue: app.state && app.state.venue || null }
     };
-    return open(card);
+    return dry ? card : open(card);
   }
 
   function fromNfl(S, link) {
@@ -721,6 +724,28 @@
     };
   }
 
+  /* Engine-update guard: a seed page opened from a share link (snap=) must match the frozen
+     snapshot; if the replay differs, show the frozen snapshot page instead. */
+  function verifyReplay(getCard) {
+    if (verifyReplay.done) return;
+    verifyReplay.done = true;
+    var snap = '';
+    try { snap = new URLSearchParams(root.location.search).get('snap') || ''; } catch (e) { return; }
+    var want = snap && decode(snap);
+    if (!want || !want.away || !want.home) return;
+    var tries = 0;
+    var t = setInterval(function () {
+      var got = null;
+      try { got = getCard(); } catch (e) { got = null; }
+      if (got && got.away && got.home) {
+        clearInterval(t);
+        var ok = String(got.away.score) === String(want.away.score) && String(got.home.score) === String(want.home.score)
+          && String(got.away.abbr || '') === String(want.away.abbr || '') && String(got.home.abbr || '') === String(want.home.abbr || '');
+        if (!ok) root.location.replace('/sim/r/?d=' + encodeURIComponent(snap) + '&frozen=1');
+      } else if (++tries > 100) clearInterval(t);
+    }, 300);
+  }
+
   function boot() {
     var doc = root.document;
     if (!doc) return;
@@ -730,6 +755,13 @@
       try { q = new URLSearchParams(root.location.search).get('d') || ''; } catch (e) { q = ''; }
       var card = decode(q);
       if (!card) { page.textContent = 'This shared simulation could not be read.'; return; }
+      try {
+        var frozen = new URLSearchParams(root.location.search).get('frozen');
+        if (!frozen && card.kind === 'game' && card.page && /[?&](seed|simSeed)=[A-Za-z0-9]/.test(card.page) && (/^(\/|https?:\/\/(www\.)?trustmyrecord\.com\/)/.test(card.page) || card.page.indexOf(root.location.origin + '/') === 0)) {
+          root.location.replace(card.page + (card.page.indexOf('?') > -1 ? '&' : '?') + 'snap=' + encodeURIComponent(q));
+          return;
+        }
+      } catch (e) { /* render the snapshot */ }
       renderPage(page, card);
       return;
     }
@@ -805,6 +837,7 @@
     fullText: fullText,
     xText: xText,
     primaryUrl: primaryUrl,
+    verifyReplay: verifyReplay,
     imageUrl: imageUrl,
     intents: intents,
     fromNfl: fromNfl,

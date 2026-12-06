@@ -387,7 +387,7 @@
 
 <!-- TMR_SIM_SHARE -->
 <link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=0b03b69e331a">
-<script defer src="/static/js/tmr-sim-share.js?v=f426e2830ef2"></script>
+<script defer src="/static/js/tmr-sim-share.js?v=8b9e03c227eb"></script>
 </head>
 <body class="tmr-ds-shell tmr-ds--dark"><a class="simux-skip" href="#simux-main">Skip to main content</a>
 <!-- NFL_SIM_CLS_20261030: tmr-ds-nav.js inserts the shared header as body.firstChild from a
@@ -1790,16 +1790,21 @@ function renderResult(out,d){
   // Share THIS run. The seed replays it exactly, so whoever opens the link sees
   // the same game rather than a fresh one with the same teams.
   const shareAll=el('button','btn','Share Results');shareAll.type='button';shareAll.classList.add('tmr-ss-launch','tmr-ss-main');
-  shareAll.onclick=()=>{
-    try{
-      if(window.TMRSimShare){
-        const S=resultSummary(d,{g,p,hAbbr,aAbbr,homeWP,awayWP});
+  const buildShareCard=()=>{
+    const S=resultSummary(d,{g,p,hAbbr,aAbbr,homeWP,awayWP});
         S.score={away:aPts,home:hPts};
         S.projected={away:p.score.away,home:p.score.home};
         if(d.meta&&d.meta.model)S.model=d.meta.model;
         if(ESPNABBR[aAbbr])S.awayLogo='https://a.espncdn.com/i/teamlogos/nfl/500/'+ESPNABBR[aAbbr]+'.png';
         if(ESPNABBR[hAbbr])S.homeLogo='https://a.espncdn.com/i/teamlogos/nfl/500/'+ESPNABBR[hAbbr]+'.png';
-        window.TMRSimShare.open(window.TMRSimShare.fromNfl(S, shareLink()));
+        return window.TMRSimShare.fromNfl(S, shareLink());
+        
+  };
+  if(window.TMRSimShare&&window.TMRSimShare.verifyReplay)window.TMRSimShare.verifyReplay(()=>{try{return buildShareCard()}catch(e){return null}});
+  shareAll.onclick=()=>{
+    try{
+      if(window.TMRSimShare){
+        window.TMRSimShare.open(buildShareCard());
         return;
       }
     }catch(e){}

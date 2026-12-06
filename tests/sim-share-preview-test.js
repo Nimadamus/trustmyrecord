@@ -76,7 +76,7 @@ class Response2 {
 }
 
 function loadWorker(fetchImpl) {
-  const src = read('workers/share-meta/worker.js').replace('export default', 'globalThis.__worker =');
+  const src = read('workers/share-meta/worker.js').replace(/^import .*$/m, 'const renderCardPng = null;').replace('export default', 'globalThis.__worker =');
   const ctx = { HTMLRewriter: Rewriter, Response: Response2, URL, AbortController, setTimeout, clearTimeout, fetch: fetchImpl, console };
   ctx.globalThis = ctx;
   vm.runInNewContext(src, ctx);

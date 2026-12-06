@@ -658,6 +658,7 @@
         // teams, so it is the sender's game, not a new one; it is not a fresh run for the meter.
         var autoSeed = this.takePendingSeed(), appSelf = this;
         if (autoSeed) global.setTimeout(function () { appSelf.run({ fresh: true, seed: autoSeed, replay: true }); }, 0);
+        if (autoSeed && global.TMRSimShare && global.TMRSimShare.verifyReplay) global.TMRSimShare.verifyReplay(function () { return appSelf.lastResult && global.TMRSimShare.openLeague(appSelf, true); });
       }
     }
   };

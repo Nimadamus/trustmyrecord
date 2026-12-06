@@ -19,6 +19,8 @@
  *     and nothing else. The URL the visitor requested is the URL they get.
  *   - Everything injected is escaped before it reaches an attribute.
  */
+import { renderCardPng } from './render.js';
+
 
 const API_BASE = 'https://api.trustmyrecord.com/api';
 const META_TIMEOUT_MS = 1500;
@@ -64,6 +66,9 @@ function resolveTarget(url) {
     const card = decodePayload(params.get('d'));
     if (!card) return null;
     return { type: 'snap', id: 'snap', card, d: params.get('d') };
+  }
+  if (/^\/sim\/r\/card\.png$/.test(path)) {
+    return { type: 'cardpng', id: 'cardpng', card: decodePayload(params.get('d')), d: params.get('d') };
   }
   if (/^\/sim\/r\/card\.svg$/.test(path)) {
     return { type: 'card', id: 'card', card: decodePayload(params.get('d')), d: params.get('d') };
@@ -113,18 +118,25 @@ function summaryFrom(card) {
   return card.headline || card.title || 'TrustMyRecord simulation';
 }
 
+function probLine(card) {
+  if (!(card.kind === 'game' && card.away && card.home)) return '';
+  const f = (w) => { const n = Number(w); return (w == null || isNaN(n)) ? '' : Math.round(n <= 1 ? n * 100 : n) + '%'; };
+  const a = f(card.away.winProb), h = f(card.home.winProb);
+  return a && h ? ` (win probability ${card.away.abbr} ${a}, ${card.home.abbr} ${h})` : '';
+}
+
 function snapMeta(card, requestUrl) {
   const title = summaryFrom(card).slice(0, 180);
   const d = requestUrl.searchParams.get('d') || '';
   const page = requestUrl.origin + '/sim/r/?d=' + d;
-  const image = requestUrl.origin + '/sim/r/card.svg?d=' + d;
+  const image = requestUrl.origin + '/sim/r/card.png?d=' + d;
   // X, Facebook and WhatsApp reject SVG previews, so the preview image is the
   // site PNG; the result itself rides in the title and description.
-  const imageOk = false;
+  const imageOk = true;
   return {
     ok: true, type: 'snap', socialOnly: true,
-    title, description: (title + '. Simulated result, not a real game. TrustMyRecord.com').slice(0, 300),
-    url: page, image: imageOk ? image : 'https://trustmyrecord.com/static/og/og-home.png', imageAlt: 'Simulated result, not a real game.',
+    title, description: (title + probLine(card) + '. Simulated result, not a real game. TrustMyRecord.com').slice(0, 300),
+    url: page, image: imageOk ? image : 'https://trustmyrecord.com/static/og/og-home.png', imageAlt: title,
     ogType: 'article', twitterCard: 'summary_large_image',
   };
 }
@@ -228,6 +240,16 @@ export default {
 
       const url = new URL(request.url);
       const target = resolveTarget(url);
+      if (target && target.type === 'cardpng') {
+        if (!target.card) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+        const cache = caches.default, key = new Request(url.toString(), { method: 'GET' });
+        const hit = await cache.match(key);
+        if (hit) return hit;
+        const png = await renderCardPng(target.card);
+        const out = new Response(png, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400', 'x-tmr-share-meta': 'card:png' } });
+        ctx.waitUntil(cache.put(key, out.clone()));
+        return out;
+      }
       if (target && target.type === 'card') {
         if (!target.card) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
         return new Response(cardSvg(target.card), {
