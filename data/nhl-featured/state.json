@@ -33720,7 +33720,7 @@
    "away": "OTT",
    "cache": {
     "goalies": {
-     "at": "2026-12-06T20:20:09Z",
+     "at": "2026-12-06T22:38:38Z",
      "data": {
       "away": {
        "name": "Samuel Ersson",
@@ -33951,14 +33951,14 @@
      }
     },
     "injuries": {
-     "at": "2026-12-06T22:20:02Z",
+     "at": "2026-12-06T22:38:38Z",
      "data": {
       "away": [
        {
         "date": "2026-12-06",
         "name": "Warren Foegele",
         "pos": "LW",
-        "return": "2026-12-12",
+        "return": "2027-01-18",
         "status": "Out",
         "type": "Jaw"
        },
@@ -34066,11 +34066,36 @@
        "home": 0.53
       }
      }
+    },
+    "odds": {
+     "at": "2026-12-06T22:38:38Z",
+     "data": {
+      "book": "DraftKings",
+      "ml": {
+       "away": -100,
+       "home": -120
+      },
+      "pl": {
+       "away": {
+        "point": 1.5,
+        "price": -250
+       },
+       "home": {
+        "point": -1.5,
+        "price": 202
+       }
+      },
+      "total": {
+       "over": -119,
+       "point": 6,
+       "under": 100
+      }
+     }
     }
    },
    "date": "2026-12-06",
    "et_time": "7:00 PM",
-   "hash": "e77c6348fe476e33",
+   "hash": "8644467540e34f54",
    "headline": "Senators vs. Canadiens Preview, Prediction, Stats and Trends",
    "home": "MTL",
    "logos": {
@@ -34085,7 +34110,28 @@
     "home": "Montréal Canadiens",
     "home_common": "Canadiens"
    },
-   "odds": null,
+   "odds": {
+    "book": "DraftKings",
+    "ml": {
+     "away": -100,
+     "home": -120
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -250
+     },
+     "home": {
+      "point": -1.5,
+      "price": 202
+     }
+    },
+    "total": {
+     "over": -119,
+     "point": 6,
+     "under": 100
+    }
+   },
    "pt_time": "4:00 PM",
    "published": "2026-12-06T02:50:05Z",
    "records": {
@@ -34172,13 +34218,8 @@
    "state": "FUT",
    "teaser": "The Senators are 6-3-1 in their last 10 games, with 32 goals for and 27 against.",
    "title": "Senators vs. Canadiens Prediction, Odds & Preview (Dec 6, 2026)",
-   "updated": "2026-12-06T22:20:02Z",
-   "validation": {
-    "errors": [],
-    "warnings": [
-     "no current odds within 12 hours of puck drop"
-    ]
-   }
+   "updated": "2026-12-06T22:38:38Z",
+   "validation": null
   }
  }
 }
