@@ -210,7 +210,7 @@ function tag(html, attr, name) {
   ok('NFL: the share sheet uses the run page', /sh\.onclick=\(\)=>\{const u=shareLink\(\);/.test(nfl));
   // SIM_FRESH_EVERY_RUN_20261121: the fallback seed link is marked shared=1 so it replays for the reader.
   ok('NFL: the seed link is still the fallback', /function shareLink\(\)\{[\s\S]{0,700}const u=shareUrl\(\);[\s\S]{0,200}searchParams\.set\('shared','1'\)/.test(nfl));
-  ok('NFL: only a shared link replays its seed', (nfl.match(/q\.get\('shared'\)==='1'\)PENDING_SEED/g) || []).length === 2 && /if\(g&&q\.get\('shared'\)==='1'\)PENDING_SEED/.test(nfl));
+  ok('NFL: only a shared link replays its seed', (nfl.match(/q\.get\('shared'\)==='1'\)\{PENDING_SEED/g) || []).length === 2 && /AUTO_REPLAY=\(\)=>RAW_RUN_SCHEDULED/.test(nfl) && /AUTO_REPLAY=\(\)=>RAW_RUN_CUSTOM/.test(nfl));
   ok('NBA / NHL: only a shared link replays its seed', /q\.get\('shared'\) === '1' \? \{ seed: seed/.test(core) && /searchParams\.set\('shared', '1'\)/.test(core));
   ok('NFL: the archive client is on the page', nfl.indexOf('/static/js/tmr-sim-archive.js') > 0);
   const mlb = read('static/js/mlb-simulator.js');

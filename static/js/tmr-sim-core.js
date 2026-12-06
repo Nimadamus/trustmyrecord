@@ -652,7 +652,13 @@
       }
       var list = function (k) { return String(q.get(k) || '').split(',').filter(Boolean); };
       this.scenario = { home: list('homeOut'), away: list('awayOut') };
-      this.restoreResult();
+      if (!this.restoreResult() && this.pendingSeed) {
+        // SIM_SHARE_FULLPAGE_20261206 (Nima: "i want the share link to go to the page and show all
+        // stats and details"): a Share link replays its exact game on arrival. Same seed, same
+        // teams, so it is the sender's game, not a new one; it is not a fresh run for the meter.
+        var autoSeed = this.takePendingSeed(), appSelf = this;
+        if (autoSeed) global.setTimeout(function () { appSelf.run({ fresh: true, seed: autoSeed, replay: true }); }, 0);
+      }
     }
   };
 
@@ -1238,7 +1244,8 @@
       try {
         var r = app && app.lastResult;
         var own = r && r.archive_uid && global.TMRSimArchive && global.TMRSimArchive.shareUrlFor(r.archive_uid);
-        if (own) { url = own; boxScore = true; }
+        // SIM_SHARE_FULLPAGE_20261206: the seed link replays the whole simulator page (all stats); keep the box score page only when there is no seed link.
+        if (own && !(new URL(url).searchParams.get('seed'))) { url = own; boxScore = true; }
         else if (r && r.archive_uid && global.TMRSimArchive) global.TMRSimArchive.primeShare(r.archive_uid);
       } catch (e) { /* the seed link stays */ }
       var done = function () {
@@ -1432,6 +1439,17 @@
       lw.appendChild(t2);
       wrap.appendChild(lw);
     }
+
+    // SIM_SHARE_FULLPAGE_20261206: Share Results sits on the score itself, not only in the action bar.
+    var shareRow = el('div', 'sb-share');
+    var shareBtn = el('button', 'tmr-ss-launch tmr-ss-score', 'Share Results');
+    shareBtn.type = 'button';
+    shareBtn.addEventListener('click', function () {
+      var main = global.document.querySelector('.actionbar button.tmr-ss-launch');
+      if (main) main.click();
+    });
+    shareRow.appendChild(shareBtn);
+    wrap.appendChild(shareRow);
 
     if (opts.footnote) wrap.appendChild(el('div', 'sb-foot', opts.footnote));
     return wrap;

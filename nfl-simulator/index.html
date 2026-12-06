@@ -386,8 +386,8 @@
 <!--SIM_A11Y--><style>.simux-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}html.simbc :is(a,button,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid #2fe0ff;outline-offset:2px}html.simbc main :is(p,li) a:not([class]){text-decoration:underline;text-underline-offset:2px}html.simbc .simcrumb,html.simbc main>nav[aria-label="Breadcrumb"]{opacity:.9}</style><script defer src="/static/js/tmr-sim-a11y.js?v=0e86cff426c8"></script><!--/SIM_A11Y-->
 
 <!-- TMR_SIM_SHARE -->
-<link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=d5a28c9c77af">
-<script defer src="/static/js/tmr-sim-share.js?v=e65734a2c2e9"></script>
+<link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=0b03b69e331a">
+<script defer src="/static/js/tmr-sim-share.js?v=f426e2830ef2"></script>
 </head>
 <body class="tmr-ds-shell tmr-ds--dark"><a class="simux-skip" href="#simux-main">Skip to main content</a>
 <!-- NFL_SIM_CLS_20261030: tmr-ds-nav.js inserts the shared header as body.firstChild from a
@@ -966,6 +966,8 @@ function simShareNote(d){
     if(window.TMRSimArchive)window.TMRSimArchive.primeShare(uid)}catch(e){}
 }
 function shareLink(){
+  /* SIM_SHARE_FULLPAGE_20261206: the seeded simulator link replays the whole page (every stat). The box score page is only the fallback when there is no seed. */
+  try{const u0=shareUrl();if(u0&&/[?&]seed=\d/.test(u0)){const x0=new URL(u0);x0.searchParams.set('shared','1');return x0.toString()}}catch(e){}
   try{const r=STATE.lastRun,A=window.TMRSimArchive;
     if(r&&r.archiveUid&&A){const own=A.shareUrlFor(r.archiveUid);if(own)return own;A.primeShare(r.archiveUid)}}catch(e){}
   /* SIM_FRESH_EVERY_RUN_20261121: a link handed out by Share replays; the address bar of a
@@ -1010,6 +1012,7 @@ function runDatedPT(v){
    a shared result still reproduces exactly. A reload of this tab's own run is
    still shown from the tab's copy, which costs nothing. Mirrors
    DEEP_LINK_NO_AUTORUN_20261030 in tmr-sim-core.js (NBA/NHL). */
+let AUTO_REPLAY=null;  // SIM_SHARE_FULLPAGE_20261206: a Share link replays its own game on arrival
 let PENDING_SEED=null;   // {key,seed}: key is 'g:<ref>' or the custom target
 function takePendingSeed(key){
   const p=PENDING_SEED;PENDING_SEED=null;
@@ -1046,7 +1049,7 @@ async function runFromUrl(){
     if(g)renderFeatured({kind:'game',g,kicker:(seedN!=null&&q.get('shared')==='1')?'Shared simulation':'Selected game',src:'url'});
     if(seedN==null&&g)return true;            // a game link preselects; Simulate runs it
     if(cached){STATE.lastRun=cached.run;renderResult($('#result'),cached.d);simAfterRender($('#result'),cached.d);return true}
-    if(g&&q.get('shared')==='1')PENDING_SEED={key:'g:'+ref,seed:seedN};
+    if(g&&q.get('shared')==='1'){PENDING_SEED={key:'g:'+ref,seed:seedN};AUTO_REPLAY=()=>RAW_RUN_SCHEDULED(ref,null)}
     return true;
   }
   const home=q.get('home'),away=q.get('away');
@@ -1079,7 +1082,7 @@ async function runFromUrl(){
     renderFeatured({kind:'custom',a:A,h:H,neutral:STATE.venue==='neutral',kicker:(seedN!=null&&q.get('shared')==='1')?'Shared simulation':'Your matchup',src:'url'});
     if(seedN==null)return true;
     if(cached){STATE.lastRun=cached.run;renderResult($('#result'),cached.d);simAfterRender($('#result'),cached.d);return true}
-    if(q.get('shared')==='1')PENDING_SEED={key:simCustomTarget(),seed:seedN};
+    if(q.get('shared')==='1'){PENDING_SEED={key:simCustomTarget(),seed:seedN};AUTO_REPLAY=()=>RAW_RUN_CUSTOM(null)}
     return true;
   }
   return false;
@@ -1125,6 +1128,7 @@ async function boot(){
      on every landing. Preselect the live board game so Take the {team} can
      actually lock. Shared links (?ref= / ?home=) keep ownership of the page. */
   if(!fromUrl){try{await aimAtLiveBoard()}catch(e){}}
+  if(AUTO_REPLAY){const f=AUTO_REPLAY;AUTO_REPLAY=null;try{await f()}catch(e){}}
 }
 /* A11Y_20260903: the `on` class was the ONLY signal of which option was
    active, so nothing announced the chosen simulation count, venue, window or
@@ -1750,9 +1754,14 @@ function renderResult(out,d){
   grid.appendChild(side(aAbbr,g.away,neutral?'Team A':'Away',aPts,awayWP,even?null:aPts>hPts));
   const mid=el('div','mh-mid');
   mid.innerHTML=`<div class="mh-scorelabel" data-sim-score-label>${rep?'Final'+(rep.ot?' · OT':''):'Projected score'}</div><div class="at">${neutral?'vs':'at'}</div>`;
+  /* SIM_SHARE_FULLPAGE_20261206 (Nima: "Share Results beside the projected final score, not buried"):
+     a gold Share Results button sits in the score block itself and opens the same card as the one below. */
+  const shareTop=el('button','btn tmr-ss-launch tmr-ss-score','Share Results');shareTop.type='button';
+  shareTop.onclick=()=>{const b=mh.querySelector('.tmr-ss-main');if(b)b.click()};
   grid.appendChild(mid);
   grid.appendChild(side(hAbbr,g.home,neutral?'Team B':'Home',hPts,homeWP,even?null:hPts>aPts));
   mh.appendChild(grid);
+  {const sr=el('div','tmr-ss-row');sr.style.cssText='display:flex;justify-content:center;margin-top:10px';sr.appendChild(shareTop);mh.appendChild(sr)}
   if(g.final){mh.appendChild(Object.assign(el('div','hl-final'),{textContent:`Actual final: ${aAbbr} ${g.final.away}, ${hAbbr} ${g.final.home}`}))}
   let runAt='';try{runAt=new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT'}catch(e){}
   let kick='';try{if(g.kickoff_utc&&!g.is_custom)kick=isTbdKick(g.kickoff_utc)?'TBD':new Date(g.kickoff_utc).toLocaleString('en-US',{timeZone:'America/Los_Angeles',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT'}catch(e){}
@@ -1780,7 +1789,7 @@ function renderResult(out,d){
   rerun.appendChild(again);
   // Share THIS run. The seed replays it exactly, so whoever opens the link sees
   // the same game rather than a fresh one with the same teams.
-  const shareAll=el('button','btn','Share Results');shareAll.type='button';shareAll.classList.add('tmr-ss-launch');
+  const shareAll=el('button','btn','Share Results');shareAll.type='button';shareAll.classList.add('tmr-ss-launch','tmr-ss-main');
   shareAll.onclick=()=>{
     try{
       if(window.TMRSimShare){

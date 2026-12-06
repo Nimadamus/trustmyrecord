@@ -169,6 +169,9 @@
   }
 
   function primaryUrl(card) {
+    // SIM_SHARE_FULLPAGE_20261206: the link opens the simulator page itself, replaying this exact
+    // seeded game with every stat and detail. The box score page and the snapshot stay as fallbacks.
+    if (card && card.page && /[?&](seed|simSeed)=[A-Za-z0-9]/.test(card.page)) return card.page;
     if (card && card.archiveUrl) return card.archiveUrl;
     return snapshotUrl(card || {});
   }
@@ -614,7 +617,7 @@
       seed: box.seedSalt != null ? String(box.seedSalt) : null,
       model: result.model || null,
       archiveUrl: /\/results\/run\/\?id=/.test(link) ? link : null,
-      page: root.location ? (root.location.pathname + root.location.search) : '/mlb-simulator/'
+      page: (function () { try { var u = root.TMRMlbSimulator && root.TMRMlbSimulator.shareUrlFor && root.TMRMlbSimulator.shareUrlFor(result); if (u) return u; } catch (e) { /* path fallback */ } return root.location ? (root.location.pathname + root.location.search) : '/mlb-simulator/'; })()
     };
   }
 

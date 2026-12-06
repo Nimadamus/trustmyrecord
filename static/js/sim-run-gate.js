@@ -75,6 +75,9 @@
         var self = this;
         var args = arguments;
         if (self.running) return run.apply(self, args);
+        /* SIM_SHARE_FULLPAGE_20261206: a shared link replaying the sender's exact seed is not a new
+           draw, so it shows on arrival without an account or a meter charge. */
+        if (opts && opts.replay) return run.apply(self, args);
         /* VALIDATE BEFORE GATING. With no teams chosen the gate used to open
            first and describe the run as "Choose a team at Choose a team". An
            incomplete or same team pick goes straight to the page's own check,

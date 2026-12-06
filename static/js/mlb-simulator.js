@@ -8973,6 +8973,9 @@
     // when the game is recorded (mlb-sim-history-record.js), so this stays a
     // synchronous read. No id yet: the seed link, exactly as before.
     function shareLinkFor(result) {
+        // SIM_SHARE_FULLPAGE_20261206: the seeded simulator link opens the full page and replays this exact game.
+        var seeded = shareUrlFor(result);
+        if (seeded && /simSeed=/.test(seeded)) return seeded;
         try {
             var A = typeof window !== 'undefined' ? window.TMRSimArchive : null;
             var uid = result && result.archive_uid;

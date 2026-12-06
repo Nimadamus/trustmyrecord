@@ -78,3 +78,10 @@
 .tmr-ss-meta { color: #9fb3c8; }
 .tmr-ss-page a { color: #2fe0ff; }
 .tmr-ss-page img { width: 36px; height: 36px; object-fit: contain; }
+
+/* SIM_SHARE_FULLPAGE_20261206: Share Results beside the projected final score */
+.tmr-ss-score { display: block; margin: 10px auto 0; padding: 10px 18px; font-size: 15px; font-weight: 800; white-space: nowrap; min-height: 44px; }
+@media (max-width: 640px) { .tmr-ss-score { width: 100%; max-width: 220px; } }
+.sb-share { display: flex; justify-content: center; padding: 10px 0 4px; grid-column: 1 / -1; }
+#shareResultsButton.tmr-share-action { background: #d4af37; color: #111; border-color: #d4af37; font-weight: 800; min-height: 44px; padding: 10px 18px; font-size: 15px; order: -1; }
+#shareResultsButton.tmr-share-action:hover { background: #e4c77a; }
