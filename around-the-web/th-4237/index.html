@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=39fa3ba941ed'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
+    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><!-- /TMR_THEME_BOOT -->
 
     <link rel="canonical" href="https://trustmyrecord.com/around-the-web/th-4237/">
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
@@ -1015,7 +1015,7 @@ background:linear-gradient(135deg,#f5c542,#e0a91d);color:#1a1200!important;font:
       var sec = document.createElement('section');
       sec.className = 'wdh'; sec.setAttribute('aria-label', 'Pick history');
       sec.innerHTML = '<div class="wdh-top"><div><span class="wdp-pro-k">TMR Pro</span><h2>Pick history</h2><p class="wdh-sub">'
-        + all.length + ' graded picks, newest first. Dates in Pacific time.</p></div><div class="wdh-f"></div></div>'
+        + all.length + ' graded picks, newest first. Dates in Pacific time. <a href="/profile/?user=' + m[1].toLowerCase() + '">Open full analytics</a> (every split, chart and filter).</p></div><div class="wdh-f"></div></div>'
         + '<table class="wdh-tbl"><thead><tr><th>Date</th><th>Pick</th><th>Odds</th><th>Result</th><th>Units</th></tr></thead><tbody></tbody></table>'
         + '<button type="button" class="wdh-more">Show more</button>';
       var f = sec.querySelector('.wdh-f'), tb = sec.querySelector('tbody'), more = sec.querySelector('.wdh-more');
