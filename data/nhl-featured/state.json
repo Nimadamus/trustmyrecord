@@ -33951,7 +33951,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-06T23:50:02Z",
+     "at": "2026-12-07T00:20:00Z",
      "data": {
       "away": [
        {
@@ -33989,6 +33989,14 @@
         "type": "Upper Body"
        },
        {
+        "date": "2026-12-06",
+        "name": "Zack Bolduc",
+        "pos": "RW",
+        "return": "2026-12-14",
+        "status": "Out",
+        "type": "Undisclosed"
+       },
+       {
         "date": "2026-11-15",
         "name": "Chris Kreider",
         "pos": "LW",
@@ -34003,20 +34011,12 @@
         "return": "2026-12-12",
         "status": "Injured Reserve",
         "type": "Lower Body"
-       },
-       {
-        "date": "2026-12-06",
-        "name": "Zack Bolduc",
-        "pos": "RW",
-        "return": "2026-12-06",
-        "status": "Day-To-Day",
-        "type": "Undisclosed"
        }
       ]
      }
     },
     "model": {
-     "at": "2026-12-06T23:50:02Z",
+     "at": "2026-12-07T00:20:00Z",
      "data": {
       "drivers": [
        {
@@ -34032,7 +34032,7 @@
         "label": "Goaltending"
        },
        {
-        "detail": "Montréal Canadiens run a 18.1% power play against a 77% kill; Ottawa Senators run 17.5% against 78.3%. Roughly 3.2 and 3.4 power plays are expected.",
+        "detail": "Montréal Canadiens run a 18.1% power play against a 77% kill; Ottawa Senators run 17.5% against 78.3%. Roughly 3.2 and 3.5 power plays are expected.",
         "label": "Special teams"
        },
        {
@@ -34048,30 +34048,30 @@
        "away": "Samuel Ersson",
        "home": "Jakub Dobes"
       },
-      "ot": 0.25,
+      "ot": 0.243,
       "puckline": {
-       "away_minus_1_5": 0.265,
-       "home_minus_1_5": 0.308
+       "away_minus_1_5": 0.295,
+       "home_minus_1_5": 0.279
       },
       "score": {
-       "away": 2.81,
-       "home": 2.99
+       "away": 2.91,
+       "home": 2.87
       },
       "sims": 10000,
       "so": 0.102,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.8,
+       "mean": 5.77,
        "p10": 3,
        "p25": 4,
-       "p50": 6,
+       "p50": 5,
        "p75": 7,
        "p90": 9
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.47,
-       "home": 0.53
+       "away": 0.509,
+       "home": 0.491
       }
      }
     },
@@ -34103,7 +34103,7 @@
    },
    "date": "2026-12-06",
    "et_time": "7:00 PM",
-   "hash": "cb408f17aff76ce6",
+   "hash": "47af6b0ccbcef5b7",
    "headline": "Senators vs. Canadiens Preview, Prediction, Stats and Trends",
    "home": "MTL",
    "logos": {
@@ -34118,28 +34118,7 @@
     "home": "Montréal Canadiens",
     "home_common": "Canadiens"
    },
-   "odds": {
-    "book": "DraftKings",
-    "ml": {
-     "away": -100,
-     "home": -120
-    },
-    "pl": {
-     "away": {
-      "point": 1.5,
-      "price": -250
-     },
-     "home": {
-      "point": -1.5,
-      "price": 202
-     }
-    },
-    "total": {
-     "over": -119,
-     "point": 6,
-     "under": 100
-    }
-   },
+   "odds": null,
    "pt_time": "4:00 PM",
    "published": "2026-12-06T02:50:05Z",
    "records": {
@@ -34223,10 +34202,10 @@
    },
    "slug": "senators-canadiens-pinto-vs-slafkovsky",
    "start": "2026-12-07T00:00:00Z",
-   "state": "PRE",
+   "state": "LIVE",
    "teaser": "The Senators are 6-3-1 in their last 10 games, with 32 goals for and 27 against.",
    "title": "Senators vs. Canadiens Prediction, Odds & Preview (Dec 6, 2026)",
-   "updated": "2026-12-06T23:50:02Z",
+   "updated": "2026-12-07T00:20:00Z",
    "validation": null
   }
  }
