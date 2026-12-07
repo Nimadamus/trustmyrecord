@@ -1074,6 +1074,7 @@ function showSnapshot(){
   if(g)renderFeatured({kind:'game',g,kicker:'Shared simulation',src:'url'});
   else if(H&&A)renderFeatured({kind:'custom',a:A,h:H,neutral:STATE.venue==='neutral',kicker:'Shared simulation',src:'url'});
   if(Array.isArray(r.out)&&r.out.length){STATE.out=r.out.map(ref=>({ref}));STATE.outKey='*'}
+  STATE.wx=wxClean(r.wx);STATE.wxKey=STATE.wx?'*':null;
   STATE.lastRun=r;
   renderResult($('#result'),d);simAfterRender($('#result'),d);
   return true;
@@ -1536,8 +1537,7 @@ async function runCustom(seed){
   startProgress(out,`Simulating ${visitor.abbr} ${neutral?'vs':'at'} ${host.abbr}`);
   const q=new URLSearchParams();q.set('home',host.ref);q.set('away',visitor.ref);q.set('sims',STATE.sims);
   if(neutral)q.set('venue','neutral');if(STATE.window)q.set('window',STATE.window);if(seed)q.set('seed',seed);
-  const ck='c:'+[host.ref,visitor.ref].sort().join('|');
-  const outRefs=whatIfParam(q,ck),wx=wxParam(q,ck);
+  const outRefs=whatIfParam(q,'c:'+[host.ref,visitor.ref].sort().join('|')),wx=wxParam(q,'c:'+[host.ref,visitor.ref].sort().join('|'));
   STATE.lastRun={kind:'custom',seed,home:host.ref,away:visitor.ref,sims:STATE.sims,
     venue:neutral?'neutral':null,window:STATE.window,out:outRefs,wx};
   try{const d=await nflApi(`/simulate-custom?${q.toString()}`);if(my!==RUN_SEQ)return;if(STATE.lastRun)STATE.lastRun.seed=(d.meta&&d.meta.seed)||seed;simShareNote(d);renderResult(out,d);simAfterRender(out,d)}
