@@ -9,6 +9,8 @@
  *     (/forum/thread/<id>/<slug>/?post=<n>), archived simulations, and a
  *     shared simulation snapshot (/sim/r/?d=<payload>) are unbounded, so this
  *     Worker rewrites only the social tags a link preview reads.
+ *   - SIM_SHARE_SHORTLINK_20261206: /s/<id> is the permanent short link to one
+ *     simulated result. See store.js and snap.js.
  *
  * Non-negotiables encoded here:
  *   - FAIL OPEN. Any error, timeout, non-HTML response, non-GET method or
@@ -20,6 +22,8 @@
  *   - Everything injected is escaped before it reaches an attribute.
  */
 import { renderCardPng } from './render.js';
+import { metaText } from './snap.js';
+import { matchShort, createShort, load, shortMeta, pageFor, snapshotTag } from './store.js';
 
 
 const API_BASE = 'https://api.trustmyrecord.com/api';
@@ -94,6 +98,8 @@ function decodePayload(s) {
       kind: o.k || 'game', sport: o.s || '', sims: o.n, seed: o.seed, model: o.model,
       title: o.title || '', headline: o.headline || '', spread: o.spread, total: o.total,
       away: side(o.away), home: side(o.home),
+      projected: o.projected && o.projected.away != null && o.projected.home != null ? o.projected : null,
+      projTotal: o.projected && Number(o.projected.away) + Number(o.projected.home) > 0 ? (Number(o.projected.away) + Number(o.projected.home)).toFixed(1) : null,
       champion: o.champ ? { abbr: o.champ.a, name: o.champ.n, logo: o.champ.l || '' } : null,
       rows: (o.rows || []).map((r) => ({ abbr: r.a, name: r.n, stat: r.s, playoff: r.p, title: r.t })),
     };
@@ -118,25 +124,13 @@ function summaryFrom(card) {
   return card.headline || card.title || 'TrustMyRecord simulation';
 }
 
-function probLine(card) {
-  if (!(card.kind === 'game' && card.away && card.home)) return '';
-  const f = (w) => { const n = Number(w); return (w == null || isNaN(n)) ? '' : Math.round(n <= 1 ? n * 100 : n) + '%'; };
-  const a = f(card.away.winProb), h = f(card.home.winProb);
-  return a && h ? ` (win probability ${card.away.abbr} ${a}, ${card.home.abbr} ${h})` : '';
-}
-
 function snapMeta(card, requestUrl) {
-  const title = summaryFrom(card).slice(0, 180);
+  const text = metaText(card);
   const d = requestUrl.searchParams.get('d') || '';
-  const page = requestUrl.origin + '/sim/r/?d=' + d;
-  const image = requestUrl.origin + '/sim/r/card.png?d=' + d;
-  // X, Facebook and WhatsApp reject SVG previews, so the preview image is the
-  // site PNG; the result itself rides in the title and description.
-  const imageOk = true;
   return {
     ok: true, type: 'snap', socialOnly: true,
-    title, description: (title + probLine(card) + '. Simulated result, not a real game. TrustMyRecord.com').slice(0, 300),
-    url: page, image: imageOk ? image : 'https://trustmyrecord.com/static/og/og-home.png', imageAlt: title,
+    title: text.title.slice(0, 180), description: text.description.slice(0, 300),
+    url: requestUrl.origin + '/sim/r/?d=' + d, image: requestUrl.origin + '/sim/r/card.png?d=' + d, imageAlt: text.title.slice(0, 180),
     ogType: 'article', twitterCard: 'summary_large_image',
   };
 }
@@ -228,30 +222,77 @@ class HeadInjector {
   }
 }
 
+const notFound = () => new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+
+// Raise this when the card design changes, so cached cards are drawn again.
+const CARD_DESIGN = '1';
+
+/** One PNG card, kept at the edge. A card missing a logo is kept only briefly. */
+async function cardPng(cacheUrl, getCard, ctx) {
+  const cache = caches.default, keyUrl = new URL(cacheUrl);
+  keyUrl.searchParams.set('design', CARD_DESIGN);
+  const key = new Request(keyUrl.toString(), { method: 'GET' });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const card = await getCard();
+  if (!card) return notFound();
+  const { png, complete } = await renderCardPng(card);
+  const out = new Response(png, { headers: { 'content-type': 'image/png', 'cache-control': `public, max-age=${complete ? 604800 : 60}`, 'x-tmr-share-meta': 'card:png' } });
+  ctx.waitUntil(cache.put(key, out.clone()));
+  return out;
+}
+
+/** /s/<id>: the simulator page with the saved result in it. The address stays short. */
+async function shortPage(short, url, env) {
+  const saved = await load(env, short.id);
+  if (!saved) return null;
+  const origin = await fetch(pageFor(saved.card, env), { headers: { accept: 'text/html' } });
+  if (!origin.ok || !(origin.headers.get('content-type') || '').includes('text/html')) return origin;
+  const tag = snapshotTag(saved.body);
+  const rewritten = new HTMLRewriter()
+    .on('meta[property^="og:"]', new DropTag())
+    .on('meta[name^="twitter:"]', new DropTag())
+    .on('head', new HeadInjector(shortMeta(saved.card, short.id, env), url.toString()))
+    .on('head', { element(head) { head.prepend(tag, { html: true }); } })
+    .transform(origin);
+  const response = new Response(rewritten.body, rewritten);
+  ['etag', 'last-modified', 'content-length'].forEach((h) => response.headers.delete(h));
+  response.headers.set('cache-control', 'public, max-age=300');
+  response.headers.set('x-tmr-share-meta', `short:${short.id}`);
+  return response;
+}
+
+async function handleShort(short, request, url, env, ctx) {
+  try {
+    if (short.type === 'create') return await createShort(request, env);
+    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405 });
+    if (short.type === 'png') return await cardPng(`${url.origin}/s/${short.id}.png`, async () => { const s = await load(env, short.id); return s && s.card; }, ctx);
+    return (await shortPage(short, url, env)) || fetch(request);
+  } catch (err) {
+    console.error('short link', short.type, err && err.message);
+    return new Response('Please try again in a moment.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '5', 'cache-control': 'no-store' } });
+  }
+}
+
 export default {
   decodePayload,
   async fetch(request, env, ctx) {
     // Anything this Worker is not certain about goes straight to the origin.
     let originResponse;
     try {
+      const url = new URL(request.url);
+      const short = matchShort(url);
+      if (short) return await handleShort(short, request, url, env, ctx);
       if (request.method !== 'GET' && request.method !== 'HEAD') {
         return fetch(request);
       }
 
-      const url = new URL(request.url);
       const target = resolveTarget(url);
       if (target && target.type === 'cardpng') {
-        if (!target.card) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
-        const cache = caches.default, key = new Request(url.toString(), { method: 'GET' });
-        const hit = await cache.match(key);
-        if (hit) return hit;
-        const png = await renderCardPng(target.card);
-        const out = new Response(png, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400', 'x-tmr-share-meta': 'card:png' } });
-        ctx.waitUntil(cache.put(key, out.clone()));
-        return out;
+        return await cardPng(url.toString(), async () => target.card, ctx);
       }
       if (target && target.type === 'card') {
-        if (!target.card) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+        if (!target.card) return notFound();
         return new Response(cardSvg(target.card), {
           headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-tmr-share-meta': 'card:snap' },
         });

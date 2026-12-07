@@ -1,5 +1,5 @@
 name = "tmr-share-meta"
-main = "worker.js"
+main = "entry.js"
 compatibility_date = "2026-07-01"
 workers_dev = false
 
@@ -33,7 +33,23 @@ routes = [
   { pattern = "trustmyrecord.com/sim/r/*", zone_name = "trustmyrecord.com" },
   { pattern = "www.trustmyrecord.com/sim/r", zone_name = "trustmyrecord.com" },
   { pattern = "www.trustmyrecord.com/sim/r/*", zone_name = "trustmyrecord.com" },
+  # SIM_SHARE_SHORTLINK_20261206: permanent short result links (/s/<id>, /s/<id>.png, POST /s/create).
+  { pattern = "trustmyrecord.com/s/*", zone_name = "trustmyrecord.com" },
+  { pattern = "www.trustmyrecord.com/s/*", zone_name = "trustmyrecord.com" },
 ]
+
+[[d1_databases]]
+binding = "SHARES"
+database_name = "tmr-sim-shares"
+database_id = "a677409d-20fb-4b22-8c73-1cf332c14624"
+migrations_dir = "migrations"
+
+# wrangler 3 ignores [[ratelimits]]; this is the form it deploys
+[[unsafe.bindings]]
+name = "SHARE_LIMIT"
+type = "ratelimit"
+namespace_id = "12061"
+simple = { limit = 20, period = 60 }
 
 [[rules]]
 type = "Data"

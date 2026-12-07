@@ -321,22 +321,24 @@
             if (S.odds && S.odds.tally) {
               field.all.slice().sort(function (a, b) { return S.odds.tally[b.abbr].win - S.odds.tally[a.abbr].win; }).slice(0, 12).forEach(function (team) {
                 var o = S.odds.tally[team.abbr];
-                shareRows.push({ abbr: team.abbr, name: team.name, logo: logo(team), stat: pct(o.win / S.odds.n) + ' title', playoff: pct(o.ws / S.odds.n) + ' WS', title: '' });
+                shareRows.push({ abbr: team.abbr, name: team.name, logo: logo(team), stat: pct(o.ws / S.odds.n) + ' WS', playoff: '', title: pct(o.win / S.odds.n) });
               });
             } else {
-              list.forEach(function (s) {
+              // One row per team, its last series won first.
+              var listed = {};
+              list.slice().sort(function (a, b) { return b.r - a.r; }).forEach(function (s) {
                 var winner = settledNow.winners[s.id];
-                if (!winner) return;
-                shareRows.push({ abbr: winner.abbr, name: winner.name, logo: logo(winner), stat: s.r === 3 ? 'World Series' : 'series', playoff: S.detail[s.id] || '', title: '' });
+                if (!winner || listed[winner.abbr]) return;
+                listed[winner.abbr] = true;
+                shareRows.push({ abbr: winner.abbr, name: winner.name, logo: logo(winner), stat: 'Won ' + (s.r === 3 ? 'World Series' : s.lg + (s.r === 2 ? 'CS' : s.r === 1 ? 'DS' : ' Wild Card')) + (S.detail[s.id] ? ' ' + S.detail[s.id] : ''), playoff: '', title: '' });
               });
             }
+            if (shareRows.length && S.odds && !champNow) champNow = field.all.filter(function (x) { return x.abbr === shareRows[0].abbr; })[0];
             window.TMRSimShare.open({
-              kind: 'playoff', sport: 'mlb',
+              kind: 'playoff', sport: 'mlb', picks: !S.odds,
               title: (mount.getAttribute('data-season') || '') + ' MLB postseason',
               headline: champNow ? (champNow.name + ' to win the World Series') : 'MLB postseason simulation',
               champion: champNow ? { name: champNow.name, abbr: champNow.abbr, logo: logo(champNow) } : null,
-              sims: S.odds ? S.odds.n : null,
-              seed: S.odds && S.odds.seed != null ? String(S.odds.seed) : null,
               rows: shareRows,
               page: location.pathname || '/mlb-playoff-simulator/',
               params: { picks: S.picks }

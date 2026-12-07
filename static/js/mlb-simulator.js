@@ -9009,6 +9009,22 @@
             setText('projectionNotice', text);
         }
     }
+    function shareCard() {
+        if (!window.TMRSimShare || !state.simulation) return null;
+        var keep = keepResult();
+        delete keep.at; // the same result keeps the same link
+        return window.TMRSimShare.fromMlb(state.simulation, keep);
+    }
+    function copyShareLink() {
+        var card = shareCard();
+        if (!card) { copyText(shareLinkFor(state.simulation), 'Share link copied.'); return; }
+        window.TMRSimShare.copyLink(card).then(function () { setText('projectionNotice', 'Share link copied.'); }, function () { setText('projectionNotice', 'Copy failed in this browser.'); });
+    }
+    function copyResult() {
+        var card = shareCard();
+        if (!card) { copyText(shareTextFor(state.simulation), 'Result copied. Paste it anywhere; the link opens this exact game.'); return; }
+        window.TMRSimShare.copyResult(card).then(function () { setText('projectionNotice', 'Result copied. Paste it anywhere; the link opens this exact game.'); }, function () { setText('projectionNotice', 'Copy failed in this browser.'); });
+    }
     function ensureShareActions() {
         var row = document.querySelector ? document.querySelector('#resultCard .result-jump-actions') : null;
         if (!row || typeof row.appendChild !== 'function' || byId('copyResultButton') && byId('copyResultButton').getAttribute && byId('copyResultButton').getAttribute('data-share') === '1') return;
@@ -9025,13 +9041,13 @@
         }
         add('shareResultsButton', 'Share Results', function () {
             if (window.TMRSimShare && state.simulation) {
-                var card = window.TMRSimShare.fromMlb(state.simulation);
+                var card = shareCard();
                 if (card) { window.TMRSimShare.open(card); return; }
             }
             copyText(shareTextFor(state.simulation), 'Result copied. Paste it anywhere; the link opens this exact game.');
         });
-        add('copyResultButton', 'Copy Result', function () { copyText(shareTextFor(state.simulation), 'Result copied. Paste it anywhere; the link opens this exact game.'); });
-        add('copyShareLinkButton', 'Copy Share Link', function () { copyText(shareLinkFor(state.simulation), 'Share link copied.'); });
+        add('copyResultButton', 'Copy Result', copyResult);
+        add('copyShareLinkButton', 'Copy Share Link', copyShareLink);
     }
     function readShareParams() {
         try {
@@ -9612,7 +9628,7 @@
             return parts.length ? (p.name + ' ' + parts.join(', ')) : null;
         }
         var scLines = [scStarter(result.awayPitcher), scStarter(result.homePitcher)].filter(Boolean);
-        if (scLines.length) rows.push(['Statcast starters (' + seasonYear() + ' season)', scLines.join('; ')]);
+        if (scLines.length) rows.push(['Statcast starters (' + (state.liveContext.season || seasonYear()) + ' season)', scLines.join('; ')]);
         return '<section class="pitching-game-notes"><h4>Pitching &amp; Game Notes</h4>' + rows.map(function (row) {
             return '<p><strong>' + escapeHtml(row[0]) + ':</strong> ' + escapeHtml(row[1]) + '</p>';
         }).join('') + '</section>';
@@ -10645,12 +10661,63 @@
     // ran. Same tab only, read back as data; it never starts a run.
     var LAST_KEY = 'tmr_mlb_last_v1';
     var LAST_KEPT = ['awayPool', 'homePool', 'awayTeamId', 'homeTeamId', 'awayPitcherId', 'homePitcherId', 'awayPitcherTouched', 'homePitcherTouched'];
+    function keepResult() {
+        var keep = { at: Date.now(), sim: state.simulation, aggregate: state.aggregate || null, count: state.simulationCount || 1, sel: {} };
+        LAST_KEPT.forEach(function (k) { keep.sel[k] = state[k]; });
+        keep.live = state.restored ? state.keptLive || null : keepLive(state.simulation);
+        return keep;
+    }
+    // The roster, pitcher lines and Statcast numbers shown with a result, as they stood when
+    // it ran, so the same result still shows the same bullpens after the clubs change.
+    function keepLive(sim) {
+        if (!sim || !sim.away || !sim.home) return null;
+        var lc = state.liveContext, live = { season: seasonYear(), teamRosters: {}, playerStats: {}, playerProfiles: {}, statcast: { pitcher: {} } };
+        [sim.away, sim.home].forEach(function (team) {
+            var roster = team.era === 'current' && lc.teamRosters && lc.teamRosters[team.abbreviation];
+            if (!roster || !Array.isArray(roster.players)) return;
+            live.teamRosters[team.abbreviation] = roster;
+            roster.players.forEach(function (p) {
+                if (!p.mlbId || !isPitcherPosition(p.position)) return;
+                var key = p.mlbId + ':pitching', profile = lc.playerProfiles && lc.playerProfiles[p.mlbId];
+                if (lc.playerStats && lc.playerStats[key]) live.playerStats[key] = lc.playerStats[key];
+                if (profile) live.playerProfiles[p.mlbId] = { pitchHand: profile.pitchHand };
+            });
+        });
+        [sim.awayPitcher, sim.homePitcher].forEach(function (p) {
+            var sc = p && p.mlbId && cachedStatcast(p.mlbId, 'pitcher');
+            if (sc) live.statcast.pitcher[String(p.mlbId)] = sc;
+        });
+        return live;
+    }
+    function showKept(kept) {
+        LAST_KEPT.forEach(function (k) { state[k] = kept.sel[k]; });
+        state.aggregate = kept.aggregate;
+        state.simulationCount = kept.count;
+        state.simulation = kept.sim;
+        state.restored = true;
+        state.keptLive = kept.live || null;
+        renderSelectors();
+        // The kept rosters are only for drawing this result; a new run loads its own.
+        var current = state.liveContext;
+        if (kept.live) state.liveContext = Object.assign({}, current, kept.live);
+        try { renderResult(state.simulation); } finally { state.liveContext = current; }
+        return true;
+    }
+    // SIM_SHARE_SHORTLINK_20261206: a short link (/s/<id>) serves this page with the saved
+    // result in it. It is shown as saved; nothing is run.
+    function showSnapshot() {
+        var snap = typeof window !== 'undefined' && window.__TMR_SNAPSHOT__;
+        var kept = snap && snap.card && snap.card.sport === 'mlb' && snap.state;
+        if (!kept || !kept.sim || !kept.sim.boxScore || !kept.sel || !/^\/s\//.test(window.location.pathname)) return false;
+        return showKept(kept);
+    }
     function saveLastResult() {
         try {
-            if (!state.simulation || typeof sessionStorage === 'undefined') return;
-            var keep = { at: Date.now(), sim: state.simulation, aggregate: state.aggregate || null, count: state.simulationCount || 1, sel: {} };
-            LAST_KEPT.forEach(function (k) { keep.sel[k] = state[k]; });
-            sessionStorage.setItem(LAST_KEY, JSON.stringify(keep));
+            if (!state.simulation) return;
+            // A new run leaves a short link's saved result behind, so the address does too.
+            if (/^\/s\//.test(window.location.pathname)) window.history.replaceState(null, '', '/mlb-simulator/');
+            if (typeof sessionStorage === 'undefined') return;
+            sessionStorage.setItem(LAST_KEY, JSON.stringify(keepResult()));
         } catch (e) { /* storage full or blocked: the page simply starts fresh */ }
     }
     function restoreLastResult() {
@@ -10661,14 +10728,7 @@
             if (!raw) return false;
             var kept = JSON.parse(raw);
             if (!kept || !kept.sim || !kept.sim.boxScore || Date.now() - kept.at > 6 * 3600 * 1000) return false;
-            LAST_KEPT.forEach(function (k) { state[k] = kept.sel[k]; });
-            state.aggregate = kept.aggregate;
-            state.simulationCount = kept.count;
-            state.simulation = kept.sim;
-            state.restored = true;
-            renderSelectors();
-            renderResult(state.simulation);
-            return true;
+            return showKept(kept);
         } catch (e) { return false; }
     }
     function copyBoxScore() {
@@ -10988,7 +11048,7 @@
         wireEvents();
         renderSelectors();
         renderResult(null);
-        restoreLastResult();
+        if (!showSnapshot()) restoreLastResult();
         state.liveContextPromise = loadLiveContext();
         if (typeof window !== 'undefined' && window.location && /[?&]tmrAutoRun=ari-atl\b/.test(window.location.search || '')) {
             setTimeout(function () {

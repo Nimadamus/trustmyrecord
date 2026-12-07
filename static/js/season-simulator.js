@@ -431,18 +431,24 @@
       shareBtn.disabled = true;
       shareBtn.addEventListener('click', function () {
         if (!window.TMRSimShare || shareBtn.disabled) return;
-        var rows = [];
+        // One row per team, showing the furthest it was picked to go.
+        var rows = [], listed = {};
+        var add = function (a, stat) {
+          if (!a || listed[a]) return;
+          listed[a] = true;
+          rows.push({ abbr: a, name: nameOf(a), stat: stat, playoff: '', title: '' });
+        };
+        add(state.world_series_champion, 'World Series');
+        add(state.al_champion, 'AL champion');
+        add(state.nl_champion, 'NL champion');
         Object.keys(state.division_winners).forEach(function (k) {
-          var a = state.division_winners[k];
-          if (a) rows.push({ abbr: a, name: nameOf(a), stat: k, playoff: '', title: '' });
+          add(state.division_winners[k], k);
         });
         ['AL', 'NL'].forEach(function (lg) {
           (state.wild_card_teams[lg] || []).forEach(function (a) {
-            if (a) rows.push({ abbr: a, name: nameOf(a), stat: lg + ' wild card', playoff: '', title: '' });
+            add(a, lg + ' wild card');
           });
         });
-        if (state.al_champion) rows.push({ abbr: state.al_champion, name: nameOf(state.al_champion), stat: 'AL champion', playoff: '', title: '' });
-        if (state.nl_champion) rows.push({ abbr: state.nl_champion, name: nameOf(state.nl_champion), stat: 'NL champion', playoff: '', title: '' });
         var champ = state.world_series_champion;
         window.TMRSimShare.open({
           kind: 'season',
@@ -450,7 +456,8 @@
           title: SEASON + ' MLB season picks',
           headline: champ ? (nameOf(champ) + ' to win the World Series') : 'MLB season picks',
           champion: champ ? { name: nameOf(champ), abbr: champ, logo: '' } : null,
-          rows: rows.slice(0, 16),
+          picks: true,
+          rows: rows,
           page: location.pathname,
           params: { season: SEASON }
         });

@@ -52,9 +52,10 @@ test('/nfl-simulator/: no share control in the page before a result', () => {
   // Every share control is created by the result renderers, which run only
   // with a simulate response in hand.
   const src = html.replace(/[\s\S]*?<script>/, '');
-  for (const label of ['Copy share link', "'Copy link'", "'Share'"]) {
-    const i = src.indexOf(label);
-    assert.ok(i > 0, `${label} not found`);
+  assert.ok(/shareTop=el\('button','btn tmr-ss-launch tmr-ss-score','Share Results'\)/.test(src), 'Share Results is not on the score');
+  // One share control per result: copy link and the networks live in its popup.
+  for (const label of ["'Copy share link'", "'Copy link'", "'Share'"]) {
+    assert.strictEqual(src.indexOf(label), -1, `${label} duplicates Share Results`);
   }
   assert.ok(/function sharePanel\(d,ctx\)/.test(src), 'sharePanel takes the result');
 });

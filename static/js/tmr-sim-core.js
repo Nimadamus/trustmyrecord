@@ -601,6 +601,7 @@
 
   /** Deep link: /nba-simulator/?away=<abbr>&home=<abbr>[&seed=N] */
   SimApp.prototype.applyUrl = function () {
+    if (this.showSnapshot()) return;
     var q = new URLSearchParams(global.location.search);
     var away = q.get('away');
     var home = q.get('home');
@@ -663,13 +664,64 @@
     }
   };
 
+  /** The settings as they stand, copied, so a later change on the page never alters a finished run. */
+  SimApp.prototype.setup = function () {
+    return JSON.parse(JSON.stringify({ venue: this.state.venue, sims: this.state.sims, scenario: this.scenario, minutes: this.minutes }));
+  };
+
+  /** SIM_SHARE_SHORTLINK_20261206: everything a short link needs to show this result again. */
+  SimApp.prototype.snapshot = function () {
+    if (this.opened && this.opened.d === this.lastResult) return this.opened;
+    var m = this.lastResult && this.lastResult.matchup;
+    if (!m) return null;
+    var ran = this.ranWith || this.setup();
+    return {
+      d: this.lastResult, away: m.away.abbr, home: m.home.abbr, venue: ran.venue, sims: ran.sims,
+      scenario: ran.scenario, minutes: ran.minutes,
+    };
+  };
+
+  /** A short link (/s/<id>) serves this page with the saved result in it. Nothing is run. */
+  SimApp.prototype.showSnapshot = function () {
+    var snap = global.__TMR_SNAPSHOT__;
+    var st = snap && snap.card && snap.card.sport === this.sport && snap.state;
+    if (!st || !st.d || !/^\/s\//.test(global.location.pathname)) return false;
+    var self = this;
+    var refOf = function (abbr) { var t = self.teams.filter(function (x) { return x.abbr === abbr; })[0]; return t ? t.ref : null; };
+    var a = refOf(st.away);
+    var h = refOf(st.home);
+    if (a) { this.nodes.away.value = a; this.state.away = a; }
+    if (h) { this.nodes.home.value = h; this.state.home = h; }
+    if (st.venue === 'neutral') {
+      this.state.venue = 'neutral';
+      $$('button', this.nodes.venueSeg).forEach(function (x, i) { x.classList.toggle('on', i === 1); });
+    }
+    var pick = this.nodes.simSeg && $('button[data-sims="' + Number(st.sims) + '"]', this.nodes.simSeg);
+    if (pick) {
+      $$('button', this.nodes.simSeg).forEach(function (x) { x.classList.remove('on'); });
+      pick.classList.add('on');
+      this.state.sims = Number(st.sims);
+    }
+    this.setMode('custom');
+    this.clearScenario();
+    if (this.cfg.onMatchupChanged) this.cfg.onMatchupChanged(this);
+    this.renderPrerun();
+    var sc = st.scenario || {}, mn = st.minutes || {};
+    this.scenario = { home: (sc.home || []).slice(), away: (sc.away || []).slice() };
+    this.minutes = { home: Object.assign({}, mn.home), away: Object.assign({}, mn.away) };
+    this.opened = st;
+    this.lastResult = st.d;
+    this.render(st.d);
+    return true;
+  };
+
   /** The last result of this tab, so a refresh or Back never costs another run. */
   SimApp.prototype.resultKey = function () { return 'tmr_sim_last_' + this.sport; };
 
   SimApp.prototype.saveResult = function (t, d) {
     try {
       global.sessionStorage.setItem(this.resultKey(), JSON.stringify({
-        away: t.away.ref, home: t.home.ref, seed: d && d.meta && d.meta.seed, d: d,
+        away: t.away.ref, home: t.home.ref, seed: d && d.meta && d.meta.seed, d: d, ran: this.ranWith,
       }));
     } catch (e) { /* too large or blocked: the page still works, it just cannot restore */ }
   };
@@ -741,6 +793,7 @@
       || saved.away !== this.state.away || saved.home !== this.state.home) return false;
     try {
       this.lastResult = saved.d;
+      this.ranWith = saved.ran || null;
       // SIM_SHARE_20261114: a restored game gets its box score link back too (after the archive script has loaded).
       (function (uid) { if (uid) global.setTimeout(function () { try { if (global.TMRSimArchive) global.TMRSimArchive.primeShare(uid); } catch (e) { /* the seed link stays */ } }, 1200); })(saved.d.archive_uid);
       this.pendingSeed = null;
@@ -909,6 +962,7 @@
     // the visitor selected.
     if (this.state.sims >= 100) params.set('props', '1000');
 
+    var ran = this.setup();
     this.running = true;
     this.nodes.run.disabled = true;
     this.setState('loading', this.state.sims === 1
@@ -924,6 +978,7 @@
       }
       if (gotSeed) self.seenSeeds[gotSeed] = true;
       self.lastResult = d;
+      self.ranWith = ran;
       // SIM_SHARE_20261114: ask for this game's own box score link now, so the
       // Share button has it the moment it is pressed.
       try { if (d && d.archive_uid && global.TMRSimArchive) global.TMRSimArchive.primeShare(d.archive_uid); } catch (e) { /* the seed link stays */ }
@@ -955,7 +1010,7 @@
     q.set('sims', String(this.state.sims));
     if (this.scenario.home.length) q.set('homeOut', this.scenario.home.join(','));
     if (this.scenario.away.length) q.set('awayOut', this.scenario.away.join(','));
-    global.history.replaceState(null, '', global.location.pathname + '?' + q.toString());
+    global.history.replaceState(null, '', '/' + this.sport + '-simulator/?' + q.toString());
   };
 
   SimApp.prototype.render = function (d) {

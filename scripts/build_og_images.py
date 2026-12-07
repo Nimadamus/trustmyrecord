@@ -51,9 +51,9 @@ CARDS = {
     "og-transparent": ("Communities With Transparent Pick Tracking", "Locked picks. Auto-graded results. Public records nobody can fake."),
     "og-profile": ("Verified Sports Betting Record", "Every pick locked before the game and graded automatically on TrustMyRecord."),
     "og-trivia": ("Free Sports Trivia: NFL, NBA, MLB and NHL Quizzes", "Timed questions, scored on the server. Build streaks and climb the leaderboard."),
-    "og-nfl-simulator": ("Free NFL Game Simulator: Any Matchup, 10,000 Sims", "Win probability, projected score and total for every game on the schedule.", "FREE NFL SIMULATOR"),
-    "og-nba-simulator": ("Free NBA Game Simulator: Any Matchup, 10,000 Sims", "Win probability, projected score and total for every game tonight.", "FREE NBA SIMULATOR"),
-    "og-nhl-simulator": ("Free NHL Game Simulator: Any Matchup, 10,000 Sims", "Win probability, projected score, puck line and total for every game.", "FREE NHL SIMULATOR"),
+    "og-nfl-simulator": ("Free NFL Game Simulator: Play Out Any Matchup", "Win probability, projected score and total for every game on the schedule.", "FREE NFL SIMULATOR"),
+    "og-nba-simulator": ("Free NBA Game Simulator: Play Out Any Matchup", "Win probability, projected score and total for every game tonight.", "FREE NBA SIMULATOR"),
+    "og-nhl-simulator": ("Free NHL Game Simulator: Play Out Any Matchup", "Win probability, projected score, puck line and total for every game.", "FREE NHL SIMULATOR"),
 }
 
 def make(name, headline, sub, pill="VERIFIED PUBLIC RECORDS"):

@@ -14,8 +14,9 @@
  *   2. it fails open (no metadata, no id, wrong path: the origin page untouched);
  *   3. the archive client resolves a run identity to the run page, retrying
  *      while the archive row is still landing;
- *   4. every simulator's Share control uses that link and keeps the seed link
- *      as the fallback.
+ *   4. every simulator's Share control hands out the short result link
+ *      (SIM_SHARE_SHORTLINK_20261206) and keeps the run page, then the seed
+ *      link, as the fallback.
  *
  *   node tests/sim-share-preview-test.js
  */
@@ -23,65 +24,12 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
+const { loadShareWorker } = require('./lib/share-worker-harness.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 let n = 0;
 const ok = (label, cond, detail) => { assert.ok(cond, label + (detail ? ' :: ' + detail : '')); n += 1; };
-
-/* ------------------------------------------------------------------ */
-/* A small HTMLRewriter: exactly the selectors the Worker uses.        */
-/* ------------------------------------------------------------------ */
-class Rewriter {
-  constructor() { this.rules = []; }
-  on(selector, handler) { this.rules.push({ selector, handler }); return this; }
-  transform(response) {
-    const rules = this.rules;
-    return {
-      status: response.status,
-      headers: response.headers,
-      body: (async () => {
-        let html = await response.text();
-        for (const { selector, handler } of rules) {
-          if (selector === 'head') {
-            let add = '';
-            handler.element({ append: (s) => { add += s; } });
-            html = html.replace('</head>', add + '</head>');
-            continue;
-          }
-          let re = null;
-          if (selector === 'title') re = /<title>[\s\S]*?<\/title>\s*/gi;
-          else if (selector === 'meta[name="description"]') re = /<meta\s+name="description"[^>]*>\s*/gi;
-          else if (selector === 'meta[property^="og:"]') re = /<meta\s+property="og:[^"]*"[^>]*>\s*/gi;
-          else if (selector === 'meta[name^="twitter:"]') re = /<meta\s+name="twitter:[^"]*"[^>]*>\s*/gi;
-          else if (selector === 'link[rel="canonical"]') re = /<link\s+rel="canonical"[^>]*>\s*/gi;
-          else throw new Error('selector not modelled: ' + selector);
-          html = html.replace(re, (m) => { let removed = false; handler.element({ remove: () => { removed = true; } }); return removed ? '' : m; });
-        }
-        return html;
-      })(),
-    };
-  }
-}
-class Headers2 {
-  constructor(o) { this.m = new Map(Object.entries(o || {})); }
-  get(k) { return this.m.get(String(k).toLowerCase()) || null; }
-  set(k, v) { this.m.set(String(k).toLowerCase(), v); }
-}
-class Response2 {
-  constructor(body, init) { this.bodyValue = body; this.status = (init && init.status) || 200; this.headers = (init && init.headers) || new Headers2(); this.ok = this.status >= 200 && this.status < 300; }
-  get body() { return this.bodyValue; }
-  async text() { return typeof this.bodyValue === 'string' ? this.bodyValue : await this.bodyValue; }
-  async json() { return JSON.parse(await this.text()); }
-}
-
-function loadWorker(fetchImpl) {
-  const src = read('workers/share-meta/worker.js').replace(/^import .*$/m, 'const renderCardPng = null;').replace('export default', 'globalThis.__worker =');
-  const ctx = { HTMLRewriter: Rewriter, Response: Response2, URL, AbortController, setTimeout, clearTimeout, fetch: fetchImpl, console };
-  ctx.globalThis = ctx;
-  vm.runInNewContext(src, ctx);
-  return ctx.__worker;
-}
 
 const META = (sport, id, title) => ({
   ok: true, type: 'sim', socialOnly: true,
@@ -100,6 +48,7 @@ function tag(html, attr, name) {
 }
 
 (async () => {
+  const { worker, setFetch } = await loadShareWorker();
   /* ---------------- 1 + 2: the edge Worker ---------------- */
   for (const sport of ['nfl', 'nba', 'mlb', 'nhl']) {
     const pagePath = sport + '-simulator/results/run/index.html';
@@ -108,12 +57,12 @@ function tag(html, attr, name) {
     const originCanonical = /<link rel="canonical" href="([^"]+)"/.exec(origin)[1];
     const title = 'Simulated Final: Away Club 21, Home Club 30 | TrustMyRecord ' + sport.toUpperCase() + ' Simulator';
     const asked = [];
-    const worker = loadWorker(async (req) => {
+    setFetch(async (req) => {
       const url = typeof req === 'string' ? req : req.url;
       asked.push(url);
-      if (url.indexOf('/share/meta/sim/4242') > 0) return new Response2(JSON.stringify(META(sport, '4242', title)));
-      if (url.indexOf('/share/meta/') > 0) return new Response2('{"ok":false}', { status: 404 });
-      return new Response2(origin, { headers: new Headers2({ 'content-type': 'text/html; charset=utf-8' }) });
+      if (url.indexOf('/share/meta/sim/4242') > 0) return new Response(JSON.stringify(META(sport, '4242', title)));
+      if (url.indexOf('/share/meta/') > 0) return new Response('{"ok":false}', { status: 404 });
+      return new Response(origin, { headers: { 'content-type': 'text/html; charset=utf-8' } });
     });
     const hit = async (u) => {
       const res = await worker.fetch({ method: 'GET', url: u });
@@ -206,15 +155,18 @@ function tag(html, attr, name) {
   }
   const nfl = read('nfl-simulator/index.html');
   ok('NFL: the result notes its archive identity, both run paths', (nfl.match(/simShareNote\(d\);/g) || []).length === 2);
-  ok('NFL: Copy link uses the run page', /async function copyShare\(btn\)\{\s*const url=shareLink\(\);/.test(nfl));
-  ok('NFL: the share sheet uses the run page', /sh\.onclick=\(\)=>\{const u=shareLink\(\);/.test(nfl));
+  ok('NFL: Copy link saves the result and copies its short link', /async function copyShare\(btn\)\{[\s\S]{0,300}TMRSimShare\.copyLink\(STATE\.shareCard\(\)\)/.test(nfl));
+  ok('NFL: the Share button opens the share sheet', /TMRSimShare\.open\(buildShareCard\(\)\)/.test(nfl));
+  ok('NFL: the card keeps the finished run', /card\.state=\{run,d\}/.test(nfl));
+  ok('NFL: the share card falls back to the run page', /TMRSimShare\.fromNfl\(S, shareLink\(\)\)/.test(nfl));
   // SIM_FRESH_EVERY_RUN_20261121: the fallback seed link is marked shared=1 so it replays for the reader.
   ok('NFL: the seed link is still the fallback', /function shareLink\(\)\{[\s\S]{0,700}const u=shareUrl\(\);[\s\S]{0,200}searchParams\.set\('shared','1'\)/.test(nfl));
   ok('NFL: only a shared link replays its seed', (nfl.match(/q\.get\('shared'\)==='1'\)\{PENDING_SEED/g) || []).length === 2 && /AUTO_REPLAY=\(\)=>RAW_RUN_SCHEDULED/.test(nfl) && /AUTO_REPLAY=\(\)=>RAW_RUN_CUSTOM/.test(nfl));
   ok('NBA / NHL: only a shared link replays its seed', /q\.get\('shared'\) === '1' \? \{ seed: seed/.test(core) && /searchParams\.set\('shared', '1'\)/.test(core));
   ok('NFL: the archive client is on the page', nfl.indexOf('/static/js/tmr-sim-archive.js') > 0);
   const mlb = read('static/js/mlb-simulator.js');
-  ok('MLB: Copy Share Link uses the run page', /copyText\(shareLinkFor\(state\.simulation\)/.test(mlb));
+  ok('MLB: Copy Share Link copies the short link', /function copyShareLink\(\) \{[\s\S]{0,300}TMRSimShare\.copyLink\(card\)/.test(mlb));
+  ok('MLB: the run page is still its fallback', /copyText\(shareLinkFor\(state\.simulation\)/.test(mlb));
   ok('MLB: the copied result text carries the run page', /var url = shareLinkFor\(result\);/.test(mlb));
   ok('MLB: the seed link is still the fallback', /function shareLinkFor\(result\) \{[\s\S]{0,700}return shareUrlFor\(result\);/.test(mlb));
   const rec = read('static/js/mlb-sim-history-record.js');

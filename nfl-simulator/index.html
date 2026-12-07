@@ -381,13 +381,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
 <link rel="stylesheet" href="/static/css/tmr-nfl-game.css?v=97228d87d89b">
-<!--SIM_UX--><link rel="stylesheet" href="/static/css/tmr-sim-ux.css?v=f70e7f2b899b"><script defer src="/static/js/tmr-sim-ux.js?v=7d6de5eba59c"></script><!--/SIM_UX-->
+<!--SIM_UX--><link rel="stylesheet" href="/static/css/tmr-sim-ux.css?v=f70e7f2b899b"><script defer src="/static/js/tmr-sim-ux.js?v=701abf8a8268"></script><!--/SIM_UX-->
 <!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=ed4888842ba7"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nfl');function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-broadcast.js?v=992cd169c92c"></script><!--/SIM_BC-->
 <!--SIM_A11Y--><style>.simux-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}html.simbc :is(a,button,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid #2fe0ff;outline-offset:2px}html.simbc main :is(p,li) a:not([class]){text-decoration:underline;text-underline-offset:2px}html.simbc .simcrumb,html.simbc main>nav[aria-label="Breadcrumb"]{opacity:.9}</style><script defer src="/static/js/tmr-sim-a11y.js?v=0e86cff426c8"></script><!--/SIM_A11Y-->
 
 <!-- TMR_SIM_SHARE -->
-<link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=0b03b69e331a">
-<script defer src="/static/js/tmr-sim-share.js?v=8b9e03c227eb"></script>
+<link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=ecfba9b06d6f">
+<script defer src="/static/js/tmr-sim-share.js?v=cee6b11b5d53"></script>
 </head>
 <body class="tmr-ds-shell tmr-ds--dark"><a class="simux-skip" href="#simux-main">Skip to main content</a>
 <!-- NFL_SIM_CLS_20261030: tmr-ds-nav.js inserts the shared header as body.firstChild from a
@@ -934,10 +934,17 @@ let STATE={mode:'weekly',season:null,week:null,games:[],weeksMeta:[],selRef:null
    SAME game. The API already mints a seed on every run and accepts one back to
    replay it exactly, and the seed comes home in meta.seed -- it was stored and
    never used for anything a reader could reach. This turns it into a link. */
+/* SIM_SHARE_SHORTLINK_20261206: a short link (/s/<id>) serves this page with the saved result in
+   it. That result is shown as it was saved; a new run goes back to the simulator's own address. */
+const SIM_PATH='/nfl-simulator/';
+const SNAP=(()=>{const s=window.__TMR_SNAPSHOT__,c=s&&s.card,st=s&&s.state;
+  return /^\/s\//.test(location.pathname)&&c&&c.sport==='nfl'&&st&&st.run&&st.d?st:null})();
+const onSnap=()=>!!(SNAP&&STATE.lastRun===SNAP.run);
+const ranAt=()=>{const t=STATE.lastRun&&Number(STATE.lastRun.at);return t?new Date(t):new Date()};
 function shareUrl(){
   const r=STATE.lastRun;
   if(!r||!r.seed)return null;
-  const u=new URL(location.origin+location.pathname);
+  const u=new URL(location.origin+SIM_PATH);
   u.searchParams.set('seed',r.seed);
   u.searchParams.set('sims',r.sims||STATE.sims);
   if(r.kind==='scheduled'){u.searchParams.set('ref',r.ref);
@@ -978,6 +985,13 @@ function shareLink(){
 async function copyShare(btn){
   const url=shareLink();
   if(!url)return;
+  if(window.TMRSimShare&&STATE.shareCard){
+    const t=btn.textContent;btn.disabled=true;let ok=true;
+    try{await window.TMRSimShare.copyLink(STATE.shareCard())}catch(e){ok=false}
+    btn.textContent=ok?'Link copied':'Copy failed';
+    setTimeout(()=>{btn.textContent=t;btn.disabled=false},1600);
+    return;
+  }
   const done=(ok)=>{const t=btn.textContent;btn.textContent=ok?'Link copied':'Copy failed';btn.disabled=true;
     setTimeout(()=>{btn.textContent=t;btn.disabled=false},1600)};
   try{await navigator.clipboard.writeText(url);done(true)}
@@ -998,7 +1012,7 @@ async function copyShare(btn){
    saved payload) is shown as it came. */
 function runDatedPT(v){
   try{
-    const now=new Date();
+    const now=ranAt();
     if(!v||String(v).slice(0,10)===now.toISOString().slice(0,10))
       return now.toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',year:'numeric'});
     if(/T\d\d:/.test(String(v))){const t=new Date(v);if(!isNaN(t))return t.toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',year:'numeric'})}
@@ -1018,8 +1032,33 @@ function takePendingSeed(key){
   const p=PENDING_SEED;PENDING_SEED=null;
   return p&&p.key===key?p.seed:null;
 }
+/** The saved result of a short link, with the controls set to the game it came from. */
+function showSnapshot(){
+  const r=SNAP.run,d=SNAP.d;
+  if(ALLOWED_SIMS.includes(Number(r.sims))){STATE.sims=Number(r.sims);segSelect('#simSeg','sims',String(r.sims));const n=$('#cSimsN');if(n)n.textContent=fmtN(STATE.sims)}
+  const g=r.kind==='scheduled'?STATE.games.find(x=>x.ref===r.ref)||null:null;
+  const H=r.kind==='custom'?resolveTeam(r.home):null,A=r.kind==='custom'?resolveTeam(r.away):null;
+  if(g){
+    setMode('weekly');showGameWeek(g);STATE.selRef=r.ref;for(const c of $('#games').children)markCard(c,c.dataset.ref===r.ref);
+    if(r.venue==='home'||r.venue==='away'||r.venue==='neutral'){STATE.venue=r.venue;STATE.venueTouched=true}
+  }else if(H&&A){
+    setMode('custom');
+    const neutral=r.venue==='neutral';
+    STATE.t1=neutral?H.ref:A.ref;STATE.t2=neutral?A.ref:H.ref;STATE.venue=neutral?'neutral':'team2';STATE.venueTouched=true;
+    if($('#t1'))$('#t1').value=STATE.t1;if($('#t2'))$('#t2').value=STATE.t2;
+  }
+  if(r.window&&WINDOW_LABEL[r.window]){STATE.window=r.window;STATE.windowTouched=true;segSelect('#windowSeg','window',STATE.window)}
+  relabelVenue();segSelect('#venueSeg','venue',STATE.venue);updateChips();
+  if(g)renderFeatured({kind:'game',g,kicker:'Shared simulation',src:'url'});
+  else if(H&&A)renderFeatured({kind:'custom',a:A,h:H,neutral:STATE.venue==='neutral',kicker:'Shared simulation',src:'url'});
+  if(Array.isArray(r.out)&&r.out.length){STATE.out=r.out.map(ref=>({ref}));STATE.outKey='*'}
+  STATE.lastRun=r;
+  renderResult($('#result'),d);simAfterRender($('#result'),d);
+  return true;
+}
 /** A shared link selects that exact simulation; the first press replays it. */
 async function runFromUrl(){
+  if(SNAP)return showSnapshot();
   let q;try{q=new URLSearchParams(location.search)}catch(e){return false}
   const seed=q.get('seed');
   const seedN=seed&&/^\d{1,15}$/.test(seed)?Number(seed):null;
@@ -1107,7 +1146,7 @@ async function boot(){
 
   // mode
   /* A visitor switching mode leaves the shared run behind, so the address bar does too. */
-  $$('#modebar button').forEach(b=>b.onclick=()=>{setMode(b.dataset.mode);try{if(location.search)history.replaceState(history.state,'',location.pathname)}catch(e){}});
+  $$('#modebar button').forEach(b=>b.onclick=()=>{setMode(b.dataset.mode);try{if(location.search||SNAP)history.replaceState(history.state,'',SIM_PATH)}catch(e){}});
   segSelect('#simSeg','sims',String(STATE.sims));$('#cSimsN').textContent=fmtN(STATE.sims);
   // sims
   $$('#simSeg button').forEach(b=>b.onclick=()=>{STATE.sims=+b.dataset.sims;segSet('#simSeg',b);$('#cSimsN').textContent=fmtN(STATE.sims);rerunIfShown()});
@@ -1549,7 +1588,7 @@ function simAfterRender(out,d){
   /* SIM_BETTOR_NFL_20261121: book vs sim, no-vig, fair prices and any-line pricing (static/js/tmr-sim-bettor.js). */
   try{if(window.TMRSimBettor&&window.TMRSimBettor.mountNfl)window.TMRSimBettor.mountNfl(out,d)}catch(e){}
   const u=shareUrl();
-  if(u){try{history.replaceState(history.state,'',u)}catch(e){}simCacheWrite(d)}
+  if(u&&!onSnap()){try{history.replaceState(history.state,'',u)}catch(e){}simCacheWrite(d)}
   const h=$('#resultHeading',out);
   revealResult(out,h);
   simStatus('Result ready. '+(h?h.textContent:''));
@@ -1671,6 +1710,14 @@ function svgBars(bins,opt){
   const axis=`<text x="${padL}" y="${H-6}" font-size="9" fill="#5b6b82">${lo}</text><text x="${(W-padR).toFixed(0)}" y="${H-6}" text-anchor="end" font-size="9" fill="#5b6b82">${hi}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria||'distribution')}">${rects}${marks}${axis}</svg>`;
 }
+/* The average projection to one decimal: the mean total of the simulated games split by the
+   calibrated margin, so the two teams add up to the total and agree with the win chance. */
+function avgProjection(p){
+  const m=p.score_simulated_mean,r1=v=>Math.round(v*10)/10;
+  if(!m||!isFinite(m.away)||!isFinite(m.home)||m.away==null||m.home==null||p.margin==null||!isFinite(p.margin))return {away:p.score.away,home:p.score.home,total:p.projected_total};
+  const total=r1(Number(m.away)+Number(m.home)),home=r1((total+Number(p.margin))/2);
+  return {away:r1(total-home),home,total};
+}
 function svgPointsByTeam(home,away,hAbbr,aAbbr,hName,aName){
   const W=460,rowH=40,H=rowH*2+6,maxV=Math.max(home,away,1),barMax=W-140;
   const row=(y,val,c,name)=>{
@@ -1763,7 +1810,8 @@ function renderResult(out,d){
   mh.appendChild(grid);
   {const sr=el('div','tmr-ss-row');sr.style.cssText='display:flex;justify-content:center;margin-top:10px';sr.appendChild(shareTop);mh.appendChild(sr)}
   if(g.final){mh.appendChild(Object.assign(el('div','hl-final'),{textContent:`Actual final: ${aAbbr} ${g.final.away}, ${hAbbr} ${g.final.home}`}))}
-  let runAt='';try{runAt=new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT'}catch(e){}
+  if(STATE.lastRun&&!STATE.lastRun.at)STATE.lastRun.at=Date.now();
+  let runAt='';try{runAt=ranAt().toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT'}catch(e){}
   let kick='';try{if(g.kickoff_utc&&!g.is_custom)kick=isTbdKick(g.kickoff_utc)?'TBD':new Date(g.kickoff_utc).toLocaleString('en-US',{timeZone:'America/Los_Angeles',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT'}catch(e){}
   const hm=el('div','hl-meta');hm.id='simMeta';
   hm.innerHTML=[d.meta&&d.meta.model?esc(d.meta.model):'',runAt?'Run '+esc(runAt):'',kick?'Kickoff '+esc(kick):''].filter(Boolean).join(' · ');
@@ -1789,17 +1837,19 @@ function renderResult(out,d){
   rerun.appendChild(again);
   // Share THIS run. The seed replays it exactly, so whoever opens the link sees
   // the same game rather than a fresh one with the same teams.
-  const shareAll=el('button','btn','Share Results');shareAll.type='button';shareAll.classList.add('tmr-ss-launch','tmr-ss-main');
+  const shareAll=el('button','btn','Share Results');shareAll.type='button';shareAll.classList.add('tmr-ss-launch','tmr-ss-main');shareAll.style.display='none'; /* the gold button on the score is the one shown; it clicks this one */
+  const run=STATE.lastRun;
   const buildShareCard=()=>{
     const S=resultSummary(d,{g,p,hAbbr,aAbbr,homeWP,awayWP});
         S.score={away:aPts,home:hPts};
-        S.projected={away:p.score.away,home:p.score.home};
-        if(d.meta&&d.meta.model)S.model=d.meta.model;
+        const ap=avgProjection(p);S.projected={away:ap.away,home:ap.home};S.total=ap.total;
         if(ESPNABBR[aAbbr])S.awayLogo='https://a.espncdn.com/i/teamlogos/nfl/500/'+ESPNABBR[aAbbr]+'.png';
         if(ESPNABBR[hAbbr])S.homeLogo='https://a.espncdn.com/i/teamlogos/nfl/500/'+ESPNABBR[hAbbr]+'.png';
-        return window.TMRSimShare.fromNfl(S, shareLink());
-        
+        const card=window.TMRSimShare.fromNfl(S, shareLink());
+        if(card){card.state={run,d};card.source=d}
+        return card;
   };
+  STATE.shareCard=buildShareCard;
   if(window.TMRSimShare&&window.TMRSimShare.verifyReplay)window.TMRSimShare.verifyReplay(()=>{try{return buildShareCard()}catch(e){return null}});
   shareAll.onclick=()=>{
     try{
@@ -1811,9 +1861,6 @@ function renderResult(out,d){
     copyShare(shareAll);
   };
   rerun.appendChild(shareAll);
-  const share=el('button','btn ghost','Copy share link');share.type='button';
-  share.onclick=()=>copyShare(share);
-  rerun.appendChild(share);
   rerun.appendChild(Object.assign(el('span','dim'),{textContent:'Simulate again draws a fresh set of games with the same teams, venue and kickoff.'}));
   mh.appendChild(rerun);
   out.appendChild(mh);
@@ -1822,7 +1869,7 @@ function renderResult(out,d){
      margin, the win probability and the simulation count. ---- */
   const k=el('div','kpis');
   const cards=[
-    `<div class="kpi"><div class="k">Projected total</div><div class="v">${nz(p.projected_total)}</div><div class="s">combined points</div></div>`,
+    `<div class="kpi"><div class="k">Projected total</div><div class="v">${nz(avgProjection(p).total)}</div><div class="s">average combined points</div></div>`,
     p.confidence_range?`<div class="kpi"><div class="k">Margin range</div><div class="v" style="font-size:1.05rem"><span style="white-space:nowrap">${esc(byTxt(p.confidence_range.margin_low))}</span> <span style="white-space:nowrap">to ${esc(byTxt(p.confidence_range.margin_high))}</span></div><div class="s">8 in 10 games land here</div></div>`:'',
     env?`<div class="kpi"><div class="k">Venue</div><div class="v" style="font-size:1.05rem">${esc(env.neutral?'Neutral':(hAbbr+' home'))}</div><div class="s">${esc(env.kickoff_window_label)} · ${env.indoor?'indoor':'outdoor'}</div></div>`:'',
     d.market&&d.market.spread?(()=>{const hl=d.market.spread.home_line!=null?d.market.spread.home_line:-d.market.spread.line;return `<div class="kpi"><div class="k">${esc(hAbbr)} covers ${hl>0?'+':''}${hl}</div><div class="v">${pct(d.market.spread.home_cover_prob)}</div><div class="s">vs ${d.market.source==='current'?'current line'+(d.market.book?' ('+esc(d.market.book)+')':''):'closing line'}</div></div>`})():'',
@@ -1860,7 +1907,7 @@ function renderResult(out,d){
   const charts=el('div','chartgrid');
   charts.appendChild(chartCard('Win probability',svgWinDonut(homeWP,awayWP,hAbbr,aAbbr),
     `<div class="legend"><span><i style="background:${col(hAbbr)}"></i>${esc(hAbbr)} ${wpTxt(homeWP,awayWP)}</span><span><i style="background:${col(aAbbr)}"></i>${esc(aAbbr)} ${wpTxt(awayWP,homeWP)}</span></div>`));
-  charts.appendChild(chartCard('Projected points by team',svgPointsByTeam(p.score.home,p.score.away,hAbbr,aAbbr,g.home,g.away)));
+  charts.appendChild(chartCard('Average projected points by team',svgPointsByTeam(avgProjection(p).home,avgProjection(p).away,hAbbr,aAbbr,g.home,g.away)));
   if(p.distributions&&p.distributions.margin&&p.distributions.margin.length){
     // MARKER_COLLISION_20260817: both markers were always drawn, so on a
     // typical game where the median margin is a point or two off zero the
@@ -2817,7 +2864,7 @@ function renderPropsTab(body,d,g,hAbbr,aAbbr){
   const lead=el('p','muted');lead.style.cssText='margin:0 0 12px;font-size:.88rem';
   const n=(d.player_props&&d.player_props.sims)||null;
   lead.innerHTML='The middle number is the <b>median</b> across the simulated games; the bar spans the 10th to 90th percentile, so eight games in ten land inside it.'
-    +(n?` Built from <b>${fmtN(n)}</b> full play by play games.`:'');
+    +(n&&!window.__TMR_SNAPSHOT__?` Built from <b>${fmtN(n)}</b> full play by play games.`:'');
   body.appendChild(lead);
   let any=false;
   for(const [side,abbr,name] of [['away',aAbbr,g.away],['home',hAbbr,g.home]]){
@@ -2971,7 +3018,7 @@ function resultCard(S){
   const teams=el('div','teams');
   const tm=(abbr,wp)=>{const t=el('div','tm');t.appendChild(teamMark(abbr,48));t.appendChild(Object.assign(el('div','ab'),{textContent:abbr}));const w=Object.assign(el('div','wp'),{textContent:wpTxt(wp,abbr===S.home?S.awayWP:S.homeWP)});w.style.color=abbr===fav?'var(--good)':'var(--ink)';t.appendChild(w);return t};
   teams.appendChild(tm(S.away,S.awayWP));
-  const mid=el('div','mid');mid.innerHTML=`<div>projected</div><div class="sc">${esc(S.score.away)}<span style="color:var(--dim)"> to </span>${esc(S.score.home)}</div><div>${S.sims?fmtN(S.sims)+' sims':''}</div>`;
+  const mid=el('div','mid');mid.innerHTML=`<div>projected</div><div class="sc">${esc(S.score.away)}<span style="color:var(--dim)"> to </span>${esc(S.score.home)}</div>`;
   teams.appendChild(mid);teams.appendChild(tm(S.home,S.homeWP));c.appendChild(teams);
   const f=[];
   f.push(`<div>${esc(S.home)} margin<b>${sgn(S.margin)}</b></div>`);
@@ -2983,45 +3030,10 @@ function resultCard(S){
   c.appendChild(Object.assign(el('div','foot'),{textContent:'Model estimate, not betting advice. trustmyrecord.com/nfl-simulator'}));
   return c;
 }
-function loadImg(src){return new Promise(res=>{if(!src)return res(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src})}
-async function drawCardPng(S,withImages){
-  const W=1200,H=630,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0e1a2e');g.addColorStop(1,'#070b13');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.fillStyle=col(S.away);x.globalAlpha=.22;x.fillRect(0,0,W/2,10);x.fillStyle=col(S.home);x.fillRect(W/2,0,W/2,10);x.globalAlpha=1;
-  const F='-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif';
-  x.fillStyle='#38bdf8';x.font=`800 24px ${F}`;x.fillText('TRUSTMYRECORD NFL SIMULATOR',60,70);
-  if(S.scenario!=='Real availability'){x.fillStyle='#fbbf24';x.font=`700 22px ${F}`;x.fillText(S.scenario.slice(0,90),60,106)}
-  const logo=async(abbr,cx)=>{
-    const e=ESPNABBR[abbr];const im=withImages&&e?await loadImg('https://a.espncdn.com/i/teamlogos/nfl/500/'+e+'.png'):null;
-    if(im)x.drawImage(im,cx-75,150,150,150);
-    else{x.fillStyle=col(abbr);x.beginPath();x.arc(cx,225,72,0,7);x.fill();x.fillStyle='#fff';x.font=`800 44px ${F}`;x.textAlign='center';x.fillText(abbr,cx,240);x.textAlign='left'}
-  };
-  await logo(S.away,230);await logo(S.home,970);
-  x.textAlign='center';
-  const fav=S.homeWP>=S.awayWP?S.home:S.away;
-  x.font=`800 64px ${F}`;x.fillStyle=S.away===fav?'#34d399':'#e8eef7';x.fillText(wpTxt(S.awayWP,S.homeWP),230,380);
-  x.fillStyle=S.home===fav?'#34d399':'#e8eef7';x.fillText(wpTxt(S.homeWP,S.awayWP),970,380);
-  x.font=`600 22px ${F}`;x.fillStyle='#94a3b8';x.fillText('win probability',230,412);x.fillText('win probability',970,412);
-  x.fillStyle='#94a3b8';x.font=`600 24px ${F}`;x.fillText('projected score',600,200);
-  x.fillStyle='#e8eef7';x.font=`800 96px ui-monospace,Menlo,Consolas,monospace`;x.fillText(`${S.score.away}  ${S.score.home}`,600,300);
-  x.font=`700 30px ${F}`;x.fillText(`${S.away} @ ${S.home}`,600,350);
-  const facts=[`${S.home} margin ${sgn(S.margin)}`,`Total ${numTxt(S.total)}`];
-  if(S.qbs[0]&&S.qbs[0].v!=null)facts.push(`${S.qbs[0].name} ${numTxt(S.qbs[0].v)} pass yds`);
-  if(S.qbs[1]&&S.qbs[1].v!=null)facts.push(`${S.qbs[1].name} ${numTxt(S.qbs[1].v)} pass yds`);
-  x.fillStyle='#cdd8e8';
-  facts.forEach((t,i)=>{let fs=26;x.font=`600 ${fs}px ${F}`;while(x.measureText(t).width>W/2-60&&fs>16){fs-=1;x.font=`600 ${fs}px ${F}`}
-    x.fillText(t,i%2===0?W/4:3*W/4,470+Math.floor(i/2)*44)});
-  x.font=`500 20px ${F}`;x.fillStyle='#5b6b82';
-  x.fillText(`Model estimate, not betting advice. trustmyrecord.com/nfl-simulator`,600,592);
-  x.textAlign='left';
-  return await new Promise((res,rej)=>{try{cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png')}catch(e){rej(e)}});
-}
 async function downloadCard(S,btn){
   const t=btn.textContent;btn.disabled=true;btn.textContent='Rendering…';
   try{
-    let blob;try{blob=await drawCardPng(S,true)}catch(e){blob=await drawCardPng(S,false)}
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`tmr-nfl-sim-${S.away}-at-${S.home}.png`.toLowerCase();
-    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+    await window.TMRSimShare.saveImage(STATE.shareCard());
     btn.textContent='Image saved';
   }catch(e){btn.textContent='Image unavailable'}
   setTimeout(()=>{btn.textContent=t;btn.disabled=false},1600);
@@ -3032,9 +3044,6 @@ function sharePanel(d,ctx){
   p.appendChild(Object.assign(el('div','sechead'),{textContent:'Result card'}));
   p.appendChild(resultCard(S));
   const a=el('div','shareacts');
-  const copy=el('button','btn','Copy link');copy.onclick=()=>copyShare(copy);
-  a.appendChild(copy);
-  if(navigator.share){const sh=el('button','btn ghost','Share');sh.onclick=()=>{const u=shareLink();if(u)navigator.share({title:`${S.matchup} simulation`,text:`${S.matchup}: ${S.home} ${pct(S.homeWP)} to win in ${fmtN(S.sims||0)} sims`,url:u}).catch(()=>{})};a.appendChild(sh)}
   const png=el('button','btn ghost','Download image');png.onclick=()=>downloadCard(S,png);a.appendChild(png);
   const cmp=el('button','btn ghost','Add to compare');cmp.onclick=()=>{const n=compareAdd(S);cmp.textContent=n?'Added to compare':'Compare is full';cmp.disabled=true;renderCompare();setTimeout(()=>{cmp.textContent='Add to compare';cmp.disabled=false},1600)};
   a.appendChild(cmp);

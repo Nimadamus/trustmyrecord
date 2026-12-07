@@ -206,6 +206,9 @@
   }
   function switcher() {
     var path = location.pathname;
+    // A short link (/s/<id>) is the game simulator of the sport it was shared from.
+    var snap = /^\/s\//.test(path) && window.__TMR_SNAPSHOT__;
+    if (snap && snap.card && snap.card.kind === 'game') path = '/' + snap.card.sport + '-simulator/';
     if (path === '/sports-simulators/' || path === '/sports-simulators/index.html' || doc.querySelector('.simds-switch')) return;
     var main = doc.querySelector('main');
     if (!main) return;

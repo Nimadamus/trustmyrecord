@@ -2,7 +2,10 @@
    One share sheet for every TrustMyRecord sports simulator.
    Game, season and playoff results all call TMRSimShare.open(card).
    The card is the result already on screen. This file does not run a simulation.
-   A shared link opens the saved card. It does not draw a new one.
+   SIM_SHARE_SHORTLINK_20261206: sharing saves the finished result once and hands out a
+   permanent short link (/s/<id>). Opening it shows that saved result; no engine runs.
+   Post text, preview and image never print how many times the engine ran, the seed or the model.
+   Links made before this (/sim/r/?d=...) still open.
    Nothing here reads an account, an email or a token. */
 (function (root, factory) {
   var api = factory(root);
@@ -32,6 +35,8 @@
     var n = num(v);
     if (n == null) return '';
     if (n > 1) n = n / 100;
+    if (n > 0 && n < 0.005) return '<1%';
+    if (n >= 0.995 && n < 1) return '>99%';
     return Math.round(n * 100) + '%';
   }
 
@@ -52,53 +57,11 @@
     };
   }
 
-  function b64url(str) {
-    var bytes = unescape(encodeURIComponent(String(str)));
-    var b64 = btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-    return b64;
-  }
-
   function b64urlDecode(s) {
     var t = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
     while (t.length % 4) t += '=';
     var bytes = atob(t);
     try { return decodeURIComponent(escape(bytes)); } catch (e) { return bytes; }
-  }
-
-  function slim(card) {
-    var rows = (card.rows || []).map(function (r) {
-      return { a: r.abbr || '', n: r.name || '', s: r.stat || '', p: r.playoff || '', t: r.title || '', l: r.logo || '' };
-    });
-    return {
-      v: 1,
-      k: card.kind || 'game',
-      s: card.sport || '',
-      n: card.sims == null ? null : card.sims,
-      seed: card.seed == null ? null : String(card.seed),
-      model: card.model || null,
-      title: card.title || '',
-      headline: card.headline || '',
-      spread: card.spread || null,
-      total: card.total || null,
-      away: card.away ? { a: card.away.abbr, n: card.away.name, c: card.away.score, w: card.away.winProb, l: card.away.logo || '' } : null,
-      home: card.home ? { a: card.home.abbr, n: card.home.name, c: card.home.score, w: card.home.winProb, l: card.home.logo || '' } : null,
-      projected: card.projected || null,
-      champ: card.champion ? { a: card.champion.abbr, n: card.champion.name, l: card.champion.logo || '' } : null,
-      rows: rows,
-      bracket: card.bracket || null,
-      page: card.page ? String(card.page).replace(/^https?:\/\/(www\.)?trustmyrecord\.com(?=\/)/, '').replace(origin(), '') || null : null,
-      params: cleanParams(card.params)
-    };
-  }
-
-  function cleanParams(p) {
-    if (!p || typeof p !== 'object') return null;
-    var out = {};
-    Object.keys(p).forEach(function (k) {
-      if (/user|email|token|auth|password|cookie|account/i.test(k)) return;
-      out[k] = p[k];
-    });
-    return out;
   }
 
   function safeUrl(u, allowEspn) {
@@ -118,13 +81,8 @@
     return {
       kind: o.k || 'game',
       sport: o.s || '',
-      sims: o.n,
-      seed: o.seed,
-      model: o.model,
       title: o.title || '',
       headline: o.headline || '',
-      spread: o.spread,
-      total: o.total,
       away: sd(o.away),
       home: sd(o.home),
       projected: o.projected || null,
@@ -133,21 +91,8 @@
         return { abbr: r.a, name: r.n, stat: r.s, playoff: r.p, title: r.t, logo: safeUrl(r.l, 1) };
       }),
       bracket: safeUrl(o.bracket) || null,
-      page: safeUrl(o.page) || null,
-      params: o.params || null
+      page: safeUrl(o.page) || null
     };
-  }
-
-  function encode(card) {
-    var body = slim(card);
-    var raw = b64url(JSON.stringify(body));
-    if (raw.length <= MAX_PAYLOAD) return raw;
-    body.rows = (body.rows || []).slice(0, 8);
-    body.rows.forEach(function (r) { r.l = ''; });
-    if (body.away) body.away.l = '';
-    if (body.home) body.home.l = '';
-    raw = b64url(JSON.stringify(body));
-    return raw.length <= MAX_PAYLOAD ? raw : '';
   }
 
   function decode(s) {
@@ -162,97 +107,127 @@
     return SITE;
   }
 
-  function snapshotUrl(card) {
-    var d = encode(card);
-    if (!d) return card.page || origin();
-    return origin() + '/sim/r/?d=' + d;
+  /* ---- the short link ---- */
+
+  // The result this page was opened with, when the address is a short link.
+  function opened() {
+    var m = null;
+    try { m = /^\/s\/([0-9A-Za-z]{8,24})\/?$/.exec(root.location.pathname); } catch (e) { m = null; }
+    var snap = root.__TMR_SNAPSHOT__;
+    return m && snap && snap.card ? { id: m[1], snap: snap } : null;
   }
 
-  function primaryUrl(card) {
-    // SIM_SHARE_FULLPAGE_20261206: the link opens the simulator page itself, replaying this exact
-    // seeded game with every stat and detail. The box score page and the snapshot stay as fallbacks.
-    if (card && card.page && /[?&](seed|simSeed)=[A-Za-z0-9]/.test(card.page)) {
-      var sn = snapshotUrl(card);
-      return sn.indexOf('/sim/r/?d=') > -1 ? sn : card.page;
+  function linkOf(id) { return { url: origin() + '/s/' + id, image: '/s/' + id + '.png' }; }
+
+  function fallbackUrl(card) {
+    return (card && (card.archiveUrl || card.page && new URL(card.page, origin()).toString())) || origin() + '/';
+  }
+
+  function cardBody(card) {
+    var out = {};
+    ['kind', 'sport', 'picks', 'over', 'away', 'home', 'projected', 'projTotal', 'champion', 'rows', 'bracket', 'page'].forEach(function (k) {
+      if (card[k] != null) out[k] = card[k];
+    });
+    return out;
+  }
+
+  var made = {};
+
+  /** Promise of { url, image }. image is '' when the result could not be saved. The same result is saved once. */
+  function shortLink(card) {
+    var here = opened();
+    if (here && (card === here.snap.card || (card.source && card.source === savedSource(here.snap)))) return Promise.resolve(linkOf(here.id));
+    var body = '';
+    try { body = JSON.stringify({ card: cardBody(card), state: card.state || null }); } catch (e) { body = ''; }
+    var none = { url: fallbackUrl(card), image: '' };
+    if (!body || !root.fetch) return Promise.resolve(none);
+    if (made[body]) return made[body];
+    function send() {
+      return root.fetch('/s/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, credentials: 'omit' })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('share ' + r.status)); })
+        .then(function (r) { return r && r.ok && r.id ? linkOf(r.id) : Promise.reject(new Error('share')); });
     }
-    if (card && card.archiveUrl) return card.archiveUrl;
-    return snapshotUrl(card || {});
+    made[body] = send().catch(function () {
+      return new Promise(function (res) { root.setTimeout(res, 700); }).then(send);
+    }).catch(function () { delete made[body]; return none; });
+    return made[body];
   }
 
-  function imageUrl(card) {
-    var d = encode(card);
-    if (!d) return '';
-    var u = origin() + '/sim/r/card.svg?d=' + d;
-    return u.length < 2000 ? u : '';
+  function savedSource(snap) {
+    var st = snap && snap.state;
+    return st ? (st.d || st.sim || null) : null;
   }
 
-  function gameLine(card) {
-    var a = card.away || {}, h = card.home || {};
-    var score = (a.score != null && h.score != null) ? (a.abbr + ' ' + a.score + ', ' + h.abbr + ' ' + h.score) : (a.name + ' at ' + h.name);
-    var probs = [];
-    if (a.winProb != null) probs.push(a.abbr + ' ' + pct(a.winProb));
-    if (h.winProb != null) probs.push(h.abbr + ' ' + pct(h.winProb));
-    return 'Simulated ' + sportLabel(card.sport) + ': ' + score + (probs.length ? ' (' + probs.join(', ') + ')' : '');
+  /* ---- words ---- */
+
+  // "Buffalo Bills" is "Bills"; a historical club keeps its year.
+  function nick(t) {
+    var n = String((t && (t.name || t.abbr)) || '').trim();
+    var m = /(Red Sox|White Sox|Blue Jays|Trail Blazers|Maple Leafs|Red Wings|Blue Jackets|Golden Knights|\S+)$/.exec(n);
+    var year = /^(?:1[89]|20)\d\d\b/.exec(n);
+    return (year ? year[0] + ' ' : '') + (m ? m[1] : n);
+  }
+
+  function percents(card) {
+    var a = num(card.away && card.away.winProb), h = num(card.home && card.home.winProb);
+    if (a == null || h == null || a + h <= 0) return null;
+    var away = Math.round(a / (a + h) * 100);
+    return { away: away, home: 100 - away };
   }
 
   function summaryLine(card) {
     if (!card) return 'TrustMyRecord simulation';
-    if (card.kind === 'game' && card.away && card.home) return gameLine(card);
-    if (card.champion && card.champion.name) {
-      return 'Simulated ' + sportLabel(card.sport) + ' ' + (card.kind === 'playoff' ? 'playoffs' : 'season') + ': ' + card.champion.name;
+    var sport = sportLabel(card.sport);
+    if (card.kind === 'game' && card.away && card.home) {
+      var a = card.away, h = card.home;
+      return a.score != null && h.score != null ? sport + ' simulated final: ' + nick(a) + ' ' + a.score + ', ' + nick(h) + ' ' + h.score : sport + ' simulation: ' + nick(a) + ' at ' + nick(h);
     }
-    if (card.headline) return 'Simulated ' + sportLabel(card.sport) + ': ' + card.headline;
-    if (card.title) return 'Simulated ' + sportLabel(card.sport) + ': ' + card.title;
-    return 'TrustMyRecord ' + sportLabel(card.sport) + ' simulation';
+    return sport + ' ' + (card.kind === 'playoff' ? 'playoff' : 'season') + (card.picks ? (card.kind === 'playoff' ? ' bracket' : ' picks') : card.over ? ' results' : ' projection');
   }
 
-  function fullText(card) {
-    var lines = ['TrustMyRecord ' + sportLabel(card.sport) + ' Simulator', summaryLine(card), 'Simulated result, not a real game.'];
-    if (card.kind === 'game') {
-      if (card.projected && card.projected.away != null && card.projected.home != null) {
-        lines.push('Projected score: ' + (card.away && card.away.abbr) + ' ' + card.projected.away + ', ' + (card.home && card.home.abbr) + ' ' + card.projected.home);
-      }
-      if (card.spread) lines.push('Spread: ' + card.spread);
-      if (card.total) lines.push('Total: ' + card.total);
-    }
-    if (card.sims) lines.push(Number(card.sims).toLocaleString('en-US') + ' simulations');
-    if (card.seed) lines.push('Seed: ' + card.seed);
-    if (card.model) lines.push('Model: ' + card.model);
-    (card.rows || []).slice(0, 8).forEach(function (r) {
-      var bits = [r.name || r.abbr, r.stat, r.playoff ? ('playoffs ' + r.playoff) : '', r.title ? ('title ' + r.title) : ''].filter(Boolean);
-      if (bits.length) lines.push(bits.join(' · '));
-    });
-    lines.push(primaryUrl(card));
-    lines.push('TrustMyRecord.com');
-    return lines.join('\n');
+  // What the team at the top of a season or playoff card leads in.
+  function leadLabel(card) {
+    if (card.picks) return 'Predicted champion';
+    if (card.over) return 'Champion';
+    return (card.rows || []).some(function (r) { return /%$/.test(r.title || ''); }) ? 'Title favorite' : 'Most projected wins';
+  }
+
+  // The model's average, worded so it cannot be read as the simulated final above it.
+  function averageLine(card) {
+    var j = card.projected;
+    if (j && j.away != null && j.home != null) return 'Average projection: ' + nick(card.away) + ' ' + j.away + ', ' + nick(card.home) + ' ' + j.home + (card.projTotal ? ' (total ' + card.projTotal + ')' : '');
+    return card.projTotal ? 'Average projected total: ' + card.projTotal : '';
   }
 
   function xText(card) {
-    var line = summaryLine(card) + '. Not a real result.';
-    var max = 250;
-    if (line.length > max) line = line.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
-    return line;
+    var lines = [summaryLine(card)];
+    if (card.kind === 'game') {
+      var p = percents(card);
+      if (p) lines.push('Win probability: ' + nick(card.away) + ' ' + p.away + '%, ' + nick(card.home) + ' ' + p.home + '%');
+      if (averageLine(card)) lines.push(averageLine(card));
+    } else if (card.champion && card.champion.name) {
+      lines.push(leadLabel(card) + ': ' + card.champion.name);
+    }
+    return lines.join('\n');
   }
 
-  function tagged(url, platform) {
-    try {
-      var u = new URL(url);
-      u.searchParams.set('utm_source', platform);
-      u.searchParams.set('utm_medium', 'social_share');
-      u.searchParams.set('utm_campaign', 'tmr_sim_share');
-      return u.toString();
-    } catch (e) { return url; }
+  function fullText(card, url) {
+    var lines = [xText(card)];
+    if (card.kind !== 'game') (card.rows || []).slice(0, 8).forEach(function (r) {
+      var bits = [r.stat, r.playoff ? ('playoffs ' + r.playoff) : '', r.title ? ('title ' + r.title) : ''].filter(Boolean);
+      lines.push((r.name || r.abbr) + (bits.length ? ': ' + bits.join(', ') : ''));
+    });
+    if (url) lines.push(url);
+    return lines.join('\n');
   }
 
-  function intents(card) {
-    var url = primaryUrl(card);
-    var text = xText(card);
-    var title = summaryLine(card);
+  function intents(card, url) {
+    var u = encodeURIComponent(url);
     return {
-      x: 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(tagged(url, 'x')),
-      facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(tagged(url, 'facebook')),
-      reddit: 'https://www.reddit.com/submit?url=' + encodeURIComponent(tagged(url, 'reddit')) + '&title=' + encodeURIComponent(title),
-      whatsapp: 'https://api.whatsapp.com/send?text=' + encodeURIComponent(fullText(card))
+      x: 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(xText(card)) + '&url=' + u,
+      facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + u,
+      reddit: 'https://www.reddit.com/submit?url=' + u + '&title=' + encodeURIComponent(summaryLine(card)),
+      whatsapp: 'https://api.whatsapp.com/send?text=' + encodeURIComponent(xText(card) + '\n' + url)
     };
   }
 
@@ -276,136 +251,36 @@
     });
   }
 
-  function loadImg(src) {
-    return new Promise(function (res) {
-      if (!src || !root.document) return res(null);
-      var i = new root.Image();
-      i.crossOrigin = 'anonymous';
-      var done = false;
-      function finish(v) { if (done) return; done = true; res(v); }
-      i.onload = function () { finish(i); };
-      i.onerror = function () { finish(null); };
-      i.src = src;
-      root.setTimeout(function () { finish(null); }, 4000);
-    });
+  /** Copy text that is still being made. Handing the clipboard a promise keeps the click's permission in Safari. */
+  function copyLater(promise) {
+    var C = root.navigator && root.navigator.clipboard;
+    function plain() { return promise.then(copy); }
+    if (!C || !C.write || !root.ClipboardItem) return plain();
+    try {
+      return C.write([new root.ClipboardItem({ 'text/plain': promise.then(function (t) { return new root.Blob([t], { type: 'text/plain' }); }) })]).catch(plain);
+    } catch (e) { return plain(); }
   }
 
-  function roundRect(x, c, r, y, w, h) {
-    x.beginPath();
-    x.moveTo(c + r, y);
-    x.arcTo(c + w, y, c + w, y + h, r);
-    x.arcTo(c + w, y + h, c, y + h, r);
-    x.arcTo(c, y + h, c, y, r);
-    x.arcTo(c, y, c + w, y, r);
-    x.closePath();
+  /** Every "copy link" button on the simulators. */
+  function copyLink(card) {
+    return copyLater(shortLink(card).then(function (l) { return l.url; }));
   }
 
-  async function paint(card, withLogos) {
-    var W = 1200, H = 630;
-    var cv = root.document.createElement('canvas');
-    cv.width = W; cv.height = H;
-    var x = cv.getContext('2d');
-    var g = x.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#0c1c33');
-    g.addColorStop(1, '#070d18');
-    x.fillStyle = g;
-    x.fillRect(0, 0, W, H);
-    x.fillStyle = '#d6b25e';
-    x.fillRect(0, 0, W, 8);
-    var F = 'Segoe UI, Helvetica, Arial, sans-serif';
-    x.fillStyle = '#d6b25e';
-    x.font = '700 22px ' + F;
-    x.fillText('TRUST MY RECORD', 56, 52);
-    x.fillStyle = '#9fb3c8';
-    x.font = '600 18px ' + F;
-    x.fillText(sportLabel(card.sport) + '  ·  SIMULATED RESULT', 320, 52);
-    x.fillStyle = '#e8eef7';
-    x.font = '700 28px ' + F;
-    var head = card.title || summaryLine(card);
-    x.fillText(String(head).slice(0, 64), 56, 104);
-
-    async function mark(team, cx, cy) {
-      var im = withLogos && team && team.logo ? await loadImg(team.logo) : null;
-      if (im) { x.drawImage(im, cx - 54, cy - 54, 108, 108); return; }
-      x.fillStyle = '#16304e';
-      x.beginPath(); x.arc(cx, cy, 54, 0, 7); x.fill();
-      x.fillStyle = '#e8eef7';
-      x.font = '800 28px ' + F;
-      x.textAlign = 'center';
-      x.fillText((team && team.abbr) || '?', cx, cy + 10);
-      x.textAlign = 'left';
-    }
-
-    if (card.kind === 'game' && card.away && card.home) {
-      await mark(card.away, 220, 250);
-      await mark(card.home, 980, 250);
-      x.textAlign = 'center';
-      x.fillStyle = '#9fb3c8';
-      x.font = '600 20px ' + F;
-      x.fillText('simulated final', 600, 200);
-      x.fillStyle = '#f4f7fb';
-      x.font = '800 84px ' + F;
-      var sc = (card.away.score == null ? '–' : card.away.score) + '   ' + (card.home.score == null ? '–' : card.home.score);
-      x.fillText(sc, 600, 290);
-      x.font = '700 26px ' + F;
-      x.fillText((card.away.abbr || '') + '   at   ' + (card.home.abbr || ''), 600, 336);
-      x.fillStyle = '#d6b25e';
-      x.font = '700 28px ' + F;
-      var wp = [pct(card.away.winProb), pct(card.home.winProb)].filter(Boolean).join('   ·   ');
-      if (wp) x.fillText(wp + ' win', 600, 390);
-      var facts = [];
-      if (card.projected && card.projected.away != null) facts.push('Projected ' + card.projected.away + '-' + card.projected.home);
-      if (card.spread) facts.push('Spread ' + card.spread);
-      if (card.total) facts.push('Total ' + card.total);
-      if (card.sims) facts.push(Number(card.sims).toLocaleString('en-US') + ' sims');
-      x.fillStyle = '#c5d4e4';
-      x.font = '600 22px ' + F;
-      x.fillText(facts.join('    '), 600, 450);
-      x.textAlign = 'left';
-    } else {
-      var rows = (card.rows || []).slice(0, 6);
-      x.font = '600 24px ' + F;
-      rows.forEach(function (r, i) {
-        var y = 180 + i * 58;
-        x.fillStyle = '#e8eef7';
-        x.fillText((r.name || r.abbr || '').slice(0, 28), 72, y);
-        x.fillStyle = '#d6b25e';
-        x.textAlign = 'right';
-        x.fillText([r.stat, r.playoff].filter(Boolean).join('   ').slice(0, 40), 1120, y);
-        x.textAlign = 'left';
-      });
-      if (card.champion && card.champion.name) {
-        x.fillStyle = '#d6b25e';
-        x.font = '700 22px ' + F;
-        x.fillText('Leader: ' + card.champion.name, 72, 560);
-      }
-    }
-
-    x.fillStyle = '#7f93a8';
-    x.font = '600 18px ' + F;
-    x.fillText('Simulated result, not a real game.  TrustMyRecord.com', 56, 604);
-    return cv;
+  function imageBlob(link) {
+    if (!link.image) return Promise.reject(new Error('no image'));
+    return root.fetch(link.image).then(function (r) { return r.ok ? r.blob() : Promise.reject(new Error('image ' + r.status)); });
   }
 
-  async function pngBlob(card) {
-    var cv;
-    try { cv = await paint(card, true); return await blobOf(cv); }
-    catch (e) { cv = await paint(card, false); return blobOf(cv); }
+  function fileName(card) {
+    var who = card.kind === 'game' ? nick(card.away) + '-' + nick(card.home) : card.kind;
+    return ('trustmyrecord-' + card.sport + '-' + who).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
   }
 
-  function blobOf(cv) {
-    return new Promise(function (res, rej) {
-      try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('blob')); }, 'image/png'); }
-      catch (e) { rej(e); }
-    });
-  }
-
-  function download(card) {
-    return pngBlob(card).then(function (blob) {
+  function download(card, link) {
+    return imageBlob(link).then(function (blob) {
       var a = root.document.createElement('a');
-      var name = 'tmr-' + (card.sport || 'sim') + '-' + (card.kind || 'result') + '.png';
       a.href = root.URL.createObjectURL(blob);
-      a.download = name;
+      a.download = fileName(card);
       root.document.body.appendChild(a);
       a.click();
       root.setTimeout(function () { root.URL.revokeObjectURL(a.href); a.remove(); }, 1500);
@@ -414,82 +289,89 @@
 
   var sheet = null;
 
+  function onKey(e) { if (e.key === 'Escape') close(); }
+
   function close() {
     if (sheet && sheet.parentNode) sheet.parentNode.removeChild(sheet);
+    if (sheet) root.document.removeEventListener('keydown', onKey);
     sheet = null;
   }
 
-  function popup(url) {
-    var w = root.open(url, '_blank', 'noopener,noreferrer,width=640,height=640');
+  var SIZE = 'width=640,height=680';
+
+  /** Open a share window now, even when the link is a moment away, so it is never blocked as a popup. */
+  function popup(ready, promise, pick) {
+    if (ready) { root.open(pick(ready), '_blank', 'noopener,noreferrer,' + SIZE); return; }
+    var w = root.open('about:blank', '_blank', SIZE);
     if (w) w.opener = null;
+    promise.then(function (l) { if (w) w.location.href = pick(l); else root.open(pick(l), '_blank', 'noopener,noreferrer'); });
   }
 
   function open(card) {
     if (!card || !root.document) return false;
     close();
-    var doc = root.document;
+    var doc = root.document, nav = root.navigator;
     var wrap = doc.createElement('div');
     wrap.className = 'tmr-ss-sheet';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
     wrap.setAttribute('aria-label', 'Share Results');
-    var url = primaryUrl(card);
-    var links = intents(card);
-    var rows = [
-      ['x', 'Post to X'],
-      ['facebook', 'Share to Facebook'],
-      ['reddit', 'Share to Reddit'],
-      ['whatsapp', 'Share to WhatsApp']
-    ];
-    var html = '<div class="tmr-ss-panel"><div class="tmr-ss-head"><strong>Share Results</strong>'
+    var acts = [['x', 'Post to X'], ['facebook', 'Share to Facebook'], ['link', 'Copy Link'], ['image', 'Download Image'],
+      ['reddit', 'Reddit'], ['whatsapp', 'WhatsApp'], ['text', 'Copy Results']];
+    if (nav && nav.share) acts.push(['native', 'More']);
+    wrap.innerHTML = '<div class="tmr-ss-panel"><div class="tmr-ss-head"><strong>Share Results</strong>'
       + '<button type="button" class="tmr-ss-x" data-act="close" aria-label="Close">×</button></div>'
-      + '<p class="tmr-ss-kicker">Simulated result, not a real game.</p>'
-      + '<p class="tmr-ss-sum"></p><div class="tmr-ss-acts">';
-    rows.forEach(function (r) {
-      html += '<button type="button" data-act="' + r[0] + '">' + r[1] + '</button>';
-    });
-    html += '<button type="button" data-act="link">Copy Link</button>'
-      + '<button type="button" data-act="text">Copy Results</button>'
-      + '<button type="button" data-act="image">Download Results Image</button>'
-      + '<button type="button" data-act="native">Share on this device</button>'
+      + '<div class="tmr-ss-preview is-loading"><img alt="" width="1200" height="630"></div>'
+      + '<p class="tmr-ss-url"></p><div class="tmr-ss-acts">'
+      + acts.map(function (r, i) { return '<button type="button" data-act="' + r[0] + '"' + (i < 4 ? ' class="is-main"' : '') + '>' + r[1] + '</button>'; }).join('')
       + '</div><p class="tmr-ss-note" role="status"></p></div>';
-    wrap.innerHTML = html;
-    wrap.querySelector('.tmr-ss-sum').textContent = fullText(card);
     var note = wrap.querySelector('.tmr-ss-note');
+    var box = wrap.querySelector('.tmr-ss-preview'), img = box.querySelector('img');
     function say(m) { note.textContent = m; }
+    var ready = null, file = null;
+    var link = shortLink(card);
+    img.onload = function () { box.classList.remove('is-loading'); };
+    img.onerror = function () { box.hidden = true; };
+    img.alt = xText(card).replace(/\n/g, '. ');
+    link.then(function (l) {
+      ready = l;
+      if (l.image) { img.src = l.image; wrap.querySelector('.tmr-ss-url').textContent = l.url.replace(/^https?:\/\//, ''); }
+      else {
+        box.hidden = true;
+        wrap.querySelector('[data-act=image]').hidden = true;
+      }
+      // The device share sheet needs the file in hand at the moment of the click.
+      if (l.image && nav && nav.share && root.File) imageBlob(l).then(function (b) { file = new root.File([b], fileName(card), { type: 'image/png' }); }, function () {});
+    });
     wrap.addEventListener('click', function (e) {
       if (e.target === wrap) { close(); return; }
       var b = e.target.closest ? e.target.closest('[data-act]') : null;
       if (!b) return;
       var act = b.getAttribute('data-act');
       if (act === 'close') { close(); return; }
-      if (act === 'link') { copy(url).then(function () { say('Link copied.'); }, function () { say(url); }); return; }
-      if (act === 'text') { copy(fullText(card)).then(function () { say('Results copied.'); }, function () { say('Copy failed.'); }); return; }
+      if (act === 'link') { copyLink(card).then(function () { say('Link copied.'); }, function () { say(ready ? ready.url : 'Copy failed.'); }); return; }
+      if (act === 'text') {
+        copyLater(link.then(function (l) { return fullText(card, l.url); })).then(function () { say('Results copied.'); }, function () { say('Copy failed.'); });
+        return;
+      }
       if (act === 'image') {
         b.disabled = true;
-        download(card).then(function () { say('Image saved.'); b.disabled = false; }, function () { say('Image unavailable.'); b.disabled = false; });
+        link.then(function (l) { return download(card, l); }).then(function () { say('Image saved.'); b.disabled = false; }, function () { say('Image unavailable. Please try again.'); b.disabled = false; });
         return;
       }
       if (act === 'native') {
-        var nav = root.navigator;
-        if (!nav || !nav.share) { say('This browser has no share sheet. The link is copied.'); copy(url).catch(function () {}); return; }
-        pngBlob(card).then(function (blob) {
-          var file = new root.File([blob], 'tmr-simulation.png', { type: 'image/png' });
-          var payload = { title: summaryLine(card), text: xText(card), url: url };
-          if (nav.canShare && nav.canShare({ files: [file] })) payload.files = [file];
-          return nav.share(payload);
-        }).then(function () { say('Shared.'); }, function () { /* dismissed */ });
+        if (!ready) { say('One moment.'); return; }
+        var payload = { title: summaryLine(card), text: xText(card), url: ready.url };
+        if (file && nav.canShare && nav.canShare({ files: [file] })) payload.files = [file];
+        nav.share(payload).catch(function () { /* dismissed */ });
         return;
       }
-      if (links[act]) popup(links[act]);
+      popup(ready, link, function (l) { return intents(card, l.url)[act]; });
     });
-    doc.addEventListener('keydown', function onKey(e) {
-      if (e.key === 'Escape') { doc.removeEventListener('keydown', onKey); close(); }
-    });
+    doc.addEventListener('keydown', onKey);
     doc.body.appendChild(wrap);
     sheet = wrap;
-    var first = wrap.querySelector('button');
-    if (first) first.focus();
+    wrap.querySelector('.tmr-ss-acts button').focus();
     return true;
   }
 
@@ -538,13 +420,16 @@
     return null;
   }
 
-  function seedLink() {
+  function seedLink(sport) {
     try {
       var u = new URL(root.location.href);
+      if (/^\/s\//.test(u.pathname)) return origin() + '/' + sport + '-simulator/';
       if (u.searchParams.get('seed') || u.searchParams.get('simSeed')) u.searchParams.set('shared', '1');
       return u.toString();
     } catch (e) { return ''; }
   }
+
+  function sum(p) { return p && num(p.away) != null && num(p.home) != null ? one(Number(p.away) + Number(p.home)) : null; }
 
   function openLeague(app, dry) {
     var d = app && app.lastResult;
@@ -552,16 +437,6 @@
     var p = d.projection || {};
     var wp = p.win_probability || {};
     var ps = p.projected_score || null;
-    var meta = d.meta || {};
-    var market = d.market || {};
-    var spread = null;
-    if (market.spread && market.spread.line != null) {
-      var fav = (wp.home || 0) >= (wp.away || 0) ? (d.matchup.home.abbr || 'Home') : (d.matchup.away.abbr || 'Away');
-      spread = fav + ' ' + market.spread.line;
-    }
-    var total = null;
-    if (market.total && market.total.line != null) total = String(market.total.line);
-    else if (ps && ps.away != null && ps.home != null) total = one(Number(ps.away) + Number(ps.home));
     var card = {
       kind: 'game',
       sport: app.sport,
@@ -569,38 +444,38 @@
       away: side(d.matchup.away, d.result.final.away, wp.away),
       home: side(d.matchup.home, d.result.final.home, wp.home),
       projected: ps && ps.away != null ? { away: one(ps.away), home: one(ps.home) } : null,
-      sims: meta.simulations || p.simulations || null,
-      seed: meta.seed != null ? String(meta.seed) : null,
-      model: meta.model || meta.engine || meta.version || null,
-      spread: spread,
-      total: total,
+      projTotal: sum(ps),
       archiveUrl: archiveUrl(d),
-      page: seedLink(),
-      params: { sims: meta.simulations || null, seed: meta.seed != null ? String(meta.seed) : null, venue: app.state && app.state.venue || null }
+      page: seedLink(app.sport),
+      state: typeof app.snapshot === 'function' ? app.snapshot() : null,
+      source: d
     };
     return dry ? card : open(card);
   }
 
   function fromNfl(S, link) {
     S = S || {};
+    // Show the team scores only when they add up to the total.
+    var pj = S.projected && num(S.projected.away) != null && num(S.projected.home) != null ? S.projected : null;
+    var total = num(S.total) != null ? S.total : pj ? Number(pj.away) + Number(pj.home) : null;
+    if (pj && Math.abs(Number(pj.away) + Number(pj.home) - total) > 0.5) pj = null;
+    // Whole points stay whole; one decimal anywhere means one decimal everywhere.
+    var dec = [total, pj && pj.away, pj && pj.home].some(function (v) { return v != null && !/\.0$/.test(one(v)); });
+    var pt = function (v) { return dec ? one(v) : one(v).replace(/\.0$/, ''); };
     return {
       kind: 'game',
       sport: 'nfl',
       title: S.matchup || ((S.away || '') + ' at ' + (S.home || '')),
       away: { name: S.awayName || S.away || '', abbr: S.away || '', logo: S.awayLogo || '', score: S.score && S.score.away, winProb: S.awayWP },
       home: { name: S.homeName || S.home || '', abbr: S.home || '', logo: S.homeLogo || '', score: S.score && S.score.home, winProb: S.homeWP },
-      projected: S.projected || (S.score ? { away: S.score.away, home: S.score.home } : null),
-      sims: S.sims || null,
-      seed: S.seed != null ? String(S.seed) : null,
-      model: S.model || null,
-      spread: S.spreadLine != null ? ((S.home || 'Home') + ' ' + S.spreadLine) : null,
-      total: S.totalLine != null ? String(S.totalLine) : (S.total != null ? String(S.total) : null),
+      projected: pj ? { away: pt(pj.away), home: pt(pj.home) } : null,
+      projTotal: total != null ? pt(total) : null,
       archiveUrl: (link && /\/results\/run\/\?id=/.test(link)) ? link : null,
       page: link || null
     };
   }
 
-  function fromMlb(result) {
+  function fromMlb(result, keep) {
     if (!result || !result.boxScore || !result.away || !result.home) return null;
     var box = result.boxScore;
     var link = '';
@@ -616,9 +491,10 @@
       title: result.away.name + ' at ' + result.home.name,
       away: { name: result.away.name, abbr: result.away.abbreviation, logo: result.away.logo || '', score: box.away.runs, winProb: result.awayWin },
       home: { name: result.home.name, abbr: result.home.abbreviation, logo: result.home.logo || '', score: box.home.runs, winProb: result.homeWin },
-      sims: result.simulations || result.iterations || null,
-      seed: box.seedSalt != null ? String(box.seedSalt) : null,
-      model: result.model || null,
+      projected: num(result.awayRuns) != null && num(result.homeRuns) != null ? { away: one(result.awayRuns), home: one(result.homeRuns) } : null,
+      projTotal: sum({ away: result.awayRuns, home: result.homeRuns }),
+      state: keep || null,
+      source: result,
       archiveUrl: /\/results\/run\/\?id=/.test(link) ? link : null,
       page: (function () { try { var u = root.TMRMlbSimulator && root.TMRMlbSimulator.shareUrlFor && root.TMRMlbSimulator.shareUrlFor(result); if (u) return u; } catch (e) { /* path fallback */ } return root.location ? (root.location.pathname + root.location.search) : '/mlb-simulator/'; })()
     };
@@ -634,13 +510,11 @@
     return {
       kind: extra.kind || 'season',
       sport: sport,
+      over: !!(top && top.champion === 1),
       title: sportLabel(sport) + (extra.kind === 'playoff' ? ' playoff simulation' : ' season simulation'),
       headline: top ? (top.name + (nhl && top.points_mean != null ? ' ' + one(top.points_mean) + ' pts' : top.wins_mean != null ? ' ' + one(top.wins_mean) + ' wins' : '')) : '',
       champion: top ? { name: top.name, abbr: top.abbr || top.id, logo: top.logo || '' } : null,
-      sims: result.runs || extra.sims || null,
-      seed: extra.seed != null ? String(extra.seed) : (result.seed != null ? String(result.seed) : null),
-      model: extra.model || null,
-      rows: teams.slice(0, 16).map(function (t) {
+      rows: teams.slice(0, 32).map(function (t) {
         return {
           abbr: t.abbr || t.id || '',
           name: t.name,
@@ -650,75 +524,78 @@
           title: t.champion != null ? pct(t.champion) : ''
         };
       }),
-      page: root.location ? (root.location.pathname) : null,
-      params: { sims: result.runs || null, seed: extra.seed != null ? String(extra.seed) : null }
+      page: root.location ? (root.location.pathname) : null
     };
   }
+
+  // Where a pick puts a team: the round it plays next.
+  var NEXT = {
+    nfl: { wc: 'Divisional round', dv: 'Conf. title game', cc: 'Super Bowl' },
+    nba: { pi: 'First round', r1: 'Second round', r2: 'Conf. finals', cf: 'NBA Finals' },
+    nhl: { r1: 'Second round', r2: 'Conf. final', cf: 'Cup Final' }
+  };
+  var ORDER = ['pi', 'wc', 'r1', 'dv', 'r2', 'cc', 'cf', 'F'];
 
   function fromBracket(cfg, state, hashUrl) {
     var T = (cfg && cfg.teams) || {};
-    var champId = null;
-    var rows = [];
+    var best = {};
     Object.keys((state && state.picks) || {}).forEach(function (id) {
       var abbr = state.picks[id];
-      var team = T[abbr] || {};
-      rows.push({ abbr: abbr, name: team.n || abbr, logo: team.l || '', stat: id, playoff: '', title: '' });
-      if (id === 'F' || id === 'ws' || id === 'final') champId = abbr;
+      var round = id === 'F' ? 'F' : (id.split('-').filter(function (b) { return ORDER.indexOf(b) > -1; })[0] || '');
+      var depth = ORDER.indexOf(round);
+      if (!abbr || depth < 0) return;
+      // Winning the first play in game of the four is the only one that does not always end it; "First round" holds for a and c.
+      if (round === 'pi' && /-b$/.test(id)) return;
+      if (!best[abbr] || best[abbr].depth < depth) best[abbr] = { depth: depth, round: round };
     });
-    if (!champId && rows.length) champId = rows[rows.length - 1].abbr;
-    var c = champId ? (T[champId] || {}) : null;
+    function team(abbr) { var t = T[abbr] || {}; return { abbr: abbr, name: t.n || abbr, logo: t.l || '' }; }
+    var champId = (state && state.picks && state.picks.F) || null;
+    var rows = Object.keys(best).sort(function (a, b) { return best[b].depth - best[a].depth; }).map(function (abbr) {
+      var r = team(abbr);
+      r.stat = best[abbr].round === 'F' ? 'Champion' : (NEXT[cfg.league] || {})[best[abbr].round] || '';
+      return r;
+    });
     return {
       kind: 'playoff',
       sport: cfg.league,
+      picks: true,
       title: (cfg.trophy || 'Playoff') + ' bracket',
-      champion: c ? { name: c.n || champId, abbr: champId, logo: c.l || '' } : null,
-      rows: rows.slice(0, 16),
+      champion: champId ? team(champId) : null,
+      rows: rows,
       bracket: hashUrl || null,
-      page: root.location ? root.location.pathname : null,
-      headline: c ? ((c.n || champId) + ' to win the ' + (cfg.trophy || 'title')) : 'Playoff bracket'
+      page: root.location ? root.location.pathname : null
     };
   }
 
-  function rowRank(row) {
-    var blob = ((row.stat || '') + ' ' + (row.playoff || '') + ' ' + (row.title || '')).toLowerCase();
-    if (/won the|champion/.test(blob)) return 1000000;
-    var titlePct = parseFloat(String(row.title || '').replace(/[^\d.]/g, ''));
-    var lead = parseFloat(String(row.stat || '').replace(/[^\d.]/g, ''));
-    return (isFinite(titlePct) ? titlePct * 1000 : 0) + (isFinite(lead) ? lead : 0);
-  }
-
+  // The published tables, read by their column headings. A team in two tables is one row.
   function fromDom(rootEl, sport, kind) {
     if (!rootEl) return null;
-    var rows = [];
-    var tables = rootEl.querySelectorAll('table.lsim, table.pbn, table.mpr-odds');
-    Array.prototype.forEach.call(tables, function (table) {
+    var byName = {}, rows = [], over = false;
+    function lead(v) { var n = parseFloat(String(v || '').replace(/[^\d.]/g, '')); return isFinite(n) ? (/^</.test(v) ? n / 2 : n) : 0; }
+    Array.prototype.forEach.call(rootEl.querySelectorAll('table.lsim, table.pbn, table.mpr-odds'), function (table) {
+      var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent.trim().toLowerCase(); });
+      function col(re) { for (var i = 0; i < heads.length; i++) if (re.test(heads[i])) return i; return -1; }
+      var at = { pts: col(/^(proj\. )?points$/), wins: col(/^(proj\. )?wins$/), playoff: col(/^playoffs$/), title: col(/^(title|cup|won world series)$/), finish: col(/^finish$/) };
+      if (at.finish < 0 && at.pts < 0 && at.wins < 0) return;
       Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function (tr) {
-        var nameEl = tr.querySelector('.ln') || tr.querySelector('th, td');
-        var name = nameEl ? nameEl.textContent.trim() : '';
-        var logoEl = tr.querySelector('img');
-        var cells = tr.querySelectorAll('td');
-        var stat = cells[0] ? cells[0].textContent.trim() : '';
-        var last = cells.length ? cells[cells.length - 1].textContent.trim() : '';
-        var prev = cells.length > 1 ? cells[cells.length - 2].textContent.trim() : '';
-        if (name) rows.push({ name: name, abbr: '', logo: logoEl ? logoEl.getAttribute('src') : '', stat: stat, playoff: prev, title: last });
+        var nameEl = tr.querySelector('.ln'), name = nameEl ? nameEl.textContent.trim() : '';
+        if (!name) return;
+        function cell(i) { return i > -1 && tr.children[i] ? tr.children[i].textContent.trim() : ''; }
+        if (at.finish > -1) { if (/^won the/i.test(cell(at.finish))) over = true; return; }
+        if (byName[name]) return;
+        var img = tr.querySelector('img');
+        byName[name] = 1;
+        rows.push({ name: name, abbr: '', logo: img ? img.getAttribute('src') : '', stat: at.pts > -1 ? cell(at.pts) + ' pts' : cell(at.wins) + ' wins', playoff: cell(at.playoff), title: cell(at.title) });
       });
     });
     if (!rows.length) return null;
-    if (tables.length > 1) rows.sort(function (a, b) { return rowRank(b) - rowRank(a); });
-    rows = rows.slice(0, 12);
-    var stamp = rootEl.querySelector('#lsimStamp');
-    var sims = null;
-    if (stamp) {
-      var m = String(stamp.textContent).match(/([\d,]+)\s+simulated/);
-      if (m) sims = Number(m[1].replace(/,/g, ''));
-    }
+    rows.sort(function (a, b) { return lead(b.title) - lead(a.title) || lead(b.stat) - lead(a.stat); });
+    rows = rows.slice(0, 32);
     return {
       kind: kind || 'season',
       sport: sport,
-      title: sportLabel(sport) + ' ' + (kind === 'playoff' ? 'playoff simulation' : 'season simulation'),
-      headline: rows[0] ? rows[0].name : '',
-      champion: rows[0] ? { name: rows[0].name, abbr: '', logo: rows[0].logo } : null,
-      sims: sims,
+      over: over,
+      champion: { name: rows[0].name, abbr: '', logo: rows[0].logo },
       rows: rows,
       page: root.location ? root.location.pathname : null
     };
@@ -746,11 +623,101 @@
     }, 300);
   }
 
+  /* ---- a page opened from a shared link does not talk about run counts ---- */
+
+  var N = '(?:\\d{1,3}(?:,\\d{3})+|\\d{3,})';
+  var COUNT_WORDS = [
+    [new RegExp('\\bwon [\\d,]+ of ' + N + '\\b', 'g'), 'to win'],
+    [new RegExp('\\bAt ' + N + ' replays a stated', 'g'), 'A stated'],
+    [new RegExp('\\s*\u00b7\\s*' + N + ' sims\\b', 'g'), ''],
+    [new RegExp('\\(' + N + ' simulations, ', 'g'), '('],
+    [new RegExp(', ' + N + ' simulations each', 'g'), ''],
+    [new RegExp('Playing out ' + N + ' games', 'g'), 'Playing out the matchup'],
+    [new RegExp('\\bChoose 100 to ' + N + ' simulations, s', 'g'), 'S'],
+    [new RegExp('\\bchoose 100 to ' + N + ' simulations, ', 'g'), ''],
+    [new RegExp('the number of times you choose \\(' + N + ' by default, up to ' + N + '\\)', 'g'), 'many times'],
+    [/\bthousands of times\b/g, 'many times'],
+    [/\bthousands of simulated outcomes\b/g, 'simulated outcomes'],
+    [/\bEvery run is shown with the exact simulation count used, and you can\b/g, 'You can'],
+    [new RegExp('\\brun ' + N + ' simulations for an', 'g'), 'run it many times for an'],
+    [new RegExp('\\b' + N + ' (?=(?:complete replays|simulated (?:\\d{4}-\\d\\d )?(?:games|seasons)|full play by play games))', 'g'), 'the ']
+  ];
+  // Anything still naming a count (the settings and the questions about them) is hidden whole.
+  var COUNT_LEFT = new RegExp(N + '[^.]{0,12}\\b(?:simulations|sims|replays)\\b|\\bmany simulations\\b', 'i');
+  var COUNT_HIDE = '#cSims,#simDepthNote,label[for="simDepthSelect"],label[for="simulationCountSelect"],#aggregatePanel[data-aggregate-state="empty"],.ps-controls label:has([data-ps-field="count"])';
+
+  function plainCounts(text) {
+    return COUNT_WORDS.reduce(function (s, r) { return s.replace(r[0], r[1]); }, text);
+  }
+
+  function hideCounts(doc) {
+    var style = doc.createElement('style');
+    style.textContent = COUNT_HIDE.split(',').map(function (s) { return s + '{display:none!important}'; }).join('');
+    doc.head.appendChild(style);
+    function fix(node) {
+      if (node.nodeType === 1) {
+        if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(node.tagName)) return;
+        for (var c = node.firstChild; c; c = c.nextSibling) fix(c);
+        return;
+      }
+      if (node.nodeType !== 3 || !/\d|many|thousands|simulation count/.test(node.data) || !node.parentElement || /^(SCRIPT|STYLE|TEXTAREA)$/.test(node.parentElement.tagName)) return;
+      var now = plainCounts(node.data);
+      if (now !== node.data) node.data = now;
+      if (COUNT_LEFT.test(now)) {
+        var box = node.parentElement.closest('details,p,li,label,.tb-src') || node.parentElement;
+        if (box !== doc.body) box.style.setProperty('display', 'none', 'important');
+      }
+    }
+    Array.prototype.forEach.call(doc.querySelectorAll('li > b'), function (b) {
+      var next = b.nextSibling;
+      if (b.textContent !== 'simulation count' || !next || next.nodeType !== 3) return;
+      next.data = next.data.replace(/^(?:, | and choose )/, '');
+      b.parentNode.removeChild(b);
+    });
+    fix(doc.body);
+    if (root.MutationObserver) new root.MutationObserver(function (list) {
+      list.forEach(function (m) {
+        if (m.type === 'characterData') fix(m.target);
+        else Array.prototype.forEach.call(m.addedNodes, fix);
+      });
+    }).observe(doc.body, { childList: true, characterData: true, subtree: true });
+  }
+
+  // A short link opens on its result. The page above it is still filling in (games list,
+  // ads, fonts), so the score is held in place until that settles or the visitor moves.
+  function landOnResult(doc) {
+    var here = opened();
+    if (!here || here.snap.card.kind !== 'game' || root.location.hash) return;
+    var ends = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    var until = 0, timer = 0, began = Date.now();
+    function stop() {
+      root.clearInterval(timer);
+      ends.forEach(function (n) { root.removeEventListener(n, stop, true); });
+    }
+    function hold() {
+      var now = Date.now();
+      if ((until && now > until) || now - began > 30000) { stop(); return; }
+      var mlb = doc.getElementById('shareResultsButton');
+      var btn = doc.querySelector('.sb .tmr-ss-score') || (mlb && mlb.offsetParent ? mlb : null);
+      var target = btn && btn.closest('.sb, #resultCard');
+      if (!target || !target.getClientRects().length) return;
+      var gap = target.getBoundingClientRect().top - 84; // clear of the sticky site header
+      if (Math.abs(gap) <= 4) { if (!until) until = now + 8000; return; }
+      until = now + 8000; // it moved, so the page is still settling
+      root.scrollTo({ top: root.pageYOffset + gap, behavior: 'instant' });
+    }
+    ends.forEach(function (n) { root.addEventListener(n, stop, { capture: true, passive: true }); });
+    timer = root.setInterval(hold, 150);
+  }
+
   function boot() {
     var doc = root.document;
     if (!doc) return;
+    if (opened() && doc.body) { hideCounts(doc); landOnResult(doc); }
     var page = doc.getElementById('tmrSimShareMount');
     if (page) {
+      var here = opened();
+      if (here) { renderPage(page, here.snap.card); return; }
       var q = '';
       try { q = new URLSearchParams(root.location.search).get('d') || ''; } catch (e) { q = ''; }
       var card = decode(q);
@@ -779,38 +746,32 @@
     }
     var odds = doc.getElementById('odds');
     if (odds && !doc.getElementById('lsim')) {
-      var pc = fromDom(odds, 'nfl', 'playoff');
+      var lg = /^\/(nfl|nba|nhl|mlb)-/.exec(root.location.pathname);
+      var pc = lg && fromDom(odds, lg[1], 'playoff');
       if (pc) place(odds, function () { return pc; });
     }
   }
 
   function renderPage(host, card) {
-    var a = card.away, h = card.home;
-    var html = '<article class="tmr-ss-page"><p class="tmr-ss-brand">Trust My Record</p><p class="tmr-ss-flag">Simulated result, not a real game.</p>';
+    var a = card.away, h = card.home, p = percents(card);
+    var html = '<article class="tmr-ss-page"><p class="tmr-ss-flag">' + (card.picks ? (card.kind === 'playoff' ? 'Bracket' : 'Picks') : card.over ? 'Results' : card.kind === 'game' ? 'Simulated final, one game' : 'Simulated result') + '</p>';
     html += '<h1>' + esc(card.title || summaryLine(card)) + '</h1>';
     if (card.kind === 'game' && a && h) {
-      html += '<div class="tmr-ss-score"><div>' + logoImg(a) + '<b>' + esc(a.abbr || a.name) + '</b><strong>' + esc(a.score) + '</strong><small>' + esc(pct(a.winProb)) + '</small></div>';
-      html += '<div>' + logoImg(h) + '<b>' + esc(h.abbr || h.name) + '</b><strong>' + esc(h.score) + '</strong><small>' + esc(pct(h.winProb)) + '</small></div></div>';
+      html += '<div class="tmr-ss-final">' + [[a, 'away'], [h, 'home']].map(function (x) {
+        return '<div>' + logoImg(x[0]) + '<b>' + esc(nick(x[0])) + '</b>' + (p ? '<small>' + p[x[1]] + '% to win</small>' : '') + '<strong>' + esc(x[0].score) + '</strong></div>';
+      }).join('') + '</div>';
+      if (averageLine(card)) html += '<p>' + esc(averageLine(card)) + '</p>';
     }
-    if (card.champion && card.champion.name) html += '<p class="tmr-ss-champ">' + logoImg(card.champion) + esc(card.champion.name) + '</p>';
-    if (card.headline) html += '<p>' + esc(card.headline) + '</p>';
-    var meta = [];
-    if (card.sims) meta.push(Number(card.sims).toLocaleString('en-US') + ' simulations');
-    if (card.seed) meta.push('Seed ' + card.seed);
-    if (card.model) meta.push('Model ' + card.model);
-    if (card.spread) meta.push('Spread ' + card.spread);
-    if (card.total) meta.push('Total ' + card.total);
-    if (meta.length) html += '<p class="tmr-ss-meta">' + esc(meta.join(' · ')) + '</p>';
+    if (card.champion && card.champion.name) html += '<p class="tmr-ss-champ">' + logoImg(card.champion) + '<b>' + esc(card.champion.name) + '</b><em>' + leadLabel(card) + '</em></p>';
     if (card.rows && card.rows.length) {
       html += '<ol class="tmr-ss-rows">';
       card.rows.forEach(function (r) {
-        html += '<li>' + logoImg(r) + '<span>' + esc(r.name || r.abbr) + '</span><em>' + esc([r.stat, r.playoff, r.title].filter(Boolean).join(' · ')) + '</em></li>';
+        html += '<li>' + logoImg(r) + '<span>' + esc(r.name || r.abbr) + '</span><em>' + esc([r.stat, r.playoff ? 'playoffs ' + r.playoff : '', r.title ? 'title ' + r.title : ''].filter(Boolean).join(' · ')) + '</em></li>';
       });
       html += '</ol>';
     }
-    html += '<p class="tmr-ss-meta">TrustMyRecord.com</p>';
     if (card.bracket) html += '<p><a href="' + esc(card.bracket) + '">Open this bracket</a></p>';
-    else if (card.page && card.seed) html += '<p><a href="' + esc(card.page) + '">Open the simulator</a></p>';
+    else if (card.page) html += '<p><a href="' + esc(card.page) + '">Open the simulator</a></p>';
     html += '</article>';
     host.innerHTML = html;
     place(host, function () { return card; });
@@ -832,21 +793,23 @@
     place: place,
     remember: remember,
     launch: launch,
-    encode: encode,
     decode: decode,
+    shortLink: shortLink,
+    copyLink: copyLink,
+    copyResult: function (card) { return copyLater(shortLink(card).then(function (l) { return fullText(card, l.url); })); },
+    saveImage: function (card) { return shortLink(card).then(function (l) { return download(card, l); }); },
+    opened: opened,
+    renderPage: renderPage,
     fullText: fullText,
     xText: xText,
-    primaryUrl: primaryUrl,
-    verifyReplay: verifyReplay,
-    imageUrl: imageUrl,
     intents: intents,
+    verifyReplay: verifyReplay,
     fromNfl: fromNfl,
     fromMlb: fromMlb,
     fromSeasonResult: fromSeasonResult,
     fromBracket: fromBracket,
     fromDom: fromDom,
     summaryLine: summaryLine,
-    pngBlob: pngBlob,
     boot: boot
   };
 }));

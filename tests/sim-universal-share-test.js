@@ -1,51 +1,44 @@
 'use strict';
 /**
- * Universal simulator share sheet. No network.
+ * Universal simulator share sheet and the permanent short result links
+ * (SIM_SHARE_SHORTLINK_20261206). No network.
  *   node tests/sim-universal-share-test.js
  */
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
+const { loadShareWorker, fakeD1 } = require('./lib/share-worker-harness.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 let n = 0;
 const ok = (label, cond, detail) => { assert.ok(cond, label + (detail ? ' :: ' + detail : '')); n += 1; };
 
-const shareCtx = { console, btoa, atob, unescape, escape, encodeURIComponent, decodeURIComponent, URL };
-vm.runInNewContext(read('static/js/tmr-sim-share.js'), shareCtx);
-const S = shareCtx.TMRSimShare;
+/** The share sheet as a page would have it. `post` answers POST /s/create. */
+function page(at, post, extra) {
+  const ctx = Object.assign({ console, atob, escape, unescape, encodeURIComponent, decodeURIComponent, URL, URLSearchParams,
+    location: new URL(at), setTimeout: (fn) => { fn(); return 1; }, fetch: post }, extra);
+  vm.runInNewContext(read('static/js/tmr-sim-share.js'), ctx);
+  return ctx.TMRSimShare;
+}
+const COUNT = /10,?000|\bsims?\b|iterations|\bruns\b|simulations/i;
+const ACCOUNT = /secret-user|a@b\.c|sekret/;
 
-const game = {
-  kind: 'game', sport: 'nhl', title: 'Boston Bruins at Toronto Maple Leafs',
-  away: { name: 'Boston Bruins', abbr: 'BOS', score: 3, winProb: 0.42, logo: 'https://example.com/bos.png' },
-  home: { name: 'Toronto Maple Leafs', abbr: 'TOR', score: 4, winProb: 0.58, logo: 'https://example.com/tor.png' },
-  projected: { away: '2.8', home: '3.4' }, sims: 10000, seed: '884422', model: 'nhl-2026.4',
-  spread: 'TOR -1.5', total: '6.5',
-  username: 'secret-user', email: 'a@b.c', token: 'sekret',
-  params: { seed: '884422', email: 'a@b.c', token: 'sekret', venue: 'home' },
+const TEAMS = {
+  nfl: [['Green Bay Packers', 'GB', 17], ['Chicago Bears', 'CHI', 24]],
+  nba: [['Boston Celtics', 'BOS', 108], ['New York Knicks', 'NY', 112]],
+  nhl: [['Boston Bruins', 'BOS', 3], ['Toronto Maple Leafs', 'TOR', 4]],
+  mlb: [['New York Yankees', 'NYY', 5], ['Boston Red Sox', 'BOS', 2]],
 };
-
-const d = S.encode(game);
-const back = S.decode(d);
-ok('payload roundtrip keeps the score', back.away.score === 3 && back.home.score === 4 && back.home.abbr === 'TOR');
-ok('payload roundtrip keeps seed, count and model', back.seed === '884422' && back.sims === 10000 && back.model === 'nhl-2026.4');
-ok('payload drops account fields', !/secret-user|a@b\.c|sekret/.test(JSON.stringify(S.decode(d))) && back.params.email == null && back.params.token == null && back.params.venue === 'home');
-ok('primary link is the snapshot, not a fresh simulator', /\/sim\/r\/\?d=/.test(S.primaryUrl(game)));
-ok('archive link wins when the run page exists', S.primaryUrl(Object.assign({}, game, { archiveUrl: 'https://trustmyrecord.com/nhl-simulator/results/run/?id=42' })) === 'https://trustmyrecord.com/nhl-simulator/results/run/?id=42');
-ok('x text stays within the line budget', S.xText(game).length <= 250 && /Not a real result/.test(S.xText(game)));
-ok('full text carries the score, the disclaimer and the link', /BOS 3, TOR 4/.test(S.fullText(game)) && /not a real game/i.test(S.fullText(game)) && /\/sim\/r\/\?d=/.test(S.fullText(game)));
-const intents = S.intents(game);
-ok('x, facebook, reddit and whatsapp intents', /twitter\.com\/intent\/tweet/.test(intents.x) && /facebook\.com\/sharer/.test(intents.facebook) && /reddit\.com\/submit/.test(intents.reddit) && /api\.whatsapp\.com\/send/.test(intents.whatsapp));
-ok('x intent puts the link in url, not only in the text', /[?&]url=/.test(intents.x) && /[?&]text=/.test(intents.x));
-ok('outbound links are tagged and carry no account', /utm_campaign=tmr_sim_share/.test(decodeURIComponent(intents.x)) && !/sekret|secret-user/.test(intents.x + intents.whatsapp));
-
-const nfl = S.fromNfl({ matchup: 'GB @ CHI', away: 'GB', home: 'CHI', awayName: 'Packers', homeName: 'Bears', score: { away: 17, home: 24 }, awayWP: 0.31, homeWP: 0.69, sims: 10000, seed: '7', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/gb.png', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/chi.png', projected: { away: 19.2, home: 22.4 } }, 'https://trustmyrecord.com/nfl-simulator/results/run/?id=9');
-ok('nfl adapter keeps both logos and the archived link', /gb\.png/.test(nfl.away.logo) && /chi\.png/.test(nfl.home.logo) && nfl.archiveUrl.indexOf('id=9') > 0 && nfl.home.score === 24);
-
-const season = S.fromSeasonResult('nba', { runs: 10000, seed: 3, teams: [{ name: 'Celtics', abbr: 'BOS', wins_mean: 58.2, playoffs: 0.99, champion: 0.22, logo: 'https://example.com/bos.png' }, { name: 'Knicks', abbr: 'NYK', wins_mean: 51, playoffs: 0.8, champion: 0.09 }] }, { seed: 3, kind: 'season' });
-ok('season adapter leads with the champion rate', season.champion.name === 'Celtics' && season.sims === 10000 && season.rows[0].stat === '58.2 wins');
+const gameCard = (sport) => ({
+  kind: 'game', sport,
+  away: { name: TEAMS[sport][0][0], abbr: TEAMS[sport][0][1], score: TEAMS[sport][0][2], winProb: 0.42, logo: 'https://example.com/a.png' },
+  home: { name: TEAMS[sport][1][0], abbr: TEAMS[sport][1][1], score: TEAMS[sport][1][2], winProb: 0.58, logo: 'https://example.com/h.png' },
+  projected: { away: '2.8', home: '3.4' }, projTotal: '6.2', sims: 10000, seed: '884422', model: 'x-2026.4',
+  username: 'secret-user', email: 'a@b.c', token: 'sekret',
+  state: { d: { meta: { sims: 10000, seed: 884422 }, box: [1, 2.5, null, true], note: '</script><img src=x onerror=1>' }, username: 'secret-user', deep: { email: 'a@b.c', token: 'sekret' } },
+});
 
 const pages = ['nhl-simulator/index.html', 'nba-simulator/index.html', 'nfl-simulator/index.html', 'mlb-simulator/index.html', 'nhl-season-simulator/index.html', 'nba-season-simulator/index.html', 'nfl-season-simulator/index.html', 'mlb-season-simulator/index.html', 'nhl-playoff-simulator/index.html', 'nba-playoff-simulator/index.html', 'nfl-playoff-simulator/index.html', 'mlb-playoff-simulator/index.html', 'mlb-playoff-odds/index.html'];
 pages.forEach((p) => ok(p + ' loads the shared sheet', read(p).indexOf('/static/js/tmr-sim-share.js') > 0 && read(p).indexOf('tmr-sim-share.css') > 0));
@@ -57,75 +50,130 @@ ok('snapshot page adds no robots directive', !/name="robots"|noindex/i.test(read
 const robotsBefore = read('robots.txt');
 ok('robots.txt has no snapshot rule added', robotsBefore.indexOf('sim/r') < 0);
 
-/* Worker: crawlers get this game's tags, and the page title/canonical stay. */
-const origin = read('sim/r/index.html');
-const workerSrc = read('workers/share-meta/worker.js').replace('export default', 'globalThis.__worker =');
-function loadWorker(fetchImpl) {
-  const ctx = { HTMLRewriter: Rewriter, Response: Response2, URL, AbortController, setTimeout, clearTimeout, fetch: fetchImpl, console, atob, btoa, escape, unescape, encodeURIComponent, decodeURIComponent };
-  ctx.globalThis = ctx;
-  vm.runInNewContext(workerSrc, ctx);
-  return ctx.__worker;
-}
-class Rewriter {
-  constructor() { this.rules = []; }
-  on(selector, handler) { this.rules.push({ selector, handler }); return this; }
-  transform(response) {
-    const rules = this.rules;
-    return { status: response.status, headers: response.headers, body: (async () => {
-      let html = await response.text();
-      for (const { selector, handler } of rules) {
-        if (selector === 'head') {
-          let add = '';
-          handler.element({ append: (s) => { add += s; } });
-          html = html.replace('</head>', add + '</head>');
-          continue;
-        }
-        let re = null;
-        if (selector === 'title') re = /<title>[\s\S]*?<\/title>\s*/gi;
-        else if (selector === 'meta[name="description"]') re = /<meta\s+name="description"[^>]*>\s*/gi;
-        else if (selector === 'meta[property^="og:"]') re = /<meta\s+property="og:[^"]*"[^>]*>\s*/gi;
-        else if (selector === 'meta[name^="twitter:"]') re = /<meta\s+name="twitter:[^"]*"[^>]*>\s*/gi;
-        else if (selector === 'link[rel="canonical"]') re = /<link\s+rel="canonical"[^>]*>\s*/gi;
-        else throw new Error('selector not modelled: ' + selector);
-        html = html.replace(re, (m) => { let removed = false; handler.element({ remove: () => { removed = true; } }); return removed ? '' : m; });
-      }
-      return html;
-    })() };
-  }
-}
-class Headers2 {
-  constructor(o) { this.m = new Map(Object.entries(o || {})); }
-  get(k) { return this.m.get(String(k).toLowerCase()) || null; }
-  set(k, v) { this.m.set(String(k).toLowerCase(), v); }
-}
-class Response2 {
-  constructor(body, init) {
-    this.bodyValue = body;
-    this.status = (init && init.status) || 200;
-    const h = init && init.headers;
-    this.headers = h && typeof h.get === 'function' ? h : new Headers2(h || {});
-    this.ok = this.status >= 200 && this.status < 300;
-  }
-  async text() { return typeof this.bodyValue === 'string' ? this.bodyValue : await this.bodyValue; }
-}
+/** A link made before the short links, as that version of the page wrote it. */
+const oldLink = Buffer.from(JSON.stringify({
+  v: 1, k: 'game', s: 'nhl', n: 10000, seed: '884422', model: 'nhl-2026.4', title: 'Boston Bruins at Toronto Maple Leafs',
+  away: { a: 'BOS', n: 'Boston Bruins', c: 3, w: 0.42 }, home: { a: 'TOR', n: 'Toronto Maple Leafs', c: 4, w: 0.58 }, projected: { away: '2.8', home: '3.4' },
+})).toString('base64url');
+
+const SITE = 'https://trustmyrecord.com';
+const metas = (html) => (html.match(/<meta\s+(?:property="og:|name="twitter:)[^>]*>/gi) || []);
+const metaOf = (html, name) => metas(html).filter((m) => m.indexOf('"' + name + '"') > 0).map((m) => /content="([^"]*)"/.exec(m)[1]);
+const titleOf = (html) => (html.match(/<title>[\s\S]*?<\/title>/g) || []).join('|');
+const canonicalOf = (html) => (html.match(/<link rel="canonical"[^>]*>/g) || []).join('|');
+
 (async () => {
-  const worker = loadWorker(async () => new Response2(origin, { headers: new Headers2({ 'content-type': 'text/html; charset=utf-8' }) }));
-  ok('worker decodes the same payload', worker.decodePayload(d).home.score === 4 && worker.decodePayload(d).seed === '884422');
-  const shared = await worker.fetch({ method: 'GET', url: 'https://trustmyrecord.com/sim/r/?d=' + d });
-  const html = await shared.text();
-  ok('snapshot og title is this game', /og:title" content="Simulated NHL: BOS 3, TOR 4"/.test(html));
-  ok('snapshot og image is a PNG (not SVG)', html.indexOf('og:image" content="https://trustmyrecord.com/static/og/og-home.png') > 0 && html.indexOf('card.svg') < 0);
-  ok('snapshot canonical is untouched', (html.match(/rel="canonical"/g) || []).length === 1 && html.indexOf('href="https://trustmyrecord.com/sim/r/"') > 0);
-  ok('snapshot title tag is untouched', (html.match(/<title>/g) || []).length === 1 && html.indexOf('<title>Shared simulation | TrustMyRecord</title>') > 0);
-  ok('snapshot adds no robots tag', (html.match(/name="robots"/g) || []).length === (origin.match(/name="robots"/g) || []).length);
-  const bare = await worker.fetch({ method: 'GET', url: 'https://trustmyrecord.com/sim/r/' });
-  ok('a snapshot page with no payload is served untouched', (await bare.text()) === origin);
-  const card = await worker.fetch({ method: 'GET', url: 'https://trustmyrecord.com/sim/r/card.svg?d=' + d });
-  const svg = await card.text();
-  ok('card svg is the simulated score', card.headers.get('content-type').indexOf('image/svg+xml') === 0 && /BOS 3|3   4/.test(svg) && /not a real game/i.test(svg));
-  const bad = await worker.fetch({ method: 'GET', url: 'https://trustmyrecord.com/sim/r/card.svg?d=@@@' });
-  ok('a bad card is a 404', bad.status === 404);
+  const { worker, card: cards, drawn, setFetch } = await loadShareWorker();
+  const env = { SHARES: fakeD1() };
+  const ctx = { waitUntil: () => {} };
+  setFetch(async (req) => {
+    const p = new URL(typeof req === 'string' ? req : req.url).pathname;
+    const file = path.join(ROOT, p, 'index.html');
+    return fs.existsSync(file) ? new Response(fs.readFileSync(file, 'utf8'), { headers: { 'content-type': 'text/html; charset=utf-8' } }) : new Response('missing', { status: 404 });
+  });
+  const get = (p) => worker.fetch(new Request(SITE + p), env, ctx);
+  const create = (body, headers) => worker.fetch(new Request(SITE + '/s/create', { method: 'POST', headers: Object.assign({ origin: SITE, 'content-type': 'application/json' }, headers), body: typeof body === 'string' ? body : JSON.stringify(body) }), env, ctx);
+
+  /* ---------------- game results, all four sports ---------------- */
+  for (const sport of Object.keys(TEAMS)) {
+    let posts = 0;
+    const post = (u, o) => { posts += 1; return create(o.body); };
+    const S = page(SITE + '/' + sport + '-simulator/?seed=884422', post);
+    const game = gameCard(sport);
+    const link = await S.shortLink(game);
+    ok(sport + ': the link is short', /^https:\/\/trustmyrecord\.com\/s\/[0-9A-Za-z]{10,16}$/.test(link.url), link.url);
+    ok(sport + ': the same result is saved once', (await S.shortLink(gameCard(sport))).url === link.url && posts === 1);
+    const other = gameCard(sport); other.state.d.box[0] = 9;
+    ok(sport + ': another result gets another link', (await S.shortLink(other)).url !== link.url);
+
+    const intents = S.intents(game, link.url);
+    const x = new URL(intents.x);
+    ok(sport + ': the X post carries exactly the short link', x.searchParams.get('url') === link.url);
+    ok(sport + ': the X text is the matchup in words', x.searchParams.get('text').split('\n').length === 3 && /Win probability: .+ 42%, .+ 58%/.test(x.searchParams.get('text')) && /simulated final: /.test(x.searchParams.get('text')) && /Average projection: .+\(total 6\.2\)|Average projected total: 6\.2/.test(x.searchParams.get('text')));
+    ok(sport + ': facebook, reddit and whatsapp carry it too', ['facebook', 'reddit', 'whatsapp'].every((k) => decodeURIComponent(intents[k]).indexOf(link.url) > 0));
+    const words = Object.values(intents).map(decodeURIComponent).join('\n') + S.fullText(game, link.url);
+    ok(sport + ': no run count, seed, model or account in any post', !COUNT.test(words) && !/884422|2026\.4/.test(words) && !ACCOUNT.test(words), words);
+
+    const id = link.url.split('/').pop();
+    const origin = read(sport + '-simulator/index.html');
+    const res = await get('/s/' + id);
+    const html = await res.text();
+    ok(sport + ': the link opens its simulator page', res.status === 200 && res.headers.get('x-tmr-share-meta') === 'short:' + id);
+    ok(sport + ': og:title is this matchup', metaOf(html, 'og:title').length === 1 && metaOf(html, 'og:title')[0].indexOf(' ' + game.away.score + ', ') > 0 && /Matchup Prediction$/.test(metaOf(html, 'og:title')[0]));
+    ok(sport + ': twitter title and description match', metaOf(html, 'twitter:title')[0] === metaOf(html, 'og:title')[0] && metaOf(html, 'twitter:description')[0] === metaOf(html, 'og:description')[0]);
+    ok(sport + ': one large image, the card', metaOf(html, 'twitter:card').join() === 'summary_large_image' && metaOf(html, 'og:image').join() === link.url + '.png' && metaOf(html, 'twitter:image').join() === link.url + '.png');
+    ok(sport + ': og:url is the short link', metaOf(html, 'og:url').join() === link.url);
+    ok(sport + ': no run count in the preview tags', !COUNT.test(metas(html).join('\n')), metas(html).join('\n'));
+    ok(sport + ': title, canonical and robots are the page\'s own', titleOf(html) === titleOf(origin) && canonicalOf(html) === canonicalOf(origin) && (html.match(/name="robots"/g) || []).length === (origin.match(/name="robots"/g) || []).length);
+    ok(sport + ': the page body is untouched', html.split('</head>').slice(1).join() === origin.split('</head>').slice(1).join());
+
+    const tag = /<head[^>]*><script>([\s\S]*?)<\/script>/.exec(html);
+    const win = {}; vm.runInNewContext(tag[1], { window: win });
+    const snap = JSON.parse(JSON.stringify(win.__TMR_SNAPSHOT__));
+    ok(sport + ': the saved result is on the page as it ran', JSON.stringify(snap.state.d.box) === '[1,2.5,null,true]' && snap.state.d.meta.seed === 884422 && snap.card.home.score === game.home.score);
+    ok(sport + ': nothing of an account is kept', !ACCOUNT.test(JSON.stringify(snap)));
+    ok(sport + ': markup in a result cannot leave its script', !/[<>]/.test(JSON.stringify(snap)));
+    const again = page(link.url, () => { throw new Error('saved again'); }, { __TMR_SNAPSHOT__: snap });
+    ok(sport + ': sharing an opened link hands out the same link', (await again.shortLink(snap.card)).url === link.url);
+
+    const png = await get('/s/' + id + '.png');
+    ok(sport + ': the card is a PNG', png.status === 200 && png.headers.get('content-type') === 'image/png');
+    const svg = cards.cardSvg(drawn[drawn.length - 1], {});
+    const said = (svg.match(/<text[\s\S]*?<\/text>/g) || []).join(' ').replace(/<[^>]+>/g, ' ');
+    ok(sport + ': the card has score, win odds and projected total', [game.away.score, game.home.score, '42%', '58%', '6.2'].every((v) => said.indexOf(String(v)) >= 0) && /projected total/i.test(said), said);
+    ok(sport + ': the simulated final and the average are labelled apart', /SIMULATED FINAL/.test(said) && /ONE SIMULATED GAME/.test(said) && (!game.projected || /AVG PROJECTION/.test(said)) && /^Simulated final: /.test(metaOf(html, 'og:title')[0]) && /Average project/.test(metaOf(html, 'og:description')[0]), said);
+    ok(sport + ': both clubs come with a real logo', Object.values(cards.logoUrls(drawn[drawn.length - 1])).filter((u) => /^https:\/\//.test(u) && u.indexOf('example.com') < 0).length === 2);
+    ok(sport + ': the card prints no run count', !COUNT.test(said), said);
+  }
+
+  /* ---------------- season and playoff results ---------------- */
+  const T = page(SITE + '/nba-season-simulator/', (u, o) => create(o.body));
+  const season = T.fromSeasonResult('nba', { runs: 10000, seed: 3, teams: [{ name: 'Boston Celtics', abbr: 'BOS', wins_mean: 58.2, playoffs: 0.999, champion: 0.22 }, { name: 'Detroit Pistons', abbr: 'DET', wins_mean: 51, playoffs: 0.8, champion: 0.09 }] }, { seed: 3, kind: 'season' });
+  ok('season adapter leads with the title favorite', season.champion.name === 'Boston Celtics' && season.rows[0].stat === '58.2 wins' && /Title favorite: Boston Celtics/.test(T.xText(season)));
+  const sl = await T.shortLink(season);
+  const sh = await (await get(sl.url.slice(SITE.length))).text();
+  ok('a season result has its own preview', /^Title favorite: Boston Celtics \| NBA Season Projection$/.test(metaOf(sh, 'og:title')[0]) && metaOf(sh, 'og:image')[0] === sl.url + '.png', metaOf(sh, 'og:title')[0]);
+  ok('a season post and preview print no run count', !COUNT.test(T.fullText(season, sl.url) + metas(sh).join()));
+  const bracket = T.fromBracket({ league: 'nfl', teams: { GB: { n: 'Green Bay Packers' }, CHI: { n: 'Chicago Bears' } } }, { picks: { F: 'GB', 'nfc-cc': 'GB', 'nfc-wc-1': 'CHI' } }, '/nfl-playoff-simulator/#b=1');
+  const bh = await (await get((await T.shortLink(bracket)).url.slice(SITE.length))).text();
+  ok('a bracket names its predicted champion', metaOf(bh, 'og:title')[0] === 'Predicted champion: Green Bay Packers | NFL Playoff Bracket', metaOf(bh, 'og:title')[0]);
+
+  /* ---------------- adapters and fallbacks ---------------- */
+  const nfl = T.fromNfl({ matchup: 'GB @ CHI', away: 'GB', home: 'CHI', awayName: 'Packers', homeName: 'Bears', score: { away: 17, home: 24 }, awayWP: 0.31, homeWP: 0.69, sims: 10000, seed: '7', projected: { away: 19.2, home: 22.4 } }, SITE + '/nfl-simulator/results/run/?id=9');
+  const nflPj = (a, h, t) => T.fromNfl({ away: 'ARI', home: 'ATL', score: { away: 14, home: 20 }, projected: { away: a, home: h }, total: t });
+  ok('nfl: an averaged projection keeps one decimal everywhere', JSON.stringify([nflPj(22, 21.6, 43.6).projected, nflPj(22, 21.6, 43.6).projTotal]) === '[{"away":"22.0","home":"21.6"},"43.6"]');
+  ok('nfl: whole points stay whole, and team scores show only when they add up to the total', nflPj(23, 20, 43).projected.away === '23' && nflPj(23, 20, 43).projTotal === '43' && nflPj(23, 22, 43).projected === null && nflPj(23, 22, 43).projTotal === '43');
+  ok('nfl adapter keeps the score, the total and the archived link', nfl.archiveUrl.indexOf('id=9') > 0 && nfl.home.score === 24 && nfl.projTotal === '41.6' && nfl.sims === undefined);
+  const down = page(SITE + '/nfl-simulator/', () => Promise.resolve({ ok: false, status: 503 }));
+  ok('when saving fails the run page is shared, with no image', JSON.stringify(await down.shortLink(nfl)) === JSON.stringify({ url: nfl.archiveUrl, image: '' }));
+
+  /* ---------------- what the store refuses ---------------- */
+  const before = env.SHARES.rows.size;
+  ok('another site cannot save', (await create({ card: gameCard('nhl'), state: {} }, { origin: 'https://evil.example' })).status === 403);
+  ok('an unknown team is refused', (await create({ card: Object.assign(gameCard('nhl'), { home: { name: 'Nobody', abbr: 'ZZZ', score: 1, winProb: 0.5 } }), state: {} })).status === 422);
+  ok('a game with no saved result is refused', (await create({ card: gameCard('nhl') })).status === 422);
+  ok('broken JSON is refused', (await create('{')).status === 400);
+  ok('an oversized result is refused', (await create('"' + 'x'.repeat(1500001) + '"')).status === 413);
+  ok('nothing refused was stored', env.SHARES.rows.size === before);
+  ok('an unknown link is the site\'s own 404', (await get('/s/abcdefgh12')).status === 404);
+  ok('an unknown card is a 404', (await get('/s/abcdefgh12.png')).status === 404);
+
+  /* ---------------- links made before the short links ---------------- */
+  const origin = read('sim/r/index.html');
+  ok('the page still reads an old link', T.decode(oldLink).home.score === 4 && T.decode('@@@') === null);
+  const html = await (await get('/sim/r/?d=' + oldLink)).text();
+  ok('old link: og title is this game', metaOf(html, 'og:title').join() === 'Simulated final: Bruins 3, Maple Leafs 4 | NHL Matchup Prediction', metaOf(html, 'og:title').join());
+  ok('old link: og image is its PNG card', metaOf(html, 'og:image').length === 1 && /\/sim\/r\/card\.png\?d=/.test(metaOf(html, 'og:image')[0]));
+  ok('old link: no run count in the preview', !COUNT.test(metas(html).map((m) => m.replace(/https?:[^"]*/, '')).join('\n')));
+  ok('old link: canonical, title and robots are untouched', canonicalOf(html) === canonicalOf(origin) && titleOf(html) === titleOf(origin) && (html.match(/name="robots"/g) || []).length === (origin.match(/name="robots"/g) || []).length);
+  ok('old link: the PNG card draws', (await get('/sim/r/card.png?d=' + oldLink)).headers.get('content-type') === 'image/png');
+  const svgRes = await get('/sim/r/card.svg?d=' + oldLink);
+  const svg = await svgRes.text();
+  ok('old link: the SVG card still answers, with no run count', svgRes.headers.get('content-type').indexOf('image/svg+xml') === 0 && !COUNT.test(svg.replace(/<[^>]+>/g, ' ')), svg.replace(/<[^>]+>/g, ' '));
+  ok('a bad card is a 404', (await get('/sim/r/card.svg?d=@@@')).status === 404);
+  ok('a snapshot page with no payload is served untouched', (await (await get('/sim/r/')).text()) === origin);
+
   const toml = read('workers/share-meta/wrangler.toml');
-  ok('worker routes include the snapshot', toml.indexOf('trustmyrecord.com/sim/r') > 0 && toml.indexOf('www.trustmyrecord.com/sim/r/*') > 0);
+  ok('worker routes include the snapshot and the short links', ['trustmyrecord.com/sim/r', 'www.trustmyrecord.com/sim/r/*', '"trustmyrecord.com/s/*"', '"www.trustmyrecord.com/s/*"'].every((r) => toml.indexOf(r) > 0));
   console.log('sim-universal-share-test: ' + n + ' checks passed');
 })().catch((e) => { console.error('FAIL:', e.stack || e.message); process.exit(1); });
