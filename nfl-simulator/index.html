@@ -1610,6 +1610,8 @@ function simAfterRender(out,d){
   // A shared link runs before the gate is installed; the conversion block still belongs under the headline.
   try{if(!$('#simConvertPanel',out))simRenderConversion(out,d)}catch(e){}
   /* SIM_BETTOR_NFL_20261121: book vs sim, no-vig, fair prices and any-line pricing (static/js/tmr-sim-bettor.js). */
+  /* NFL_WX_PANEL_20261206: typed weather moves the run off the book, so the note says so. */
+  try{const bb=d.betting&&d.betting.basis,gw=d.environment&&d.environment.game_weather;if(bb&&bb.kind==='market'&&gw&&gw.source==='user'&&gw.applied)bb.note="This run starts from the sportsbook's no-vig moneyline, then moves for the weather you entered, so it can differ from the book."}catch(e){}
   try{if(window.TMRSimBettor&&window.TMRSimBettor.mountNfl)window.TMRSimBettor.mountNfl(out,d)}catch(e){}
   const u=shareUrl();
   if(u&&!onSnap()){try{history.replaceState(history.state,'',u)}catch(e){}simCacheWrite(d)}
