@@ -80,7 +80,9 @@ const ok = async (name, fn) => { await fn(); n += 1; console.log('  ok  ' + name
     assert.ok(!/Free with a TrustMyRecord account/.test(g), 'hero contradicts the run policy');
     assert.ok(/no account needed/.test(g.slice(g.indexOf('<h1'), g.indexOf('<h1') + 900)));
     assert.ok(!/held back and scored once/.test(g), 'F7');
-    assert.ok(/Weather does not change the win probability/.test(g), 'F10');
+    // NFL_WX_PANEL_20261206: weather is in the projection now; the old sentence is false, the new ones must stay.
+    assert.ok(!/Weather does not change the win probability/.test(g), 'F10: weather is live');
+    assert.ok(/so the forecast is not counted twice/.test(g) && /Games under a roof carry no weather effect/.test(g), 'F10');
     const s = read('scripts/build_nfl_season_page.js');
     assert.ok(!/held out on \$\{/.test(s), 'F5: that holdout tested another path');
     assert.ok(/next game only/.test(s), 'F8');
