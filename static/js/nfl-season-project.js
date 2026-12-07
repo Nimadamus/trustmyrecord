@@ -110,7 +110,7 @@
     var when = new Date(data.generated_at || Date.now()).toLocaleString('en-US', { timeZone: 'America/Los_Angeles',
       month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT';
     var played = data.games.length - result.open;
-    return result.runs.toLocaleString('en-US') + ' simulated ' + data.season + ' seasons, schedule and results read ' + esc(when)
+    return 'Simulated ' + data.season + ' seasons, schedule and results read ' + esc(when)
       + ', ' + played + ' of ' + data.games.length + ' regular season games final'
       + (result.picked ? ', with your ' + result.picked + (result.picked === 1 ? ' pick' : ' picks') + ' locked in.' : '.');
   }

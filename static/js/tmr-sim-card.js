@@ -100,7 +100,6 @@ function fvSimCard(item) {
     const url = /^\/(?!\/)[^\s<>"']*$/.test(String(sim.url || '')) ? sim.url : '';
     const projected = sim.projected_score || null;
     const shown = projected || sim.simulated_game || null;
-    const sims = Number(sim.n_sims) > 1 ? Number(sim.n_sims).toLocaleString() + ' simulations' : 'Single game simulation';
     const when = fvSimWhen(sim.recorded_at);
     const win = sim.predicted_winner;
 
@@ -128,7 +127,6 @@ function fvSimCard(item) {
             esc(sim.home.abbr) + ' ' + fvSimNum(sim.simulated_game.home) + '</b></div>';
     }
     if (sim.game_date) more += '<div class="fv-sim-row"><span>Game date</span><b>' + esc(sim.game_date) + '</b></div>';
-    more += '<div class="fv-sim-row"><span>Sample</span><b>' + esc(sims) + '</b></div>';
     if (when) more += '<div class="fv-sim-row"><span>Simulated</span><b>' + esc(when) + '</b></div>';
 
     return '<div class="fv-sim" data-sim-run="' + esc(sim.run_id) + '">' +

@@ -134,8 +134,8 @@
             <tr><td><a href="/nhl-simulator/">NHL</a></td><td>Shots and the rate shots become goals, with penalties and power plays drawn from each team's real rates and the chosen goaltender's save percentage bending the opponent's goal rate.</td></tr>
         </table>
         <p>Team strength in the NBA and NHL engines is solved from actual results with weighted ridge regression, so a team is measured against the schedule it really played, recent games count more, and thin evidence is pulled toward league average. Win probabilities are calibrated against earlier seasons rather than simply counted off the simulations, which is what makes a stated 60 percent behave like 60 percent.</p>
-        <p>The season and playoff projections, such as <a href="/mlb-playoff-odds/">MLB playoff odds</a>, use a simpler game model so that thousands of full seasons can be run: team strength from the Pythagenpat expectation of runs scored and allowed, regressed toward .500 by 70 games of average play, combined with log5 and a home edge that makes the average home team a .540 favorite. No betting line is used.</p>
-        <p>Simulation depth matters and the pages say how much. An MLB win probability from 2,000 simulated games carries roughly 1.1 percentage points of sampling error, 500 games carries about 2.2, and 10,000 carries about 0.5.</p>
+        <p>The season and playoff projections, such as <a href="/mlb-playoff-odds/">MLB playoff odds</a>, use a simpler game model so that many full seasons can be run: team strength from the Pythagenpat expectation of runs scored and allowed, regressed toward .500 by 70 games of average play, combined with log5 and a home edge that makes the average home team a .540 favorite. No betting line is used.</p>
+        <p>Simulation depth matters and the pages say how much. An MLB win probability at Standard depth carries roughly 1.1 percentage points of sampling error, Quick carries about 2.2, and Deep carries about 0.5.</p>
     </section>
 
     <section class="tmr-glass" id="accuracy">

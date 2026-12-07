@@ -518,7 +518,6 @@
     wrap.appendChild(S.table([
       { h: 'Final', fmt: function (r) { return away + ' ' + r.away + ' \u2013 ' + r.home + ' ' + home; } },
       { h: 'Share of runs', fmt: function (r) { return (r.share * 100).toFixed(1) + '%'; } },
-      { h: 'Runs', fmt: function (r) { return r.count.toLocaleString(); } },
     ], list));
     wrap.appendChild(el('div', 'disc',
       'How often each final score comes up.'));
@@ -795,7 +794,7 @@
       wrap.appendChild(el('div', 'disc',
         d.projection && d.projection.sample_supports_projection === false
           ? 'Single-game mode plays one game, so there is no distribution to describe. '
-            + 'Choose 100 or more simulations to see player ranges.'
+            + 'Run the full simulation to see player ranges.'
           : 'Player ranges are unavailable for this run.'));
       return wrap;
     }
@@ -873,9 +872,9 @@
         ], rows));
       });
       body.appendChild(el('div', 'disc',
-        'From ' + pd.runs + ' complete replays of this matchup, counted directly: '
+        'From complete replays of this matchup, counted directly: '
         + 'a probability here is the share of those replays on that side of the line, '
-        + 'not a curve fitted to them. At ' + pd.runs + ' replays a stated percentage '
+        + 'not a curve fitted to them. A stated percentage '
         + 'carries about ' + (100 / (2 * Math.sqrt(pd.runs))).toFixed(1)
         + ' points of sampling error. The replays where a player had a big night are the '
         + 'same replays where his team scored a lot, so the numbers move together the way '

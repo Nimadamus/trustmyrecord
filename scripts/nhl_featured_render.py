@@ -794,10 +794,10 @@ def model_section(ctx):
         cells.append({"value": fg.pct(m["ot"]), "label": "Games reaching overtime"})
     named = m.get("named_goalies") or {}
     prior = m.get("stats_season") and m["stats_season"] != ctx["season_label"]
-    wp_note = "%s simulations of this exact game by the TMR NHL simulator (%s)%s" + (
+    wp_note = "Simulations of this exact game by the TMR NHL simulator (%s)%s" + (
         ", with team ratings built from %s stats (prior season)." % m["stats_season"] if prior else ".")
     wp_note = wp_note % (
-        "{:,}".format(m.get("sims") or 10000), m.get("version") or "",
+        m.get("version") or "",
         (", with %s in goal" % " and ".join(v for v in (named.get("away"), named.get("home")) if v)) if named else "")
     panel = ui.model_panel(uictx, {"away_score": fg.num(m["score"]["away"], 1), "home_score": fg.num(m["score"]["home"], 1),
                                    "away_wp": m["win"]["away"], "home_wp": m["win"]["home"], "wp_note": wp_note,

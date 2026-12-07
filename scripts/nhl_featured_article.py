@@ -925,9 +925,9 @@ def model_lean(ctx):
     a, h = ctx["away"], ctx["home"]
     paras = []
     fav = h if m["win"]["home"] >= m["win"]["away"] else a
-    s = ("Model output, not data: the TMR NHL simulator played this game %s times. Its average score is %s %s, %s %s, "
+    s = ("Model output, not data: the TMR NHL simulator played this game many times. Its average score is %s %s, %s %s, "
          "with %s winning %.1f%% of the simulations and %.1f%% of games going past regulation." % (
-             "{:,}".format(m.get("sims") or 10000), a["common"], fg.num(m["score"].get("away"), 1), h["common"],
+             a["common"], fg.num(m["score"].get("away"), 1), h["common"],
              fg.num(m["score"].get("home"), 1), the(fav), max(m["win"]["home"], m["win"]["away"]) * 100,
              (m.get("ot") or 0) * 100))
     if m.get("stats_season") and m["stats_season"] != ctx["season_label"]:
@@ -1024,9 +1024,9 @@ def faq(ctx):
     if m.get("win") and m.get("score"):
         fav = h if m["win"]["home"] >= m["win"]["away"] else a
         out.append(("What is the %s prediction?" % vs,
-                    "The TMR NHL simulator has %s winning %.1f%% of %s simulations, with an average score of %s %s, %s %s. "
+                    "The TMR NHL simulator has %s winning %.1f%% of simulations, with an average score of %s %s, %s %s. "
                     "That's a model projection, not a pick." % (
-                        the(fav), max(m["win"]["home"], m["win"]["away"]) * 100, "{:,}".format(m.get("sims") or 10000),
+                        the(fav), max(m["win"]["home"], m["win"]["away"]) * 100,
                         a["common"], fg.num(m["score"]["away"], 1), h["common"], fg.num(m["score"]["home"], 1))))
     hh = ctx.get("h2h") or []
     if hh:

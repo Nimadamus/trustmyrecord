@@ -926,7 +926,7 @@ def build_pair(assets, games, engine, cfg, a0, b0, modified):
     sec_related = (f'<section class="panel" id="related"><h2>Related matchups</h2><div class="linkgrid">{"".join(cards)}'
                    f'<a href="{team_url(a)}">{logo(a, 28)}<span>{esc(a)}<small>Team betting history</small></span></a>'
                    f'<a href="{team_url(b)}">{logo(b, 28)}<span>{esc(b)}<small>Team betting history</small></span></a>'
-                   f'<a href="/nfl-simulator/{matchup_slug(a, b)}/"><span>{esc(na)} vs {esc(nb)} simulator<small>This season\'s meetings, 10,000 simulations</small></span></a>'
+                   f'<a href="/nfl-simulator/{matchup_slug(a, b)}/"><span>{esc(na)} vs {esc(nb)} simulator<small>This season\'s meetings</small></span></a>'
                    f'<a href="{BASE}"><span>NFL betting history<small>All 32 teams and 48 rivalries</small></span></a>'
                    f'</div></section>')
     sec_cta = cta(f"Want to analyze {na} vs {nb} under your own conditions?",

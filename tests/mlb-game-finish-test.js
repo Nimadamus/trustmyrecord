@@ -13,7 +13,7 @@ const css = read('static/css/tmr-mlb-game.css');
 const cta = read('static/js/sim-run-cta.js');
 
 assert(hub.includes('/static/js/tmr-mlb-game.js') && hub.includes('/static/css/tmr-mlb-game.css'), 'finish layer loads on the hub');
-assert(hub.includes('Games behind the win chance') && hub.includes('Box scores to play'), 'the two counts say what they do');
+assert(hub.includes('Simulation depth') && hub.includes('Box scores to play'), 'the two controls say what they do');
 assert(!/resultShowing = [^;]*realButtonInView/.test(cta), 'sticky run bar stays away once a result is showing');
 assert(/saveLastResult\(\);\s*return state\.simulation;/.test(engine), 'a finished run is kept for refresh and Back');
 assert(/if \(state\.pendingShare/.test(engine.slice(engine.indexOf('function restoreLastResult'))), 'a shared link beats a kept result');

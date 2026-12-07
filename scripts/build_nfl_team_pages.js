@@ -171,7 +171,7 @@ function teamPage(d, t, proj, all, shellAssets) {
   const body = `
   <section class="hero lsim-hero">
     <h1><img class="tlogo" src="${logo(t.abbr)}" alt="" width="56" height="56">${esc(t.name)} Simulator</h1>
-    <p>${played.length ? `The ${esc(t.nickname)} are ${w} and ${l}${tie ? ` with ${tie} tie${tie > 1 ? 's' : ''}` : ''} through ${played.length} game${played.length > 1 ? 's' : ''}. ` : ''}Across ${H.count(proj.runs)} simulated ${d.season} seasons they average ${H.UI_one(p.wins_mean)} wins, and eight of every ten seasons land between ${p.wins_p10} and ${p.wins_p90}.</p>
+    <p>${played.length ? `The ${esc(t.nickname)} are ${w} and ${l}${tie ? ` with ${tie} tie${tie > 1 ? 's' : ''}` : ''} through ${played.length} game${played.length > 1 ? 's' : ''}. ` : ''}Across our simulated ${d.season} seasons they average ${H.UI_one(p.wins_mean)} wins, and eight of every ten seasons land between ${p.wins_p10} and ${p.wins_p90}.</p>
     <div class="kpis">
       <div class="kpi"><b>${H.UI_one(p.wins_mean)}</b><span>projected wins</span></div>
       <div class="kpi"><b>${pct(p.division_title)}</b><span>win the ${esc(t.conference)} ${esc(t.division)}</span></div>
@@ -201,9 +201,9 @@ function teamPage(d, t, proj, all, shellAssets) {
     </div>
   </section>`;
   const faqs = [
-    [`How many games will the ${t.name} win in ${d.season}?`, `Across ${H.count(proj.runs)} simulated seasons the ${t.name} average ${H.UI_one(p.wins_mean)} wins, with eight of every ten seasons between ${p.wins_p10} and ${p.wins_p90}. Games already played count at their real result.`],
+    [`How many games will the ${t.name} win in ${d.season}?`, `Across our simulated seasons the ${t.name} average ${H.UI_one(p.wins_mean)} wins, with eight of every ten seasons between ${p.wins_p10} and ${p.wins_p90}. Games already played count at their real result.`],
     [`What are the ${t.name}' playoff odds?`.replace("s' playoff", "s' playoff"), `They make the playoffs in ${pct(p.playoffs)} of simulated seasons, win the ${t.conference} ${t.division} in ${pct(p.division_title)} and earn the 1 seed in ${pct(p.top_seed)}, with every season seeded by the NFL's tiebreakers.`],
-    [`How is the ${t.nickname} simulation built?`, `Each remaining game is decided by the win probability the NFL Simulator gives it at its default settings, and the season is replayed ${H.count(proj.runs)} times with a team strength shift drawn once per simulated season. The page is rebuilt several times a day and after games go final.`],
+    [`How is the ${t.nickname} simulation built?`, `Each remaining game is decided by the win probability the NFL Simulator gives it at its default settings, and the season is replayed many times with a team strength shift drawn once per simulated season. The page is rebuilt several times a day and after games go final.`],
   ];
   return { url, html: shell(title, desc, url, [['/', 'Home'], ['/sports-simulators/', 'Sports Simulators'], ['/nfl-simulator/', 'NFL Simulator'], [url, `${t.name} Simulator`]], `${t.name} Simulator`, body, faqs, shellAssets, d.generated_at) };
 }
@@ -233,7 +233,7 @@ function rivalryPage(d, a, b, proj, shellAssets) {
   const body = `
   <section class="hero lsim-hero">
     <h1>${esc(h1)}</h1>
-    <p>The ${esc(a.name)} and the ${esc(b.name)} share the ${esc(a.conference)} ${esc(a.division)} and meet ${meets.length === 2 ? 'twice' : meets.length + ' time' + (meets.length === 1 ? '' : 's')} in ${d.season}. Across ${H.count(proj.runs)} simulated seasons the ${esc(a.nickname)} win the division ${pct(pa.division_title)} of the time and the ${esc(b.nickname)} ${pct(pb.division_title)}.</p>
+    <p>The ${esc(a.name)} and the ${esc(b.name)} share the ${esc(a.conference)} ${esc(a.division)} and meet ${meets.length === 2 ? 'twice' : meets.length + ' time' + (meets.length === 1 ? '' : 's')} in ${d.season}. Across our simulated seasons the ${esc(a.nickname)} win the division ${pct(pa.division_title)} of the time and the ${esc(b.nickname)} ${pct(pb.division_title)}.</p>
     <div class="kpis">${kp(a, pa)}${kp(b, pb)}</div>
   </section>
   <section class="panel">
@@ -256,7 +256,7 @@ function rivalryPage(d, a, b, proj, shellAssets) {
       return g.completed && g.home_score != null ? `Week ${g.week} finished ${away.nickname} ${g.away_score}, ${home.nickname} ${g.home_score}.`
         : typeof g.home_win_prob === 'number' ? `In week ${g.week} the model makes the ${home.nickname} a ${Math.round(g.home_win_prob * 100)}% chance at home.` : `Week ${g.week} is not yet projected.`;
     }).join(' ')],
-    [`Who is favored to win the ${a.conference} ${a.division}?`, `Across ${H.count(proj.runs)} simulated seasons the ${a.nickname} win it ${pct(pa.division_title)} of the time and the ${b.nickname} ${pct(pb.division_title)}.`],
+    [`Who is favored to win the ${a.conference} ${a.division}?`, `Across our simulated seasons the ${a.nickname} win it ${pct(pa.division_title)} of the time and the ${b.nickname} ${pct(pb.division_title)}.`],
   ];
   return { url, html: shell(title, desc, url, [['/', 'Home'], ['/sports-simulators/', 'Sports Simulators'], ['/nfl-simulator/', 'NFL Simulator'], [url, h1]], h1, body, faqs, shellAssets, d.generated_at) };
 }

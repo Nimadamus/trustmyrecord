@@ -1454,7 +1454,6 @@
       var grid = el('div', 'sa-statgrid');
       append(grid,
         statCell('Engine', run.engine_version),
-        statCell('Simulations run', run.n_sims ? commas(run.n_sims) : 'n/a'),
         statCell('Seed', run.seed || 'n/a',
           run.seed ? 'Passing this seed back reproduces this exact game' : null),
         statCell('Settings', run.scope === 'default' ? 'Default' :

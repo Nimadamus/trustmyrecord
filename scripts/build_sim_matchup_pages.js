@@ -340,7 +340,7 @@ function nbaPage(awayAbbr, homeAbbr, cssHash, siblings) {
           <div class="pts">${n1(p.projected_score.away)}</div>
           <div class="wp">${pctOf(p.win_probability.away)} win probability</div>
         </div>
-        <div class="mh-mid"><div class="at">at</div><div>${PAGE_RUNS.toLocaleString('en-US')} simulations</div></div>
+        <div class="mh-mid"><div class="at">at</div></div>
         <div class="mh-team">
           <div class="role">Home</div>
           ${crestImg(home)}
@@ -414,11 +414,11 @@ function nbaPage(awayAbbr, homeAbbr, cssHash, siblings) {
   </div>`;
 
   const seo = `  <h2>What this ${esc(away.nickname)} vs ${esc(home.nickname)} simulation is</h2>
-  <p class="lead">This page runs the TrustMyRecord NBA simulator on ${esc(away.name)} at ${esc(home.name)} and prints the result of ${PAGE_RUNS.toLocaleString('en-US')} simulated games, refreshed with the rosters and injury list. The numbers above are the average of those runs, not a single guess: team strength comes from the same forecast as the season and playoff pages, and the score, the spread and the total come out of the possession-level simulator. To play the game out possession by possession and get a full player box score, open it live.</p>
+  <p class="lead">This page runs the TrustMyRecord NBA simulator on ${esc(away.name)} at ${esc(home.name)} and prints the result of our simulated games, refreshed with the rosters and injury list. The numbers above are the average of those runs, not a single guess: team strength comes from the same forecast as the season and playoff pages, and the score, the spread and the total come out of the possession-level simulator. To play the game out possession by possession and get a full player box score, open it live.</p>
 
   <h2>How the projection is built</h2>
   <p>Expected efficiency for each side is the league average moved by that offense's distance from average and by the opposing defense's distance from average, both measured per 100 possessions so speed of play does not distort the comparison. On the model's profile (${esc(basis)}) ${esc(away.name)} score ${n1(away.ortg)} per 100 and allow ${n1(away.drtg)}; ${esc(home.name)} score ${n1(home.ortg)} and allow ${n1(home.drtg)}. Projected pace for this matchup is ${n1(d.pace)} possessions, which is what sets the total. Who wins is then set by the forecast model, and any player listed out moves the answer by what his minutes are worth.</p>
-  <p>${esc(home.name)} hold the home floor here, worth roughly two and a half to three points. Across ${PAGE_RUNS.toLocaleString('en-US')} runs the model made ${esc(favourite.name)} a ${pctOf(favWp)} favourite by an average of ${n1(margin)} points, with a total of ${n1(p.total.mean)}. The middle half of simulated totals landed between ${p.total.p25} and ${p.total.p75}, and ${pctOf(p.close_game_share)} of runs finished within three points.</p>
+  <p>${esc(home.name)} hold the home floor here, worth roughly two and a half to three points. Across all runs the model made ${esc(favourite.name)} a ${pctOf(favWp)} favourite by an average of ${n1(margin)} points, with a total of ${n1(p.total.mean)}. The middle half of simulated totals landed between ${p.total.p25} and ${p.total.p75}, and ${pctOf(p.close_game_share)} of runs finished within three points.</p>
 
   <h2>Run it yourself</h2>
   <p>The projection above is a fixed run of today's data, so it only moves when the data does. The live simulator is different: every press of <b>Simulate again</b> is a new random draw, so the same two teams give a different final score, a different box score and a different leading scorer each time. That is the point of a simulator rather than a formula. <a href="/nba-simulator/?away=${away.abbr}&amp;home=${home.abbr}">Open ${esc(away.nickname)} vs ${esc(home.nickname)} in the live simulator</a> to get quarter-by-quarter scoring, both full box scores, shooting splits, rebounds, assists, turnovers, steals, blocks and fouls.</p>
@@ -461,7 +461,7 @@ ${siblings}
       sportLabel: 'NBA',
       aboutTeams: [away.name, home.name],
       standfirst: 'A full simulation of ' + away.name + ' at ' + home.name + ', run '
-        + PAGE_RUNS.toLocaleString('en-US') + ' times on current rosters. Team profiles: '
+        + 'many times on current rosters. Team profiles: '
         + basis + '. Projected score, win probability, spread, total and the model drivers, '
         + 'plus a live run for the complete quarter-by-quarter box score.',
       runHref: '/nba-simulator/?away=' + away.abbr + '&amp;home=' + home.abbr,
@@ -562,7 +562,7 @@ function nhlPage(awayAbbr, homeAbbr, cssHash, siblings) {
           <div class="pts">${n2(p.projected_score.away)}</div>
           <div class="wp">${pctOf(p.win_probability.away)} win probability</div>
         </div>
-        <div class="mh-mid"><div class="at">at</div><div>${PAGE_SIMS.toLocaleString('en-US')} simulations</div></div>
+        <div class="mh-mid"><div class="at">at</div></div>
         <div class="mh-team">
           <div class="role">Home</div>
           ${crestImg(home)}
@@ -641,11 +641,11 @@ function nhlPage(awayAbbr, homeAbbr, cssHash, siblings) {
   </div>`;
 
   const seo = `  <h2>What this ${esc(an)} vs ${esc(hn)} simulation is</h2>
-  <p class="lead">This page runs the TrustMyRecord NHL simulator on ${esc(away.name)} at ${esc(home.name)} and prints the result of ${PAGE_SIMS.toLocaleString('en-US')} simulated games. The numbers above are the average of those runs: the projected score, win probability, total and overtime share all come out of the same shot-and-conversion model that powers the full simulator. To play one game out period by period and get shots on goal, both goaltender lines and a complete box score, open it live.</p>
+  <p class="lead">This page runs the TrustMyRecord NHL simulator on ${esc(away.name)} at ${esc(home.name)} and prints the result of our simulated games. The numbers above are the average of those runs: the projected score, win probability, total and overtime share all come out of the same shot-and-conversion model that powers the full simulator. To play one game out period by period and get shots on goal, both goaltender lines and a complete box score, open it live.</p>
 
   <h2>How the projection is built</h2>
   <p>Each team's shot volume is its own shots-for rate met against the opponent's shots-against rate. ${esc(away.name)} put ${n1(away.shotsFor)} shots on goal a game (season blend) and allowed ${n1(away.shotsAgainst)}; ${esc(home.name)} put up ${n1(home.shotsFor)} and allowed ${n1(home.shotsAgainst)}. Conversion combines each team's shooting with the goaltender actually in the other net, which is why the starter matters here: ${esc(sg.away.name)} and ${esc(sg.home.name)} are the projected starters, and swapping either one in the live simulator visibly moves the projection.</p>
-  <p>Special teams are simulated rather than assumed. ${esc(away.name)} ran a ${pctOf(away.powerPlayPct)} power play against a ${pctOf(home.penaltyKillPct)} kill, and ${esc(home.name)} ran ${pctOf(home.powerPlayPct)} against ${pctOf(away.penaltyKillPct)}. Across ${PAGE_SIMS.toLocaleString('en-US')} runs the model made ${esc(favName)} a ${pctOf(favWp)} favourite, projected a total of ${n2(p.total.mean)} goals, and sent ${pctOf(p.overtime_share)} of games past regulation.</p>
+  <p>Special teams are simulated rather than assumed. ${esc(away.name)} ran a ${pctOf(away.powerPlayPct)} power play against a ${pctOf(home.penaltyKillPct)} kill, and ${esc(home.name)} ran ${pctOf(home.powerPlayPct)} against ${pctOf(away.penaltyKillPct)}. Across all runs the model made ${esc(favName)} a ${pctOf(favWp)} favourite, projected a total of ${n2(p.total.mean)} goals, and sent ${pctOf(p.overtime_share)} of games past regulation.</p>
 
   <h2>Run it yourself</h2>
   <p>The projection above is a pinned run so the page stays stable. The live simulator is not: every press of <b>Simulate again</b> is a new random draw, so the same two teams give a different score, different goal scorers and a different goaltender line each time. <a href="/nhl-simulator/?away=${away.abbr}&amp;home=${home.abbr}">Open ${esc(an)} vs ${esc(hn)} in the live simulator</a> for period-by-period scoring, shots on goal, goals and assists, power-play results, penalty minutes, hits, blocked shots and both goaltenders' save totals.</p>
@@ -690,7 +690,7 @@ ${siblings}
       sportLabel: 'NHL',
       aboutTeams: [away.name, home.name],
       standfirst: 'A full simulation of ' + away.name + ' at ' + home.name + ', run '
-        + PAGE_SIMS.toLocaleString('en-US') + ' times on current rosters and ' + basis.production
+        + 'many times on current rosters and ' + basis.production
         + '. Projected score, win probability, total, goaltending and the model drivers, '
         + 'plus a live run for the complete period-by-period box score.',
       runHref: '/nhl-simulator/?away=' + away.abbr + '&amp;home=' + home.abbr,

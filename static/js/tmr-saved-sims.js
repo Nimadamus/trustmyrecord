@@ -118,7 +118,7 @@
        shows exactly what it held when it was made, and a field it never saved
        is simply left off the card. */
     var MLB_WEATHER = { clear: 'Clear weather', cloudy: 'Cloudy', 'light-rain': 'Light rain', 'heavy-rain': 'Heavy rain', wind: 'Windy', heat: 'Extreme heat', cold: 'Cold' };
-    var MLB_DEPTH = { '500': 'Quick depth (500 games)', '2000': 'Standard depth (2,000 games)', '10000': 'Deep depth (10,000 games)' };
+    var MLB_DEPTH = { '500': 'Quick depth', '2000': 'Standard depth', '10000': 'Deep depth' };
     var MLB_MARKET = { pure: 'Pure TMR model', market: 'Market-informed' };
 
     function pctText(v) {
@@ -195,7 +195,6 @@
             m.score = { away: num(r.awayScore), home: num(r.homeScore), kind: 'unknown' };
         }
         if (m.winProb) m.stats.push([m.winProb.team + ' win probability', m.winProb.pct]);
-        if (m.sims && !(m.score && m.score.kind === 'average')) m.stats.push([sport === 'nfl' ? 'Simulations in model average' : 'Simulations run', fmtN(m.sims)]);
         m.chips = configChips(m, r, inp);
         return m;
     }
@@ -225,7 +224,7 @@
     function scoreLabel(m) {
         if (!m.score) return 'Score not saved';
         if (m.score.kind === 'simulated') return 'This run' + (m.score.ot ? ' · overtime' : '');
-        if (m.score.kind === 'average') return 'Model average' + (m.sims ? ' of ' + fmtN(m.sims) + ' simulations' : '');
+        if (m.score.kind === 'average') return 'Model average';
         return 'Saved score';
     }
     function teamRow(t, pts, side, m) {

@@ -168,7 +168,7 @@
     var d = new Date(inputs.generated_at || Date.now());
     var when = d.toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'long', day: 'numeric',
       year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT';
-    return result.runs.toLocaleString('en-US') + ' simulated ' + esc(inputs.season_label) + ' seasons, schedule and results read '
+    return 'Simulated ' + esc(inputs.season_label) + ' seasons, schedule and results read '
       + esc(when) + ', ' + inputs.games_final.toLocaleString('en-US') + ' of the ' + inputs.schedule.length.toLocaleString('en-US') + ' scheduled regular season games final.';
   }
 
@@ -177,7 +177,7 @@
   function runOff(kind, payload, fallback) {
     return new Promise(function (resolve, reject) {
       var w;
-      try { w = new Worker('/static/js/sim-season-worker.js?v=1be26a48b7bd'); } catch (e) { w = null; }
+      try { w = new Worker('/static/js/sim-season-worker.js?v=5797571e93bf'); } catch (e) { w = null; }
       if (!w) { try { resolve(fallback()); } catch (err) { reject(err); } return; }
       var done = false;
       w.onmessage = function (e) {
@@ -411,7 +411,7 @@
           var E = root.TMRLeagueSeason;
           var n = Number(runsSel && runsSel.value) || 2000;
           var seed = (Math.random() * 4294967295) >>> 0;
-          status.textContent = 'Playing ' + n.toLocaleString('en-US') + ' seasons';
+          status.textContent = 'Playing out the season';
           /* Only picks for games still open count; a pick on a game that has
              since gone final is dropped rather than overriding the score. */
           var forced = {};

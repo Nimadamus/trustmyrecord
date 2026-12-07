@@ -15,6 +15,9 @@ const pc2 = (v) => (v == null ? 'n/a' : (v * 100).toFixed(2) + '%');
 const pts = (v) => (v == null ? 'n/a' : Number(v).toFixed(1) + ' points');
 const ptDate = (iso) => new Date(iso).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'long', day: 'numeric', year: 'numeric' });
 
+/* Iteration counts are never shown to visitors. */
+const noCount = (m) => (m && m.what ? { ...m, what: m.what.replace(/\(\d[\d,]* simulations, /, '(') } : m);
+
 /** The subset of the API response the pages print. */
 function snapshotOf(api) {
   const h = api.holdout || {};
@@ -29,7 +32,7 @@ function snapshotOf(api) {
     served: s && s.graded_games ? {
       season: s.season, graded_games: s.graded_games, period: s.period, model: s.model, market_same_games: s.market_same_games,
       model_same_games: s.model_same_games, model_versions: s.model_versions, config_hashes: s.config_hashes, engine_commits: s.engine_commits,
-      sources: s.sources, methodology: s.methodology, games: s.games,
+      sources: s.sources, methodology: noCount(s.methodology), games: s.games,
     } : null,
   };
 }

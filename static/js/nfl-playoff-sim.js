@@ -273,10 +273,10 @@
 
     if (S.data.projections_available) {
       var sim = el('div', 'ctl-row');
-      var lbl = el('label', 'sr-only', 'Number of simulations'); lbl.htmlFor = 'simN';
+      var lbl = el('label', 'sr-only', 'Simulation depth'); lbl.htmlFor = 'simN';
       var sel = el('select', 'sel'); sel.id = 'simN';
       [1000, 5000, 10000, 25000].forEach(function (n) {
-        var o = el('option', null, n.toLocaleString() + ' simulations');
+        var o = el('option', null, ({ 1000: 'Quick', 5000: 'Standard', 10000: 'Deep', 25000: 'Maximum' })[n] + ' simulation');
         o.value = String(n); if (n === S.simN) o.selected = true;
         sel.appendChild(o);
       });
@@ -460,7 +460,7 @@
 
     if (S.sims) {
       var note = el('p', 'muted small',
-        'Odds from ' + S.sims.iterations.toLocaleString() + ' simulated seasons of the '
+        'Odds from simulating the '
         + S.sims.simulatedGames + ' games you have not picked, computed in ' + S.sims.ms
         + ' ms in your browser. Your picks were held fixed.');
       sec.appendChild(note);

@@ -3,7 +3,7 @@
  * PLAYOFF_BRACKET_20260929: bakes the crawlable sections of /nfl-playoff-simulator/
  * from the live playoff inputs, on the /mlb-playoff-simulator/ model: the real
  * playoff picture today, a bracket picker that opens on the projected field,
- * the playoff odds from 10,000 simulated seasons, and what those simulations say.
+ * the playoff odds from our simulated seasons, and what those simulations say.
  *
  * The interactive regular season simulator on the page is untouched. This only
  * rewrites what sits between the PB_NFL markers, and refreshes the snapshot the
@@ -141,7 +141,7 @@ function build(d) {
   if (upside.length) say.push(`<li><strong>A losing record is not the end.</strong> ${upside.slice(0, 3).map((id) => `The ${esc(T[id].name)} are ${rec(id)} and still reach the playoffs ${pctText(P[id].playoff)} of the time`).join('. ')}. A weak division or a soft run of games can each keep a club alive.</li>`);
   say.push(`<li><strong>The model's bracket.</strong> Advance the favorite in every game from the projected field and the ${esc(T[favChamp].name)} win the Super Bowl. The chance of that exact bracket is the product of every game in it, which the bracket above shows as you change picks.</li>`);
 
-  const stamp = `Standings after Week ${week}, ${done.length} games final. Odds from ${count(RUNS)} simulated seasons, read ${ptDate(d.generated_at, true)}.`;
+  const stamp = `Standings after Week ${week}, ${done.length} games final. Odds from our simulated seasons, read ${ptDate(d.generated_at, true)}.`;
 
   const html = `<!-- PB_NFL:start (baked by scripts/build_nfl_playoff_page.js, do not edit by hand) -->
   <!-- NFL_PROJ:${N.fingerprint(result, d)} -->
@@ -152,7 +152,7 @@ function build(d) {
   </section>
   <section class="panel pbn" id="build-bracket">
     <h2>Build your ${d.season} NFL playoff bracket</h2>
-    <p class="muted">The bracket opens on the projected field, every club's most likely finish across ${count(RUNS)} simulated seasons, with the model's favorite advanced in every game. Click a team to change any pick, edit the seeds, or bring in the seeds from your own regular season picks above. The Divisional round reseeds automatically, exactly as the league does.</p>
+    <p class="muted">The bracket opens on the projected field, every club's most likely finish across our simulated seasons, with the model's favorite advanced in every game. Click a team to change any pick, edit the seeds, or bring in the seeds from your own regular season picks above. The Divisional round reseeds automatically, exactly as the league does.</p>
     ${PB.widget(cfg, fav)}
   </section>
   <section class="panel pbn" id="odds">

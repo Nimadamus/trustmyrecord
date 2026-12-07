@@ -8,7 +8,7 @@
   function runOff(kind, payload, fallback) {
     return new Promise(function (resolve, reject) {
       var w;
-      try { w = new Worker('/static/js/sim-season-worker.js?v=1be26a48b7bd'); } catch (e) { w = null; }
+      try { w = new Worker('/static/js/sim-season-worker.js?v=5797571e93bf'); } catch (e) { w = null; }
       if (!w) { try { resolve(fallback()); } catch (err) { reject(err); } return; }
       var done = false;
       w.onmessage = function (e) {
@@ -95,7 +95,7 @@
       })).then(function (d) {
         cached = d;
         var n = Number(runs && runs.value) || 10000;   // SIM_DEFAULT_20261006: matches the published 10,000-season tables
-        status.textContent = 'Playing ' + n.toLocaleString('en-US') + ' seasons';
+        status.textContent = 'Playing out the season';
         var seed = (Math.random() * 4294967295) >>> 0;
         /* returned, so a simulation that throws reaches the catch below and is
            settled as failed (ANON_RUN_SETTLE_20261030) */

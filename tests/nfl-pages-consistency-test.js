@@ -44,7 +44,7 @@ assert.ok(/once 12 or fewer games league wide are left unpicked/.test(read('nfl-
 
 // --- season default ---
 const sb = read('scripts/build_nfl_season_page.js');
-assert.ok(/<option value="10000" selected>10,000<\/option>/.test(sb) && !/value="2000" selected/.test(sb), 'season default must be the published 10,000');
+assert.ok(/<option value="10000" selected>Maximum<\/option>/.test(sb) && !/value="2000" selected/.test(sb), 'season default must be the published 10,000');
 assert.ok(/const RUNS = Number\(argVal\('--runs'\)\) \|\| 10000;/.test(sb));
 
 // --- CLS reservations on the game simulator ---

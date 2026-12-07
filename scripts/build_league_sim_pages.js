@@ -274,17 +274,17 @@ function page(sport, mode, inputs, result, shell) {
   const fav = F.fav, fav2 = F.fav2;
   const openerLine = seasonStateLine(season, inputs.schedule, Date.now());
   const desc = mode === 'season'
-    ? `Simulate the ${season} ${L.label} season ${count(result.runs)} times for projected ${L.unit}, an 80% range and standings for all ${F.teamCount} teams. A season predictor from the games already played.`
+    ? `Simulate the ${season} ${L.label} season for projected ${L.unit}, an 80% range and standings for all ${F.teamCount} teams. A season predictor from the games already played.`
     : `Free ${L.label} playoff simulator for ${season}. ${nba ? 'Simulate the play-in, the seeds and the bracket through the NBA title.' : 'Simulate wild cards, seeds and the bracket through the Stanley Cup.'}`;
 
   const formatNba = `<p>Each conference sends six teams straight to the playoffs. The teams that finish seventh through tenth play the play-in tournament: seven hosts eight and the winner takes the 7 seed, nine hosts ten and the loser goes home, and the loser of seven against eight hosts the winner of nine against ten for the 8 seed. The first round is 1 against 8, 4 against 5, 2 against 7 and 3 against 6, the bracket stays fixed, and every series is best of seven with home court to the team with the better regular season record, played at the higher seed in games one, two, five and seven.</p>`;
   const formatNhl = `<p>Teams earn two points for a win and one for a loss in overtime or a shootout. The top three teams in each of the ${F.divs.length} divisions make the playoffs, and the next two teams in each conference by points take the wild cards. The division winner with more points plays the second wild card, the other division winner plays the first, and the second and third place teams in each division meet. The bracket stays inside the division through the second round, and every series is best of seven with home ice to the team with more points.</p>`;
 
   const fc = inputs.model && inputs.model.forecast && !inputs.model.forecast.error ? inputs.model.forecast : null;
-  const howNba = fc ? `<p>Every game on the ${season} schedule is played out ${count(result.runs)} times. A game that is already final keeps its real result. Every other game is decided by NBA Forecasting V1, the frozen model behind these pages: an Elo rating replayed game by game, the opponent adjusted scoring margin, rest and back to backs. A scheduled game carries the forecast for its own date, so a club on the second night of a back to back is rated that way.</p>
-<p>That model is not the game simulator. The simulator plays possessions and produces a box score, and on an untouched 2025-26 season it scored a Brier of 0.24021 at picking winners. The forecast layer scored 0.20603 over the same 1,231 games, walk forward, having been frozen before that season started. Lower is better, and 0.25 is a coin flip. So the odds here come from the forecast and the <a href="${L.hub}">NBA Simulator</a> keeps the job it is better at.</p>` : `<p>Every game on the ${season} schedule is played out ${count(result.runs)} times. A game that is already final keeps its real result. Every other game is decided by the calibrated win probability the <a href="${L.hub}">NBA Simulator</a> reports for that matchup: team strength solved from three seasons of results against the schedule each club actually played, a home court edge, and a calibration fitted on seasons the model never trained on.</p>
+  const howNba = fc ? `<p>Every game on the ${season} schedule is played out many times. A game that is already final keeps its real result. Every other game is decided by NBA Forecasting V1, the frozen model behind these pages: an Elo rating replayed game by game, the opponent adjusted scoring margin, rest and back to backs. A scheduled game carries the forecast for its own date, so a club on the second night of a back to back is rated that way.</p>
+<p>That model is not the game simulator. The simulator plays possessions and produces a box score, and on an untouched 2025-26 season it scored a Brier of 0.24021 at picking winners. The forecast layer scored 0.20603 over the same 1,231 games, walk forward, having been frozen before that season started. Lower is better, and 0.25 is a coin flip. So the odds here come from the forecast and the <a href="${L.hub}">NBA Simulator</a> keeps the job it is better at.</p>` : `<p>Every game on the ${season} schedule is played out many times. A game that is already final keeps its real result. Every other game is decided by the calibrated win probability the <a href="${L.hub}">NBA Simulator</a> reports for that matchup: team strength solved from three seasons of results against the schedule each club actually played, a home court edge, and a calibration fitted on seasons the model never trained on.</p>
 <p>The league publishes ${count(Math.round(F.scheduled * 2 / F.teamCount))} games per team in advance. The last two for each team are set in December once the NBA Cup group stage is decided, so the simulator plays those two against conference opponents until the league names them.</p>`;
-  const howNhl = `<p>Every game on the ${season} schedule is played out ${count(result.runs)} times. A game that is already final keeps its real result, including whether it went past regulation. Every other game is decided by the same calibrated win probability the <a href="${L.hub}">NHL Simulator</a> reports for that matchup, and by how often that matchup reaches overtime, because the team that loses in overtime or a shootout still takes a point.</p>
+  const howNhl = `<p>Every game on the ${season} schedule is played out many times. A game that is already final keeps its real result, including whether it went past regulation. Every other game is decided by the same calibrated win probability the <a href="${L.hub}">NHL Simulator</a> reports for that matchup, and by how often that matchup reaches overtime, because the team that loses in overtime or a shootout still takes a point.</p>
 <p>The ${season} season is ${L.games} games per team, ${count(F.scheduled)} games in all, and every one of them is on the schedule the simulator reads.</p>`;
 
   const tiebreak = nba
@@ -299,20 +299,20 @@ function page(sport, mode, inputs, result, shell) {
     ? `<p>Those playoff percentages come from simulating the standings. To run the bracket, use the <a href="${sib}">${L.label} Playoff Simulator</a>.</p>`
     : `<p>This page is the postseason predictor. Full-season standings are on the <a href="${sib}">${L.label} Season Simulator</a>.</p>`;
   const lead = mode === 'season'
-    ? `<p>${esc(openerLine)}. Across ${count(result.runs)} simulated seasons the ${esc(fav.name)} ${nba ? `average ${UI_one(fav.wins_mean)} wins` : `average ${UI_one(fav.points_mean)} points`} and finish as champions ${pctText(fav.champion)} of the time, ahead of the ${esc(fav2.name)} at ${pctText(fav2.champion)}. Press Run to play a fresh set of seasons from today's schedule and results.</p>`
-    : `<p>${esc(openerLine)}. Across ${count(result.runs)} simulated postseasons the ${esc(fav.name)} ${nba ? 'win the NBA title' : 'win the Stanley Cup'} ${pctText(fav.champion)} of the time and reach the ${esc(L.finals)} ${pctText(fav.final)} of the time. Below the odds is one complete simulated bracket, series by series. Press Run for a new set.</p>`;
+    ? `<p>${esc(openerLine)}. Across our simulated seasons the ${esc(fav.name)} ${nba ? `average ${UI_one(fav.wins_mean)} wins` : `average ${UI_one(fav.points_mean)} points`} and finish as champions ${pctText(fav.champion)} of the time, ahead of the ${esc(fav2.name)} at ${pctText(fav2.champion)}. Press Run to play a fresh set of seasons from today's schedule and results.</p>`
+    : `<p>${esc(openerLine)}. Across our simulated postseasons the ${esc(fav.name)} ${nba ? 'win the NBA title' : 'win the Stanley Cup'} ${pctText(fav.champion)} of the time and reach the ${esc(L.finals)} ${pctText(fav.final)} of the time. Below the odds is one complete simulated bracket, series by series. Press Run for a new set.</p>`;
 
   const faqs = mode === 'season' ? [
-    [`How does the ${L.label} season simulator work?`, `It plays every game on the ${season} ${L.label} schedule ${count(result.runs)} times. Final games keep their real results and every other game is decided by the calibrated win probability from the TrustMyRecord ${L.label} game model, then the standings, seeds and playoffs are played out for each simulated season.`],
+    [`How does the ${L.label} season simulator work?`, `It plays every game on the ${season} ${L.label} schedule many times. Final games keep their real results and every other game is decided by the calibrated win probability from the TrustMyRecord ${L.label} game model, then the standings, seeds and playoffs are played out for each simulated season.`],
     [`How many games are in the ${season} ${L.label} season?`, nba ? `Each NBA team plays 82 games. The league publishes 80 per team in advance and adds two per team in December after the NBA Cup group stage.` : `Each NHL team plays 84 games in ${season}, ${count(F.scheduled)} games in all.`],
     [`What does the 80% range mean?`, `Eight of every ten simulated seasons land inside it. The other two fall above or below. It covers both the luck of the schedule and the chance that a team's rating is off: each simulated season moves every team's strength by a random amount sized from past seasons, so the range is widest early in the season and narrows as games are played.`],
     [`Does the simulator update during the season?`, `Yes. Each time the page is rebuilt it reads the schedule and every final result again, so completed games stop being simulated and the projection narrows as the season goes on.`],
     [`Is it free?`, RUN_POLICY.faqAnswer(RUN_POLICY.READ_FREE_SEASON)],
   ] : [
-    [`How does the ${L.label} playoff simulator work?`, `It plays out the rest of the ${season} regular season, seeds each conference with the real ${L.label} format, ${nba ? 'plays the play-in tournament, ' : ''}and then plays every series game by game, best of seven, with home ${nba ? 'court' : 'ice'} to the better regular season team. It repeats that ${count(result.runs)} times and counts how often each team reaches each round.`],
+    [`How does the ${L.label} playoff simulator work?`, `It plays out the rest of the ${season} regular season, seeds each conference with the real ${L.label} format, ${nba ? 'plays the play-in tournament, ' : ''}and then plays every series game by game, best of seven, with home ${nba ? 'court' : 'ice'} to the better regular season team. It repeats that many times and counts how often each team reaches each round.`],
     [nba ? 'How is the NBA play-in tournament simulated?' : 'How are the NHL wild cards decided?', nba ? `Seven hosts eight for the 7 seed, nine hosts ten to stay alive, and the loser of seven against eight hosts the winner of nine against ten for the 8 seed. Each game uses the same win probability as any other game between those teams at that arena.` : `After the top three teams in each division, the next two teams in each conference by points are the wild cards. The division winner with more points plays the second wild card.`],
     [`Who is favored to win ${nba ? 'the NBA title' : 'the Stanley Cup'}?`, `In the current projection the ${fav.name} win it ${pctText(fav.champion)} of the time, ahead of the ${fav2.name} at ${pctText(fav2.champion)}. Those numbers move as results come in.`],
-    [`Why does the simulated bracket change each time?`, `A single bracket is one season out of thousands. The odds table is the summary of all of them; the bracket shows what one of those seasons looked like.`],
+    [`Why does the simulated bracket change each time?`, `A single bracket is one season out of many. The odds table is the summary of all of them; the bracket shows what one of those seasons looked like.`],
     [`Is it free?`, RUN_POLICY.faqAnswer(RUN_POLICY.READ_FREE_ODDS)],
   ];
   const faq = faqBlock(faqs);
@@ -381,8 +381,7 @@ ${NAV_RESERVE}
     ${lead}
     ${split}
     <div class="lsim-run">
-      <label>Seasons <select id="lsimRuns"><option value="1000">1,000</option><option value="2000" selected>2,000</option><option value="5000">5,000</option><option value="10000">10,000</option></select></label>
-      <span class="small dim">The published figures come from ${count(result.runs)} seasons; a run of 2,000 moves each percentage by about a point.</span>
+      <label>Simulation depth <select id="lsimRuns"><option value="1000">Quick</option><option value="2000" selected>Standard</option><option value="5000">Deep</option><option value="10000">Maximum</option></select></label>
       <button class="btn primary" type="button" id="runSim">Run ${mode === 'season' ? 'the season' : 'the playoffs'}</button>
       <span id="lsimStatus" role="status" aria-live="polite"></span>
     </div>
@@ -505,7 +504,7 @@ function saying(sport, inputs, result, F) {
   const confs = F.confs;
   const out = [];
   const fav = F.fav;
-  out.push(`<li><strong>The favorite is still an underdog to the field.</strong> The ${esc(fav.name)} win the ${nba ? 'NBA title' : 'Stanley Cup'} in ${pctText(fav.champion)} of ${count(result.runs)} simulated postseasons, the best of any club, which means someone else wins it in ${pctText(1 - fav.champion)} of them. ${nba ? 'Four rounds of best of seven' : 'Sixteen wins across four best of seven rounds'} is a long way to go, even for the best team.</li>`);
+  out.push(`<li><strong>The favorite is still an underdog to the field.</strong> The ${esc(fav.name)} win the ${nba ? 'NBA title' : 'Stanley Cup'} in ${pctText(fav.champion)} of our simulated postseasons, the best of any club, which means someone else wins it in ${pctText(1 - fav.champion)} of them. ${nba ? 'Four rounds of best of seven' : 'Sixteen wins across four best of seven rounds'} is a long way to go, even for the best team.</li>`);
   const confFav = confs.map((c) => result.teams.filter((t) => t.conference === c).sort((a, b) => b.final - a.final)[0]);
   out.push(`<li><strong>The conference favorites.</strong> ${confFav.map((t, i) => `In the ${esc(confs[i])} the ${esc(t.name)} reach the ${esc(L.finals)} ${pctText(t.final)} of the time`).join('; ')}.</li>`);
   if (nba) {
@@ -535,8 +534,8 @@ function playoffPage(sport, inputs, result, shell) {
   const title = `${sportName} Playoff Simulator ${season} | ${nba ? 'Bracket Picker and Predictor' : 'Stanley Cup Bracket Predictor'}`;
   const h1 = `${sportName} Playoff Simulator`;
   const desc = nba
-    ? `Free NBA playoff simulator and bracket picker for ${season}. Pick every play-in game and series through the NBA Finals, or simulate the postseason ${count(result.runs)} times for title odds.`
-    : `Free NHL playoff simulator and bracket picker for ${season}. Set the wild cards, pick every series through the Stanley Cup Final, or simulate the playoffs ${count(result.runs)} times for Cup odds.`;
+    ? `Free NBA playoff simulator and bracket picker for ${season}. Pick every play-in game and series through the NBA Finals, or simulate the postseason for title odds.`
+    : `Free NHL playoff simulator and bracket picker for ${season}. Set the wild cards, pick every series through the Stanley Cup Final, or simulate the playoffs for Cup odds.`;
   const fav = F.fav, fav2 = F.fav2;
 
   const cfg = bracketCfg(sport, inputs, result);
@@ -549,10 +548,10 @@ function playoffPage(sport, inputs, result, shell) {
 <p>The bracket stays inside the division through the second round, so the first two rounds decide a division champion on each side before the conference final. There is no reseeding. Every series is best of seven, played 2-2-1-1-1 with home ice to the team with more points, and that includes the Stanley Cup Final.</p>`;
 
   const oddsHow = `<p>The percentage beside each team in the bracket is that team's chance to win that matchup. ${nba ? 'Play-in games are single games; every other round is' : 'Every round is'} a best of seven, and the chance is worked out exactly, game by game, from the model's single game win probability at each arena in the 2-2-1-1-1 order, so home ${nba ? 'court' : 'ice'} counts for what it is worth and no more. Your champion card multiplies every pick you made into the model's odds of that exact bracket, which is why a bracket full of favorites is still a long shot.</p>
-<p>The seeds start from the projected standings: every team's average ${L.unit} across ${count(result.runs)} simulated ${esc(season)} seasons, from the same game model the <a href="${sib}">${sportName} Season Simulator</a> uses. Edit seeds lets you set any field you like. The odds table is a different question answered the same way: it plays the regular season and the whole postseason ${count(result.runs)} times and counts how often each club reaches each round. How the model has scored on a season it never saw is on the season simulator and on the <a href="/methodology/#simulators">methodology page</a>.</p>`;
+<p>The seeds start from the projected standings: every team's average ${L.unit} across our simulated ${esc(season)} seasons, from the same game model the <a href="${sib}">${sportName} Season Simulator</a> uses. Edit seeds lets you set any field you like. The odds table is a different question answered the same way: it plays the regular season and the whole postseason many times and counts how often each club reaches each round. How the model has scored on a season it never saw is on the season simulator and on the <a href="/methodology/#simulators">methodology page</a>.</p>`;
 
   const faqs = [
-    [`What is an ${sportName} playoff simulator?`, `A tool that plays out the ${sportName} postseason. Here it does two jobs: a bracket picker where you choose the winner of every ${nba ? 'play-in game and series' : 'series'} through the ${L.finals}, and a predictor that simulates the ${season} season and playoffs ${count(result.runs)} times to give every team's odds of reaching each round.`],
+    [`What is an ${sportName} playoff simulator?`, `A tool that plays out the ${sportName} postseason. Here it does two jobs: a bracket picker where you choose the winner of every ${nba ? 'play-in game and series' : 'series'} through the ${L.finals}, and a predictor that simulates the ${season} season and playoffs to give every team's odds of reaching each round.`],
     [`How do I fill out an ${sportName} playoff bracket?`, `Click a team in any matchup to advance it. Later rounds fill in as you go, and changing an early pick clears only the picks that depended on it. Fill with favorites takes the model's favorite in every open matchup, Simulate the rest draws them from the model's odds, and Edit seeds lets you change the field before you start.`],
     nba ? ['How does the NBA play-in tournament work?', 'Seven hosts eight and the winner is the 7 seed. Nine hosts ten and the loser is out. The loser of seven against eight then hosts the winner of nine against ten, and that winner is the 8 seed. The bracket above plays all three games.']
       : ['How are the NHL wild cards decided?', 'After the top three teams in each division, the next two teams in each conference by points are the wild cards. The division winner with more points plays the second wild card and the other division winner plays the first.'],
@@ -621,7 +620,7 @@ ${NAV_RESERVE}
   </nav>
   <section class="hero lsim-hero">
     <h1>${esc(h1)}</h1>
-    <p>Build the ${esc(season)} ${nba ? 'NBA playoff bracket from the play-in to the NBA Finals' : 'Stanley Cup playoff bracket from the wild cards to the Stanley Cup Final'}, pick every ${nba ? 'game and series' : 'series'} yourself or let the model fill it in, then check your call against ${count(result.runs)} simulated postseasons. ${esc(openerLine)}.</p>
+    <p>Build the ${esc(season)} ${nba ? 'NBA playoff bracket from the play-in to the NBA Finals' : 'Stanley Cup playoff bracket from the wild cards to the Stanley Cup Final'}, pick every ${nba ? 'game and series' : 'series'} yourself or let the model fill it in, then check your call against our simulated postseasons. ${esc(openerLine)}.</p>
     <div class="lsim-links">
       <a href="#bracket">Build your bracket</a>
       <a href="#odds">${esc(season)} playoff odds</a>
@@ -638,15 +637,14 @@ ${NAV_RESERVE}
 
   <section class="panel">
     <h2>The projected ${esc(season)} ${sportName} playoff picture</h2>
-    <p>${nba ? 'Seeds one through ten in each conference' : 'The top three in every division and the two wild cards in each conference'}, ordered by projected ${L.unit} across ${count(result.runs)} simulated seasons. This is the field the bracket starts from.</p>
+    <p>${nba ? 'Seeds one through ten in each conference' : 'The top three in every division and the two wild cards in each conference'}, ordered by projected ${L.unit} across our simulated seasons. This is the field the bracket starts from.</p>
     <div class="lsim-grid">${pictureTable(sport, cfg, result)}</div>
   </section>
 
   <section class="panel" id="odds"><h2>${esc(season)} ${sportName} playoff odds</h2>
-    <p>How often each club reaches each round across ${count(result.runs)} simulated ${esc(season)} seasons and postseasons. Press Run to play a fresh set from today's schedule and results.</p>
+    <p>How often each club reaches each round across our simulated ${esc(season)} seasons and postseasons. Press Run to play a fresh set from today's schedule and results.</p>
     <div class="lsim-run">
-      <label>Seasons <select id="lsimRuns"><option value="1000">1,000</option><option value="2000" selected>2,000</option><option value="5000">5,000</option><option value="10000">10,000</option></select></label>
-      <span class="small dim">The published figures come from ${count(result.runs)} seasons; a run of 2,000 moves each percentage by about a point.</span>
+      <label>Simulation depth <select id="lsimRuns"><option value="1000">Quick</option><option value="2000" selected>Standard</option><option value="5000">Deep</option><option value="10000">Maximum</option></select></label>
       <button class="btn primary" type="button" id="runSim">Run the playoffs</button>
       <span id="lsimStatus" role="status" aria-live="polite"></span>
     </div>
@@ -847,7 +845,7 @@ function weekBlock(sport, inputs, result) {
   </section>
   ${leaders.length ? `<section class="panel" id="projectedLeaders">
     <h2>Projected ${esc(inputs.season_label)} ${L.label} leaders</h2>
-    <p>From ${count(result.runs)} simulated ${esc(inputs.season_label)} seasons, with every game already played counted at its real final score.</p>
+    <p>From our simulated ${esc(inputs.season_label)} seasons, with every game already played counted at its real final score.</p>
     <p id="seasonHandoff">The simulator at the top of this page plays one game at a time. For the whole season, the <a href="/${sport}-season-simulator/">${L.label} season simulator</a> projects ${L.unit} with an 80% range and the full standings for all ${inputs.teams.length} teams, and the <a href="/${sport}-playoff-simulator/">${L.label} playoff simulator</a> plays the bracket round by round.</p>
     <div class="lsimw-cols">
       <div><h3>Most projected ${L.unit}</h3><ul>${leaders.map((t) => `<li>${link(t)}: ${UI_one(t[key])} ${L.unit} on average, playoffs ${pctText(t.playoffs)} of the time.</li>`).join('')}</ul></div>
@@ -1007,7 +1005,7 @@ function writeRivalriesDisabled(sport, inputs, result, shell) {
             const c = E.gameProb(inputs, g);
             return `${day(g.date)}: the ${byAbbr[g.home].short} win at home ${Math.round(c.p * 100)}% of the time.`;
           }).join(' ') || 'Every meeting this season is final.'],
-          [`Who is favored in the ${d} Division?`, `Across ${count(result.runs)} simulated seasons the ${a.short} win the division ${pctText(a.division_title)} of the time and the ${b.short} ${pctText(b.division_title)}.`],
+          [`Who is favored in the ${d} Division?`, `Across our simulated seasons the ${a.short} win the division ${pctText(a.division_title)} of the time and the ${b.short} ${pctText(b.division_title)}.`],
         ];
         const faq = faqBlock(faqs);
         const kp = (t) => `<div class="kpi"><b>${t.logo ? `<img src="${esc(t.logo)}" alt="" width="22" height="22"> ` : ''}${stat(t)}</b><span>${esc(t.short)}: ${pctText(t.division_title)} division, ${pctText(t.playoffs)} playoffs, ${pctText(t.champion)} ${nhl ? 'Stanley Cup' : 'title'}</span></div>`;
@@ -1054,7 +1052,7 @@ ${NAV_RESERVE}
   </nav>
   <section class="hero lsim-hero">
     <h1>${esc(h1)}</h1>
-    <p>The ${esc(a.name)} and the ${esc(b.name)} share the ${esc(d)} Division and meet ${meets.length} times in ${esc(inputs.season_label)}. Across ${count(result.runs)} simulated seasons the ${esc(a.short)} average ${stat(a)} and the ${esc(b.short)} ${stat(b)}.</p>
+    <p>The ${esc(a.name)} and the ${esc(b.name)} share the ${esc(d)} Division and meet ${meets.length} times in ${esc(inputs.season_label)}. Across our simulated seasons the ${esc(a.short)} average ${stat(a)} and the ${esc(b.short)} ${stat(b)}.</p>
     <div class="kpis">${kp(a)}${kp(b)}</div>
   </section>
   <section class="panel">
@@ -1111,8 +1109,8 @@ function patchTeams(sport, inputs, result) {
     let html = fs.readFileSync(file, 'utf8');
     const nick = t.short || t.name;
     const line = sport === 'nba'
-      ? `Across ${count(result.runs)} simulated ${esc(inputs.season_label)} seasons the ${esc(t.name)} average ${UI_one(t.wins_mean)} wins, and eight of every ten seasons land between ${t.wins_p10} and ${t.wins_p90}. They finish in the top six of the ${esc(t.conference)} Conference ${pctText(t.direct)} of the time, make the playoffs ${pctText(t.playoffs)} of the time, reach the NBA Finals ${pctText(t.final)} and win the title ${pctText(t.champion)}.`
-      : `Across ${count(result.runs)} simulated ${esc(inputs.season_label)} seasons the ${esc(t.name)} average ${UI_one(t.points_mean)} points, and eight of every ten seasons land between ${t.points_p10} and ${t.points_p90}. They win the ${esc(t.division)} Division ${pctText(t.division_title)} of the time, make the playoffs ${pctText(t.playoffs)}, reach the Stanley Cup Final ${pctText(t.final)} and win the Cup ${pctText(t.champion)}.`;
+      ? `Across our simulated ${esc(inputs.season_label)} seasons the ${esc(t.name)} average ${UI_one(t.wins_mean)} wins, and eight of every ten seasons land between ${t.wins_p10} and ${t.wins_p90}. They finish in the top six of the ${esc(t.conference)} Conference ${pctText(t.direct)} of the time, make the playoffs ${pctText(t.playoffs)} of the time, reach the NBA Finals ${pctText(t.final)} and win the title ${pctText(t.champion)}.`
+      : `Across our simulated ${esc(inputs.season_label)} seasons the ${esc(t.name)} average ${UI_one(t.points_mean)} points, and eight of every ten seasons land between ${t.points_p10} and ${t.points_p90}. They win the ${esc(t.division)} Division ${pctText(t.division_title)} of the time, make the playoffs ${pctText(t.playoffs)}, reach the Stanley Cup Final ${pctText(t.final)} and win the Cup ${pctText(t.champion)}.`;
     /* The full season, game by game: final scores once played, the model's
        win probability for this club before. Plus the division race. */
     const mine = inputs.schedule.filter((g) => g.home === t.abbr || g.away === t.abbr);
@@ -1220,7 +1218,7 @@ function patchMatchups(sport, inputs, result) {
     let html = fs.readFileSync(file, 'utf8');
     const block = `<!--MK:leagueSimMatchup-->
   <h2>${esc(a.short)} and ${esc(h.short)} in the ${esc(inputs.season_label)} season</h2>
-  <p>Across ${count(result.runs)} simulated ${esc(inputs.season_label)} seasons ${proj(a)}. Over the same seasons ${proj(h)}.</p>
+  <p>Across our simulated ${esc(inputs.season_label)} seasons ${proj(a)}. Over the same seasons ${proj(h)}.</p>
   ${meets.length ? `<p>They meet ${meets.length === 1 ? 'once' : meets.length + ' times'} on the ${esc(inputs.season_label)} regular season schedule:</p>
   <ul>${list}</ul>` : ''}
   <div class="linkgrid">

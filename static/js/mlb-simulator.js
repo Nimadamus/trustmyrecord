@@ -8872,7 +8872,7 @@
             '<div class="ps-controls">' +
             psSelect('round', [['F', 'Wild Card (best of 3)'], ['D', 'Division Series (best of 5)'], ['L', 'LCS (best of 7)'], ['W', 'World Series (best of 7)']], roundType, 'Round') +
             controls +
-            psSelect('count', [[200, '200 series'], [500, '500 series'], [1000, '1,000 series'], [2000, '2,000 series']], nSeries, 'Simulations') +
+            psSelect('count', [[200, 'Quick'], [500, 'Standard'], [1000, 'Deep'], [2000, 'Maximum']], nSeries, 'Simulation depth') +
             '<button type="button" class="sim-button ps-run" data-ps-action="run">Simulate Series</button>' +
             '</div>' +
             '<div class="ps-results" data-ps-results aria-live="polite">' + (opts.keepResult && state.postseasonResult ? postseasonResultHtml(state.postseasonResult) : '<p class="ps-empty">Runs the same plate appearance engine game by game, with each club\'s top ' + round.rotation + ' starters on proper rest and bullpen workload carried between games.</p>') + '</div>' +
@@ -8912,7 +8912,7 @@
                 '<td class="ps-num">' + (homeWinPct === null ? '--' : escapeHtml(c.home.abbreviation) + ' ' + pct1(homeWinPct)) + '</td></tr>';
         }).join('');
         return '<div class="ps-odds">' + bar(H, mc.pA, 'is-higher') + bar(L, mc.pB, 'is-lower') + '</div>' +
-            '<p class="ps-meta">' + mc.nSeries.toLocaleString() + ' simulated series from ' + escapeHtml(seriesStateText(r.winsHigher, r.winsLower, H.abbreviation, L.abbreviation, round.bestOf)) + '.</p>' +
+            '<p class="ps-meta">' + 'Simulated from ' + escapeHtml(seriesStateText(r.winsHigher, r.winsLower, H.abbreviation, L.abbreviation, round.bestOf)) + '.</p>' +
             '<div class="ps-grid">' +
             '<div class="ps-card"><h4>Series length</h4><div class="ps-table-wrap"><table class="ps-table"><thead><tr><th>Length</th><th>' + escapeHtml(H.abbreviation) + '</th><th>' + escapeHtml(L.abbreviation) + '</th><th>Total</th></tr></thead><tbody>' + lenRows + '</tbody></table></div></div>' +
             '<div class="ps-card ps-card-wide"><h4>Game by game plan</h4><div class="ps-table-wrap"><table class="ps-table ps-plan"><thead><tr><th>Game</th><th>Away starter</th><th>Home starter</th><th>Played</th><th>Game win</th></tr></thead><tbody>' + gameRows + '</tbody></table></div>' +
@@ -10213,7 +10213,7 @@
             awayAverageScore: round1(awayRuns / count),
             homeAverageScore: round1(homeRuns / count),
             commonWinner: commonWinner,
-            summary: count + ' simulation runs produced ' + away.name + ' ' + awayWins + ' wins and ' + home.name + ' ' + homeWins + ' wins. Most common simulated winner: ' + commonWinner.name + '.'
+            summary: away.name + ' won ' + roundPct(awayWins / count) + ' of the simulated games and ' + home.name + ' won ' + roundPct(homeWins / count) + '. Most common simulated winner: ' + commonWinner.name + '.'
         };
     }
     function renderAggregate(aggregate) {
@@ -10223,15 +10223,14 @@
         if (!panel || !grid || !summary) return;
         if (!aggregate || aggregate.count <= 1) {
             panel.setAttribute('data-aggregate-state', 'empty');
-            grid.innerHTML = '<div><strong>Runs</strong><span>Choose 10, 25, 50, or 100 simulations.</span></div>';
+            grid.innerHTML = '<div><strong>Summary</strong><span>Play more than one box score to see averages.</span></div>';
             summary.textContent = 'Multiple-simulation output is simulation-based, not official prediction certainty.';
             return;
         }
         panel.setAttribute('data-aggregate-state', 'projected');
         var rows = [
-            ['Simulations Run', aggregate.count],
-            [aggregate.away.abbreviation + ' Wins', aggregate.awayWins + ' (' + roundPct(aggregate.awayWinPct) + ')'],
-            [aggregate.home.abbreviation + ' Wins', aggregate.homeWins + ' (' + roundPct(aggregate.homeWinPct) + ')'],
+            [aggregate.away.abbreviation + ' Wins', roundPct(aggregate.awayWinPct)],
+            [aggregate.home.abbreviation + ' Wins', roundPct(aggregate.homeWinPct)],
             ['Average Score', aggregate.away.abbreviation + ' ' + aggregate.awayAverageScore + ' / ' + aggregate.home.abbreviation + ' ' + aggregate.homeAverageScore],
             ['Most Common Winner', aggregate.commonWinner.name],
             ['Output Type', 'Simulation-based estimate']
@@ -10527,7 +10526,7 @@
         var homeBar = byId('homeProbabilityBar');
         if (awayBar) awayBar.style.width = clamp(result.awayWin * 100, 2, 98) + '%';
         if (homeBar) homeBar.style.width = clamp(result.homeWin * 100, 2, 98) + '%';
-        setText('projectionNotice', state.aggregate && state.aggregate.count > 1 ? 'Aggregate summary is based on ' + state.aggregate.count + ' simulation runs. Latest Simulated Box Score is shown below for copy/save.' : (result.dataSourcesUsed.length ? 'Verified live inputs are included where listed. No SportsDataIO data, betting edge, or official record is created.' : 'Simulation-based estimate, not sportsbook odds or provider projection. No SportsDataIO data, betting edge, or official record is created.'));
+        setText('projectionNotice', state.aggregate && state.aggregate.count > 1 ? 'Aggregate summary covers every game in this run. Latest Simulated Box Score is shown below for copy/save.' : (result.dataSourcesUsed.length ? 'Verified live inputs are included where listed. No SportsDataIO data, betting edge, or official record is created.' : 'Simulation-based estimate, not sportsbook odds or provider projection. No SportsDataIO data, betting edge, or official record is created.'));
         renderComparison(result);
         renderInputStatus(result);
         renderNotes(result);
@@ -10993,8 +10992,7 @@
                 if (note) {
                     // The error is 1/(2*sqrt(n)) as a share, shown as points.
                     var err = (50 / Math.sqrt(v)).toFixed(1);
-                    note.textContent = 'The win probability is the share of ' + v.toLocaleString()
-                        + ' simulated games, so it carries about ' + err
+                    note.textContent = 'The win probability is the share of simulated games won, so it carries about ' + err
                         + ' percentage points of sampling error. A difference smaller than that '
                         + 'between two scenarios is noise, not a finding.';
                 }

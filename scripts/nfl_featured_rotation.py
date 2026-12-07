@@ -371,9 +371,7 @@ def article_for(reg, root, g):
         text = _read(root, page) or ""
         title = re.search(r"<title>([^<]*)</title>", text)
         headline = html.unescape(title.group(1)).split(" | ")[0].strip() if title else matchup(g)
-        sims = re.search(r"([\d,]{3,})\s+simulations", text, re.I)
-        cta = ("Full Breakdown, Odds & %s Simulations" % sims.group(1)) if sims else "Full Breakdown & Odds"
-        return page, headline, cta, "research"
+        return page, headline, "Full Breakdown & Odds", "research"
     return None
 
 

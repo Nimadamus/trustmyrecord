@@ -27,8 +27,7 @@
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"What is the TrustMyRecord NFL Simulator?","acceptedAnswer":{"@type":"Answer","text":"It is a free NFL game simulator that plays out any matchup thousands of times, drive by drive, using current projected rosters, opponent-adjusted team strength, player-level defense, and special teams. Each run returns a projected final score, a calibrated win probability, and a full reconciled box score, so the output is a realistic range of outcomes for research rather than a single guess."}},
-{"@type":"Question","name":"Can I choose how many simulations to run?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can run 100, 1,000, 5,000, 10,000, 25,000 or 50,000 simulations. The default is 10,000. Every result, including the projected score, win probability, distributions and box score, is averaged across the number of simulations you select."}},
+{"@type":"Question","name":"What is the TrustMyRecord NFL Simulator?","acceptedAnswer":{"@type":"Answer","text":"It is a free NFL game simulator that plays out any matchup many times, drive by drive, using current projected rosters, opponent-adjusted team strength, player-level defense, and special teams. Each run returns a projected final score, a calibrated win probability, and a full reconciled box score, so the output is a realistic range of outcomes for research rather than a single guess."}},
 {"@type":"Question","name":"Can I simulate any two NFL teams, not just the schedule?","acceptedAnswer":{"@type":"Answer","text":"Yes. Custom Matchup mode lets you pick any two NFL teams and simulate them against each other with the same engine, rosters, injuries and box-score generation as scheduled games. You choose which team is home, or set a neutral field, and pick a kickoff window."}},
 {"@type":"Question","name":"Does it use current NFL rosters?","acceptedAnswer":{"@type":"Answer","text":"Yes. Current mode is built on current projected 2026 rosters and depth charts, so the quarterback, running backs, receivers, defensive lineup, and specialists reflect who is expected to play now, and their real player usage drives how touches and targets are shared. A player who is out is excluded."}},
 {"@type":"Question","name":"Does it generate player statistics and box scores?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every simulation produces a full box score with realistic player statistics: passing, rushing, and receiving lines, defensive stats such as sacks and interceptions, kicking, and a play-by-play scoring summary. The box score is reconciled by construction, so passing, rushing, receiving, and scoring add up exactly to the team totals and the final score."}},
@@ -393,7 +392,7 @@
 <link rel="stylesheet" href="/static/css/tmr-ds.d4d41a955166.css">
 <link rel="stylesheet" href="/static/css/tmr-ds-header.bc2311f6625e.css">
 <link rel="stylesheet" href="/static/css/tmr-sim-archive.css?v=c26240fef1ad">
-<script defer src="/static/js/tmr-sim-archive.js?v=2f4cff689a8d"></script>
+<script defer src="/static/js/tmr-sim-archive.js?v=0e385925cd1f"></script>
 <link rel="stylesheet" href="/static/css/tmr-light-surface.css?v=3bb2788875de">
 <!-- The one approved navbar: the shared header component (tmr-ds-nav.js)
      plus the homepage's own navbar rules, so every page renders the same bar. -->
@@ -473,10 +472,10 @@
 
     <!-- shared: sim count / venue / kickoff, collapsed by default -->
     <details class="adv" id="advSettings">
-    <summary><span>Simulation settings</span><span class="chip" id="cSims"><b id="cSimsN">10,000</b>&nbsp;sims</span><span class="chip" id="cVenue">Home field</span><span class="chip" id="cWindow">Late afternoon</span></summary>
+    <summary><span>Simulation settings</span><span class="chip" id="cSims" hidden style="display:none"><b id="cSimsN"></b></span><span class="chip" id="cVenue">Home field</span><span class="chip" id="cWindow">Late afternoon</span></summary>
     <div class="setgrid">
       <div class="fld" hidden style="display:none" data-one-game-20261114><span>Simulations</span>
-        <div class="seg" id="simSeg" role="group" aria-label="Simulation count">
+        <div class="seg" id="simSeg" role="group" aria-label="Simulation depth">
           <button data-sims="100">100</button>
           <button data-sims="1000">1,000</button>
           <button data-sims="5000">5,000</button>
@@ -532,13 +531,13 @@
 
 <section class="seo" aria-label="About the NFL Game Simulator">
   <h2>Simulate any NFL matchup</h2>
-  <p class="lead">The TrustMyRecord NFL simulator is the game simulator, score simulator and matchup simulator for the 2026 season. It plays out any matchup thousands of times and returns a projected final score, a calibrated win probability, spread and total analysis, and a full reconciled box score with realistic player statistics. Use Weekly Schedule mode to simulate a real game, or Custom Matchup mode to pit any two teams against each other. Choose 100 to 50,000 simulations, set which team is home or play on a neutral field, and pick a kickoff window. It runs on current projected 2026 rosters and real player usage, with opponent-adjusted team strength, player-level defense, and special teams built in. Team ratings update with every completed game. Quarterback value is a rating built from each passer's last three completed seasons, compared with the quarterback the team's prior season rating was built on.</p>
+  <p class="lead">The TrustMyRecord NFL simulator is the game simulator, score simulator and matchup simulator for the 2026 season. It plays out any matchup many times and returns a projected final score, a calibrated win probability, spread and total analysis, and a full reconciled box score with realistic player statistics. Use Weekly Schedule mode to simulate a real game, or Custom Matchup mode to pit any two teams against each other. Set which team is home or play on a neutral field, and pick a kickoff window. It runs on current projected 2026 rosters and real player usage, with opponent-adjusted team strength, player-level defense, and special teams built in. Team ratings update with every completed game. Quarterback value is a rating built from each passer's last three completed seasons, compared with the quarterback the team's prior season rating was built on.</p>
   <p>A scheduled game with a sportsbook line in the next 48 hours starts from that line: the simulated margin is moved to the moneyline with the bookmaker's margin removed and the simulated total to the book's total, because on the 71 games graded live so far the line was the more accurate number (a Brier of <b>0.203</b> against <b>0.220</b>). A player you hold out still moves the answer from there. Custom matchups and changed conditions use the model alone.</p>
   <p>Season standings and win totals are on the <a href="/nfl-season-simulator/">NFL Season Simulator</a>. The bracket you pick by hand is the <a href="/nfl-playoff-simulator/">NFL Playoff Simulator</a>.</p>
 
   <h2>How the NFL simulator works</h2>
-  <p>Every matchup is simulated the number of times you choose (10,000 by default, up to 50,000). Each simulation plays out a sequence of drives, and each drive's outcome is drawn from real NFL drive data rather than a smooth bell curve. That distribution is tilted by each team's opponent-adjusted points-per-drive rating, so a strong offense facing a weak defense scores more, and a good defense drags an opponent down. Because points come from real drive outcomes, the simulated margins naturally cluster on the football key numbers of 3 and 7 instead of landing on impossible or unrealistic scores.</p>
-  <p>The win probability is not raw model output. It is calibrated on past seasons in backtests, and the served predictions are graded game by game on this page, so you can check how the percentages have held up. Every run is shown with the exact simulation count used, and you can re-run it to explore how the range holds up.</p>
+  <p>Every matchup is simulated many times. Each simulation plays out a sequence of drives, and each drive's outcome is drawn from real NFL drive data rather than a smooth bell curve. That distribution is tilted by each team's opponent-adjusted points-per-drive rating, so a strong offense facing a weak defense scores more, and a good defense drags an opponent down. Because points come from real drive outcomes, the simulated margins naturally cluster on the football key numbers of 3 and 7 instead of landing on impossible or unrealistic scores.</p>
+  <p>The win probability is not raw model output. It is calibrated on past seasons in backtests, and the served predictions are graded game by game on this page, so you can check how the percentages have held up. You can re-run any game to explore how the range holds up.</p>
 
   <h2>Game environment: home field, neutral site, and kickoff window</h2>
   <p>You control the game environment. Assign either team home-field advantage or set a neutral field, and pick a kickoff window. These feed a small, transparent adjustment layer: home-field advantage estimated from the data, a modest travel adjustment when the visitor crosses time zones, and a small body-clock effect for early or night kickoffs after a long trip. At outdoor stadiums, wind and rain change the projected score and the box score by amounts measured from past NFL games. Upcoming games are also lined up with the sportsbook line, which already reflects the forecast, so the forecast is not counted twice. Set your own weather and the projection moves by the difference from the forecast. Games under a roof carry no weather effect. Every adjustment is bounded, and the "Why the model moved" section explains exactly how the environment you selected changed the projection.</p>
@@ -557,7 +556,7 @@
   <h2>How to simulate a matchup</h2>
   <ol>
     <li>Choose <b>Weekly Schedule</b> and tap a game, or choose <b>Custom Matchup</b> and pick any two teams.</li>
-    <li>Set your <b>simulation count</b>, <b>venue / home field</b>, and <b>kickoff window</b>.</li>
+    <li>Set your <b>venue / home field</b>, and <b>kickoff window</b>.</li>
     <li>Read the <b>projected score</b>, <b>win probability</b>, distribution charts, margin and total ranges, and the most likely final scores.</li>
     <li>Open the <b>Box Score</b> tab for full team and player statistics, and the <b>Rosters &amp; injuries</b> tab to see expected starters and inactives.</li>
     <li>Use <b>Simulate again</b> to run a fresh variation with the same teams, count, venue and kickoff window.</li>
@@ -565,7 +564,7 @@
 
   <!-- NFL_SERVED:start -->
   <h2 id="live-accuracy">Live accuracy: the predictions this page served</h2>
-  <p class="acc-prov" id="nflServedProv"><b>Live, graded:</b> The win probability the public NFL simulator serves for each game by default (10,000 simulations, projected rosters, no what-if changes, the game's real home team), recorded before kickoff and graded against the final score. Between 10 and 75 minutes before kickoff, timestamped by the database clock. A record can never be changed after it is written.</p>
+  <p class="acc-prov" id="nflServedProv"><b>Live, graded:</b> The win probability the public NFL simulator serves for each game by default (projected rosters, no what-if changes, the game's real home team), recorded before kickoff and graded against the final score. Between 10 and 75 minutes before kickoff, timestamped by the database clock. A record can never be changed after it is written.</p>
   <div class="acc" id="nflServed">
     <table>
       <caption>2026 season, 103 graded games, Oct 8, 2026 to Nov 26, 2026 (weeks 5, 6, 7, 8, 9, 10, 11, 12). Model nfl-sim-drive-v1; configuration sha256:abcaf39ece3fdc68; engine f76daaaa, 7a39756f, a6456808, c9f95bbf, 97dc4369, 3b66b517, 6881a3e4.</caption>
@@ -717,8 +716,7 @@
   <hr class="divider" />
   <h2 id="faq">NFL Simulator FAQ</h2>
   <div class="faq">
-    <details><summary>What is the TrustMyRecord NFL Simulator?</summary><p>It is a free NFL game simulator that plays out any matchup thousands of times, drive by drive, using current projected rosters, opponent-adjusted team strength, player-level defense, and special teams. Each run returns a projected final score, a calibrated win probability, and a full reconciled box score, so the output is a realistic range of outcomes for research rather than a single guess.</p></details>
-    <details><summary>Can I choose how many simulations to run?</summary><p>Yes. You can run 100, 1,000, 5,000, 10,000, 25,000 or 50,000 simulations. The default is 10,000. Every result, including the projected score, win probability, distributions and box score, is averaged across the number of simulations you select, and the exact count is shown on the result.</p></details>
+    <details><summary>What is the TrustMyRecord NFL Simulator?</summary><p>It is a free NFL game simulator that plays out any matchup many times, drive by drive, using current projected rosters, opponent-adjusted team strength, player-level defense, and special teams. Each run returns a projected final score, a calibrated win probability, and a full reconciled box score, so the output is a realistic range of outcomes for research rather than a single guess.</p></details>
     <details><summary>Can I simulate any two NFL teams?</summary><p>Yes. Custom Matchup mode lets you pick any two NFL teams and simulate them with the same engine, rosters, injuries and box-score generation as scheduled games. You choose which team is home, or set a neutral field, and pick a kickoff window.</p></details>
     <details><summary>Does it use current NFL rosters?</summary><p>Yes. Current mode is built on current projected 2026 rosters and depth charts, so the quarterback, running backs, receivers, defensive lineup, and specialists reflect who is expected to play now, and their real player usage drives how touches and targets are shared. A player who is out is excluded.</p></details>
     <details><summary>Does it generate player statistics and box scores?</summary><p>Yes. Every simulation produces a full box score with realistic player statistics: passing, rushing, and receiving lines, defensive stats such as sacks and interceptions, kicking, and a play-by-play scoring summary. The box score is reconciled by construction, so passing, rushing, receiving, and scoring add up exactly to the team totals and the final score.</p></details>
@@ -1584,12 +1582,12 @@ function startProgress(out,label){
   const p=el('div','prog');p.id='simProgress';
   p.innerHTML=`<div class="spin" aria-hidden="true"></div><div class="t">${esc(label)}</div><div class="s">Loading rosters, injuries and team ratings</div><div class="bar" aria-hidden="true"><i></i></div>`;
   out.appendChild(p);
-  const t0=Date.now(),sub=$('.s',p),n=fmtN(STATE.sims);
+  const t0=Date.now(),sub=$('.s',p);
   PROG_TIMER=setInterval(()=>{
     if(!sub.isConnected){stopProgress();return}
     const sec=Math.floor((Date.now()-t0)/1000);
     sub.textContent=sec<2?'Loading rosters, injuries and team ratings'
-      :(sec<8?`Playing out ${n} games, drive by drive (${sec}s)`
+      :(sec<8?`Playing out the matchup, drive by drive (${sec}s)`
       :(sec<20?`Still simulating (${sec}s). A first run can take up to 20 seconds.`:`Taking longer than usual (${sec}s). Hang on, or try again in a moment.`));
   },500);
   simStatus(label+'.');
@@ -2336,10 +2334,10 @@ function simCaptureState(){
 function simDescribeState(){
   if(STATE.mode==='weekly'){
     const g=selectedGame();
-    if(g)return `<b>${esc(g.away)}</b> at <b>${esc(g.home)}</b> &middot; ${fmtN(STATE.sims)} sims`;
+    if(g)return `<b>${esc(g.away)}</b> at <b>${esc(g.home)}</b>`;
   }else{
     const a=teamByRef(STATE.t1),b=teamByRef(STATE.t2);
-    if(a&&b)return `<b>${esc(a.name)}</b> vs <b>${esc(b.name)}</b> &middot; ${fmtN(STATE.sims)} sims`;
+    if(a&&b)return `<b>${esc(a.name)}</b> vs <b>${esc(b.name)}</b>`;
   }
   return '';
 }
@@ -2964,9 +2962,7 @@ function propRow(key,v){
 }
 function renderPropsTab(body,d,g,hAbbr,aAbbr){
   const lead=el('p','muted');lead.style.cssText='margin:0 0 12px;font-size:.88rem';
-  const n=(d.player_props&&d.player_props.sims)||null;
-  lead.innerHTML='The middle number is the <b>median</b> across the simulated games; the bar spans the 10th to 90th percentile, so eight games in ten land inside it.'
-    +(n&&!window.__TMR_SNAPSHOT__?` Built from <b>${fmtN(n)}</b> full play by play games.`:'');
+  lead.innerHTML='The middle number is the <b>median</b> across the simulated games; the bar spans the 10th to 90th percentile, so eight games in ten land inside it.';
   body.appendChild(lead);
   let any=false;
   for(const [side,abbr,name] of [['away',aAbbr,g.away],['home',hAbbr,g.home]]){
@@ -3213,7 +3209,7 @@ boot().then(installSimGate,installSimGate);
 </script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=e3c9b272d0d8"></script><script src="/static/js/tmr-ds-nav.e275fac5bbcd.js"></script>
   <script defer src="/static/js/sim-board-match.js?v=ff17b76659d9"></script>
-  <script defer src="/static/js/tmr-nfl-game.js?v=18faa0a69b42"></script><script defer src="/static/js/tmr-sim-bettor.js?v=68f6a8959657"></script>
+  <script defer src="/static/js/tmr-nfl-game.js?v=18faa0a69b42"></script><script defer src="/static/js/tmr-sim-bettor.js?v=1a9bfd270d65"></script>
   <script defer src="/static/js/pick-progress-nudge.js?v=d83b51180b6b"></script>
   <script defer src="/static/js/first-pick-onboarding.js?v=73dc762988a9"></script>
     <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>

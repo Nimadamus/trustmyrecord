@@ -282,7 +282,7 @@
           + '<p class="mpr-sub">The real twelve team field in the real format. Click a club to send it through, or let the simulator play every series you have not picked. The percentage beside each club is its chance to win that series.</p>'
           + '<div class="mpr-bar">'
           + '<button type="button" class="mpr-btn gold" data-act="sim"' + (done ? ' disabled' : '') + '>Simulate the rest</button>'
-          + '<button type="button" class="mpr-btn" data-act="odds">Run 10,000 postseasons</button>'
+          + '<button type="button" class="mpr-btn" data-act="odds">Run full postseason odds</button>'
           + '<button type="button" class="mpr-btn" data-act="reset"' + (Object.keys(S.picks).length ? '' : ' disabled') + '>Start over</button>'
           + ((champ || S.odds) ? '<button type="button" class="mpr-btn tmr-ss-launch" data-act="share">Share Results</button>' : '')
           + '</div>'
@@ -292,7 +292,7 @@
           var rows = field.all.slice().sort(function (a, b) { return S.odds.tally[b.abbr].win - S.odds.tally[a.abbr].win; });
           var k = S.odds.locked || 0;
           html += '<div class="mpr-wrap" id="mprOdds"><table class="mpr-odds"><caption class="mpr-note" style="caption-side:bottom;text-align:left">'
-            + S.odds.n.toLocaleString('en-US') + ' simulated postseasons' + (k ? ', with your ' + k + (k === 1 ? ' pick' : ' picks') + ' locked in' : '') + '.</caption>'
+            + 'Simulated postseasons' + (k ? ', with your ' + k + (k === 1 ? ' pick' : ' picks') + ' locked in' : '') + '.</caption>'
             + '<thead><tr><th scope="col">Team</th><th scope="col">Reach DS</th><th scope="col">Reach LCS</th><th scope="col">Reach WS</th><th scope="col">Win it all</th></tr></thead><tbody>'
             + rows.map(function (t) {
               var o = S.odds.tally[t.abbr], n = S.odds.n;

@@ -108,10 +108,8 @@
     function describeState() {
         var away = selText('awayTeamSelect');
         var home = selText('homeTeamSelect');
-        var count = selText('simulationCountSelect');
         if (!away || !home) return '';
         var line = '<b>' + esc(away) + '</b> at <b>' + esc(home) + '</b>';
-        if (count) line += ' &middot; ' + esc(count);
         return line;
     }
 

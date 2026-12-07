@@ -321,8 +321,7 @@ def model_from_sim(sim, away, home, mk):
                         % (enrich.pct(fair_h, 1), home.get("short") or home["name"], abs(gap),
                            "above" if gap > 0 else "below"))
     else:
-        m["wp_note"] = ("Out of %s simulations of this exact matchup."
-                        % "{:,}".format(meta.get("simulations") or 0))
+        m["wp_note"] = "Simulations of this exact matchup."
 
     fav = home if home_margin >= 0 else away
     m["cells"].append({"value": "%s %s" % (fav.get("abbr") or fav["short"],
@@ -511,7 +510,7 @@ def analysis_cards(ctx, model, cmp_rows, mk, facts, hist):
     chips = dict((c[0], c[1]) for c in (model or {}).get("chips") or [])
     if chips.get("One score game"):
         sp = (mk.get("spread_by_side") or {}).get(h["name"])
-        paras = ["%s of the ten thousand runs finish inside one score and %s land on exactly "
+        paras = ["%s of the runs finish inside one score and %s land on exactly "
                  "three points, which is the most common margin in the sport and the reason "
                  "three and seven are priced differently from four and eight."
                  % (chips.get("One score game"),
@@ -578,7 +577,7 @@ def storylines(ctx, model, sim, hist, cmp_rows, duel_spec, photos, stat_season):
                 "makes this a game with a favourite rather than a coin flip, but not a "
                 "formality." % (fav.get("location") or fav["name"], max(model["home_score"], model["away_score"]),
                                 min(model["home_score"], model["away_score"]), enrich.pct(wp)),
-                "The other half of the story is how often it stays close: %s of the ten thousand "
+                "The other half of the story is how often it stays close: %s of the "
                 "runs finish inside one score, and %s land on exactly three points. That is the "
                 "range %s has to survive." % (
                     dict((c[0], c[1]) for c in model.get("chips") or []).get("One score game", "a large share"),
@@ -794,7 +793,7 @@ def render(bld, sport, g, hist, slate, extras, built_at, hook=None):
 
     stand = []
     if model:
-        stand.append("TrustMyRecord's simulator runs it ten thousand times and comes out %s by "
+        stand.append("TrustMyRecord's simulator runs it many times and comes out %s by "
                      "%d to %d."
                      % ((home["location"] if model["home_score"] >= model["away_score"]
                          else away["location"]),
@@ -820,7 +819,7 @@ def render(bld, sport, g, hist, slate, extras, built_at, hook=None):
 
     if model:
         b.append(ui.section(
-            "The TrustMyRecord model", ui.model_panel(ctx, model), eyebrow="10,000 simulations",
+            "The TrustMyRecord model", ui.model_panel(ctx, model),
             lede="The same drive-level engine that powers the public NFL simulator, run on this "
                  "exact fixture. Each simulation plays out real drive outcomes rather than drawing "
                  "from a smooth curve, which is why the margins pile up on 3 and 7.",

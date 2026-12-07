@@ -856,7 +856,6 @@ def simulation_section(ctx):
     wp = proj.get("win_probability") or {}
     if not score or not wp:
         return ""
-    runs = meta.get("simulations")
     rows = [
         ("Projected score", "<b>%s %s, %s %s</b>" % (
             esc(a["name"]), esc(score.get("away")), esc(h["name"]), esc(score.get("home")))),
@@ -919,10 +918,9 @@ def simulation_section(ctx):
 
     head = ('        <section class="mm-sec">\n'
             '            <h2>TrustMyRecord model output</h2>\n'
-            '            <p class="mm-lede">%s run through the TrustMyRecord NFL drive model%s. '
+            '            <p class="mm-lede">%s run through the TrustMyRecord NFL drive model. '
             'This is a probability estimate, not a guarantee and not betting advice.</p>\n'
-            % (esc("%s at %s" % (a["name"], h["name"])),
-               esc(", %s simulations" % "{:,}".format(int(runs))) if runs else ""))
+            % esc("%s at %s" % (a["name"], h["name"])))
     table = ('            <table class="mm-table"><tbody>\n'
              + "".join('                <tr><th scope="row">%s</th><td>%s</td></tr>\n'
                        % (esc(k), v) for k, v in rows)
@@ -1258,10 +1256,7 @@ def sources_note(ctx):
             "public feeds for the %d season" % ctx["season"],
             "the line from the TrustMyRecord sportsbook board"]
     if ctx.get("sim"):
-        meta = ctx["sim"].get("meta") or {}
-        runs = meta.get("simulations")
-        bits.append("the projection from the TrustMyRecord NFL drive model%s"
-                    % (", %s simulations" % "{:,}".format(int(runs)) if runs else ""))
+        bits.append("the projection from the TrustMyRecord NFL drive model")
     return ('        <p class="mm-note">Sources: %s. Every number on this page was read live when '
             'it was built; anything a feed did not answer is absent rather than estimated.</p>\n'
             % esc("; ".join(bits)))

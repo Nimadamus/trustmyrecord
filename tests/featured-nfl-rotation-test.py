@@ -327,7 +327,7 @@ def main():
         reg = fm.load(os.path.join(root, "data", "featured-matchups.json"))
         cur = fm.resolve(reg, "nfl", now)
         check(code == 0 and cur["href"] == "/handicapping/nfl/bravos-comets-1/"
-              and cur["cta"] == "Full Breakdown, Odds & 10,000 Simulations"
+              and cur["cta"] == "Full Breakdown & Odds"
               and cur["headline"] == "Bravo Bay Bravos vs Comet Falls Comets: A Hook",
               "CTA opens that game's own breakdown, text taken from the article (%s)" % cur["href"])
         strip = open(os.path.join(root, "sportsbook", "index.html"), encoding="utf-8").read()

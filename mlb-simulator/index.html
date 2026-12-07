@@ -41,7 +41,7 @@
 <script defer src="/static/js/tmr-linkhub.js?v=4d1165a8c06a"></script>
 <script src="/static/js/tmr-analytics.js?v=d9a28154fb06"></script>
 <link rel="stylesheet" href="/static/css/tmr-sim-archive.css?v=c26240fef1ad">
-<script defer src="/static/js/tmr-sim-archive.js?v=2f4cff689a8d"></script>
+<script defer src="/static/js/tmr-sim-archive.js?v=0e385925cd1f"></script>
 <link rel="stylesheet" href="/static/css/tmr-light-surface.css?v=3bb2788875de">
 <!-- The one approved navbar: the shared header component (tmr-ds-nav.js)
      plus the homepage's own navbar rules, so every page renders the same bar. -->
@@ -84,7 +84,7 @@
 <!--MK:mlbSeasonState--><style>[data-mlb-season-only]{display:none!important}[data-mlb-offseason-only]{display:flex!important}</style><p class="mlb-season-banner" data-mlb-phase="complete" role="status" style="margin:14px 0;padding:12px 14px;border-left:4px solid #e0a800;border-radius:10px;background:rgba(224,168,0,.12);font-size:.95rem;line-height:1.5;color:inherit;"><strong>2026 season complete: the Milwaukee Brewers won the World Series.</strong> They beat the Tampa Bay Rays 4 games to 1. The 2027 season opens on March 24, 2027. <a href="/mlb-playoff-odds/" style="color:inherit;font-weight:700;">Final 2026 results</a></p><!--/MK:mlbSeasonState-->
                 <p class="tmr-freerun" style="margin:0 0 8px;font-size:.92rem;font-weight:600">A free account gets one run a day on each simulator, or unlimited runs with TMR Pro.</p>
                 <p class="simv2-headline">Simulate Any MLB Matchup.<br>Then Put Your Prediction <em>on the Record.</em></p>
-                <p class="simv2-sub">Run data-driven MLB simulations using current teams, projected starters, verified inputs, and thousands of simulated outcomes. Create a free account to lock in your prediction and build a record nobody can fake.</p>
+                <p class="simv2-sub">Run data-driven MLB simulations using current teams, projected starters, verified inputs, and simulated outcomes. Create a free account to lock in your prediction and build a record nobody can fake.</p>
                 <div class="simv2-hero-ctas">
                     <a id="simv2HeroPrimary" data-mlb-season-only class="simv2-btn simv2-btn-primary" href="#todaysMatchups">Run Today's Matchups</a>
                     <a id="simv2HeroSecondary" class="simv2-btn simv2-btn-ghost" href="/register/">Create Free Account</a>
@@ -227,21 +227,21 @@
                         </select>
                     </label>
                     <label class="sim-count-field" for="simDepthSelect">
-                        <span>Games behind the win chance</span>
+                        <span>Simulation depth</span>
                         <select id="simDepthSelect" class="sim-select" aria-describedby="simDepthNote">
-                            <option value="500">Quick - 500 games</option>
-                            <option value="2000" selected>Standard - 2,000 games</option>
-                            <option value="10000">Deep - 10,000 games</option>
+                            <option value="500">Quick</option>
+                            <option value="2000" selected>Standard</option>
+                            <option value="10000">Deep</option>
                         </select>
                     </label>
                     <label class="sim-count-field" for="simulationCountSelect">
                         <span>Box scores to play</span>
                         <select id="simulationCountSelect" class="sim-select">
-                            <option value="1" selected>1</option>
-                            <option value="10">10</option>
-                            <option value="25">25</option>
-                            <option value="50">50</option>
-                            <option value="100">100</option>
+                            <option value="1" selected>One game</option>
+                            <option value="10">Short series</option>
+                            <option value="25">Medium series</option>
+                            <option value="50">Long series</option>
+                            <option value="100">Longest series</option>
                         </select>
                     </label>
                     <button id="runSimulationButton" class="sim-button primary" type="button">Run Simulation</button>
@@ -249,7 +249,7 @@
                     <button id="refreshTeamsButton" class="sim-button secondary" type="button">Reset</button>
                 </div>
                 <div id="simBoardMessage" class="sim-message" role="status">Local simulator baselines are ready even when provider data is unavailable.</div>
-                <p id="simDepthNote" class="sim-message">Standard: the win probability is the share of 2,000 simulated games, so it carries about 1.1 percentage points of sampling error. Quick is faster and carries about 2.2; Deep carries about 0.5 and is the setting to use when comparing two lineups whose difference is small.</p>
+                <p id="simDepthNote" class="sim-message">Standard: the win probability is the share of simulated games won, so it carries about 1.1 percentage points of sampling error. Quick is faster and carries about 2.2; Deep carries about 0.5 and is the setting to use when comparing two lineups whose difference is small.</p>
                 <p id="simMarketModeNote" class="sim-message">Pure TMR simulation: this projection uses TMR's own model only - rosters, players, park, weather and game context. No sportsbook odds or totals are consulted.</p>
                 <p id="simWeatherNote" class="sim-message sim-weather-note">Clear: no weather impact on play. This is a simulated condition you choose for this game - not a verified live forecast.</p>
             </section>
@@ -368,7 +368,7 @@
                         <h3>Aggregate Summary</h3>
                     </div>
                     <div id="aggregateSummaryGrid" class="aggregate-summary-grid">
-                        <div><strong>Runs</strong><span>Choose 10, 25, 50, or 100 simulations.</span></div>
+                        <div><strong>Summary</strong><span>Play more than one box score to see averages.</span></div>
                     </div>
                     <p id="aggregateSummaryText">Multiple-simulation output is simulation-based, not official prediction certainty.</p>
                 </section>
@@ -661,7 +661,7 @@
                 </div>
                 <div style="background:#12121a;border:1px solid #2a2a4a;border-radius:16px;padding:24px;">
                     <h3 style="font-family:'Barlow','Inter',sans-serif;color:#00aeff;font-size:1.12rem;margin:0 0 10px;">MLB Game Simulator</h3>
-                    <p style="margin:0;">The matchup tool above is a full <a href="/mlb-game-simulator/" style="color:#00aeff;font-weight:600;">MLB game simulator</a>: two teams, two starters, one simulated game with a winner, score, and win probability. Run it once for a quick read or run 100 simulations for an aggregate picture of how a matchup tends to play out.</p>
+                    <p style="margin:0;">The matchup tool above is a full <a href="/mlb-game-simulator/" style="color:#00aeff;font-weight:600;">MLB game simulator</a>: two teams, two starters, one simulated game with a winner, score, and win probability. Run it once for a quick read or run it many times for an aggregate picture of how a matchup tends to play out.</p>
                 </div>
                 <div style="background:#12121a;border:1px solid #2a2a4a;border-radius:16px;padding:24px;">
                     <h3 style="font-family:'Barlow','Inter',sans-serif;color:#00aeff;font-size:1.12rem;margin:0 0 10px;">MLB Playoff Simulator</h3>
@@ -788,7 +788,7 @@ window.TMR_MLB_WORKLOAD_V2 = true;
 }());
 </script>
     <script src="/static/js/roster-clock.js?v=86ca2966df74"></script>
-    <script src="/static/js/mlb-simulator.js?v=8b0a19881630"></script>
+    <script src="/static/js/mlb-simulator.js?v=2a0be40ba601"></script>
 
     <!-- MLB_SIM_CONVERSION_20260728: post-result save/signup panel. Flip
          any value to false + redeploy to disable instantly; the simulator
@@ -806,7 +806,7 @@ window.TMR_MLB_WORKLOAD_V2 = true;
          autoSave:false = no history write. Flip + redeploy, no code change. -->
     <script>window.SIM_GATE_FLAGS = { gate: true, resume: true, autoSave: true, meter: true };</script>
     <script defer src="/static/js/sim-auth-gate.js?v=e7ed2ba0f075"></script>
-    <script defer src="/static/js/mlb-simulator-gate.js?v=2cc127b9fa60"></script>
+    <script defer src="/static/js/mlb-simulator-gate.js?v=77114895ad41"></script>
     <!-- SIM_ACTIVATION_20260808: measures the two activation milestones that
          happen away from the simulator - first verified pick and first TMR Coin
          after a simulator-sourced signup. Read-only observer. Kill switch:

@@ -216,7 +216,7 @@
     box.appendChild(alt);
 
     box.appendChild(el('p', 'tb-note', ((b.basis && b.basis.note) ? b.basis.note + ' ' : '')
-      + 'Priced from ' + (b.simulations ? Number(b.simulations).toLocaleString() : 'the') + ' simulated games. ' + (b.disclaimer || '')));
+      + 'Priced from the simulated games. ' + (b.disclaimer || '')));
     return box;
   }
 
@@ -315,8 +315,7 @@
       more.addEventListener('click', function () { shown = rows.length; draw(); more.remove(); });
       wrap.appendChild(more);
     }
-    wrap.appendChild(el('p', 'tb-note', 'Book main lines' + (source ? ' from ' + String(source).split('+').map(function (s) { return ({ fanduel: 'FanDuel', espn: 'ESPN', draftkings: 'DraftKings', bovada: 'Bovada' })[s] || s; }).join(' and ') : '') + ', vig removed. Sim over is the share of '
-      + (rows[0] && rows[0].n ? rows[0].n : '') + ' simulated games the player played in, pushes left out. Prop probabilities are the simulator’s own (not anchored to the book).'));
+    wrap.appendChild(el('p', 'tb-note', 'Book main lines' + (source ? ' from ' + String(source).split('+').map(function (s) { return ({ fanduel: 'FanDuel', espn: 'ESPN', draftkings: 'DraftKings', bovada: 'Bovada' })[s] || s; }).join(' and ') : '') + ', vig removed. Sim over is the share of simulated games the player played in, pushes left out. Prop probabilities are the simulator’s own (not anchored to the book).'));
     return wrap;
   }
   // PROPS HELD BACK (11/21): on the 11/21 slate the simulated player lines sat
@@ -352,7 +351,7 @@
     var top = el('div', 'tb-top');
     var left = el('div');
     left.appendChild(el('h3', '', 'Tonight’s board'));
-    left.appendChild(el('div', 'tb-src', 'Every game with a sportsbook line, ' + (data.simulations || 10000).toLocaleString() + ' simulations each. Sim and fair prices against the book’s no-vig line.'));
+    left.appendChild(el('div', 'tb-src', 'Every game with a sportsbook line. Sim and fair prices against the book’s no-vig line.'));
     top.appendChild(left);
     box.appendChild(top);
     var rows = (data.games || []).map(function (g) {
