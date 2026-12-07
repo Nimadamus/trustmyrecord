@@ -255,6 +255,24 @@
   .scen .tag{font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--warn)}
   .scen .lbl{font-weight:720;color:var(--ink);font-size:.95rem;min-width:0;overflow-wrap:anywhere}
   .scen .avs{display:flex;margin-left:auto;gap:4px}
+  /* NFL_WX_PANEL_20261206 */
+  .wx .top{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-start;justify-content:space-between}
+  .wx h3{margin:0;font-size:1rem}
+  .wx .sub{color:var(--mut);font-size:.82rem;margin-top:3px}
+  .wx .facts{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:12px}
+  .wx .facts>div{min-width:0}
+  .wx .k{color:var(--mut);font-size:.75rem}
+  .wx .v{font-weight:750;font-size:1.05rem;color:var(--ink)}
+  .wx .why{color:var(--mut);font-size:.86rem;margin:12px 0 0;max-width:70ch}
+  .wx details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .wx details>summary{cursor:pointer;font-weight:700;font-size:.9rem;min-height:32px;display:flex;align-items:center;gap:8px;list-style:none}
+  .wx details>summary::-webkit-details-marker{display:none}
+  .wx details>summary::after{content:"\25BE";margin-left:auto;color:var(--mut)}
+  .wx details[open]>summary::after{transform:rotate(180deg)}
+  .wx form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:8px}
+  .wx form label{display:flex;flex-direction:column;gap:5px;color:var(--mut);font-size:.8rem;min-width:0}
+  .wx form input,.wx form select{width:100%;min-width:0;box-sizing:border-box;background-color:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font:inherit;font-size:16px;min-height:44px}
+  .wx form .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
   .wif summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:720;font-size:1rem}
   .wif summary::-webkit-details-marker{display:none}
   .wif summary .chev{margin-left:auto;color:var(--mut);transition:transform .15s}
@@ -522,7 +540,7 @@
   <p>The win probability is not raw model output. It is calibrated on past seasons in backtests, and the served predictions are graded game by game on this page, so you can check how the percentages have held up. Every run is shown with the exact simulation count used, and you can re-run it to explore how the range holds up.</p>
 
   <h2>Game environment: home field, neutral site, and kickoff window</h2>
-  <p>You control the game environment. Assign either team home-field advantage or set a neutral field, and pick a kickoff window. These feed a small, transparent adjustment layer: home-field advantage estimated from the data, a modest travel adjustment when the visitor crosses time zones, and a small body-clock effect for early or night kickoffs after a long trip. Weather does not change the win probability or the projected score; at outdoor venues it shapes the box score, and indoor and dome venues carry no weather effect. Every adjustment is bounded, and the "Why the model moved" section explains exactly how the environment you selected changed the projection.</p>
+  <p>You control the game environment. Assign either team home-field advantage or set a neutral field, and pick a kickoff window. These feed a small, transparent adjustment layer: home-field advantage estimated from the data, a modest travel adjustment when the visitor crosses time zones, and a small body-clock effect for early or night kickoffs after a long trip. At outdoor stadiums, wind and rain change the projected score and the box score by amounts measured from past NFL games. Upcoming games are also lined up with the sportsbook line, which already reflects the forecast, so the forecast is not counted twice. Set your own weather and the projection moves by the difference from the forecast. Games under a roof carry no weather effect. Every adjustment is bounded, and the "Why the model moved" section explains exactly how the environment you selected changed the projection.</p>
 
   <h2>What the simulation includes</h2>
   <ul>
@@ -927,7 +945,9 @@ let STATE={mode:'weekly',season:null,week:null,games:[],weeksMeta:[],selRef:null
   lastRun:null,
   /* NFL_SIM_WHATIF_20261001: players ruled out by the visitor, bound to one
      matchup (outKey) so they never leak into a different game. */
-  out:[],outKey:null};
+  out:[],outKey:null,
+  /* NFL_WX_PANEL_20261206: weather typed by the visitor, bound to one matchup the same way. */
+  wx:null,wxKey:null};
 
 /* ===================== share a specific simulation =====================
    A simulation is only worth sharing if the person opening the link sees the
@@ -959,6 +979,7 @@ function shareUrl(){
     if(r.window)u.searchParams.set('window',r.window);
   }
   if(r.out&&r.out.length)u.searchParams.set('out',r.out.join(','));
+  if(r.wx)for(const k of WX_KEYS)if(r.wx[k]!=null)u.searchParams.set(k,r.wx[k]);
   return u.toString();
 }
 /* SIM_SHARE_20261114: what Share hands out. The archived game has its own box
@@ -1071,6 +1092,7 @@ async function runFromUrl(){
   // A shared what if carries its ruled out players; they bind to the first run.
   const outQ=q.get('out');
   if(outQ){STATE.out=outQ.split(',').map(s=>s.trim()).filter(s=>/^[A-Za-z0-9_-]{1,64}$/.test(s)).slice(0,8).map(ref=>({ref}));STATE.outKey='*'}
+  const wxQ=wxClean(Object.fromEntries(WX_KEYS.map(k=>[k,q.get(k)])));if(wxQ){STATE.wx=wxQ;STATE.wxKey='*'}
   const wq=q.get('window');const winOk=wq&&WINDOW_LABEL[wq]?wq:null;
   const vq=q.get('venue');
   /* NFL_SIM_UX_20261021: a reload of this tab's own run is shown from the copy
@@ -1489,8 +1511,8 @@ async function runScheduled(ref,seed){
   const q=new URLSearchParams();q.set('sims',STATE.sims);if(seed)q.set('seed',seed);
   const vp=venueParamWeekly();if(vp)q.set('venue',vp);
   if(STATE.window)q.set('window',STATE.window);
-  const outRefs=whatIfParam(q,'g:'+ref);
-  STATE.lastRun={kind:'scheduled',ref,seed,sims:STATE.sims,out:outRefs,venue:vp||null,window:STATE.window||null};
+  const outRefs=whatIfParam(q,'g:'+ref),wx=wxParam(q,'g:'+ref);
+  STATE.lastRun={kind:'scheduled',ref,seed,sims:STATE.sims,out:outRefs,wx,venue:vp||null,window:STATE.window||null};
   try{const d=await nflApi(`/simulate/${ref}?${q.toString()}`);if(my!==RUN_SEQ)return;if(STATE.lastRun)STATE.lastRun.seed=(d.meta&&d.meta.seed)||seed;simShareNote(d);renderResult(out,d);simAfterRender(out,d)}
   catch(e){if(my!==RUN_SEQ)return;stopProgress();simRunError(out,e,()=>RAW_RUN_SCHEDULED(ref,seed))}
   finally{simRunEnd(my)}
@@ -1513,9 +1535,10 @@ async function runCustom(seed){
   startProgress(out,`Simulating ${visitor.abbr} ${neutral?'vs':'at'} ${host.abbr}`);
   const q=new URLSearchParams();q.set('home',host.ref);q.set('away',visitor.ref);q.set('sims',STATE.sims);
   if(neutral)q.set('venue','neutral');if(STATE.window)q.set('window',STATE.window);if(seed)q.set('seed',seed);
-  const outRefs=whatIfParam(q,'c:'+[host.ref,visitor.ref].sort().join('|'));
+  const ck='c:'+[host.ref,visitor.ref].sort().join('|');
+  const outRefs=whatIfParam(q,ck),wx=wxParam(q,ck);
   STATE.lastRun={kind:'custom',seed,home:host.ref,away:visitor.ref,sims:STATE.sims,
-    venue:neutral?'neutral':null,window:STATE.window,out:outRefs};
+    venue:neutral?'neutral':null,window:STATE.window,out:outRefs,wx};
   try{const d=await nflApi(`/simulate-custom?${q.toString()}`);if(my!==RUN_SEQ)return;if(STATE.lastRun)STATE.lastRun.seed=(d.meta&&d.meta.seed)||seed;simShareNote(d);renderResult(out,d);simAfterRender(out,d)}
   catch(e){if(my!==RUN_SEQ)return;stopProgress();simRunError(out,e,()=>RAW_RUN_CUSTOM(seed))}
   finally{simRunEnd(my)}
@@ -1529,7 +1552,7 @@ const RAW_RUN_SCHEDULED=runScheduled,RAW_RUN_CUSTOM=runCustom;
    older answer is dropped when it lands. */
 let RUN_SEQ=0,RUN_BUSY=null;
 function simCustomTarget(){const v=STATE.venue;const h=(v==='team1'||v==='neutral')?STATE.t1:STATE.t2;return 'c:'+h+'|'+(h===STATE.t1?STATE.t2:STATE.t1)}
-function simRunKey(target,seed){return [target,STATE.sims,seed||'',STATE.venue,STATE.window,(STATE.out||[]).map(o=>o.ref).join(',')].join('|')}
+function simRunKey(target,seed){return [target,STATE.sims,seed||'',STATE.venue,STATE.window,(STATE.out||[]).map(o=>o.ref).join(','),JSON.stringify(STATE.wx||0)].join('|')}
 function simRunBegin(key){RUN_BUSY=key;const r=$('#result');if(r)r.setAttribute('aria-busy','true');return ++RUN_SEQ}
 function simRunEnd(my){if(my!==RUN_SEQ)return;RUN_BUSY=null;const r=$('#result');if(r)r.removeAttribute('aria-busy')}
 function simRunCancel(){RUN_SEQ++;RUN_BUSY=null;stopProgress();const r=$('#result');if(r)r.removeAttribute('aria-busy')}
@@ -1824,7 +1847,7 @@ function renderResult(out,d){
     chips.push(`<span class="chip">${esc(env.summary.venue)}</span>`);
     chips.push(`<span class="chip">${esc(env.kickoff_window_label)}</span>`);
     chips.push(`<span class="chip">${env.indoor?'Indoor':'Outdoor'}</span>`);
-    if(env.weather&&env.weather.applied&&!env.indoor){
+    if(env.weather&&env.weather.applied&&!env.indoor&&!env.game_weather){
       const wb=[];if(env.weather.wind_mph!=null)wb.push(Math.round(env.weather.wind_mph)+' mph wind');if(env.weather.temp_f!=null)wb.push(Math.round(env.weather.temp_f)+'°F');
       if(wb.length)chips.push(`<span class="chip">${esc(wb.join(', '))}</span>`);
     }
@@ -2303,7 +2326,8 @@ function simCaptureState(){
           t1:STATE.t1,t2:STATE.t2,sims:STATE.sims,venue:STATE.venue,
           venueTouched:STATE.venueTouched,window:STATE.window,
           /* NFL_SIM_WHATIF_20261001: a saved what if replays as a what if. */
-          out:(STATE.out||[]).map(o=>({ref:o.ref,name:o.name||null,pos:o.pos||null,team:o.team||null})),outKey:STATE.outKey||null};
+          out:(STATE.out||[]).map(o=>({ref:o.ref,name:o.name||null,pos:o.pos||null,team:o.team||null})),outKey:STATE.outKey||null,
+          ...(STATE.wx?{wx:STATE.wx,wxKey:STATE.wxKey}:{})};
 }
 
 function simDescribeState(){
@@ -2347,6 +2371,7 @@ async function simRestoreState(s){
   relabelVenue();
   if(s.venue)segSelect('#venueSeg','venue',s.venue);
   if(Array.isArray(s.out)){STATE.out=s.out.filter(o=>o&&o.ref).slice(0,8);STATE.outKey=s.out.length?(s.outKey||'*'):null}
+  STATE.wx=wxClean(s.wx);STATE.wxKey=STATE.wx?(s.wxKey||'*'):null;
   updateChips();
 }
 
@@ -2756,6 +2781,80 @@ function whatIfParam(q,key){
   return refs;
 }
 
+/* ---------------------------------------------------------------- game weather
+   NFL_WX_PANEL_20261206: shown only when the API sends environment.game_weather. */
+const WX_KEYS=['wx_wind','wx_temp','wx_rain','wx_roof'];
+function wxClean(o){
+  if(!o)return null;const r={};
+  const n=(k,lo,hi)=>{const v=o[k];if(v==null||String(v).trim()==='')return;const x=Number(v);if(Number.isFinite(x)&&x>=lo&&x<=hi)r[k]=x};
+  n('wx_wind',0,60);n('wx_temp',-20,120);
+  if(['none','light','moderate','heavy'].includes(o.wx_rain))r.wx_rain=o.wx_rain;
+  if(['open','closed'].includes(o.wx_roof))r.wx_roof=o.wx_roof;
+  return Object.keys(r).length?r:null;
+}
+function wxParam(q,key){
+  if(STATE.wxKey==='*')STATE.wxKey=key;
+  if(STATE.wxKey!==key){STATE.wx=null;STATE.wxKey=key}
+  if(STATE.wx)for(const k of WX_KEYS)if(STATE.wx[k]!=null)q.set(k,STATE.wx[k]);
+  return STATE.wx?{...STATE.wx}:null;
+}
+function wxRainWord(mm,temp){
+  if(mm==null)return 'Not known';
+  if(mm<0.1)return 'Dry';
+  const n=temp!=null&&temp<=32?'snow':'rain';
+  return (mm<1?'Light ':mm<4?'Moderate ':'Heavy ')+n;
+}
+function weatherPanel(d,ctx){
+  const w=d.environment&&d.environment.game_weather;if(!w)return null;
+  const p=el('section','panel wx');p.id='nflWeather';p.setAttribute('aria-labelledby','nflWxH');
+  const user=w.source==='user',c=w.conditions||w.forecast,imp=w.estimated_scoring_impact;
+  const pts=v=>Math.abs(v)<0.05?'0.0':(v>0?'+':'\u2212')+Math.abs(v).toFixed(1);
+  const fact=(k,v)=>`<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`;
+  const title=user?'Your weather':w.indoor?'Indoor game':'Game weather';
+  const facts=[];
+  if(c&&!w.indoor){
+    if(c.temp_f!=null)facts.push(fact('Temperature',Math.round(c.temp_f)+'\u00b0F'));
+    if(c.wind_mph!=null)facts.push(fact('Wind',Math.round(c.wind_mph)+' mph'));
+    if(c.gust_mph!=null)facts.push(fact('Gusts',Math.round(c.gust_mph)+' mph'));
+    facts.push(fact('Rain or snow',wxRainWord(c.rain_mm_per_hour,c.temp_f)));
+  }
+  if(w.applied&&imp&&!w.indoor){
+    facts.push(fact('Effect on total',pts(imp.total)+' pts'));
+    facts.push(fact(ctx.aAbbr,pts(imp.away)+' pts'));
+    facts.push(fact(ctx.hAbbr,pts(imp.home)+' pts'));
+  }
+  const REASON={no_scheduled_kickoff:'A custom matchup has no kickoff date, so there is no forecast. Set your own weather below.',
+    stadium_not_known:'We do not have a forecast for this stadium. Set your own weather below.',
+    game_started:'This game has started, so the pregame forecast is closed.',
+    forecast_unavailable:'The forecast is not available right now, so this run uses no weather. Set your own below.',
+    forecast_too_early:'Kickoff is more than two days away. The forecast is shown but does not change the projection yet.'};
+  let why=w.indoor?(w.roof_note||'Weather has no effect on this game.'):w.applied?(user?'Effect compared with the same game in calm, dry weather.':'Average over the hours of the game. Effect compared with the same game in calm, dry weather.'):(REASON[w.reason]||'No weather is applied to this run.');
+  const ma=d.projection&&d.projection.market_anchor,anch=w.applied&&!w.indoor&&w.source==='forecast'&&ma&&ma.market_total!=null;
+  if(anch)why+=' The sportsbook total already includes the forecast, so it is not subtracted twice.';
+  p.innerHTML=`<div class="top"><div><h3 id="nflWxH">${esc(title)}</h3><div class="sub">${esc(w.stadium||'')}</div></div></div>${facts.length?`<div class="facts">${facts.join('')}</div>`:''}<p class="why">${esc(why)}</p>`;
+  if(w.roof==='fixed')return p;                       // a fixed dome has nothing to change
+  const s=STATE.wx||{},retract=w.roof==='retractable',f=w.forecast||{};
+  const det=el('details');if(user)det.open=true;
+  const opt=(v,t,cur)=>`<option value="${v}"${String(cur||'')===v?' selected':''}>${t}</option>`;
+  const ph=(v,d0)=>v!=null?Math.round(v):d0;
+  const base=w.forecast?'Use forecast':'Dry';
+  det.innerHTML=`<summary>Try different weather</summary><form novalidate>
+    ${retract?`<label>Roof<select name="wx_roof">${opt('closed','Closed',s.wx_roof||'closed')}${opt('open','Open',s.wx_roof)}</select></label>`:''}
+    <label>Wind, mph<input name="wx_wind" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="${ph(f.wind_mph,5)}" value="${s.wx_wind!=null?s.wx_wind:''}"></label>
+    <label>Temperature, \u00b0F<input name="wx_temp" type="number" min="-20" max="120" step="1" placeholder="${ph(f.temp_f,60)}" value="${s.wx_temp!=null?s.wx_temp:''}"></label>
+    <label>Rain or snow<select name="wx_rain">${opt('',base,s.wx_rain)}${w.forecast?opt('none','Dry',s.wx_rain):''}${opt('light','Light',s.wx_rain)}${opt('moderate','Moderate',s.wx_rain)}${opt('heavy','Heavy',s.wx_rain)}</select></label>
+    <div class="acts"><button class="btn" type="submit">Simulate this weather</button>${user?`<button class="btn ghost" type="button" data-reset>${w.forecast?'Back to the forecast':'Clear my weather'}</button>`:''}</div></form>`;
+  const form=$('form',det);
+  const run=v=>{STATE.wx=v;const r=STATE.lastRun;if(r)STATE.wxKey=r.kind==='scheduled'?'g:'+r.ref:'c:'+[r.home,r.away].sort().join('|');
+    // Same seed as the result on screen, so the difference is the weather and not a new draw.
+    rerunIfShown()};
+  form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;run(wxClean(Object.fromEntries(new FormData(form))))};
+  const rs=$('[data-reset]',form);if(rs)rs.onclick=()=>run(null);
+  if(retract){const ro=form.elements.wx_roof,sync=()=>['wx_wind','wx_temp','wx_rain'].forEach(k=>form.elements[k].disabled=ro.value!=='open');ro.onchange=sync;sync()}
+  p.appendChild(det);
+  return p;
+}
+
 /* Headshot with initials underneath: the initials show until the image loads
    and stay if it 404s. Lazy, async decode, explicit size. */
 function headshotSrc(espnId){return espnId?`https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/${encodeURIComponent(espnId)}.png&w=96&h=70`:null}
@@ -3098,7 +3197,9 @@ function nflUpgradeRender(out,d,ctx){
   const ban=scenarioBanner(d);
   if(ban&&ctx.mh&&ctx.mh.parentNode===out)out.insertBefore(ban,ctx.mh.nextSibling);
   const wif=whatIfPanel(d,ctx);
-  if(ctx.k&&ctx.k.parentNode===out)out.insertBefore(wif,ctx.k.nextSibling);else out.appendChild(wif);
+  const wxp=weatherPanel(d,ctx);
+  if(wxp){if(ctx.k&&ctx.k.parentNode===out)out.insertBefore(wxp,ctx.k.nextSibling);else out.appendChild(wxp)}
+  if(wxp)wxp.after(wif);else if(ctx.k&&ctx.k.parentNode===out)out.insertBefore(wif,ctx.k.nextSibling);else out.appendChild(wif);
   out.appendChild(sharePanel(d,ctx));
   renderCompare();
 }
