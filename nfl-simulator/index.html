@@ -261,6 +261,7 @@
   .wx .sub{color:var(--mut);font-size:.82rem;margin-top:3px}
   .wx .facts{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:12px}
   .wx .facts>div{min-width:0}
+  @media(max-width:560px){.wx .facts{display:grid;grid-template-columns:1fr 1fr}.wx .facts>div:nth-child(5):nth-last-child(3){grid-column:1/-1}}
   .wx .k{color:var(--mut);font-size:.75rem}
   .wx .v{font-weight:750;font-size:1.05rem;color:var(--ink)}
   .wx .why{color:var(--mut);font-size:.86rem;margin:12px 0 0;max-width:70ch}
