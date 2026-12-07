@@ -1143,7 +1143,7 @@
           "event_id": "401873107",
           "away": "HOU",
           "home": "PIT",
-          "game_state": "in_progress",
+          "game_state": "final",
           "article": "research"
         },
         {
@@ -1195,6 +1195,25 @@
           "event_id": "401873109",
           "away": "MIN",
           "home": "NE",
+          "game_state": "scheduled",
+          "article": "none"
+        },
+        {
+          "id": "nfl-event:401873122",
+          "source": "rotation",
+          "status": "active",
+          "href": "/handicapping/nfl/",
+          "headline": "Bills at Packers",
+          "matchup": "Bills at Packers",
+          "when": "Sunday, December 13 · Week 14 · 8:20pm ET",
+          "label": "Sunday Night Football",
+          "cta": "NFL Handicapping Hub",
+          "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/buf.png&h=96&w=96",
+          "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/gb.png&h=96&w=96",
+          "kickoff_utc": "2026-12-14T01:20:00Z",
+          "event_id": "401873122",
+          "away": "BUF",
+          "home": "GB",
           "game_state": "scheduled",
           "article": "none"
         }
