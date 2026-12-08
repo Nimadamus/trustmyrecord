@@ -15,8 +15,6 @@ html.simbc-game[data-bc="mlb"] .sb-prediction dd{margin:4px 0 0;color:var(--bc-i
 html.simbc-game[data-bc="mlb"] #topScoreboard .sb-table th.sb-team,html.simbc-game[data-bc="mlb"] #topScoreboard .sb-table th.sb-team *{color:var(--bc-ink) !important;-webkit-text-fill-color:var(--bc-ink) !important}
 
 /* result actions */
-html.simbc-game[data-bc="mlb"] .bc-after .bc-again{font-weight:800;box-shadow:0 8px 24px rgba(31,143,255,.28)}
-html.simbc-game[data-bc="mlb"] .bc-after button{white-space:nowrap}
 html.simbc-game[data-bc="mlb"] .result-jump-actions a[href="#boxScorePanel"]{display:none !important}
 html.simbc-game[data-bc="mlb"] .result-jump-actions{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;margin:10px 0 0;padding:0;background:none;border:0}
 html.simbc-game[data-bc="mlb"] #resultCard .result-jump-actions :is(a,button){min-height:44px;padding:8px 2px;background:none !important;border:0 !important;box-shadow:none !important;color:var(--bc-mut) !important;font:600 .86rem/1.2 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
@@ -55,8 +53,6 @@ html.simbc-game[data-bc="mlb"] .bc-note{margin:10px 0 0;text-align:center;color:
   html.simbc-game[data-bc="mlb"] .player-team-box > *{min-width:0;max-width:100%}
   html.simbc-game[data-bc="mlb"] .lineup-status-chip{white-space:normal;max-width:100%}
   html.simbc-game[data-bc="mlb"] :is(.sb-table th,.sb-table td):not(.sb-team):not(.sb-team-head){min-width:0 !important;width:auto;padding:8px 0 !important;text-align:center}
-  html.simbc-game[data-bc="mlb"] .bc-after{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:8px;width:100%}
-  html.simbc-game[data-bc="mlb"] .bc-after button{min-width:0;width:100%;padding:10px 6px;font-size:.98rem;letter-spacing:.02em}
   html.simbc-game[data-bc="mlb"] .box-score-actions{display:flex;flex-direction:row;gap:8px;width:100%}
   html.simbc-game[data-bc="mlb"] :is(#copyBoxScoreButton,#saveBoxScoreButton){flex:1 1 0;min-width:0;white-space:nowrap}
 }

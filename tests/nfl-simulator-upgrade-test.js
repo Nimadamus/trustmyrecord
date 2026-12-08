@@ -79,22 +79,8 @@ t('whatIfParam binds players to one matchup and clears them on another', () => {
   assert.deepStrictEqual(J(STATE.out), []);
 });
 
-t('visCol lifts very dark team colors and keeps bright ones', () => {
-  assert.notStrictEqual(ctx.visCol('GB'), '#203731');
-  assert.notStrictEqual(ctx.visCol('CHI'), '#0B162A');
-  assert.strictEqual(ctx.visCol('TB'), '#D50A0A');
-});
-
-const bins = []; for (let x = -40; x <= 40; x += 1) bins.push({ x, p: Math.exp(-(x * x) / 200) });
-t('histogram: accessible, trimmed, colored by winner, market marker drawn', () => {
-  const svg = ctx.svgHist(bins, { kind: 'margin', pct: { p05: -20, p25: -7, p50: 0, p75: 7, p95: 20 }, projected: -1, line: -3.5, posColor: '#D50A0A', negColor: '#7a8c86', hAbbr: 'TB', aAbbr: 'GB' });
-  assert.ok(/role="img"/.test(svg) && /<title id="h\d+t">/.test(svg) && /<desc id="h\d+d">/.test(svg));
-  assert.ok(/class="sr-only"/.test(svg));
-  assert.ok(/TB by 5: /.test(svg) && /GB by 5: /.test(svg) && /Tie in regulation/.test(svg));
-  assert.ok(/fill="#D50A0A"/.test(svg) && /fill="#7a8c86"/.test(svg));
-  assert.ok(/>market</.test(svg) || /stroke="var\(--warn\)"/.test(svg));
-  assert.ok(!/TB by 40:/.test(svg), 'extreme tail trimmed');
-  assert.strictEqual(ctx.svgHist([], {}), '');
+t('the result shows one projected score, no range of outcomes charts', () => {
+  assert.ok(!/svgHist|visCol/.test(html));
 });
 
 const proj = {
@@ -118,7 +104,7 @@ t('props fall back to box projections when the API has no player_props', () => {
 t('prop rows skip stats a player does not have and label ranges in words', () => {
   assert.strictEqual(ctx.propRow('rec_yds', { median: 0, low: 0, high: 0, mean: 0 }), '');
   const r = ctx.propRow('pass_yds', { median: 236, low: 160, high: 320, mean: 240 });
-  assert.ok(/160 to 320/.test(r) && /aria-label="Pass yds range 160 to 320, median 236"/.test(r));
+  assert.ok(/160 to 320/.test(r) && /aria-label="Pass yds range 160 to 320, projected 240"/.test(r));
 });
 
 t('compare keeps at most four results and survives a broken store', () => {

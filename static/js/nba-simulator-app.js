@@ -13,61 +13,6 @@
 
   function n1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
 
-  /* ---------- distribution charts ----------------------------------------- */
-
-  function charts(d, one) {
-    var p = d.projection;
-    var away = d.matchup.away;
-    var home = d.matchup.home;
-    var awayColor = away.color || '#38bdf8';
-    var homeColor = home.color || '#22d3ee';
-    var grid = el('div', 'chartgrid');
-
-    grid.appendChild(S.chartCard(
-      'Margin',
-      S.histogram(p.distributions.margin, {
-        title: 'Distribution of the final margin',
-        colorOf: function (b) { return b.bucket + b.width / 2 > 0 ? homeColor : awayColor; },
-        labelOf: function (b) {
-          var lo = b.bucket;
-          var hi = b.bucket + b.width - 1;
-          return lo > 0 ? home.abbr + ' by ' + lo + ' to ' + hi
-            : (hi < 0 ? away.abbr + ' by ' + Math.abs(hi) + ' to ' + Math.abs(lo) : 'within a possession');
-        },
-        tickOf: function (b) {
-          if (b.bucket <= 0 && b.bucket + b.width > 0) return 'level';
-          return b.bucket > 0 ? home.abbr + ' +' + b.bucket : away.abbr + ' +' + Math.abs(b.bucket + b.width - 1);
-        },
-      }),
-      [{ color: awayColor, label: away.abbr + ' wins' }, { color: homeColor, label: home.abbr + ' wins' }],
-    ));
-
-    grid.appendChild(S.chartCard(
-      'Total points',
-      S.histogram(p.distributions.total, {
-        title: 'Distribution of the combined score',
-        colorOf: function () { return '#38bdf8'; },
-        labelOf: function (b) { return b.bucket + ' to ' + (b.bucket + b.width - 1) + ' points'; },
-      }),
-      [{ color: '#38bdf8', label: 'Projected total ' + one.total }],
-    ));
-
-    grid.appendChild(S.chartCard(
-      'Cover probability by line',
-      S.curve(p.distributions.coverCurve.map(function (c) { return { x: c.line, y: c.homeCovers }; }), {
-        title: 'How often the home team wins by more than each line',
-        stroke: homeColor,
-        labelOf: function (pt) {
-          return home.abbr + ' by more than ' + pt.x + ': ' + pct(pt.y, 1);
-        },
-        tickOf: function (pt) { return pt.x > 0 ? '+' + pt.x : String(pt.x); },
-      }),
-      [{ color: homeColor, label: home.abbr + ' wins by more than the line' }],
-    ));
-
-    return grid;
-  }
-
   /* ---------- season profile ---------------------------------------------- */
 
   function seasonProfile(d) {
@@ -545,7 +490,7 @@
           { h: 'Range', fmt: function (r) {
             var v = r.stats[stat.id];
             return v.p10 + ' – ' + v.p90;
-          }, title: 'Tenth to ninetieth percentile' },
+          }, title: 'Likely low to high' },
           { h: 'Line', fmt: function (r) {
             var v = r.stats[stat.id];
             if (lines[r.name] === undefined) lines[r.name] = half(v.mean);
@@ -675,6 +620,20 @@
     });
   }
 
+  /** The scoreboard's summary columns: the projected score, then each team's totals from the box score below it. */
+  function teamCols(d, one) {
+    if (one.away == null || one.home == null) return [];
+    var cols = [{ h: 'PTS', title: 'Points', away: one.away, home: one.home }];
+    var pd = d.result.player_distributions;
+    if (!pd || !(pd.away || []).length || !(pd.home || []).length) return cols;
+    var lines = { away: playerLines(pd.away, one.away), home: playerLines(pd.home, one.home) };
+    function total(side, k) { return lines[side].reduce(function (t, r) { return t + r.line[k]; }, 0); }
+    [['REB', 'Rebounds', 'rebounds'], ['AST', 'Assists', 'assists'], ['3PM', 'Three pointers made', 'threes']].forEach(function (c) {
+      cols.push({ h: c[0], title: c[1], away: total('away', c[2]), home: total('home', c[2]) });
+    });
+    return cols;
+  }
+
   /** The projected box score: both teams' players, pace and efficiency. */
   function projectedBoxPanel(d, one) {
     var pd = d.result.player_distributions;
@@ -717,10 +676,12 @@
 
     var projected = p.sample_supports_projection !== false;
 
-    box.appendChild(S.projectionBoard(d, one,
-      d.meta.neutral_site ? 'Neutral site' : home.name + ' at home', rosterFootnote(d)));
+    var board = S.projectionBoard(d, one,
+      d.meta.neutral_site ? 'Neutral site' : home.name + ' at home', rosterFootnote(d));
+    board._cols = teamCols(d, one); /* the summary line on the scoreboard */
+    box.appendChild(board);
     box.appendChild(S.predictionKpis(d, one,
-      projected ? 'Middle half ' + p.total.p25 + ' to ' + p.total.p75 : '',
+      '',
       projected ? [{ k: 'Within three points', v: pct(p.close_game_share, 0), s: 'Chance of a one possession finish' }] : []));
 
     // Model against the sportsbook consensus, for a game that is on the board.
@@ -748,25 +709,6 @@
       } },
       { id: 'season', label: 'Season profile', build: function (node) { node.appendChild(seasonProfile(d)); } },
       { id: 'avail', label: 'Availability', build: function (node) { node.appendChild(availability(app, d)); } },
-      { id: 'charts', label: 'Distributions', when: projected, build: function (node) {
-        node.appendChild(charts(d, one));
-        node.appendChild(el('div', 'disc',
-          'Every bar is how often that result comes up. Hover or tap a bar for its exact share.'));
-      } },
-      { id: 'range', label: 'Range of outcomes', when: projected, build: function (node) {
-        node.appendChild(S.table(
-          [{ h: 'Percentile', fmt: function (r) { return r.name; } },
-            { h: 'Margin', k: 'margin' }, { h: 'Total', k: 'total' }],
-          [
-            { name: '10th', margin: S.signed(p.spread.percentiles.p10, 0), total: p.total.p10 },
-            { name: '25th', margin: S.signed(p.spread.percentiles.p25, 0), total: p.total.p25 },
-            { name: '75th', margin: S.signed(p.spread.percentiles.p75, 0), total: p.total.p75 },
-            { name: '90th', margin: S.signed(p.spread.percentiles.p90, 0), total: p.total.p90 },
-          ],
-        ));
-        node.appendChild(el('div', 'disc',
-          'Margin is from the home team\'s point of view.'));
-      } },
     ];
     // A section with no data behind it is not offered.
     panes = panes.filter(function (t) { return t.when !== false; });

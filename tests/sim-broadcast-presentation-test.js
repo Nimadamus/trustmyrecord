@@ -51,7 +51,7 @@ ok('About starts closed', !/bc-about[^\n]*\.open\s*=\s*true/.test(js));
 ok('a tap on a slate card never runs', js.includes('stopImmediatePropagation'));
 
 /* Integration leftovers, 11/05. */
-ok('Try another matchup is one flow, away then home', (js.match(/picker\.flow\(\)/g) || []).length === 3 && js.includes("show('home', t.key)") && !js.includes("picker.open('away')"));
+ok('Try another matchup is one flow, away then home', (js.match(/picker\.flow\(\)/g) || []).length === 4 && js.includes("show('home', t.key)") && !js.includes("picker.open('away')"));
 ok('the team just chosen cannot be chosen again', js.includes('t.key === skip'));
 ok('run pages fold their prose, never delete it', js.includes('bootRun') && js.includes("$$('.sa-sub', head)") && !/sa-sub[^\n]*\.remove\(\)/.test(js));
 ok('long panel copy moves to About', js.includes('quietPanels') && js.includes("p.id === 'lsimStamp'"));

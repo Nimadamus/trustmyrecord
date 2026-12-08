@@ -213,7 +213,7 @@
     box.appendChild(alt);
 
     box.appendChild(el('p', 'tb-note', ((b.basis && b.basis.note) ? b.basis.note + ' ' : '')
-      + 'Priced from the simulated games. ' + (b.disclaimer || '')));
+      + 'Priced from the model projection. ' + (b.disclaimer || '')));
     return box;
   }
 
@@ -468,7 +468,7 @@
     // Right under the score and win chance, the first things a bettor reads.
     // Broadcast view: under the win chance bar (.bc-odds); classic view: under the scoreboard.
     var anchor = null;
-    ['.bc-odds', '.sb', '.scoreboard', '.kpis', '.panel'].some(function (sel) { anchor = host.querySelector(sel); return anchor && anchor.parentNode === host; });
+    ['.bcr', '.bc-odds', '.sb', '.scoreboard', '.kpis', '.panel'].some(function (sel) { anchor = host.querySelector(sel); return anchor && anchor.parentNode === host; });
     var after = anchor && anchor.parentNode === host ? anchor.nextSibling : host.firstChild;
     host.insertBefore(panel, after);
     addProps(panel, app, d);

@@ -6877,13 +6877,14 @@
             add(i === 0 ? sums.starter : sums.bullpen, p.acc, AVG_PIT);
             add(sums.staff, p.acc, AVG_PIT);
         });
+        sums.team.e = (sums.team.e || 0) + Number(side.gameErrors || 0);
     }
     function averagesNew() { return { batters: [], team: {}, starter: {}, bullpen: { name: 'Bullpen' }, staff: { name: 'Team' } }; }
     function averagesDone(sums, games) {
         function mean(row, keys) { keys.forEach(function (k) { row[k] = Math.round((row[k] || 0) / games * 100) / 100; }); return row; }
         return {
             batters: sums.batters.map(function (b) { return mean(b, AVG_BAT); }).filter(function (b) { return b.name; }),
-            team: mean(sums.team, AVG_BAT),
+            team: mean(sums.team, AVG_BAT.concat('e')),
             pitchers: [mean(sums.starter, AVG_PIT), mean(sums.bullpen, AVG_PIT)].filter(function (p) { return p.name; }),
             staff: mean(sums.staff, AVG_PIT)
         };
@@ -9692,6 +9693,7 @@
             var outs = side === 'home' && one.winner === 'home' ? 24 : 27;
             function whole(key) { return Math.round(Number(t[key] || 0)); }
             var team = { r: runs, hr: Math.min(whole('hr'), runs), bb: whole('bb'), so: whole('so') };
+            if (t.e != null) team.e = whole('e'); /* results saved before errors were averaged have none */
             team.h = Math.max(whole('h'), team.hr, runs - team.bb);
             team.rbi = Math.max(team.hr, Math.min(whole('rbi'), runs));
             team.ab = Math.max(team.h + team.so, Math.min(whole('ab'), team.h + outs));
@@ -9802,12 +9804,14 @@
             return;
         }
         var one = onePrediction(result), avg = result.averages && projectedBox(result, one);
+        var errors = avg && avg.away.team.e != null && avg.home.team.e != null;
         function sbRow(side) {
             var team = result[side];
             return '<tr class="sb-row' + (one.winner === side ? ' sb-winner' : '') + '">' +
                 '<th scope="row" class="sb-team">' + logoMarkup(team, 'sb-logo') + '<span class="sb-team-text"><strong>' + escapeHtml(team.abbreviation) + '</strong><span>' + escapeHtml(team.name) + '</span></span></th>' +
                 '<td class="sb-total sb-runs">' + one[side] + '</td>' +
-                (avg ? '<td class="sb-total">' + boxText(avg[side].team, 'h') + '</td><td class="sb-total">' + boxText(avg[side].team, 'hr') + '</td>' : '') + '</tr>';
+                (avg ? '<td class="sb-total">' + boxText(avg[side].team, 'h') + '</td>' : '') +
+                (errors ? '<td class="sb-total">' + boxText(avg[side].team, 'e') + '</td>' : '') + '</tr>';
         }
         wrap.setAttribute('data-state', 'final');
         wrap.innerHTML = '<div class="sb-topline">' +
@@ -9815,7 +9819,8 @@
             '<span class="sb-final-score">' + escapeHtml(scoreText(result, one, ', ')) + '</span></div>' +
             '<div class="sb-scroll"><table class="sb-table sb-projected" aria-label="Projected score">' +
             '<thead><tr><th class="sb-team-head">Team</th><th class="sb-total sb-runs-head" title="Projected runs">R</th>' +
-            (avg ? '<th class="sb-total" title="Projected hits">H</th><th class="sb-total" title="Projected home runs">HR</th>' : '') +
+            (avg ? '<th class="sb-total" title="Projected hits">H</th>' : '') +
+            (errors ? '<th class="sb-total" title="Projected errors">E</th>' : '') +
             '</tr></thead>' +
             '<tbody>' + sbRow('away') + sbRow('home') + '</tbody></table></div>' +
             '<dl class="sb-prediction"><div><dt>Predicted winner</dt><dd>' + escapeHtml(winnerText(result, one)) + '</dd></div>' +
@@ -10704,6 +10709,7 @@
 
     window.TMRMlbSimulator = {
         uiBuild: UI_BUILD,
+        projectedBox: projectedBox, teamColors: teamColors, teamLogoUrl: teamLogoUrl,
         state: state,
         applyPreset: applyPreset,
         simPresets: SIM_PRESETS,

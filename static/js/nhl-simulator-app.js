@@ -8,7 +8,6 @@
 
   var S = window.TMRSim;
   var el = S.el;
-  var pct = S.pct;
 
   function n1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
   function n2(v) { return (Math.round(v * 100) / 100).toFixed(2); }
@@ -105,56 +104,6 @@
       wrap.appendChild(card);
     });
     return wrap;
-  }
-
-  /* ---------- distribution charts ----------------------------------------- */
-
-  function charts(d, one) {
-    var p = d.projection;
-    var away = d.matchup.away;
-    var home = d.matchup.home;
-    var awayColor = away.color || '#38bdf8';
-    var homeColor = home.color || '#22d3ee';
-    var grid = el('div', 'chartgrid');
-
-    grid.appendChild(S.chartCard(
-      'Margin',
-      S.histogram(p.distributions.margin, {
-        title: 'Distribution of the final margin',
-        colorOf: function (b) { return b.bucket > 0 ? homeColor : awayColor; },
-        labelOf: function (b) {
-          return b.bucket > 0 ? home.abbr + ' by ' + b.bucket : away.abbr + ' by ' + Math.abs(b.bucket);
-        },
-        tickOf: function (b) {
-          if (b.bucket === 0) return 'level';
-          return b.bucket > 0 ? home.abbr + ' +' + b.bucket : away.abbr + ' +' + Math.abs(b.bucket);
-        },
-      }),
-      [{ color: awayColor, label: away.abbr + ' wins' }, { color: homeColor, label: home.abbr + ' wins' }],
-    ));
-
-    grid.appendChild(S.chartCard(
-      'Total goals',
-      S.histogram(p.distributions.total, {
-        title: 'Distribution of the combined score',
-        colorOf: function () { return '#38bdf8'; },
-        labelOf: function (b) { return b.bucket + ' goals'; },
-      }),
-      [{ color: '#38bdf8', label: 'Projected total ' + one.total }],
-    ));
-
-    grid.appendChild(S.chartCard(
-      'Over probability by total',
-      S.curve(p.distributions.totalCurve.map(function (c) { return { x: c.line, y: c.over }; }), {
-        title: 'How often the game goes over each total',
-        stroke: '#34d399',
-        labelOf: function (pt) { return 'Over ' + pt.x + ': ' + pct(pt.y, 1); },
-        tickOf: function (pt) { return String(pt.x); },
-      }),
-      [{ color: '#34d399', label: 'Goes over the line' }],
-    ));
-
-    return grid;
   }
 
   function seasonProfile(d) {
@@ -415,7 +364,7 @@
           { h: 'Range', fmt: function (r) {
             var v = r.stats[stat.id];
             return v.p10 + ' – ' + v.p90;
-          }, title: 'Tenth to ninetieth percentile' },
+          }, title: 'Likely low to high' },
           { h: 'Line', fmt: function (r) {
             var v = r.stats[stat.id];
             if (lines[r.name] === undefined) lines[r.name] = half(v.mean);
@@ -606,61 +555,6 @@
 
   function wholePct(v) { return Math.round(v * 100) + '%'; }
 
-  /** A team colour that shows on the dark page: black or navy falls back to the alternate. */
-  function visibleColor(team, side) {
-    var fallback = side === 'home' ? '#22d3ee' : '#38bdf8';
-    var lum = function (hex) {
-      var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
-      if (!m) return -1;
-      var n = parseInt(m[1], 16);
-      var c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
-        v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-      });
-      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-    };
-    if (lum(team.color) >= 0.06) return team.color;
-    if (lum(team.altColor) >= 0.06) return team.altColor;
-    return fallback;
-  }
-
-  /** How the simulated games ended, by margin, away on the left. */
-  function marginStrip(d) {
-    var p = d.projection;
-    var buckets = p.distributions && p.distributions.margin;
-    if (!buckets || !buckets.length) return null;
-    var n = p.simulations;
-    var groups = [
-      { lab: d.matchup.away.abbr + ' by 3+', test: function (m) { return m <= -3; }, side: 'away' },
-      { lab: d.matchup.away.abbr + ' by 2', test: function (m) { return m === -2; }, side: 'away' },
-      { lab: d.matchup.away.abbr + ' by 1', test: function (m) { return m === -1; }, side: 'away' },
-      { lab: d.matchup.home.abbr + ' by 1', test: function (m) { return m === 1; }, side: 'home' },
-      { lab: d.matchup.home.abbr + ' by 2', test: function (m) { return m === 2; }, side: 'home' },
-      { lab: d.matchup.home.abbr + ' by 3+', test: function (m) { return m >= 3; }, side: 'home' },
-    ];
-    groups.forEach(function (g) {
-      g.share = buckets.filter(function (b) { return g.test(b.bucket); })
-        .reduce(function (t, b) { return t + b.count; }, 0) / n;
-    });
-    var wrap = el('div', 'nhl-strip');
-    var bar = el('div', 'nhl-strip-bar');
-    var legend = el('div', 'nhl-strip-legend');
-    groups.forEach(function (g, i) {
-      var seg = el('i');
-      seg.style.flex = String(Math.max(g.share, 0.001));
-      seg.style.background = visibleColor(d.matchup[g.side], g.side);
-      seg.style.opacity = String(i === 2 || i === 3 ? 1 : (i === 1 || i === 4 ? 0.75 : 0.5));
-      seg.title = g.lab + ': ' + wholePct(g.share);
-      bar.appendChild(seg);
-      var li = el('span', '', g.lab + ' ');
-      li.appendChild(el('b', '', wholePct(g.share)));
-      legend.appendChild(li);
-    });
-    wrap.appendChild(el('div', 'k', 'How this game tends to end'));
-    wrap.appendChild(bar);
-    wrap.appendChild(legend);
-    return wrap;
-  }
-
   function projectionHero(d, one, projected, box) {
     var p = d.projection;
     var away = d.matchup.away;
@@ -669,16 +563,9 @@
       .filter(function (b) { return Math.abs(b.bucket) === 1; })
       .reduce(function (t, b) { return t + b.count; }, 0) / p.simulations;
     box.appendChild(S.predictionKpis(d, one,
-      projected ? 'Middle half ' + p.total.p25 + ' to ' + p.total.p75 : '',
+      '',
       projected ? [{ k: 'Decided by one goal', v: wholePct(oneGoal), s: wholePct(p.overtime_share) + ' reach overtime' }] : []));
     if (!projected) return;
-
-    var strip = marginStrip(d);
-    if (strip) {
-      var sp = el('div', 'panel');
-      sp.appendChild(strip);
-      box.appendChild(sp);
-    }
 
     // What the run assumed: tonight's goaltenders and who is out.
     var sg = d.matchup.starting_goalies || {};
@@ -743,12 +630,7 @@
     if (document.getElementById('nhl-hero-css')) return;
     var st = document.createElement('style');
     st.id = 'nhl-hero-css';
-    st.textContent = '.nhl-strip .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;margin-bottom:8px}'
-      + '.nhl-strip-bar{display:flex;height:18px;border-radius:9px;overflow:hidden;gap:2px}'
-      + '.nhl-strip-bar i{display:block;min-width:2px}'
-      + '.nhl-strip-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;opacity:.9}'
-      + '.nhl-strip-legend b{margin-left:2px}'
-      + '.nhl-assume .sub{margin-top:6px;line-height:1.45}'
+    st.textContent = '.nhl-assume .sub{margin-top:6px;line-height:1.45}'
       + '.nhl-market-t{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:14px}'
       + '.nhl-market-t th,.nhl-market-t td{text-align:right;padding:6px 8px;border-bottom:1px solid rgba(148,163,184,.18)}'
       + '.nhl-market-t th:first-child{text-align:left}'
@@ -814,6 +696,19 @@
       goals_against: against != null ? against : Math.round(S.means([g], 'goals_against')[0]) } }];
   }
 
+  /** The scoreboard's summary columns: the projected score, then the model's shots and power plays. */
+  function teamCols(d, one) {
+    if (one.away == null || one.home == null) return [];
+    var cols = [{ h: 'G', title: 'Goals', away: one.away, home: one.home }];
+    [['SOG', 'Shots on goal', d.matchup.projected_shots], ['PP', 'Power plays', d.matchup.projected_power_plays]].forEach(function (c) {
+      var v = c[2];
+      if (v && v.away != null && v.home != null && isFinite(v.away) && isFinite(v.home)) {
+        cols.push({ h: c[0], title: c[1], away: Math.round(v.away), home: Math.round(v.home) });
+      }
+    });
+    return cols;
+  }
+
   /** The projected box score: skaters, then the man in net. */
   function projectedBoxPanel(d, one) {
     var pd = d.result.player_distributions;
@@ -825,12 +720,15 @@
       ];
     });
     if (!wrap) return null;
-    var shots = d.matchup.projected_shots;
+    var shots = d.matchup.projected_shots, power = d.matchup.projected_power_plays;
     if (shots && isFinite(shots.away) && isFinite(shots.home)) {
       wrap.appendChild(S.kpis([
         { k: d.matchup.away.abbr + ' projected shots', v: n1(shots.away) },
         { k: d.matchup.home.abbr + ' projected shots', v: n1(shots.home) },
-      ]));
+      ].concat(power && isFinite(power.away) && isFinite(power.home) ? [
+        { k: d.matchup.away.abbr + ' power plays', v: n1(power.away) },
+        { k: d.matchup.home.abbr + ' power plays', v: n1(power.home) },
+      ] : [])));
     }
     return wrap;
   }
@@ -855,8 +753,10 @@
     box.appendChild(resultBar(app, d));
 
     var projected = p.sample_supports_projection !== false;
-    box.appendChild(S.projectionBoard(d, one,
-      d.meta.neutral_site ? 'Neutral ice' : home.name + ' at home', rosterFootnote(d)));
+    var board = S.projectionBoard(d, one,
+      d.meta.neutral_site ? 'Neutral ice' : home.name + ' at home', rosterFootnote(d));
+    board._cols = teamCols(d, one); /* the summary line on the scoreboard */
+    box.appendChild(board);
     ensureHeroCss();
     projectionHero(d, one, projected, box);
 
@@ -905,26 +805,6 @@
       } },
       { id: 'season', label: 'Season profile', build: function (node) { node.appendChild(seasonProfile(d)); } },
       { id: 'avail', label: 'Lineups', build: function (node) { node.appendChild(availability(app, d)); } },
-      { id: 'charts', label: 'Distributions', when: projected, build: function (node) {
-        node.appendChild(charts(d, one));
-        node.appendChild(el('div', 'disc',
-          'Every bar is how often that result comes up. Hover or tap a bar for its exact share.'));
-      } },
-      { id: 'range', label: 'Range of outcomes', when: projected, build: function (node) {
-        node.appendChild(S.table(
-          [{ h: 'Percentile', fmt: function (r) { return r.name; } }, { h: 'Total goals', k: 'total' }],
-          [
-            { name: '10th', total: p.total.p10 },
-            { name: '25th', total: p.total.p25 },
-            { name: '75th', total: p.total.p75 },
-            { name: '90th', total: p.total.p90 },
-          ],
-        ));
-        node.appendChild(S.kpis([
-          { k: home.abbr + ' by two or more', v: pct(p.puckline.home_minus_1_5, 0), s: 'Covers a 1.5-goal puck line' },
-          { k: away.abbr + ' by two or more', v: pct(p.puckline.away_minus_1_5, 0), s: 'Covers a 1.5-goal puck line' },
-        ]));
-      } },
     ];
     // A section with no data behind it is not offered.
     panes = panes.filter(function (t) { return t.when !== false; });

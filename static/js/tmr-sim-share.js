@@ -763,8 +763,8 @@
       var now = Date.now();
       if ((until && now > until) || now - began > 30000) { stop(); return; }
       var mlb = doc.getElementById('shareResultsButton');
-      var btn = doc.querySelector('.sb .tmr-ss-score') || (mlb && mlb.offsetParent ? mlb : null);
-      var target = btn && btn.closest('.sb, #resultCard');
+      var btn = doc.querySelector('.bcr .tmr-ss-score, .sb .tmr-ss-score') || (mlb && mlb.offsetParent ? mlb : null);
+      var target = btn && btn.closest('.bcr, .sb, #resultCard');
       if (!target || !target.getClientRects().length) return;
       var gap = target.getBoundingClientRect().top - 84; // clear of the sticky site header
       if (Math.abs(gap) <= 4) { if (!until) until = now + 8000; return; }

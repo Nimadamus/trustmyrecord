@@ -197,14 +197,6 @@
      untouched, and the media CONDITION is not scaled. */
   @media(max-width:640px){ .fld>span{font-size:.78rem;letter-spacing:.04em} }
 
-  /* ---------- chart cards ---------- */
-  .chartgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:14px}
-  .chartcard{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 15px}
-  .chartcard h3{margin:0 0 10px}
-  .chartcard svg{display:block;width:100%;height:auto;overflow:visible}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:.76rem;color:var(--mut)}
-  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
-
   /* ---------- grouped model-note cards ---------- */
   .notegrp{margin-top:8px}
   .notegrp h3{display:flex;align-items:center;gap:8px;margin:16px 0 8px}
@@ -398,14 +390,14 @@
      plus the homepage's own navbar rules, so every page renders the same bar. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
-<link rel="stylesheet" href="/static/css/tmr-nfl-game.css?v=97228d87d89b">
+<link rel="stylesheet" href="/static/css/tmr-nfl-game.css?v=ad882f06ba65">
 <!--SIM_UX--><link rel="stylesheet" href="/static/css/tmr-sim-ux.css?v=f70e7f2b899b"><script defer src="/static/js/tmr-sim-ux.js?v=701abf8a8268"></script><!--/SIM_UX-->
-<!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=1c69e4199815"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nfl');function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-broadcast.js?v=c6576c9b4266"></script><!--/SIM_BC-->
+<!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=8c0f9ae94140"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nfl');function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-broadcast.js?v=c3a16b49b2de"></script><!--/SIM_BC-->
 <!--SIM_A11Y--><style>.simux-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}html.simbc :is(a,button,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid #2fe0ff;outline-offset:2px}html.simbc main :is(p,li) a:not([class]){text-decoration:underline;text-underline-offset:2px}html.simbc .simcrumb,html.simbc main>nav[aria-label="Breadcrumb"]{opacity:.9}</style><script defer src="/static/js/tmr-sim-a11y.js?v=0e86cff426c8"></script><!--/SIM_A11Y-->
 
 <!-- TMR_SIM_SHARE -->
 <link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=ecfba9b06d6f">
-<script defer src="/static/js/tmr-sim-share.js?v=6e0c52158302"></script>
+<script defer src="/static/js/tmr-sim-share.js?v=6a1ffd5a2bc8"></script>
 </head>
 <body class="tmr-ds-shell tmr-ds--dark"><a class="simux-skip" href="#simux-main">Skip to main content</a>
 <!-- NFL_SIM_CLS_20261030: tmr-ds-nav.js inserts the shared header as body.firstChild from a
@@ -557,9 +549,9 @@
   <ol>
     <li>Choose <b>Weekly Schedule</b> and tap a game, or choose <b>Custom Matchup</b> and pick any two teams.</li>
     <li>Set your <b>venue / home field</b>, and <b>kickoff window</b>.</li>
-    <li>Read the <b>projected score</b>, <b>win probability</b>, model spread, projected total, distribution charts, and margin and total ranges.</li>
+    <li>Read the <b>projected score</b>, <b>win probability</b>, model spread and projected total.</li>
     <li>Open the <b>Projected Box Score</b> tab for player statistics, and the <b>Rosters &amp; injuries</b> tab to see expected starters and inactives.</li>
-    <li>Use <b>Simulate again</b> to run a fresh variation with the same teams, count, venue and kickoff window.</li>
+    <li>Use <b>Run Again</b> to run a fresh projection with the same teams, venue and kickoff window.</li>
   </ol>
 
   <!-- NFL_SERVED:start -->
@@ -1699,18 +1691,6 @@ function simulateAgain(){
 }
 
 /* ============================ SVG chart helpers (from real sim data) ============================ */
-function svgWinDonut(homeP,homePct,hAbbr,aAbbr){
-  const R=54,C=2*Math.PI*R,cx=70,cy=70;
-  const hlen=C*homeP;
-  const hc=col(hAbbr),ac=col(aAbbr);
-  return `<svg viewBox="0 0 140 140" role="img" aria-label="Win probability donut">
-    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${ac}" stroke-width="18"/>
-    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${hc}" stroke-width="18"
-      stroke-dasharray="${hlen.toFixed(1)} ${(C-hlen).toFixed(1)}" stroke-dashoffset="${(C*0.25).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="butt"/>
-    <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="22" font-weight="800" fill="#e8eef7" font-family="ui-monospace,monospace">${homePct}%</text>
-    <text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="10" fill="#94a3b8">${esc(hAbbr)} win</text>
-  </svg>`;
-}
 /* The average projection to one decimal: the mean total of the simulated games split by the
    calibrated margin, so the two teams add up to the total and agree with the win chance. */
 function avgProjection(p){
@@ -1744,9 +1724,6 @@ function shareReady(){
   if(window.TMRSimShare||document.readyState==='complete')return Promise.resolve();
   return new Promise(ok=>{document.addEventListener('DOMContentLoaded',ok,{once:true});window.addEventListener('load',ok,{once:true})});
 }
-function chartCard(title,svg,legend){
-  const c=el('div','chartcard');c.innerHTML=`<h3>${esc(title)}</h3>${svg}${legend||''}`;return c;
-}
 
 /* ============================ render result ============================ */
 function renderResult(out,d){
@@ -1755,7 +1732,6 @@ function renderResult(out,d){
   const g=d.game,p=d.projection,env=d.environment;
   const hAbbr=g.home_abbr||abbrOf(g.home),aAbbr=g.away_abbr||abbrOf(g.away);
   const homeWP=p.win_probability.home,awayWP=p.win_probability.away;
-  const nSims=fmtN(d.meta.simulations);
   /* SIM_ONE_PREDICTION_20261207: the headline, the score, the win probability, the spread and the
      total are one prediction. The sampled game in the response is only used to check that a
      replayed link is the same run. */
@@ -1763,7 +1739,6 @@ function renderResult(out,d){
   const one=onePrediction(p,aAbbr,hAbbr);
   /* SHARE_YOUR_TAKE_20260927: static/js/tmr-take.js places its composer after this container. */
   try{document.dispatchEvent(new CustomEvent('tmr:sim-result',{detail:{sport:'nfl',away:{name:g.away,abbr:aAbbr},home:{name:g.home,abbr:hAbbr},away_wp:one.win.away/100,home_wp:one.win.home/100,winner:one.winner,simulations:d.meta&&d.meta.simulations,game_id:g.id||g.game_id||null,anchor:out}}))}catch(e){}
-  const byTxt=v=>{if(v==null||!Number.isFinite(+v))return 'n/a';const n=Math.round(Math.abs(+v)*10)/10;return n<0.05?'even':`${+v>0?hAbbr:aAbbr} by ${n}`};
   const favAbbr=one.abbr||hAbbr;
   const headTxt=!one.abbr?'Even game':`Predicted winner: ${one.abbr}${one.margin?' by '+one.margin:''}`;
   const mh=el('section','mh');mh.id='simHeadline';mh.setAttribute('aria-labelledby','resultHeading');
@@ -1851,12 +1826,11 @@ function renderResult(out,d){
   out.appendChild(mh);
 
   /* ---- summary cards. The headline above already carries the score, the
-     margin, the win probability and the simulation count. ---- */
+     margin and the win probability. ---- */
   const k=el('div','kpis');
   const cards=[
     one.spread?`<div class="kpi"><div class="k">Model spread</div><div class="v">${esc(one.spread)}</div><div class="s">projected margin</div></div>`:'',
     `<div class="kpi"><div class="k">Projected total</div><div class="v">${nz(one.total)}</div><div class="s">combined points</div></div>`,
-    p.confidence_range?`<div class="kpi"><div class="k">Margin range</div><div class="v" style="font-size:1.05rem"><span style="white-space:nowrap">${esc(byTxt(p.confidence_range.margin_low))}</span> <span style="white-space:nowrap">to ${esc(byTxt(p.confidence_range.margin_high))}</span></div><div class="s">8 in 10 games land here</div></div>`:'',
     env?`<div class="kpi"><div class="k">Venue</div><div class="v" style="font-size:1.05rem">${esc(env.neutral?'Neutral':(hAbbr+' home'))}</div><div class="s">${esc(env.kickoff_window_label)} · ${env.indoor?'indoor':'outdoor'}</div></div>`:'',
     d.market&&d.market.spread?(()=>{const hl=d.market.spread.home_line!=null?d.market.spread.home_line:-d.market.spread.line;return `<div class="kpi"><div class="k">${esc(hAbbr)} covers ${hl>0?'+':''}${hl}</div><div class="v">${pct(d.market.spread.home_cover_prob)}</div><div class="s">vs ${d.market.source==='current'?'current line'+(d.market.book?' ('+esc(d.market.book)+')':''):'closing line'}</div></div>`})():'',
     d.market&&d.market.total?`<div class="kpi"><div class="k">Over ${d.market.total.line}</div><div class="v">${pct(d.market.total.over_prob)}</div><div class="s">model total ${nz(one.total)} vs ${d.market.source==='current'?'current':'closing'} ${d.market.total.line}</div></div>`:'',
@@ -1864,46 +1838,6 @@ function renderResult(out,d){
   ].filter(Boolean);
   k.innerHTML=cards.join('');
   out.appendChild(k);
-
-  /* ---- what kind of game, across every simulation ----
-     How often the matchup lands in each kind of game, and on the two margins this
-     sport keeps landing on: across 2010-2025, a margin of exactly 3 is 14.5% of
-     regular-season games and 3 or 7 together are close to a quarter of them. */
-  if(p.margin_shape){
-    const sh=p.margin_shape;
-    const band=el('div','kpis');
-    band.innerHTML=[
-      `<div class="kpi"><div class="k">One-score game</div><div class="v">${pct(sh.one_score)}</div><div class="s">decided by 8 or less</div></div>`,
-      `<div class="kpi"><div class="k">Blowout</div><div class="v">${pct(sh.blowout)}</div><div class="s">17 points or more</div></div>`,
-      `<div class="kpi"><div class="k">Decided by exactly 3</div><div class="v">${pct(sh.exactly_3)}</div><div class="s">the most common NFL margin</div></div>`,
-      `<div class="kpi"><div class="k">Decided by exactly 7</div><div class="v">${pct(sh.exactly_7)}</div><div class="s">the second most common</div></div>`,
-      sh.tie_in_regulation>0?`<div class="kpi"><div class="k">Tied in regulation</div><div class="v">${pct(sh.tie_in_regulation,2)}</div><div class="s">before overtime</div></div>`:'',
-    ].filter(Boolean).join('');
-    const lead=el('p','muted');
-    lead.style.cssText='margin:16px 0 0;font-size:.86rem';
-    lead.textContent='How close the model expects this game to be.';
-    out.appendChild(lead);
-    out.appendChild(band);
-  }
-
-  /* ---- charts (from real sim output) ---- */
-  const charts=el('div','chartgrid');
-  charts.appendChild(chartCard('Win probability',svgWinDonut(homeWP,one.win.home,hAbbr,aAbbr),
-    `<div class="legend"><span><i style="background:${col(hAbbr)}"></i>${esc(hAbbr)} ${one.win.home}%</span><span><i style="background:${col(aAbbr)}"></i>${esc(aAbbr)} ${one.win.away}%</span></div>`));
-  if(p.distributions&&p.distributions.margin&&p.distributions.margin.length){
-    const spreadLine=d.market&&d.market.spread&&d.market.spread.line!=null?d.market.spread.line:null;
-    charts.appendChild(chartCard('Margin of victory ('+hAbbr+' minus '+aAbbr+')',svgHist(p.distributions.margin,{
-      kind:'margin',pct:p.percentiles&&p.percentiles.margin,projected:one.gap,line:spreadLine,
-      posColor:visCol(hAbbr),negColor:visCol(aAbbr),hAbbr,aAbbr,nSims}),
-      `<div class="legend"><span><i style="background:${visCol(hAbbr)}"></i>${esc(hAbbr)} wins</span><span><i style="background:${visCol(aAbbr)}"></i>${esc(aAbbr)} wins</span><span>middle half: ${nz(p.percentiles.margin.p25)} to ${nz(p.percentiles.margin.p75)}</span></div>`));
-  }
-  if(p.distributions&&p.distributions.total&&p.distributions.total.length){
-    const totalLine=d.market&&d.market.total&&d.market.total.line!=null?d.market.total.line:null;
-    charts.appendChild(chartCard('Total points',svgHist(p.distributions.total,{
-      kind:'total',pct:p.percentiles&&p.percentiles.total,projected:Number(one.total),line:totalLine,nSims}),
-      `<div class="legend"><span>middle half: ${nz(p.percentiles.total.p25)} to ${nz(p.percentiles.total.p75)}</span>${totalLine!=null?`<span>market total ${esc(totalLine)}</span>`:''}</div>`));
-  }
-  out.appendChild(charts);
 
   /* ---- tabs ---- */
   const tp=el('div','panel');
@@ -2014,22 +1948,19 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
     return;
   }
   if(id==='proj'){
-    /* Every player's projected line: the middle outcome, the range around it and how often each
-       milestone is reached, from the same run as the projected score above. */
+    /* Every player's projected line and the chance of each milestone, from the same run as the
+       projected score above. The totals row is what the scoreboard shows. */
     const bx=d.box_score;
     if(!bx||bx.unavailable||!bx.projections){body.appendChild(Object.assign(el('div','unavail'),{textContent:'Player projections unavailable for this matchup.'}));return}
     const lead=el('p','muted');
-    lead.style.cssText='margin:0 0 14px;font-size:.88rem';
-    lead.innerHTML='<b>Range</b> is the tenth to ninetieth percentile: '
-      +'eight runs in ten land inside it, one below, one above. <b>Median</b> is the middle outcome, which is not the same as the average '
-      +'and is the more honest single number for a stat with a long tail. Milestone columns are how often that line was cleared, '
-      +'not a prediction that it will be.';
+    lead.style.cssText='margin:0 0 16px;font-size:1rem';
+    lead.textContent='Each player\'s projected line. The percentage columns are the chance of reaching that mark.';
     body.appendChild(lead);
     const pctTxt=(v)=>v==null?'':(v<=0?'':(v*100).toFixed(0)+'%');
     for(const [side,abbr,name] of [['away',aAbbr,g.away],['home',hAbbr,g.home]]){
       const rows=bx.projections[side];
       if(!rows||!rows.length)continue;
-      const sec=el('div');sec.style.marginBottom='18px';
+      const sec=el('div','nflbx');sec.style.marginBottom='18px';
       const hd=el('div','team');hd.style.marginBottom='6px';
       hd.appendChild(teamMark(abbr,26));
       hd.appendChild(Object.assign(el('span','nm'),{textContent:name}));
@@ -2042,7 +1973,7 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
       const mile=[['p300_pass','300+ pass'],['p2_pass_td','2+ pass TD'],['p100_rush','100+ rush'],['p100_rec','100+ rec'],['anytime_td','Any TD']]
         .filter(m=>rows.some(r=>r.milestones&&r.milestones[m[0]]>0));
       const head=['Player','Pos'];
-      cols.forEach(c=>{head.push(c[1]+' (median)');head.push(c[1]+' range');});
+      cols.forEach(c=>head.push(c[1]));
       if(rows.some(r=>r.rec>0))head.push('Rec');
       mile.forEach(m=>head.push(m[1]));
       const showRec=rows.some(r=>r.rec>0);
@@ -2051,13 +1982,12 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
         cols.forEach(c=>{
           const v=r[c[0]]||{};
           // A quarterback has no receiving line and a receiver has no passing
-          // one. Printing 0 and a 0-0 range for those reads as a projection of
+          // one. Printing 0 for those reads as a projection of
           // zero rather than as "this player does not do this".
           const none=!(v.p90>0)&&!(v.mean>0);
-          line.push(none?'':String(v.p50));
-          line.push(none?'':(v.p10+' to '+v.p90));
+          line.push(none?'':String(Math.round(v.mean)));
         });
-        if(showRec)line.push(r.rec>0?String(Math.round(r.receptions&&r.receptions.p50!=null?r.receptions.p50:r.rec)):'');
+        if(showRec)line.push(r.rec>0?String(Math.round(r.rec)):'');
         mile.forEach(m=>line.push(pctTxt(r.milestones&&r.milestones[m[0]])));
         return line;
       });
@@ -2065,11 +1995,12 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
       // reorder -- who catches the most, who is likeliest to score -- and
       // re-sorting is cheaper than making them read it twice.
       sec.appendChild(sortableTable(head,body2,2));
+      if(cols.length)sec.appendChild(Object.assign(el('p','boxtotals'),{textContent:abbr+' totals: '+cols.filter(c=>c[0]!=='rec_yards').map(c=>c[1].toLowerCase().replace(' yds',' yards')+' '+teamYards(d,side,c[0])).join(', ')}));
       body.appendChild(sec);
     }
     const note=el('div','callout');
-    note.innerHTML='<span style="font-size:1.1rem;line-height:1">📊</span><span>These are model projections from simulated games, not a forecast of any '
-      +'individual performance, and they move as depth charts and availability do. A player who is ruled out is excluded entirely rather than '
+    note.innerHTML='<span style="font-size:1.1rem;line-height:1">📊</span><span>These are model projections, and they move as depth charts '
+      +'and availability do. A player who is ruled out is excluded entirely rather than '
       +'projected at zero.</span>';
     body.appendChild(note);
     return;
@@ -2594,7 +2525,7 @@ async function simHandleSavedId(hadResume){
 /* ============================================================================
    NFL SIMULATOR UPGRADE                                     NFL_SIM_UPGRADE_20261001
    ----------------------------------------------------------------------------
-   What if absences, player prop ranges, distribution charts, headshots, a
+   What if absences, player prop ranges, headshots, a
    shareable result card and a client side scenario comparison. Every piece
    reads optional API fields (scenario, player_props, projections[].espn_id,
    GET /players) and quietly stays out of the way when an older API omits them.
@@ -2603,14 +2534,6 @@ const MINUS='−';
 const sgn=(v,d=1)=>{if(v==null||!Number.isFinite(+v))return 'n/a';const n=Math.round(+v*10**d)/10**d;return n>0?'+'+n:(n<0?MINUS+Math.abs(n):'0')};
 const numTxt=v=>{if(v==null||!Number.isFinite(+v))return 'n/a';return +v<0?MINUS+Math.abs(+v):String(+v)};
 
-/* A team color that stays visible on the page background: very dark primaries
-   (GB, CHI, LV, NE...) are lifted toward white for chart marks only. */
-function visCol(abbr){
-  const h=col(abbr).replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
-  const mx=Math.max(r,g,b);if(mx>=120)return col(abbr);
-  const t=Math.min(0.6,0.3+(120-mx)/400);const m=v=>Math.round(v+(255-v)*t).toString(16).padStart(2,'0');
-  return '#'+m(r)+m(g)+m(b);
-}
 /* Bind the visitor's ruled out players to ONE matchup and put them on the query. */
 function whatIfParam(q,key){
   if(STATE.outKey==='*')STATE.outKey=key;
@@ -2715,61 +2638,6 @@ function espnIdFor(d,name){
   return hit?hit.espn_id:null;
 }
 
-/* ---------------------------------------------------------------- charts
-   Histogram of the simulated games. Bars are trimmed to the 0.5th to 99.5th
-   percentile so a single 60 point blowout does not squash the chart; every
-   bar carries its own tooltip and the chart has a text summary for screen
-   readers. Colors come from tokens or team colors, never a fixed theme. */
-let HIST_SEQ=0;
-function svgHist(bins,opt){
-  opt=opt||{};
-  if(!bins||!bins.length)return '';
-  const tot=bins.reduce((s,b)=>s+(+b.p||0),0)||1;
-  let acc=0,lo=0,hi=bins.length-1;
-  for(let i=0;i<bins.length;i++){acc+=bins[i].p/tot;if(acc<0.005)lo=i+1}
-  acc=0;for(let i=bins.length-1;i>=0;i--){acc+=bins[i].p/tot;if(acc<0.005)hi=i-1}
-  if(hi<=lo){lo=0;hi=bins.length-1}
-  const B=bins.slice(lo,hi+1);
-  const W=460,H=170,pl=8,pr=8,pt=16,pb=26;
-  const n=B.length,bw=(W-pl-pr)/n,maxP=Math.max(...B.map(b=>b.p))||1;
-  const xOf=v=>{const x0=B[0].x;return pl+(v-x0)*bw+bw/2};
-  const inRange=v=>v!=null&&Number.isFinite(+v)&&v>=B[0].x&&v<=B[n-1].x;
-  const id='h'+(++HIST_SEQ);
-  const pc=opt.pct||{};
-  let s='';
-  if(inRange(pc.p25)&&inRange(pc.p75))s+=`<rect class="band" x="${(xOf(pc.p25)-bw/2).toFixed(1)}" y="${pt}" width="${(xOf(pc.p75)-xOf(pc.p25)+bw).toFixed(1)}" height="${H-pb-pt}"/>`;
-  for(const b of B){
-    const h=(b.p/maxP)*(H-pb-pt);const x=pl+(b.x-B[0].x)*bw;const y=H-pb-h;
-    let fill='var(--accent2)';
-    if(opt.kind==='margin')fill=b.x>0?(opt.posColor||'var(--accent)'):(b.x<0?(opt.negColor||'var(--accent2)'):'var(--dim)');
-    const lab=opt.kind==='margin'
-      ?(b.x===0?'Tie in regulation':(b.x>0?`${opt.hAbbr} by ${b.x}`:`${opt.aAbbr} by ${-b.x}`))
-      :`${b.x} total points`;
-    s+=`<rect class="b" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0.8,bw-0.8).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="1" fill="${fill}" opacity="0.88"><${"title"}>${esc(lab)}: ${(b.p/tot*100).toFixed(1)}%</${"title"}></rect>`;
-  }
-  s+=`<line class="axl" x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}"/>`;
-  // ticks every 7 for margins (the football number), every 10 for totals
-  const step=opt.kind==='margin'?7:10;
-  const t0=Math.ceil(B[0].x/step)*step;
-  for(let v=t0;v<=B[n-1].x;v+=step){const x=xOf(v);s+=`<line class="axl" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${H-pb}" y2="${H-pb+4}"/><text class="ax" x="${x.toFixed(1)}" y="${H-pb+15}" text-anchor="middle">${opt.kind==='margin'&&v>0?'+'+v:numTxt(v)}</text>`}
-  const marks=[];
-  if(opt.kind==='margin'&&inRange(0))marks.push({x:0,label:'tie',c:'var(--mut)'});
-  if(inRange(opt.projected))marks.push({x:opt.projected,label:'projected',c:'var(--good)'});
-  if(inRange(opt.line))marks.push({x:opt.line,label:'market',c:'var(--warn)'});
-  // keep labels legible: a label that would sit on top of an earlier one drops
-  // to a second row, and is left off only when both rows are taken there
-  const rows=[[],[]];
-  for(const m of marks){const x=xOf(m.x);
-    s+=`<line class="mk" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${pt}" y2="${H-pb}" stroke="${m.c}"/>`;
-    const r=rows.findIndex(R=>!R.some(u=>Math.abs(u-x)<34));
-    if(r>=0){rows[r].push(x);s+=`<text class="mkt" x="${x.toFixed(1)}" y="${r===0?pt-4:pt+8}" text-anchor="middle" fill="${m.c}">${esc(m.label)}</text>`}}
-  const title=opt.kind==='margin'?'Margin of victory':'Total points';
-  const desc=opt.kind==='margin'
-    ?`Projected margin ${sgn(opt.projected,1)} for ${opt.hAbbr}. Half of the simulated games fall between ${numTxt(pc.p25)} and ${numTxt(pc.p75)}; 90% between ${numTxt(pc.p05)} and ${numTxt(pc.p95)}.${opt.line!=null?' Market line '+numTxt(opt.line)+'.':''}`
-    :`Projected total ${numTxt(opt.projected)}. Half of the simulated games fall between ${numTxt(pc.p25)} and ${numTxt(pc.p75)} points; 90% between ${numTxt(pc.p05)} and ${numTxt(pc.p95)}.${opt.line!=null?' Market total '+numTxt(opt.line)+'.':''}`;
-  return `<svg class="hist" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="${id}t ${id}d"><${"title"} id="${id}t">${esc(title)}</${"title"}><desc id="${id}d">${esc(desc)}</desc>${s}</svg><p class="sr-only">${esc(desc)}</p>`;
-}
-
 /* ---------------------------------------------------------------- props
    d.player_props when the API sends it; otherwise the same roles rebuilt from
    box_score.projections (no passing TD or reception ranges in that case). */
@@ -2789,18 +2657,27 @@ function propsFromResult(d,side,abbr){
 }
 const PROP_LABEL={pass_yds:'Pass yds',pass_td:'Pass TD',rush_yds:'Rush yds',rec_yds:'Rec yds',receptions:'Receptions'};
 const PROP_SCALE={pass_yds:420,pass_td:5,rush_yds:160,rec_yds:160,receptions:12};
+/* The player's projection: the same average the projected box score prints. */
+const propMid=v=>!v?null:v.mean!=null?v.mean:v.median;
+/* One team's yards: the sum of the player lines printed in the projected box score. */
+function teamYards(d,side,key){
+  const rows=d.box_score&&!d.box_score.unavailable&&d.box_score.projections&&d.box_score.projections[side];
+  if(!rows||!rows.length)return null;
+  return rows.reduce((t,r)=>t+(r[key]&&Number.isFinite(+r[key].mean)?Math.round(+r[key].mean):0),0);
+}
 function propRow(key,v){
-  if(!v||v.median==null)return '';
+  if(!v||propMid(v)==null)return '';
+  const mid=Math.round(propMid(v)*(key==='pass_td'||key==='receptions'?10:1))/(key==='pass_td'||key==='receptions'?10:1);
   if(!(v.high>0)&&!(v.mean>0))return '';
   const S=Math.max(PROP_SCALE[key]||100,v.high||0);
   const pos=x=>Math.max(0,Math.min(100,(Math.max(0,x)/S)*100));
   return `<div class="row"><span class="k">${PROP_LABEL[key]||key}</span>`
-    +`<span class="rbar" role="img" aria-label="${esc(PROP_LABEL[key])} range ${numTxt(v.low)} to ${numTxt(v.high)}, median ${numTxt(v.median)}"><i style="left:${pos(v.low).toFixed(1)}%;width:${Math.max(1.5,pos(v.high)-pos(v.low)).toFixed(1)}%"></i><b style="left:calc(${pos(v.median).toFixed(1)}% - 1.5px)"></b></span>`
-    +`<span class="v">${numTxt(v.median)} <small>${numTxt(v.low)} to ${numTxt(v.high)}</small></span></div>`;
+    +`<span class="rbar" role="img" aria-label="${esc(PROP_LABEL[key])} range ${numTxt(v.low)} to ${numTxt(v.high)}, projected ${numTxt(mid)}"><i style="left:${pos(v.low).toFixed(1)}%;width:${Math.max(1.5,pos(v.high)-pos(v.low)).toFixed(1)}%"></i><b style="left:calc(${pos(mid).toFixed(1)}% - 1.5px)"></b></span>`
+    +`<span class="v">${numTxt(mid)} <small>${numTxt(v.low)} to ${numTxt(v.high)}</small></span></div>`;
 }
 function renderPropsTab(body,d,g,hAbbr,aAbbr){
   const lead=el('p','muted');lead.style.cssText='margin:0 0 12px;font-size:.88rem';
-  lead.innerHTML='The middle number is the <b>median</b> across the simulated games; the bar spans the 10th to 90th percentile, so eight games in ten land inside it.';
+  lead.innerHTML='The large number is the player\'s projection. The bar shows the likely range around it.';
   body.appendChild(lead);
   let any=false;
   for(const [side,abbr,name] of [['away',aAbbr,g.away],['home',hAbbr,g.home]]){
@@ -2818,7 +2695,7 @@ function renderPropsTab(body,d,g,hAbbr,aAbbr){
     body.appendChild(grid);
   }
   if(!any){body.innerHTML='';body.appendChild(Object.assign(el('div','unavail'),{textContent:'Player props are not available for this matchup.'}));return}
-  const note=el('div','callout');note.innerHTML='<span style="font-size:1.1rem;line-height:1">🎯</span><span>Model ranges from simulated games, not betting advice. Players ruled out, on the injury report or in your what if, are left out and their work goes to the next player on the depth chart.</span>';
+  const note=el('div','callout');note.innerHTML='<span style="font-size:1.1rem;line-height:1">🎯</span><span>Model projections, not betting advice. Players ruled out, on the injury report or in your what if, are left out and their work goes to the next player on the depth chart.</span>';
   body.appendChild(note);
 }
 
@@ -2853,7 +2730,7 @@ function whatIfPanel(d,ctx){
   const draw=(P)=>{
     body.innerHTML='';
     const lead=el('p','muted');lead.style.cssText='margin:10px 0 0;font-size:.86rem';
-    lead.textContent='Tap players to rule them out, then rerun. The same simulated seed is used, so the change you see comes from the absences. Players already out on the injury report are marked and left out automatically.';
+    lead.textContent='Tap players to rule them out, then rerun. Everything else stays the same, so the change you see comes from the absences. Players already out on the injury report are marked and left out automatically.';
     body.appendChild(lead);
     const cols=el('div','cols');
     for(const sideKey of ['away','home']){
@@ -2927,9 +2804,10 @@ function scenarioBanner(d){
 function resultSummary(d,ctx){
   const {g,p,hAbbr,aAbbr,homeWP,awayWP}=ctx,one=onePrediction(p,aAbbr,hAbbr);
   const props=[...propsFromResult(d,'away',aAbbr),...propsFromResult(d,'home',hAbbr)];
+  const whole=v=>v==null?null:Math.round(v);
   const qbs=props.filter(x=>x.role==='QB');
-  const rb=props.filter(x=>x.role==='RB').sort((a,b)=>((b.props.rush_yds||{}).median||0)-((a.props.rush_yds||{}).median||0))[0];
-  const rc=props.filter(x=>x.props&&x.props.rec_yds&&x.role!=='RB'&&x.role!=='QB').sort((a,b)=>(b.props.rec_yds.median||0)-(a.props.rec_yds.median||0))[0];
+  const rb=props.filter(x=>x.role==='RB').sort((a,b)=>(propMid(b.props.rush_yds)||0)-(propMid(a.props.rush_yds)||0))[0];
+  const rc=props.filter(x=>x.props&&x.props.rec_yds&&x.role!=='RB'&&x.role!=='QB').sort((a,b)=>(propMid(b.props.rec_yds)||0)-(propMid(a.props.rec_yds)||0))[0];
   return {
     id:String(Date.now())+Math.random().toString(36).slice(2,6),ts:Date.now(),
     matchup:`${aAbbr} @ ${hAbbr}`,away:aAbbr,home:hAbbr,awayName:g.away,homeName:g.home,
@@ -2940,9 +2818,9 @@ function resultSummary(d,ctx){
     totalLine:d.market&&d.market.total?d.market.total.line:null,
     coverProb:d.market&&d.market.spread?d.market.spread.home_cover_prob:null,
     overProb:d.market&&d.market.total?d.market.total.over_prob:null,
-    qbs:qbs.map(q=>({name:q.name,team:q.team,v:(q.props.pass_yds||{}).median})),
-    rb:rb?{name:rb.name,team:rb.team,v:rb.props.rush_yds.median}:null,
-    rec:rc?{name:rc.name,team:rc.team,v:rc.props.rec_yds.median}:null,
+    qbs:qbs.map(q=>({name:q.name,team:q.team,v:whole(propMid(q.props.pass_yds))})),
+    rb:rb?{name:rb.name,team:rb.team,v:whole(propMid(rb.props.rush_yds))}:null,
+    rec:rc?{name:rc.name,team:rc.team,v:whole(propMid(rc.props.rec_yds))}:null,
     sims:d.meta&&d.meta.simulations,seed:d.meta&&d.meta.seed,url:shareUrl()
   };
 }
@@ -3047,7 +2925,7 @@ boot().then(installSimGate,installSimGate);
 </script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=a7f115cf460a"></script><script src="/static/js/tmr-ds-nav.e275fac5bbcd.js"></script>
   <script defer src="/static/js/sim-board-match.js?v=ff17b76659d9"></script>
-  <script defer src="/static/js/tmr-nfl-game.js?v=29a5e9b4b679"></script><script defer src="/static/js/tmr-sim-bettor.js?v=9949bb5d65b4"></script>
+  <script defer src="/static/js/tmr-nfl-game.js?v=29a5e9b4b679"></script><script defer src="/static/js/tmr-sim-bettor.js?v=e95951de811f"></script>
   <script defer src="/static/js/pick-progress-nudge.js?v=d83b51180b6b"></script>
   <script defer src="/static/js/first-pick-onboarding.js?v=73dc762988a9"></script>
     <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>

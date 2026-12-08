@@ -314,34 +314,263 @@
     global.requestAnimationFrame(step);
   }
 
-  /* The one pair of win probabilities, whole percents: the same numbers as the board. */
-  function oddsBand(aName, hName, win) {
-    var box = el('div', 'bc-odds');
-    var row = el('div', 'bc-odds-row');
-    row.appendChild(el('div', 'pc', win.away + '%'));
-    var bar = el('div', 'bar');
-    bar.setAttribute('role', 'img');
-    bar.setAttribute('aria-label', aName + ' ' + win.away + '%, ' + hName + ' ' + win.home + '%');
-    var ab = el('span', 'a'); ab.style.width = win.away + '%';
-    var hb = el('span', 'h'); hb.style.width = win.home + '%';
-    bar.appendChild(ab); bar.appendChild(hb);
-    row.appendChild(bar);
-    row.appendChild(el('div', 'pc', win.home + '%'));
-    box.appendChild(row);
-    box.appendChild(el('div', 'bc-cap', 'Win probability'));
-    return box;
+  /* ---------- the results board ------------------------------------------ */
+  /* SIM_RESULTS_BOARD_20261208. One board for all four sports: the matchup, the
+     projected final, the win probability, the spread and total, a few team
+     numbers and the actions. Every value is handed in from the run itself; a
+     value the run does not have is left out. */
+
+  function rgbOf(c) {
+    var v = parseInt(hexOf(c).slice(1), 16);
+    return [v >> 16, (v >> 8) & 255, v & 255];
+  }
+  function hexFrom(p) {
+    return '#' + p.map(function (x) { return ('0' + Math.max(0, Math.min(255, Math.round(x))).toString(16)).slice(-2); }).join('');
+  }
+  /* A deep club colour under stadium lights: same hue, brightest channel raised. */
+  function lit(c) {
+    var p = rgbOf(c), top = Math.max(p[0], p[1], p[2]);
+    if (top >= 200 || !top) return hexOf(c);
+    return hexFrom(p.map(function (x) { return x * 205 / top; }));
+  }
+  /* The same colour as text on navy: mixed toward white until it reads. */
+  function inkOf(c) {
+    var p = rgbOf(c), top = Math.max(p[0], p[1], p[2], 1);
+    p = p.map(function (x) { return x * 255 / top; });
+    for (var i = 0; i < 12 && lum(hexFrom(p)) < 135; i += 1) p = p.map(function (x) { return x + (255 - x) * 0.14; });
+    return hexFrom(p);
+  }
+  function apart(a, b) {
+    var p = rgbOf(a), q = rgbOf(b);
+    return Math.sqrt(Math.pow(p[0] - q[0], 2) + Math.pow(p[1] - q[1], 2) + Math.pow(p[2] - q[2], 2));
+  }
+  /* A side's usable colours, best first. Near black and near white are no team's light. */
+  function palette(list) {
+    var good = [], dim = [];
+    (list || []).forEach(function (c) {
+      if (lum(hexOf(c)) < 0) return;
+      var p = rgbOf(c), top = Math.max(p[0], p[1], p[2]), low = Math.min(p[0], p[1], p[2]);
+      if (low > 225) return;
+      if (top >= 105 && (top - low > 40 || top >= 150)) good.push(lit(c));
+      else if (top - low > 20) dim.push(lit(c));
+    });
+    return good.concat(dim);
+  }
+  function sideColours(a, h) {
+    var silver = '#b9c8dc';
+    var home = palette(h)[0] || '#1f8fff';
+    var away = palette(a).concat([silver, '#1f8fff']).filter(function (c) { return apart(c, home) >= 110; })[0];
+    return { away: away, home: home };
   }
 
-  function afterBar(again, stage) {
-    var bar = el('div', 'bc-after');
-    var a = el('button', 'bc-again', 'Run again');
-    a.type = 'button';
-    a.addEventListener('click', again);
-    var t = el('button', 'bc-try', 'Try another matchup');
-    t.type = 'button';
-    t.addEventListener('click', function () { goTo(stage.node); stage.picker.flow(); });
-    bar.appendChild(a); bar.appendChild(t);
-    return bar;
+  var ICON = {
+    trophy: '<path d="M7 3h10v2h4v3a5 5 0 0 1-4.6 5A5.6 5.6 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5.6 5.6 0 0 1 7.6 13 5 5 0 0 1 3 8V5h4V3Zm0 4H5v1a3 3 0 0 0 2 2.8V7Zm10 3.8A3 3 0 0 0 19 8V7h-2v3.8Z" fill="currentColor"/>',
+    scales: '<path d="M12 3v17M7 20.5h10M4 7h16M6 7l-3.5 7.5h7L6 7Zm12 0-3.5 7.5h7L18 7ZM2.5 14.5a3.5 2.6 0 0 0 7 0m5 0a3.5 2.6 0 0 0 7 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+    rise: '<path d="M4 20v-5h3v5H4Zm5 0v-8h3v8H9Zm5 0v-6h3v6h-3Zm5 0V9h3v11h-3Z" fill="currentColor"/><path d="m3 11 6-5 4 3 7-6m-4.5 0H20v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    bars: '<path d="M3 20v-7h4v7H3Zm7 0V9h4v11h-4Zm7 0V4h4v16h-4Z" fill="currentColor"/>',
+    next: '<path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+    again: '<path d="M20 11a8 8 0 0 0-14.6-3.5M4 13a8 8 0 0 0 14.6 3.5M5 3v5h5m9 13v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    share: '<path d="m8.5 10.7 7-4m-7 6.6 7 4" stroke="currentColor" stroke-width="2"/><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="5.5" r="2.8"/><circle cx="18" cy="18.5" r="2.8"/></g>',
+    plus: '<path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+  };
+  function icon(name) {
+    var s = el('span', 'bcr-ic');
+    s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<svg viewBox="0 0 24 24" focusable="false">' + ICON[name] + '</svg>';
+    return s;
+  }
+  /* The version drawn for dark backgrounds, then the normal mark, then the letters. */
+  function crestOf(t) {
+    var w = el('span', 'bcr-crest');
+    var urls = [];
+    if (t.logo) {
+      var dark = String(t.logo).replace('/500/', '/500-dark/');
+      if (dark !== t.logo) urls.push(dark);
+      urls.push(t.logo);
+    }
+    function letters() { w.textContent = t.abbr || nick(t.name).slice(0, 3).toUpperCase(); w.classList.add('bcr-mono'); }
+    if (!urls.length) { letters(); return w; }
+    var i = new global.Image();
+    i.alt = '';
+    i.onerror = function () { if (urls.length) i.src = urls.shift(); else letters(); };
+    i.src = urls.shift();
+    w.appendChild(i);
+    return w;
+  }
+  function button(cls, ic, text, act, tail) {
+    var b = el('button', 'bcr-btn ' + cls);
+    b.type = 'button';
+    b.appendChild(icon(ic));
+    b.appendChild(el('span', '', text));
+    if (tail) b.appendChild(icon(tail));
+    b.addEventListener('click', act);
+    return b;
+  }
+
+  /*
+   * o.away, o.home: { name, nick, abbr, rec, logo, colors }
+   * o.one: the run's one prediction. o.cols: [{ h, title, away, home }].
+   * o.box, o.again, o.share, o.next: what each button does.
+   */
+  function board(o) {
+    var one = o.one, won = one.winner, win = one.win;
+    var scored = one.away != null && one.away !== '' && one.home != null && one.home !== '';
+    var c = sideColours(o.away.colors, o.home.colors);
+    var root2 = el('section', 'bcr' + (won ? ' bcr-won-' + won : ''));
+    root2.style.setProperty('--ca', c.away);
+    root2.style.setProperty('--ch', c.home);
+    root2.style.setProperty('--ta', inkOf(c.away));
+    root2.style.setProperty('--th', inkOf(c.home));
+    root2.setAttribute('aria-label', scored ?
+      'Projected final: ' + o.away.name + ' ' + one.away + ', ' + o.home.name + ' ' + one.home :
+      o.away.name + ' at ' + o.home.name);
+
+    var head = el('div', 'bcr-head');
+    var title = el('div', 'bcr-title');
+    var lg = new global.Image();
+    lg.alt = '';
+    lg.onerror = function () { lg.remove(); };
+    lg.src = 'https://a.espncdn.com/i/teamlogos/leagues/500/' + SPORT + '.png';
+    title.appendChild(lg);
+    title.appendChild(el('span', '', LEAGUE[SPORT] + ' Simulator'));
+    head.appendChild(title);
+    head.appendChild(el('div', 'bcr-sub', 'Game simulation'));
+    root2.appendChild(head);
+
+    var frame = el('div', 'bcr-frame');
+    var score = el('div', 'bcr-score');
+    var tiles = [];
+    function team(side) {
+      var t = o[side], name = String(t.name || ''), nk = t.nick || nick(name);
+      var city = name.length > nk.length && name.slice(-nk.length) === nk ? name.slice(0, -nk.length).trim() : '';
+      var cell = el('div', 'bcr-team bcr-' + side + (won === side ? ' bcr-win' : ''));
+      cell.appendChild(crestOf(t));
+      var id = el('div', 'bcr-id');
+      if (city) id.appendChild(el('div', 'bcr-city', city));
+      var nickEl = el('div', 'bcr-nick', nk);
+      id.appendChild(nickEl);
+      if (t.rec) id.appendChild(el('div', 'bcr-rec', '(' + t.rec + ')'));
+      cell.appendChild(id);
+      var text = scored ? one[side] : (win ? win[side] + '%' : '');
+      if (text !== '') {
+        var tile = el('div', 'bcr-tile' + (String(text).length > 2 ? ' bcr-wide' : ''), text);
+        tiles.push(tile);
+        cell.appendChild(tile);
+      }
+      return cell;
+    }
+    /* the longest word of either name sets one size for both, so the two match
+       and neither runs into its logo */
+    score.style.setProperty('--n', ['away', 'home'].reduce(function (m, side) {
+      var nk = o[side].nick || nick(String(o[side].name || ''));
+      return Math.max(m, Math.max.apply(null, nk.split(/\s+/).map(function (w) { return w.length; })));
+    }, 1));
+    score.appendChild(team('away'));
+    var mid = el('div', 'bcr-mid');
+    mid.appendChild(el('span', '', scored ? 'Projected' : 'Chance'));
+    mid.appendChild(el('b', '', scored ? 'Final' : 'To win'));
+    score.appendChild(mid);
+    score.appendChild(team('home'));
+    frame.appendChild(score);
+
+    var body = el('div', 'bcr-body');
+    if (win) {
+      var prob = el('div', 'bcr-prob');
+      prob.appendChild(el('div', 'bcr-cap', 'Win probability'));
+      var row = el('div', 'bcr-probrow');
+      row.appendChild(el('span', 'bcr-pc bcr-away' + (won === 'away' ? ' bcr-win' : ''), win.away + '%'));
+      var bar = el('div', 'bcr-bar');
+      bar.setAttribute('role', 'img');
+      bar.setAttribute('aria-label', o.away.name + ' ' + win.away + '%, ' + o.home.name + ' ' + win.home + '%');
+      var fill = el('i', '');
+      fill.style.setProperty('--p', win.away + '%');
+      bar.appendChild(fill);
+      row.appendChild(bar);
+      row.appendChild(el('span', 'bcr-pc bcr-home' + (won === 'home' ? ' bcr-win' : ''), win.home + '%'));
+      prob.appendChild(row);
+      body.appendChild(prob);
+    }
+
+    var cards = el('div', 'bcr-cards');
+    function card(cls, ic, label, value) {
+      if (value == null || value === '') return;
+      var d = el('div', 'bcr-card ' + cls);
+      var k = el('div', 'bcr-k');
+      k.appendChild(icon(ic));
+      k.appendChild(el('span', '', label));
+      d.appendChild(k);
+      d.appendChild(el('div', 'bcr-v', value));
+      cards.appendChild(d);
+    }
+    card('bcr-pick', 'trophy', 'Predicted winner', won ? o[won].name : 'Even game');
+    card('', 'scales', 'Model spread', one.spread);
+    card('', 'rise', 'Projected total', one.total);
+    body.appendChild(cards);
+
+    var line = el('div', 'bcr-row');
+    var cols = (o.cols || []).filter(function (x) { return x.away != null && x.home != null && x.away !== '' && x.home !== ''; });
+    if (cols.length) {
+      var table = el('table', 'bcr-table');
+      table.appendChild(el('caption', '', 'Projected team totals'));
+      var tr = el('tr', '');
+      var first = el('th', '', 'Team');
+      first.scope = 'col';
+      tr.appendChild(first);
+      cols.forEach(function (x) {
+        var th = el('th', '', x.h);
+        th.scope = 'col';
+        if (x.title) { th.title = x.title; th.setAttribute('aria-label', x.title); }
+        tr.appendChild(th);
+      });
+      var thead = el('thead', '');
+      thead.appendChild(tr);
+      table.appendChild(thead);
+      var tbody = el('tbody', '');
+      ['away', 'home'].forEach(function (side) {
+        var r = el('tr', 'bcr-' + side + (won === side ? ' bcr-win' : ''));
+        var th = el('th', '');
+        th.scope = 'row';
+        var wrap = el('span', 'bcr-tn');
+        wrap.appendChild(crestOf(o[side]));
+        /* the city gives way on a phone so every column fits */
+        var full = String(o[side].name || ''), nk = o[side].nick || nick(full), label = el('span', '');
+        if (full.length > nk.length && full.slice(-nk.length) === nk) {
+          label.appendChild(el('span', 'bcr-tc', full.slice(0, -nk.length)));
+          label.appendChild(global.document.createTextNode(nk));
+        } else label.textContent = full;
+        wrap.appendChild(label);
+        th.appendChild(wrap);
+        r.appendChild(th);
+        cols.forEach(function (x) { r.appendChild(el('td', '', x[side])); });
+        tbody.appendChild(r);
+      });
+      table.appendChild(tbody);
+      var tw = el('div', 'bcr-tablebox');
+      tw.appendChild(table);
+      line.appendChild(tw);
+    }
+    if (o.box) line.appendChild(button('bcr-boxlink', 'bars', 'View Box Score', o.box, 'next'));
+    if (line.children.length) body.appendChild(line);
+
+    var acts = el('div', 'bcr-actions');
+    acts.appendChild(button('bcr-again', 'again', 'Run Again', o.again));
+    acts.appendChild(button('tmr-ss-launch tmr-ss-score', 'share', 'Share Results', o.share));
+    acts.appendChild(button('bcr-next', 'plus', 'New Matchup', o.next));
+    body.appendChild(acts);
+    frame.appendChild(body);
+    root2.appendChild(frame);
+    if (scored) tiles.forEach(countUp);
+    return root2;
+  }
+  /* The board already shows these three; the cards under it keep only what is new. */
+  function dropRepeats(host) {
+    $$('.kpis', host).forEach(function (k) {
+      $$('.kpi', k).forEach(function (x) {
+        var label = $('.k', x);
+        if (label && /^(predicted winner|model spread|projected total)$/i.test(label.textContent.trim())) x.remove();
+      });
+      if (!k.children.length) k.remove();
+    });
   }
 
   /* ---------- NBA and NHL ------------------------------------------------ */
@@ -470,23 +699,29 @@
       sb.setAttribute('data-bc', '1');
       var a = d.matchup.away, h = d.matchup.home;
       sides(box, glow(a.color, a.altColor), glow(h.color, h.altColor));
-      $$('.sb-team', sb).forEach(function (cell, i) {
-        var t = i === 0 ? a : h;
-        var old = $('.crest, .crest-fallback', cell);
-        if (old) old.parentNode.replaceChild(S.crest(t, 104), old);
-        var score = $('.sb-score', cell);
-        if (score) countUp(score);
-        var nm = $('.sb-name', cell);
-        if (nm) nm.textContent = t.common || nick(t.name);
+      var sport = app === global.TMRNhlSim ? 'nhl' : 'nba';
+      var team = function (t) {
+        return { name: t.name, nick: t.common || t.nickname, abbr: t.abbr, rec: view(t).rec, logo: t.logo, colors: [t.color, t.altColor] };
+      };
+      var press = function (s) { var b = $('.actionbar ' + s, box); if (b) b.click(); };
+      var up = board({
+        away: team(a),
+        home: team(h),
+        one: S.onePrediction(sport, d),
+        cols: sb._cols,
+        box: function () {
+          var tab = $$('.tabs button', box).filter(function (b) { return /box score/i.test(b.textContent); })[0];
+          if (tab) { tab.click(); goTo(tab.closest('.panel') || tab); }
+        },
+        /* The page's own controls, so the gate and the meter see the same press. */
+        again: function () { press('button.primary'); },
+        share: function () { press('button.tmr-ss-launch'); },
+        next: function () { goTo(stage.node); stage.picker.flow(); },
       });
-      var after = sb.nextSibling;
-      var one = S.onePrediction(app === global.TMRNhlSim ? 'nhl' : 'nba', d);
-      if (one.win) box.insertBefore(oddsBand(a.name, h.name, one.win), after);
-      /* The real Run again, so the gate and the meter see the same press. */
-      box.insertBefore(afterBar(function () {
-        var again = $('.actionbar button.primary', box);
-        if (again) again.click();
-      }, stage), after);
+      /* The board opens the results; the quiet actions and notes follow it. */
+      box.insertBefore(up, box.firstChild);
+      sb.remove();
+      dropRepeats(box);
 
       box.classList.add('bc-show');
       box.style.minHeight = '';
@@ -513,9 +748,14 @@
     var box = $('#result');
     if (!featBtn || !setup || typeof pg.teamMark !== 'function') { ready(); return; }
     /* const STATE is script scoped, not a window property. */
-    /* global STATE, col */
+    /* global STATE, col, ESPNABBR */
     var state = function () { return STATE; };
     var colour = function (abbr) { return glow(col(abbr)); };
+    /* Second colours, for clubs whose first one disappears on navy or matches the other side. */
+    var NFL_ALT = { ARI: '#ffb612', ATL: '#a5acaf', BAL: '#9e7c0c', BUF: '#c60c30', CAR: '#bfc0bf', CHI: '#c83803', CIN: '#fb4f14',
+      CLE: '#ff3c00', DAL: '#869397', DEN: '#002244', DET: '#b0b7bc', GB: '#ffb612', HOU: '#a71930', IND: '#a2aaad', JAX: '#d7a22a',
+      KC: '#ffb81c', LA: '#ffa300', LAC: '#ffc20e', LV: '#a5acaf', MIA: '#fc4c02', MIN: '#ffc62f', NE: '#c60c30', NO: '#d3bc8d',
+      NYG: '#a71930', NYJ: '#125740', PHI: '#a5acaf', PIT: '#a5acaf', SEA: '#69be28', SF: '#b3995d', TB: '#ff7900', TEN: '#4b92db', WAS: '#ffb612' };
 
     function view(abbr, name, key) {
       return {
@@ -652,26 +892,44 @@
       sides(out, colour(aAbbr), colour(hAbbr));
       out.classList.add('bc-show');
 
-      var after = mh.nextSibling;
-      var one = p && p.win_probability && p.score ? pg.onePrediction(p, aAbbr, hAbbr) : null;
-      if (one && one.win) mh.parentNode.insertBefore(oddsBand(g.away, g.home, one.win), after);
-      var try2 = el('button', 'btn ghost bc-try', 'Try another matchup');
-      try2.type = 'button';
-      try2.addEventListener('click', function () { goTo(stage.node); stage.picker.flow(); });
-      var again = $('button', mh.lastElementChild);
-      if (again && again.parentNode) again.parentNode.insertBefore(try2, again.nextSibling);
+      var one = pg.onePrediction(p, aAbbr, hAbbr);
+      var logo = function (abbr) { return ESPNABBR[abbr] ? 'https://a.espncdn.com/i/teamlogos/nfl/500/' + ESPNABBR[abbr] + '.png' : ''; };
+      var press = function (s) { var b = $(s, mh); if (b) b.click(); };
+      var again = mh.lastElementChild;
+      var yards = function (h, title, key) {
+        return { h: h, title: title, away: pg.teamYards(d, 'away', key), home: pg.teamYards(d, 'home', key) };
+      };
+      var up = board({
+        away: { name: g.away, abbr: aAbbr, logo: logo(aAbbr), colors: [col(aAbbr), NFL_ALT[aAbbr]] },
+        home: { name: g.home, abbr: hAbbr, logo: logo(hAbbr), colors: [col(hAbbr), NFL_ALT[hAbbr]] },
+        one: one,
+        cols: [
+          { h: 'PTS', title: 'Projected points', away: one.away, home: one.home },
+          yards('PASS', 'Projected passing yards', 'pass_yards'),
+          yards('RUSH', 'Projected rushing yards', 'rush_yards'),
+        ],
+        box: $('#simTab_proj', out) ? function () {
+          var tab = $('#simTab_proj', out);
+          var f = tab.closest('details');
+          if (f) f.open = true;
+          tab.click();
+          goTo(f || tab.closest('.panel') || tab);
+        } : null,
+        again: function () { var b = $('button', again); if (b) b.click(); },
+        share: function () { press('.tmr-ss-main'); },
+        next: function () { goTo(stage.node); stage.picker.flow(); },
+      });
+      mh.insertBefore(up, mh.firstChild);
+      mh.classList.add('bcr-host');
+      again.classList.add('bcr-off');
+      $$('.mh-grid,.tmr-ss-row', mh).forEach(function (n) { n.remove(); });
+      dropRepeats(out);
 
-      /* Charts and the how-the-games-landed cards, one tap away. */
-      var charts = $('.chartgrid', out);
-      var kpis = $$('.kpis', out);
-      if (charts) {
-        var fc = fold('bc-charts', 'Charts');
-        out.insertBefore(fc.d, charts);
-        if (kpis[1]) fc.body.appendChild(kpis[1]);
-        fc.body.appendChild(charts);
-        var sharePanel = $('#nflSharePanel', out);
-        if (sharePanel) fc.body.appendChild(sharePanel);
-        fc.d.firstChild.textContent = 'Charts and share card';
+      var sharePanel = $('#nflSharePanel', out);
+      if (sharePanel) {
+        var fc = fold('bc-charts', 'Share card');
+        sharePanel.parentNode.insertBefore(fc.d, sharePanel);
+        fc.body.appendChild(sharePanel);
       }
       /* Phone: the score, the odds and the prediction, then folds. */
       var boxTab = $('#simTab_proj', out);
@@ -825,27 +1083,44 @@
     function dress() {
       if (!top || top.getAttribute('data-state') === 'empty') return;
       var sim = api.state && api.state.simulation;
-      if (!sim || sim === dress.last) return;
+      if (!sim || $('.bcr', top)) return;
+      var fresh = sim !== dress.last;
       dress.last = sim;
       stage.busy(false);
       root.classList.remove('bc-idle');
-      var old = $('.bc-mlb-odds', score);
-      if (old) old.remove();
       var late = ['#simcConversionPanel', '#postseasonPanel', '#tpfSimLine'];
       late.forEach(function (s) {
         var p = $(s);
         if (p && !detail.d.contains(p)) detail.body.appendChild(p);
       });
       var one = api.onePrediction(sim);
-      if (one.win) {
-        var band = oddsBand(sim.away.name, sim.home.name, one.win);
-        band.classList.add('bc-mlb-odds');
-        top.parentNode.insertBefore(band, top.nextSibling);
-      }
-      if (!$('.bc-after', score)) {
-        top.parentNode.insertBefore(afterBar(function () { run.click(); }, stage), top.nextSibling);
-      }
-      if (!(api.state && api.state.restored)) goTo($('#resultCard'));
+      var lines = sim.averages ? api.projectedBox(sim, one) : null;
+      var team = function (side) {
+        var t = sim[side];
+        return { name: t.name, abbr: t.abbreviation, logo: api.teamLogoUrl(t), colors: api.teamColors(t) };
+      };
+      var stat = function (h, title, key) {
+        return { h: h, title: title, away: lines && lines.away.team[key], home: lines && lines.home.team[key] };
+      };
+      var press = function (s) { var b = $(s); if (b) b.click(); };
+      top.textContent = '';
+      top.appendChild(board({
+        away: team('away'),
+        home: team('home'),
+        one: one,
+        cols: [
+          { h: 'R', title: 'Projected runs', away: one.away, home: one.home },
+          stat('H', 'Projected hits', 'h'),
+          stat('E', 'Projected errors', 'e'),
+        ],
+        box: function () { press('#viewBoxScoreLink'); },
+        // The gate stops this click and presses the button again; a button ignores
+        // click() while its own click() is still going, so an event is sent instead.
+        again: function () { run.dispatchEvent(new global.MouseEvent('click', { bubbles: true, cancelable: true })); },
+        share: function () { press('#shareResultsButton'); },
+        next: function () { goTo(stage.node); stage.picker.flow(); },
+      }));
+      if (fresh && !(api.state && api.state.restored)) goTo($('#resultCard'));
     }
     if (top) new global.MutationObserver(dress).observe(top, { attributes: true, childList: true, subtree: true });
     dress();
