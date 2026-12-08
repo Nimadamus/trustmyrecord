@@ -1176,7 +1176,7 @@
           "event_id": "401873108",
           "away": "DAL",
           "home": "SEA",
-          "game_state": "scheduled",
+          "game_state": "final",
           "article": "research"
         },
         {
@@ -1214,6 +1214,25 @@
           "event_id": "401873122",
           "away": "BUF",
           "home": "GB",
+          "game_state": "scheduled",
+          "article": "none"
+        },
+        {
+          "id": "nfl-event:401873123",
+          "source": "rotation",
+          "status": "active",
+          "href": "/handicapping/nfl/",
+          "headline": "Steelers at Jaguars",
+          "matchup": "Steelers at Jaguars",
+          "when": "Monday, December 14 · Week 14 · 8:15pm ET",
+          "label": "Monday Night Football",
+          "cta": "NFL Handicapping Hub",
+          "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/pit.png&h=96&w=96",
+          "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/jax.png&h=96&w=96",
+          "kickoff_utc": "2026-12-15T01:15:00Z",
+          "event_id": "401873123",
+          "away": "PIT",
+          "home": "JAX",
           "game_state": "scheduled",
           "article": "none"
         }
