@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=39fa3ba941ed'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>NBA Simulator 2026-27 | Game, Score and Matchup Simulator</title>
+<meta name="description" content="Free NBA simulator for the 2026-27 season. Simulate NBA games for a projected score, win probability and full box score, or build any matchup yourself." />
+<link rel="canonical" href="https://trustmyrecord.com/nba-simulator/" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<meta property="og:title" content="NBA Simulator 2026-27 | Game, Score and Matchup Simulator" />
+<meta property="og:description" content="Free NBA simulator for the 2026-27 season. Simulate NBA games for a projected score, win probability and full box score, or build any matchup yourself." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://trustmyrecord.com/nba-simulator/" />
+<meta property="og:site_name" content="TrustMyRecord" />
+<meta property="og:image" content="https://trustmyrecord.com/static/og/og-nba-simulator.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="NBA Simulator 2026-27 | Game, Score and Matchup Simulator" />
+<meta name="twitter:description" content="Free NBA simulator for the 2026-27 season. Simulate NBA games for a projected score, win probability and full box score, or build any matchup yourself." />
+<meta name="twitter:image" content="https://trustmyrecord.com/static/og/og-nba-simulator.png" />
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"TrustMyRecord NBA Simulator","applicationCategory":"SportsApplication","operatingSystem":"Web","description":"Simulate any NBA matchup using current rosters, real rotation minutes, pace, and opponent-adjusted offensive and defensive ratings. Returns a projected score, a win probability, quarter-by-quarter scoring, and a full reconciled box score with realistic player statistics.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://trustmyrecord.com/nba-simulator/","publisher":{"@type":"Organization","name":"TrustMyRecord","url":"https://trustmyrecord.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://trustmyrecord.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://trustmyrecord.com/tools/"},{"@type":"ListItem","position":3,"name":"Sports Simulators","item":"https://trustmyrecord.com/sports-simulators/"},{"@type":"ListItem","position":4,"name":"NBA Simulator","item":"https://trustmyrecord.com/nba-simulator/"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is the TrustMyRecord NBA Simulator?","acceptedAnswer":{"@type":"Answer","text":"It is a free NBA game simulator that plays out any matchup between two teams. A fast simulation runs many times to produce the win probability, spread and total, and one full possession-by-possession game is played with a real ten-man rotation on the floor to produce the displayed final score, the quarter-by-quarter line, and a complete player box score."}},
+{"@type":"Question","name":"Can I simulate any two NBA teams?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pick any team as the away side and any other team as the home side. You can also set the game on a neutral floor, which removes the home-court adjustment entirely."}},
+{"@type":"Question","name":"Does the NBA simulator use current rosters?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each team dresses a ten-man rotation built from its current roster and each player's real per-minute production, rescaled so the ten of them add to a legal 240 minutes with a 40-minute individual cap. A player listed out is removed from the rotation and his minutes pass to the next player up."}},
+{"@type":"Question","name":"Does it produce a full player box score?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every simulation produces minutes, points, field goals, three-pointers, free throws, offensive and defensive rebounds, assists, steals, blocks, turnovers and fouls for every player who plays. Every team number is the sum of the player lines beneath it, and the team points total is the final score, so the box score reconciles by construction."}},
+{"@type":"Question","name":"How does the simulator handle overtime?","acceptedAnswer":{"@type":"Answer","text":"A tie after four quarters goes to a five-minute overtime, and to another if it is still level. The closing possessions of a close fourth quarter are also played under endgame rules, so a team down five or less hunts three-pointers and a team ahead by five or less is fouled and shoots free throws, which is what makes close games finish like real ones."}},
+{"@type":"Question","name":"Why does the same matchup give a different result each time?","acceptedAnswer":{"@type":"Answer","text":"Because it is a simulation, not a formula. Each run is a fresh random draw from the same model, so the same two teams produce a different score, a different box score and a different hero every time, exactly as real games do. Simulate again to see the range. The link on a result pins that exact run so it can be shared and reproduced."}},
+{"@type": "Question", "name": "How accurate is the NBA simulator?", "acceptedAnswer": {"@type": "Answer", "text": "Two models make the numbers, and both are measured. The season, playoff and team page odds come from NBA Forecasting V1, frozen before 2025-26 and scored once on all 1,231 games of that season: a Brier score of 0.206 (always saying 50% scores 0.250). Since October 30, 2026 the game simulator takes its team strength from the same model, so its win probability matches those pages; before that it used its own ratings, which scored 0.240 on the same games. Those are backtests. From October 30, 2026 both probabilities are frozen before every tip off and graded after the final, and the live record is published on this page."}},
+{"@type":"Question","name":"Is the NBA simulator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your first simulation on TrustMyRecord is free, with no account needed. After that, a free account gives you one free run a day on every simulator. For more runs, TMR Pro members run every simulator without limits. A run only counts once its result appears, so a run that fails or never finishes costs nothing."}}
+]}
+</script>
+<link rel="stylesheet" href="/static/css/tmr-sim-arena.css?v=f2d9459598d6">
+<link rel="stylesheet" href="/static/css/tmr-linkhub.css?v=272776e56183">
+<script defer src="/static/js/tmr-linkhub.js?v=4d1165a8c06a"></script>
+<script src="/static/js/tmr-analytics.js?v=d9a28154fb06"></script>
+<script>window.SIM_GATE_FLAGS = { gate: true, resume: true, autoSave: true, meter: true };</script>
+<script src="/static/js/config.js?v=60a0696a58ba"></script>
+<script src="/static/js/backend-api.js?v=db92279b8f16"></script>
+<script defer src="/static/js/sim-auth-gate.js?v=e7ed2ba0f075"></script>
+<script defer src="/static/share-v1/tmr-sim-core.789c5c6fde75.js?v=789c5c6fde75"></script>
+<script defer src="/static/js/sim-board-match.js?v=ff17b76659d9"></script>
+<script defer src="/static/js/sim-run-gate.js?v=bd6414c7cea3" data-sport="nba"></script>
+<script defer src="/static/share-v1/nba-simulator-app.js?v=bdddb0c4dac6"></script>
+<script defer src="/static/js/roster-clock.js?v=86ca2966df74"></script>
+<!-- Shell only: the nav and footer come from the shared design system, the tool
+     keeps its own dark surface. Same hybrid arrangement the NFL simulator uses. -->
+<link rel="stylesheet" href="/static/css/tmr-ds.d4d41a955166.css">
+<link rel="stylesheet" href="/static/css/tmr-ds-header.bc2311f6625e.css">
+<link rel="stylesheet" href="/static/css/tmr-sim-archive.css?v=c26240fef1ad">
+<script defer src="/static/js/tmr-sim-archive.js?v=0e385925cd1f"></script>
+<link rel="stylesheet" href="/static/css/tmr-light-surface.css?v=3bb2788875de">
+<!-- The one approved navbar: the shared header component (tmr-ds-nav.js)
+     plus the homepage's own navbar rules, so every page renders the same bar. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
+<!-- NBA_HUB_CLS_20261030: roster-clock.js styles the clock and fills it after the status
+     call returns (23 px unstyled, 63 px desktop / 154 px phone when filled), which pushed the
+     whole tool down. Same box from first paint, with the filled height reserved. -->
+<style>.roster-clock{display:block;box-sizing:border-box;max-width:100%;margin:0 0 14px;padding:10px 14px;border:1px solid rgba(127,127,127,.35);border-left:4px solid #1D7FE8;border-radius:8px;font:500 14px/1.45 Inter,Arial,sans-serif;overflow-wrap:anywhere;white-space:normal;min-height:63px}@media (max-width:480px){.roster-clock{padding:10px 12px;font-size:13px;margin:0 0 12px;min-height:154px}}</style>
+<script defer src="/static/share-v1/tmr-sim-bettor.js?v=1a9bfd270d65"></script>
+<!--SIM_UX--><link rel="stylesheet" href="/static/css/tmr-sim-ux.css?v=f70e7f2b899b"><script defer src="/static/js/tmr-sim-ux.js?v=701abf8a8268"></script><!--/SIM_UX-->
+<!--SIM_BC--><link rel="stylesheet" href="/static/share-v1/tmr-sim-broadcast.css?v=ed4888842ba7"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nba');function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/share-v1/tmr-sim-broadcast.js?v=992cd169c92c"></script><!--/SIM_BC-->
+<!--SIM_A11Y--><style>.simux-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}html.simbc :is(a,button,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid #2fe0ff;outline-offset:2px}html.simbc main :is(p,li) a:not([class]){text-decoration:underline;text-underline-offset:2px}html.simbc .simcrumb,html.simbc main>nav[aria-label="Breadcrumb"]{opacity:.9}</style><script defer src="/static/js/tmr-sim-a11y.js?v=0e86cff426c8"></script><!--/SIM_A11Y-->
+
+<!-- TMR_SIM_SHARE -->
+<link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=ecfba9b06d6f">
+<script defer src="/static/share-v1/tmr-sim-share.js?v=2e6251c80a20"></script>
+</head>
+<body class="tmr-ds-shell tmr-ds--dark"><a class="simux-skip" href="#simux-main">Skip to main content</a>
+<!-- CLS: the shared header is injected by tmr-ds-nav.js at the end of the body,
+     which pushes the page down after first paint. That shift is worth about 0.15
+     to 0.30 CLS on its own. This reserves the header's height up front and drops
+     the reservation in the SAME frame the real header lands, so the two cancel
+     and nothing visibly moves. tmr-ds-nav.js is not modified. -->
+<div id="dsNavReserve" aria-hidden="true" style="height:calc(var(--nav-h, 70px) + 1px)"></div>
+<script>
+(function () {
+  var r = document.getElementById('dsNavReserve');
+  if (!r) return;
+  var drop = function () { if (r && r.parentNode) { r.parentNode.removeChild(r); r = null; } };
+  if (document.querySelector('nav.ds-nav')) return drop();
+  var o = new MutationObserver(function () {
+    if (document.querySelector('nav.ds-nav')) { o.disconnect(); drop(); }
+  });
+  o.observe(document.documentElement, { childList: true, subtree: true });
+  // If the header script never runs, give the space back rather than leaving a gap.
+  window.addEventListener('load', function () {
+    setTimeout(function () { o.disconnect(); drop(); }, 2000);
+  });
+}());
+</script>
+
+<main id="simux-main" class="wrap" tabindex="-1">
+  <nav class="simcrumb" aria-label="Breadcrumb" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8rem;margin:0 0 14px;opacity:.85;">
+    <a href="/" style="color:inherit;text-decoration:none;">Home</a><span aria-hidden="true" style="opacity:.45;">&rsaquo;</span>
+    <a href="/tools/" style="color:inherit;text-decoration:none;">Tools</a><span aria-hidden="true" style="opacity:.45;">&rsaquo;</span>
+    <a href="/sports-simulators/" style="color:inherit;text-decoration:none;">Sports Simulators</a><span aria-hidden="true" style="opacity:.45;">&rsaquo;</span>
+    <span aria-current="page" style="font-weight:600;">NBA Simulator</span>
+  </nav>
+  <section class="hero">
+    <h1>NBA Simulator</h1>
+    <p>An NBA game simulator for scores and matchups in the 2026-27 season. Simulate any NBA game from current rosters and real rotation minutes for a projected score, a win probability, quarter-by-quarter scoring and a full player box score. Tap a game on the upcoming slate, or pick any two teams and set the home floor or play it neutral. A model projection, not betting advice. A free account gets one run a day on each simulator, or unlimited runs with TMR Pro.</p>
+  </section>
+  <p class="roster-clock" data-roster-clock="nba" role="status">Roster times: checking the live status.</p>
+
+  <div class="setup" id="setup">
+    <div class="modebar" id="modebar" role="group" aria-label="Simulation mode">
+      <button type="button" class="on" data-mode="schedule">Upcoming games</button>
+      <button type="button" data-mode="custom">Custom matchup</button>
+    </div>
+
+    <div id="schedulePane">
+      <div class="slatebar">
+        <span id="slateLabel" class="slatelabel"></span>
+        <label class="fld inline"><span>Date</span><input type="date" id="slateDate"></label>
+      </div>
+      <div class="games" id="games"></div>
+    </div>
+
+    <div id="customPane" hidden>
+      <div class="customwrap">
+        <label class="fld"><span>Away team</span><select id="awayTeam"><option>Loading teams</option></select></label>
+        <div class="vs-chip">at</div>
+        <label class="fld"><span>Home team</span><select id="homeTeam"><option>Loading teams</option></select></label>
+        <div class="fld"><span>&nbsp;</span><button class="btn ghost" type="button" id="swapBtn">Swap</button></div>
+      </div>
+      <div id="extraControls" class="setgrid"></div>
+    </div>
+
+    <div class="setgrid">
+      <div class="fld" hidden style="display:none" data-one-game-20261114><span>Simulations</span>
+      <div class="seg" id="simSeg">
+        <button type="button" data-sims="1" title="Play one game, with no projection">1</button>
+        <button type="button" data-sims="100">100</button>
+        <button type="button" data-sims="1000">1,000</button>
+        <button type="button" data-sims="5000">5,000</button>
+        <button type="button" class="on" data-sims="10000">10,000</button>
+        <button type="button" data-sims="25000">25,000</button>
+        <button type="button" data-sims="50000">50,000</button>
+      </div>
+      </div>
+      <div class="fld"><span>Venue</span>
+      <div class="seg alt" id="venueSeg">
+        <button type="button" class="on" data-venue="home">Home court</button>
+        <button type="button" data-venue="neutral">Neutral site</button>
+      </div>
+      </div>
+    </div>
+
+    <div class="prerun">
+      <div id="prerun" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div>
+      <div class="runrow">
+        <button class="btn" type="button" id="runBtn">Run simulation</button>
+      </div>
+    </div>
+  </div>
+
+  <p id="simuxRun" class="simux-sr" role="status" aria-live="polite"></p>
+  <div id="result"></div>
+  <!--MK:leagueSimCluster-->
+  <style>
+    .lsimh-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:10px 0}
+    .lsimh-game{border:1px solid var(--line,#23324a);border-radius:12px;padding:10px 12px}
+    .lsimh-row{display:flex;align-items:center;gap:8px;padding:3px 0}
+    .lsimh-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .lsimh-meta{font-size:.78rem;opacity:.75;margin-top:4px;display:flex;align-items:center;gap:6px}
+    .lsimh-bar{display:inline-block;width:80px;height:6px;border-radius:3px;background:rgba(56,189,248,.35);overflow:hidden}
+    .lsimh-bar i{display:block;height:100%;background:#f59e0b}
+  </style>
+  <section class="panel" id="todaysGames">
+    <h2>Next NBA games: Friday, November 27, 2026</h2>
+    <p>The percentage is each team's win probability for this game, with its real rest and the players listed out at 6:35 AM PT. It is the number a run of the game returns. Choose the game in the simulator above to play it out with a full box score.</p>
+    <div class="lsimh-games"><div class="lsimh-game">
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mia.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Miami Heat</span><b>39%</b></div>
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/ny.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>New York Knicks</span><b>61%</b></div>
+        <div class="lsimh-meta">4:00 PM PT &middot; <span class="lsimh-bar"><i style="width:39%"></i></span></div>
+      </div><div class="lsimh-game">
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/phi.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Philadelphia 76ers</span><b>60%</b></div>
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/ind.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Indiana Pacers</span><b>40%</b></div>
+        <div class="lsimh-meta">4:30 PM PT &middot; <span class="lsimh-bar"><i style="width:60%"></i></span></div>
+      </div><div class="lsimh-game">
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mil.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Milwaukee Bucks</span><b>21%</b></div>
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/det.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Detroit Pistons</span><b>79%</b></div>
+        <div class="lsimh-meta">4:30 PM PT &middot; <span class="lsimh-bar"><i style="width:21%"></i></span></div>
+      </div><div class="lsimh-game">
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/bkn.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Brooklyn Nets</span><b>24%</b></div>
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/tor.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Toronto Raptors</span><b>76%</b></div>
+        <div class="lsimh-meta">4:30 PM PT &middot; <span class="lsimh-bar"><i style="width:24%"></i></span></div>
+      </div><div class="lsimh-game">
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/atl.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Atlanta Hawks</span><b>25%</b></div>
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/bos.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Boston Celtics</span><b>75%</b></div>
+        <div class="lsimh-meta">5:00 PM PT &middot; <span class="lsimh-bar"><i style="width:25%"></i></span></div>
+      </div><div class="lsimh-game">
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mem.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Memphis Grizzlies</span><b>38%</b></div>
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/min.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Minnesota Timberwolves</span><b>62%</b></div>
+        <div class="lsimh-meta">5:30 PM PT &middot; <span class="lsimh-bar"><i style="width:38%"></i></span></div>
+      </div><div class="lsimh-game">
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/dal.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Dallas Mavericks</span><b>45%</b></div>
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/phx.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Phoenix Suns</span><b>55%</b></div>
+        <div class="lsimh-meta">6:00 PM PT &middot; <span class="lsimh-bar"><i style="width:45%"></i></span></div>
+      </div><div class="lsimh-game">
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/den.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Denver Nuggets</span><b>79%</b></div>
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/utah.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Utah Jazz</span><b>21%</b></div>
+        <div class="lsimh-meta">6:30 PM PT &middot; <span class="lsimh-bar"><i style="width:79%"></i></span></div>
+      </div><div class="lsimh-game">
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/gs.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Golden State Warriors</span><b>23%</b></div>
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/por.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Portland Trail Blazers</span><b>77%</b></div>
+        <div class="lsimh-meta">6:30 PM PT &middot; <span class="lsimh-bar"><i style="width:23%"></i></span></div>
+      </div><div class="lsimh-game">
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/no.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>New Orleans Pelicans</span><b>43%</b></div>
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/lac.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>LA Clippers</span><b>57%</b></div>
+        <div class="lsimh-meta">6:30 PM PT &middot; <span class="lsimh-bar"><i style="width:43%"></i></span></div>
+      </div><div class="lsimh-game">
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/lal.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Los Angeles Lakers</span><b>33%</b></div>
+        <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/sa.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>San Antonio Spurs</span><b>67%</b></div>
+        <div class="lsimh-meta">6:30 PM PT &middot; <span class="lsimh-bar"><i style="width:33%"></i></span></div>
+      </div></div>
+  </section>
+  
+  <style>
+    .lsimw-wrap{overflow-x:auto;margin:6px 0 14px}
+    .lsimw-table{width:100%;border-collapse:collapse;font-size:.9rem}
+    .lsimw-table th,.lsimw-table td{padding:7px 8px;border-bottom:1px solid var(--line,#23324a);text-align:left;vertical-align:top}
+    .lsimw-table th{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
+    .lsimw-table td:nth-child(2),.lsimw-table td:nth-child(3){white-space:nowrap}
+    .lsimw-more{font-size:.75rem;opacity:.8;margin-left:4px}
+    .lsimw-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+    .lsimw-cols ul{margin:6px 0 0;padding-left:18px;line-height:1.55}
+    .lsimw-q h3{font-size:1rem;margin:14px 0 4px}
+    .lsimw-q p{margin:0}
+  </style>
+  <section class="panel" id="weekSims">
+    <h2>This week's NBA simulations: Fri, Nov 27 to Thu, Dec 3</h2>
+    <p>Every NBA game in the next seven days with the simulator's favorite and how often that team wins, from the same model the simulator above runs. The board is rebuilt several times a day, so new games and changed odds show up on their own.</p>
+    <h3>Friday, November 27</h3>
+    <div class="lsimw-wrap"><table class="lsimw-table"><caption class="simux-sr">Friday, November 27</caption>
+      <thead><tr><th scope="col">Game</th><th scope="col">Time</th><th scope="col">Simulator favorite</th></tr></thead>
+      <tbody><tr><td><a href="/nba-simulator/teams/miami-heat/">Miami Heat</a> at <a href="/nba-simulator/teams/new-york-knicks/">New York Knicks</a> <a class="lsimw-more" href="/nba-simulator/heat-vs-knicks/">matchup</a></td><td>4:00 PM PT</td><td>Knicks 61%</td></tr><tr><td><a href="/nba-simulator/teams/philadelphia-76ers/">Philadelphia 76ers</a> at <a href="/nba-simulator/teams/indiana-pacers/">Indiana Pacers</a></td><td>4:30 PM PT</td><td>76ers 60%</td></tr><tr><td><a href="/nba-simulator/teams/milwaukee-bucks/">Milwaukee Bucks</a> at <a href="/nba-simulator/teams/detroit-pistons/">Detroit Pistons</a></td><td>4:30 PM PT</td><td>Pistons 79%</td></tr><tr><td><a href="/nba-simulator/teams/brooklyn-nets/">Brooklyn Nets</a> at <a href="/nba-simulator/teams/toronto-raptors/">Toronto Raptors</a></td><td>4:30 PM PT</td><td>Raptors 76%</td></tr><tr><td><a href="/nba-simulator/teams/atlanta-hawks/">Atlanta Hawks</a> at <a href="/nba-simulator/teams/boston-celtics/">Boston Celtics</a></td><td>5:00 PM PT</td><td>Celtics 75%</td></tr><tr><td><a href="/nba-simulator/teams/memphis-grizzlies/">Memphis Grizzlies</a> at <a href="/nba-simulator/teams/minnesota-timberwolves/">Minnesota Timberwolves</a></td><td>5:30 PM PT</td><td>Timberwolves 62%</td></tr><tr><td><a href="/nba-simulator/teams/dallas-mavericks/">Dallas Mavericks</a> at <a href="/nba-simulator/teams/phoenix-suns/">Phoenix Suns</a> <a class="lsimw-more" href="/nba-simulator/mavericks-vs-suns/">matchup</a></td><td>6:00 PM PT</td><td>Suns 55%</td></tr><tr><td><a href="/nba-simulator/teams/denver-nuggets/">Denver Nuggets</a> at <a href="/nba-simulator/teams/utah-jazz/">Utah Jazz</a> <a class="lsimw-more" href="/nba-simulator/jazz-vs-nuggets/">matchup</a></td><td>6:30 PM PT</td><td>Nuggets 79%</td></tr><tr><td><a href="/nba-simulator/teams/golden-state-warriors/">Golden State Warriors</a> at <a href="/nba-simulator/teams/portland-trail-blazers/">Portland Trail Blazers</a></td><td>6:30 PM PT</td><td>Trail Blazers 77%</td></tr><tr><td><a href="/nba-simulator/teams/new-orleans-pelicans/">New Orleans Pelicans</a> at <a href="/nba-simulator/teams/la-clippers/">LA Clippers</a></td><td>6:30 PM PT</td><td>Clippers 57%</td></tr><tr><td><a href="/nba-simulator/teams/los-angeles-lakers/">Los Angeles Lakers</a> at <a href="/nba-simulator/teams/san-antonio-spurs/">San Antonio Spurs</a></td><td>6:30 PM PT</td><td>Spurs 67%</td></tr></tbody>
+    </table></div><h3>Saturday, November 28</h3>
+    <div class="lsimw-wrap"><table class="lsimw-table"><caption class="simux-sr">Saturday, November 28</caption>
+      <thead><tr><th scope="col">Game</th><th scope="col">Time</th><th scope="col">Simulator favorite</th></tr></thead>
+      <tbody><tr><td><a href="/nba-simulator/teams/orlando-magic/">Orlando Magic</a> at <a href="/nba-simulator/teams/washington-wizards/">Washington Wizards</a></td><td>2:00 PM PT</td><td>Magic 71%</td></tr><tr><td><a href="/nba-simulator/teams/brooklyn-nets/">Brooklyn Nets</a> at <a href="/nba-simulator/teams/charlotte-hornets/">Charlotte Hornets</a></td><td>3:00 PM PT</td><td>Hornets 69%</td></tr><tr><td><a href="/nba-simulator/teams/oklahoma-city-thunder/">Oklahoma City Thunder</a> at <a href="/nba-simulator/teams/milwaukee-bucks/">Milwaukee Bucks</a></td><td>5:00 PM PT</td><td>Thunder 76%</td></tr><tr><td><a href="/nba-simulator/teams/indiana-pacers/">Indiana Pacers</a> at <a href="/nba-simulator/teams/chicago-bulls/">Chicago Bulls</a></td><td>5:00 PM PT</td><td>Bulls 52%</td></tr><tr><td><a href="/nba-simulator/teams/philadelphia-76ers/">Philadelphia 76ers</a> at <a href="/nba-simulator/teams/houston-rockets/">Houston Rockets</a></td><td>5:30 PM PT</td><td>Rockets 61%</td></tr></tbody>
+    </table></div><h3>Sunday, November 29</h3>
+    <div class="lsimw-wrap"><table class="lsimw-table"><caption class="simux-sr">Sunday, November 29</caption>
+      <thead><tr><th scope="col">Game</th><th scope="col">Time</th><th scope="col">Simulator favorite</th></tr></thead>
+      <tbody><tr><td><a href="/nba-simulator/teams/miami-heat/">Miami Heat</a> at <a href="/nba-simulator/teams/cleveland-cavaliers/">Cleveland Cavaliers</a></td><td>12:30 PM PT</td><td>Cavaliers 54%</td></tr><tr><td><a href="/nba-simulator/teams/boston-celtics/">Boston Celtics</a> at <a href="/nba-simulator/teams/san-antonio-spurs/">San Antonio Spurs</a></td><td>1:00 PM PT</td><td>Spurs 67%</td></tr><tr><td><a href="/nba-simulator/teams/los-angeles-lakers/">Los Angeles Lakers</a> at <a href="/nba-simulator/teams/memphis-grizzlies/">Memphis Grizzlies</a></td><td>1:00 PM PT</td><td>Lakers 63%</td></tr><tr><td><a href="/nba-simulator/teams/phoenix-suns/">Phoenix Suns</a> at <a href="/nba-simulator/teams/utah-jazz/">Utah Jazz</a></td><td>2:00 PM PT</td><td>Suns 65%</td></tr><tr><td><a href="/nba-simulator/teams/atlanta-hawks/">Atlanta Hawks</a> at <a href="/nba-simulator/teams/new-york-knicks/">New York Knicks</a></td><td>3:00 PM PT</td><td>Knicks 60%</td></tr><tr><td><a href="/nba-simulator/teams/denver-nuggets/">Denver Nuggets</a> at <a href="/nba-simulator/teams/toronto-raptors/">Toronto Raptors</a></td><td>3:00 PM PT</td><td>Nuggets 55%</td></tr><tr><td><a href="/nba-simulator/teams/orlando-magic/">Orlando Magic</a> at <a href="/nba-simulator/teams/detroit-pistons/">Detroit Pistons</a></td><td>3:00 PM PT</td><td>Pistons 69%</td></tr><tr><td><a href="/nba-simulator/teams/new-orleans-pelicans/">New Orleans Pelicans</a> at <a href="/nba-simulator/teams/portland-trail-blazers/">Portland Trail Blazers</a></td><td>3:00 PM PT</td><td>Trail Blazers 80%</td></tr><tr><td><a href="/nba-simulator/teams/la-clippers/">LA Clippers</a> at <a href="/nba-simulator/teams/golden-state-warriors/">Golden State Warriors</a></td><td>5:30 PM PT</td><td>Warriors 71%</td></tr><tr><td><a href="/nba-simulator/teams/minnesota-timberwolves/">Minnesota Timberwolves</a> at <a href="/nba-simulator/teams/sacramento-kings/">Sacramento Kings</a></td><td>6:00 PM PT</td><td>Timberwolves 80%</td></tr></tbody>
+    </table></div><h3>Monday, November 30</h3>
+    <div class="lsimw-wrap"><table class="lsimw-table"><caption class="simux-sr">Monday, November 30</caption>
+      <thead><tr><th scope="col">Game</th><th scope="col">Time</th><th scope="col">Simulator favorite</th></tr></thead>
+      <tbody><tr><td><a href="/nba-simulator/teams/denver-nuggets/">Denver Nuggets</a> at <a href="/nba-simulator/teams/detroit-pistons/">Detroit Pistons</a></td><td>4:00 PM PT</td><td>Pistons 59%</td></tr><tr><td><a href="/nba-simulator/teams/washington-wizards/">Washington Wizards</a> at <a href="/nba-simulator/teams/charlotte-hornets/">Charlotte Hornets</a></td><td>4:00 PM PT</td><td>Hornets 67%</td></tr><tr><td><a href="/nba-simulator/teams/oklahoma-city-thunder/">Oklahoma City Thunder</a> at <a href="/nba-simulator/teams/brooklyn-nets/">Brooklyn Nets</a></td><td>4:30 PM PT</td><td>Thunder 83%</td></tr><tr><td><a href="/nba-simulator/teams/los-angeles-lakers/">Los Angeles Lakers</a> at <a href="/nba-simulator/teams/houston-rockets/">Houston Rockets</a></td><td>4:30 PM PT</td><td>Rockets 57%</td></tr><tr><td><a href="/nba-simulator/teams/san-antonio-spurs/">San Antonio Spurs</a> at <a href="/nba-simulator/teams/milwaukee-bucks/">Milwaukee Bucks</a></td><td>5:00 PM PT</td><td>Spurs 86%</td></tr><tr><td><a href="/nba-simulator/teams/boston-celtics/">Boston Celtics</a> at <a href="/nba-simulator/teams/dallas-mavericks/">Dallas Mavericks</a></td><td>5:00 PM PT</td><td>Celtics 62%</td></tr><tr><td><a href="/nba-simulator/teams/new-orleans-pelicans/">New Orleans Pelicans</a> at <a href="/nba-simulator/teams/sacramento-kings/">Sacramento Kings</a></td><td>7:00 PM PT</td><td>Pelicans 58%</td></tr></tbody>
+    </table></div><h3>Tuesday, December 1</h3>
+    <div class="lsimw-wrap"><table class="lsimw-table"><caption class="simux-sr">Tuesday, December 1</caption>
+      <thead><tr><th scope="col">Game</th><th scope="col">Time</th><th scope="col">Simulator favorite</th></tr></thead>
+      <tbody><tr><td><a href="/nba-simulator/teams/memphis-grizzlies/">Memphis Grizzlies</a> at <a href="/nba-simulator/teams/philadelphia-76ers/">Philadelphia 76ers</a></td><td>4:00 PM PT</td><td>76ers 67%</td></tr><tr><td><a href="/nba-simulator/teams/indiana-pacers/">Indiana Pacers</a> at <a href="/nba-simulator/teams/cleveland-cavaliers/">Cleveland Cavaliers</a></td><td>4:00 PM PT</td><td>Cavaliers 70%</td></tr><tr><td><a href="/nba-simulator/teams/atlanta-hawks/">Atlanta Hawks</a> at <a href="/nba-simulator/teams/miami-heat/">Miami Heat</a> <a class="lsimw-more" href="/nba-simulator/hawks-vs-heat/">matchup</a></td><td>4:30 PM PT</td><td>Heat 57%</td></tr><tr><td><a href="/nba-simulator/teams/new-york-knicks/">New York Knicks</a> at <a href="/nba-simulator/teams/chicago-bulls/">Chicago Bulls</a></td><td>5:00 PM PT</td><td>Knicks 69%</td></tr><tr><td><a href="/nba-simulator/teams/toronto-raptors/">Toronto Raptors</a> at <a href="/nba-simulator/teams/houston-rockets/">Houston Rockets</a></td><td>5:30 PM PT</td><td>Rockets 71%</td></tr><tr><td><a href="/nba-simulator/teams/la-clippers/">LA Clippers</a> at <a href="/nba-simulator/teams/phoenix-suns/">Phoenix Suns</a></td><td>6:00 PM PT</td><td>Suns 74%</td></tr><tr><td><a href="/nba-simulator/teams/utah-jazz/">Utah Jazz</a> at <a href="/nba-simulator/teams/golden-state-warriors/">Golden State Warriors</a></td><td>7:00 PM PT</td><td>Warriors 74%</td></tr><tr><td><a href="/nba-simulator/teams/minnesota-timberwolves/">Minnesota Timberwolves</a> at <a href="/nba-simulator/teams/portland-trail-blazers/">Portland Trail Blazers</a></td><td>8:00 PM PT</td><td>Trail Blazers 60%</td></tr></tbody>
+    </table></div><h3>Wednesday, December 2</h3>
+    <div class="lsimw-wrap"><table class="lsimw-table"><caption class="simux-sr">Wednesday, December 2</caption>
+      <thead><tr><th scope="col">Game</th><th scope="col">Time</th><th scope="col">Simulator favorite</th></tr></thead>
+      <tbody><tr><td><a href="/nba-simulator/teams/denver-nuggets/">Denver Nuggets</a> at <a href="/nba-simulator/teams/philadelphia-76ers/">Philadelphia 76ers</a></td><td>4:00 PM PT</td><td>76ers 54%</td></tr><tr><td><a href="/nba-simulator/teams/memphis-grizzlies/">Memphis Grizzlies</a> at <a href="/nba-simulator/teams/detroit-pistons/">Detroit Pistons</a></td><td>4:00 PM PT</td><td>Pistons 71%</td></tr><tr><td><a href="/nba-simulator/teams/charlotte-hornets/">Charlotte Hornets</a> at <a href="/nba-simulator/teams/boston-celtics/">Boston Celtics</a></td><td>4:30 PM PT</td><td>Celtics 77%</td></tr><tr><td><a href="/nba-simulator/teams/new-york-knicks/">New York Knicks</a> at <a href="/nba-simulator/teams/milwaukee-bucks/">Milwaukee Bucks</a></td><td>5:00 PM PT</td><td>Knicks 77%</td></tr><tr><td><a href="/nba-simulator/teams/brooklyn-nets/">Brooklyn Nets</a> at <a href="/nba-simulator/teams/oklahoma-city-thunder/">Oklahoma City Thunder</a></td><td>5:00 PM PT</td><td>Thunder 89%</td></tr><tr><td><a href="/nba-simulator/teams/orlando-magic/">Orlando Magic</a> at <a href="/nba-simulator/teams/dallas-mavericks/">Dallas Mavericks</a></td><td>5:00 PM PT</td><td>Magic 51%</td></tr><tr><td><a href="/nba-simulator/teams/los-angeles-lakers/">Los Angeles Lakers</a> at <a href="/nba-simulator/teams/new-orleans-pelicans/">New Orleans Pelicans</a></td><td>5:00 PM PT</td><td>Lakers 73%</td></tr><tr><td><a href="/nba-simulator/teams/sacramento-kings/">Sacramento Kings</a> at <a href="/nba-simulator/teams/phoenix-suns/">Phoenix Suns</a></td><td>6:00 PM PT</td><td>Suns 82%</td></tr><tr><td><a href="/nba-simulator/teams/minnesota-timberwolves/">Minnesota Timberwolves</a> at <a href="/nba-simulator/teams/la-clippers/">LA Clippers</a></td><td>7:30 PM PT</td><td>Timberwolves 71%</td></tr></tbody>
+    </table></div><h3>Thursday, December 3</h3>
+    <div class="lsimw-wrap"><table class="lsimw-table"><caption class="simux-sr">Thursday, December 3</caption>
+      <thead><tr><th scope="col">Game</th><th scope="col">Time</th><th scope="col">Simulator favorite</th></tr></thead>
+      <tbody><tr><td><a href="/nba-simulator/teams/indiana-pacers/">Indiana Pacers</a> at <a href="/nba-simulator/teams/atlanta-hawks/">Atlanta Hawks</a></td><td>4:00 PM PT</td><td>Hawks 70%</td></tr><tr><td><a href="/nba-simulator/teams/washington-wizards/">Washington Wizards</a> at <a href="/nba-simulator/teams/miami-heat/">Miami Heat</a></td><td>4:30 PM PT</td><td>Heat 80%</td></tr><tr><td><a href="/nba-simulator/teams/toronto-raptors/">Toronto Raptors</a> at <a href="/nba-simulator/teams/san-antonio-spurs/">San Antonio Spurs</a></td><td>5:00 PM PT</td><td>Spurs 78%</td></tr><tr><td><a href="/nba-simulator/teams/cleveland-cavaliers/">Cleveland Cavaliers</a> at <a href="/nba-simulator/teams/chicago-bulls/">Chicago Bulls</a></td><td>5:00 PM PT</td><td>Cavaliers 64%</td></tr><tr><td><a href="/nba-simulator/teams/utah-jazz/">Utah Jazz</a> at <a href="/nba-simulator/teams/portland-trail-blazers/">Portland Trail Blazers</a></td><td>7:00 PM PT</td><td>Trail Blazers 84%</td></tr></tbody>
+    </table></div>
+  </section>
+  <section class="panel" id="weekStandouts">
+    <h2>Closest games and biggest favorites this week</h2>
+    <div class="lsimw-cols">
+      <div><h3>Closest to a coin flip</h3><ul><li><a href="/nba-simulator/teams/orlando-magic/">Orlando Magic</a> at <a href="/nba-simulator/teams/dallas-mavericks/">Dallas Mavericks</a>, Wed, Dec 2: the Orlando Magic win 51% of simulations on the road.</li><li><a href="/nba-simulator/teams/indiana-pacers/">Indiana Pacers</a> at <a href="/nba-simulator/teams/chicago-bulls/">Chicago Bulls</a>, Sat, Nov 28: the Chicago Bulls win 52% of simulations at home.</li><li><a href="/nba-simulator/teams/denver-nuggets/">Denver Nuggets</a> at <a href="/nba-simulator/teams/philadelphia-76ers/">Philadelphia 76ers</a>, Wed, Dec 2: the Philadelphia 76ers win 54% of simulations at home.</li><li><a href="/nba-simulator/teams/miami-heat/">Miami Heat</a> at <a href="/nba-simulator/teams/cleveland-cavaliers/">Cleveland Cavaliers</a>, Sun, Nov 29: the Cleveland Cavaliers win 54% of simulations at home.</li><li><a href="/nba-simulator/teams/dallas-mavericks/">Dallas Mavericks</a> at <a href="/nba-simulator/teams/phoenix-suns/">Phoenix Suns</a>, Fri, Nov 27: the Phoenix Suns win 55% of simulations at home.</li></ul></div>
+      <div><h3>Biggest favorites</h3><ul><li><a href="/nba-simulator/teams/brooklyn-nets/">Brooklyn Nets</a> at <a href="/nba-simulator/teams/oklahoma-city-thunder/">Oklahoma City Thunder</a>, Wed, Dec 2: the Oklahoma City Thunder win 89% of simulations at home.</li><li><a href="/nba-simulator/teams/san-antonio-spurs/">San Antonio Spurs</a> at <a href="/nba-simulator/teams/milwaukee-bucks/">Milwaukee Bucks</a>, Mon, Nov 30: the San Antonio Spurs win 86% of simulations on the road.</li><li><a href="/nba-simulator/teams/utah-jazz/">Utah Jazz</a> at <a href="/nba-simulator/teams/portland-trail-blazers/">Portland Trail Blazers</a>, Thu, Dec 3: the Portland Trail Blazers win 84% of simulations at home.</li><li><a href="/nba-simulator/teams/oklahoma-city-thunder/">Oklahoma City Thunder</a> at <a href="/nba-simulator/teams/brooklyn-nets/">Brooklyn Nets</a>, Mon, Nov 30: the Oklahoma City Thunder win 83% of simulations on the road.</li><li><a href="/nba-simulator/teams/sacramento-kings/">Sacramento Kings</a> at <a href="/nba-simulator/teams/phoenix-suns/">Phoenix Suns</a>, Wed, Dec 2: the Phoenix Suns win 82% of simulations at home.</li></ul></div>
+    </div>
+  </section>
+  <section class="panel" id="weekQuestions">
+    <h2>Who will win this week's NBA games?</h2>
+    <p>Straight from the simulator's numbers. Pick any of these games in the simulator at the top of this page to play it out with a full box score.</p>
+    <div class="lsimw-q"><h3>Who will win Heat vs Knicks on Fri, Nov 27?</h3>
+      <p>The simulator makes the New York Knicks the favorite: they win 61% of simulated games against the Miami Heat at home (4:00 PM PT).</p></div><div class="lsimw-q"><h3>Who will win 76ers vs Pacers on Fri, Nov 27?</h3>
+      <p>The simulator makes the Philadelphia 76ers the favorite: they win 60% of simulated games against the Indiana Pacers on the road (4:30 PM PT).</p></div><div class="lsimw-q"><h3>Who will win Bucks vs Pistons on Fri, Nov 27?</h3>
+      <p>The simulator makes the Detroit Pistons a clear favorite: they win 79% of simulated games against the Milwaukee Bucks at home (4:30 PM PT).</p></div><div class="lsimw-q"><h3>Who will win Nets vs Raptors on Fri, Nov 27?</h3>
+      <p>The simulator makes the Toronto Raptors a clear favorite: they win 76% of simulated games against the Brooklyn Nets at home (4:30 PM PT).</p></div><div class="lsimw-q"><h3>Who will win Hawks vs Celtics on Fri, Nov 27?</h3>
+      <p>The simulator makes the Boston Celtics a clear favorite: they win 75% of simulated games against the Atlanta Hawks at home (5:00 PM PT).</p></div><div class="lsimw-q"><h3>Who will win Grizzlies vs Timberwolves on Fri, Nov 27?</h3>
+      <p>The simulator makes the Minnesota Timberwolves the favorite: they win 62% of simulated games against the Memphis Grizzlies at home (5:30 PM PT).</p></div><div class="lsimw-q"><h3>Who will win Mavericks vs Suns on Fri, Nov 27?</h3>
+      <p>The simulator makes the Phoenix Suns the favorite: they win 55% of simulated games against the Dallas Mavericks at home (6:00 PM PT).</p></div><div class="lsimw-q"><h3>Who will win Nuggets vs Jazz on Fri, Nov 27?</h3>
+      <p>The simulator makes the Denver Nuggets a clear favorite: they win 79% of simulated games against the Utah Jazz on the road (6:30 PM PT).</p></div>
+  </section>
+  <section class="panel" id="projectedLeaders">
+    <h2>Projected 2026-27 NBA leaders</h2>
+    <p>From our simulated 2026-27 seasons, with every game already played counted at its real final score.</p>
+    <p id="seasonHandoff">The simulator at the top of this page plays one game at a time. For the whole season, the <a href="/nba-season-simulator/">NBA season simulator</a> projects wins with an 80% range and the full standings for all 30 teams, and the <a href="/nba-playoff-simulator/">NBA playoff simulator</a> plays the bracket round by round.</p>
+    <div class="lsimw-cols">
+      <div><h3>Most projected wins</h3><ul><li><a href="/nba-simulator/teams/san-antonio-spurs/">San Antonio Spurs</a>: 60.6 wins on average, playoffs 98% of the time.</li><li><a href="/nba-simulator/teams/los-angeles-lakers/">Los Angeles Lakers</a>: 55.0 wins on average, playoffs 91% of the time.</li><li><a href="/nba-simulator/teams/houston-rockets/">Houston Rockets</a>: 55.0 wins on average, playoffs 92% of the time.</li><li><a href="/nba-simulator/teams/detroit-pistons/">Detroit Pistons</a>: 53.7 wins on average, playoffs 96% of the time.</li><li><a href="/nba-simulator/teams/portland-trail-blazers/">Portland Trail Blazers</a>: 53.6 wins on average, playoffs 90% of the time.</li></ul></div>
+      <div><h3>NBA title favorites</h3><ul><li><a href="/nba-simulator/teams/san-antonio-spurs/">San Antonio Spurs</a>: win the NBA title in 24% of simulated seasons.</li><li><a href="/nba-simulator/teams/oklahoma-city-thunder/">Oklahoma City Thunder</a>: win the NBA title in 9% of simulated seasons.</li><li><a href="/nba-simulator/teams/detroit-pistons/">Detroit Pistons</a>: win the NBA title in 9% of simulated seasons.</li><li><a href="/nba-simulator/teams/boston-celtics/">Boston Celtics</a>: win the NBA title in 7% of simulated seasons.</li><li><a href="/nba-simulator/teams/los-angeles-lakers/">Los Angeles Lakers</a>: win the NBA title in 7% of simulated seasons.</li></ul></div>
+    </div>
+    <div class="linkgrid"><a href="/nba-season-simulator/">NBA Season Simulator<small>All 30 teams</small></a><a href="/nba-playoff-simulator/">NBA Playoff Simulator<small>Round by round odds</small></a></div>
+  </section>
+  <section class="panel" id="seasonPlayoffSims">
+    <h2>NBA season and playoff simulators</h2>
+    <div class="linkgrid">
+      <a href="/nba-season-simulator/">NBA Season Simulator<small>Projected 2026-27 standings and wins</small></a>
+      <a href="/nba-playoff-simulator/">NBA Playoff Simulator<small>Play-in, seeds and title odds</small></a>
+    </div>
+  </section>
+  
+  <section class="panel" id="buildRecord">
+    <h2>Don't just simulate. Build a record.</h2>
+    <p>A simulation is a read on a game. It only becomes worth something when you put it on the line and let it be graded. On TrustMyRecord every pick is timestamped before the game, graded automatically from the final score and added to a public record that cannot be edited or deleted, so your NBA reads build a win rate, units and ROI anyone can check.</p>
+    <div class="linkgrid">
+      <a href="/sportsbook/">Sportsbook<small>Lock a pick from today's board</small></a>
+      <a href="/nba-pick-tracker/">NBA Pick Tracker<small>Track your NBA record</small></a>
+      <a href="/nba-handicappers/">NBA Handicappers<small>Verified NBA records</small></a>
+      <a href="/leaderboards/">Leaderboards<small>The top verified records</small></a>
+    </div>
+  </section>
+  <!--/MK:leagueSimCluster-->
+
+  <div class="panel" id="accuracyPanel">
+    <div class="sechead">Measured accuracy</div>
+    <p class="dim">Backtest of the team ratings this simulator starts from, scored on three seasons (2023-24 to 2025-26), each game projected only from games already played. <a href="#accuracy">Which model makes which number</a></p>
+    <div id="accuracyBody"><div class="state">Loading measured accuracy</div></div>
+  </div>
+
+  <div class="disc">Model projections built on current rosters, plus team strength solved from three seasons of results against the schedule each team actually played. Estimates, not guarantees, and not financial or betting advice.</div>
+<!--MK:blpCrossLink-->
+  <p class="tmr-blpx" style="margin:26px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.09);font-size:14px;line-height:1.6;color:#8FA6BC">A simulation tells you what might happen. <a href="/betlegend-pro/" style="color:#F5A524;font-weight:700;text-decoration:none">BetLegend Pro</a> tells you what already did: search 130,000+ graded games across NBA, MLB, NFL and NHL for every comparable matchup and situation, and get the record with the sample size behind it. Free to try, 25 lookups a day.</p>
+  <!--/MK:blpCrossLink-->
+</main>
+<!-- SIM_ARCHIVE_20260827: the simulation archive for this sport. Additive,
+     rendered by static/js/tmr-sim-archive.js into this container only. It sits
+     BELOW the simulator so the tool is never buried under analytics, and it
+     never touches the simulator's own DOM, state or rendering path. -->
+<div class="sa-root sa-embed" data-sa="panel" data-sport="nba"></div>
+
+<section class="seo" aria-label="About the NBA Game Simulator">
+  <h2>Simulate any NBA matchup</h2>
+  <p class="lead">The TrustMyRecord NBA game simulator plays out any matchup between two NBA teams and returns a projected final score, a win probability, spread and total ranges, a quarter-by-quarter line, and a full reconciled box score with realistic player statistics. Pick any away team and any home team, and set which team holds the floor or play the game on a neutral court. It runs on current rosters and real per-minute production, with pace, offensive and defensive efficiency, shot profile, rebounding and turnover rates all built in.</p>
+
+  <h2>How the NBA simulator works</h2>
+  <p>Every matchup is scored on the possession scale, which is the only fair way to compare teams that play at different speeds. A team's offensive rating is its points per 100 possessions, its defensive rating is what opponents scored per 100 against it, and the projected pace for a matchup is the league average moved by how far above or below it each side plays. Expected efficiency is then the league average plus this offense's distance from it plus the opposing defense's distance from it.</p>
+  <p>Two passes run on every request. A fast simulation runs many times, drawing a possession count and an efficiency shock for both teams, and that is where the win probability, the projected spread and the total range come from. Then one complete game is played out possession by possession with a real ten-man rotation on the floor, and that is where the displayed final score, the quarter-by-quarter line and the box score come from. Both are drawn from the same distribution, so the game you are shown is a genuine member of the range printed above it.</p>
+
+  <h2>Rosters, rotations and minutes</h2>
+  <p>Each team dresses a ten-man rotation built from its current roster. Every player carries his own real per-minute rates for shot volume, three-point rate, free-throw rate, assists, rebounds, steals, blocks, turnovers and fouls, along with his real shooting percentages, so scaling his minutes scales his production honestly instead of inventing a new player. Minutes are rescaled so the ten of them add to a legal 240 with a 40-minute individual cap, and jittered a few minutes either way each game, because real minute loads move from night to night. A player listed out is removed and his minutes pass to the next player up.</p>
+
+  <h2>What the simulation includes</h2>
+  <ul>
+    <li><b>Pace and possessions</b>, so a fast team against a fast team produces a high total and a slow matchup produces a low one.</li>
+    <li><b>Offensive and defensive efficiency</b>, combined additively on the per-100 scale rather than one being assumed to dominate.</li>
+    <li><b>Shot profile</b>: three-point rate, free-throw rate, two-point and three-point accuracy, each set between what the offense normally does and what the defense normally allows.</li>
+    <li><b>Offensive rebounding</b> resolved as a genuine contest between this offense's rebound rate and the opposing defense's, with an offensive board continuing the possession rather than starting a new one.</li>
+    <li><b>Turnovers, steals and blocks</b> credited to named defenders from their own rates.</li>
+    <li><b>Star usage and bench contribution</b>, because who takes the shot is weighted by real shot volume among the five players actually on the floor.</li>
+    <li><b>Fouls and foul trouble</b>, with a sixth foul removing a player for the rest of the game.</li>
+    <li><b>Home court</b>, worth roughly two and a half to three points and removable by setting a neutral floor.</li>
+    <li><b>Endgame and overtime</b>, with the closing possessions of a close fourth quarter played under real endgame rules.</li>
+    <li><b>A fully reconciled box score</b>, where every team number is the sum of the player lines and the points total is the final score.</li>
+  </ul>
+
+  <h2>How to simulate a game</h2>
+  <ol>
+    <li>Pick the <b>away team</b> and the <b>home team</b>. Use <b>Swap</b> to flip who is at home.</li>
+    <li>Choose <b>home court</b> or a <b>neutral site</b>.</li>
+    <li>Press <b>Run simulation</b> and read the projected score, win probability, spread and total.</li>
+    <li>Open the <b>Box score</b> tab for every player's line, <b>Team stats</b> for the shooting and rebounding comparison, <b>Why the model moved</b> for the drivers in plain language, and <b>Range of outcomes</b> for the percentiles.</li>
+    <li>Press <b>Simulate again</b> for a fresh game between the same two teams. Every run is a new simulation, so the score, the box score and the leading scorer all change.</li>
+  </ol>
+
+  <h2 id="accuracy">How accurate is it?</h2>
+  <!-- NBA_ACCURACY_COPY_20261030: which model makes which number, its version, sample and period.
+       Backtests are labelled as backtests; the live record is graded from 2026-27 games only. -->
+  <p class="lead">Two models make the numbers on the NBA pages, and each one is measured on its own. Every figure in this list is a <b>backtest</b> on past seasons unless it says live.</p>
+  <ul>
+    <li><b>Season, playoff and team page odds</b> come from NBA Forecasting V1 (version nba-forecast-v1, fingerprint f8337522827f4d91: Elo, an opponent adjusted margin, rest and back to backs). It was trained on 2021-22 to 2023-24, chosen on 2024-25, frozen, and then scored once on all <b>1,231</b> games of 2025-26: a Brier score of <b>0.206</b>, where always saying 50% scores 0.250 and lower is better.</li>
+    <li><b>This game simulator's win probability</b> (version tmr-nba-sim-1.1.0) is the share of simulated games each team wins, with team strength set by NBA Forecasting V1 for that game since October 30, 2026, and then moved by the players listed out. Since November 12, 2026, a scheduled game with a sportsbook line in the next 48 hours starts from that line instead (the moneyline with the bookmaker's margin removed), because on the first 93 games graded live the line was the more accurate number: a Brier of <b>0.176</b> against <b>0.190</b> for the simulator. That opening sample is not the full season. The live record in the next line is the whole graded set. A player you hold out still moves it. That is the number the next slate prints. Odds further out use the forecast alone, because nobody knows who is out in March. The simulator still plays every possession and builds the box score. Before that it used its own ratings, which scored a Brier of <b>0.240</b> on the 1,231 games of 2025-26; set by the forecast model the same simulator scored <b>0.205</b> on those games (a backtest).</li>
+    <li><b>The team ratings the simulator starts from</b> were scored walk forward on <b data-acc="games">3,701 NBA games</b> over three seasons (2023-24 to 2025-26), each projected only from games already played: the favourite won <b data-acc="accuracy">67.1%</b> of the time against <b data-acc="baseline">54.8%</b> for always picking the home team, the projected margin missed by <b data-acc="mae">11.1 points</b> against <b data-acc="baseline-mae">12.7</b> for the league average, and the calibration error was <b data-acc="cal">1.5%</b>. Measured August 2026.</li>
+    <li><b>Live, 2026-27.</b> From October 30, 2026 both probabilities are frozen before every tip off and graded after the final. <span id="nbaLiveRecord">The first graded games appear here once they are final.</span></li>
+  </ul>
+  <p>Team strength is not read off points scored and points allowed. Those numbers do not know who a team played, and a soft schedule flatters them. Instead every team's offence and defence are solved together from the actual results by weighted ridge regression, so a team is measured against the opponents it really faced.</p>
+  <p>Both models know less at the start of a season, and the measurement says so: over the opening couple of weeks the ratings are barely better than a coin flip, and they reach their full edge once a few hundred games have been played. The rating figures by season and stage, including the reliability curve, are on the tool above under <b>Measured accuracy</b>.</p>
+  <h2>Limitations and responsible use</h2>
+  <p>This is a model simulation, not a prediction of a real result, and it is not betting or financial advice. Team strength measures each club against the opponents it actually played. A scheduled game carries its real rest and back to backs, and a player can leave a simulated game hurt. Travel, trades made since the last data refresh, how a questionable player is used and coaching decisions are not modelled. Player plus-minus is tracked possession by possession from the five on the floor, and simulated overtime happens slightly less often than real overtime. A single NBA game carries a lot of variance, which is why every result is shown as a range. Use the output as one research input, then decide for yourself. On TrustMyRecord, simulations are a research tool, while real picks are locked before game time, auto-graded, and counted toward a public, tamper-proof record.</p>
+
+  <!--SIM_CONTEXT_20261001-->
+  <h2>This season's data</h2>
+  <p>Rosters are rebuilt from the league's public feeds every six hours, so trades, signings and injury designations reach the simulator the same day. Until the 2026-27 regular season opens on October 20, each team is built from last season's results and every player's last season line, with first year players starting from their draft range.</p>
+  <p>From opening night the model blends the new season in on its own. Each team's ratings and each player's minutes and production lean further toward 2026-27 with every game played, so a hot first week moves the numbers a little and a full month moves them a lot. Preseason games never count. The starting five shown before a game is projected from the rotation and the injury report, and it stays labelled projected because no public source confirms NBA starters before tip off.</p>
+  <p class="sim-more-links">More NBA: <a href="/handicapping/nba/">NBA handicapping hub</a> · <a href="/matchup-of-the-day/">Matchup of the Day</a> · <a href="/sportsbook/">TMR sportsbook board</a> · <a href="/nba-season-simulator/">NBA season simulator</a> · <a href="/nba-playoff-simulator/">NBA playoff simulator</a></p>
+  <!--/SIM_CONTEXT_20261001-->
+
+  <hr class="divider" />
+  <h2 id="faq">NBA Simulator FAQ</h2>
+  <div class="faq">
+    <details><summary>What is the TrustMyRecord NBA Simulator?</summary><p>It is a free NBA game simulator that plays out any matchup between two teams. A fast simulation runs many times to produce the win probability, spread and total, and one full possession-by-possession game is played with a real ten-man rotation on the floor to produce the displayed final score, the quarter-by-quarter line, and a complete player box score.</p></details>
+    <details><summary>Can I simulate any two NBA teams?</summary><p>Yes. Pick any team as the away side and any other team as the home side. You can also set the game on a neutral floor, which removes the home-court adjustment entirely.</p></details>
+    <details><summary>Does the NBA simulator use current rosters?</summary><p>Yes. Each team dresses a ten-man rotation built from its current roster and each player's real per-minute production, rescaled so the ten of them add to a legal 240 minutes with a 40-minute individual cap. A player listed out is removed from the rotation and his minutes pass to the next player up.</p></details>
+    <details><summary>Does it produce a full player box score?</summary><p>Yes. Every simulation produces minutes, points, field goals, three-pointers, free throws, offensive and defensive rebounds, assists, steals, blocks, turnovers and fouls for every player who plays. Every team number is the sum of the player lines beneath it, and the team points total is the final score, so the box score reconciles by construction.</p></details>
+    <details><summary>How does the simulator handle overtime?</summary><p>A tie after four quarters goes to a five-minute overtime, and to another if it is still level. The closing possessions of a close fourth quarter are also played under endgame rules, so a team down five or less hunts three-pointers and a team ahead by five or less is fouled and shoots free throws, which is what makes close games finish like real ones.</p></details>
+    <details><summary>Why does the same matchup give a different result each time?</summary><p>Because it is a simulation, not a formula. Each run is a fresh random draw from the same model, so the same two teams produce a different score, a different box score and a different hero every time, exactly as real games do. Simulate again to see the range. The link on a result pins that exact run so it can be shared and reproduced.</p></details>
+    <details><summary>How accurate is the NBA simulator?</summary><p>Two models make the numbers, and both are measured. The season, playoff and team page odds come from NBA Forecasting V1, frozen before 2025-26 and scored once on all 1,231 games of that season: a Brier score of 0.206 (always saying 50% scores 0.250). Since October 30, 2026 the game simulator takes its team strength from the same model, so its win probability matches those pages; before that it used its own ratings, which scored 0.240 on the same games. Those are backtests. From October 30, 2026 both probabilities are frozen before every tip off and graded after the final, and the live record is published on this page.</p></details>
+    <details><summary>Is the NBA simulator free?</summary><p>Yes. Your first simulation on TrustMyRecord is free, with no account needed. After that, a free account gives you one free run a day on every simulator. For more runs, TMR Pro members run every simulator without limits. A run only counts once its result appears, so a run that fails or never finishes costs nothing.</p></details>
+  </div>
+
+  <hr class="divider" />
+  <h2>Popular NBA matchups to simulate</h2>
+  <p>These open the simulator with both teams already selected. Every one of them runs a fresh simulation, so the result is different each time you open it.</p>
+  <div class="linkgrid" id="matchupLinks">
+    <a href="/nba-simulator/lakers-vs-warriors/">Lakers vs Warriors<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/warriors-vs-lakers/">Warriors vs Lakers<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/celtics-vs-knicks/">Celtics vs Knicks<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/knicks-vs-celtics/">Knicks vs Celtics<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/lakers-vs-celtics/">Lakers vs Celtics<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/celtics-vs-lakers/">Celtics vs Lakers<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/thunder-vs-nuggets/">Thunder vs Nuggets<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/nuggets-vs-thunder/">Nuggets vs Thunder<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/heat-vs-knicks/">Heat vs Knicks<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/knicks-vs-heat/">Knicks vs Heat<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/lakers-vs-clippers/">Lakers vs Clippers<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/warriors-vs-celtics/">Warriors vs Celtics<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/76ers-vs-celtics/">76ers vs Celtics<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/bulls-vs-pistons/">Bulls vs Pistons<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/mavericks-vs-suns/">Mavericks vs Suns<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/bucks-vs-celtics/">Bucks vs Celtics<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/cavaliers-vs-celtics/">Cavaliers vs Celtics<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/timberwolves-vs-nuggets/">Timberwolves vs Nuggets<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/knicks-vs-76ers/">Knicks vs 76ers<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/spurs-vs-rockets/">Spurs vs Rockets<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/magic-vs-cavaliers/">Magic vs Cavaliers<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/grizzlies-vs-warriors/">Grizzlies vs Warriors<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/hawks-vs-heat/">Hawks vs Heat<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/pacers-vs-knicks/">Pacers vs Knicks<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/trail-blazers-vs-lakers/">Trail Blazers vs Lakers<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/kings-vs-warriors/">Kings vs Warriors<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/jazz-vs-nuggets/">Jazz vs Nuggets<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/raptors-vs-celtics/">Raptors vs Celtics<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/pelicans-vs-mavericks/">Pelicans vs Mavericks<small>Simulate the matchup</small></a>
+    <a href="/nba-simulator/suns-vs-lakers/">Suns vs Lakers<small>Simulate the matchup</small></a>
+  </div>
+
+  <hr class="divider" />
+  <h2>Related TrustMyRecord tools</h2>
+  <div class="linkgrid">
+    <a href="/nba-simulator/results/">NBA Simulation Results<small>Archived box scores and matchup aggregates</small></a>
+    <a href="/sports-simulators/">All Sports Simulators<small>The MLB, NFL, NBA and NHL suite</small></a>
+    <a href="/nhl-simulator/">NHL Simulator<small>Simulate NHL games and box scores</small></a>
+    <a href="/nfl-simulator/">NFL Simulator<small>Simulate NFL games and box scores</small></a>
+    <a href="/mlb-simulator/">MLB Simulator<small>Simulate MLB games and box scores</small></a>
+    <a href="/sportsbook/">Sportsbook<small>Lock and auto-grade real picks</small></a>
+    <a href="/handicappers/">Handicappers<small>Find verified handicappers</small></a>
+    <a href="/leaderboards/">Leaderboard<small>See the top verified records</small></a>
+    <a href="/trendspotter/">Trend Spotter<small>Scan market and team trends</small></a>
+    <a href="/tools/">All Tools<small>Every TrustMyRecord tool</small></a>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Simulate a single team</h2>
+  <p>Every club, with the rotation or lineup the simulator dresses, its season
+  profile against the rest of the league, and the matchups it appears in.</p>
+  <div class="linkgrid" id="teamSimLinks">
+    <a href="/nba-simulator/teams/atlanta-hawks/">Hawks<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/boston-celtics/">Celtics<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/brooklyn-nets/">Nets<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/charlotte-hornets/">Hornets<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/chicago-bulls/">Bulls<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/cleveland-cavaliers/">Cavaliers<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/dallas-mavericks/">Mavericks<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/denver-nuggets/">Nuggets<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/detroit-pistons/">Pistons<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/golden-state-warriors/">Warriors<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/houston-rockets/">Rockets<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/indiana-pacers/">Pacers<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/la-clippers/">Clippers<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/los-angeles-lakers/">Lakers<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/memphis-grizzlies/">Grizzlies<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/miami-heat/">Heat<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/milwaukee-bucks/">Bucks<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/minnesota-timberwolves/">Timberwolves<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/new-orleans-pelicans/">Pelicans<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/new-york-knicks/">Knicks<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/oklahoma-city-thunder/">Thunder<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/orlando-magic/">Magic<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/philadelphia-76ers/">76ers<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/phoenix-suns/">Suns<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/portland-trail-blazers/">Trail Blazers<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/sacramento-kings/">Kings<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/san-antonio-spurs/">Spurs<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/toronto-raptors/">Raptors<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/utah-jazz/">Jazz<small>Team simulator</small></a>
+    <a href="/nba-simulator/teams/washington-wizards/">Wizards<small>Team simulator</small></a>
+  </div>
+</section>
+
+<div class="methodwrap wrap">
+  <div class="notecards" id="methodBody" hidden></div>
+</div>
+<div class="foot wrap">
+  TrustMyRecord NBA Simulator &middot; projections update as rosters and availability change &middot;
+  <a href="#" id="methodLink" aria-expanded="false">How the model works</a> &middot;
+  <a href="/nba-simulator/#faq">FAQ</a>
+</div>
+
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/share-v1/tmr-take.js?v=e3c9b272d0d8"></script><script src="/static/js/tmr-ds-nav.e275fac5bbcd.js"></script>
+    <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>
+<script defer src="/static/share-v1/live.js?v=c38a7908266d"></script>
+</body>
+</html>

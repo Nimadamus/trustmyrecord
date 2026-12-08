@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=39fa3ba941ed'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://trustmyrecord.com/mlb-simulator/">
+    <title>MLB Simulator 2026 | Simulate MLB Games, Seasons &amp; Predictions</title>
+    <meta name="description" content="Use the TrustMyRecord MLB Simulator to explore MLB game outcomes, season scenarios, playoff paths, and prediction data backed by transparent sports records.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta property="og:title" content="MLB Simulator | Simulate MLB Games, Seasons &amp; Predictions">
+    <meta property="og:description" content="Explore MLB game outcomes, season scenarios, playoff paths, and prediction data with the TrustMyRecord MLB Simulator, then track verified records.">
+    <meta property="og:url" content="https://trustmyrecord.com/mlb-simulator/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="TrustMyRecord">
+    <!-- SOCIAL_IMAGE_20260826: this page carried og:title, og:description, og:url,
+         og:type and og:site_name but NO image, so every link to the busiest
+         simulator on the site rendered on X, Facebook, Discord and iMessage as a
+         bare text card. The NBA and NHL pages have used this same image since
+         they were built; the flagship simply never got it. -->
+    <meta property="og:image" content="https://trustmyrecord.com/static/og/og-home.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MLB Simulator | TrustMyRecord">
+    <meta name="twitter:description" content="Simulate any MLB matchup with current rosters and real pitcher profiles for a realistic score, an inning-by-inning line and a full batting and pitching box score. A model projection, not betting advice.">
+    <meta name="twitter:image" content="https://trustmyrecord.com/static/og/og-home.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- MLB_HUB_CLS_20261030: Barlow (headline face) is display=optional so it never swaps in after first paint; the metric-matched 'Barlow Fallback' in mlb-sim-landing-v2.css covers a cold first visit. --><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700;800&display=optional" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/tmr-page-polish.css?v=dcde044bca53">
+    <link rel="stylesheet" href="/static/css/mlb-simulator.css?v=060795cb1a4e">
+    <link rel="stylesheet" href="/static/css/tmr-ds.d4d41a955166.css">
+<link rel="stylesheet" href="/static/css/tmr-ds-header.bc2311f6625e.css">
+    <link rel="stylesheet" href="/static/css/mlb-sim-landing-v2.css?v=42827b1d68d5">
+    <script src="/static/js/config.js?v=60a0696a58ba"></script>
+    <script src="/static/js/backend-api.js?v=db92279b8f16"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "MLB Simulator", "applicationCategory": "SportsApplication", "operatingSystem": "Web", "url": "https://trustmyrecord.com/mlb-simulator/", "description": "Simulate MLB games, seasons, and playoff paths, then explore prediction data backed by transparent verified records on TrustMyRecord.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "TrustMyRecord", "url": "https://trustmyrecord.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is an MLB simulator?","acceptedAnswer":{"@type":"Answer","text":"An MLB simulator is a tool that plays out a baseball matchup or season using team and pitcher data to project outcomes. The TrustMyRecord MLB Simulator runs each game one plate appearance at a time to produce a projected winner, score range, win probability, and box score, so you can test a matchup before you bet."}},{"@type":"Question","name":"How does an MLB season simulator work?","acceptedAnswer":{"@type":"Answer","text":"An MLB season simulator projects a full season instead of one game: division winners, wild cards, playoff brackets, and win totals. On TrustMyRecord you build and lock those season-long predictions on the MLB Season Simulator, and they are timestamped and graded against real results."}},{"@type":"Question","name":"Can MLB simulations help with predictions?","acceptedAnswer":{"@type":"Answer","text":"Yes. Simulations are useful research: they show a range of likely outcomes and a win probability for a matchup. They are estimates, not guarantees, so the strongest approach is to use simulation output as one input alongside lineups, weather, and market prices, then track the real result."}},{"@type":"Question","name":"What is the difference between an MLB simulator and MLB betting picks?","acceptedAnswer":{"@type":"Answer","text":"A simulator estimates what could happen in a game or season. A betting pick is a real, locked position with a result. TrustMyRecord keeps the two separate: the simulator is a research tool, while verified picks are locked before game time, auto-graded, and counted toward your public record with units, ROI, and CLV."}},{"@type":"Question","name":"Does TrustMyRecord track real betting records?","acceptedAnswer":{"@type":"Answer","text":"Yes. TrustMyRecord lets you lock picks before game time, auto-grades the results, and tracks units, ROI, win percentage, streaks, and CLV on a public, tamper-proof profile. Handicappers compete on transparent leaderboards where losers cannot be deleted."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://trustmyrecord.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://trustmyrecord.com/tools/"},{"@type":"ListItem","position":3,"name":"Sports Simulators","item":"https://trustmyrecord.com/sports-simulators/"},{"@type":"ListItem","position":4,"name":"MLB Simulator","item":"https://trustmyrecord.com/mlb-simulator/"}]}</script>
+<link rel="stylesheet" href="/static/css/tmr-linkhub.css?v=272776e56183">
+<script defer src="/static/js/tmr-linkhub.js?v=4d1165a8c06a"></script>
+<script src="/static/js/tmr-analytics.js?v=d9a28154fb06"></script>
+<link rel="stylesheet" href="/static/css/tmr-sim-archive.css?v=c26240fef1ad">
+<script defer src="/static/js/tmr-sim-archive.js?v=0e385925cd1f"></script>
+<link rel="stylesheet" href="/static/css/tmr-light-surface.css?v=3bb2788875de">
+<!-- The one approved navbar: the shared header component (tmr-ds-nav.js)
+     plus the homepage's own navbar rules, so every page renders the same bar. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
+<link rel="stylesheet" href="/static/share-v1/tmr-mlb-game.css?v=a5a9173b71f5">
+<!--SIM_UX--><link rel="stylesheet" href="/static/css/tmr-sim-ux.css?v=f70e7f2b899b"><script defer src="/static/js/tmr-sim-ux.js?v=701abf8a8268"></script><!--/SIM_UX-->
+<!--SIM_BC--><link rel="stylesheet" href="/static/share-v1/tmr-sim-broadcast.css?v=ed4888842ba7"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','mlb');function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/share-v1/tmr-sim-broadcast.js?v=992cd169c92c"></script><!--/SIM_BC-->
+
+<!-- TMR_SIM_SHARE -->
+<link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=ecfba9b06d6f">
+<script defer src="/static/share-v1/tmr-sim-share.js?v=2e6251c80a20"></script>
+</head>
+<body class="tmr-ds tmr-polished-page mlb-simulator-page" data-mlb-simulator-build="mlb-simulator-pitching-mgmt-20261023">
+<!-- MLB_HUB_CLS_20261030: reserve the shared header (tmr-ds-nav.js lands after
+     first paint; its height is the navbar CSS --nav-h plus a 1px border) and
+     drop the reservation in the frame the header arrives. -->
+<div id="dsNavReserve" aria-hidden="true" style="height:calc(var(--nav-h, 70px) + 1px)"></div>
+<script>
+(function () {
+  var drop = function () { var r = document.getElementById('dsNavReserve'); if (r) r.parentNode.removeChild(r); };
+  if (document.querySelector('nav.ds-nav')) return drop();
+  var o = new MutationObserver(function () { if (document.querySelector('nav.ds-nav')) { o.disconnect(); drop(); } });
+  o.observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('load', function () { setTimeout(function () { o.disconnect(); drop(); }, 2000); });
+}());
+</script>
+
+    <main class="sim-shell">
+        <nav aria-label="Breadcrumb" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8rem;margin:0 0 14px;color:#a8b3c5;font-family:'Inter',system-ui,sans-serif;">
+            <a href="/" style="color:inherit;text-decoration:none;">Home</a><span aria-hidden="true" style="opacity:.45;">&rsaquo;</span>
+            <a href="/tools/" style="color:inherit;text-decoration:none;">Tools</a><span aria-hidden="true" style="opacity:.45;">&rsaquo;</span>
+            <a href="/sports-simulators/" style="color:inherit;text-decoration:none;">Sports Simulators</a><span aria-hidden="true" style="opacity:.45;">&rsaquo;</span>
+            <span aria-current="page" style="font-weight:600;color:#e8e8f0;">MLB Simulator</span>
+        </nav>
+        <section class="simv2-hero" aria-label="MLB Simulator overview">
+            <div>
+                <p class="simv2-kicker">TrustMyRecord Data Lab</p>
+                <h1>MLB Simulator</h1>
+<!--MK:mlbSeasonState--><style>[data-mlb-season-only]{display:none!important}[data-mlb-offseason-only]{display:flex!important}</style><p class="mlb-season-banner" data-mlb-phase="complete" role="status" style="margin:14px 0;padding:12px 14px;border-left:4px solid #e0a800;border-radius:10px;background:rgba(224,168,0,.12);font-size:.95rem;line-height:1.5;color:inherit;"><strong>2026 season complete: the Milwaukee Brewers won the World Series.</strong> They beat the Tampa Bay Rays 4 games to 1. The 2027 season opens on March 24, 2027. <a href="/mlb-playoff-odds/" style="color:inherit;font-weight:700;">Final 2026 results</a></p><!--/MK:mlbSeasonState-->
+                <p class="tmr-freerun" style="margin:0 0 8px;font-size:.92rem;font-weight:600">A free account gets one run a day on each simulator, or unlimited runs with TMR Pro.</p>
+                <p class="simv2-headline">Simulate Any MLB Matchup.<br>Then Put Your Prediction <em>on the Record.</em></p>
+                <p class="simv2-sub">Run data-driven MLB simulations using current teams, projected starters, verified inputs, and simulated outcomes. Create a free account to lock in your prediction and build a record nobody can fake.</p>
+                <div class="simv2-hero-ctas">
+                    <a id="simv2HeroPrimary" data-mlb-season-only class="simv2-btn simv2-btn-primary" href="#todaysMatchups">Run Today's Matchups</a>
+                    <a id="simv2HeroSecondary" class="simv2-btn simv2-btn-ghost" href="/register/">Create Free Account</a>
+                </div>
+                <div class="simv2-hero-ctas" data-mlb-offseason-only style="display:none">
+                    <a class="simv2-btn simv2-btn-primary" href="#awayTeamSelect" data-sim-preset="ws-rematch">Run the World Series Rematch</a>
+                    <a class="simv2-btn simv2-btn-ghost" href="#awayTeamSelect" data-sim-preset="classic">Brewers vs 1927 Yankees</a>
+                    <a class="simv2-btn simv2-btn-ghost" href="#awayTeamSelect" data-sim-preset="dream">1975 Reds vs 1927 Yankees</a>
+                </div>
+                <div class="simv2-trust">
+                    <span>Free to use</span>
+                    <span>No credit card required</span>
+                    <span>Picks are timestamped</span>
+                    <span>Records can't be edited afterward</span>
+                </div>
+                <p style="margin-top:16px;font-size:0.85rem;color:#7c8aa0;"><a href="/mlb-season-simulator/" style="color:#1D7FE8;font-weight:700;text-decoration:none;">Read the MLB Season Simulator Guide &rarr;</a></p>
+            </div>
+            <aside class="simv2-hero-card" aria-live="polite">
+                <div class="simv2-hc-head">
+                    <strong id="simDataSourceTitle">Simulator dataset</strong>
+                    <span class="simv2-pill-live">LIVE INPUTS</span>
+                </div>
+                <span id="simDataSourceDetail">Preparing baseline team library...</span>
+                <div class="simv2-hc-rows">
+                    <div><span>Engine</span><b>Plate-appearance simulation</b></div>
+                    <div><span>Model accuracy</span><b><a href="#modelAccuracy" style="color:inherit;">2025 backtest below</a></b></div>
+                </div>
+            </aside>
+        </section>
+        <p class="roster-clock" data-roster-clock="mlb" role="status">Roster times: checking the live status.</p>
+
+        <section id="todaysMatchups" data-mlb-season-only class="simv2-slate" aria-label="Today's MLB matchups" hidden>
+            <div class="simv2-sechead">
+                <div>
+                    <p class="simv2-kicker">Today's Slate</p>
+                    <h2>Today's MLB Matchups</h2>
+                </div>
+                <small id="simv2SlateNote"></small>
+            </div>
+            <div id="simv2SlateGrid" class="simv2-slate-grid"></div>
+        </section>
+
+        <div class="simv2-sechead">
+            <div>
+                <p class="simv2-kicker">Simulator</p>
+                <h2>Build Your Matchup</h2>
+            </div>
+        </div>
+
+        <section class="simv2-steps" aria-label="Simulator progress">
+            <ol id="simv2Steps">
+                <li class="is-active"><button type="button" data-step="matchup" aria-current="step"><span class="n"><span>1</span></span>Matchup</button></li>
+                <li><button type="button" data-step="starters" aria-current="false"><span class="n"><span>2</span></span>Starters</button></li>
+                <li><button type="button" data-step="settings" aria-current="false"><span class="n"><span>3</span></span>Settings</button></li>
+                <li><button type="button" data-step="simulate" aria-current="false"><span class="n"><span>4</span></span>Simulate</button></li>
+                <li><button type="button" data-step="results" aria-current="false"><span class="n"><span>5</span></span>Results</button></li>
+            </ol>
+        </section>
+
+        <section class="sim-workspace" aria-label="MLB simulator controls">
+            <section class="sim-panel sim-control-panel">
+                <div class="sim-panel-heading">
+                    <p class="sim-label">Simulator</p>
+                    <h2>Team Selection</h2>
+                </div>
+
+                <div class="sim-toggle three-up" role="group" aria-label="Matchup presets">
+                    <button id="currentModeButton" type="button" class="active" data-mode="current">Current Teams</button>
+                    <button id="historicalModeButton" type="button" data-mode="historical">Classic Teams</button>
+                    <button id="mixedModeButton" type="button" data-mode="mixed">Mixed Era</button>
+                </div>
+                <p id="modeHelpText" class="sim-mode-help">Current Teams mode compares two modern MLB baseline profiles.</p>
+
+                <div class="team-picker-grid">
+                    <button id="simv2SwapTeams" type="button" aria-label="Swap away and home teams" title="Swap teams">&#8644;</button>
+                    <article class="team-picker-card">
+                        <span class="team-side">Away Team</span>
+                        <div id="awayPickerIdentity" class="team-picker-identity" aria-live="polite"></div>
+                        <label class="sim-field compact-field">
+                            <span>Team pool</span>
+                            <select id="awayPoolSelect" class="sim-select">
+                                <option value="current">Current MLB</option>
+                                <option value="historical">Classic Historical</option>
+                            </select>
+                        </label>
+                        <label class="sim-field">
+                            <span>Away team</span>
+                            <select id="awayTeamSelect" class="sim-select">
+                                <option value="">Preparing team list...</option>
+                            </select>
+                        </label>
+                        <div id="awayTeamMeta" class="team-meta">No team selected</div>
+                        <div class="sim-field pitcher-field">
+                            <span>Starting Pitcher</span>
+                            <select id="awayPitcherSelect" class="sim-select starter-select pitcher-select" data-pitcher-side="away" aria-label="Team A starting pitcher">
+                                <option value="">Preparing starter list...</option>
+                            </select>
+                        </div>
+                        <div id="awayPitcherMeta" class="pitcher-meta">Pitcher choice affects the projection.</div>
+                    </article>
+
+                    <article class="team-picker-card">
+                        <span class="team-side">Home Team</span>
+                        <div id="homePickerIdentity" class="team-picker-identity" aria-live="polite"></div>
+                        <label class="sim-field compact-field">
+                            <span>Team pool</span>
+                            <select id="homePoolSelect" class="sim-select">
+                                <option value="current">Current MLB</option>
+                                <option value="historical">Classic Historical</option>
+                            </select>
+                        </label>
+                        <label class="sim-field">
+                            <span>Home team</span>
+                            <select id="homeTeamSelect" class="sim-select">
+                                <option value="">Preparing team list...</option>
+                            </select>
+                        </label>
+                        <div id="homeTeamMeta" class="team-meta">No team selected</div>
+                        <div class="sim-field pitcher-field">
+                            <span>Starting Pitcher</span>
+                            <select id="homePitcherSelect" class="sim-select starter-select pitcher-select" data-pitcher-side="home" aria-label="Team B starting pitcher">
+                                <option value="">Preparing starter list...</option>
+                            </select>
+                        </div>
+                        <div id="homePitcherMeta" class="pitcher-meta">Pitcher choice affects the projection.</div>
+                    </article>
+                </div>
+
+                <div class="sim-actions sim-actions-expanded">
+                    <label class="sim-count-field sim-weather-field" for="simWeatherSelect">
+                        <span>Simulated Weather Condition</span>
+                        <select id="simWeatherSelect" class="sim-select" aria-describedby="simWeatherNote">
+                            <option value="clear" selected>Clear</option>
+                            <option value="cloudy">Cloudy</option>
+                            <option value="light-rain">Light Rain</option>
+                            <option value="heavy-rain">Heavy Rain</option>
+                            <option value="wind">Windy</option>
+                            <option value="heat">Extreme Heat</option>
+                            <option value="cold">Cold</option>
+                        </select>
+                    </label>
+                    <label class="sim-count-field" for="simDepthSelect">
+                        <span>Simulation depth</span>
+                        <select id="simDepthSelect" class="sim-select" aria-describedby="simDepthNote">
+                            <option value="500">Quick</option>
+                            <option value="2000" selected>Standard</option>
+                            <option value="10000">Deep</option>
+                        </select>
+                    </label>
+                    <label class="sim-count-field" for="simulationCountSelect">
+                        <span>Box scores to play</span>
+                        <select id="simulationCountSelect" class="sim-select">
+                            <option value="1" selected>One game</option>
+                            <option value="10">Short series</option>
+                            <option value="25">Medium series</option>
+                            <option value="50">Long series</option>
+                            <option value="100">Longest series</option>
+                        </select>
+                    </label>
+                    <button id="runSimulationButton" class="sim-button primary" type="button">Run Simulation</button>
+                    <a id="viewBoxScoreControl" class="sim-button secondary compact-action view-box-score-link" href="#boxScorePanel" aria-disabled="true">View Box Score</a>
+                    <button id="refreshTeamsButton" class="sim-button secondary" type="button">Reset</button>
+                </div>
+                <div id="simBoardMessage" class="sim-message" role="status">Local simulator baselines are ready even when provider data is unavailable.</div>
+                <p id="simDepthNote" class="sim-message">Standard: the win probability is the share of simulated games won, so it carries about 1.1 percentage points of sampling error. Quick is faster and carries about 2.2; Deep carries about 0.5 and is the setting to use when comparing two lineups whose difference is small.</p>
+                <p id="simMarketModeNote" class="sim-message">Pure TMR simulation: this projection uses TMR's own model only - rosters, players, park, weather and game context. No sportsbook odds or totals are consulted.</p>
+                <p id="simWeatherNote" class="sim-message sim-weather-note">Clear: no weather impact on play. This is a simulated condition you choose for this game - not a verified live forecast.</p>
+            </section>
+
+            <section class="sim-panel sim-score-panel" aria-label="Simulation results">
+                <div class="sim-panel-heading compact">
+                    <p class="sim-label">Projection Review</p>
+                    <h2 id="selectedMatchupTitle">Matchup Review</h2>
+                </div>
+
+                <!-- SIM_HONESTY_BADGE_20260622 -->
+                <aside class="sim-honesty-badge" role="note" aria-label="Simulator disclosure" style="margin:0 0 16px;padding:14px 16px;border:1px solid rgba(255,255,255,0.14);border-left:4px solid #f5b301;border-radius:10px;background:rgba(245,179,1,0.08);color:#e7ecf3;font-size:0.86rem;line-height:1.5;">
+                    <strong style="display:block;margin-bottom:6px;color:#f5b301;font-size:0.78rem;letter-spacing:0.06em;text-transform:uppercase;">Read this first</strong>
+                    <p style="margin:0 0 8px;">Simulator results are estimates, not guaranteed picks. Rosters, probable pitchers, injuries, odds, and weather can change. Use the simulator as a research tool and track official picks through TrustMyRecord's locked, auto-graded record system.</p>
+                    <p style="margin:0;opacity:0.85;">Some ratings may use cached or estimated inputs when live data is unavailable.</p>
+                </aside>
+
+                <div class="matchup-header" aria-live="polite">
+                    <article>
+                        <div id="awayHeaderLogo" class="matchup-team-logo"></div>
+                        <span id="awayEraBadge">Team A</span>
+                        <strong id="awayHeaderName">Select Team A</strong>
+                        <small id="awayHeaderMeta">Current or classic</small>
+                    </article>
+                    <div class="matchup-vs">vs</div>
+                    <article class="home">
+                        <div id="homeHeaderLogo" class="matchup-team-logo"></div>
+                        <span id="homeEraBadge">Team B</span>
+                        <strong id="homeHeaderName">Select Team B</strong>
+                        <small id="homeHeaderMeta">Current or classic</small>
+                    </article>
+                </div>
+
+                <div id="resultCard" class="result-card" data-result-state="empty">
+                    <div class="winner-strip">
+                        <span>Projected Winner</span>
+                        <strong id="winnerBadge">Run a simulation</strong>
+                    </div>
+                    <!-- DATA_MODE_CHIP_20260622 -->
+                    <div id="dataModeChip" class="data-mode-chip" aria-live="polite"></div>
+                    <p id="oneGameNote" style="margin:6px 0 8px;font-size:.82rem;color:inherit;opacity:.75;">The score below is one simulated game. The projected winner comes from every run.</p>
+                    <div class="scoreboard-readout">
+                        <article>
+                            <div id="awayScoreLogo" class="score-team-logo"></div>
+                            <span id="awayScoreLabel">Team A</span>
+                            <strong id="awayScoreBig">--</strong>
+                            <small id="awayExpectedTile">Choose team and starter</small>
+                        </article>
+                        <div class="score-divider">to</div>
+                        <article class="home">
+                            <div id="homeScoreLogo" class="score-team-logo"></div>
+                            <span id="homeScoreLabel">Team B</span>
+                            <strong id="homeScoreBig">--</strong>
+                            <small id="homeExpectedTile">Choose team and starter</small>
+                        </article>
+                    </div>
+                    <div id="topScoreboard" class="top-scoreboard-wrap" data-state="empty" aria-live="polite"></div>
+                    <p id="keyExplanationValue" class="key-explanation">Run the simulator to generate winner, score range, win probability, and notes.</p>
+                    <div class="result-jump-actions">
+                        <a id="viewBoxScoreLink" class="sim-button secondary compact-action view-box-score-link" href="#boxScorePanel" aria-disabled="true">View Box Score</a>
+                    </div>
+                </div>
+
+                <div id="projectionEmptyState" class="projection-empty-state" data-empty-state="ready">
+                    <span>Ready to simulate</span>
+                    <strong>Select two teams, choose starting pitchers, then run the simulator.</strong>
+                    <p>Results and box score appear here after simulation.</p>
+                </div>
+
+                <div id="projectionShell" class="projection-shell" data-projection-state="not-connected">
+                    <div>
+                        <span id="projectedScoreValue" class="projection-value muted">Run simulation</span>
+                        <small>Projected Score Range</small>
+                    </div>
+                    <div>
+                        <span id="winProbabilityValue" class="projection-value muted">Select teams</span>
+                        <small>Simulated Winner / Win %</small>
+                    </div>
+                    <div>
+                        <span id="expectedRunsValue" class="projection-value muted">Choose starters</span>
+                        <small>Expected Runs</small>
+                    </div>
+                    <div>
+                        <span id="totalRangeValue" class="projection-value muted">Run to calculate</span>
+                        <small>Total Runs Range</small>
+                    </div>
+                    <div>
+                        <span id="runEnvironmentValue" class="projection-value muted">Run to calculate</span>
+                        <small>Run Environment</small>
+                    </div>
+                    <div>
+                        <span id="simulationConfidenceValue" class="projection-value muted">Run to calculate</span>
+                        <small>Confidence Band</small>
+                    </div>
+                    <div>
+                        <span id="eraAdjustmentValue" class="projection-value muted">Run to calculate</span>
+                        <small>Era Adjustment</small>
+                    </div>
+                    <div>
+                        <span id="simulationModeValue" class="projection-value muted">Ready to run</span>
+                        <small>Simulation Mode Used</small>
+                    </div>
+                    <div>
+                        <span id="modelInputModeValue" class="projection-value muted">Pure TMR simulation</span>
+                        <small>Model Input Mode</small>
+                    </div>
+                    <div>
+                        <span id="dataModeValue" class="projection-value muted">Baseline ratings</span>
+                        <small>Data Mode Used</small>
+                    </div>
+                </div>
+
+                <section id="aggregatePanel" class="sim-aggregate-panel" data-aggregate-state="empty" aria-live="polite">
+                    <div class="sim-panel-heading compact">
+                        <p class="sim-label">Simulation Batch</p>
+                        <h3>Aggregate Summary</h3>
+                    </div>
+                    <div id="aggregateSummaryGrid" class="aggregate-summary-grid">
+                        <div><strong>Summary</strong><span>Play more than one box score to see averages.</span></div>
+                    </div>
+                    <p id="aggregateSummaryText">Multiple-simulation output is simulation-based, not official prediction certainty.</p>
+                </section>
+
+                <div id="probabilityLab" class="probability-lab" data-probability-state="empty">
+                    <div class="probability-row">
+                        <span id="awayProbabilityLabel">Team A</span>
+                        <div class="probability-track"><span id="awayProbabilityBar" style="width: 50%"></span></div>
+                        <strong id="awayProbabilityValue">--</strong>
+                    </div>
+                    <div class="probability-row">
+                        <span id="homeProbabilityLabel">Team B</span>
+                        <div class="probability-track"><span id="homeProbabilityBar" style="width: 50%"></span></div>
+                        <strong id="homeProbabilityValue">--</strong>
+                    </div>
+                </div>
+
+                <!-- MODEL_VS_MARKET_20260623 -->
+                <div id="modelVsMarket" class="model-vs-market" data-mvm-state="empty"></div>
+
+                <p id="projectionNotice" class="sim-notice">Select two teams and run the simulator. Outputs here are never counted as official picks or user records.</p>
+            </section>
+
+            <section id="boxScorePanel" class="sim-panel box-score-panel" data-box-score-state="empty" aria-label="Simulated box score">
+                <div class="box-score-heading">
+                    <div>
+                        <p class="sim-label">Full Box Score</p>
+                        <h2>Box Score</h2>
+                        <strong id="boxScoreTitle">Run a simulation to generate a box score.</strong>
+                    </div>
+                    <div class="box-score-actions">
+                        <button id="copyBoxScoreButton" class="sim-button secondary compact-action" type="button" disabled>Copy Box Score</button>
+                        <button id="saveBoxScoreButton" class="sim-button secondary compact-action" type="button" disabled>Save Box Score</button>
+                    </div>
+                </div>
+                <div id="boxScoreMatchupCard" class="box-score-matchup-card" data-state="empty"></div>
+                <div class="box-score-scroll">
+                    <table class="box-score-table">
+                        <thead>
+                            <tr id="boxScoreHeadRow">
+                                <th>Team</th>
+                                <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th>
+                                <th>R</th><th>H</th><th>E</th>
+                            </tr>
+                        </thead>
+                        <tbody id="boxScoreBody">
+                            <tr><td colspan="13">Run a simulation to generate a box score.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div id="boxScoreSummary" class="box-score-summary">Run a simulation to generate a box score.</div>
+                <div id="playerBoxScorePanel" class="player-box-score-panel" data-player-box-state="empty">
+                    <div class="player-box-score-heading">
+                        <p class="sim-label">Player Box Score</p>
+                        <h3>Batter & Pitcher Lines</h3>
+                        <span>Current-team matchups load verified MLB active roster names before rendering. If a roster endpoint is unavailable, the panel labels that limitation instead of presenting slot rows as players. Stat lines are simulation output, not official MLB player stats.</span>
+                    </div>
+                    <div id="playerBoxScoreContent" class="player-box-score-content">
+                        <div class="sim-empty">Run a simulation to generate batter and pitcher simulation lines.</div>
+                    </div>
+                </div>
+            </section>
+
+            <style>
+                #bullpenPanel{grid-column:1 / -1;}
+                #bullpenPanel .sim-panel-heading.compact{margin-bottom:18px;}
+                #bullpenPanel .bullpen-methodology{margin:8px 0 0;font-size:0.78rem;}
+                #bullpenPanel .bullpen-methodology summary{cursor:pointer;color:#7fd1c4;font-weight:600;display:inline-flex;align-items:center;gap:6px;list-style:none;user-select:none;}
+                #bullpenPanel .bullpen-methodology summary::-webkit-details-marker{display:none;}
+                #bullpenPanel .bullpen-methodology summary::after{content:'+';font-weight:700;opacity:.75;}
+                #bullpenPanel .bullpen-methodology[open] summary::after{content:'\2212';}
+                #bullpenPanel .bullpen-methodology p{margin:8px 0 0;color:#9fb0c7;line-height:1.55;max-width:78ch;font-size:0.78rem;}
+                #bullpenPanel .bullpen-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:stretch;}
+                #bullpenPanel .bullpen-team{--bp-accent:#1D7FE8;position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.018));border:1px solid rgba(255,255,255,0.10);border-radius:14px;overflow:hidden;padding:0 0 14px;}
+                #bullpenPanel .bullpen-team::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--bp-accent),rgba(255,255,255,0) 92%);}
+                #bullpenPanel .bullpen-team-head{display:flex;align-items:center;gap:12px;padding:16px 16px 13px;border-bottom:1px solid rgba(255,255,255,0.07);}
+                #bullpenPanel .bullpen-team-head h3{margin:0;font-size:1.05rem;color:#f1f5fa;line-height:1.25;}
+                #bullpenPanel .bullpen-logo{width:38px;height:38px;flex:0 0 38px;}
+                #bullpenPanel .bullpen-team-body{display:flex;flex-direction:column;flex:1;padding:0 16px;}
+                #bullpenPanel .bullpen-team-body .sim-empty{margin:14px 0;}
+                #bullpenPanel .bullpen-starter{margin:14px 0 2px;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);background:linear-gradient(135deg,color-mix(in srgb,var(--bp-accent) 16%,transparent),rgba(255,255,255,0.02) 72%);}
+                @supports not (background:color-mix(in srgb,#fff 10%,transparent)){#bullpenPanel .bullpen-starter{background:rgba(255,255,255,0.05);}}
+                #bullpenPanel .bp-starter-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+                #bullpenPanel .bp-starter-name{margin:9px 0 0;font-size:1.18rem;font-weight:800;color:#f8fafc;letter-spacing:.01em;}
+                #bullpenPanel .bp-starter-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+                #bullpenPanel .bp-stat{display:flex;flex-direction:column;gap:2px;min-width:62px;padding:6px 10px;border-radius:9px;background:rgba(8,12,20,0.35);border:1px solid rgba(255,255,255,0.08);}
+                #bullpenPanel .bp-stat b{font-size:0.95rem;color:#f1f5fa;font-weight:700;font-variant-numeric:tabular-nums;}
+                #bullpenPanel .bp-stat span{font-size:0.62rem;letter-spacing:.06em;text-transform:uppercase;color:#8b95a7;font-weight:600;}
+                #bullpenPanel .bullpen-tag{font-size:0.68rem;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:3px 9px;font-weight:800;}
+                #bullpenPanel .bullpen-tag-confirmed{background:rgba(34,197,94,0.16);color:#4ade80;border:1px solid rgba(34,197,94,0.45);}
+                #bullpenPanel .bullpen-tag-projected{background:rgba(245,179,1,0.14);color:#f5b301;border:1px solid rgba(245,179,1,0.4);}
+                #bullpenPanel .bullpen-hand{font-size:0.72rem;color:#7fd1c4;border:1px solid rgba(127,209,196,0.35);border-radius:5px;padding:1px 6px;}
+                #bullpenPanel .bullpen-meta{color:#9fb0c7;font-size:0.8rem;}
+                #bullpenPanel .bullpen-subhead{display:flex;align-items:center;gap:7px;margin:18px 0 4px;padding-bottom:6px;font-size:0.73rem;letter-spacing:.06em;text-transform:uppercase;color:#c3cfdf;font-weight:800;border-bottom:1px solid rgba(255,255,255,0.08);}
+                #bullpenPanel .bullpen-subhead .bp-count{color:#8b95a7;font-weight:600;}
+                #bullpenPanel .bp-info{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid rgba(159,176,199,0.5);color:#9fb0c7;font-size:0.6rem;font-weight:700;font-style:normal;text-transform:lowercase;cursor:help;flex:0 0 15px;}
+                #bullpenPanel .bullpen-list{list-style:none;margin:0;padding:0;}
+                #bullpenPanel .bp-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 52px 56px 34px 56px;gap:6px;align-items:center;padding:5px 8px;border-radius:7px;font-size:0.85rem;color:#dbe3ee;}
+                #bullpenPanel .bullpen-list .bp-row:nth-child(even){background:rgba(255,255,255,0.028);}
+                #bullpenPanel .bullpen-list .bp-row:hover{background:rgba(29, 127, 232,0.08);}
+                #bullpenPanel .bp-cols{font-size:0.63rem;letter-spacing:.07em;text-transform:uppercase;color:#8b95a7;font-weight:700;padding:4px 8px 3px;background:none!important;}
+                #bullpenPanel .bp-cols span:nth-child(n+3){justify-self:end;text-align:right;}
+                #bullpenPanel .bp-name{font-weight:600;color:#f1f5fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+                #bullpenPanel .bp-nostat{display:block;font-size:0.66rem;font-weight:500;color:#8b95a7;white-space:normal;}
+                #bullpenPanel .bp-hand{justify-self:start;font-size:0.66rem;color:#7fd1c4;border:1px solid rgba(127,209,196,0.3);border-radius:5px;padding:1px 5px;}
+                #bullpenPanel .bp-num{justify-self:end;text-align:right;font-variant-numeric:tabular-nums;color:#c9d4e3;font-size:0.83rem;}
+                #bullpenPanel .era-good{color:#4ade80;}
+                #bullpenPanel .era-mid{color:#c9d4e3;}
+                #bullpenPanel .era-high{color:#f0a35e;}
+                #bullpenPanel .era-na{color:#8b95a7;}
+                #bullpenPanel .bp-stat b.era-good{color:#4ade80;}
+                #bullpenPanel .bp-stat b.era-high{color:#f0a35e;}
+                #bullpenPanel .bullpen-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:16px;}
+                #bullpenPanel .bp-chip{display:inline-flex;align-items:center;gap:6px;font-size:0.69rem;color:#9fb0c7;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:999px;padding:3px 10px;font-weight:600;white-space:nowrap;}
+                #bullpenPanel .bp-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,0.7);}
+                @media (max-width:560px){
+                    #bullpenPanel .bp-row{grid-template-columns:minmax(0,1fr) 32px 40px 44px 24px 42px;gap:3px;padding:5px 4px;font-size:0.76rem;}
+                    #bullpenPanel .bp-name{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;overflow-wrap:break-word;}
+                    #bullpenPanel .bp-num{font-size:0.72rem;}
+                    #bullpenPanel .bp-hand{font-size:0.58rem;padding:1px 2px;letter-spacing:0;}
+                    #bullpenPanel .bp-cols{font-size:0.56rem;letter-spacing:.03em;}
+                    #bullpenPanel .bp-starter-name{font-size:1.05rem;}
+                    #bullpenPanel .bp-stat{min-width:54px;padding:5px 8px;}
+                }
+            </style>
+            <section id="bullpenPanel" class="sim-panel" data-bullpen-state="empty" aria-label="Active bullpen by team">
+                <div class="sim-panel-heading compact">
+                    <p class="sim-label">Pitching Staff</p>
+                    <h2>Starting Pitchers &amp; Bullpens</h2>
+                    <span>Live active-roster pitching data with probable starters, rotation depth, and available bullpen arms. Pitching roles are inferred when official role data is unavailable.</span>
+                    <details class="bullpen-methodology">
+                        <summary>How this is determined</summary>
+                        <p>Built from each team's live MLB active roster. The official roster feed does not publish bullpen roles (closer, setup, middle), so any starter-vs-bullpen split shown here is inferred from games started this season and labeled as such. Injured, optioned, and traded players are excluded by the active-roster feed.</p>
+                    </details>
+                </div>
+                <div id="bullpenContent" class="bullpen-content">
+                    <div class="sim-empty">Run a simulation to load each team's active bullpen.</div>
+                </div>
+            </section>
+
+            <section class="sim-panel sim-compare-panel" aria-label="Offensive and defensive comparison">
+                <div class="sim-panel-heading compact">
+                    <p class="sim-label">Comparison</p>
+                    <h2>Team Profile</h2>
+                </div>
+                <div id="comparisonGrid" class="comparison-grid">
+                    <div class="sim-empty">Run a simulation to compare offense, run prevention, starting pitching, and bullpen baselines.</div>
+                </div>
+            </section>
+
+            <section class="sim-panel sim-notes-panel" aria-label="Key matchup notes">
+                <div class="sim-panel-heading compact">
+                    <p class="sim-label">Readout</p>
+                    <h2>Inputs & Notes</h2>
+                </div>
+                <div id="inputSummary" class="input-summary">
+                    <div><strong>Baseline data</strong><span>Internal team ratings and historical context</span></div>
+                    <div><strong>Live inputs</strong><span>Shown only when matched to verified sources</span></div>
+                    <div><strong>Verified edges</strong><span>Not claimed by this simulator</span></div>
+                    <div><strong>Official records</strong><span>Excluded</span></div>
+                </div>
+                <ul id="matchupNotes" class="matchup-notes">
+                    <li>Select a mode and matchup to generate a baseline simulation. No sportsbook board is required.</li>
+                </ul>
+            </section>
+        </section>
+
+        <!-- SIM_ARCHIVE_20260827: the simulation archive for this sport. Additive,
+             rendered by static/js/tmr-sim-archive.js into this container only. It sits
+             BELOW the simulator so the tool is never buried under analytics, and it
+             never touches the simulator's own DOM, state or rendering path. -->
+        <div class="sa-root sa-embed sa-force-dark" data-sa="panel" data-sport="mlb"></div>
+
+        <div class="simv2-duo">
+            <section class="simv2-panel" aria-label="TMR Coin">
+                <p class="simv2-kicker simv2-kicker-gold">Community Rewards</p>
+                <h3>TMR Coin Powers the TrustMyRecord Community</h3>
+                <p>TMR Coin is the currency of sports competition on TrustMyRecord. Members earn TMR through the activities below and spend it across the site. TrustMyRecord holds it in its accounting ledger so everything here is instant and gasless. TMR Coin is a fixed supply ERC-20 on Base. Withdrawing a site balance to your own wallet is not possible.</p>
+                <div class="simv2-coin-uses">
+                    <span>Signup bonus</span>
+                    <span>First-pick bonus</span>
+                    <span>First forum thread</span>
+                    <span>Daily thread reward</span>
+                </div>
+                <p class="simv2-coin-note">On-chain withdrawal does not exist yet. TMR is not offered as an investment and nothing about it is offered as one.</p>
+                <a id="simv2CoinLearn" class="simv2-btn simv2-btn-ghost" href="/tmr-coin/" style="margin-top:10px;">Learn About TMR Coin</a>
+            </section>
+            <section id="simv2ReturnLoop" class="simv2-panel" aria-label="Your simulator activity" hidden>
+                <p class="simv2-kicker">Welcome Back</p>
+                <h3>Pick Up Where You Left Off</h3>
+                <p id="simv2ReturnSlate" class="simv2-muted"></p>
+                <div id="simv2RecentSims"></div>
+                <div class="simv2-return-row">
+                    <a class="simv2-btn simv2-btn-ghost" href="/sports-simulators/saved/">My Simulations</a>
+                    <a class="simv2-btn simv2-btn-primary" href="/sportsbook/">Make Today's Picks</a>
+                </div>
+            </section>
+        </div>
+
+        <section class="simv2-proof" aria-label="TrustMyRecord community">
+            <h2>Don't Just Make Predictions. Build a Record.</h2>
+            <p>Live platform activity, straight from TrustMyRecord's canonical data.</p>
+            <div class="simv2-stats">
+                <div class="simv2-stat"><b id="simv2StatMembers">&mdash;</b><span>Members</span></div>
+                <div class="simv2-stat"><b id="simv2StatPicks">&mdash;</b><span>Picks recorded</span></div>
+                <div class="simv2-stat"><b id="simv2StatVerified">&mdash;</b><span>Verified handicappers</span></div>
+            </div>
+            <p class="simv2-kicker simv2-kicker-gold" hidden>Leaderboard &middot; Official TMR Rank</p>
+            <div id="simv2LeaderPreview" class="simv2-leaders" hidden></div>
+            <div class="simv2-bens">
+                <div class="simv2-ben"><i>&#9201;</i><b>Timestamp Every Pick</b><p>Every pick locks before first pitch and can never be edited or deleted afterward.</p></div>
+                <div class="simv2-ben"><i>&#128200;</i><b>Track Units, ROI, Streaks &amp; Accuracy</b><p>Your record is auto-graded and public. Wins and losses both count.</p></div>
+                <div class="simv2-ben"><i>&#127942;</i><b>Compete With Verified Handicappers</b><p>Climb transparent leaderboards where losing picks can't be hidden.</p></div>
+            </div>
+        </section>
+
+        <section class="data-notes-panel" aria-label="Data notes">
+            <div class="data-mode-topline">
+                <span>Data Notes</span>
+                <strong id="dataModeBadge">Baseline ratings</strong>
+            </div>
+            <p id="dataModeDetail">Verified live inputs appear when available. This simulator currently uses baseline team and starter profiles when verified live feeds are unavailable.</p>
+            <div id="liveInputGrid" class="live-input-grid">
+                <div class="data-note-line">Verified live inputs appear when available. Baseline simulator profiles remain available for every matchup.</div>
+            </div>
+        </section>
+
+        <section class="sim-explainer-section" aria-labelledby="mlbSimulatorExplainerTitle">
+            <div class="sim-panel-heading compact">
+                <p class="sim-label">How It Works</p>
+                <h2 id="mlbSimulatorExplainerTitle">Inside the TrustMyRecord MLB Simulator</h2>
+            </div>
+            <div class="explainer-layout">
+                <article>
+                    <h3>What the simulator is built to do</h3>
+                    <p>The MLB Simulator plays each game out one plate appearance at a time. Every batter faces the selected pitcher with outcome probabilities (walk, strikeout, single, double, triple, home run, out) built from real rate stats and combined through the odds-ratio method, then runners advance through a base-and-out state machine. The box score, win probability, run distribution, strikeouts, walks, and home runs all emerge from those simulated events rather than being assigned after the fact.</p>
+                    <p>Team run output is anchored to a structured expected-run model that already accounts for park, starter and bullpen quality, era context, and verified live inputs when available, so totals stay realistic while each simulated game varies the way real baseball does. It is not a guarantee; the output is a model-based estimate that should be read as scenario guidance, not certainty.</p>
+                </article>
+                <article>
+                    <h3>Current, classic, and mixed era modes</h3>
+                    <p>Current Teams mode compares modern MLB baseline profiles. Classic Teams mode uses curated historical team profiles and normalizes them into a shared simulator environment. Mixed Era Matchup lets a current club face a classic team, with era adjustment shown clearly in the projection.</p>
+                    <p>When verified live context is unavailable, the simulator stays usable with baseline ratings instead of inventing unavailable injuries, weather, confirmed starters, sportsbook odds, or betting edges.</p>
+                </article>
+                <article>
+                    <h3>Why starter selection matters</h3>
+                    <p>Starting pitching is one of the biggest drivers of a baseball game projection. The starter dropdown changes both run expectation and win probability, so users can compare how different rotation options affect the matchup.</p>
+                    <p>Current-team player names are loaded from the MLB Stats API active roster endpoint for the selected team, fetched with no-store behavior and a simulator build cache-buster. If that roster cannot be verified with enough hitters and pitchers for the selected team, the player box score says the roster is temporarily unavailable instead of filling rows with fallback names.</p>
+                </article>
+                <article>
+                    <h3>How to read the output</h3>
+                    <p>Use the projected score range, expected runs, win probability, and key explanation together. A higher win probability means the model sees a stronger matchup profile, not that the result is guaranteed.</p>
+                    <p>For fans, it is a way to explore matchups. For handicappers, it can be one decision-making input alongside market prices, lineup news, weather, injury reports, and personal judgment.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- MODEL_ACCURACY_HOW_TO_READ_20260630 -->
+        <section id="modelAccuracy" class="sim-panel sim-accuracy-panel" aria-label="Model accuracy and how to read this">
+            <div class="sim-panel-heading compact">
+                <p class="sim-label">Model Accuracy</p>
+                <h2>How Accurate Is This Simulator?</h2>
+            </div>
+            <p style="margin:0 0 14px;color:#cfd6e4;line-height:1.7;">
+                <!--MLB_ACCURACY:hub-lead-->We hold this to the same standard as the picks we track: real, measured results, not marketing. This is a realistic plate appearance simulation, not a crystal ball. We replayed the live engine through all 2,430 games of the 2025 regular season, each game using only what was known before first pitch, on a season its latest settings were not chosen on. It called the winner <strong>57.4% of the time</strong> against 54.3% for always picking the home team, with a Brier score of 0.242 against 0.249 for a flat home team forecast. On 2026, the season those settings were chosen on, it scored 54.9% and 0.245 on 2,429 games. That is better than a coin flip and useful as research, but it is <strong>not a guaranteed betting edge</strong>: on the 1,716 games of 2026, the tuning season, with a stored pregame price, the market scored 0.242 and the simulator 0.243, and a lower score is better.<!--/MLB_ACCURACY-->
+            </p>
+            <div class="input-summary" style="margin:0 0 14px;">
+                <div><strong>Winner accuracy (out-of-sample backtest)</strong><span><!--MLB_ACCURACY:hub-winner-->57.4% on the 2,430 games of the 2025 regular season (home team alone: 54.3%)<!--/MLB_ACCURACY--></span></div>
+                <div><strong>Probability calibration</strong><span><!--MLB_ACCURACY:hub-brier-->Brier 0.242 vs 0.249 for the home team baseline; calibration slope 1.00 (1.00 is perfect)<!--/MLB_ACCURACY--></span></div>
+                <div><strong>Model version and method</strong><span><!--MLB_ACCURACY:hub-version-->Replayed November 5, 2026 on the live engine with real lineups and announced starters. A backtest, not a record of live picks.<!--/MLB_ACCURACY--></span></div>
+                <div><strong>Honest benchmark</strong><span><!--MLB_ACCURACY:hub-market-->Behind the market on 1,716 priced games of 2026, the tuning season: 0.243 vs 0.242<!--/MLB_ACCURACY--></span></div>
+                <div><strong>Best use</strong><span>A research input, not a standalone bet signal</span></div>
+            </div>
+            <p style="margin:0;color:#9fb0c7;font-size:0.92rem;line-height:1.6;">
+                Read win probability as a calibrated estimate, not a promise: a 57 percent projected winner still loses plenty of the time, and individual team projections can be off. Use the simulator to pressure-test a matchup, then weigh it against lineups, weather, injuries, and market prices before you decide. The only thing we guarantee is that your <a href="/sportsbook/" style="color:#00aeff;font-weight:600;">locked, auto-graded picks</a> go on a public record nobody can edit.
+            </p>
+        </section>
+
+        <!-- SEO_CLUSTER_CONTENT_20260628 -->
+        <section class="sim-seo-content" aria-label="About the MLB Simulator" style="max-width:1140px;margin:40px auto 0;color:#cfd6e4;font-family:'Inter',system-ui,sans-serif;line-height:1.7;">
+            <div style="background:#12121a;border:1px solid #2a2a4a;border-radius:18px;padding:30px 32px;">
+                <h2 style="font-family:'Barlow','Inter',sans-serif;color:#fff;font-size:1.5rem;margin:0 0 14px;">What the MLB Simulator Does</h2>
+                <p style="margin:0 0 14px;">The TrustMyRecord <strong>MLB Simulator</strong> is a free tool that lets you simulate MLB games, seasons, and predictions in plain language. Pick two teams, choose the starting pitchers, and run the matchup. The simulator plays the game out one plate appearance at a time using real rate stats, then returns a projected winner, a score range, a win probability, and a full box score. You are not reading a static prediction, you are running an actual simulation you can change and run again. <!--SIM_RUN_POLICY:run-->Your first simulation needs no account. A free account gives you one free run a day on every simulator, and TMR Pro members run without limits.<!--/SIM_RUN_POLICY--></p>
+                <p style="margin:0;">Use it to pressure-test a hunch before you bet, compare how different starters swing a matchup, or settle a debate between two classic teams. Simulations are estimates, not locks, so treat the output as research. When you are ready to put a real position on the board, lock it as a verified pick and let your record speak for itself.</p>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-top:18px;">
+                <div style="background:#12121a;border:1px solid #2a2a4a;border-radius:16px;padding:24px;">
+                    <h3 style="font-family:'Barlow','Inter',sans-serif;color:#00aeff;font-size:1.12rem;margin:0 0 10px;">MLB Season Simulator</h3>
+                    <p style="margin:0;">Want to zoom out from a single game? The <a href="/mlb-season-simulator/" style="color:#00aeff;font-weight:600;">MLB Season Simulator</a> lets you call division winners, wild cards, both pennants, the World Series champion, and win totals, then lock the whole season as a timestamped, graded prediction. It is a season simulator, standings simulator, and record predictor in one place.</p>
+                </div>
+                <div style="background:#12121a;border:1px solid #2a2a4a;border-radius:16px;padding:24px;">
+                    <h3 style="font-family:'Barlow','Inter',sans-serif;color:#00aeff;font-size:1.12rem;margin:0 0 10px;">MLB Game Simulator</h3>
+                    <p style="margin:0;">The matchup tool above is a full <a href="/mlb-game-simulator/" style="color:#00aeff;font-weight:600;">MLB game simulator</a>: two teams, two starters, one simulated game with a winner, score, and win probability. Run it once for a quick read or run it many times for an aggregate picture of how a matchup tends to play out.</p>
+                </div>
+                <div style="background:#12121a;border:1px solid #2a2a4a;border-radius:16px;padding:24px;">
+                    <h3 style="font-family:'Barlow','Inter',sans-serif;color:#00aeff;font-size:1.12rem;margin:0 0 10px;">MLB Playoff Simulator</h3>
+                    <p style="margin:0;">Postseason on your mind? The <a href="/mlb-playoff-simulator/" style="color:#00aeff;font-weight:600;">MLB playoff simulator</a> approach lets you build the October bracket, advance teams through the Wild Card round, both League Championship Series, and the World Series, then lock your bracket so it can be graded against the real playoffs.</p>
+                </div>
+                <div style="background:#12121a;border:1px solid #2a2a4a;border-radius:16px;padding:24px;">
+                    <h3 style="font-family:'Barlow','Inter',sans-serif;color:#00aeff;font-size:1.12rem;margin:0 0 10px;">MLB Simulation Predictions</h3>
+                    <p style="margin:0;">Curious how simulation turns into a read? Our guide to <a href="/mlb-simulation-predictions/" style="color:#00aeff;font-weight:600;">MLB simulation predictions</a> explains how to read win probability, score ranges, and aggregate runs, and how to weigh that against lineups, weather, and market prices before you commit a pick.</p>
+                </div>
+                <div style="background:#12121a;border:1px solid #2a2a4a;border-radius:16px;padding:24px;">
+                    <h3 style="font-family:'Barlow','Inter',sans-serif;color:#00aeff;font-size:1.12rem;margin:0 0 10px;">MLB Predictions Simulator</h3>
+                    <p style="margin:0;">Betting a matchup? The <a href="/mlb-predictions-simulator/" style="color:#00aeff;font-weight:600;">MLB predictions simulator</a> workflow shows how to test a pick before you commit it, compare your read to the market, and then lock a real, verified prediction that goes on your public record.</p>
+                </div>
+            </div>
+
+            <div style="background:#12121a;border:1px solid #2a2a4a;border-radius:18px;padding:30px 32px;margin-top:18px;">
+                <h2 style="font-family:'Barlow','Inter',sans-serif;color:#fff;font-size:1.5rem;margin:0 0 14px;">How MLB Simulation Picks Work</h2>
+                <p style="margin:0 0 14px;">A simulation pick starts with the numbers and ends with a decision. The simulator gives you a projected winner and a win probability built from team and pitcher rate stats, park, bullpen quality, and era context. A 57 percent win probability does not mean a sure thing, it means the model leans one way in a matchup that can still go either way. <!--MLB_ACCURACY:hub-seo-->Replayed through all 2,430 games of 2025 the model called winners 57.4% of the time against 54.3% for the home team<!--/MLB_ACCURACY-->, so treat any single projection as one modest input, not a green light. Line it up against the real betting market, lineups, weather, and injuries before you decide, and remember the market has been the more accurate of the two.</p>
+                <p style="margin:0;">From there a pick is a human decision, not a guarantee from a machine. You factor in confirmed lineups, weather, injury news, and your own judgment, then commit. That is exactly why TrustMyRecord keeps simulation and picks separate: the simulator is the lab, and your <a href="/sportsbook/" style="color:#00aeff;font-weight:600;">locked, auto-graded picks</a> are the proof.</p>
+            </div>
+
+            <!-- TrustMyRecord product angle -->
+            <div style="background:linear-gradient(135deg,rgba(168,85,247,0.12),rgba(0,174,255,0.08));border:1px solid #2a2a4a;border-radius:18px;padding:32px;margin-top:18px;text-align:center;">
+                <h2 style="font-family:'Barlow','Inter',sans-serif;color:#fff;font-size:1.6rem;margin:0 0 12px;">Simulations Are Useful. Verified Records Matter More.</h2>
+                <p style="max-width:760px;margin:0 auto 22px;">A simulator can tell you what might happen. It cannot tell you who has actually been right. TrustMyRecord does. We track real picks with real results: every pick is locked before game time, auto-graded, and counted toward a public record with units, ROI, win percentage, CLV, and streaks. No deleted losers, no anonymous experts, no edited history. Run the simulator to research a matchup, then prove your read on a record nobody can fake.</p>
+                <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+                    <a href="/mlb-season-simulator/" style="background:linear-gradient(135deg,#ffd700,#ffb300);color:#1a1200;font-weight:800;padding:13px 22px;border-radius:12px;text-decoration:none;font-family:'Barlow',sans-serif;">Run the Season Simulator</a>
+                    <a href="/leaderboards/" style="background:transparent;border:1px solid #2a2a4a;color:#e8e8f0;font-weight:700;padding:13px 22px;border-radius:12px;text-decoration:none;font-family:'Barlow',sans-serif;">View the Leaderboard</a>
+                    <a href="/handicappers/" style="background:transparent;border:1px solid #2a2a4a;color:#e8e8f0;font-weight:700;padding:13px 22px;border-radius:12px;text-decoration:none;font-family:'Barlow',sans-serif;">Verified Handicappers</a>
+                    <a href="/stats/" style="background:transparent;border:1px solid #2a2a4a;color:#e8e8f0;font-weight:700;padding:13px 22px;border-radius:12px;text-decoration:none;font-family:'Barlow',sans-serif;">Stats Hub</a>
+                    <a href="/tools/" style="background:transparent;border:1px solid #2a2a4a;color:#e8e8f0;font-weight:700;padding:13px 22px;border-radius:12px;text-decoration:none;font-family:'Barlow',sans-serif;">All Tools</a>
+                </div>
+            </div>
+
+            <!--SIM_CONTEXT_20261001-->
+            <div data-mlb-season-only style="margin-top:18px;">
+                <h2 style="font-family:'Barlow','Inter',sans-serif;color:#fff;font-size:1.6rem;margin:0 0 12px;text-align:center;">MLB postseason mode</h2>
+                <p style="color:#c9c9d6;line-height:1.65;max-width:860px;margin:0 auto 12px;">From the Wild Card round through the World Series, playoff games run in postseason mode. The simulator uses each club's 26 man playoff roster, pulls starters a little earlier, leans on the three best relievers, lets the closer get more than three outs in an elimination game, and shows where the series stands.</p>
+                <p style="color:#c9c9d6;line-height:1.65;max-width:860px;margin:0 auto 12px;">You can also simulate the whole series: best of three in the Wild Card round, best of five in the Division Series, and best of seven in the League Championship Series and World Series, with the real home field pattern and a starter plan for every game.</p>
+                <p style="color:#c9c9d6;line-height:1.65;max-width:860px;margin:0 auto 12px;text-align:center;">More MLB: <a style="color:#ffd700;" href="/mlb-playoff-simulator/">MLB playoff simulator</a> · <a style="color:#ffd700;" href="/mlb-playoff-odds/">MLB playoff odds</a> · <a style="color:#ffd700;" href="/handicapping/mlb/">MLB handicapping hub</a> · <a style="color:#ffd700;" href="/matchup-of-the-day/">Matchup of the Day</a></p>
+            </div>
+            <!--/SIM_CONTEXT_20261001-->
+
+            <!-- FAQ -->
+            <div style="margin-top:18px;">
+                <h2 style="font-family:'Barlow','Inter',sans-serif;color:#fff;font-size:1.6rem;margin:0 0 16px;text-align:center;">MLB Simulator FAQ</h2>
+                <div style="display:grid;gap:12px;">
+                    <details style="background:#12121a;border:1px solid #2a2a4a;border-radius:14px;padding:4px 8px;"><summary style="cursor:pointer;padding:16px;font-family:'Barlow',sans-serif;font-weight:800;color:#fff;list-style:none;">What is an MLB simulator?</summary><p style="padding:0 16px 16px;margin:0;">An MLB simulator is a tool that plays out a baseball matchup or season using team and pitcher data to project outcomes. The TrustMyRecord MLB Simulator runs each game one plate appearance at a time to produce a projected winner, score range, win probability, and box score, so you can test a matchup before you bet.</p></details>
+                    <details style="background:#12121a;border:1px solid #2a2a4a;border-radius:14px;padding:4px 8px;"><summary style="cursor:pointer;padding:16px;font-family:'Barlow',sans-serif;font-weight:800;color:#fff;list-style:none;">How does an MLB season simulator work?</summary><p style="padding:0 16px 16px;margin:0;">An MLB season simulator projects a full season instead of one game: division winners, wild cards, playoff brackets, and win totals. On the <a href="/mlb-season-simulator/" style="color:#00aeff;">MLB Season Simulator</a> you build and lock those season-long predictions, and they are timestamped and graded against real results.</p></details>
+                    <details style="background:#12121a;border:1px solid #2a2a4a;border-radius:14px;padding:4px 8px;"><summary style="cursor:pointer;padding:16px;font-family:'Barlow',sans-serif;font-weight:800;color:#fff;list-style:none;">Can MLB simulations help with predictions?</summary><p style="padding:0 16px 16px;margin:0;">Yes. Simulations show a range of likely outcomes and a win probability for a matchup. They are estimates, not guarantees, so the strongest approach is to use simulation output as one input alongside lineups, weather, and market prices, then track the real result.</p></details>
+                    <details style="background:#12121a;border:1px solid #2a2a4a;border-radius:14px;padding:4px 8px;"><summary style="cursor:pointer;padding:16px;font-family:'Barlow',sans-serif;font-weight:800;color:#fff;list-style:none;">What is the difference between an MLB simulator and MLB betting picks?</summary><p style="padding:0 16px 16px;margin:0;">A simulator estimates what could happen in a game or season. A betting pick is a real, locked position with a result. TrustMyRecord keeps the two separate: the simulator is a research tool, while <a href="/sportsbook/" style="color:#00aeff;">verified picks</a> are locked before game time, auto-graded, and counted toward your public record with units, ROI, and CLV.</p></details>
+                    <details style="background:#12121a;border:1px solid #2a2a4a;border-radius:14px;padding:4px 8px;"><summary style="cursor:pointer;padding:16px;font-family:'Barlow',sans-serif;font-weight:800;color:#fff;list-style:none;">Does TrustMyRecord track real betting records?</summary><p style="padding:0 16px 16px;margin:0;">Yes. TrustMyRecord lets you lock picks before game time, auto-grades the results, and tracks units, ROI, win percentage, streaks, and CLV on a public, tamper-proof profile. Handicappers compete on transparent <a href="/leaderboards/" style="color:#00aeff;">leaderboards</a> where losers cannot be deleted.</p></details>
+                </div>
+            </div>
+        </section>
+      <!--MK:gfCrossLink-->
+  <p class="tmr-gfx" style="margin:26px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.09);font-size:14px;line-height:1.55;color:#8FA6BC">Want the research behind a matchup as well as the simulation? Our <a href="/matchups/mlb/" style="color:#1D7FE8;font-weight:700;text-decoration:none">daily MLB Game File</a> covers starters, bullpens, handedness splits and head-to-head history.</p>
+  <!--/MK:gfCrossLink-->
+<!--MK:mlbHubCrossLink-->
+  <p class="tmr-mlbx" style="margin:26px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.09);font-size:14px;line-height:1.6;color:#8FA6BC">Before you simulate, check what the game actually looks like: <a href="/handicapping/mlb/" style="color:#22D2C0;font-weight:700;text-decoration:none">today's MLB matchups with odds, probable pitchers and verified trends</a>, one research page per game.</p>
+  <!--/MK:mlbHubCrossLink-->
+<!-- SIM_ARCHIVE_20260827: a crawlable link to the archive. The panel above
+     is rendered by JavaScript, so without this anchor the archive pages are
+     orphaned in the served HTML. -->
+  <p class="tmr-simarchive" style="margin:26px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.09);font-size:14px;line-height:1.6;color:#8FA6BC">Every simulation run here is kept: browse the <a href="/mlb-simulator/results/" style="color:#1D7FE8;font-weight:700;text-decoration:none">MLB simulation results archive</a> for full box scores and matchup aggregates.</p>
+<!--MK:blpCrossLink-->
+  <p class="tmr-blpx" style="margin:26px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.09);font-size:14px;line-height:1.6;color:#8FA6BC">A simulation tells you what might happen. <a href="/betlegend-pro/" style="color:#F5A524;font-weight:700;text-decoration:none">BetLegend Pro</a> tells you what already did: search 130,000+ graded games for every comparable matchup and situation, and get the record with the sample size behind it. Free to try, 25 lookups a day.</p>
+  <!--/MK:blpCrossLink-->
+<!--MK:nflSimCrossLink-->
+  <p class="tmr-nflsimx" style="margin:26px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.09);font-size:14px;line-height:1.6;color:#8FA6BC">Football too: run any matchup in the <a href="/nfl-simulator/" style="color:#22D2C0;font-weight:700;text-decoration:none">NFL Game Simulator</a>, play out the year in the <a href="/nfl-season-simulator/" style="color:#22D2C0;font-weight:700;text-decoration:none">NFL Season Simulator</a>, or build a bracket in the <a href="/nfl-playoff-simulator/" style="color:#22D2C0;font-weight:700;text-decoration:none">NFL Playoff Simulator</a>.</p>
+  <!--/MK:nflSimCrossLink-->
+</main>
+
+    <!--
+    MLB_ENGINE_RELEASE_20260827 -- the validated configuration, set here rather
+    than defaulted inside the engine.
+
+    The engine ships every one of these OFF. Turning them on is a deployment
+    decision and it belongs where a deployment can see it, so this block is the
+    whole switch: delete a line and that layer is gone on the next publish,
+    without touching the engine or rerunning its gates.
+
+    What each one earned, on a season the model never saw:
+
+      starter residual 0.010   Brier skill +1.38% [0.26%, 2.69%], calibration
+                               error 2.20%, against +0.83% and 3.59% for the
+                               shipped absolute starter. The starter's earned run
+                               average used to reach the forecast four separate
+                               times on top of a team rating that already
+                               contained him; this prices him once, as a
+                               difference from the rotation his own club's rating
+                               assumes.
+
+      workload v2              the realism bundle: real bullpen depth, bench
+                               substitutions, mid-inning relief, a starter pitch
+                               count, and the runner who moves up on an out.
+                               Batter metrics inside tolerance 105/135 -> 124/135,
+                               pitcher roles 10/32 -> 22/32, team shape 1/4 -> 5/6.
+                               Costs 0.08 points of Brier skill, which is inside
+                               the confidence interval and therefore not a cost
+                               that can be told apart from zero.
+
+    NOT deployed, and deliberately: measured park factors and the regressed K-BB
+    pitcher quality. Both are built and both are honest; neither improved the
+    holdout, so neither ships.
+-->
+    <script>
+/* STARTER_RESIDUAL_008_20261105: 0.010 left the named starter almost unpriced (win probability moved
+   0.004 logit per 10 quality points; results moved 0.176). Chosen on 2026, confirmed once on 2025. */
+window.TMR_MLB_STARTER_RESIDUAL = 0.08;
+window.TMR_MLB_WORKLOAD_V2 = true;
+/* The batted-ball table gates sacrifice flies, double plays and errors on
+   whether the ball was on the ground or in the air, per player. It loads
+   asynchronously and the layer stays inert until it arrives, which is a
+   degradation rather than a failure: without it those three fall back to the
+   flat rates the engine has always used. */
+(function () {
+    try {
+        fetch('/static/data/mlb-battedball-2024.40b9b03b1878.json', { cache: 'force-cache' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (t) { if (t && t.batters) window.TMR_MLB_BB_TABLE = t; })
+            .catch(function () {});
+    } catch (e) {}
+}());
+</script>
+    <script src="/static/js/roster-clock.js?v=86ca2966df74"></script>
+    <script src="/static/share-v1/mlb-simulator.js?v=2a0be40ba601"></script>
+
+    <!-- MLB_SIM_CONVERSION_20260728: post-result save/signup panel. Flip
+         any value to false + redeploy to disable instantly; the simulator
+         above is fully independent of this and keeps working either way. -->
+    <script>window.SIMULATOR_FLAGS = { conversionPanel: true, savedResults: true, teamFollowing: true, publicHistory: true };</script>
+    <!-- analytics.js provides window.TMRAnalytics; without it every
+         simulator_* funnel event is silently dropped by the guards. -->
+    <script src="/static/js/analytics.js?v=471dc3fea1e5"></script>
+    <script defer src="/static/share-v1/mlb-simulator-conversion.js?v=62c539d72f09"></script>
+    <!-- SIM_AUTH_GATE_20260808: free-account gate on RUN only (the page,
+         the selectors and every setting stay open to logged-out visitors
+         and to crawlers), plus state preservation across signup/login and
+         automatic simulation history for members. Kill switches:
+         gate:false = run freely again, resume:false = no auto-resume,
+         autoSave:false = no history write. Flip + redeploy, no code change. -->
+    <script>window.SIM_GATE_FLAGS = { gate: true, resume: true, autoSave: true, meter: true };</script>
+    <script defer src="/static/js/sim-auth-gate.js?v=e7ed2ba0f075"></script>
+    <script defer src="/static/share-v1/mlb-simulator-gate.js?v=77114895ad41"></script>
+    <!-- SIM_ACTIVATION_20260808: measures the two activation milestones that
+         happen away from the simulator - first verified pick and first TMR Coin
+         after a simulator-sourced signup. Read-only observer. Kill switch:
+         window.TMR_FUNNEL_FLAGS = { enabled: false }. -->
+    <script defer src="/static/js/tmr-activation-funnel.js?v=1e4bb9d262f6"></script>
+    <!-- SIM_RUN_CTA_20260808: A/B on Run placement. Evidence: the first
+         configured_no_run classifications came back run_never_scrolled_into_view
+         - the button was visible and enabled and simply never entered the
+         viewport. VARIANT shows a sticky bar that CLICKS THE REAL BUTTON (one
+         run path, one set of validations, no double submit). CONTROL is the
+         page exactly as it is. No auto-run, no urgency, dismissible, and it
+         pads the body so it never covers content.
+         Kill: window.SIM_RUN_CTA_FLAGS = { enabled: false } -> everyone control. -->
+    <script>window.SIM_RUN_CTA_FLAGS = { enabled: true };</script>
+    <script defer src="/static/share-v1/tmr-mlb-game.js?v=87e876bd0f41"></script>
+    <script defer src="/static/js/sim-run-cta.js?v=7154b0b75036"></script>
+    <!-- SIMV2_LANDING_20260730: landing/conversion layer. Kill switch:
+         set landing:false + redeploy; core simulator is independent. -->
+    <script>window.SIM_LANDING_FLAGS = { landing: true };</script>
+    <script defer src="/static/js/mlb-sim-landing.js?v=3ee5cd2bbaee"></script>
+    <!-- MLB_SIM_HISTORY_20260803: records a COMPLETED run to the public
+         daily consensus feed and adds the "View All Simulations Today"
+         link to the existing result-card action row. Kill switch:
+         publicHistory:false above + redeploy. The simulator above is
+         fully independent of this and keeps working either way. -->
+    <script defer src="/static/js/mlb-sim-history-record.js?v=9d519987b162"></script>
+    <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/share-v1/tmr-take.js?v=e3c9b272d0d8"></script>
+    <script src="/static/js/tmr-ds-nav.e275fac5bbcd.js"></script>
+
+<!--MK:mlbTeamSims-->
+<section aria-label="MLB team simulators" style="max-width:1140px;margin:46px auto 0;padding:26px 22px;background:#12121a;border:1px solid #2a2a4a;border-radius:18px;font-family:'Inter',system-ui,sans-serif;">
+  <h2 style="font-family:'Barlow','Inter',sans-serif;font-weight:800;font-size:1.15rem;color:#e8e8f0;margin:0 0 6px;">Simulate a single MLB team</h2>
+  <p style="color:#9aa4b5;margin:0 0 14px;font-size:.92rem;">Every club's final record, postseason result and last ten games. <a href="/mlb-playoff-odds/" style="color:#00aeff;">All 30 teams on one page</a>.</p>
+  <div style="margin:0 0 12px;"><div style="color:#ffd700;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;">AL Central</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;"><a href="/mlb-simulator/teams/cleveland-guardians/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Cleveland Guardians</a><a href="/mlb-simulator/teams/chicago-white-sox/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Chicago White Sox</a><a href="/mlb-simulator/teams/minnesota-twins/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Minnesota Twins</a><a href="/mlb-simulator/teams/detroit-tigers/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Detroit Tigers</a><a href="/mlb-simulator/teams/kansas-city-royals/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Kansas City Royals</a></div></div>
+  <div style="margin:0 0 12px;"><div style="color:#ffd700;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;">AL East</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;"><a href="/mlb-simulator/teams/tampa-bay-rays/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Tampa Bay Rays</a><a href="/mlb-simulator/teams/new-york-yankees/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">New York Yankees</a><a href="/mlb-simulator/teams/boston-red-sox/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Boston Red Sox</a><a href="/mlb-simulator/teams/baltimore-orioles/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Baltimore Orioles</a><a href="/mlb-simulator/teams/toronto-blue-jays/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Toronto Blue Jays</a></div></div>
+  <div style="margin:0 0 12px;"><div style="color:#ffd700;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;">AL West</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;"><a href="/mlb-simulator/teams/houston-astros/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Houston Astros</a><a href="/mlb-simulator/teams/texas-rangers/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Texas Rangers</a><a href="/mlb-simulator/teams/seattle-mariners/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Seattle Mariners</a><a href="/mlb-simulator/teams/athletics/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Athletics</a><a href="/mlb-simulator/teams/los-angeles-angels/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Los Angeles Angels</a></div></div>
+  <div style="margin:0 0 12px;"><div style="color:#ffd700;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;">NL Central</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;"><a href="/mlb-simulator/teams/milwaukee-brewers/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Milwaukee Brewers</a><a href="/mlb-simulator/teams/chicago-cubs/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Chicago Cubs</a><a href="/mlb-simulator/teams/pittsburgh-pirates/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Pittsburgh Pirates</a><a href="/mlb-simulator/teams/st-louis-cardinals/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">St. Louis Cardinals</a><a href="/mlb-simulator/teams/cincinnati-reds/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Cincinnati Reds</a></div></div>
+  <div style="margin:0 0 12px;"><div style="color:#ffd700;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;">NL East</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;"><a href="/mlb-simulator/teams/atlanta-braves/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Atlanta Braves</a><a href="/mlb-simulator/teams/philadelphia-phillies/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Philadelphia Phillies</a><a href="/mlb-simulator/teams/miami-marlins/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Miami Marlins</a><a href="/mlb-simulator/teams/washington-nationals/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Washington Nationals</a><a href="/mlb-simulator/teams/new-york-mets/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">New York Mets</a></div></div>
+  <div style="margin:0 0 12px;"><div style="color:#ffd700;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;">NL West</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;"><a href="/mlb-simulator/teams/los-angeles-dodgers/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Los Angeles Dodgers</a><a href="/mlb-simulator/teams/san-diego-padres/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">San Diego Padres</a><a href="/mlb-simulator/teams/arizona-diamondbacks/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Arizona Diamondbacks</a><a href="/mlb-simulator/teams/san-francisco-giants/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">San Francisco Giants</a><a href="/mlb-simulator/teams/colorado-rockies/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:3px 0;">Colorado Rockies</a></div></div>
+</section>
+<!--/MK:mlbTeamSims-->
+<!-- tmr-internal-cluster : SEO internal linking (insert-only) -->
+<section class="tmr-internal-cluster" aria-label="Related pages on TrustMyRecord" style="max-width:1140px;margin:46px auto 0;padding:26px 22px;background:#12121a;border:1px solid #2a2a4a;border-radius:18px;font-family:'Inter',system-ui,sans-serif;">
+  <h2 style="font-family:'Barlow','Inter',sans-serif;font-weight:800;font-size:1.15rem;color:#e8e8f0;margin:0 0 14px;">Related TrustMyRecord Tools</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;">
+    <a href="/sports-simulators/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:4px 0;display:inline-flex;align-items:center;gap:8px;"><span style="color:#ffd700;">&rsaquo;</span>All TMR sports simulators: MLB, NFL, NBA, NHL</a>
+    <a href="/mlb-playoff-odds/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:4px 0;display:inline-flex;align-items:center;gap:8px;"><span style="color:#ffd700;">&rsaquo;</span>Live 2026 MLB playoff odds for all 30 teams</a>
+    <a href="/mlb-season-simulator/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:4px 0;display:inline-flex;align-items:center;gap:8px;"><span style="color:#ffd700;">&rsaquo;</span>Predict the full MLB season and lock it in</a>
+    <a href="/trendspotter/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:4px 0;display:inline-flex;align-items:center;gap:8px;"><span style="color:#ffd700;">&rsaquo;</span>Find betting angles with Trend Spotter</a>
+    <a href="/model-builder/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:4px 0;display:inline-flex;align-items:center;gap:8px;"><span style="color:#ffd700;">&rsaquo;</span>Build a custom prediction model</a>
+    <a href="/tools/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:4px 0;display:inline-flex;align-items:center;gap:8px;"><span style="color:#ffd700;">&rsaquo;</span>Browse all TrustMyRecord tools</a>
+    <a href="/leaderboards/" style="color:#00aeff;text-decoration:none;font-weight:600;font-size:0.95rem;padding:4px 0;display:inline-flex;align-items:center;gap:8px;"><span style="color:#ffd700;">&rsaquo;</span>View the verified sports betting leaderboards</a>
+  </div>
+</section>
+
+  <script defer src="/static/js/pick-progress-nudge.js?v=d83b51180b6b"></script>
+  <script defer src="/static/js/first-pick-onboarding.js?v=73dc762988a9"></script>
+    <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>
+    <script src="/static/js/tmr-lc-yield.js?v=83f3225bf6d6"></script>
+<style id="light-text-fix-20260913">
+/* LIGHT_TEXT_ON_LIGHT_20260913: pale text on a pale surface, unreadable on phones.
+   Found by the full-site mobile legibility sweep; darkened to readable ink. */
+body .box-score-heading h2 { color: #0F172A !important; -webkit-text-fill-color: #0F172A !important; }
+</style>
+<style id="select-visible-fix-20260913">
+/* SELECT_VISIBLE_20260913: light text on a native dropdown. Safari can paint its own light
+   control behind author text, leaving the chosen value invisible. Drawn by the page instead. */
+select#awayPitcherSelect, select#awayPoolSelect, select#awayTeamSelect, select#homePitcherSelect, select#homePoolSelect, select#homeTeamSelect, select#simDepthSelect, select#simWeatherSelect, select#simulationCountSelect { -webkit-appearance: none !important; appearance: none !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23C3D6EA' stroke-width='2'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 12px center !important; background-size: 12px 8px !important; padding-right: 34px !important; }
+</style>
+<script defer src="/static/share-v1/live.js?v=c38a7908266d"></script>
+</body>
+</html>
