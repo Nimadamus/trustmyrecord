@@ -34791,7 +34791,7 @@
    "away": "EDM",
    "cache": {
     "goalies": {
-     "at": "2026-12-08T07:20:00Z",
+     "at": "2026-12-08T13:11:31Z",
      "data": {
       "away": {
        "profile": null,
@@ -35621,7 +35621,12 @@
    "teaser": "The Oilers are 5-4-1 in their last 10 games, with 33 goals for and 34 against.",
    "title": "Oilers vs. Wild Prediction, Odds & Preview (Dec 8, 2026)",
    "updated": "2026-12-08T11:50:01Z",
-   "validation": null
+   "validation": {
+    "errors": [],
+    "warnings": [
+     "no current odds within 12 hours of puck drop"
+    ]
+   }
   }
  }
 }
