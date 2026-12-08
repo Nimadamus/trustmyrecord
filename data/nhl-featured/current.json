@@ -6,7 +6,28 @@
   "headline": "Oilers vs. Wild Preview, Prediction, Stats and Trends",
   "long_date": "Tuesday, December 8, 2026",
   "matchup": "Edmonton Oilers at Minnesota Wild",
-  "odds": null,
+  "odds": {
+   "book": "DraftKings",
+   "ml": {
+    "away": 135,
+    "home": -159
+   },
+   "pl": {
+    "away": {
+     "point": 1.5,
+     "price": -192
+    },
+    "home": {
+     "point": -1.5,
+     "price": 160
+    }
+   },
+   "total": {
+    "over": -136,
+    "point": 5.5,
+    "under": 116
+   }
+  },
   "pt_time": "5:00 PM",
   "records": {
    "away": "21-7-4",
