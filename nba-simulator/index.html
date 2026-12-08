@@ -20,19 +20,19 @@
 <meta name="twitter:image" content="https://trustmyrecord.com/static/og/og-nba-simulator.png" />
 <link rel="icon" type="image/png" href="/static/favicon.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"TrustMyRecord NBA Simulator","applicationCategory":"SportsApplication","operatingSystem":"Web","description":"Simulate any NBA matchup using current rosters, real rotation minutes, pace, and opponent-adjusted offensive and defensive ratings. Returns a projected score, a win probability, quarter-by-quarter scoring, and a full reconciled box score with realistic player statistics.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://trustmyrecord.com/nba-simulator/","publisher":{"@type":"Organization","name":"TrustMyRecord","url":"https://trustmyrecord.com/"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"TrustMyRecord NBA Simulator","applicationCategory":"SportsApplication","operatingSystem":"Web","description":"Simulate any NBA matchup using current rosters, real rotation minutes, pace, and opponent-adjusted offensive and defensive ratings. Returns a projected score, a predicted winner, win probabilities, a projected spread and total, and a projected player box score.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://trustmyrecord.com/nba-simulator/","publisher":{"@type":"Organization","name":"TrustMyRecord","url":"https://trustmyrecord.com/"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://trustmyrecord.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://trustmyrecord.com/tools/"},{"@type":"ListItem","position":3,"name":"Sports Simulators","item":"https://trustmyrecord.com/sports-simulators/"},{"@type":"ListItem","position":4,"name":"NBA Simulator","item":"https://trustmyrecord.com/nba-simulator/"}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"What is the TrustMyRecord NBA Simulator?","acceptedAnswer":{"@type":"Answer","text":"It is a free NBA game simulator that plays out any matchup between two teams. A fast simulation runs many times to produce the win probability, spread and total, and one full possession-by-possession game is played with a real ten-man rotation on the floor to produce the displayed final score, the quarter-by-quarter line, and a complete player box score."}},
+{"@type":"Question","name":"What is the TrustMyRecord NBA Simulator?","acceptedAnswer":{"@type":"Answer","text":"It is a free NBA game simulator that projects any matchup between two teams. The model plays the matchup many times, and the average of those games is the result: one projected score, one predicted winner, the win probability for each team, the spread and the total, with a projected player box score beside them."}},
 {"@type":"Question","name":"Can I simulate any two NBA teams?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pick any team as the away side and any other team as the home side. You can also set the game on a neutral floor, which removes the home-court adjustment entirely."}},
 {"@type":"Question","name":"Does the NBA simulator use current rosters?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each team dresses a ten-man rotation built from its current roster and each player's real per-minute production, rescaled so the ten of them add to a legal 240 minutes with a 40-minute individual cap. A player listed out is removed from the rotation and his minutes pass to the next player up."}},
-{"@type":"Question","name":"Does it produce a full player box score?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every simulation produces minutes, points, field goals, three-pointers, free throws, offensive and defensive rebounds, assists, steals, blocks, turnovers and fouls for every player who plays. Every team number is the sum of the player lines beneath it, and the team points total is the final score, so the box score reconciles by construction."}},
+{"@type":"Question","name":"Does it produce a full player box score?","acceptedAnswer":{"@type":"Answer","text":"Yes. The projected box score lists the rotation players on both teams with projected points, rebounds, assists and three-pointers. Each number is that player's projection in this matchup, and the Player ranges tab shows how far he can land on either side of it."}},
 {"@type":"Question","name":"How does the simulator handle overtime?","acceptedAnswer":{"@type":"Answer","text":"A tie after four quarters goes to a five-minute overtime, and to another if it is still level. The closing possessions of a close fourth quarter are also played under endgame rules, so a team down five or less hunts three-pointers and a team ahead by five or less is fouled and shoots free throws, which is what makes close games finish like real ones."}},
-{"@type":"Question","name":"Why does the same matchup give a different result each time?","acceptedAnswer":{"@type":"Answer","text":"Because it is a simulation, not a formula. Each run is a fresh random draw from the same model, so the same two teams produce a different score, a different box score and a different hero every time, exactly as real games do. Simulate again to see the range. The link on a result pins that exact run so it can be shared and reproduced."}},
+{"@type":"Question","name":"Will the same matchup always give the same projection?","acceptedAnswer":{"@type":"Answer","text":"Nearly. The projection is the model's average, so running the same two teams again moves it only slightly. It changes more when the inputs change, such as a player being ruled out, a different home court or a new sportsbook line. A shared link always opens the exact projection that was shared."}},
 {"@type": "Question", "name": "How accurate is the NBA simulator?", "acceptedAnswer": {"@type": "Answer", "text": "Two models make the numbers, and both are measured. The season, playoff and team page odds come from NBA Forecasting V1, frozen before 2025-26 and scored once on all 1,231 games of that season: a Brier score of 0.206 (always saying 50% scores 0.250). Since October 30, 2026 the game simulator takes its team strength from the same model, so its win probability matches those pages; before that it used its own ratings, which scored 0.240 on the same games. Those are backtests. From October 30, 2026 both probabilities are frozen before every tip off and graded after the final, and the live record is published on this page."}},
 {"@type":"Question","name":"Is the NBA simulator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your first simulation on TrustMyRecord is free, with no account needed. After that, a free account gives you one free run a day on every simulator. For more runs, TMR Pro members run every simulator without limits. A run only counts once its result appears, so a run that fails or never finishes costs nothing."}}
 ]}
@@ -45,10 +45,10 @@
 <script src="/static/js/config.js?v=60a0696a58ba"></script>
 <script src="/static/js/backend-api.js?v=db92279b8f16"></script>
 <script defer src="/static/js/sim-auth-gate.js?v=e7ed2ba0f075"></script>
-<script defer src="/static/js/tmr-sim-core.789c5c6fde75.js"></script>
+<script defer src="/static/js/tmr-sim-core.1397b29b30d1.js"></script>
 <script defer src="/static/js/sim-board-match.js?v=ff17b76659d9"></script>
 <script defer src="/static/js/sim-run-gate.js?v=bd6414c7cea3" data-sport="nba"></script>
-<script defer src="/static/js/nba-simulator-app.js?v=bdddb0c4dac6"></script>
+<script defer src="/static/js/nba-simulator-app.js?v=cf52bb44f375"></script>
 <script defer src="/static/js/roster-clock.js?v=86ca2966df74"></script>
 <!-- Shell only: the nav and footer come from the shared design system, the tool
      keeps its own dark surface. Same hybrid arrangement the NFL simulator uses. -->
@@ -65,14 +65,14 @@
      call returns (23 px unstyled, 63 px desktop / 154 px phone when filled), which pushed the
      whole tool down. Same box from first paint, with the filled height reserved. -->
 <style>.roster-clock{display:block;box-sizing:border-box;max-width:100%;margin:0 0 14px;padding:10px 14px;border:1px solid rgba(127,127,127,.35);border-left:4px solid #1D7FE8;border-radius:8px;font:500 14px/1.45 Inter,Arial,sans-serif;overflow-wrap:anywhere;white-space:normal;min-height:63px}@media (max-width:480px){.roster-clock{padding:10px 12px;font-size:13px;margin:0 0 12px;min-height:154px}}</style>
-<script defer src="/static/js/tmr-sim-bettor.js?v=1a9bfd270d65"></script>
+<script defer src="/static/js/tmr-sim-bettor.js?v=9949bb5d65b4"></script>
 <!--SIM_UX--><link rel="stylesheet" href="/static/css/tmr-sim-ux.css?v=f70e7f2b899b"><script defer src="/static/js/tmr-sim-ux.js?v=701abf8a8268"></script><!--/SIM_UX-->
-<!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=ed4888842ba7"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nba');function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-broadcast.js?v=992cd169c92c"></script><!--/SIM_BC-->
+<!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=1c69e4199815"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nba');function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-broadcast.js?v=c6576c9b4266"></script><!--/SIM_BC-->
 <!--SIM_A11Y--><style>.simux-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}html.simbc :is(a,button,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid #2fe0ff;outline-offset:2px}html.simbc main :is(p,li) a:not([class]){text-decoration:underline;text-underline-offset:2px}html.simbc .simcrumb,html.simbc main>nav[aria-label="Breadcrumb"]{opacity:.9}</style><script defer src="/static/js/tmr-sim-a11y.js?v=0e86cff426c8"></script><!--/SIM_A11Y-->
 
 <!-- TMR_SIM_SHARE -->
 <link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=ecfba9b06d6f">
-<script defer src="/static/js/tmr-sim-share.js?v=cee6b11b5d53"></script>
+<script defer src="/static/js/tmr-sim-share.js?v=6e0c52158302"></script>
 </head>
 <body class="tmr-ds-shell tmr-ds--dark"><a class="simux-skip" href="#simux-main">Skip to main content</a>
 <!-- CLS: the shared header is injected by tmr-ds-nav.js at the end of the body,
@@ -107,7 +107,7 @@
   </nav>
   <section class="hero">
     <h1>NBA Simulator</h1>
-    <p>An NBA game simulator for scores and matchups in the 2026-27 season. Simulate any NBA game from current rosters and real rotation minutes for a projected score, a win probability, quarter-by-quarter scoring and a full player box score. Tap a game on the upcoming slate, or pick any two teams and set the home floor or play it neutral. A model projection, not betting advice. A free account gets one run a day on each simulator, or unlimited runs with TMR Pro.</p>
+    <p>An NBA game simulator for scores and matchups in the 2026-27 season. Simulate any NBA game from current rosters and real rotation minutes for a projected score, a win probability, a projected spread and total, and a projected player box score. Tap a game on the upcoming slate, or pick any two teams and set the home floor or play it neutral. A model projection, not betting advice. A free account gets one run a day on each simulator, or unlimited runs with TMR Pro.</p>
   </section>
   <p class="roster-clock" data-roster-clock="nba" role="status">Roster times: checking the live status.</p>
 
@@ -138,7 +138,6 @@
     <div class="setgrid">
       <div class="fld" hidden style="display:none" data-one-game-20261114><span>Simulations</span>
       <div class="seg" id="simSeg">
-        <button type="button" data-sims="1" title="Play one game, with no projection">1</button>
         <button type="button" data-sims="100">100</button>
         <button type="button" data-sims="1000">1,000</button>
         <button type="button" data-sims="5000">5,000</button>
@@ -177,7 +176,7 @@
   </style>
   <section class="panel" id="todaysGames">
     <h2>Next NBA games: Friday, November 27, 2026</h2>
-    <p>The percentage is each team's win probability for this game, with its real rest and the players listed out at 6:35 AM PT. It is the number a run of the game returns. Choose the game in the simulator above to play it out with a full box score.</p>
+    <p>The percentage is each team's win probability for this game, with its real rest and the players listed out at 6:35 AM PT. It is the number a run of the game returns. Choose the game in the simulator above for its projected score and box score.</p>
     <div class="lsimh-games"><div class="lsimh-game">
         <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mia.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>Miami Heat</span><b>39%</b></div>
         <div class="lsimh-row"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/ny.png&amp;w=48&amp;h=48" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px"><span>New York Knicks</span><b>61%</b></div>
@@ -279,7 +278,7 @@
   </section>
   <section class="panel" id="weekQuestions">
     <h2>Who will win this week's NBA games?</h2>
-    <p>Straight from the simulator's numbers. Pick any of these games in the simulator at the top of this page to play it out with a full box score.</p>
+    <p>Straight from the simulator's numbers. Pick any of these games in the simulator at the top of this page for its projected score and box score.</p>
     <div class="lsimw-q"><h3>Who will win Heat vs Knicks on Fri, Nov 27?</h3>
       <p>The simulator makes the New York Knicks the favorite: they win 61% of simulated games against the Miami Heat at home (4:00 PM PT).</p></div><div class="lsimw-q"><h3>Who will win 76ers vs Pacers on Fri, Nov 27?</h3>
       <p>The simulator makes the Philadelphia 76ers the favorite: they win 60% of simulated games against the Indiana Pacers on the road (4:30 PM PT).</p></div><div class="lsimw-q"><h3>Who will win Bucks vs Pistons on Fri, Nov 27?</h3>
@@ -339,11 +338,11 @@
 
 <section class="seo" aria-label="About the NBA Game Simulator">
   <h2>Simulate any NBA matchup</h2>
-  <p class="lead">The TrustMyRecord NBA game simulator plays out any matchup between two NBA teams and returns a projected final score, a win probability, spread and total ranges, a quarter-by-quarter line, and a full reconciled box score with realistic player statistics. Pick any away team and any home team, and set which team holds the floor or play the game on a neutral court. It runs on current rosters and real per-minute production, with pace, offensive and defensive efficiency, shot profile, rebounding and turnover rates all built in.</p>
+  <p class="lead">The TrustMyRecord NBA game simulator projects any matchup between two NBA teams and returns one projected final score, the predicted winner, a win probability for each team, a projected spread and total, and a projected player box score. Pick any away team and any home team, and set which team holds the floor or play the game on a neutral court. It runs on current rosters and real per-minute production, with pace, offensive and defensive efficiency, shot profile, rebounding and turnover rates all built in.</p>
 
   <h2>How the NBA simulator works</h2>
   <p>Every matchup is scored on the possession scale, which is the only fair way to compare teams that play at different speeds. A team's offensive rating is its points per 100 possessions, its defensive rating is what opponents scored per 100 against it, and the projected pace for a matchup is the league average moved by how far above or below it each side plays. Expected efficiency is then the league average plus this offense's distance from it plus the opposing defense's distance from it.</p>
-  <p>Two passes run on every request. A fast simulation runs many times, drawing a possession count and an efficiency shock for both teams, and that is where the win probability, the projected spread and the total range come from. Then one complete game is played out possession by possession with a real ten-man rotation on the floor, and that is where the displayed final score, the quarter-by-quarter line and the box score come from. Both are drawn from the same distribution, so the game you are shown is a genuine member of the range printed above it.</p>
+  <p>The model then plays the matchup many times, drawing a possession count and an efficiency shock for both teams. The average of those games is the result you see. The projected score, the predicted winner, the win probability, the spread and the total all come from that one set of games, so they always describe the same prediction.</p>
 
   <h2>Rosters, rotations and minutes</h2>
   <p>Each team dresses a ten-man rotation built from its current roster. Every player carries his own real per-minute rates for shot volume, three-point rate, free-throw rate, assists, rebounds, steals, blocks, turnovers and fouls, along with his real shooting percentages, so scaling his minutes scales his production honestly instead of inventing a new player. Minutes are rescaled so the ten of them add to a legal 240 with a 40-minute individual cap, and jittered a few minutes either way each game, because real minute loads move from night to night. A player listed out is removed and his minutes pass to the next player up.</p>
@@ -359,7 +358,7 @@
     <li><b>Fouls and foul trouble</b>, with a sixth foul removing a player for the rest of the game.</li>
     <li><b>Home court</b>, worth roughly two and a half to three points and removable by setting a neutral floor.</li>
     <li><b>Endgame and overtime</b>, with the closing possessions of a close fourth quarter played under real endgame rules.</li>
-    <li><b>A fully reconciled box score</b>, where every team number is the sum of the player lines and the points total is the final score.</li>
+    <li><b>A projected box score</b>, with each rotation player's projected points, rebounds, assists and three-pointers in this matchup.</li>
   </ul>
 
   <h2>How to simulate a game</h2>
@@ -367,8 +366,8 @@
     <li>Pick the <b>away team</b> and the <b>home team</b>. Use <b>Swap</b> to flip who is at home.</li>
     <li>Choose <b>home court</b> or a <b>neutral site</b>.</li>
     <li>Press <b>Run simulation</b> and read the projected score, win probability, spread and total.</li>
-    <li>Open the <b>Box score</b> tab for every player's line, <b>Team stats</b> for the shooting and rebounding comparison, <b>Why the model moved</b> for the drivers in plain language, and <b>Range of outcomes</b> for the percentiles.</li>
-    <li>Press <b>Simulate again</b> for a fresh game between the same two teams. Every run is a new simulation, so the score, the box score and the leading scorer all change.</li>
+    <li>Open the <b>Projected Box Score</b> tab for every player's projected line, <b>Player ranges</b> for how far each one can land from it, <b>Why the model moved</b> for the drivers in plain language, and <b>Range of outcomes</b> for the percentiles.</li>
+    <li>Press <b>Simulate again</b> to refresh the projection. It moves only slightly from run to run, and moves more when you change the venue or who is available.</li>
   </ol>
 
   <h2 id="accuracy">How accurate is it?</h2>
@@ -384,7 +383,7 @@
   <p>Team strength is not read off points scored and points allowed. Those numbers do not know who a team played, and a soft schedule flatters them. Instead every team's offence and defence are solved together from the actual results by weighted ridge regression, so a team is measured against the opponents it really faced.</p>
   <p>Both models know less at the start of a season, and the measurement says so: over the opening couple of weeks the ratings are barely better than a coin flip, and they reach their full edge once a few hundred games have been played. The rating figures by season and stage, including the reliability curve, are on the tool above under <b>Measured accuracy</b>.</p>
   <h2>Limitations and responsible use</h2>
-  <p>This is a model simulation, not a prediction of a real result, and it is not betting or financial advice. Team strength measures each club against the opponents it actually played. A scheduled game carries its real rest and back to backs, and a player can leave a simulated game hurt. Travel, trades made since the last data refresh, how a questionable player is used and coaching decisions are not modelled. Player plus-minus is tracked possession by possession from the five on the floor, and simulated overtime happens slightly less often than real overtime. A single NBA game carries a lot of variance, which is why every result is shown as a range. Use the output as one research input, then decide for yourself. On TrustMyRecord, simulations are a research tool, while real picks are locked before game time, auto-graded, and counted toward a public, tamper-proof record.</p>
+  <p>This is a model simulation, not a prediction of a real result, and it is not betting or financial advice. Team strength measures each club against the opponents it actually played. A scheduled game carries its real rest and back to backs, and a player can leave a simulated game hurt. Travel, trades made since the last data refresh, how a questionable player is used and coaching decisions are not modelled. Simulated overtime happens slightly less often than real overtime. A single NBA game carries a lot of variance, which is why every result is shown as a range. Use the output as one research input, then decide for yourself. On TrustMyRecord, simulations are a research tool, while real picks are locked before game time, auto-graded, and counted toward a public, tamper-proof record.</p>
 
   <!--SIM_CONTEXT_20261001-->
   <h2>This season's data</h2>
@@ -396,12 +395,12 @@
   <hr class="divider" />
   <h2 id="faq">NBA Simulator FAQ</h2>
   <div class="faq">
-    <details><summary>What is the TrustMyRecord NBA Simulator?</summary><p>It is a free NBA game simulator that plays out any matchup between two teams. A fast simulation runs many times to produce the win probability, spread and total, and one full possession-by-possession game is played with a real ten-man rotation on the floor to produce the displayed final score, the quarter-by-quarter line, and a complete player box score.</p></details>
+    <details><summary>What is the TrustMyRecord NBA Simulator?</summary><p>It is a free NBA game simulator that projects any matchup between two teams. The model plays the matchup many times, and the average of those games is the result: one projected score, one predicted winner, the win probability for each team, the spread and the total, with a projected player box score beside them.</p></details>
     <details><summary>Can I simulate any two NBA teams?</summary><p>Yes. Pick any team as the away side and any other team as the home side. You can also set the game on a neutral floor, which removes the home-court adjustment entirely.</p></details>
     <details><summary>Does the NBA simulator use current rosters?</summary><p>Yes. Each team dresses a ten-man rotation built from its current roster and each player's real per-minute production, rescaled so the ten of them add to a legal 240 minutes with a 40-minute individual cap. A player listed out is removed from the rotation and his minutes pass to the next player up.</p></details>
-    <details><summary>Does it produce a full player box score?</summary><p>Yes. Every simulation produces minutes, points, field goals, three-pointers, free throws, offensive and defensive rebounds, assists, steals, blocks, turnovers and fouls for every player who plays. Every team number is the sum of the player lines beneath it, and the team points total is the final score, so the box score reconciles by construction.</p></details>
+    <details><summary>Does it produce a full player box score?</summary><p>Yes. The projected box score lists the rotation players on both teams with projected points, rebounds, assists and three-pointers. Each number is that player's projection in this matchup, and the Player ranges tab shows how far he can land on either side of it.</p></details>
     <details><summary>How does the simulator handle overtime?</summary><p>A tie after four quarters goes to a five-minute overtime, and to another if it is still level. The closing possessions of a close fourth quarter are also played under endgame rules, so a team down five or less hunts three-pointers and a team ahead by five or less is fouled and shoots free throws, which is what makes close games finish like real ones.</p></details>
-    <details><summary>Why does the same matchup give a different result each time?</summary><p>Because it is a simulation, not a formula. Each run is a fresh random draw from the same model, so the same two teams produce a different score, a different box score and a different hero every time, exactly as real games do. Simulate again to see the range. The link on a result pins that exact run so it can be shared and reproduced.</p></details>
+    <details><summary>Will the same matchup always give the same projection?</summary><p>Nearly. The projection is the model's average, so running the same two teams again moves it only slightly. It changes more when the inputs change, such as a player being ruled out, a different home court or a new sportsbook line. A shared link always opens the exact projection that was shared.</p></details>
     <details><summary>How accurate is the NBA simulator?</summary><p>Two models make the numbers, and both are measured. The season, playoff and team page odds come from NBA Forecasting V1, frozen before 2025-26 and scored once on all 1,231 games of that season: a Brier score of 0.206 (always saying 50% scores 0.250). Since October 30, 2026 the game simulator takes its team strength from the same model, so its win probability matches those pages; before that it used its own ratings, which scored 0.240 on the same games. Those are backtests. From October 30, 2026 both probabilities are frozen before every tip off and graded after the final, and the live record is published on this page.</p></details>
     <details><summary>Is the NBA simulator free?</summary><p>Yes. Your first simulation on TrustMyRecord is free, with no account needed. After that, a free account gives you one free run a day on every simulator. For more runs, TMR Pro members run every simulator without limits. A run only counts once its result appears, so a run that fails or never finishes costs nothing.</p></details>
   </div>
@@ -505,7 +504,7 @@
   <a href="/nba-simulator/#faq">FAQ</a>
 </div>
 
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=e3c9b272d0d8"></script><script src="/static/js/tmr-ds-nav.e275fac5bbcd.js"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=a7f115cf460a"></script><script src="/static/js/tmr-ds-nav.e275fac5bbcd.js"></script>
     <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const DIR = path.join(__dirname, '..', '..', 'workers', 'share-meta');
-const FILES = ['worker.js', 'store.js', 'snap.js', 'card.js', 'teams.js'];
+const FILES = ['worker.js', 'predict.js', 'v1.js', 'store.js', 'snap.js', 'card.js', 'teams.js'];
 
 /** A small HTMLRewriter: exactly the selectors the Worker uses. */
 class Rewriter {

@@ -20,17 +20,17 @@
 <meta name="twitter:image" content="https://trustmyrecord.com/static/og/og-nfl-simulator.png" />
 <link rel="icon" type="image/png" href="/static/favicon.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"TrustMyRecord NFL Simulator","applicationCategory":"SportsApplication","operatingSystem":"Web","description":"Free NFL game simulator and matchup simulator for the 2026 season. Simulate any NFL game for a projected score, calibrated win probability, and a full reconciled box score.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://trustmyrecord.com/nfl-simulator/","publisher":{"@type":"Organization","name":"TrustMyRecord","url":"https://trustmyrecord.com/"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"TrustMyRecord NFL Simulator","applicationCategory":"SportsApplication","operatingSystem":"Web","description":"Free NFL game simulator and matchup simulator for the 2026 season. Simulate any NFL game for a projected score, calibrated win probability, and a projected box score.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://trustmyrecord.com/nfl-simulator/","publisher":{"@type":"Organization","name":"TrustMyRecord","url":"https://trustmyrecord.com/"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://trustmyrecord.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://trustmyrecord.com/tools/"},{"@type":"ListItem","position":3,"name":"Sports Simulators","item":"https://trustmyrecord.com/sports-simulators/"},{"@type":"ListItem","position":4,"name":"NFL Simulator","item":"https://trustmyrecord.com/nfl-simulator/"}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"What is the TrustMyRecord NFL Simulator?","acceptedAnswer":{"@type":"Answer","text":"It is a free NFL game simulator that plays out any matchup many times, drive by drive, using current projected rosters, opponent-adjusted team strength, player-level defense, and special teams. Each run returns a projected final score, a calibrated win probability, and a full reconciled box score, so the output is a realistic range of outcomes for research rather than a single guess."}},
+{"@type":"Question","name":"What is the TrustMyRecord NFL Simulator?","acceptedAnswer":{"@type":"Answer","text":"It is a free NFL game simulator that plays out any matchup many times, drive by drive, using current projected rosters, opponent-adjusted team strength, player-level defense, and special teams. Each run returns a projected final score, a calibrated win probability, a spread and total, and a projected box score, all from the same model run."}},
 {"@type":"Question","name":"Can I simulate any two NFL teams, not just the schedule?","acceptedAnswer":{"@type":"Answer","text":"Yes. Custom Matchup mode lets you pick any two NFL teams and simulate them against each other with the same engine, rosters, injuries and box-score generation as scheduled games. You choose which team is home, or set a neutral field, and pick a kickoff window."}},
 {"@type":"Question","name":"Does it use current NFL rosters?","acceptedAnswer":{"@type":"Answer","text":"Yes. Current mode is built on current projected 2026 rosters and depth charts, so the quarterback, running backs, receivers, defensive lineup, and specialists reflect who is expected to play now, and their real player usage drives how touches and targets are shared. A player who is out is excluded."}},
-{"@type":"Question","name":"Does it generate player statistics and box scores?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every simulation produces a full box score with realistic player statistics: passing, rushing, and receiving lines, defensive stats such as sacks and interceptions, kicking, and a play-by-play scoring summary. The box score is reconciled by construction, so passing, rushing, receiving, and scoring add up exactly to the team totals and the final score."}},
+{"@type":"Question","name":"Does it generate player statistics and box scores?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every simulation produces a projected box score with passing, rushing, and receiving lines for each key player, the range around each number, and how often he reaches marks such as 100 rushing yards or a touchdown. It comes from the same model run as the projected score."}},
 {"@type":"Question","name":"How accurate are the simulations?","acceptedAnswer":{"@type":"Answer","text":"Graded live: the win probabilities this simulator served before kickoff for 103 completed 2026 games (Oct 8, 2026 to Nov 26, 2026) scored a Brier score of 0.2168 (lower is better; a coin flip scores 0.25) against 0.2007 for the no-vig betting market on the 103 of those games with a market price, and picked the winner 65.7% of the time. A sample this size cannot separate the model from the market. In a backtest on 285 2025 games not used for fitting (a research configuration of the model re-run with only data available before each kickoff, not the predictions served on this page), calibrated win probabilities produced a Brier score of 0.2178, compared with about 0.25 for a coin flip, 0.2481 for always selecting the home team and 0.2104 for the closing market favourite. The closing market was more accurate, and across the 2022 to 2025 seasons the model does not beat it. Its mean absolute margin error was 10.1 points. The model did not demonstrate a profitable advantage against the spread or game totals in this test. Player-level box-score accuracy has not yet been validated. Results are shown as ranges, not guarantees, and this is not betting advice or a prediction of exact future results."}},
 {"@type":"Question","name":"Is the NFL simulator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your first simulation on TrustMyRecord is free, with no account needed. After that, a free account gives you one free run a day on every simulator. For more runs, TMR Pro members run every simulator without limits. A run only counts once its result appears, so a run that fails or never finishes costs nothing."}},
 {"@type":"Question","name":"Can this simulate an NFL score or any matchup?","acceptedAnswer":{"@type":"Answer","text":"Yes. This page is the NFL game simulator, score simulator and matchup simulator. Pick a scheduled game or any two teams, run it, and read the projected score, win probability and box score. Season standings are on the NFL Season Simulator, and the bracket is on the NFL Playoff Simulator."}}
@@ -400,12 +400,12 @@
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
 <link rel="stylesheet" href="/static/css/tmr-nfl-game.css?v=97228d87d89b">
 <!--SIM_UX--><link rel="stylesheet" href="/static/css/tmr-sim-ux.css?v=f70e7f2b899b"><script defer src="/static/js/tmr-sim-ux.js?v=701abf8a8268"></script><!--/SIM_UX-->
-<!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=ed4888842ba7"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nfl');function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-broadcast.js?v=992cd169c92c"></script><!--/SIM_BC-->
+<!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=1c69e4199815"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nfl');function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-broadcast.js?v=c6576c9b4266"></script><!--/SIM_BC-->
 <!--SIM_A11Y--><style>.simux-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}html.simbc :is(a,button,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid #2fe0ff;outline-offset:2px}html.simbc main :is(p,li) a:not([class]){text-decoration:underline;text-underline-offset:2px}html.simbc .simcrumb,html.simbc main>nav[aria-label="Breadcrumb"]{opacity:.9}</style><script defer src="/static/js/tmr-sim-a11y.js?v=0e86cff426c8"></script><!--/SIM_A11Y-->
 
 <!-- TMR_SIM_SHARE -->
 <link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=ecfba9b06d6f">
-<script defer src="/static/js/tmr-sim-share.js?v=cee6b11b5d53"></script>
+<script defer src="/static/js/tmr-sim-share.js?v=6e0c52158302"></script>
 </head>
 <body class="tmr-ds-shell tmr-ds--dark"><a class="simux-skip" href="#simux-main">Skip to main content</a>
 <!-- NFL_SIM_CLS_20261030: tmr-ds-nav.js inserts the shared header as body.firstChild from a
@@ -531,7 +531,7 @@
 
 <section class="seo" aria-label="About the NFL Game Simulator">
   <h2>Simulate any NFL matchup</h2>
-  <p class="lead">The TrustMyRecord NFL simulator is the game simulator, score simulator and matchup simulator for the 2026 season. It plays out any matchup many times and returns a projected final score, a calibrated win probability, spread and total analysis, and a full reconciled box score with realistic player statistics. Use Weekly Schedule mode to simulate a real game, or Custom Matchup mode to pit any two teams against each other. Set which team is home or play on a neutral field, and pick a kickoff window. It runs on current projected 2026 rosters and real player usage, with opponent-adjusted team strength, player-level defense, and special teams built in. Team ratings update with every completed game. Quarterback value is a rating built from each passer's last three completed seasons, compared with the quarterback the team's prior season rating was built on.</p>
+  <p class="lead">The TrustMyRecord NFL simulator is the game simulator, score simulator and matchup simulator for the 2026 season. It plays out any matchup many times and returns a projected final score, a calibrated win probability, spread and total analysis, and a projected box score with player statistics. Use Weekly Schedule mode to simulate a real game, or Custom Matchup mode to pit any two teams against each other. Set which team is home or play on a neutral field, and pick a kickoff window. It runs on current projected 2026 rosters and real player usage, with opponent-adjusted team strength, player-level defense, and special teams built in. Team ratings update with every completed game. Quarterback value is a rating built from each passer's last three completed seasons, compared with the quarterback the team's prior season rating was built on.</p>
   <p>A scheduled game with a sportsbook line in the next 48 hours starts from that line: the simulated margin is moved to the moneyline with the bookmaker's margin removed and the simulated total to the book's total, because on the 71 games graded live so far the line was the more accurate number (a Brier of <b>0.203</b> against <b>0.220</b>). A player you hold out still moves the answer from there. Custom matchups and changed conditions use the model alone.</p>
   <p>Season standings and win totals are on the <a href="/nfl-season-simulator/">NFL Season Simulator</a>. The bracket you pick by hand is the <a href="/nfl-playoff-simulator/">NFL Playoff Simulator</a>.</p>
 
@@ -548,17 +548,17 @@
     <li><b>Opponent-adjusted team strength</b>, with offense and defense ratings solved jointly so a team's numbers account for the quality of who they played.</li>
     <li><b>Projected team strength and quarterback impact</b>, measured as the change from a team's baseline, so a quarterback change or a backup starting moves the score and win probability. Team ratings update with every completed game. Quarterback value is a rating built from each passer's last three completed seasons, compared with the quarterback the team's prior season rating was built on.</li>
     <li><b>Player-level defense</b>, aggregated from the projected defensive lineup, so pass rush, coverage, and run defense shape sacks, completions, and rushing.</li>
-    <li><b>Special teams</b>, with kicker field-goal accuracy by distance, punting, and return threat reflected in the box score.</li>
+    <li><b>Special teams</b>, with kicker field-goal accuracy by distance, punting, and return threat reflected in the projected score.</li>
     <li><b>Home-field advantage, travel and kickoff-window effects</b> estimated from the data, plus pace and drives per game, turnovers, and defensive scores.</li>
-    <li><b>A fully reconciled box score</b> where passing, rushing, receiving, kicking, defense, and the scoring summary add up exactly to the team totals and the final score.</li>
+    <li><b>A projected box score</b> with passing, rushing, and receiving lines for each key player, from the same model run as the projected score.</li>
   </ul>
 
   <h2>How to simulate a matchup</h2>
   <ol>
     <li>Choose <b>Weekly Schedule</b> and tap a game, or choose <b>Custom Matchup</b> and pick any two teams.</li>
     <li>Set your <b>venue / home field</b>, and <b>kickoff window</b>.</li>
-    <li>Read the <b>projected score</b>, <b>win probability</b>, distribution charts, margin and total ranges, and the most likely final scores.</li>
-    <li>Open the <b>Box Score</b> tab for full team and player statistics, and the <b>Rosters &amp; injuries</b> tab to see expected starters and inactives.</li>
+    <li>Read the <b>projected score</b>, <b>win probability</b>, model spread, projected total, distribution charts, and margin and total ranges.</li>
+    <li>Open the <b>Projected Box Score</b> tab for player statistics, and the <b>Rosters &amp; injuries</b> tab to see expected starters and inactives.</li>
     <li>Use <b>Simulate again</b> to run a fresh variation with the same teams, count, venue and kickoff window.</li>
   </ol>
 
@@ -716,10 +716,10 @@
   <hr class="divider" />
   <h2 id="faq">NFL Simulator FAQ</h2>
   <div class="faq">
-    <details><summary>What is the TrustMyRecord NFL Simulator?</summary><p>It is a free NFL game simulator that plays out any matchup many times, drive by drive, using current projected rosters, opponent-adjusted team strength, player-level defense, and special teams. Each run returns a projected final score, a calibrated win probability, and a full reconciled box score, so the output is a realistic range of outcomes for research rather than a single guess.</p></details>
+    <details><summary>What is the TrustMyRecord NFL Simulator?</summary><p>It is a free NFL game simulator that plays out any matchup many times, drive by drive, using current projected rosters, opponent-adjusted team strength, player-level defense, and special teams. Each run returns a projected final score, a calibrated win probability, a spread and total, and a projected box score, all from the same model run.</p></details>
     <details><summary>Can I simulate any two NFL teams?</summary><p>Yes. Custom Matchup mode lets you pick any two NFL teams and simulate them with the same engine, rosters, injuries and box-score generation as scheduled games. You choose which team is home, or set a neutral field, and pick a kickoff window.</p></details>
     <details><summary>Does it use current NFL rosters?</summary><p>Yes. Current mode is built on current projected 2026 rosters and depth charts, so the quarterback, running backs, receivers, defensive lineup, and specialists reflect who is expected to play now, and their real player usage drives how touches and targets are shared. A player who is out is excluded.</p></details>
-    <details><summary>Does it generate player statistics and box scores?</summary><p>Yes. Every simulation produces a full box score with realistic player statistics: passing, rushing, and receiving lines, defensive stats such as sacks and interceptions, kicking, and a play-by-play scoring summary. The box score is reconciled by construction, so passing, rushing, receiving, and scoring add up exactly to the team totals and the final score.</p></details>
+    <details><summary>Does it generate player statistics and box scores?</summary><p>Yes. Every simulation produces a projected box score with passing, rushing, and receiving lines for each key player, the range around each number, and how often he reaches marks such as 100 rushing yards or a touchdown. It comes from the same model run as the projected score.</p></details>
     <details><summary>How accurate are the simulations?</summary><p><!-- NFL_ACC_FAQ:start -->Graded live: the win probabilities this simulator served before kickoff for 103 completed 2026 games (Oct 8, 2026 to Nov 26, 2026) scored a Brier score of 0.2168 (lower is better; a coin flip scores 0.25) against 0.2007 for the no-vig betting market on the 103 of those games with a market price, and picked the winner 65.7% of the time. A sample this size cannot separate the model from the market. In a backtest on 285 2025 games not used for fitting (a research configuration of the model re-run with only data available before each kickoff, not the predictions served on this page), calibrated win probabilities produced a Brier score of 0.2178, compared with about 0.25 for a coin flip, 0.2481 for always selecting the home team and 0.2104 for the closing market favourite. The closing market was more accurate, and across the 2022 to 2025 seasons the model does not beat it. Its mean absolute margin error was 10.1 points. The model did not demonstrate a profitable advantage against the spread or game totals in this test. Player-level box-score accuracy has not yet been validated. Results are shown as ranges, not guarantees, and this is not betting advice or a prediction of exact future results.<!-- NFL_ACC_FAQ:end --></p></details>
     <details><summary>Is the NFL simulator free?</summary><p>Yes. Your first simulation on TrustMyRecord is free, with no account needed. After that, a free account gives you one free run a day on every simulator. For more runs, TMR Pro members run every simulator without limits. A run only counts once its result appears, so a run that fails or never finishes costs nothing.</p></details>
     <details><summary>Can this simulate an NFL score or any matchup?</summary><p>Yes. This page is the NFL game simulator, score simulator and matchup simulator. Pick a scheduled game or any two teams, run it, and read the projected score, win probability and box score. Season standings are on the <a href="/nfl-season-simulator/">NFL Season Simulator</a>, and the bracket is on the <a href="/nfl-playoff-simulator/">NFL Playoff Simulator</a>.</p></details>
@@ -864,7 +864,6 @@ const pct=(v,d=0)=>v==null?'n/a':(v*100).toFixed(d)+'%';
    (largest remainder) so they add up to the rounded total (100%, or less when ties are
    possible); rounding each on its own printed 61% + 40% = 101%. */
 const wpPair=(v,o)=>{if(v==null||o==null)return [v==null?null:Math.round(v*100),o==null?null:Math.round(o*100)];const t=Math.round((v+o)*100),fv=v*100,fo=o*100;let a=Math.floor(fv),b=Math.floor(fo),r=t-a-b;const firstA=(fv-a)>(fo-b)||((fv-a)===(fo-b)&&v>=o);while(r>0){if(firstA){a++;r--;if(r>0){b++;r--}}else{b++;r--;if(r>0){a++;r--}}}return [a,b]};
-const wpTxt=(v,o)=>{const x=wpPair(v,o)[0];return x==null?'n/a':x+'%'};
 const nz=v=>v==null?'n/a':v;
 const fmtN=n=>Number(n).toLocaleString();
 const TEAMCOL={ARI:'#97233F',ATL:'#A71930',BAL:'#241773',BUF:'#00338D',CAR:'#0085CA',CHI:'#0B162A',CIN:'#FB4F14',CLE:'#311D00',DAL:'#003594',DEN:'#FB4F14',DET:'#0076B6',GB:'#203731',HOU:'#03202F',IND:'#002C5F',JAX:'#006778',KC:'#E31837',LV:'#000000',LAC:'#0080C6',LA:'#003594',MIA:'#008E97',MIN:'#4F2683',NE:'#002244',NO:'#D3BC8D',NYG:'#0B2265',NYJ:'#125740',PHI:'#004C54',PIT:'#FFB612',SF:'#AA0000',SEA:'#002244',TB:'#D50A0A',TEN:'#0C2340',WAS:'#5A1414'};
@@ -965,7 +964,7 @@ function shareUrl(){
   if(!r||!r.seed)return null;
   const u=new URL(location.origin+SIM_PATH);
   u.searchParams.set('seed',r.seed);
-  u.searchParams.set('sims',r.sims||STATE.sims);
+  if(Number(r.sims||STATE.sims)!==DEFAULT_SIMS)u.searchParams.set('sims',r.sims||STATE.sims);
   if(r.kind==='scheduled'){u.searchParams.set('ref',r.ref);
     /* NFL_SIM_UX_20261021: a scheduled run with a chosen venue or window now
        carries them, so the link replays the game that was on screen. */
@@ -1079,7 +1078,7 @@ function showSnapshot(){
 }
 /** A shared link selects that exact simulation; the first press replays it. */
 async function runFromUrl(){
-  if(SNAP)return showSnapshot();
+  if(SNAP){await shareReady();return showSnapshot()}
   let q;try{q=new URLSearchParams(location.search)}catch(e){return false}
   const seed=q.get('seed');
   const seedN=seed&&/^\d{1,15}$/.test(seed)?Number(seed):null;
@@ -1109,7 +1108,7 @@ async function runFromUrl(){
     relabelVenue();segSelect('#venueSeg','venue',STATE.venue);updateChips();
     if(g)renderFeatured({kind:'game',g,kicker:(seedN!=null&&q.get('shared')==='1')?'Shared simulation':'Selected game',src:'url'});
     if(seedN==null&&g)return true;            // a game link preselects; Simulate runs it
-    if(cached){STATE.lastRun=cached.run;renderResult($('#result'),cached.d);simAfterRender($('#result'),cached.d);return true}
+    if(cached){await shareReady();STATE.lastRun=cached.run;renderResult($('#result'),cached.d);simAfterRender($('#result'),cached.d);return true}
     if(g&&q.get('shared')==='1'){PENDING_SEED={key:'g:'+ref,seed:seedN};AUTO_REPLAY=()=>RAW_RUN_SCHEDULED(ref,null)}
     return true;
   }
@@ -1142,7 +1141,7 @@ async function runFromUrl(){
     updateChips();
     renderFeatured({kind:'custom',a:A,h:H,neutral:STATE.venue==='neutral',kicker:(seedN!=null&&q.get('shared')==='1')?'Shared simulation':'Your matchup',src:'url'});
     if(seedN==null)return true;
-    if(cached){STATE.lastRun=cached.run;renderResult($('#result'),cached.d);simAfterRender($('#result'),cached.d);return true}
+    if(cached){await shareReady();STATE.lastRun=cached.run;renderResult($('#result'),cached.d);simAfterRender($('#result'),cached.d);return true}
     if(q.get('shared')==='1'){PENDING_SEED={key:simCustomTarget(),seed:seedN};AUTO_REPLAY=()=>RAW_RUN_CUSTOM(null)}
     return true;
   }
@@ -1700,7 +1699,7 @@ function simulateAgain(){
 }
 
 /* ============================ SVG chart helpers (from real sim data) ============================ */
-function svgWinDonut(homeP,awayP,hAbbr,aAbbr){
+function svgWinDonut(homeP,homePct,hAbbr,aAbbr){
   const R=54,C=2*Math.PI*R,cx=70,cy=70;
   const hlen=C*homeP;
   const hc=col(hAbbr),ac=col(aAbbr);
@@ -1708,59 +1707,42 @@ function svgWinDonut(homeP,awayP,hAbbr,aAbbr){
     <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${ac}" stroke-width="18"/>
     <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${hc}" stroke-width="18"
       stroke-dasharray="${hlen.toFixed(1)} ${(C-hlen).toFixed(1)}" stroke-dashoffset="${(C*0.25).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="butt"/>
-    <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="22" font-weight="800" fill="#e8eef7" font-family="ui-monospace,monospace">${(homeP*100).toFixed(0)}%</text>
+    <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="22" font-weight="800" fill="#e8eef7" font-family="ui-monospace,monospace">${homePct}%</text>
     <text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="10" fill="#94a3b8">${esc(hAbbr)} win</text>
   </svg>`;
-}
-function svgBars(bins,opt){
-  opt=opt||{};const W=460,H=150,padB=22,padT=8,padL=6,padR=6;
-  if(!bins||!bins.length)return '';
-  const maxP=Math.max(...bins.map(b=>b.p))||1;
-  const n=bins.length;const bw=(W-padL-padR)/n;
-  const color=opt.color||'#38bdf8';
-  let rects='';
-  for(let i=0;i<n;i++){
-    const b=bins[i];const h=(b.p/maxP)*(H-padB-padT);
-    const x=padL+i*bw;const y=H-padB-h;
-    rects+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0.6,bw-1).toFixed(1)}" height="${h.toFixed(1)}" fill="${color}" opacity="0.85" rx="1"/>`;
-  }
-  // x-axis marks: min, mid(=marker), max
-  let marks='';
-  const xForVal=(v)=>{ // find nearest bin
-    let best=0,bd=1e9;for(let i=0;i<n;i++){const d=Math.abs(bins[i].x-v);if(d<bd){bd=d;best=i}}return padL+best*bw+bw/2;
-  };
-  (opt.markers||[]).forEach(m=>{const x=xForVal(m.x);marks+=`<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H-padB}" stroke="${m.color||'#e8eef7'}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.9"/><text x="${x.toFixed(1)}" y="${padT+9}" text-anchor="middle" font-size="9" fill="${m.color||'#e8eef7'}">${esc(m.label)}</text>`});
-  const lo=bins[0].x,hi=bins[n-1].x;
-  const axis=`<text x="${padL}" y="${H-6}" font-size="9" fill="#5b6b82">${lo}</text><text x="${(W-padR).toFixed(0)}" y="${H-6}" text-anchor="end" font-size="9" fill="#5b6b82">${hi}</text>`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria||'distribution')}">${rects}${marks}${axis}</svg>`;
 }
 /* The average projection to one decimal: the mean total of the simulated games split by the
    calibrated margin, so the two teams add up to the total and agree with the win chance. */
 function avgProjection(p){
   const m=p.score_simulated_mean,r1=v=>Math.round(v*10)/10;
-  if(!m||!isFinite(m.away)||!isFinite(m.home)||m.away==null||m.home==null||p.margin==null||!isFinite(p.margin))return {away:p.score.away,home:p.score.home,total:p.projected_total};
+  if(!m||!isFinite(m.away)||!isFinite(m.home)||m.away==null||m.home==null||p.margin==null||!isFinite(p.margin))return {away:p.score.away,home:p.score.home,total:Number(p.score.away)+Number(p.score.home)};
   const total=r1(Number(m.away)+Number(m.home)),home=r1((total+Number(p.margin))/2);
   return {away:r1(total-home),home,total};
 }
-function svgPointsByTeam(home,away,hAbbr,aAbbr,hName,aName){
-  const W=460,rowH=40,H=rowH*2+6,maxV=Math.max(home,away,1),barMax=W-140;
-  const row=(y,val,c,name)=>{
-    const w=(val/maxV)*barMax;
-    return `<text x="0" y="${y+16}" font-size="12" fill="#cdd8e8" font-weight="650">${esc(name)}</text>
-      <rect x="96" y="${y+3}" width="${w.toFixed(1)}" height="20" rx="4" fill="${c}"/>
-      <text x="${(96+w+8).toFixed(1)}" y="${y+18}" font-size="13" fill="#e8eef7" font-weight="800" font-family="ui-monospace,monospace">${val}</text>`;
-  };
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected points by team">${row(0,away,col(aAbbr),aAbbr)}${row(rowH+6,home,col(hAbbr),hAbbr)}</svg>`;
+/* SIM_ONE_PREDICTION_20261207 (Nima: one projected score, one predicted winner, one set of win
+   probabilities, one spread and total). Every place on this page that prints one of those reads
+   this object, and the share card, the post and the shared page apply the same rules
+   (TMRSimShare.prediction). It is the average of the run, never one simulated game. */
+function onePrediction(p,aAbbr,hAbbr){
+  const ap=avgProjection(p),w=p.win_probability,mg=p.margin!=null?p.margin:p.median_margin,T=window.TMRSimShare;
+  let o;
+  if(T&&T.prediction){
+    const c=T.fromNfl({away:aAbbr,home:hAbbr,awayWP:w.away,homeWP:w.home,projected:{away:ap.away,home:ap.home},total:ap.total,margin:mg});
+    o=T.prediction(c);o.spread=T.spreadText(c,o);
+  }else{
+    const win=wpPair(w.away/(w.away+w.home),w.home/(w.away+w.home)),g=Math.round((Number(mg)||0)*10)/10,hw=w.home!==w.away?w.home>w.away:g>=0,by=(hw?g:-g)<0.5?'':Math.abs(g).toFixed(1),low=Math.max(0,Math.round((ap.away+ap.home-1)/2+1e-9));
+    let sa=Math.round(ap.away),sh=Math.round(ap.home);
+    if(hw?sh<=sa:sa<=sh){sa=hw?low:low+1;sh=hw?low+1:low}
+    o={winner:hw?'home':'away',away:String(sa),home:String(sh),win:{away:win[0],home:win[1]},margin:by,total:Number(ap.total).toFixed(1),spread:mg==null?'':by?`${hw?hAbbr:aAbbr} -${by}`:"Pick'em"};
+  }
+  o.abbr=o.winner==='home'?hAbbr:o.winner==='away'?aAbbr:'';
+  o.gap=o.margin?(o.winner==='home'?1:-1)*Number(o.margin):0;   // home minus away
+  return o;
 }
-function svgLikely(scores,hAbbr,aAbbr){
-  if(!scores||!scores.length)return '';
-  const W=460,rowH=26,H=scores.length*rowH+6,maxP=Math.max(...scores.map(s=>s.prob))||1,barMax=W-190;
-  let rows='';
-  scores.forEach((s,i)=>{const y=i*rowH;const w=(s.prob/maxP)*barMax;
-    rows+=`<text x="0" y="${y+17}" font-size="12" fill="#cdd8e8" font-family="ui-monospace,monospace">${esc(aAbbr)} ${s.away}, ${esc(hAbbr)} ${s.home}</text>
-      <rect x="118" y="${y+4}" width="${w.toFixed(1)}" height="16" rx="3" fill="#38bdf8" opacity="0.8"/>
-      <text x="${(118+w+7).toFixed(1)}" y="${y+16}" font-size="11" fill="#94a3b8">${(s.prob*100).toFixed(1)}%</text>`;});
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Most likely scores">${rows}</svg>`;
+/** The script that holds the shared rules is deferred; a result drawn while the page loads waits for it. */
+function shareReady(){
+  if(window.TMRSimShare||document.readyState==='complete')return Promise.resolve();
+  return new Promise(ok=>{document.addEventListener('DOMContentLoaded',ok,{once:true});window.addEventListener('load',ok,{once:true})});
 }
 function chartCard(title,svg,legend){
   const c=el('div','chartcard');c.innerHTML=`<h3>${esc(title)}</h3>${svg}${legend||''}`;return c;
@@ -1774,33 +1756,18 @@ function renderResult(out,d){
   const hAbbr=g.home_abbr||abbrOf(g.home),aAbbr=g.away_abbr||abbrOf(g.away);
   const homeWP=p.win_probability.home,awayWP=p.win_probability.away;
   const nSims=fmtN(d.meta.simulations);
-  /* SHARE_YOUR_TAKE_20260927: static/js/tmr-take.js places its composer after this container. */
-  try{document.dispatchEvent(new CustomEvent('tmr:sim-result',{detail:{sport:'nfl',away:{name:g.away,abbr:aAbbr},home:{name:g.home,abbr:hAbbr},away_wp:awayWP,home_wp:homeWP,simulations:d.meta&&d.meta.simulations,game_id:g.id||g.game_id||null,anchor:out}}))}catch(e){}
-  /* SIM_SCORE_SYNC_20260913. The big scoreboard used to print the rounded
-     ensemble average while the "One simulation" card printed a sampled game,
-     so Simulate again changed one and not the other (GB-MIN read 21-25 on the
-     board and 10-31, then 21-14, on the card). The scoreboard, the card and the
-     Box Score tab now all read this ONE object, the sampled game, and the
-     average is shown separately under its own label. */
+  /* SIM_ONE_PREDICTION_20261207: the headline, the score, the win probability, the spread and the
+     total are one prediction. The sampled game in the response is only used to check that a
+     replayed link is the same run. */
   const rep=(d.box_score&&!d.box_score.unavailable&&d.box_score.representative)||null;
-
-  /* ---- NFL_SIM_UX_20261021: ONE canonical headline ----
-     The Oct 21 audit found three scores for one game (the sampled game on the
-     board, the average under it and the most likely score in the cards) and a
-     margin printed against the home team ("-3.3 Chicago Bears" with New England
-     favoured). The headline now states the model's side and margin, ONE
-     projected score (the average of every simulation) and the win probability.
-     The single sampled game lives in the Box Score tab, labelled as one
-     simulated game. Data attributes keep the sampled game for anything that
-     reads them. */
-  const mg=p.margin!=null?p.margin:p.median_margin;
+  const one=onePrediction(p,aAbbr,hAbbr);
+  /* SHARE_YOUR_TAKE_20260927: static/js/tmr-take.js places its composer after this container. */
+  try{document.dispatchEvent(new CustomEvent('tmr:sim-result',{detail:{sport:'nfl',away:{name:g.away,abbr:aAbbr},home:{name:g.home,abbr:hAbbr},away_wp:one.win.away/100,home_wp:one.win.home/100,winner:one.winner,simulations:d.meta&&d.meta.simulations,game_id:g.id||g.game_id||null,anchor:out}}))}catch(e){}
   const byTxt=v=>{if(v==null||!Number.isFinite(+v))return 'n/a';const n=Math.round(Math.abs(+v)*10)/10;return n<0.05?'even':`${+v>0?hAbbr:aAbbr} by ${n}`};
-  const favAbbr=homeWP>=awayWP?hAbbr:aAbbr;
-  const headTxt=(mg==null||!Number.isFinite(+mg))?`Model: ${favAbbr} ${wpTxt(Math.max(homeWP,awayWP),Math.min(homeWP,awayWP))} to win`
-    :(Math.abs(+mg)<0.05?'Model: even game':`Model: ${byTxt(mg)}`);
+  const favAbbr=one.abbr||hAbbr;
+  const headTxt=!one.abbr?'Even game':`Predicted winner: ${one.abbr}${one.margin?' by '+one.margin:''}`;
   const mh=el('section','mh');mh.id='simHeadline';mh.setAttribute('aria-labelledby','resultHeading');
   mh.style.borderTop=`2px solid ${col(favAbbr)}`;
-  if(rep){mh.dataset.simAway=rep.away_score;mh.dataset.simHome=rep.home_score}
   const hh=el('h2','hl-h',headTxt);hh.id='resultHeading';hh.tabIndex=-1;
   mh.appendChild(hh);
   const grid=el('div','mh-grid');
@@ -1812,25 +1779,19 @@ function renderResult(out,d){
     const pt=Object.assign(el('div','pts'+(won===false?' l':'')),{textContent:nz(ptsv)});
     pt.style.borderBottomColor=col(abbr);
     s.appendChild(pt);
-    s.appendChild(Object.assign(el('div','wp'),{textContent:wpTxt(wpv,wpv===homeWP?awayWP:homeWP)+' to win'}));
+    s.appendChild(Object.assign(el('div','wp'),{textContent:wpv+'% to win'}));
     return s;
   };
   const neutral=env&&env.neutral;
-  /* NFL_SIM_NEW_GAME_20261114 (Nima: every run must show a different result).
-     The board printed the average, so Simulate again showed the same score on
-     every run. It now shows THIS run's simulated game, the same one the Box
-     Score tab plays out, and the average sits under it with its own label. */
-  const aPts=rep?rep.away_score:p.score.away, hPts=rep?rep.home_score:p.score.home;
-  const even=aPts===hPts;
-  grid.appendChild(side(aAbbr,g.away,neutral?'Team A':'Away',aPts,awayWP,even?null:aPts>hPts));
+  grid.appendChild(side(aAbbr,g.away,neutral?'Team A':'Away',one.away,one.win.away,one.winner?one.winner==='away':null));
   const mid=el('div','mh-mid');
-  mid.innerHTML=`<div class="mh-scorelabel" data-sim-score-label>${rep?'Final'+(rep.ot?' · OT':''):'Projected score'}</div><div class="at">${neutral?'vs':'at'}</div>`;
+  mid.innerHTML=`<div class="mh-scorelabel" data-sim-score-label>Projected score</div><div class="at">${neutral?'vs':'at'}</div>`;
   /* SIM_SHARE_FULLPAGE_20261206 (Nima: "Share Results beside the projected final score, not buried"):
      a gold Share Results button sits in the score block itself and opens the same card as the one below. */
   const shareTop=el('button','btn tmr-ss-launch tmr-ss-score','Share Results');shareTop.type='button';
   shareTop.onclick=()=>{const b=mh.querySelector('.tmr-ss-main');if(b)b.click()};
   grid.appendChild(mid);
-  grid.appendChild(side(hAbbr,g.home,neutral?'Team B':'Home',hPts,homeWP,even?null:hPts>aPts));
+  grid.appendChild(side(hAbbr,g.home,neutral?'Team B':'Home',one.home,one.win.home,one.winner?one.winner==='home':null));
   mh.appendChild(grid);
   {const sr=el('div','tmr-ss-row');sr.style.cssText='display:flex;justify-content:center;margin-top:10px';sr.appendChild(shareTop);mh.appendChild(sr)}
   if(g.final){mh.appendChild(Object.assign(el('div','hl-final'),{textContent:`Actual final: ${aAbbr} ${g.final.away}, ${hAbbr} ${g.final.home}`}))}
@@ -1865,7 +1826,7 @@ function renderResult(out,d){
   const run=STATE.lastRun;
   const buildShareCard=()=>{
     const S=resultSummary(d,{g,p,hAbbr,aAbbr,homeWP,awayWP});
-        S.score={away:aPts,home:hPts};
+        S.score=rep?{away:rep.away_score,home:rep.home_score}:{away:p.score.away,home:p.score.home};
         const ap=avgProjection(p);S.projected={away:ap.away,home:ap.home};S.total=ap.total;
         if(ESPNABBR[aAbbr])S.awayLogo='https://a.espncdn.com/i/teamlogos/nfl/500/'+ESPNABBR[aAbbr]+'.png';
         if(ESPNABBR[hAbbr])S.homeLogo='https://a.espncdn.com/i/teamlogos/nfl/500/'+ESPNABBR[hAbbr]+'.png';
@@ -1885,7 +1846,7 @@ function renderResult(out,d){
     copyShare(shareAll);
   };
   rerun.appendChild(shareAll);
-  rerun.appendChild(Object.assign(el('span','dim'),{textContent:'Simulate again draws a fresh set of games with the same teams, venue and kickoff.'}));
+  rerun.appendChild(Object.assign(el('span','dim'),{textContent:'Simulate again runs a fresh projection with the same teams, venue and kickoff.'}));
   mh.appendChild(rerun);
   out.appendChild(mh);
 
@@ -1893,22 +1854,21 @@ function renderResult(out,d){
      margin, the win probability and the simulation count. ---- */
   const k=el('div','kpis');
   const cards=[
-    `<div class="kpi"><div class="k">Projected total</div><div class="v">${nz(avgProjection(p).total)}</div><div class="s">average combined points</div></div>`,
+    one.spread?`<div class="kpi"><div class="k">Model spread</div><div class="v">${esc(one.spread)}</div><div class="s">projected margin</div></div>`:'',
+    `<div class="kpi"><div class="k">Projected total</div><div class="v">${nz(one.total)}</div><div class="s">combined points</div></div>`,
     p.confidence_range?`<div class="kpi"><div class="k">Margin range</div><div class="v" style="font-size:1.05rem"><span style="white-space:nowrap">${esc(byTxt(p.confidence_range.margin_low))}</span> <span style="white-space:nowrap">to ${esc(byTxt(p.confidence_range.margin_high))}</span></div><div class="s">8 in 10 games land here</div></div>`:'',
     env?`<div class="kpi"><div class="k">Venue</div><div class="v" style="font-size:1.05rem">${esc(env.neutral?'Neutral':(hAbbr+' home'))}</div><div class="s">${esc(env.kickoff_window_label)} · ${env.indoor?'indoor':'outdoor'}</div></div>`:'',
     d.market&&d.market.spread?(()=>{const hl=d.market.spread.home_line!=null?d.market.spread.home_line:-d.market.spread.line;return `<div class="kpi"><div class="k">${esc(hAbbr)} covers ${hl>0?'+':''}${hl}</div><div class="v">${pct(d.market.spread.home_cover_prob)}</div><div class="s">vs ${d.market.source==='current'?'current line'+(d.market.book?' ('+esc(d.market.book)+')':''):'closing line'}</div></div>`})():'',
-    d.market&&d.market.total?`<div class="kpi"><div class="k">Over ${d.market.total.line}</div><div class="v">${pct(d.market.total.over_prob)}</div><div class="s">model total ${d.market.total.model_total!=null?nz(Math.round(d.market.total.model_total*10)/10):''} vs ${d.market.source==='current'?'current':'closing'} ${d.market.total.line}</div></div>`:'',
-    d.market&&d.market.moneyline&&d.market.moneyline.market_home_win_prob!=null?`<div class="kpi"><div class="k">Model vs market</div><div class="v" style="font-size:1.05rem">${pct(d.market.moneyline.model_home_win_prob)} vs ${pct(d.market.moneyline.market_home_win_prob)}</div><div class="s">${esc(hAbbr)} win chance, model vs no vig moneyline${d.market.as_of?' · odds '+esc(new Date(d.market.as_of).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' PT':''}${Math.abs(d.market.moneyline.model_home_win_prob-d.market.moneyline.market_home_win_prob)>=.1?'<span class="mkt-gap">Gaps this wide: the market side has won about 2 of 3 graded games.</span>':''}</div></div>`:'',
+    d.market&&d.market.total?`<div class="kpi"><div class="k">Over ${d.market.total.line}</div><div class="v">${pct(d.market.total.over_prob)}</div><div class="s">model total ${nz(one.total)} vs ${d.market.source==='current'?'current':'closing'} ${d.market.total.line}</div></div>`:'',
+    d.market&&d.market.moneyline&&d.market.moneyline.market_home_win_prob!=null?`<div class="kpi"><div class="k">Model vs market</div><div class="v" style="font-size:1.05rem">${one.win.home}% vs ${pct(d.market.moneyline.market_home_win_prob)}</div><div class="s">${esc(hAbbr)} win chance, model vs no vig moneyline${d.market.as_of?' · odds '+esc(new Date(d.market.as_of).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' PT':''}${Math.abs(d.market.moneyline.model_home_win_prob-d.market.moneyline.market_home_win_prob)>=.1?'<span class="mkt-gap">Gaps this wide: the market side has won about 2 of 3 graded games.</span>':''}</div></div>`:'',
   ].filter(Boolean);
   k.innerHTML=cards.join('');
   out.appendChild(k);
 
   /* ---- what kind of game, across every simulation ----
-     A projected score is one number and reads like a prediction. The useful
-     output of ten thousand games is how often they landed in each kind of game,
-     and how often they landed on the two numbers this sport keeps landing on:
-     across 2010-2025, a margin of exactly 3 is 14.5% of regular-season games and
-     3 or 7 together are close to a quarter of them. */
+     How often the matchup lands in each kind of game, and on the two margins this
+     sport keeps landing on: across 2010-2025, a margin of exactly 3 is 14.5% of
+     regular-season games and 3 or 7 together are close to a quarter of them. */
   if(p.margin_shape){
     const sh=p.margin_shape;
     const band=el('div','kpis');
@@ -1921,43 +1881,27 @@ function renderResult(out,d){
     ].filter(Boolean).join('');
     const lead=el('p','muted');
     lead.style.cssText='margin:16px 0 0;font-size:.86rem';
-    lead.textContent='How the simulations actually landed. A single projected score is the average of '
-      + 'them all; these are the games behind it.';
+    lead.textContent='How close the model expects this game to be.';
     out.appendChild(lead);
     out.appendChild(band);
   }
 
   /* ---- charts (from real sim output) ---- */
   const charts=el('div','chartgrid');
-  charts.appendChild(chartCard('Win probability',svgWinDonut(homeWP,awayWP,hAbbr,aAbbr),
-    `<div class="legend"><span><i style="background:${col(hAbbr)}"></i>${esc(hAbbr)} ${wpTxt(homeWP,awayWP)}</span><span><i style="background:${col(aAbbr)}"></i>${esc(aAbbr)} ${wpTxt(awayWP,homeWP)}</span></div>`));
-  charts.appendChild(chartCard('Average projected points by team',svgPointsByTeam(avgProjection(p).home,avgProjection(p).away,hAbbr,aAbbr,g.home,g.away)));
+  charts.appendChild(chartCard('Win probability',svgWinDonut(homeWP,one.win.home,hAbbr,aAbbr),
+    `<div class="legend"><span><i style="background:${col(hAbbr)}"></i>${esc(hAbbr)} ${one.win.home}%</span><span><i style="background:${col(aAbbr)}"></i>${esc(aAbbr)} ${one.win.away}%</span></div>`));
   if(p.distributions&&p.distributions.margin&&p.distributions.margin.length){
-    // MARKER_COLLISION_20260817: both markers were always drawn, so on a
-    // typical game where the median margin is a point or two off zero the
-    // two labels overlapped and read as one string, e.g. "tie median".
-    // Label the median only when it is far enough from the tie line to be
-    // legible; the marker itself still draws either way.
-    const mMarkers=[{x:0,label:'tie',color:'#8ea1ba'},
-                    {x:p.median_margin,label:(Math.abs(p.median_margin)>=3?'median':''),color:'#34d399'}];
-    /* NFL_SIM_DIST_20261001: the margin and total charts are drawn by svgHist
-       (axis, middle half band, market line, per bar tooltips, screen reader
-       summary). svgBars stays for anything else that uses it. */
-    void mMarkers;
     const spreadLine=d.market&&d.market.spread&&d.market.spread.line!=null?d.market.spread.line:null;
     charts.appendChild(chartCard('Margin of victory ('+hAbbr+' minus '+aAbbr+')',svgHist(p.distributions.margin,{
-      kind:'margin',pct:p.percentiles&&p.percentiles.margin,median:p.median_margin,line:spreadLine,
+      kind:'margin',pct:p.percentiles&&p.percentiles.margin,projected:one.gap,line:spreadLine,
       posColor:visCol(hAbbr),negColor:visCol(aAbbr),hAbbr,aAbbr,nSims}),
       `<div class="legend"><span><i style="background:${visCol(hAbbr)}"></i>${esc(hAbbr)} wins</span><span><i style="background:${visCol(aAbbr)}"></i>${esc(aAbbr)} wins</span><span>middle half: ${nz(p.percentiles.margin.p25)} to ${nz(p.percentiles.margin.p75)}</span></div>`));
   }
   if(p.distributions&&p.distributions.total&&p.distributions.total.length){
     const totalLine=d.market&&d.market.total&&d.market.total.line!=null?d.market.total.line:null;
     charts.appendChild(chartCard('Total points',svgHist(p.distributions.total,{
-      kind:'total',pct:p.percentiles&&p.percentiles.total,median:p.projected_total,line:totalLine,nSims}),
+      kind:'total',pct:p.percentiles&&p.percentiles.total,projected:Number(one.total),line:totalLine,nSims}),
       `<div class="legend"><span>middle half: ${nz(p.percentiles.total.p25)} to ${nz(p.percentiles.total.p75)}</span>${totalLine!=null?`<span>market total ${esc(totalLine)}</span>`:''}</div>`));
-  }
-  if(p.likely_scores&&p.likely_scores.length){
-    charts.appendChild(chartCard('Most likely final scores',svgLikely(p.likely_scores,hAbbr,aAbbr)));
   }
   out.appendChild(charts);
 
@@ -1965,7 +1909,7 @@ function renderResult(out,d){
   const tp=el('div','panel');
   const tabs=el('div','tabs');
   const body=el('div');body.style.marginTop='8px';
-  const TABS=[['overview','Overview'],['props','Player Props'],['proj','Player Projections'],['box','Box Score'],['roster','Rosters & Injuries'],['why','Why the model moved']];
+  const TABS=[['overview','Overview'],['props','Player Props'],['proj','Projected Box Score'],['roster','Rosters & Injuries'],['why','Why the model moved']];
   tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Result sections');
   body.id='simTabPanel';body.setAttribute('role','tabpanel');
   const setTab=(id)=>{
@@ -2070,13 +2014,8 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
     return;
   }
   if(id==='proj'){
-    /* Every player's whole distribution, not one game's line.
-       The box-score tab shows ONE simulated game, which is the point of a
-       simulation but is also a single draw: Mahomes throwing for 212 there says
-       nothing about the range. These are the same simulated games folded into
-       percentiles and milestone rates, which is the output an actual research
-       question wants. The engine has always computed them and nothing showed
-       them. */
+    /* Every player's projected line: the middle outcome, the range around it and how often each
+       milestone is reached, from the same run as the projected score above. */
     const bx=d.box_score;
     if(!bx||bx.unavailable||!bx.projections){body.appendChild(Object.assign(el('div','unavail'),{textContent:'Player projections unavailable for this matchup.'}));return}
     const lead=el('p','muted');
@@ -2118,7 +2057,7 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
           line.push(none?'':String(v.p50));
           line.push(none?'':(v.p10+' to '+v.p90));
         });
-        if(showRec)line.push(r.rec>0?String(r.rec):'');
+        if(showRec)line.push(r.rec>0?String(Math.round(r.receptions&&r.receptions.p50!=null?r.receptions.p50:r.rec)):'');
         mile.forEach(m=>line.push(pctTxt(r.milestones&&r.milestones[m[0]])));
         return line;
       });
@@ -2133,95 +2072,6 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
       +'individual performance, and they move as depth charts and availability do. A player who is ruled out is excluded entirely rather than '
       +'projected at zero.</span>';
     body.appendChild(note);
-    return;
-  }
-  if(id==='box'){
-    const bx=d.box_score;
-    if(!bx||bx.unavailable){body.appendChild(Object.assign(el('div','unavail'),{textContent:(bx&&bx.reason)||'Box score unavailable for this matchup.'}));return}
-    const rep=bx.representative;
-    const homeWon=rep.home_score>rep.away_score, awayWon=rep.away_score>rep.home_score;
-    const q=['1','2','3','4'];const hasOt=(rep.home.line.length>4||rep.away.line.length>4);if(hasOt)q.push('OT');
-    const pad=a=>{const x=a.slice();while(x.length<q.length)x.push(0);return x};
-    const board=el('div','board');
-    board.dataset.simAway=rep.away_score;board.dataset.simHome=rep.home_score;
-    const bt=el('div','board-teams');
-    const teamSide=(cls,abbr,name,won)=>{const s=el('div','board-team '+cls);s.appendChild(teamMark(abbr,44));const info=el('div','info');info.appendChild(Object.assign(el('div','tn'),{textContent:name}));const meta=el('div','tab');meta.textContent=abbr;info.appendChild(meta);if(won)info.appendChild(Object.assign(el('div','win'),{textContent:'▲ Winner'}));s.appendChild(info);return s};
-    bt.appendChild(teamSide('away',aAbbr,g.away,awayWon));
-    const mid=el('div','board-mid');
-    mid.innerHTML=`<div class="board-score"><span class="${awayWon?'w':'l'}">${rep.away_score}</span> <span class="l" style="font-size:1.1rem;vertical-align:middle;font-family:var(--sans);font-weight:600">to</span> <span class="${homeWon?'w':'l'}">${rep.home_score}</span></div><div style="margin-top:6px">ONE SIMULATED GAME${rep.ot?', OT':''}</div>`;
-    bt.appendChild(mid);
-    bt.appendChild(teamSide('home',hAbbr,g.home,homeWon));
-    board.appendChild(bt);
-    const ls=el('div','linescore');
-    ls.appendChild(mkTable(['Team',...q,'F'],[
-      [g.away,...pad(rep.away.line),{fin:rep.away_score}],
-      [g.home,...pad(rep.home.line),{fin:rep.home_score}],
-    ]));
-    board.appendChild(ls);body.appendChild(board);
-    const cta=el('div','callout');
-    cta.innerHTML=`<span style="font-size:1.1rem;line-height:1">🎲</span><span><b>This is one simulated game</b>, shown play by play so the numbers reconcile. Simulate again and you get a different game: sometimes a blowout, sometimes an upset, at the rates the model actually produces them.</span>`;
-    body.appendChild(cta);
-    const block=(title,tbl)=>{const b=el('div','statblock');b.appendChild(Object.assign(el('h3',null,title)));b.appendChild(tbl);return b};
-    const grp=(a,bl)=>{const w=el('div','grp');w.appendChild(a);if(bl)w.appendChild(bl);return w};
-    /* NFL_BOX_1105: the story first (scoring), then one table for both teams, then the players. */
-    const scoreRows=list=>{const o=[];for(const x of list){const l=o[o.length-1];if((x.type==='XP'||x.type==='2PT')&&l&&l.type==='TD'&&l.team===x.team){l.pts+=x.pts||0;l.away_score=x.away_score;l.home_score=x.home_score}else o.push(Object.assign({},x))}return o};
-    if(rep.scoring&&rep.scoring.length){
-      const s=el('div','bxscore');s.appendChild(Object.assign(el('div','sechead'),{textContent:'Scoring summary'}));
-      s.appendChild(mkTable(['Qtr','Clock','Team','Play','Pts',aAbbr+'-'+hAbbr],scoreRows(rep.scoring).map(x=>[typeof x.quarter==='number'?('Q'+x.quarter):x.quarter,x.clock||'',x.team,x.detail||x.type,x.pts,`${x.away_score}-${x.home_score}`])));
-      body.appendChild(s);
-    }
-    {
-      const A=rep.away.summary,H=rep.home.summary,row=(l,f)=>[l,f(A),f(H)];
-      const t=el('div','bxteam');t.appendChild(Object.assign(el('div','sechead'),{textContent:'Team stats'}));
-      t.appendChild(mkTable(['',aAbbr,hAbbr],[
-        row('Total yards',x=>x.total_yards),row('Passing (net)',x=>x.net_pass_yards),row('Rushing',x=>x.rush_yards),
-        row('Yards / play',x=>x.yards_per_play),row('First downs',x=>x.first_downs),row('Third down',x=>x.third),
-        row('Fourth down',x=>x.fourth),row('Red zone (TD/trip)',x=>x.red_zone),row('Turnovers',x=>x.turnovers),
-        row('Sacks allowed',x=>x.sacks_allowed),row('Penalties',x=>`${x.penalties}-${x.penalty_yards}`),row('Time of possession',x=>x.top),
-        row('Drives',x=>x.drives),row('Plays',x=>x.plays),
-      ]));
-      body.appendChild(t);
-    }
-    for(const [side,abbr,name,score,sd] of [[rep.away,aAbbr,g.away,rep.away_score,'away'],[rep.home,hAbbr,g.home,rep.home_score,'home']]){
-      const wrap=el('div');wrap.style.marginTop='22px';
-      const th=el('div','teamhead');th.appendChild(teamMark(abbr,30));th.appendChild(Object.assign(el('span','nm'),{textContent:name}));th.appendChild(Object.assign(el('span','rec'),{textContent:'simulated '+score+' pts'}));
-      wrap.appendChild(th);
-      const passT=mkTable(['Passing','C/ATT','Yds','Y/A','TD','INT','Rtg'],side.passing.map(pp=>[pp.name,`${pp.comp}/${pp.att}`,pp.yards,pp.ypa,pp.td,pp.int,pp.rating]));
-      wrap.appendChild(block('',passT));
-      /* NFL_LATE_GAME_20261030: a quarterback who left this simulated game (hurt, or rested in a blowout); both lines are above. */
-      for(const c of (rep.qb_changes||[]).filter(x=>x.side===sd)){
-        const n=el('p','dim qbchange');n.style.margin='6px 0 0';
-        n.textContent=c.reason==='injury'?`Quarterback change: ${c.out} was hurt (${c.quarter}, ${c.clock}) and ${c.in} played the rest of the game.`:`Quarterback change: ${c.in} replaced ${c.out} with the game decided (${c.quarter}, ${c.clock}).`;
-        wrap.appendChild(n);
-      }
-      const rushT=mkTable(['Rushing','Car','Yds','TD','Y/C','Lng','FUM'],side.rushing.map(pp=>[pp.name,pp.carries,pp.yards,pp.td,pp.ypc,pp.long,pp.fumbles]));
-      const recT=mkTable(['Receiving','Rec/Tgt','Yds','TD','Y/R','Lng'],side.receiving.map(pp=>[pp.name,`${pp.rec}/${pp.targets}`,pp.yards,pp.td,pp.ypr,pp.long]));
-      wrap.appendChild(grp(block('',rushT),block('',recT)));
-      /* NFL_SKILL_INJURY_20261030: a back, receiver or tight end hurt and out of this simulated game; his line stops there and the men behind him took his work. */
-      for(const c of (rep.injuries||[]).filter(x=>x.side===sd&&(!x.unit||x.unit==='SKILL'))){
-        const n=el('p','dim injnote');n.style.margin='6px 0 0';
-        n.textContent=`Injury: ${c.out} (${c.pos}) was hurt (${c.quarter}, ${c.clock}) and did not return${c.next?`; ${c.next} and the other ${c.pos==='RB'?'backs':(c.pos==='TE'?'tight ends':'receivers')} took his snaps`:''}.`;
-        wrap.appendChild(n);
-      }
-      /* NFL_UNIT_INJURY_20261031: an offensive lineman or defender hurt and out of this simulated game, the depth-chart player who replaced him, and what it cost the unit. */
-      for(const c of (rep.injuries||[]).filter(x=>x.side===sd&&(x.unit==='OL'||x.unit==='DEF'))){
-        const n=el('p','dim injnote unitinj');n.style.margin='6px 0 0';
-        const e=c.effect||{};const pc=v=>`${v>0?'+':''}${v}%`;
-        const cost=c.unit==='OL'
-          ?((e.sack_rate_pct||e.run_ypc_pct)?` (sack rate ${pc(e.sack_rate_pct||0)}, run yards ${pc(e.run_ypc_pct||0)})`:'')
-          :(['opp_sack_rate_pct','opp_completion_pct','opp_run_ypc_pct'].some(k=>e[k])?` (opponent sack rate ${pc(e.opp_sack_rate_pct||0)}, completions ${pc(e.opp_completion_pct||0)}, run yards ${pc(e.opp_run_ypc_pct||0)})`:'');
-        n.textContent=`Injury: ${c.out} (${c.pos}) was hurt (${c.quarter}, ${c.clock}) and did not return${c.next?`; ${c.next} took over${cost}`:''}.`;
-        wrap.appendChild(n);
-      }
-      const defT=side.defense?mkTable(['Defense (team)','Value'],[['Sacks',side.defense.sacks],['Interceptions',side.defense.interceptions],['Fumble recoveries',side.defense.fumble_recoveries],['Takeaways',side.defense.takeaways],['Defensive TD',side.defense.defensive_tds],['Safeties',side.defense.safeties]]):null;
-      const st=side.special_teams;
-      const g3=el('div','grp3');
-      if(defT)g3.appendChild(block('',defT));
-      g3.appendChild(block('',mkTable(['Kicking',''],[['Field goals',st.fg],['FG distances',(st.fg_distances&&st.fg_distances.length)?st.fg_distances.join(', '):'None'],['Extra points',st.xp],['Two-point',st.two_pt||'0/0']])));
-      g3.appendChild(block('',mkTable(['Punting',''],[['Punts',st.punts],['Average',st.punt_avg],['Inside 20',st.punts_i20]])));
-      wrap.appendChild(g3);
-      body.appendChild(wrap);
-    }
     return;
   }
 }
@@ -2271,18 +2121,6 @@ function sortableTable(headers,rows,firstNumeric){
   return w;
 }
 
-function mkTable(headers,rows){
-  const w=el('div','tablewrap');
-  const th=headers.map(h=>`<th>${esc(h)}</th>`).join('');
-  const cell=(c)=>{
-    if(c==null)return '<td></td>';
-    if(typeof c==='object'&&'fin'in c)return `<td class="fin">${esc(c.fin)}</td>`;
-    return `<td>${esc(c)}</td>`;
-  };
-  const tb=rows.map(r=>`<tr>${r.map(cell).join('')}</tr>`).join('');
-  w.innerHTML=`<table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
-  return w;
-}
 function abbrOf(name){
   const g=STATE.games.find(x=>x.home===name||x.away===name);
   if(g)return g.home===name?g.home_abbr:g.away_abbr;
@@ -2391,26 +2229,26 @@ function simAutoSave(d){
   if(!window.api||typeof window.api.request!=='function')return;
   const g=d.game,p=d.projection;
   /* SAVED_SIMS_REDESIGN_20260913. Saves made before this stored only the
-     rounded ensemble average under awayScore/homeScore. A save now records the
-     simulated game that the scoreboard and Box Score show (scoreKind
-     'simulated'), the average separately, and the run's seed, so View result
-     can replay the exact game. awayScore/homeScore carry the simulated game,
-     matching what MLB saves have always meant by them. */
+     rounded ensemble average under awayScore/homeScore, and saves before
+     SIM_ONE_PREDICTION_20261207 one simulated game. A save now records the
+     projected score the page shows (scoreKind 'projected'), and the run's seed,
+     sampled game and averages, so View result can recognise an exact replay. */
   const rep=(d.box_score&&!d.box_score.unavailable&&d.box_score.representative)||null;
   const avgA=p&&p.score?String(p.score.away):null,avgH=p&&p.score?String(p.score.home):null;
+  const shown=p&&p.score&&p.win_probability?onePrediction(p,g.away_abbr||abbrOf(g.away),g.home_abbr||abbrOf(g.home)):null;   // the score on the board
   const seed=d.meta&&d.meta.seed!=null?d.meta.seed:null;
   const summarized={
     awayTeam:g.away,homeTeam:g.home,
     awayAbbr:g.away_abbr||abbrOf(g.away),homeAbbr:g.home_abbr||abbrOf(g.home),
-    scoreKind:rep?'simulated':'average',
-    awayScore:rep?String(rep.away_score):avgA,homeScore:rep?String(rep.home_score):avgH,
+    scoreKind:shown?'projected':rep?'simulated':'average',
+    awayScore:shown?shown.away:rep?String(rep.away_score):avgA,homeScore:shown?shown.home:rep?String(rep.home_score):avgH,
     simulatedAwayScore:rep?String(rep.away_score):null,simulatedHomeScore:rep?String(rep.home_score):null,
     simulatedOt:rep?!!rep.ot:null,
     lineAway:rep&&rep.away&&Array.isArray(rep.away.line)?rep.away.line:null,
     lineHome:rep&&rep.home&&Array.isArray(rep.home.line)?rep.home.line:null,
     projectedAwayScore:avgA,projectedHomeScore:avgH,
-    winner:(p&&p.win_probability&&p.win_probability.home>=p.win_probability.away)?g.home:g.away,
-    winProbability:p&&p.win_probability?pct(Math.max(p.win_probability.home,p.win_probability.away),1):null,
+    winner:(shown?shown.winner==='home':p&&p.win_probability&&p.win_probability.home>=p.win_probability.away)?g.home:g.away,
+    winProbability:shown&&shown.win?shown.win[shown.winner]+'%':p&&p.win_probability?pct(Math.max(p.win_probability.home,p.win_probability.away),1):null,
     simulations:d.meta&&d.meta.simulations,
     seed,dataFreshness:d.meta&&d.meta.data_freshness||null,
     venue:d.environment&&d.environment.summary?d.environment.summary.venue:null,
@@ -2659,23 +2497,24 @@ function simMarkSavedView(out,saved){
   b.style.cssText='border-color:rgba(56,189,248,.45);background:linear-gradient(180deg,rgba(29,127,232,.12),transparent)';
   b.innerHTML='<div style="font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)">Saved result</div>'+
     '<h3 style="margin:4px 0 2px">'+esc(saved.name||'Saved simulation')+'</h3>'+
-    '<div class="muted" style="font-size:.88rem">Saved '+esc(simSavedWhen(saved))+'. This is the saved game, replayed from its seed: the scoreboard and Box Score below are the result you saved.</div>';
+    '<div class="muted" style="font-size:.88rem">Saved '+esc(simSavedWhen(saved))+'. The projection below is the result you saved.</div>';
   simSavedActions(b,saved);
   out.insertBefore(b,out.firstChild);
 }
-/* The saved row on its own: legacy saves (average only) and runs whose data
-   has changed since they were saved. */
+/* The saved row on its own: saves made before one prediction per run, and runs
+   whose data has changed since they were saved. */
 function simRenderSavedCard(out,saved,why){
   const r=saved.summarized_result||{};
   const aAbbr=r.awayAbbr||abbrOf(r.awayTeam),hAbbr=r.homeAbbr||abbrOf(r.homeTeam);
+  // SIM_ONE_PREDICTION_20261207: an older save keeps the result it was saved with.
+  const projected=r.scoreKind==='projected';
   const simulated=r.scoreKind==='simulated'&&r.simulatedAwayScore!=null;
   const aPts=simulated?r.simulatedAwayScore:r.awayScore,hPts=simulated?r.simulatedHomeScore:r.homeScore;
-  const sims=r.simulations?fmtN(r.simulations):null;
-  const card=el('div','panel');card.id='simSavedCard';card.dataset.savedId=saved.id;card.dataset.scoreKind=simulated?'simulated':'average';
+  const card=el('div','panel');card.id='simSavedCard';card.dataset.savedId=saved.id;card.dataset.scoreKind=projected?'projected':simulated?'simulated':'average';
   card.innerHTML='<div style="font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)">Saved result</div>'+
     '<h3 style="margin:4px 0 12px">'+esc(saved.name||'Saved simulation')+'</h3>';
   const grid=el('div','mh-grid');
-  const win=simulated&&Number(aPts)!==Number(hPts)?(Number(aPts)>Number(hPts)?'a':'h'):null;
+  const win=(simulated||projected)&&Number(aPts)!==Number(hPts)?(Number(aPts)>Number(hPts)?'a':'h'):null;
   const side=(abbr,name,role,pts,lost)=>{
     const s=el('div','mh-team');s.appendChild(teamMark(abbr,48));
     s.appendChild(Object.assign(el('div','nm'),{textContent:name||abbr}));
@@ -2685,7 +2524,7 @@ function simRenderSavedCard(out,saved,why){
   };
   grid.appendChild(side(aAbbr,r.awayTeam,'Away',aPts,win==='h'));
   const mid=el('div','mh-mid');
-  mid.innerHTML='<div class="mh-scorelabel" data-sim-score-label>'+(simulated?'Simulated final score'+(r.simulatedOt?' · OT':''):'Projected average')+'</div><div class="at">@</div>';
+  mid.innerHTML='<div class="mh-scorelabel" data-sim-score-label>'+(simulated?'Simulated final score'+(r.simulatedOt?' · OT':''):projected?'Projected score':'Projected average')+'</div><div class="at">@</div>';
   grid.appendChild(mid);
   grid.appendChild(side(hAbbr,r.homeTeam,'Home',hPts,win==='a'));
   card.appendChild(grid);
@@ -2704,7 +2543,7 @@ function simRenderSavedCard(out,saved,why){
   const note=el('p','muted');note.style.cssText='font-size:.86rem;margin:12px 0 0';
   note.textContent='Saved '+simSavedWhen(saved)+'. '+(simulated
     ?'This is the simulated game you saved.'
-    :'This save holds the projected average.');
+    :projected?'This is the projection you saved.':'This save holds the projected average.');
   card.appendChild(note);
   simSavedActions(card,saved);
   out.innerHTML='';out.appendChild(card);
@@ -2731,11 +2570,10 @@ async function simHandleSavedId(hadResume){
       else{
         const r=saved.summarized_result||{};
         const s=saved.input_parameters;
-        if(r.scoreKind==='simulated'&&r.seed!=null){
-          /* Replay the saved seed. The render wrapper shows the full scoreboard
-             and Box Score only if the replay reproduces the saved game exactly;
-             if the simulator's data has moved on since, it shows the saved
-             result instead of a different game under the saved label. */
+        if(r.scoreKind==='projected'&&r.seed!=null){
+          /* Replay the saved seed. The render wrapper shows the full page only if
+             the replay reproduces the saved run exactly; if the simulator's data
+             has moved on since, it shows the saved result instead. */
           SIM_VIEW={saved};
           const ref=s.mode==='custom'?null:(s.selRef||STATE.selRef);
           if(s.mode==='custom')await runCustom(r.seed);
@@ -2916,7 +2754,7 @@ function svgHist(bins,opt){
   for(let v=t0;v<=B[n-1].x;v+=step){const x=xOf(v);s+=`<line class="axl" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${H-pb}" y2="${H-pb+4}"/><text class="ax" x="${x.toFixed(1)}" y="${H-pb+15}" text-anchor="middle">${opt.kind==='margin'&&v>0?'+'+v:numTxt(v)}</text>`}
   const marks=[];
   if(opt.kind==='margin'&&inRange(0))marks.push({x:0,label:'tie',c:'var(--mut)'});
-  if(inRange(opt.median))marks.push({x:opt.median,label:'median',c:'var(--good)'});
+  if(inRange(opt.projected))marks.push({x:opt.projected,label:'projected',c:'var(--good)'});
   if(inRange(opt.line))marks.push({x:opt.line,label:'market',c:'var(--warn)'});
   // keep labels legible: a label that would sit on top of an earlier one drops
   // to a second row, and is left off only when both rows are taken there
@@ -2927,8 +2765,8 @@ function svgHist(bins,opt){
     if(r>=0){rows[r].push(x);s+=`<text class="mkt" x="${x.toFixed(1)}" y="${r===0?pt-4:pt+8}" text-anchor="middle" fill="${m.c}">${esc(m.label)}</text>`}}
   const title=opt.kind==='margin'?'Margin of victory':'Total points';
   const desc=opt.kind==='margin'
-    ?`Median margin ${sgn(opt.median,0)} for ${opt.hAbbr}. Half of the simulated games fall between ${numTxt(pc.p25)} and ${numTxt(pc.p75)}; 90% between ${numTxt(pc.p05)} and ${numTxt(pc.p95)}.${opt.line!=null?' Market line '+numTxt(opt.line)+'.':''}`
-    :`Median total ${numTxt(opt.median)}. Half of the simulated games fall between ${numTxt(pc.p25)} and ${numTxt(pc.p75)} points; 90% between ${numTxt(pc.p05)} and ${numTxt(pc.p95)}.${opt.line!=null?' Market total '+numTxt(opt.line)+'.':''}`;
+    ?`Projected margin ${sgn(opt.projected,1)} for ${opt.hAbbr}. Half of the simulated games fall between ${numTxt(pc.p25)} and ${numTxt(pc.p75)}; 90% between ${numTxt(pc.p05)} and ${numTxt(pc.p95)}.${opt.line!=null?' Market line '+numTxt(opt.line)+'.':''}`
+    :`Projected total ${numTxt(opt.projected)}. Half of the simulated games fall between ${numTxt(pc.p25)} and ${numTxt(pc.p75)} points; 90% between ${numTxt(pc.p05)} and ${numTxt(pc.p95)}.${opt.line!=null?' Market total '+numTxt(opt.line)+'.':''}`;
   return `<svg class="hist" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="${id}t ${id}d"><${"title"} id="${id}t">${esc(title)}</${"title"}><desc id="${id}d">${esc(desc)}</desc>${s}</svg><p class="sr-only">${esc(desc)}</p>`;
 }
 
@@ -3087,7 +2925,7 @@ function scenarioBanner(d){
 
 /* ---------------------------------------------------------------- result card */
 function resultSummary(d,ctx){
-  const {g,p,hAbbr,aAbbr,homeWP,awayWP}=ctx;
+  const {g,p,hAbbr,aAbbr,homeWP,awayWP}=ctx,one=onePrediction(p,aAbbr,hAbbr);
   const props=[...propsFromResult(d,'away',aAbbr),...propsFromResult(d,'home',hAbbr)];
   const qbs=props.filter(x=>x.role==='QB');
   const rb=props.filter(x=>x.role==='RB').sort((a,b)=>((b.props.rush_yds||{}).median||0)-((a.props.rush_yds||{}).median||0))[0];
@@ -3096,8 +2934,8 @@ function resultSummary(d,ctx){
     id:String(Date.now())+Math.random().toString(36).slice(2,6),ts:Date.now(),
     matchup:`${aAbbr} @ ${hAbbr}`,away:aAbbr,home:hAbbr,awayName:g.away,homeName:g.home,
     scenario:d.scenario&&d.scenario.active?d.scenario.label:'Real availability',
-    homeWP,awayWP,score:{away:p.score.away,home:p.score.home},
-    margin:p.margin!=null?p.margin:p.median_margin,total:p.projected_total,
+    homeWP,awayWP,win:one.win,winner:one.winner,spread:one.spread,score:{away:one.away,home:one.home},
+    margin:p.margin!=null?p.margin:p.median_margin,total:Number(one.total),
     spreadLine:d.market&&d.market.spread?d.market.spread.line:null,
     totalLine:d.market&&d.market.total?d.market.total.line:null,
     coverProb:d.market&&d.market.spread?d.market.spread.home_cover_prob:null,
@@ -3110,16 +2948,16 @@ function resultSummary(d,ctx){
 }
 function resultCard(S){
   const c=el('div','rcard');c.id='nflResultCard';
-  const fav=S.homeWP>=S.awayWP?S.home:S.away;
+  const fav=S.winner?S[S.winner]:'';
   c.innerHTML=`<div class="brand">TrustMyRecord NFL Simulator</div>`
     +(S.scenario!=='Real availability'?`<div class="dim" style="margin-top:4px;font-size:.8rem">${esc(S.scenario)}</div>`:'');
   const teams=el('div','teams');
-  const tm=(abbr,wp)=>{const t=el('div','tm');t.appendChild(teamMark(abbr,48));t.appendChild(Object.assign(el('div','ab'),{textContent:abbr}));const w=Object.assign(el('div','wp'),{textContent:wpTxt(wp,abbr===S.home?S.awayWP:S.homeWP)});w.style.color=abbr===fav?'var(--good)':'var(--ink)';t.appendChild(w);return t};
-  teams.appendChild(tm(S.away,S.awayWP));
-  const mid=el('div','mid');mid.innerHTML=`<div>projected</div><div class="sc">${esc(S.score.away)}<span style="color:var(--dim)"> to </span>${esc(S.score.home)}</div>`;
-  teams.appendChild(mid);teams.appendChild(tm(S.home,S.homeWP));c.appendChild(teams);
+  const tm=(abbr,wp)=>{const t=el('div','tm');t.appendChild(teamMark(abbr,48));t.appendChild(Object.assign(el('div','ab'),{textContent:abbr}));const w=Object.assign(el('div','wp'),{textContent:wp+'%'});w.style.color=abbr===fav?'var(--good)':'var(--ink)';t.appendChild(w);return t};
+  teams.appendChild(tm(S.away,S.win.away));
+  const mid=el('div','mid');mid.innerHTML=`<div>projected score</div><div class="sc">${esc(S.score.away)}<span style="color:var(--dim)"> to </span>${esc(S.score.home)}</div>`;
+  teams.appendChild(mid);teams.appendChild(tm(S.home,S.win.home));c.appendChild(teams);
   const f=[];
-  f.push(`<div>${esc(S.home)} margin<b>${sgn(S.margin)}</b></div>`);
+  if(S.spread)f.push(`<div>Model spread<b>${esc(S.spread)}</b></div>`);
   f.push(`<div>Projected total<b>${numTxt(S.total)}</b></div>`);
   if(S.spreadLine!=null&&S.coverProb!=null)f.push(`<div>${esc(S.home)} covers ${sgn(-S.spreadLine)}<b>${pct(S.coverProb)}</b></div>`);
   if(S.totalLine!=null&&S.overProb!=null)f.push(`<div>Over ${esc(S.totalLine)}<b>${pct(S.overProb)}</b></div>`);
@@ -3172,9 +3010,9 @@ function renderCompare(){
   const rows=[
     ['Scenario',s=>esc(s.scenario)],
     ['Matchup',s=>esc(s.matchup)],
-    ['Home win',s=>pct(s.homeWP,1)+(s!==base&&s.matchup===base.matchup?`<span class="d">${sgn((s.homeWP-base.homeWP)*100)} pts</span>`:'')],
+    ['Home win',s=>(s.win?s.win.home+'%':pct(s.homeWP))+(s!==base&&s.matchup===base.matchup?`<span class="d">${sgn((s.homeWP-base.homeWP)*100)} pts</span>`:'')],
     ['Projected score',s=>`${esc(s.away)} ${esc(s.score.away)} to ${esc(s.home)} ${esc(s.score.home)}`],
-    ['Home margin',s=>sgn(s.margin)+(s.spreadLine!=null?`<span class="d">market ${sgn(s.spreadLine)}</span>`:'')],
+    ['Model spread',s=>(s.spread?esc(s.spread):`${esc(s.home)} ${sgn(-s.margin)}`)+(s.spreadLine!=null?`<span class="d">market ${esc(s.home)} ${sgn(-s.spreadLine)}</span>`:'')],
     ['Total',s=>numTxt(s.total)+(s!==base&&s.matchup===base.matchup&&s.total!=null&&base.total!=null?`<span class="d">${sgn(s.total-base.total)}</span>`:'')+(s.totalLine!=null?`<span class="d">market ${esc(s.totalLine)}</span>`:'')],
     ['QB pass yds',s=>s.qbs.map(q=>`${esc(q.name)} ${numTxt(q.v)}`).join('<br>')||'n/a'],
     ['Top rusher',s=>s.rb?`${esc(s.rb.name)} ${numTxt(s.rb.v)}`:'n/a'],
@@ -3207,9 +3045,9 @@ function nflUpgradeRender(out,d,ctx){
    auto-resume never fires against empty selectors. */
 boot().then(installSimGate,installSimGate);
 </script>
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=e3c9b272d0d8"></script><script src="/static/js/tmr-ds-nav.e275fac5bbcd.js"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=a7f115cf460a"></script><script src="/static/js/tmr-ds-nav.e275fac5bbcd.js"></script>
   <script defer src="/static/js/sim-board-match.js?v=ff17b76659d9"></script>
-  <script defer src="/static/js/tmr-nfl-game.js?v=18faa0a69b42"></script><script defer src="/static/js/tmr-sim-bettor.js?v=1a9bfd270d65"></script>
+  <script defer src="/static/js/tmr-nfl-game.js?v=29a5e9b4b679"></script><script defer src="/static/js/tmr-sim-bettor.js?v=9949bb5d65b4"></script>
   <script defer src="/static/js/pick-progress-nudge.js?v=d83b51180b6b"></script>
   <script defer src="/static/js/first-pick-onboarding.js?v=73dc762988a9"></script>
     <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>

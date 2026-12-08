@@ -750,20 +750,22 @@
       this._lastSavedSig = sig;
       var p = d.projection || {}, wp = p.win_probability || {}, ps = p.projected_score || null;
       var mh = d.matchup.home || {}, ma = d.matchup.away || {};
-      var homeFav = wp.home >= wp.away;
+      var one = ps ? onePrediction(this.sport, d) : null;
+      var homeFav = one && one.winner ? one.winner === 'home' : wp.home >= wp.away;
       var top = Math.max(wp.home || 0, wp.away || 0);
       var ls = d.result.line_score || {};
       var summarized = {
         awayTeam: ma.name || t.away.abbr, homeTeam: mh.name || t.home.abbr,
         awayAbbr: ma.abbr || t.away.abbr, homeAbbr: mh.abbr || t.home.abbr,
         awayLogo: ma.logo || null, homeLogo: mh.logo || null,
-        scoreKind: 'simulated',
-        awayScore: String(d.result.final.away), homeScore: String(d.result.final.home),
+        // SIM_ONE_PREDICTION_20261207: the score the page shows. The sampled game stays beside it.
+        scoreKind: one ? 'projected' : 'simulated',
+        awayScore: String(one ? one.away : d.result.final.away), homeScore: String(one ? one.home : d.result.final.home),
         simulatedAwayScore: String(d.result.final.away), simulatedHomeScore: String(d.result.final.home),
         simulatedOt: !!(ls.overtime_periods > 0 || (d.result.decided_in && d.result.decided_in !== 'regulation')),
         projectedAwayScore: ps ? String(ps.away) : null, projectedHomeScore: ps ? String(ps.home) : null,
         winner: homeFav ? (mh.name || t.home.abbr) : (ma.name || t.away.abbr),
-        winProbability: top ? (top * 100).toFixed(1) + '%' : null,
+        winProbability: one && one.win && one.winner ? one.win[one.winner] + '%' : top ? (top * 100).toFixed(1) + '%' : null,
         simulations: d.meta.simulations, seed: seed,
         dataFreshness: d.meta.data_freshness || null,
         venue: this.state.venue === 'neutral' ? 'Neutral site' : null,
@@ -965,9 +967,7 @@
     var ran = this.setup();
     this.running = true;
     this.nodes.run.disabled = true;
-    this.setState('loading', this.state.sims === 1
-      ? 'Playing one game'
-      : 'Simulating the game');
+    this.setState('loading', 'Simulating the game');
 
     this.api('/simulate?' + params.toString()).then(function (d) {
       var gotSeed = d && d.meta && d.meta.seed;
@@ -1007,7 +1007,7 @@
     q.set('home', t.home.abbr);
     if (this.state.venue === 'neutral') q.set('venue', 'neutral');
     if (d && d.meta && d.meta.seed) q.set('seed', String(d.meta.seed));
-    q.set('sims', String(this.state.sims));
+    if (Number(this.state.sims) !== 10000) q.set('sims', String(this.state.sims));
     if (this.scenario.home.length) q.set('homeOut', this.scenario.home.join(','));
     if (this.scenario.away.length) q.set('awayOut', this.scenario.away.join(','));
     global.history.replaceState(null, '', '/' + this.sport + '-simulator/?' + q.toString());
@@ -1022,12 +1022,11 @@
      * WHAT CHANGED, at the top, because it is the reason the reader ran again.
      *
      * Shown only when a previous result was pinned and this one is a different
-     * run of the same matchup. It states what moved and whether the move clears
-     * the sampling error of the two runs behind it -- a difference inside the
-     * noise is reported as noise rather than as an effect.
+     * run of the same matchup. Both columns print the one prediction each result
+     * makes, the same figures its scoreboard shows.
      */
     if (this.pinned && this.pinned.result && this.pinned.result !== d) {
-      var cmp = whatChanged(this.pinned.result, d);
+      var cmp = whatChanged(this.sport, this.pinned.result, d);
       var wrap = el('div', 'panel changed');
       wrap.appendChild(el('h3', '', 'What changed'));
       wrap.appendChild(el('p', 'dim',
@@ -1059,11 +1058,10 @@
     // shared link turns out to be about.
     var foot = el('div', 'againrow');
     foot.appendChild(el('span', 'seednote',
-      'Seed ' + (d.meta && d.meta.seed)
-      + '. Every run is a fresh simulation; Share result copies a link that replays this exact one.'));
+      'Seed ' + (d.meta && d.meta.seed) + '. Share Results copies a link to this exact projection.'));
     box.appendChild(foot);
 
-    var disc = el('div', 'disc', d.disclaimer || '');
+    var disc = el('div', 'disc', 'Model projection, not betting advice.');
     box.appendChild(disc);
   };
 
@@ -1084,37 +1082,6 @@
 
   /* ----------------------------------------------------------------- what changed -- */
 
-  /**
-   * Compare two runs of the same matchup and say what moved -- and, just as
-   * importantly, whether the move is bigger than the noise.
-   *
-   * TWO KINDS OF NUMBER LIVE ON THIS PAGE AND THEY NEED DIFFERENT TREATMENT.
-   *
-   * Win probability is NOT counted from the replays. It comes from the
-   * calibrated model, and it is identical across seeds and sample sizes -- the
-   * same matchup returns 0.414 at 200 replays and at 8,000. So it carries no
-   * sampling error, and any movement in it is the model responding to an input
-   * you changed. Calling a real 0.5pp shift "noise" would be wrong.
-   *
-   * The projected score and total ARE averages over the replays, and they do
-   * wander: the same matchup returned 111.4 and 111.9 on two runs. For those the
-   * standard error of the mean is sd/sqrt(n), and for a difference between two
-   * runs the errors add in quadrature. A move inside two of those is reported as
-   * indistinguishable from noise rather than dressed up as an effect.
-   *
-   * Nothing here invents a cause. It states which inputs the reader changed and
-   * what the model did with them.
-   */
-  function probStdErr(p, n) {
-    if (!(n > 0)) return 0;
-    var q = Math.max(0, Math.min(1, p || 0));
-    return Math.sqrt((q * (1 - q)) / n);
-  }
-
-  function simsOf(r) {
-    return (r && r.meta && r.meta.simulations) || 0;
-  }
-
   function scenarioLabel(sc) {
     if (!sc) return 'current conditions';
     var bits = [];
@@ -1127,85 +1094,38 @@
   }
 
   /**
+   * Compare two results of the same matchup: the one prediction each of them
+   * makes, side by side. It never invents a cause.
    * @returns {{rows: Array, meaningful: boolean, note: string}}
    */
-  function whatChanged(a, b) {
+  function whatChanged(sport, a, b) {
     var rows = [];
-    var nA = simsOf(a);
-    var nB = simsOf(b);
+    var A = onePrediction(sport, a);
+    var B = onePrediction(sport, b);
+    var abbr = b.matchup.home.abbr;
+    var signed = function (v) { return (v > 0 ? '+' : '') + v; };
+    var diff = function (x, y) { return signed(Number((y - x).toFixed(1))); };
 
-    var wpA = (a.projection && a.projection.win_probability && a.projection.win_probability.home) || 0;
-    var wpB = (b.projection && b.projection.win_probability && b.projection.win_probability.home) || 0;
-    var wpDiff = wpB - wpA;
-
-    // The sampling band belongs to the SCORE, which is an average over replays.
-    // Win probability has none: it is deterministic given the inputs.
-    var sdA = (a.projection && a.projection.total && a.projection.total.sd) || 0;
-    var sdB = (b.projection && b.projection.total && b.projection.total.sd) || 0;
-    var se = Math.sqrt((nA ? (sdA * sdA) / nA : 0) + (nB ? (sdB * sdB) / nB : 0));
-    var meaningful = Math.abs(wpDiff) > 1e-9;
-
-    var pct = function (v) { return (v * 100).toFixed(1) + '%'; };
-    var signed = function (v, dp) {
-      var n = Number(v || 0);
-      return (n > 0 ? '+' : '') + n.toFixed(dp === undefined ? 1 : dp);
-    };
-
-    rows.push({
-      what: 'Home win probability',
-      before: pct(wpA),
-      after: pct(wpB),
-      change: signed(wpDiff * 100) + 'pp',
-    });
-
-    var scoreA = (a.projection && a.projection.projected_score) || {};
-    var scoreB = (b.projection && b.projection.projected_score) || {};
-    if (scoreA.home !== undefined && scoreB.home !== undefined) {
-      rows.push({
-        what: 'Projected score',
-        before: scoreA.away + ' - ' + scoreA.home,
-        after: scoreB.away + ' - ' + scoreB.home,
-        change: signed((scoreB.home - scoreA.home) - (scoreB.away - scoreA.away)) + ' on the margin',
-      });
+    if (A.win && B.win) {
+      rows.push({ what: abbr + ' win probability', before: A.win.home + '%', after: B.win.home + '%',
+        change: signed(B.win.home - A.win.home) + ' pts' });
+    }
+    if (A.away != null && B.away != null) {
+      rows.push({ what: 'Projected score', before: A.away + ' - ' + A.home, after: B.away + ' - ' + B.home,
+        change: diff(A.away, B.away) + ' / ' + diff(A.home, B.home) });
+    }
+    if (A.spread && B.spread) {
+      rows.push({ what: 'Model spread', before: A.spread, after: B.spread, change: A.spread === B.spread ? 'None' : 'Moved' });
+    }
+    if (A.total != null && B.total != null) {
+      rows.push({ what: 'Projected total', before: A.total, after: B.total, change: diff(A.total, B.total) });
     }
 
-    var spA = (a.projection && a.projection.spread) || {};
-    var spB = (b.projection && b.projection.spread) || {};
-    if (spA.home !== undefined && spB.home !== undefined) {
-      rows.push({
-        what: 'Projected spread',
-        before: signed(spA.home),
-        after: signed(spB.home),
-        change: signed(spB.home - spA.home),
-      });
-    }
-
-    var tA = (a.projection && a.projection.total) || {};
-    var tB = (b.projection && b.projection.total) || {};
-    if (tA.mean !== undefined && tB.mean !== undefined) {
-      rows.push({
-        what: 'Projected total',
-        before: tA.mean.toFixed(1),
-        after: tB.mean.toFixed(1),
-        change: signed(tB.mean - tA.mean),
-      });
-    }
-
-    var totalBand = (2 * se).toFixed(2);
-    var note = meaningful
-      ? 'The win probability moved because an input you changed moved it. That figure '
-        + 'comes from the calibrated model rather than being counted from the replays, '
-        + 'so it does not wander between runs and this shift is real. The projected '
-        + 'score and total are averages over the replays and carry about '
-        + totalBand + ' points of sampling noise at these sample sizes, so read small '
-        + 'movements in those with that in mind.'
-      : 'The win probability did not move at all. It is computed from the calibrated '
-        + 'model rather than counted from the replays, so it changes only when an input '
-        + 'to the model changes -- and nothing you changed reached it. Any difference '
-        + 'you see in the score or total below is the replays wandering, worth about '
-        + totalBand + ' points at these sample sizes.';
-
-    return { rows: rows, meaningful: meaningful, note: note, stderr: se };
+    var wp = function (d) { return (d.projection && d.projection.win_probability && d.projection.win_probability.home) || 0; };
+    var meaningful = Math.abs(wp(b) - wp(a)) > 1e-9;
+    return { rows: rows, meaningful: meaningful, note: meaningful
+      ? 'The change you made moved the projection.'
+      : 'The change you made did not move the win probability.' };
   }
 
   function overUnder(dist, line) {
@@ -1253,7 +1173,7 @@
    * Four actions, and each answers a question the previous version left the
    * visitor to solve by scrolling: play it again, pick different teams, send it
    * to somebody, put it on paper. Run Again deliberately drops the seed -- it is
-   * a NEW game of the same matchup -- while the share link keeps it, because
+   * a NEW run of the same matchup -- while the share link keeps it, because
    * those are opposite intentions and using one control for both made the seed
    * behaviour impossible to predict.
    */
@@ -1275,7 +1195,7 @@
     add('Run again', 'primary', function () {
       // No seed: a fresh draw of the same matchup.
       app.run({});
-    }, 'Play this matchup again, from a new draw');
+    }, 'Project this matchup again');
 
     add('Change matchup', '', function () {
       var setup = $('#setup');
@@ -1305,16 +1225,16 @@
         else if (r && r.archive_uid && global.TMRSimArchive) global.TMRSimArchive.primeShare(r.archive_uid);
       } catch (e) { /* the seed link stays */ }
       var done = function () {
-        said.textContent = boxScore ? 'Link copied. It opens the full box score of this game.'
-          : 'Link copied. It reproduces this exact simulation.';
+        said.textContent = boxScore ? 'Link copied. It opens this result.'
+          : 'Link copied. It opens this exact projection.';
       };
       // A phone's own share sheet where there is one; the link carries the seed
       // either way, so whoever opens it sees this exact game.
       if (global.navigator && global.navigator.share && global.matchMedia
         && global.matchMedia('(pointer: coarse)').matches) {
         global.navigator.share({ title: global.document.title, url: url }).then(function () {
-          said.textContent = boxScore ? 'Shared. The link opens the full box score of this game.'
-            : 'Shared. The link reproduces this exact simulation.';
+          said.textContent = boxScore ? 'Shared. The link opens this result.'
+            : 'Shared. The link opens this exact projection.';
         }, function () { /* dismissed */ });
         return;
       }
@@ -1323,7 +1243,7 @@
       } else {
         said.textContent = url;
       }
-    }, 'Copy a link that reproduces this exact game');
+    }, 'Share this projection');
 
     /**
      * PIN, then change something, then run again.
@@ -1370,7 +1290,7 @@
       said.textContent = 'Downloaded the full result, including the seed that produced it.';
     }, 'Every number on this page, as JSON');
 
-    add('Print box score', '', function () {
+    add('Print results', '', function () {
       if (opts.beforePrint) opts.beforePrint();
       global.setTimeout(function () { global.print(); }, 140);
     }, 'Print, or save as a PDF');
@@ -1380,69 +1300,129 @@
   }
 
   /**
-   * TWO WAYS TO READ THE SAME GAME.
-   *
-   * The analysis view leads with what the model thinks -- the projection, the
-   * ranges, what the answer rests on -- and is the right default for somebody
-   * deciding whether to trust it. The broadcast view leads with what happened:
-   * a scoreboard, then the sheet, in the order and density a sports box score
-   * has used for decades because it is the order people scan in.
-   *
-   * They are the same data. Neither hides anything the other shows, and the
-   * choice is remembered per visitor and carried in the link, so a shared
-   * result opens the way it was sent.
+   * SIM_ONE_PREDICTION_20261207: the one prediction a result makes, from the same
+   * card the share image and the post are built on, so no two places can differ.
+   * { winner, away, home, win: {away, home} in whole percents, margin, total, spread }.
    */
-  var VIEW_KEY = 'tmr-sim-view';
-
-  function currentView() {
-    try {
-      var q = new URLSearchParams(global.location.search).get('view');
-      if (q === 'box' || q === 'analysis') return q;
-    } catch (e) { /* a URL we cannot read is not a reason to fail */ }
-    try {
-      var v = global.localStorage && global.localStorage.getItem(VIEW_KEY);
-      if (v === 'box' || v === 'analysis') return v;
-    } catch (e) { /* private windows throw on storage; the default is fine */ }
-    return 'analysis';
+  function onePrediction(sport, d) {
+    var X = global.TMRSimShare;
+    var card = X && X.leagueCard && X.leagueCard(sport, d);
+    if (card) {
+      var one = X.prediction(card);
+      one.spread = X.spreadText(card, one);
+      return one;
+    }
+    // The share script did not load: the same averages and the same rounding.
+    var p = d.projection || {};
+    var wp = p.win_probability || { away: 0.5, home: 0.5 };
+    var ps = p.projected_score;
+    var winner = wp.home >= wp.away ? 'home' : 'away';
+    var aw = Math.round(wp.away * 100);
+    var gap = ps ? (winner === 'home' ? 1 : -1) * (ps.home - ps.away) : null;
+    var margin = gap == null ? null : (gap >= 0.1 ? gap.toFixed(1) : '');
+    var away = null, home = null;
+    if (ps) {
+      away = Math.round(ps.away);
+      home = Math.round(ps.home);
+      if (winner === 'home' ? home <= away : away <= home) {
+        var low = Math.max(0, Math.round((Number(ps.away) + Number(ps.home) - 1) / 2 + 1e-9));
+        away = winner === 'home' ? low : low + 1;
+        home = winner === 'home' ? low + 1 : low;
+      }
+    }
+    return { winner: winner, win: { away: aw, home: 100 - aw },
+      away: ps ? String(away) : null, home: ps ? String(home) : null,
+      margin: margin, total: ps ? (Number(ps.away) + Number(ps.home)).toFixed(1) : null,
+      spread: margin == null ? '' : (margin ? d.matchup[winner].abbr + ' -' + margin : "Pick'em") };
   }
 
-  function viewToggle(app) {
-    var wrap = el('div', 'viewtoggle');
-    wrap.setAttribute('role', 'group');
-    wrap.setAttribute('aria-label', 'Results view');
-    var current = currentView();
-    [['analysis', 'TMR analysis', 'Lead with the projection, the ranges and the reasoning'],
-      ['box', 'Broadcast box score', 'Lead with the scoreboard and the full sheet']]
-      .forEach(function (opt) {
-        var b = el('button', opt[0] === current ? 'on' : '', opt[1]);
-        b.type = 'button';
-        b.title = opt[2];
-        b.setAttribute('aria-pressed', opt[0] === current ? 'true' : 'false');
-        b.addEventListener('click', function () {
-          if (currentView() === opt[0]) return;
-          try { global.localStorage.setItem(VIEW_KEY, opt[0]); } catch (e) { /* fine */ }
-          try {
-            var u = new URL(global.location.href);
-            u.searchParams.set('view', opt[0]);
-            global.history.replaceState({}, '', u.toString());
-          } catch (e) { /* fine */ }
-          // Re-render the result already in hand rather than running a new one:
-          // switching how you look at a game must not change the game.
-          if (app.lastResult) app.render(app.lastResult);
-        });
-        wrap.appendChild(b);
+  /** The result's headline: the projected score, the predicted winner and each side's chance. */
+  function projectionBoard(d, one, venue, footnote) {
+    var scored = one.away != null;
+    var chance = function (side) { return one.win ? one.win[side] + '%' : ''; };
+    return scoreboard({
+      away: d.matchup.away,
+      home: d.matchup.home,
+      score: { away: scored ? one.away : chance('away'), home: scored ? one.home : chance('home') },
+      records: scored && one.win ? { away: chance('away') + ' to win', home: chance('home') + ' to win' } : null,
+      winner: one.winner,
+      status: scored ? 'Projected score' : 'Win probability',
+      subStatus: venue,
+      footnote: footnote,
+    });
+  }
+
+  /** Whole numbers for a list of averages that add up to total, each kept next to its average. */
+  function wholeColumn(values, total, low) {
+    low = low || values.map(function () { return 0; });
+    var out = values.map(function (v, i) { return Math.max(low[i], Math.floor(v + 1e-9)); });
+    function sum() { return out.reduce(function (a, b) { return a + b; }, 0); }
+    function step(by) {
+      var best = -1;
+      out.forEach(function (v, i) {
+        if (by < 0 && v <= low[i]) return;
+        if (best < 0 || by * (values[i] - v) > by * (values[best] - out[best])) best = i;
       });
-    return wrap;
+      if (best >= 0) out[best] += by;
+      return best >= 0;
+    }
+    while (values.length && sum() < total) step(1);
+    while (sum() > total && step(-1)) { /* down to the total */ }
+    return out;
+  }
+
+  /** A scoring column: adds up to the projected score when the players listed can account for it. */
+  function scoredColumn(values, score) {
+    var floor = values.reduce(function (a, v) { return a + Math.floor(v + 1e-9); }, 0);
+    var fits = score != null && floor <= Number(score) && Number(score) - floor <= values.length;
+    return fits ? wholeColumn(values, Number(score)) : values.map(function (v) { return Math.round(v); });
+  }
+
+  /** The averages of one stat for a list of players. */
+  function means(rows, stat) {
+    return rows.map(function (r) { var v = r.stats && r.stats[stat]; return v && isFinite(v.mean) ? Number(v.mean) : 0; });
+  }
+
+  /**
+   * PROJECTED BOX SCORE: one whole line per player, matched to the projected score.
+   * groups(side) lists { rows: [{ name, line: {stat: number} }], cols: [[heading, stat id]], label }.
+   * Null when the result carries no player averages.
+   */
+  function projectedBox(d, groups) {
+    var wrap = el('div');
+    ['away', 'home'].forEach(function (side) {
+      groups(side).forEach(function (g) {
+        if (!g.rows.length) return;
+        if (!g.label) {
+          var head = el('div', 'teamhead');
+          head.appendChild(crest(d.matchup[side], 26));
+          head.appendChild(el('div', 'nm', d.matchup[side].name));
+          wrap.appendChild(head);
+        }
+        wrap.appendChild(table([{ h: g.label || 'Player', fmt: function (r) { return r.name; } }]
+          .concat(g.cols.map(function (col) {
+            return { h: col[0], fmt: function (r) { return r.line[col[1]] == null ? '' : String(r.line[col[1]]); } };
+          })), g.rows));
+      });
+    });
+    return wrap.firstChild ? wrap : null;
+  }
+
+  /** Predicted winner, spread and total, then whatever the sport adds. */
+  function predictionKpis(d, one, rangeText, extra) {
+    var w = one.winner ? d.matchup[one.winner] : null;
+    var items = [{ k: 'Predicted winner', v: w ? (w.common || w.name) : 'Even',
+      s: w && one.win ? one.win[one.winner] + '% win probability' : '' }];
+    if (one.spread) items.push({ k: 'Model spread', v: one.spread });
+    if (one.total != null) items.push({ k: 'Projected total', v: one.total, s: rangeText });
+    return kpis(items.concat(extra || []));
   }
 
   /**
    * THE SCOREBOARD, as the top of a broadcast sheet.
    *
-   * Everything on it is a fact about the game that was played or the data it was
-   * played with: the two clubs and their real records, the final and how it was
-   * reached, the line by period, and how many simulations stood behind the
-   * projection. The winner is emphasised because a scoreboard that does not tell
-   * you who won at a glance has failed at its only job.
+   * The two clubs, their projected scores and how likely each is to win. The
+   * predicted winner is emphasised, so the pick reads at a glance.
    */
   function scoreboard(opts) {
     var wrap = el('div', 'sb');
@@ -1472,29 +1452,6 @@
       }
     });
     wrap.appendChild(head);
-
-    if (opts.line && opts.line.cols && opts.line.cols.length) {
-      var lw = el('div', 'sb-line');
-      var t2 = el('table');
-      var thead = el('thead');
-      var hr = el('tr');
-      hr.appendChild(el('th', '', ''));
-      opts.line.cols.forEach(function (c) { hr.appendChild(el('th', '', c)); });
-      hr.appendChild(el('th', 'tot', 'T'));
-      thead.appendChild(hr);
-      t2.appendChild(thead);
-      var tb = el('tbody');
-      ['away', 'home'].forEach(function (side) {
-        var tr = el('tr', opts.winner === side ? 'won' : '');
-        tr.appendChild(el('td', 'name', opts[side].abbr));
-        opts.line[side].forEach(function (v) { tr.appendChild(el('td', '', v === null ? '--' : String(v))); });
-        tr.appendChild(el('td', 'tot', String(opts.score[side])));
-        tb.appendChild(tr);
-      });
-      t2.appendChild(tb);
-      lw.appendChild(t2);
-      wrap.appendChild(lw);
-    }
 
     // SIM_SHARE_FULLPAGE_20261206: Share Results sits on the score itself, not only in the action bar.
     var shareRow = el('div', 'sb-share');
@@ -1633,48 +1590,6 @@
     t.appendChild(tbody);
     wrap.appendChild(t);
     return wrap;
-  }
-
-  /**
-   * The score header at the top of a result: two crests, two scores, and a thin
-   * bar in each team's own colour so the two sides are told apart at a glance
-   * rather than by reading three grey letters.
-   */
-  function matchupHeader(away, home, awayScore, homeScore, awayWp, homeWp, midLines) {
-    var mh = el('div', 'mh');
-
-    var bar = el('div', 'mh-colorbar');
-    var la = el('i');
-    la.style.background = away.color || '#38bdf8';
-    la.style.flex = String(Math.max(awayWp, 0.05));
-    var lh = el('i');
-    lh.style.background = home.color || '#22d3ee';
-    lh.style.flex = String(Math.max(homeWp, 0.05));
-    bar.appendChild(la);
-    bar.appendChild(lh);
-    mh.appendChild(bar);
-
-    var grid = el('div', 'mh-grid');
-    var mk = function (team, score, wp, role, winner) {
-      var d = el('div', 'mh-team' + (winner ? ' won' : ''));
-      d.appendChild(el('div', 'role', role));
-      d.appendChild(crest(team, 46));
-      d.appendChild(el('div', 'nm', team.name));
-      var pts = el('div', 'pts', String(score));
-      if (!winner) pts.style.opacity = '.55';
-      d.appendChild(pts);
-      d.appendChild(el('div', 'wp', pct(wp) + ' win probability'));
-      return d;
-    };
-
-    grid.appendChild(mk(away, awayScore, awayWp, 'Away', awayScore > homeScore));
-    var mid = el('div', 'mh-mid');
-    mid.appendChild(el('div', 'at', 'at'));
-    (midLines || []).forEach(function (line) { mid.appendChild(el('div', '', line)); });
-    grid.appendChild(mid);
-    grid.appendChild(mk(home, homeScore, homeWp, 'Home', homeScore > awayScore));
-    mh.appendChild(grid);
-    return mh;
   }
 
   /** KPI cards. `items` is [{k, v, s}]. */
@@ -2043,9 +1958,10 @@
   global.TMRSim = {
     SimApp: SimApp,
     el: el, $: $, $$: $$, esc: esc, pct: pct, signed: signed,
-    tabs: tabs, table: table, matchupHeader: matchupHeader, kpis: kpis,
+    tabs: tabs, table: table, kpis: kpis,
     overUnder: overUnder, lineInput: lineInput, actionBar: actionBar,
-    viewToggle: viewToggle, currentView: currentView, scoreboard: scoreboard,
+    onePrediction: onePrediction, projectionBoard: projectionBoard, predictionKpis: predictionKpis, projectedBox: projectedBox, scoredColumn: scoredColumn, means: means,
+    wholeColumn: wholeColumn,
     compare: compare, driverCards: driverCards, panel: panel,
     crest: crest, histogram: histogram, curve: curve, chartCard: chartCard, svgEl: svgEl,
     headshot: headshot, headshotUrl: headshotUrl, playerCell: playerCell, statusBadge: statusBadge,

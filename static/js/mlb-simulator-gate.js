@@ -29,7 +29,7 @@
     var FLAGS = window.SIM_GATE_FLAGS || {};
     var FIELD_IDS = ['awayPoolSelect', 'awayTeamSelect', 'awayPitcherSelect',
         'homePoolSelect', 'homeTeamSelect', 'homePitcherSelect',
-        'simWeatherSelect', 'simulationCountSelect'];
+        'simWeatherSelect'];
     /* MLB_SAVED_SETTINGS_20260913: simulation depth and market mode change the
        result, so saves carry them too. Kept out of FIELD_IDS on purpose: that
        list also drives the activation funnel's "configured" events, which stay
@@ -71,32 +71,12 @@
             awayTeam: txt('awayHeaderName'), homeTeam: txt('homeHeaderName'),
             awayScore: txt('awayScoreBig'), homeScore: txt('homeScoreBig'),
             projectedScore: txt('projectedScoreValue'), winProbability: txt('winProbabilityValue'),
-            expectedRuns: txt('expectedRunsValue'), totalRange: txt('totalRangeValue'),
+            expectedRuns: txt('projectedScoreValue'), totalRange: txt('totalRangeValue'),
             runEnvironment: txt('runEnvironmentValue'), confidence: txt('simulationConfidenceValue'),
             simulationMode: txt('simulationModeValue'), dataMode: txt('dataModeValue'),
-            // SAVED_SIMS_REDESIGN_20260913: awayScore/homeScore are the runs in the
-            // one simulated game shown in the box score (expectedRuns is the
-            // average). Say so explicitly, and keep that game's line score so a
-            // reopened save shows the same innings the box score showed.
-            scoreKind: 'simulated',
-            lineScore: captureLineScore()
+            // SIM_ONE_PREDICTION_20261207: every score here is the model's projected score.
+            scoreKind: 'projected'
         };
-    }
-
-    function captureLineScore() {
-        try {
-            var head = qs('boxScoreHeadRow'), body = qs('boxScoreBody');
-            if (!head || !body) return null;
-            var cols = Array.prototype.map.call(head.querySelectorAll('th'), function (th) { return th.textContent.trim(); });
-            var rows = Array.prototype.map.call(body.querySelectorAll('tr'), function (tr) {
-                return Array.prototype.map.call(tr.querySelectorAll('th,td'), function (c) {
-                    var abbr = c.querySelector('.ls-abbr'); // team cell also holds the logo's fallback text
-                    return (abbr || c).textContent.trim();
-                });
-            });
-            if (rows.length !== 2 || rows[0].length !== cols.length || cols.length > 30) return null;
-            return { cols: cols, away: rows[0], home: rows[1] };
-        } catch (e) { return null; }
     }
 
     function esc(s) {
@@ -134,7 +114,7 @@
         return wait(STEP_MS)
             .then(function () { setGroup(['awayPoolSelect', 'homePoolSelect']); return wait(STEP_MS); })
             .then(function () { setGroup(['awayTeamSelect', 'homeTeamSelect']); return wait(STEP_MS); })
-            .then(function () { setGroup(['awayPitcherSelect', 'homePitcherSelect', 'simWeatherSelect', 'simulationCountSelect'].concat(SETTING_IDS)); return wait(STEP_MS); });
+            .then(function () { setGroup(['awayPitcherSelect', 'homePitcherSelect', 'simWeatherSelect'].concat(SETTING_IDS)); return wait(STEP_MS); });
     }
 
     function runNow() {

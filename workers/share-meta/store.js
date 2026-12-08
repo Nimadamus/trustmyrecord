@@ -4,6 +4,7 @@
 //   GET  /s/<id>.png   its 1200x630 preview card
 // Rows are written once and never changed or expired.
 import { cleanCard, cleanState, idFor, metaText, scriptJson, SITE, ID_RE, MAX_BODY } from './snap.js';
+import { prediction } from './predict.js';
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
@@ -34,7 +35,10 @@ export async function createShort(request, env) {
     if (!card) return json(422, { ok: false });
     const state = card.kind === 'game' && sent.state && typeof sent.state === 'object' ? cleanState(sent.state) : null;
     if (card.kind === 'game' && !state) return json(422, { ok: false });
-    body = JSON.stringify({ v: 1, card, state });
+    // v 2: the page that sent it shows one prediction, which is saved with it. An older open page sends no v.
+    const v = card.kind === 'game' && sent.v === 2 ? 2 : 1;
+    if (v === 2) card.one = prediction(card); else delete card.margin;
+    body = JSON.stringify({ v, card, state });
   } catch (e) { return json(400, { ok: false }); }
   const packed = await pipe(new TextEncoder().encode(body), new CompressionStream('gzip'));
   if (packed.length > 900000) return json(413, { ok: false });
@@ -61,7 +65,11 @@ export function shortMeta(card, id, env) {
   return { ok: true, type: 'short', socialOnly: true, title: t.title, description: t.description, url, image: `${url}.png`, imageAlt: t.title, ogType: 'article', twitterCard: 'summary_large_image' };
 }
 
-/** The page the saved result is shown on. */
-export const pageFor = (card, env) => ((env && env.ORIGIN_BASE) || SITE) + (card.kind === 'game' ? `/${card.sport}-simulator/` : '/sim/r/');
+/** The page the saved result is shown on. An older game opens on a kept copy of the page it was shared from.
+ *  KEEP_ONE = "1" is for undoing one prediction per simulation: the results shared with it then open on
+ *  their own kept copy in static/share-v2, so they never change. Keep this Worker when undoing the pages. */
+export const isKept = (card, env) => card.kind === 'game' && (!card.one || !!(env && env.KEEP_ONE === '1'));
+export const pageFor = (card, env) => ((env && env.ORIGIN_BASE) || SITE)
+  + (card.kind !== 'game' ? '/sim/r/' : isKept(card, env) ? `/static/share-v${card.one ? 2 : 1}/${card.sport}.txt` : `/${card.sport}-simulator/`);
 
 export const snapshotTag = (body) => `<script>window.__TMR_SNAPSHOT__=${scriptJson(body)};</script>`;

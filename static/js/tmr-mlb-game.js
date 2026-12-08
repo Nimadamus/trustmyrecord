@@ -1,6 +1,6 @@
 /* MLB game simulator finish, runs after tmr-sim-broadcast.js. Reads the engine's
    state and never changes a run. Moves the share and Pro blocks below the box score,
-   shows the tally for multi game runs, and gives phones a core box score. */
+   and gives phones a core box score. */
 (function (global) {
   'use strict';
   var doc = global.document;
@@ -27,26 +27,6 @@
       var n = $(s);
       if (n && n.parentNode !== t) t.appendChild(n);
     });
-  }
-
-  function tally() {
-    var api = global.TMRMlbSimulator;
-    var a = api && api.state && api.state.aggregate;
-    var band = $('.bc-mlb-odds');
-    var old = $('.bc-tally');
-    var want = a && a.count > 1 && band ? a.count + ' box scores played: ' : '';
-    if (old && (!want || old.getAttribute('data-for') !== String(api.state.simulation && api.state.simulation.seed) + a.awayWins)) { old.remove(); old = null; }
-    if (!want || old) return;
-    var p = doc.createElement('p');
-    p.className = 'bc-tally';
-    p.setAttribute('data-for', String(api.state.simulation && api.state.simulation.seed) + a.awayWins);
-    var b = doc.createElement('b');
-    b.textContent = want;
-    p.appendChild(b);
-    p.appendChild(doc.createTextNode(a.away.abbreviation + ' ' + a.awayWins + ', ' + a.home.abbreviation + ' ' + a.homeWins +
-      '. Average score ' + a.away.abbreviation + ' ' + a.awayAverageScore + ', ' + a.home.abbreviation + ' ' + a.homeAverageScore +
-      '. The score above is the last one played.'));
-    band.parentNode.insertBefore(p, band.nextSibling);
   }
 
   function coreTables() {
@@ -104,7 +84,7 @@
   }
 
   function after() {
-    era(); settle(); tally(); coreTables(); matchNote();
+    era(); settle(); coreTables(); matchNote();
     var t = $('.bc-try');
     if (t) t.textContent = 'New matchup';
   }

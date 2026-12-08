@@ -25,17 +25,25 @@ function page(at, post, extra) {
 const COUNT = /10,?000|\bsims?\b|iterations|\bruns\b|simulations/i;
 const ACCOUNT = /secret-user|a@b\.c|sekret/;
 
+/* The sampled score of each card deliberately contradicts its projection. */
+const PROJ = {
+  nfl: { p: { away: 22, home: 29 }, margin: 6.6, total: 51, said: ['22', '29'], line: '6.6', wp: [30, 70] },
+  nba: { p: { away: 109.2, home: 113.9 }, margin: 4.7, total: 223.1, said: ['109', '114'], line: '4.7', wp: [36, 64] },
+  nhl: { p: { away: 2.8, home: 3.4 }, margin: 0.6, total: 6.2, said: ['3', '4'], line: '0.6', wp: [42, 58] },
+  mlb: { p: { away: 4.1, home: 4.9 }, margin: 0.8, total: 9, said: ['4', '5'], line: '0.8', wp: [43, 57] },
+};
+const NICK = { nfl: ['Cowboys', 'Seahawks'], nba: ['Celtics', 'Knicks'], nhl: ['Bruins', 'Maple Leafs'], mlb: ['Yankees', 'Red Sox'] };
 const TEAMS = {
-  nfl: [['Green Bay Packers', 'GB', 17], ['Chicago Bears', 'CHI', 24]],
-  nba: [['Boston Celtics', 'BOS', 108], ['New York Knicks', 'NY', 112]],
-  nhl: [['Boston Bruins', 'BOS', 3], ['Toronto Maple Leafs', 'TOR', 4]],
-  mlb: [['New York Yankees', 'NYY', 5], ['Boston Red Sox', 'BOS', 2]],
+  nfl: [['Dallas Cowboys', 'DAL', 31], ['Seattle Seahawks', 'SEA', 26]],
+  nba: [['Boston Celtics', 'BOS', 123], ['New York Knicks', 'NY', 105]],
+  nhl: [['Boston Bruins', 'BOS', 7], ['Toronto Maple Leafs', 'TOR', 1]],
+  mlb: [['New York Yankees', 'NYY', 12], ['Boston Red Sox', 'BOS', 0]],
 };
 const gameCard = (sport) => ({
   kind: 'game', sport,
-  away: { name: TEAMS[sport][0][0], abbr: TEAMS[sport][0][1], score: TEAMS[sport][0][2], winProb: 0.42, logo: 'https://example.com/a.png' },
-  home: { name: TEAMS[sport][1][0], abbr: TEAMS[sport][1][1], score: TEAMS[sport][1][2], winProb: 0.58, logo: 'https://example.com/h.png' },
-  projected: { away: '2.8', home: '3.4' }, projTotal: '6.2', sims: 10000, seed: '884422', model: 'x-2026.4',
+  away: { name: TEAMS[sport][0][0], abbr: TEAMS[sport][0][1], score: TEAMS[sport][0][2], winProb: PROJ[sport].wp[0] / 100, logo: 'https://example.com/a.png' },
+  home: { name: TEAMS[sport][1][0], abbr: TEAMS[sport][1][1], score: TEAMS[sport][1][2], winProb: PROJ[sport].wp[1] / 100, logo: 'https://example.com/h.png' },
+  projected: PROJ[sport].p, margin: PROJ[sport].margin, projTotal: PROJ[sport].total, sims: 10000, seed: '884422', model: 'x-2026.4',
   username: 'secret-user', email: 'a@b.c', token: 'sekret',
   state: { d: { meta: { sims: 10000, seed: 884422 }, box: [1, 2.5, null, true], note: '</script><img src=x onerror=1>' }, username: 'secret-user', deep: { email: 'a@b.c', token: 'sekret' } },
 });
@@ -68,6 +76,7 @@ const canonicalOf = (html) => (html.match(/<link rel="canonical"[^>]*>/g) || [])
   const ctx = { waitUntil: () => {} };
   setFetch(async (req) => {
     const p = new URL(typeof req === 'string' ? req : req.url).pathname;
+    if (/\.txt$/.test(p)) return new Response(read(p.slice(1)), { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     const file = path.join(ROOT, p, 'index.html');
     return fs.existsSync(file) ? new Response(fs.readFileSync(file, 'utf8'), { headers: { 'content-type': 'text/html; charset=utf-8' } }) : new Response('missing', { status: 404 });
   });
@@ -89,7 +98,10 @@ const canonicalOf = (html) => (html.match(/<link rel="canonical"[^>]*>/g) || [])
     const intents = S.intents(game, link.url);
     const x = new URL(intents.x);
     ok(sport + ': the X post carries exactly the short link', x.searchParams.get('url') === link.url);
-    ok(sport + ': the X text is the matchup in words', x.searchParams.get('text').split('\n').length === 3 && /Win probability: .+ 42%, .+ 58%/.test(x.searchParams.get('text')) && /simulated final: /.test(x.searchParams.get('text')) && /Average projection: .+\(total 6\.2\)|Average projected total: 6\.2/.test(x.searchParams.get('text')));
+    const want = PROJ[sport], aw = NICK[sport][0], hm = NICK[sport][1], favored = game.home.abbr;
+    ok(sport + ': the X text is the one projection', x.searchParams.get('text') === `${sport.toUpperCase()} projected score: ${aw} ${want.said[0]}, ${hm} ${want.said[1]}
+Predicted winner: ${hm} (${want.wp[1]}% win probability)
+Spread: ${favored} -${want.line} | Total: ${want.total.toFixed(1)}`, x.searchParams.get('text'));
     ok(sport + ': facebook, reddit and whatsapp carry it too', ['facebook', 'reddit', 'whatsapp'].every((k) => decodeURIComponent(intents[k]).indexOf(link.url) > 0));
     const words = Object.values(intents).map(decodeURIComponent).join('\n') + S.fullText(game, link.url);
     ok(sport + ': no run count, seed, model or account in any post', !COUNT.test(words) && !/884422|2026\.4/.test(words) && !ACCOUNT.test(words), words);
@@ -99,7 +111,7 @@ const canonicalOf = (html) => (html.match(/<link rel="canonical"[^>]*>/g) || [])
     const res = await get('/s/' + id);
     const html = await res.text();
     ok(sport + ': the link opens its simulator page', res.status === 200 && res.headers.get('x-tmr-share-meta') === 'short:' + id);
-    ok(sport + ': og:title is this matchup', metaOf(html, 'og:title').length === 1 && metaOf(html, 'og:title')[0].indexOf(' ' + game.away.score + ', ') > 0 && /Matchup Prediction$/.test(metaOf(html, 'og:title')[0]));
+    ok(sport + ': og:title is this matchup', metaOf(html, 'og:title').length === 1 && metaOf(html, 'og:title')[0] === `Projected score: ${aw} ${want.said[0]}, ${hm} ${want.said[1]} | ${sport.toUpperCase()} Matchup Prediction`, metaOf(html, 'og:title')[0]);
     ok(sport + ': twitter title and description match', metaOf(html, 'twitter:title')[0] === metaOf(html, 'og:title')[0] && metaOf(html, 'twitter:description')[0] === metaOf(html, 'og:description')[0]);
     ok(sport + ': one large image, the card', metaOf(html, 'twitter:card').join() === 'summary_large_image' && metaOf(html, 'og:image').join() === link.url + '.png' && metaOf(html, 'twitter:image').join() === link.url + '.png');
     ok(sport + ': og:url is the short link', metaOf(html, 'og:url').join() === link.url);
@@ -120,8 +132,11 @@ const canonicalOf = (html) => (html.match(/<link rel="canonical"[^>]*>/g) || [])
     ok(sport + ': the card is a PNG', png.status === 200 && png.headers.get('content-type') === 'image/png');
     const svg = cards.cardSvg(drawn[drawn.length - 1], {});
     const said = (svg.match(/<text[\s\S]*?<\/text>/g) || []).join(' ').replace(/<[^>]+>/g, ' ');
-    ok(sport + ': the card has score, win odds and projected total', [game.away.score, game.home.score, '42%', '58%', '6.2'].every((v) => said.indexOf(String(v)) >= 0) && /projected total/i.test(said), said);
-    ok(sport + ': the simulated final and the average are labelled apart', /SIMULATED FINAL/.test(said) && /ONE SIMULATED GAME/.test(said) && (!game.projected || /AVG PROJECTION/.test(said)) && /^Simulated final: /.test(metaOf(html, 'og:title')[0]) && /Average project/.test(metaOf(html, 'og:description')[0]), said);
+    ok(sport + ': the card has the projected score, win odds, spread and total', [...want.said, want.wp[0] + '%', want.wp[1] + '%', want.line, want.total.toFixed(1)].every((v) => said.indexOf(v) >= 0) && /PROJECTED SCORE/.test(said) && /PREDICTED WINNER/.test(said), said);
+    const desc = metaOf(html, 'og:description')[0];
+    ok(sport + ': the preview says the same', [`Predicted winner: ${hm}, ${want.wp[1]}% win probability.`, `Model spread: ${favored} -${want.line}.`, `Projected total: ${want.total.toFixed(1)}.`].every((v) => desc.indexOf(v) >= 0), desc);
+    const everywhere = [words, said, metas(html).map((m) => m.replace(/https?:[^"]*/, '')).join(' ')].join(' ');
+    ok(sport + ': the sampled game is nowhere', !/simulated final|one simulated game|average|avg/i.test(everywhere) && !new RegExp(`${aw} ${game.away.score}\b(?!\.)`).test(everywhere), everywhere);
     ok(sport + ': both clubs come with a real logo', Object.values(cards.logoUrls(drawn[drawn.length - 1])).filter((u) => /^https:\/\//.test(u) && u.indexOf('example.com') < 0).length === 2);
     ok(sport + ': the card prints no run count', !COUNT.test(said), said);
   }
@@ -170,6 +185,11 @@ const canonicalOf = (html) => (html.match(/<link rel="canonical"[^>]*>/g) || [])
   const svgRes = await get('/sim/r/card.svg?d=' + oldLink);
   const svg = await svgRes.text();
   ok('old link: the SVG card still answers, with no run count', svgRes.headers.get('content-type').indexOf('image/svg+xml') === 0 && !COUNT.test(svg.replace(/<[^>]+>/g, ' ')), svg.replace(/<[^>]+>/g, ' '));
+  for (const sport of Object.keys(PROJ)) { // a short link saved before one prediction per simulation
+    const game = gameCard(sport), id = JSON.parse(await (await create({ card: game, state: game.state })).text()).id;
+    const page0 = await (await get('/s/' + id)).text();
+    ok(sport + ': an older short link keeps the result it was shared with', metaOf(page0, 'og:title')[0].startsWith(`Simulated final: ${NICK[sport][0]} ${game.away.score}, ${NICK[sport][1]} ${game.home.score}`), metaOf(page0, 'og:title')[0]);
+  }
   ok('a bad card is a 404', (await get('/sim/r/card.svg?d=@@@')).status === 404);
   ok('a snapshot page with no payload is served untouched', (await (await get('/sim/r/')).text()) === origin);
 

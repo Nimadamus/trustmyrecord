@@ -224,7 +224,7 @@ async function check(browser, sport, url, apiPort) {
     // lists each man's season minutes from the team feed, which a scenario does
     // not touch and never should -- his average is not what changed. What
     // changed is the game, so the game is what gets checked.
-    await openTab(page, 'Full box score');
+    await openTab(page, 'Projected Box Score');
     const nowMin = await page.evaluate((name) => {
       const host = document.querySelector('#result .tabs').nextElementSibling;
       const row = [...host.querySelectorAll('tbody tr')]
@@ -240,56 +240,37 @@ async function check(browser, sport, url, apiPort) {
   }
 
   /* 4. THE HELD-OUT PLAYER IS ACTUALLY ABSENT from the game that was played. */
-  await openTab(page, 'Full box score');
-  // HE MUST BE OUT OF THE TABLE, AND NAMED AS OUT.
-  //
-  // Searching the whole pane for his name is no longer the question: the box
-  // score now lists the men who did not play, with a reason, so a held-out
-  // player SHOULD appear there. What must not happen is a statistical line.
+  await openTab(page, 'Projected Box Score');
+  // The projected box lists the men expected to play. A held-out man gets no line;
+  // step 3 already checked that the page says what holding him out changed.
   const boxState = await page.evaluate((name) => {
     const host = document.querySelector('#result .tabs').nextElementSibling;
     const played = [...host.querySelectorAll('tbody tr')]
       .some((tr) => tr.children[0].textContent.trim().indexOf(name) === 0);
-    const listedOut = [...host.querySelectorAll('.dnp')]
-      .some((n) => n.textContent.indexOf(name) >= 0);
-    return { played: played, listedOut: listedOut };
+    return { played: played };
   }, held);
   assert.ok(!boxState.played, sport + ' held ' + held + ' out and then played him anyway');
-  assert.ok(boxState.listedOut,
-    sport + ' held ' + held + ' out and did not say so anywhere in the box score');
 
-  /* 5. SINGLE-GAME MODE plays one game and refuses to invent a projection. */
-  await page.evaluate(() => {
-    const b = [...document.querySelectorAll('#simSeg button')]
-      .find((x) => x.getAttribute('data-sims') === '1');
-    b.click();
-  });
-  await runOnce(page);
-  const single = await page.evaluate(() => {
+  /* 5. ONE PREDICTION. No single played-out game is offered or shown. */
+  const one = await page.evaluate(() => {
     const r = document.querySelector('#result');
     return {
+      single: !!document.querySelector('#simSeg button[data-sims="1"]'),
       tabs: [...r.querySelectorAll('.tabs button')].map((b) => b.textContent.trim()),
       text: r.textContent,
-      hasTable: !!r.querySelector('table'),
     };
   });
-  for (const gone of ['Likely scores', 'Distributions', 'Range of outcomes']) {
-    assert.ok(single.tabs.indexOf(gone) < 0,
-      sport + ' still offers "' + gone + '" off a single game');
+  assert.ok(!one.single, sport + ' still offers a single-game run');
+  for (const gone of ['Full box score', 'Game summary']) {
+    assert.ok(one.tabs.indexOf(gone) < 0, sport + ' still offers "' + gone + '"');
   }
-  assert.ok(single.tabs.indexOf('Full box score') >= 0,
-    sport + ' single game has no box score section');
-  assert.ok(single.tabs.indexOf('Game summary') >= 0,
-    sport + ' single game has no summary section');
-  assert.ok(single.hasTable, sport + ' single game produced no table');
-  assert.ok(/One game, played out/.test(single.text),
-    sport + ' single-game mode does not say it played one game');
-  assert.ok(!/Projected spread|Projected total/.test(single.text),
-    sport + ' printed a projection off one game');
+  assert.ok(/Projected score/i.test(one.text), sport + ' does not label the projected score');
+  assert.ok(!/One game, played out|Simulated final/i.test(one.text),
+    sport + ' shows a played-out game beside the projection');
 
   assert.deepStrictEqual(errors, [], sport + ' threw in the browser: ' + errors.join(' | '));
   console.log('  ok  ' + sport + ': ranges answer a typed line, ' + held
-    + ' held out and absent from the box score, single-game mode withholds the projection');
+    + ' held out and absent from the box score, one prediction shown');
   await page.close();
   await ctx.close();
 }

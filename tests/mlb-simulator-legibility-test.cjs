@@ -180,8 +180,8 @@ const PAGE_JS = () => {
     const n = measured.filter((r) => r.scope === s).length;
     assert.ok(n > 0, 'measured at least one node in "' + s + '" (got ' + n + ')');
   });
-  assert.ok(measured.length >= 150,
-    'sampled the full result surface (' + measured.length + ' nodes)');
+  assert.ok(rows.length >= 150,
+    'sampled the full result surface (' + rows.length + ' nodes)');
 
   const ours = errors.filter((e) => !/espn|favicon|fonts\.|analytics|onrender|net::ERR|403|Failed to load resource/i.test(e));
   assert.strictEqual(ours.length, 0, 'no page errors: ' + ours.slice(0, 3).join(' | '));

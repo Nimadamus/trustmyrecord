@@ -12,16 +12,12 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let n = 0;
 const ok = (name, cond) => { assert.ok(cond, name); n += 1; };
 
-/* The core promises neither results view hides anything the other shows, and the
-   shell opens on the box view. The box view had no Player ranges, which is what
-   crashed tests/nba-nhl-simulator-controls-test.cjs. */
+/* SIM_ONE_PREDICTION_20261207: one result view, built from the averages. No tab shows
+   one sampled game beside the projection. */
 for (const f of ['static/js/nba-simulator-app.js', 'static/js/nhl-simulator-app.js']) {
   const s = read(f);
-  const body = s.slice(s.indexOf('function renderBroadcast'));
-  const box = body.slice(0, body.indexOf('S.tabs(tabsBox') + 2500);
-  for (const label of ['Player ranges', 'Likely scores', 'Win probability']) {
-    ok(`${f} box view keeps ${label}`, box.includes(`label: '${label}'`));
-  }
+  for (const label of ['Projected Box Score', 'Player ranges']) ok(`${f} keeps ${label}`, s.includes(`label: '${label}'`));
+  ok(`${f} has no sampled game view`, !/function renderBroadcast|label: '(Box score|Play by play|Scoring|Likely scores)'/i.test(s));
 }
 
 /* tmr-linkhub.js remounts breadcrumbs every 400 ms when none are visible, so

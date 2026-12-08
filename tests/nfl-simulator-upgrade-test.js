@@ -87,7 +87,7 @@ t('visCol lifts very dark team colors and keeps bright ones', () => {
 
 const bins = []; for (let x = -40; x <= 40; x += 1) bins.push({ x, p: Math.exp(-(x * x) / 200) });
 t('histogram: accessible, trimmed, colored by winner, market marker drawn', () => {
-  const svg = ctx.svgHist(bins, { kind: 'margin', pct: { p05: -20, p25: -7, p50: 0, p75: 7, p95: 20 }, median: -1, line: -3.5, posColor: '#D50A0A', negColor: '#7a8c86', hAbbr: 'TB', aAbbr: 'GB' });
+  const svg = ctx.svgHist(bins, { kind: 'margin', pct: { p05: -20, p25: -7, p50: 0, p75: 7, p95: 20 }, projected: -1, line: -3.5, posColor: '#D50A0A', negColor: '#7a8c86', hAbbr: 'TB', aAbbr: 'GB' });
   assert.ok(/role="img"/.test(svg) && /<title id="h\d+t">/.test(svg) && /<desc id="h\d+d">/.test(svg));
   assert.ok(/class="sr-only"/.test(svg));
   assert.ok(/TB by 5: /.test(svg) && /GB by 5: /.test(svg) && /Tie in regulation/.test(svg));
@@ -130,15 +130,12 @@ t('compare keeps at most four results and survives a broken store', () => {
   assert.deepStrictEqual(J(ctx.compareRead()), []);
 });
 
-/* NFL_SIM_NEW_GAME_20261114. Fixed 2026-09-13 (7529b02f), undone by the
-   2026-10-21 UX overhaul (274cc9b6), fixed again 2026-11-14 on Nima's word:
-   every run must show a different result. The board must print THIS run's
-   sampled game, never the average, which is identical on every run. */
-t('the board shows the simulated game of this run, not the average (do not revert)', () => {
-  assert.ok(html.includes('const aPts=rep?rep.away_score:p.score.away, hPts=rep?rep.home_score:p.score.home;'));
-  assert.ok(!/const aPts=p\.score\.away, hPts=p\.score\.home;/.test(html));
-  assert.ok(html.includes("rep?'Final'"));
-  // ONE GAME (Nima 2026-11-14): no simulation counts and no average on the result.
+/* SIM_ONE_PREDICTION_20261207. Nima 2026-12-07: one authoritative projected result per
+   simulation, from the aggregate projection. This replaces NFL_SIM_NEW_GAME_20261114,
+   which led with one sampled game and contradicted the win probability beside it. */
+t('the board shows the one projection, never a sampled game', () => {
+  assert.ok(/onePrediction\(p,/.test(html));
+  assert.ok(!/const aPts=rep/.test(html)); // the sampled game stays in the saved record only
   assert.ok(!/Average of \$\{nSims\} simulations/.test(html));
   assert.ok(html.includes('data-one-game-20261114'));
 });

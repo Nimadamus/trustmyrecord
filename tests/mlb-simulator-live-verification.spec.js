@@ -29,7 +29,6 @@ test('live MLB Simulator supported outputs and unsupported market absence', asyn
   await expect(page.locator('#awayPitcherSelect')).toBeEnabled({ timeout: 15000 });
   await expect(page.locator('#homePitcherSelect')).toBeEnabled({ timeout: 15000 });
 
-  await page.selectOption('#simulationCountSelect', '10');
   await expect(page.locator('#runSimulationButton')).toBeEnabled();
   await page.click('#runSimulationButton');
 

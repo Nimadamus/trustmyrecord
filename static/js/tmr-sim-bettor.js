@@ -140,9 +140,11 @@
     var grid = el('div', 'tb-grid');
     var ml = b.moneyline;
     var hasBook = ml.book_novig_home_prob != null;
+    // The win chances are the result's own, in the same whole percents.
+    var awayWin = Math.round((1 - ml.sim_home_win_prob) * 100), homeWin = 100 - awayWin;
     grid.appendChild(card('Moneyline', ml.basis, [
-      [A, hasBook ? am(ml.book_away_price) : '–', hasBook ? pct(1 - ml.book_novig_home_prob) : '–', pct(1 - ml.sim_home_win_prob), am(ml.fair_away_price)],
-      [H, hasBook ? am(ml.book_home_price) : '–', hasBook ? pct(ml.book_novig_home_prob) : '–', pct(ml.sim_home_win_prob), am(ml.fair_home_price)],
+      [A, hasBook ? am(ml.book_away_price) : '–', hasBook ? pct(1 - ml.book_novig_home_prob) : '–', awayWin + '%', am(ml.fair_away_price)],
+      [H, hasBook ? am(ml.book_home_price) : '–', hasBook ? pct(ml.book_novig_home_prob) : '–', homeWin + '%', am(ml.fair_home_price)],
     ]));
     if (b.spread) {
       var s = b.spread;
@@ -164,7 +166,7 @@
 
     // Differences, said plainly in one line per market.
     var diffs = [];
-    if (hasBook) diffs.push(H + ' wins ' + pct(ml.sim_home_win_prob) + ' vs book ' + pct(ml.book_novig_home_prob));
+    if (hasBook) diffs.push(H + ' wins ' + homeWin + '% vs book ' + pct(ml.book_novig_home_prob));
     if (b.spread && b.spread.book_novig_home_prob != null) diffs.push(H + ' ' + line(b.spread.home_line) + ' covers ' + pct(b.spread.home_cover_ex_push) + ' vs book ' + pct(b.spread.book_novig_home_prob));
     if (b.total && b.total.book_novig_over_prob != null) diffs.push('Over ' + b.total.line + ' ' + pct(b.total.over_ex_push) + ' vs book ' + pct(b.total.book_novig_over_prob));
     if (diffs.length) box.appendChild(el('p', 'tb-ind', 'Sim vs book (vig removed): ' + diffs.join(' · ')));
@@ -172,11 +174,6 @@
     if (b.spread && b.spread.push > 0.0005) pushes.push('spread push ' + pct(b.spread.push));
     if (b.total && b.total.push > 0.0005) pushes.push('total push ' + pct(b.total.push));
     if (pushes.length) box.appendChild(el('p', 'tb-note', 'Pushes are left out of the percentages above (' + pushes.join(', ') + ').'));
-
-    if (b.independent_model && b.independent_model.home_win_prob != null && b.basis && b.basis.kind === 'market') {
-      box.appendChild(el('p', 'tb-ind', 'Independent model, before the book line: ' + H + ' ' + pct(b.independent_model.home_win_prob)
-        + ' (fair ' + am(fairAmerican(b.independent_model.home_win_prob)) + '). The book has been the more accurate number on the graded record, which is why this run starts from it.'));
-    }
 
     // Alternate lines from the exact simulated distribution.
     var alt = el('div', 'tb-alt');

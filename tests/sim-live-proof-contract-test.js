@@ -18,7 +18,7 @@ const body = (src, fn) => {
 };
 
 const proof = read('scripts/tools-live-browser-proof.js');
-const FOLDED = ['#awayTeamSelect', '#homeTeamSelect', '#simulationCountSelect'];
+const FOLDED = ['#awayTeamSelect', '#homeTeamSelect'];
 
 ok('the page keeps these selects in a closed fold, so a proof cannot click them', () => {
   const bc = read('static/js/tmr-sim-broadcast.js');

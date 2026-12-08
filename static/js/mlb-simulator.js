@@ -6856,6 +6856,38 @@
         awaySide.rates = rates; homeSide.rates = rates;
         return { awaySide: awaySide, homeSide: homeSide };
     }
+    // PROJECTED_BOX_20261207: adds one finished game to the running averages behind
+    // the projected box score. Reads the accumulators the engine already kept and
+    // draws nothing, so the probabilities and every seeded game are unchanged.
+    var AVG_BAT = ['ab', 'r', 'h', 'hr', 'rbi', 'bb', 'so'];
+    var AVG_PIT = ['outs', 'h', 'r', 'er', 'bb', 'so', 'hr'];
+    function averagesAdd(sums, side) {
+        function add(row, acc, keys) { keys.forEach(function (k) { row[k] = (row[k] || 0) + Number(acc[k] || 0); }); }
+        (side.lineupSlots || []).forEach(function (men, slot) {
+            var first = men[0];
+            if (!sums.batters[slot]) {
+                sums.batters[slot] = { slot: slot, name: first.name, playerName: first.playerName, rawPos: first.rawPos,
+                    mlbId: (/^id(\d+)$/.exec(String(first.pid || '')) || [null, null])[1] };
+            }
+            add(sums.batters[slot], first.acc, AVG_BAT);
+            men.forEach(function (b) { add(sums.team, b.acc, AVG_BAT); });
+        });
+        side.pitchers.forEach(function (p, i) {
+            if (i === 0 && !sums.starter.name) sums.starter.name = p.name;
+            add(i === 0 ? sums.starter : sums.bullpen, p.acc, AVG_PIT);
+            add(sums.staff, p.acc, AVG_PIT);
+        });
+    }
+    function averagesNew() { return { batters: [], team: {}, starter: {}, bullpen: { name: 'Bullpen' }, staff: { name: 'Team' } }; }
+    function averagesDone(sums, games) {
+        function mean(row, keys) { keys.forEach(function (k) { row[k] = Math.round((row[k] || 0) / games * 100) / 100; }); return row; }
+        return {
+            batters: sums.batters.map(function (b) { return mean(b, AVG_BAT); }).filter(function (b) { return b.name; }),
+            team: mean(sums.team, AVG_BAT),
+            pitchers: [mean(sums.starter, AVG_PIT), mean(sums.bullpen, AVG_PIT)].filter(function (p) { return p.name; }),
+            staff: mean(sums.staff, AVG_PIT)
+        };
+    }
     function eventWinProbability(inputs, samples, statsOut, random, bbRandom) {
         // REPRODUCIBLE_WIN_PROBABILITY_20260827: the Monte Carlo that produces the
         // displayed win % used Math.random, so it was NOT reproducible from the
@@ -6874,14 +6906,19 @@
         // runs per side over the SAME sample of games used for win probability, so the
         // caller can display expected runs that match the box scores exactly (one model).
         var homeWins = 0, total = 0, aSum = 0, hSum = 0;
+        var aAvg = averagesNew(), hAvg = averagesNew();
         for (var i = 0; i < samples; i++) {
             var g = evSimGame(inputs.awaySide, inputs.homeSide, rnd, null, null, bbRandom || null);
             if (g.hRuns > g.aRuns) homeWins++;
             else if (g.aRuns > g.hRuns) { /* away */ } else homeWins += 0.5;
             aSum += g.aRuns; hSum += g.hRuns;
+            if (statsOut) { averagesAdd(aAvg, inputs.awaySide); averagesAdd(hAvg, inputs.homeSide); }
             total++;
         }
-        if (statsOut && total) { statsOut.awayMean = aSum / total; statsOut.homeMean = hSum / total; }
+        if (statsOut && total) {
+            statsOut.awayMean = aSum / total; statsOut.homeMean = hSum / total;
+            statsOut.averages = { away: averagesDone(aAvg, total), home: averagesDone(hAvg, total) };
+        }
         return total ? homeWins / total : 0.5;
     }
     // Every batter who appeared, across all slots (starter first, then subs). With no
@@ -8571,7 +8608,7 @@
         var projectedHomeScore = boxScore.home.runs;
         var finalWinner = boxScore.winner;
         var reasonParts = [];
-        reasonParts.push(winner.name + ' projects ahead because the run expectation and composite team rating lean their way.');
+        reasonParts.push(winner.name + (Math.abs(homeWin - awayWin) > 0 ? ' is the predicted winner, with the higher win probability.' : ' is even with the other side.'));
         if (Math.abs(away.offense - home.offense) >= 4) reasonParts.push(edgeLabel('offense', away, home) + ' on offense.');
         if (Math.abs(away.startingPitching - home.startingPitching) >= 4) reasonParts.push(edgeLabel('startingPitching', away, home) + ' in starting pitching.');
         if (Math.abs(away.bullpen - home.bullpen) >= 4) reasonParts.push(edgeLabel('bullpen', away, home) + ' in bullpen baseline.');
@@ -8619,6 +8656,7 @@
             // POSTSEASON_MODE_20261001 (additive): the series simulator replays
             // these exact sides; postseason is null for regular season games.
             eventInputs: eventInputs,
+            averages: simStats.averages || null,
             postseason: simOpts.postseason || null
         };
     }
@@ -9233,7 +9271,7 @@
     // when the game is recorded (mlb-sim-history-record.js), so this stays a
     // synchronous read. No id yet: the seed link, exactly as before.
     function shareLinkFor(result) {
-        // SIM_SHARE_FULLPAGE_20261206: the seeded simulator link opens the full page and replays this exact game.
+        // SIM_SHARE_FULLPAGE_20261206: the seeded simulator link opens the full page and shows this same prediction.
         var seeded = shareUrlFor(result);
         if (seeded && /simSeed=/.test(seeded)) return seeded;
         try {
@@ -9247,14 +9285,54 @@
         } catch (e) { /* the seed link stays */ }
         return shareUrlFor(result);
     }
+    // SIM_ONE_PREDICTION_20261207: the one prediction a result makes, from the same card the
+    // share image and the post are built on, so no two places can differ.
+    // { winner: 'away'|'home'|'', away, home, win: {away, home} in whole percents, margin, total, spread }.
+    function onePrediction(result) {
+        var X = typeof window !== 'undefined' ? window.TMRSimShare : null;
+        var card = X && X.mlbCard && X.mlbCard(result);
+        if (card) {
+            var one = X.prediction(card);
+            one.spread = X.spreadText(card, one);
+            return one;
+        }
+        // The share script did not load: the same averages and the same rounding.
+        var winner = result.homeWin >= result.awayWin ? 'home' : 'away';
+        var aw = Math.round(result.awayWin * 100);
+        var gap = (winner === 'home' ? 1 : -1) * (result.homeRuns - result.awayRuns);
+        var margin = gap >= 0.1 ? gap.toFixed(1) : '';
+        var away = Math.round(result.awayRuns), home = Math.round(result.homeRuns), ahead = winner === 'home' ? home > away : away > home;
+        if (!ahead) {
+            var low = Math.max(0, Math.round((Number(result.awayRuns) + Number(result.homeRuns) - 1) / 2 + 1e-9));
+            away = winner === 'home' ? low : low + 1;
+            home = winner === 'home' ? low + 1 : low;
+        }
+        return {
+            winner: winner, win: { away: aw, home: 100 - aw },
+            away: String(away), home: String(home),
+            margin: margin, total: (Number(result.awayRuns) + Number(result.homeRuns)).toFixed(1),
+            spread: margin ? result[winner].abbreviation + ' -' + margin : "Pick'em"
+        };
+    }
+    function winnerText(result, one) {
+        return one.winner ? result[one.winner].name + ' ' + one.win[one.winner] + '%' : 'Even';
+    }
+    function scoreText(result, one, between) {
+        return result.away.abbreviation + ' ' + one.away + between + result.home.abbreviation + ' ' + one.home;
+    }
+    // Results saved before SIM_ONE_PREDICTION_20261207 open with the older first sentence.
+    function explanationText(result) {
+        return String(result.keyExplanation || '').replace('projects ahead because the run expectation and composite team rating lean their way.', 'is the predicted winner, with the higher win probability.');
+    }
     function shareTextFor(result) {
         if (!result || !result.boxScore) return '';
-        var box = result.boxScore;
+        var one = onePrediction(result);
         var lines = [];
         lines.push('TrustMyRecord MLB Simulator');
         if (result.postseason && result.postseason.label) lines.push(result.postseason.label);
-        lines.push(result.away.abbreviation + ' ' + box.away.runs + ', ' + result.home.abbreviation + ' ' + box.home.runs + (box.totalInnings > 9 ? ' (' + box.totalInnings + ' innings)' : '') + ' (simulated)');
-        lines.push('Win probability: ' + result.away.abbreviation + ' ' + roundPct(result.awayWin) + ', ' + result.home.abbreviation + ' ' + roundPct(result.homeWin));
+        lines.push('Projected score: ' + scoreText(result, one, ', '));
+        lines.push('Predicted winner: ' + winnerText(result, one));
+        lines.push('Model spread: ' + one.spread + ', projected total: ' + one.total);
         if (result.awayPitcher && result.homePitcher) lines.push('Starters: ' + result.awayPitcher.name + ' vs ' + result.homePitcher.name);
         var url = shareLinkFor(result);
         if (url) lines.push(url);
@@ -9282,8 +9360,8 @@
     }
     function copyResult() {
         var card = shareCard();
-        if (!card) { copyText(shareTextFor(state.simulation), 'Result copied. Paste it anywhere; the link opens this exact game.'); return; }
-        window.TMRSimShare.copyResult(card).then(function () { setText('projectionNotice', 'Result copied. Paste it anywhere; the link opens this exact game.'); }, function () { setText('projectionNotice', 'Copy failed in this browser.'); });
+        if (!card) { copyText(shareTextFor(state.simulation), 'Result copied. Paste it anywhere; the link opens this result.'); return; }
+        window.TMRSimShare.copyResult(card).then(function () { setText('projectionNotice', 'Result copied. Paste it anywhere; the link opens this result.'); }, function () { setText('projectionNotice', 'Copy failed in this browser.'); });
     }
     function ensureShareActions() {
         var row = document.querySelector ? document.querySelector('#resultCard .result-jump-actions') : null;
@@ -9304,7 +9382,7 @@
                 var card = shareCard();
                 if (card) { window.TMRSimShare.open(card); return; }
             }
-            copyText(shareTextFor(state.simulation), 'Result copied. Paste it anywhere; the link opens this exact game.');
+            copyText(shareTextFor(state.simulation), 'Result copied. Paste it anywhere; the link opens this result.');
         });
         add('copyResultButton', 'Copy Result', copyResult);
         add('copyShareLinkButton', 'Copy Share Link', copyShareLink);
@@ -9492,11 +9570,14 @@
     function renderInputStatus(result) {
         var container = byId('inputSummary');
         if (!container) return;
+        var one = result ? onePrediction(result) : null;
         var usedSources = result && result.dataSourcesUsed && result.dataSourcesUsed.length ? result.dataSourcesUsed.join(', ') : 'Internal baseline team ratings';
         var rows = result ? [
-            ['Winner', result.winner.name + ' ' + roundPct(result.winnerPct)],
+            ['Predicted winner', winnerText(result, one)],
+            ['Projected score', scoreText(result, one, ', ')],
+            ['Projected total', one.total],
             ['Starting pitchers', result.away.name + ': ' + (result.awayPitcher ? result.awayPitcher.name : 'Roster temporarily unavailable') + ' / ' + result.home.name + ': ' + (result.homePitcher ? result.homePitcher.name : 'Roster temporarily unavailable')],
-            ['Run environment', result.runEnvironment + ' / ' + result.totalRange[0] + '-' + result.totalRange[1] + ' runs'],
+            ['Run environment', result.runEnvironment],
             ['Simulation mode', result.simulationMode],
             ['Data mode', result.dataMode],
             ['Data sources used', usedSources],
@@ -9527,14 +9608,14 @@
     function renderNotes(result) {
         var list = byId('matchupNotes');
         if (!list) return;
+        var one = result ? onePrediction(result) : null;
         var liveFactorNotes = result && result.liveFactors && result.liveFactors.length ? result.liveFactors : [];
         var fallbackOnly = !result || !result.dataSourcesUsed || !result.dataSourcesUsed.length;
         var notes = result ? [
             result.dataSourcesUsed.indexOf('Sportsbook odds') !== -1 ? 'Simulation-based estimate with a verified market snapshot included as context; this is not a betting edge.' : 'Simulation-based estimate, not sportsbook odds or provider projection.',
-            result.winner.name + ' grades as the simulated winner because of baseline run expectation and team-strength weighting.',
+            'Predicted winner: ' + winnerText(result, one) + '.',
             'Starting Pitchers: ' + result.away.name + ': ' + (result.awayPitcher ? result.awayPitcher.name : 'Roster temporarily unavailable') + '; ' + result.home.name + ': ' + (result.homePitcher ? result.homePitcher.name : 'Roster temporarily unavailable') + '.',
-            'Average simulated score: ' + result.away.abbreviation + ' ' + result.awayRuns + ', ' + result.home.abbreviation + ' ' + result.homeRuns + '.',
-            'Projected score range: ' + result.away.abbreviation + ' ' + result.awayRange[0] + '-' + result.awayRange[1] + ', ' + result.home.abbreviation + ' ' + result.homeRange[0] + '-' + result.homeRange[1] + '.',
+            'Projected score: ' + scoreText(result, one, ', ') + '. Model spread: ' + one.spread + '. Projected total: ' + one.total + '.',
             'Simulation mode used: ' + result.simulationMode + '.',
             'Data mode used: ' + result.dataMode + '.',
             'Era adjustment: ' + result.eraAdjustment + '.',
@@ -9550,348 +9631,6 @@
     }
     function sum(values) {
         return values.reduce(function (total, value) { return total + Number(value || 0); }, 0);
-    }
-    // Per-inning display cells: real extra-inning columns; a skipped home 9th
-    // shows "X" (baseball convention), never a fake 0.
-    function inningCells(line, totalInnings) {
-        var cells = [];
-        for (var i = 0; i < totalInnings; i++) {
-            cells.push(i < line.innings.length ? String(line.innings[i]) : 'X');
-        }
-        return cells;
-    }
-    function boxColumnCount(box) {
-        return Math.max(9, (box && box.totalInnings) || (box && box.away && box.away.innings.length) || 9);
-    }
-    function boxRow(line, winnerId, totalInnings) {
-        var isWinner = line.team.id === winnerId;
-        var teamCell = '<span class="line-score-team">' + logoMarkup(line.team, 'line-score-logo') +
-            '<span class="ls-abbr">' + escapeHtml(line.team.abbreviation) + '</span></span>';
-        return '<tr class="' + (isWinner ? 'winner-row' : '') + '"><th scope="row">' + teamCell + '</th>' +
-            inningCells(line, totalInnings).map(function (runs) { return '<td>' + runs + '</td>'; }).join('') +
-            '<td class="total-runs">' + line.runs + '</td><td>' + line.hits + '</td><td>' + line.errors + '</td></tr>';
-    }
-    // null means "not defined for this line" (no at-bats) and is shown as a dash,
-    // never as a misleading .000.
-    function fmt3(value) { return value == null ? '—' : Number(value).toFixed(3); }
-    function gameEra(row) {
-        var outs = Number(row.outs || 0);
-        if (!outs) return '-';
-        return (Number(row.er || 0) * 27 / outs).toFixed(2);
-    }
-    // Full MLB-depth batting line. Every counting column is folded from the same
-    // event log as the line score, and the rate columns are explicitly split into
-    // a GAME group and a SEASON group so the two are never confused.
-    var BX_BAT_COLS = [
-        { k: 'ab', h: 'AB', t: 'At-bats' }, { k: 'r', h: 'R', t: 'Runs scored' }, { k: 'h', h: 'H', t: 'Hits' },
-        { k: 'b2', h: '2B', t: 'Doubles' }, { k: 'b3', h: '3B', t: 'Triples' }, { k: 'hr', h: 'HR', t: 'Home runs' },
-        { k: 'rbi', h: 'RBI', t: 'Runs batted in' }, { k: 'bb', h: 'BB', t: 'Walks' }, { k: 'so', h: 'SO', t: 'Strikeouts' },
-        { k: 'hbp', h: 'HBP', t: 'Hit by pitch', adv: true }, { k: 'sb', h: 'SB', t: 'Stolen bases', adv: true },
-        { k: 'cs', h: 'CS', t: 'Caught stealing', adv: true }, { k: 'gidp', h: 'GIDP', t: 'Grounded into double play', adv: true },
-        { k: 'sf', h: 'SF', t: 'Sacrifice flies', adv: true }, { k: 'sh', h: 'SH', t: 'Sacrifice bunts', adv: true },
-        { k: 'lob', h: 'LOB', t: 'Runners left on base' }
-    ];
-    function batterTableRows(rows, showAdvanced) {
-        // Stage 3: rows may contain substitutes (row.sub true) sharing a batting-order
-        // slot with a starter. Show the order number only on the first occupant of each
-        // slot and indent the substitutes, as on a professional box score. Positions
-        // are assigned from the STARTERS (the first occupant of each slot).
-        var starters = rows.filter(function (r) { return !r.sub; });
-        var positions = assignLineupPositions(starters);
-        var posBySlot = {};
-        starters.forEach(function (r, i) { posBySlot[r.slot != null ? r.slot : i] = positions[i]; });
-        var cols = BX_BAT_COLS.filter(function (c) { return showAdvanced || !c.adv; });
-        var totals = { tb: 0 }, obDen = 0, obNum = 0;
-        cols.forEach(function (c) { totals[c.k] = 0; });
-        var body = rows.map(function (row, index) {
-            cols.forEach(function (c) { totals[c.k] += Number(row[c.k] || 0); });
-            totals.tb += Number(row.tb || 0);
-            obDen += Number(row.ab || 0) + Number(row.bb || 0) + Number(row.hbp || 0) + Number(row.sf || 0);
-            obNum += Number(row.h || 0) + Number(row.bb || 0) + Number(row.hbp || 0);
-            var plain = (row.playerName || String(row.name || '').replace(/\s*\([^)]*\)\s*$/, ''));
-            var slotNum = row.slot != null ? row.slot : index;
-            var posLabel = row.sub ? (row.subRole || 'PH') : (posBySlot[slotNum] || row.rawPos || '');
-            var name = (row.sub ? '<span class="bx-sub-arrow">↳</span> ' : '') + headshotHtml(row.mlbId, plain, 26, 'bx-hs') + '<span class="bx-pname">' + escapeHtml(plain) + '</span> <span class="bx-pos">' + escapeHtml(posLabel) + '</span>';
-            var slotCell = row.sub ? '<span class="bx-slot bx-slot-sub"></span>' : '<span class="bx-slot">' + (slotNum + 1) + '</span>';
-            var cells = cols.map(function (c) { return '<td>' + Number(row[c.k] || 0) + '</td>'; }).join('');
-            return '<tr' + (row.sub ? ' class="bx-sub-row"' : '') + '><th scope="row">' + slotCell + ' ' + name + '</th>' + cells +
-                '<td class="bx-rate">' + fmt3(row.gameAvg) + '</td>' +
-                '<td class="bx-rate">' + fmt3(row.gameObp) + '</td>' +
-                '<td class="bx-rate">' + fmt3(row.gameSlg) + '</td>' +
-                '<td class="bx-rate">' + fmt3(row.gameOps) + '</td>' +
-                '<td class="bx-season">' + (row.seasonAvg == null ? '—' : fmt3(row.seasonAvg)) + '</td>' +
-                '<td class="bx-season">' + (row.seasonObp == null ? '—' : fmt3(row.seasonObp)) + '</td>' +
-                '<td class="bx-season">' + (row.seasonSlg == null ? '—' : fmt3(row.seasonSlg)) + '</td>' +
-                '<td class="bx-season">' + (row.seasonOps == null ? '—' : fmt3(row.seasonOps)) + '</td></tr>';
-        }).join('');
-        var tAvg = totals.ab > 0 ? totals.h / totals.ab : null;
-        var tObp = obDen > 0 ? obNum / obDen : null;
-        var tSlg = totals.ab > 0 ? totals.tb / totals.ab : null;
-        body += '<tr class="totals-row"><th scope="row">Totals</th>' +
-            cols.map(function (c) { return '<td>' + totals[c.k] + '</td>'; }).join('') +
-            '<td class="bx-rate">' + fmt3(tAvg) + '</td><td class="bx-rate">' + fmt3(tObp) + '</td>' +
-            '<td class="bx-rate">' + fmt3(tSlg) + '</td><td class="bx-rate">' + fmt3(tObp == null || tSlg == null ? null : tObp + tSlg) + '</td>' +
-            '<td class="bx-season"></td><td class="bx-season"></td>'
-            + '<td class="bx-season"></td><td class="bx-season"></td></tr>';
-        return body;
-    }
-    function batterTableHead(showAdvanced) {
-        var cols = BX_BAT_COLS.filter(function (c) { return showAdvanced || !c.adv; });
-        return '<tr><th>Batter</th>' +
-            cols.map(function (c) { return '<th title="' + escapeAttr(c.t) + '">' + c.h + '</th>'; }).join('') +
-            '<th class="bx-rate" title="Batting average, THIS GAME">AVG</th>' +
-            '<th class="bx-rate" title="On-base percentage, THIS GAME">OBP</th>' +
-            '<th class="bx-rate" title="Slugging, THIS GAME">SLG</th>' +
-            '<th class="bx-rate" title="OPS, THIS GAME">OPS</th>' +
-            '<th class="bx-season" title="Real season-to-date batting average">SEA AVG</th>' +
-            '<th class="bx-season" title="Real season-to-date on-base percentage">SEA OBP</th>' +
-            '<th class="bx-season" title="Real season-to-date slugging percentage">SEA SLG</th>' +
-            '<th class="bx-season" title="Real season-to-date OPS">SEA OPS</th></tr>';
-    }
-    // MLB_BOXSCORE_PCST_20260623: MLB Gameday pitch count-strikes (PC-ST) per pitcher.
-    // Uses event-sourced pitches/strikes when available; otherwise the same estimate
-    // as the pitch-count note line. Returns {pc, st}.
-    function pitcherPcSt(row) {
-        if (Number(row.pitches || 0) > 0) return { pc: Number(row.pitches), st: Math.min(Number(row.strikes || 0), Number(row.pitches)) };
-        var outs = Number(row.outs || 0);
-        var pc = clamp(Math.round(outs * 4.1 + Number(row.h || 0) * 4.6 + Number(row.bb || 0) * 5.2 + Number(row.so || 0) * 1.8), 8, 130);
-        var st = clamp(Math.round(pc * clamp(0.61 + Number(row.so || 0) * 0.008 - Number(row.bb || 0) * 0.018, 0.52, 0.71)), 4, pc);
-        return { pc: pc, st: st };
-    }
-    function gameWhip(row) {
-        var outs = Number(row.outs || 0);
-        if (!outs) return '—';
-        return (((Number(row.h || 0) + Number(row.bb || 0)) * 3) / outs).toFixed(2);
-    }
-    function pitcherTableRows(rows, isWinner, margin, ctx, foldStaff) {
-        // WEATHER_DELAY_20260726: a suspended game has no winner/loser/save/hold yet
-        // - MLB does not award decisions until a suspended game is completed and
-        // resumed. Skipping pitcherDecisions entirely (rather than passing it a
-        // margin that isn't real) keeps this honest instead of fabricating labels.
-        var decisionResult = (ctx && ctx.suspended) ? { labels: rows.map(function () { return null; }), blownSaves: rows.map(function () { return false; }) } : pitcherDecisions(rows, isWinner, margin, ctx);
-        var decisions = decisionResult.labels;
-        var blownSaves = decisionResult.blownSaves;
-        var byName = {};
-        (foldStaff || []).forEach(function (p) { byName[p.name] = p; });
-        var totals = { h: 0, r: 0, er: 0, bb: 0, so: 0, hr: 0, hbp: 0, bf: 0, outs: 0, pc: 0, st: 0, gb: 0, fb: 0, ir: 0, irs: 0 };
-        var body = rows.map(function (row, index) {
-            totals.h += row.h; totals.r += row.r; totals.er += row.er; totals.bb += row.bb; totals.so += row.so;
-            totals.hr += row.hr; totals.hbp += Number(row.hbp || 0); totals.bf += Number(row.bf || 0); totals.outs += Number(row.outs || 0);
-            totals.ir += Number(row.ir || 0); totals.irs += Number(row.irs || 0);
-            var ps = pitcherPcSt(row); totals.pc += ps.pc; totals.st += ps.st;
-            // Groundouts/flyouts come from the batted-ball record in the event log.
-            var f = byName[row.name] || byName[String(row.name).replace(/\s*\((LHP|RHP)\)$/, '')] || null;
-            var gb = f ? f.gb : null, fb = f ? f.fb : null;
-            if (f) { totals.gb += f.gb || 0; totals.fb += f.fb || 0; }
-            // BLOWN_SAVE_20260727: rendered alongside whatever decision (if any) this
-            // pitcher also got, e.g. "L, BS" or standalone "BS" - matches real box
-            // scores, since a blown save is independent of W/L/SV/HLD.
-            var decText = [decisions[index], blownSaves[index] ? 'BS' : null].filter(Boolean).join(', ');
-            var decClass = decText ? ' bx-dec-' + decText.replace(/[^A-Za-z]/g, '').toUpperCase() : '';
-            var name = headshotHtml(row.mlbId, row.name, 26, 'bx-hs') + '<span class="bx-pname">' + escapeHtml(row.name) + '</span>' + (decText ? ' <span class="bx-dec' + decClass + '">' + escapeHtml(decText) + '</span>' : '');
-            var stPct = ps.pc ? Math.round((ps.st / ps.pc) * 100) + '%' : '—';
-            return '<tr><th scope="row">' + name + '</th><td>' + escapeHtml(row.ip) + '</td><td>' + row.h + '</td><td>' + row.r + '</td><td>' + row.er + '</td><td>' + row.bb + '</td><td>' + row.so + '</td><td>' + row.hr + '</td>' +
-                '<td>' + Number(row.hbp || 0) + '</td><td>' + Number(row.bf || 0) + '</td>' +
-                '<td>' + ps.pc + '-' + ps.st + '</td><td>' + stPct + '</td>' +
-                '<td>' + (gb === null ? '—' : gb + '-' + fb) + '</td>' +
-                '<td>' + Number(row.fps || 0) + '</td><td>' + Number(row.whiff || 0) + '</td>' +
-                '<td>' + Number(row.ir || 0) + '-' + Number(row.irs || 0) + '</td>' +
-                '<td>' + gameEra(row) + '</td><td>' + gameWhip(row) + '</td>' +
-                // His real season, beside what he did tonight. A dash when there
-                // is no cached line rather than a league average dressed as his.
-                '<td class="bx-season">'
-                + (row.seasonEra == null ? '—' : row.seasonEra.toFixed(2))
-                + '</td></tr>';
-        }).join('');
-        var tStPct = totals.pc ? Math.round((totals.st / totals.pc) * 100) + '%' : '—';
-        body += '<tr class="totals-row"><th scope="row">Totals</th><td>' + outsToIp(totals.outs) + '</td><td>' + totals.h + '</td><td>' + totals.r + '</td><td>' + totals.er + '</td><td>' + totals.bb + '</td><td>' + totals.so + '</td><td>' + totals.hr + '</td>' +
-            '<td>' + totals.hbp + '</td><td>' + totals.bf + '</td><td>' + totals.pc + '-' + totals.st + '</td><td>' + tStPct + '</td>' +
-            '<td>' + (totals.gb + totals.fb ? totals.gb + '-' + totals.fb : '—') + '</td><td></td><td></td>' +
-            '<td>' + totals.ir + '-' + totals.irs + '</td><td></td><td></td></tr>';
-        return body;
-    }
-    function battingFieldingDetails(result) {
-        function detail(label, line) {
-            var s = line.summaryStats || {};
-            return '<p><strong>' + escapeHtml(label) + '</strong> 2B: ' + (s.doubles || 0) + '; 3B: ' + (s.triples || 0) + '; HR: ' + (s.homeRuns || 0) + '; TB: ' + (s.totalBases || 0) + '; RBI: ' + (s.rbi || 0) + '; 2-out RBI: ' + (s.twoOutRbi || 0) + '; BB: ' + (s.walks || 0) + '; SO: ' + (s.strikeouts || 0) + '; HBP: ' + (s.hbp || 0) + '; Runners left in scoring position, 2 out: ' + (s.lispLeft2Out || 0) + '; GIDP: ' + (s.gidp || 0) + '; SF: ' + (s.sacFlies || 0) + '; SAC (bunt): ' + (s.sacBunts || 0) + '; IBB: ' + (s.ibb || 0) + '; Team RISP: ' + (s.rispText || '0-for-0') + '; Team LOB: ' + (s.leftOnBase || 0) + '; SB: ' + (s.stolenBases || 0) + '; CS: ' + (s.caughtStealing || 0) + '; Pickoffs: ' + (s.pickoffs || 0) + '; E: ' + (s.errors || 0) + '; Outfield assists: ' + (s.outfieldAssists || 0) + '; DP: ' + (s.dp || 0) + '</p>';
-        }
-        return '<section class="batting-fielding-details"><h5>Batting, Baserunning &amp; Fielding</h5>' +
-            detail(result.away.abbreviation, result.boxScore.away) +
-            detail(result.home.abbreviation, result.boxScore.home) + '</section>';
-    }
-    // SCORING_DETAIL_20260703: render the event log as a clean, readable play-by-play
-    // detail — Home Runs / Scoring, Extra-Base Hits, Baserunning, and Sacrifices — each
-    // line with inning, player, team, responsible pitcher, and RBI, so users see exactly
-    // what happened instead of a single run-on summary line. Built entirely from the
-    // per-game scoringLog captured in the plate-appearance engine.
-    /* RECAP_LANGUAGE_20260830: the recap read like a stat dump - "1-run HR",
-       "0 on base, 1 out". A box score says solo homer, 2-run homer, 3-run homer,
-       grand slam, and it counts outs in words. One set of helpers so the on-page
-       block and the copied/exported text cannot drift apart. */
-    function homerPhrase(runs) {
-        var r = Number(runs) || 1;
-        if (r >= 4) return 'grand slam';
-        if (r <= 1) return 'solo homer';
-        return r + '-run homer';
-    }
-    function outsPhrase(outs) {
-        var o = Number(outs) || 0;
-        return o === 1 ? 'one out' : (o === 2 ? 'two outs' : 'nobody out');
-    }
-    function onBasePhrase(men) {
-        var m = Number(men) || 0;
-        if (m <= 0) return 'the bases empty';
-        if (m === 1) return 'a runner on';
-        if (m === 2) return 'two on';
-        return 'the bases loaded';
-    }
-    /* "solo homer" and "grand slam" already state who was on, so the runner
-       clause is dropped rather than repeated. */
-    function homerLine(e) {
-        var runs = Number(e.rbi) || 1;
-        var stem = e.batter + ' hit a ' + homerPhrase(runs) + ' off ' + e.pitcher;
-        return (runs <= 1 || runs >= 4)
-            ? stem + ' with ' + outsPhrase(e.outs)
-            : stem + ' with ' + onBasePhrase(e.runners) + ' and ' + outsPhrase(e.outs);
-    }
-
-    function scoringDetailSections(result) {
-        var box = result && result.boxScore;
-        var log = box && Array.isArray(box.scoringLog) ? box.scoringLog : [];
-        function ord(n) { n = Number(n) || 0; var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
-        function frame(e) { return (e.half === 'bottom' ? 'Bot ' : 'Top ') + ord(e.inning); }
-        function named(e) { return e.batter || e.runner; }
-        var byType = { HR: [], XBH: [], RUN: [], SAC: [] };
-        log.forEach(function (e) {
-            if (!named(e)) return; // synthetic lineup with no player names -> nothing to show
-            if (e.type === 'HR') byType.HR.push(e);
-            else if (e.type === '2B' || e.type === '3B') byType.XBH.push(e);
-            else if (e.type === 'SB' || e.type === 'CS') byType.RUN.push(e);
-            else if (e.type === 'SF' || e.type === 'SAC') byType.SAC.push(e);
-        });
-        function teamFor(abbr) {
-            if (result.away && result.away.abbreviation === abbr) return result.away;
-            if (result.home && result.home.abbreviation === abbr) return result.home;
-            return null;
-        }
-        // Inning chip + team chip + the sentence. The chips carry the same words the
-        // plain line used to open with, so the text still reads "Top 4th BOS ...".
-        function line(e, text) {
-            return '<li class="sd-item" data-type="' + escapeAttr(e.type || '') + '"' + boxTeamAttrs(teamFor(e.team)) + '>' +
-                '<span class="sd-inning">' + escapeHtml(frame(e)) + '</span>' +
-                '<span class="sd-team">' + escapeHtml(e.team || '') + '</span>' +
-                '<span class="sd-text">' + escapeHtml(text) + '</span></li>';
-        }
-        function block(title, items, emptyText) {
-            var body = items.length ? '<ul class="scoring-detail-list">' + items.join('') + '</ul>' : '<p class="scoring-detail-empty">' + escapeHtml(emptyText) + '</p>';
-            return '<div class="scoring-detail-block"><h5>' + escapeHtml(title) + '</h5>' + body + '</div>';
-        }
-        var hr = byType.HR.map(function (e) {
-            return line(e, homerLine(e));
-        });
-        var xbh = byType.XBH.map(function (e) {
-            var verb = e.type === '3B' ? 'tripled' : 'doubled';
-            var rbi = Number(e.rbi) || 0;
-            return line(e, e.batter + ' ' + verb + ' off ' + e.pitcher +
-                (rbi ? ', driving in ' + (rbi === 1 ? 'a run' : rbi + ' runs') : ''));
-        });
-        var run = byType.RUN.map(function (e) {
-            var act = e.type === 'SB' ? 'stole ' + (e.base || '2nd') : 'was caught stealing ' + (e.base || '2nd');
-            return line(e, e.runner + ' ' + act + ' (battery: ' + e.pitcher + ')');
-        });
-        var sac = byType.SAC.map(function (e) {
-            if (e.type === 'SF') return line(e, e.batter + ' drove in a run with a sacrifice fly off ' + e.pitcher);
-            return line(e, e.batter + ' laid down a sacrifice bunt to move the runner up');
-        });
-        return '<section class="scoring-detail">' +
-            '<h4>Scoring Plays &amp; Detail</h4>' +
-            block('Home Runs', hr, 'No home runs in this simulated game.') +
-            block('Extra-Base Hits (2B / 3B)', xbh, 'No doubles or triples in this simulated game.') +
-            block('Baserunning (SB / CS)', run, 'No stolen-base attempts in this simulated game.') +
-            block('Sacrifices (SF / Bunt)', sac, 'No sacrifices in this simulated game.') +
-            '</section>';
-    }
-    function pitcherNoteLine(rows) {
-        return (rows || []).filter(function (row) { return row && row.name; }).map(function (row) {
-            // Event-sourced pitch counts when available; legacy estimate otherwise.
-            if (Number(row.pitches || 0) > 0) return row.name + ' ' + row.pitches + '-' + Math.min(row.strikes || 0, row.pitches);
-            var outs = Number(row.outs || 0);
-            var pitches = clamp(Math.round(outs * 4.1 + Number(row.h || 0) * 4.6 + Number(row.bb || 0) * 5.2 + Number(row.so || 0) * 1.8), 8, 130);
-            var strikes = clamp(Math.round(pitches * clamp(0.61 + Number(row.so || 0) * 0.008 - Number(row.bb || 0) * 0.018, 0.52, 0.71)), 4, pitches);
-            return row.name + ' ' + pitches + '-' + strikes;
-        }).join('; ');
-    }
-    // TMR_EVENTLOG_20260723: groundouts/flyouts, batters faced and inherited
-    // runners are now READ from the event log instead of being reconstructed from
-    // ratio constants. The previous versions invented all three (0.52 GB share,
-    // outs+H+BB for BF, 0.28/0.22 for inherited runners) even though the engine
-    // already knew the real answers. `foldSide` is foldPitching() for the staff
-    // that was on the mound; null only when a game predates the event log.
-    function teamGroundFly(foldSide) {
-        if (!foldSide) return null;
-        var gb = sum(foldSide.map(function (p) { return p.gb || 0; }));
-        var fb = sum(foldSide.map(function (p) { return p.fb || 0; }));
-        return gb + '-' + fb;
-    }
-    function battersFaced(foldSide) {
-        if (!foldSide) return null;
-        return sum(foldSide.map(function (p) { return p.bf || 0; }));
-    }
-    function inheritedRunnersLine(foldSide) {
-        if (!foldSide) return null;
-        var ir = sum(foldSide.map(function (p) { return p.ir || 0; }));
-        var irs = sum(foldSide.map(function (p) { return p.irs || 0; }));
-        if (!ir) return null;
-        return ir + '-' + irs;
-    }
-    function foldedSideFor(result, key) {
-        var f = result && result.boxScore && result.boxScore.folded;
-        return f && f.pitching ? f.pitching[key] : null;
-    }
-    function pitchingGameNotes(result) {
-        var box = result && result.boxScore;
-        if (!box || !box.players) return '';
-        var awayPlayers = box.players.away || {};
-        var homePlayers = box.players.home || {};
-        var rows = [];
-        // WEATHER_DELAY_20260726: always show the simulated condition played under
-        // (postgame weather note) - the same field the pregame selector set, so
-        // the box score is self-contained without scrolling back up.
-        if (box.simWeather) {
-            var weatherDetail = box.simWeather.description +
-                (box.pregameDelay ? ' First pitch was delayed ' + box.pregameDelay.durationMinutes + ' minutes.' : '') +
-                (box.weatherDelay ? ' A weather delay occurred during this game - see the Play-by-Play section for details.' : '');
-            rows.push(['Weather (simulated)', box.simWeather.label + ' - ' + weatherDetail]);
-        }
-        var awayPitches = pitcherNoteLine(awayPlayers.pitchers);
-        var homePitches = pitcherNoteLine(homePlayers.pitchers);
-        if (awayPitches || homePitches) rows.push(['Pitches-strikes', [awayPitches, homePitches].filter(Boolean).join('; ')]);
-        // A team's groundout/flyout line describes its BATTERS, so it is folded
-        // from the opposing staff's batted-ball record.
-        var foldAwayStaff = foldedSideFor(result, 'away');
-        var foldHomeStaff = foldedSideFor(result, 'home');
-        var gfAway = teamGroundFly(foldHomeStaff), gfHome = teamGroundFly(foldAwayStaff);
-        if (gfAway || gfHome) rows.push(['Groundouts-flyouts', result.away.abbreviation + ' ' + (gfAway || 'n/a') + '; ' + result.home.abbreviation + ' ' + (gfHome || 'n/a')]);
-        var bfAway = battersFaced(foldAwayStaff), bfHome = battersFaced(foldHomeStaff);
-        if (bfAway !== null || bfHome !== null) rows.push(['Batters faced', result.away.abbreviation + ' ' + (bfAway === null ? 'n/a' : bfAway) + '; ' + result.home.abbreviation + ' ' + (bfHome === null ? 'n/a' : bfHome)]);
-        var awayInherited = inheritedRunnersLine(foldAwayStaff);
-        var homeInherited = inheritedRunnersLine(foldHomeStaff);
-        if (awayInherited || homeInherited) rows.push(['Inherited runners-scored', result.away.abbreviation + ' ' + (awayInherited || '0-0') + '; ' + result.home.abbreviation + ' ' + (homeInherited || '0-0')]);
-        // STATCAST_20260623: real Baseball Savant expected stats for the starters
-        // (season, not game). Shown as context; not yet fed into the projection model.
-        function scStarter(p) {
-            var sc = p && p.mlbId ? cachedStatcast(p.mlbId, 'pitcher') : null;
-            if (!sc) return null;
-            var parts = [];
-            if (Number.isFinite(sc.xera)) parts.push('xERA ' + sc.xera.toFixed(2));
-            if (Number.isFinite(sc.xwoba)) parts.push('xwOBA-against ' + sc.xwoba.toFixed(3));
-            return parts.length ? (p.name + ' ' + parts.join(', ')) : null;
-        }
-        var scLines = [scStarter(result.awayPitcher), scStarter(result.homePitcher)].filter(Boolean);
-        if (scLines.length) rows.push(['Statcast starters (' + (state.liveContext.season || seasonYear()) + ' season)', scLines.join('; ')]);
-        return '<section class="pitching-game-notes"><h4>Pitching &amp; Game Notes</h4>' + rows.map(function (row) {
-            return '<p><strong>' + escapeHtml(row[0]) + ':</strong> ' + escapeHtml(row[1]) + '</p>';
-        }).join('') + '</section>';
     }
     function lineupStatusChip(players) {
         var info = players && players.lineupStatus;
@@ -9919,298 +9658,100 @@
         var stale = ts && (Date.now() - ts) > 6 * 3600000;
         return '<p class="lineup-banner" data-lineup-banner="' + tone + (stale ? ' stale' : '') + '"><span class="lineup-banner-dot" aria-hidden="true"></span>' + escapeHtml(text) + (stale ? ' Refresh the page for the latest lineup.' : '') + '</p>';
     }
-    function battingTableSection(team, players) {
-        var source = players && players.rosterSource ? players.rosterSource : 'Roster temporarily unavailable';
-        var hasBatters = players && players.batters && players.batters.length;
-        var headerLabel = '<div class="team-box-header">' + logoMarkup(team, 'bx-team-logo') + '<p class="team-box-label">' + escapeHtml(team.name) + ' (' + escapeHtml(team.abbreviation) + ') Batting</p>' + lineupStatusChip(players) + '</div>';
-        if (!hasBatters) {
-            return '<section class="player-team-box"' + boxTeamAttrs(team) + '>' + headerLabel + '<p class="player-source-note">Roster source: ' + escapeHtml(source) + '.</p><div class="sim-empty">Lineup unavailable. Verified roster data could not be loaded.</div></section>';
+    // PROJECTED BOX SCORE: one whole line per player that adds up to the projected score. Each
+    // number is the player's average rounded up or down, so the columns meet the team totals, and
+    // one team's pitchers allow exactly what the other team's batters do.
+    var BOX_BAT_HEAD = [['ab', 'AB', 'At bats'], ['r', 'R', 'Runs'], ['h', 'H', 'Hits'], ['hr', 'HR', 'Home runs'], ['rbi', 'RBI', 'Runs batted in'], ['bb', 'BB', 'Walks'], ['so', 'SO', 'Strikeouts']];
+    var BOX_PIT_HEAD = [['outs', 'IP', 'Innings pitched'], ['h', 'H', 'Hits allowed'], ['r', 'R', 'Runs allowed'], ['er', 'ER', 'Earned runs'], ['bb', 'BB', 'Walks'], ['so', 'SO', 'Strikeouts'], ['hr', 'HR', 'Home runs allowed']];
+    // Whole numbers that add up to total. low holds the least each one may be.
+    function wholeColumn(values, total, low) {
+        low = low || values.map(function () { return 0; });
+        var out = values.map(function (v, i) { return Math.max(low[i], Math.floor(v + 1e-9)); });
+        function sum() { return out.reduce(function (a, b) { return a + b; }, 0); }
+        function step(by) {
+            var best = -1;
+            out.forEach(function (v, i) {
+                if (by < 0 && v <= low[i]) return;
+                if (best < 0 || by * (values[i] - v) > by * (values[best] - out[best])) best = i;
+            });
+            if (best >= 0) out[best] += by;
+            return best >= 0;
         }
-        var freshness = lineupFreshnessNote(players && players.lineupStatus);
-        var freshnessHtml = freshness ? '<p class="player-source-note lineup-freshness-note">' + escapeHtml(freshness) + '</p>' : '';
-        freshnessHtml = lineupBannerHtml(players && players.lineupStatus) + freshnessHtml;
-        return '<section class="player-team-box"' + boxTeamAttrs(team) + '>' + headerLabel + '<p class="player-source-note">Lineup source: ' + escapeHtml(source) + '.</p>' + freshnessHtml +
-            '<p class="bx-mode-legend">Rate columns: <strong>AVG/OBP/SLG/OPS</strong> are <strong>this simulated game only</strong>. <strong>SEA AVG/SEA OPS</strong> are real season-to-date numbers <strong>against the handedness of the opposing starter</strong>, which is why they differ from an overall season line. The two are never blended.</p>' +
-            '<div class="player-table-wrap"><table class="player-box-table bx-bat-table"><thead>' + batterTableHead(true) + '</thead><tbody>' + batterTableRows(players.batters, true) + '</tbody></table></div></section>';
+        while (values.length && sum() < total) step(1);
+        while (sum() > total && step(-1)) { /* down to the total */ }
+        return out;
     }
-    function pitchingTableSection(team, players, isWinner, margin, ctx, foldStaff) {
-        var hasPitchers = players && players.pitchers && players.pitchers.length;
-        if (!hasPitchers) {
-            return '<section class="player-team-box"' + boxTeamAttrs(team) + '><div class="team-box-header">' + logoMarkup(team, 'bx-team-logo') + '<p class="team-box-label">' + escapeHtml(team.name) + ' Pitching</p></div><div class="sim-empty">Pitching lines unavailable.</div></section>';
-        }
-        var head = '<tr><th>Pitcher</th>' +
-            '<th title="Innings pitched">IP</th><th title="Hits allowed">H</th><th title="Runs allowed">R</th>' +
-            '<th title="Earned runs">ER</th><th title="Walks">BB</th><th title="Strikeouts">SO</th><th title="Home runs allowed">HR</th>' +
-            '<th title="Hit batters">HBP</th><th title="Batters faced">BF</th>' +
-            '<th title="Pitch count - strikes">PC-ST</th><th title="Strike percentage">ST%</th>' +
-            '<th title="Groundouts-flyouts induced">GO-FO</th><th title="First-pitch strikes">FPS</th>' +
-            '<th title="Swings and misses">SwStr</th><th title="Inherited runners - inherited runners scored">IR-IRS</th>' +
-            '<th title="ERA, this game">ERA</th><th title="WHIP, this game">WHIP</th>' +
-            '<th class="bx-season" title="Real season-to-date earned run average">SEA ERA</th></tr>';
+    function projectedBox(result, one) {
+        var box = {};
+        function put(rows, key, values) { rows.forEach(function (r, i) { r[key] = values[i]; }); }
+        function get(rows, key) { return rows.map(function (r) { return Number(r[key] || 0); }); }
+        ['away', 'home'].forEach(function (side) {
+            var avg = result.averages[side], runs = Number(one[side]), t = avg.team;
+            var arms = result.averages[side === 'away' ? 'home' : 'away'];
+            // The home team does not bat in the ninth when it is ahead.
+            var outs = side === 'home' && one.winner === 'home' ? 24 : 27;
+            function whole(key) { return Math.round(Number(t[key] || 0)); }
+            var team = { r: runs, hr: Math.min(whole('hr'), runs), bb: whole('bb'), so: whole('so') };
+            team.h = Math.max(whole('h'), team.hr, runs - team.bb);
+            team.rbi = Math.max(team.hr, Math.min(whole('rbi'), runs));
+            team.ab = Math.max(team.h + team.so, Math.min(whole('ab'), team.h + outs));
+            var men = avg.batters.map(function (b) { return Object.assign({}, b); });
+            put(men, 'hr', wholeColumn(get(avg.batters, 'hr'), team.hr));
+            ['r', 'h', 'rbi'].forEach(function (k) { put(men, k, wholeColumn(get(avg.batters, k), team[k], get(men, 'hr'))); });
+            ['bb', 'so'].forEach(function (k) { put(men, k, wholeColumn(get(avg.batters, k), team[k])); });
+            put(men, 'ab', wholeColumn(get(avg.batters, 'ab'), team.ab, men.map(function (m) { return m.h + m.so; })));
+            box[side] = Object.assign(box[side] || {}, { batters: men, team: team });
+
+            var staff = { outs: outs, h: team.h, r: runs, bb: team.bb, so: team.so, hr: team.hr,
+                er: Math.max(team.hr, Math.min(runs, Math.round(Number(arms.staff.er || 0) / (Number(arms.staff.r) || 1) * runs))) };
+            var pit = arms.pitchers.map(function (p) { return { name: p.name }; });
+            function split(key, low) {
+                var had = get(arms.pitchers, key), all = had.reduce(function (a, b) { return a + b; }, 0) || 1;
+                put(pit, key, wholeColumn(had.map(function (v) { return v / all * staff[key]; }), staff[key], low));
+            }
+            split('hr');
+            split('er', get(pit, 'hr'));
+            split('r', get(pit, 'er'));
+            split('h', get(pit, 'hr'));
+            split('bb');
+            split('so');
+            split('outs', get(pit, 'so'));
+            var other = side === 'away' ? 'home' : 'away';
+            box[other] = Object.assign(box[other] || {}, { pitchers: pit, staff: staff });
+        });
+        return box;
+    }
+    function boxText(row, key) {
+        return key === 'outs' ? Math.floor(row.outs / 3) + '.' + row.outs % 3 : String(row[key]);
+    }
+    function boxRow(label, row, head, cls) {
+        return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th scope="row">' + label + '</th>' + head.map(function (c) {
+            return '<td>' + boxText(row, c[0]) + '</td>';
+        }).join('') + '</tr>';
+    }
+    function boxTable(cls, first, head, rows) {
+        return '<div class="player-table-wrap"><table class="player-box-table ' + cls + '"><thead><tr><th>' + first + '</th>' +
+            head.map(function (c) { return '<th title="' + c[2] + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+    function battingTableSection(result, side, lines) {
+        var team = result[side], avg = lines[side], players = result.boxScore.players[side] || {};
+        if (!avg.batters.length) return '';
+        var positions = assignLineupPositions(avg.batters);
+        var freshness = lineupFreshnessNote(players.lineupStatus);
+        return '<section class="player-team-box"' + boxTeamAttrs(team) + '><div class="team-box-header">' + logoMarkup(team, 'bx-team-logo') + '<p class="team-box-label">' + escapeHtml(team.name) + ' (' + escapeHtml(team.abbreviation) + ') Batting</p>' + lineupStatusChip(players) + '</div>' +
+            (players.rosterSource ? '<p class="player-source-note">Lineup source: ' + escapeHtml(players.rosterSource) + '.</p>' : '') +
+            lineupBannerHtml(players.lineupStatus) + (freshness ? '<p class="player-source-note lineup-freshness-note">' + escapeHtml(freshness) + '</p>' : '') +
+            boxTable('bx-bat-table', 'Batter', BOX_BAT_HEAD, avg.batters.map(function (row, i) {
+                var plain = row.playerName || String(row.name || '').replace(/\s*\([^)]*\)\s*$/, '');
+                return boxRow('<span class="bx-slot">' + (row.slot + 1) + '</span> ' + headshotHtml(row.mlbId, plain, 26, 'bx-hs') + '<span class="bx-pname">' + escapeHtml(plain) + '</span> <span class="bx-pos">' + escapeHtml(positions[i] || row.rawPos || '') + '</span>', row, BOX_BAT_HEAD);
+            }).join('') + boxRow('Team', avg.team, BOX_BAT_HEAD, 'totals-row')) + '</section>';
+    }
+    function pitchingTableSection(result, side, lines) {
+        var team = result[side], avg = lines[side];
         return '<section class="player-team-box"' + boxTeamAttrs(team) + '><div class="team-box-header">' + logoMarkup(team, 'bx-team-logo') + '<p class="team-box-label">' + escapeHtml(team.name) + ' Pitching</p></div>' +
-            '<div class="player-table-wrap"><table class="player-box-table bx-pit-table"><thead>' + head + '</thead><tbody>' +
-            pitcherTableRows(players.pitchers, isWinner, margin, ctx, foldStaff) + '</tbody></table></div></section>';
-    }
-    // TMR_EVENTLOG_20260723: inning-by-inning play-by-play, rendered entirely from
-    // foldPlayByPlay(). Every sentence is generated from the structured event -
-    // there is no hand-written prose and no second source of truth.
-    function elOrdinal(n) {
-        n = Number(n) || 0;
-        var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
-        return n + (s[(v - 20) % 10] || s[v] || s[0]);
-    }
-    function elBaseLabel(bases) {
-        if (!bases) return '';
-        var on = [];
-        if (bases[0] !== null && bases[0] !== undefined) on.push('1st');
-        if (bases[1] !== null && bases[1] !== undefined) on.push('2nd');
-        if (bases[2] !== null && bases[2] !== undefined) on.push('3rd');
-        if (!on.length) return 'bases empty';
-        if (on.length === 3) return 'bases loaded';
-        return 'runner' + (on.length > 1 ? 's' : '') + ' on ' + on.join(' and ');
-    }
-    // MANAGER_DECISION_REASONS_20261023: every pitching change in the displayed
-    // game with the reason the engine acted on, folded from the event log (the
-    // same SUB events the play-by-play shows). Nothing here is written after
-    // the fact: each reason string was recorded at the moment of the decision.
-    function pitchingChangesSection(result) {
-        var folded = result && result.boxScore && result.boxScore.folded;
-        if (!folded || !folded.notes) return '';
-        function ord(n) { n = Number(n) || 0; var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
-        var teams = [['away', result.away], ['home', result.home]];
-        var blocks = teams.map(function (t) {
-            var list = (folded.notes[t[0]] && folded.notes[t[0]].pitchingChanges) || [];
-            if (!list.length) return '';
-            return '<div class="rm-block"><h5>' + escapeHtml((t[1] && t[1].name) || t[0]) + '</h5><ul>' + list.map(function (c) {
-                var when = c.inning ? ((c.half === 'bottom' ? 'Bot ' : 'Top ') + ord(c.inning) + (c.midInning ? '' : ', start') + ' — ') : '';
-                var why = c.reason && c.reason !== 'pitching change' ? ': ' + c.reason : '';
-                var inh = c.inheritedRunners ? '; inherits ' + c.inheritedRunners + ' on base' : '';
-                return '<li>' + escapeHtml(when + String(c.in).replace(/\s*\((LHP|RHP)\)$/, '') + ' replaces ' + String(c.out).replace(/\s*\((LHP|RHP)\)$/, '') + why + inh) + '</li>';
-            }).join('') + '</ul></div>';
-        }).join('');
-        if (!blocks) return '';
-        return '<section class="roster-moves pitching-changes"><h4>Pitching Changes</h4>' + blocks + '</section>';
-    }
-    // TMR_ROSTER_STATE_20260723: professional-style roster-move notes — substitutions,
-    // injuries and ejections — all folded from the event log. Only rendered when the
-    // displayed game actually produced one (most games have none).
-    function rosterMovesSection(result) {
-        var folded = result && result.boxScore && result.boxScore.folded;
-        if (!folded || !folded.notes) return '';
-        var away = folded.notes.away, home = folded.notes.home;
-        function ord(n) { n = Number(n) || 0; var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
-        function frame(half, inn) { return (half === 'bottom' ? 'Bot ' : 'Top ') + ord(inn); }
-        var blocks = [];
-        // Substitutions (position players)
-        var subs = [].concat(away.substitutions || [], home.substitutions || []);
-        if (subs.length) {
-            blocks.push('<div class="rm-block"><h5>Substitutions</h5><ul>' + subs.map(function (s) {
-                var role = s.role === 'PH' ? 'Pinch hitter' : s.role === 'PR' ? 'Pinch runner' : s.role === 'INJ' ? 'Injury replacement' : s.role === 'EJ' ? 'Ejection replacement' : 'Defensive substitution';
-                return '<li>' + escapeHtml(role + ': ' + s.in + ' for ' + (s.out || 'starter') + ' (batting ' + ((s.slot != null ? s.slot + 1 : '?')) + ')') + '</li>';
-            }).join('') + '</ul></div>');
-        }
-        // Injuries — always labeled SIMULATED so no reader thinks a real player is hurt.
-        var injuries = [].concat(away.injuries || [], home.injuries || []);
-        if (injuries.length) {
-            blocks.push('<div class="rm-block rm-injury"><h5>Injuries <span class="rm-sim-tag">simulated event — not a real injury report</span></h5><ul>' + injuries.map(function (i) {
-                return '<li>' + escapeHtml(frame(i.half, i.inning) + ' — ' + i.player + ' (' + i.team + '): ' + i.mechanism + ', ' + i.bodyArea + ' (' + i.severity + '). ' + i.outcome + (i.replacement ? '; ' + i.replacement + ' in' : '') + (i.missedGames ? '; est. ' + i.missedGames + '-game absence' : '')) + '</li>';
-            }).join('') + '</ul></div>');
-        }
-        // Ejections
-        var ejections = [].concat(away.ejections || [], home.ejections || []);
-        if (ejections.length) {
-            blocks.push('<div class="rm-block rm-ejection"><h5>Ejections</h5><ul>' + ejections.map(function (e) {
-                return '<li>' + escapeHtml(frame(e.half, e.inning) + ' — ' + e.person + ' (' + e.team + ') ejected: ' + e.cause + (e.replacement ? '; ' + e.replacement + (e.personType === 'manager' ? '' : ' in') : '')) + '</li>';
-            }).join('') + '</ul></div>');
-        }
-        if (!blocks.length) return '';
-        return '<section class="roster-moves"><h4>Roster Moves</h4>' + blocks.join('') + '</section>';
-    }
-    // WEATHER_DELAY_BANNER_20260726: a real broadcast-style graphic for the
-    // delay itself - condition, inning/half, duration, any forced pitching
-    // change, and the resume/suspend/official outcome. Pure derivation from
-    // box.weatherDelay/box.gameStatus/box.simWeather, no new randomness.
-    function weatherDelayBannerHtml(box) {
-        var wd = box && box.weatherDelay;
-        if (!wd) return '';
-        var cond = simWeatherByKey(wd.weather);
-        var outcomeLine;
-        if (wd.outcome === 'resume') {
-            outcomeLine = 'Play resumed after the delay' + (wd.pitcherChanges.length ? '; ' + wd.pitcherChanges.map(function (c) { return c.pitcher + ' (' + c.team + ') did not return.'; }).join(' ') : ', with the same pitchers.') + ' Game completed to a final.';
-        } else if (wd.outcome === 'suspended') {
-            outcomeLine = 'Game SUSPENDED at the point of the stoppage - not yet an official game, no decision recorded. Would resume from this exact point in a real broadcast.';
-        } else {
-            outcomeLine = 'Game called OFFICIAL at the point of the stoppage - a regulation game was already in progress, so this stands as a final result.';
-        }
-        return '<div class="weather-delay-banner" data-outcome="' + escapeAttr(wd.outcome) + '">' +
-            '<div class="wdb-head">🌧 Weather Delay</div>' +
-            '<p class="wdb-detail">' + escapeHtml(cond.label) + ' forced a ' + wd.durationMinutes + '-minute delay in the ' + escapeHtml(wd.half) + ' of the ' + escapeHtml(String(elOrdinal(wd.inning))) + '.</p>' +
-            '<p class="wdb-outcome">' + escapeHtml(outcomeLine) + '</p></div>';
-    }
-    function playByPlaySection(result) {
-        var folded = result && result.boxScore && result.boxScore.folded;
-        var halves = folded && folded.playByPlay;
-        if (!halves || !halves.length) return '';
-        var body = halves.map(function (h) {
-            if (!h.plays.length) return '';
-            var label = (h.half === 'bottom' ? 'Bottom ' : 'Top ') + elOrdinal(h.inning) + ' — ' + escapeHtml(h.battingTeamAbbr || '');
-            var summary = h.runs + (h.runs === 1 ? ' run' : ' runs') + ', ' + h.hits + (h.hits === 1 ? ' hit' : ' hits') + ', ' + h.lob + ' LOB';
-            var plays = h.plays.map(function (p) {
-                var cls = p.type === 'SUB' ? 'pbp-sub' : p.type === 'INJURY' ? 'pbp-injury' : p.type === 'EJECTION' ? 'pbp-ejection' : (p.runs > 0 ? 'pbp-scoring' : '');
-                var meta = [];
-                if (p.type === 'PA') {
-                    meta.push(p.outsBefore + (p.outsBefore === 1 ? ' out' : ' outs'));
-                    meta.push(elBaseLabel(p.basesBefore));
-                    if (p.pitches && p.pitches.length) meta.push(p.pitches.length + (p.pitches.length === 1 ? ' pitch' : ' pitches'));
-                    if (p.bip && p.bip.ev) meta.push(p.bip.ev + ' mph, ' + p.bip.la + '°');
-                }
-                var score = p.scoreAfter ? '<span class="pbp-score">' + p.scoreAfter.away + '-' + p.scoreAfter.home + '</span>' : '';
-                return '<li class="' + cls + '"><span class="pbp-text">' + escapeHtml(p.detail) + '</span>' +
-                    (meta.length ? '<span class="pbp-meta">' + escapeHtml(meta.join(' · ')) + '</span>' : '') + score + '</li>';
-            }).join('');
-            // AUTO_EXPAND_SCORING_INNINGS_20260725: a half-inning where a run
-            // scored is the "broadcast-relevant" one - auto-open it so the play
-            // text is visible without a click, instead of every inning defaulting
-            // to a bare run/hit/LOB line. Scoreless innings stay collapsed, same
-            // as a real broadcast glossing over a 1-2-3 frame.
-            return '<details class="pbp-half" data-inning="' + h.inning + '" data-half="' + escapeAttr(h.half) + '"' + (h.runs > 0 ? ' open' : '') + '><summary><span class="pbp-half-label">' + label + '</span>' +
-                '<span class="pbp-half-summary">' + escapeHtml(summary) + '</span></summary><ol class="pbp-list">' + plays + '</ol></details>';
-        }).join('');
-        return '<section class="pbp-section"><h4>Play-by-Play</h4>' +
-            '<p class="player-source-note">Every line below is generated from the simulated event log — the same log that produced the line score and both stat tables.</p>' +
-            weatherDelayBannerHtml(result.boxScore) +
-            pbpPlaybackControlsHtml() +
-            body + '</section>';
-    }
-    // PBP_PLAYBACK_20260725: the game is already fully simulated and shown
-    // instantly by default (batch Monte Carlo, not a live game) - these
-    // controls are a purely OPT-IN presentation layer over that same pre-
-    // computed play-by-play data. Nothing changes for a user who ignores them;
-    // pressing Play re-collapses every half-inning and reveals them one at a
-    // time on a timer, Pause/Skip/Restart/speed control that reveal. No new
-    // simulation state, no engine changes - this only ever manipulates the
-    // `open` attribute on already-rendered <details> elements.
-    function pbpPlaybackControlsHtml() {
-        return '<div class="pbp-controls">' +
-            '<button type="button" class="pbp-btn" data-pbp-action="toggle">▶ Play</button>' +
-            '<button type="button" class="pbp-btn" data-pbp-action="skip-half">⏵ Skip Half-Inning</button>' +
-            '<button type="button" class="pbp-btn" data-pbp-action="skip-inning">⏵⏵ Skip Inning</button>' +
-            '<button type="button" class="pbp-btn" data-pbp-action="skip">⏭ Skip to End</button>' +
-            '<button type="button" class="pbp-btn" data-pbp-action="restart">↺ Restart</button>' +
-            '<label class="pbp-speed-label">Speed ' +
-            '<select class="pbp-speed">' +
-            '<option value="2400">0.5x</option>' +
-            '<option value="1200" selected>1x</option>' +
-            '<option value="600">2x</option>' +
-            '<option value="250">4x</option>' +
-            '</select></label>' +
-            '<span class="pbp-playback-status">Full game shown instantly below — press Play to step through it inning by inning instead.</span>' +
-            '</div>';
-    }
-    var pbpPlaybackState = { timer: null, halves: [], idx: 0, speedMs: 1200, playing: false, delayIndex: -1, delayShown: false };
-    function pbpPlaybackStop() {
-        if (pbpPlaybackState.timer) { clearInterval(pbpPlaybackState.timer); pbpPlaybackState.timer = null; }
-        pbpPlaybackState.playing = false;
-    }
-    function pbpPlaybackReset(container) {
-        pbpPlaybackStop();
-        pbpPlaybackState.halves = container ? Array.prototype.slice.call(container.querySelectorAll('details.pbp-half')) : [];
-        pbpPlaybackState.halves.forEach(function (d) { d.open = false; });
-        pbpPlaybackState.idx = 0;
-        // WEATHER_DELAY_PLAYBACK_20260726: locate the half-inning index (if any)
-        // matching this game's weather delay, so pbpPlaybackTick can pause there
-        // for a real, explicit "Resume After Delay" click instead of auto-
-        // advancing straight through the stoppage like nothing happened.
-        pbpPlaybackState.delayIndex = -1;
-        pbpPlaybackState.delayShown = false;
-        var wd = state.simulation && state.simulation.boxScore && state.simulation.boxScore.weatherDelay;
-        if (wd && container) {
-            for (var i = 0; i < pbpPlaybackState.halves.length; i++) {
-                var d = pbpPlaybackState.halves[i];
-                if (Number(d.getAttribute('data-inning')) === wd.inning && d.getAttribute('data-half') === wd.half) {
-                    pbpPlaybackState.delayIndex = i;
-                    break;
-                }
-            }
-        }
-    }
-    function pbpPlaybackUpdateStatus(container, atDelay) {
-        if (!container) return;
-        var status = container.querySelector('.pbp-playback-status');
-        var playBtn = container.querySelector('[data-pbp-action="toggle"]');
-        var done = pbpPlaybackState.idx >= pbpPlaybackState.halves.length;
-        if (status) {
-            status.textContent = atDelay ? '⏸ Paused for a weather delay after half-inning ' + pbpPlaybackState.idx + ' of ' + pbpPlaybackState.halves.length + '. Press Resume to continue.' :
-                done ? 'All ' + pbpPlaybackState.halves.length + ' half-innings shown.' :
-                'Half-inning ' + pbpPlaybackState.idx + ' of ' + pbpPlaybackState.halves.length + ' shown.';
-        }
-        if (playBtn) playBtn.innerHTML = atDelay ? '▶ Resume After Delay' : (pbpPlaybackState.playing ? '⏸ Pause' : (done ? '↺ Replay' : '▶ Play'));
-    }
-    function pbpPlaybackTick(container) {
-        if (pbpPlaybackState.idx >= pbpPlaybackState.halves.length) { pbpPlaybackStop(); pbpPlaybackUpdateStatus(container); return; }
-        var d = pbpPlaybackState.halves[pbpPlaybackState.idx];
-        d.open = true;
-        if (typeof d.scrollIntoView === 'function') d.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        var justRevealedIdx = pbpPlaybackState.idx;
-        pbpPlaybackState.idx++;
-        if (pbpPlaybackState.delayIndex >= 0 && justRevealedIdx === pbpPlaybackState.delayIndex && !pbpPlaybackState.delayShown) {
-            pbpPlaybackState.delayShown = true;
-            pbpPlaybackStop();
-            pbpPlaybackUpdateStatus(container, true);
-            return;
-        }
-        pbpPlaybackUpdateStatus(container);
-        if (pbpPlaybackState.idx >= pbpPlaybackState.halves.length) pbpPlaybackStop();
-    }
-    // SKIP_GRANULARITY_20260726: reveal up to `count` more half-innings right
-    // now (no timer), respecting the same weather-delay pause every other
-    // advance path honors - a skip must never bypass a delay interstitial any
-    // more than Play does. Shared by "Skip Half-Inning" (count 1), "Skip
-    // Inning" (count 2, i.e. both halves of whichever inning is next), and
-    // "Skip to End" (count Infinity).
-    function pbpPlaybackAdvance(container, count) {
-        pbpPlaybackStop();
-        for (var n = 0; n < count && pbpPlaybackState.idx < pbpPlaybackState.halves.length; n++) {
-            var justRevealedIdx = pbpPlaybackState.idx;
-            var d = pbpPlaybackState.halves[justRevealedIdx];
-            d.open = true;
-            pbpPlaybackState.idx++;
-            if (pbpPlaybackState.delayIndex >= 0 && justRevealedIdx === pbpPlaybackState.delayIndex && !pbpPlaybackState.delayShown) {
-                pbpPlaybackState.delayShown = true;
-                pbpPlaybackUpdateStatus(container, true);
-                return;
-            }
-        }
-        pbpPlaybackUpdateStatus(container);
-    }
-    function pbpPlaybackAction(action, container) {
-        if (action === 'toggle') {
-            if (pbpPlaybackState.playing) { pbpPlaybackStop(); pbpPlaybackUpdateStatus(container); return; }
-            if (!pbpPlaybackState.halves.length || pbpPlaybackState.idx >= pbpPlaybackState.halves.length) pbpPlaybackReset(container);
-            pbpPlaybackState.playing = true;
-            pbpPlaybackTick(container);
-            if (pbpPlaybackState.playing) pbpPlaybackState.timer = setInterval(function () { pbpPlaybackTick(container); }, pbpPlaybackState.speedMs);
-        } else if (action === 'skip-half') {
-            if (!pbpPlaybackState.halves.length) pbpPlaybackReset(container);
-            pbpPlaybackAdvance(container, 1);
-        } else if (action === 'skip-inning') {
-            if (!pbpPlaybackState.halves.length) pbpPlaybackReset(container);
-            pbpPlaybackAdvance(container, 2);
-        } else if (action === 'skip') {
-            // Skip to End is an explicit "show me everything now" request - unlike
-            // Play/Skip Half-Inning/Skip Inning, it does NOT pause at a weather
-            // delay along the way; the delay banner above the play-by-play still
-            // shows the same information as always.
-            if (!pbpPlaybackState.halves.length) pbpPlaybackReset(container);
-            pbpPlaybackStop();
-            pbpPlaybackState.delayShown = true;
-            pbpPlaybackState.halves.forEach(function (d) { d.open = true; });
-            pbpPlaybackState.idx = pbpPlaybackState.halves.length;
-            pbpPlaybackUpdateStatus(container);
-        } else if (action === 'restart') {
-            pbpPlaybackReset(container);
-            pbpPlaybackUpdateStatus(container);
-        }
+            boxTable('bx-pit-table', 'Pitcher', BOX_PIT_HEAD, avg.pitchers.map(function (row) {
+                return boxRow('<span class="bx-pname">' + escapeHtml(row.name) + '</span>', row, BOX_PIT_HEAD);
+            }).join('') + boxRow('Team', avg.staff, BOX_PIT_HEAD, 'totals-row')) + '</section>';
     }
     // Development diagnostic: shows the reconciliation result between the folded
     // event log and the engine accumulators. Hidden unless ?simdiag=1 is present,
@@ -10235,45 +9776,23 @@
         var panel = byId('playerBoxScorePanel');
         var content = byId('playerBoxScoreContent');
         if (!panel || !content) return;
-        // A previous game's playback timer/state must not survive into this
-        // render - content.innerHTML is about to be replaced wholesale, which
-        // would otherwise leave pbpPlaybackState.halves pointing at detached
-        // <details> nodes and an interval still ticking against them.
-        pbpPlaybackReset(null);
         if (!result || !result.boxScore || !result.boxScore.players) {
             panel.setAttribute('data-player-box-state', 'empty');
-            content.innerHTML = '<div class="sim-empty">Run a simulation to generate batter and pitcher simulation lines.</div>';
+            content.innerHTML = '<div class="sim-empty">Run a simulation to see projected batter and pitcher lines.</div>';
             return;
         }
-        var box = result.boxScore;
-        var awayWon = box.winner && box.winner.id === result.away.id;
-        // WALKOFF_FROM_ENGINE_20260723: the walk-off flag now comes from the engine,
-        // which knows whether the game actually ENDED on the home team taking the
-        // lead. The previous renderer-side guess fired whenever the home team scored
-        // in its last played half while tied or trailing before it - true of any
-        // late go-ahead rally, including one in the 8th. That mislabelled ordinary
-        // wins as walk-offs and handed the W to the closer instead of the starter.
-        var homeInn = (box.home && box.home.innings) || [];
-        var extra = homeInn.length > 9 || ((box.away && box.away.innings || []).length > 9);
-        var walkOff = !!box.walkOff;
-        var margin = Math.abs(box.away.runs - box.home.runs);
         panel.setAttribute('data-player-box-state', 'projected');
-        content.innerHTML = '<p class="player-source-note box-score-disclaimer">Simulation output from TrustMyRecord. Player stat lines are modeled from the selected matchup and are not official MLB stats.</p>' +
-            '<h4>Batting</h4>' +
-            battingTableSection(result.away, box.players.away) +
-            battingTableSection(result.home, box.players.home) +
-            battingFieldingDetails(result) +
-            scoringDetailSections(result) +
-            '<h4>Pitching</h4>' +
-            pitchingTableSection(result.away, box.players.away, awayWon, margin, { walkOff: walkOff, extra: extra, isHome: false, suspended: box.gameStatus === 'suspended', derivedWinPitcherName: box.derivedWinPitcherName, derivedLosePitcherName: box.derivedLosePitcherName }, foldedSideFor(result, 'away')) +
-            pitchingTableSection(result.home, box.players.home, !awayWon, margin, { walkOff: walkOff, extra: extra, isHome: true, suspended: box.gameStatus === 'suspended', derivedWinPitcherName: box.derivedWinPitcherName, derivedLosePitcherName: box.derivedLosePitcherName }, foldedSideFor(result, 'home')) +
-            pitchingGameNotes(result) +
-            rosterMovesSection(result) +
-            pitchingChangesSection(result) +
-            playByPlaySection(result) +
+        // A result saved without player averages shows no player tables.
+        panel.hidden = !result.averages;
+        if (!result.averages) { content.innerHTML = ''; return; }
+        var lines = projectedBox(result, onePrediction(result));
+        var batting = battingTableSection(result, 'away', lines) + battingTableSection(result, 'home', lines);
+        content.innerHTML = '<p class="player-source-note box-score-disclaimer">Projected player lines from TrustMyRecord, matched to the projected score. Not official MLB stats.</p>' +
+            (batting ? '<h4>Batting</h4>' + batting : '') +
+            '<h4>Pitching</h4>' + pitchingTableSection(result, 'away', lines) + pitchingTableSection(result, 'home', lines) +
             reconciliationPanel(result);
     }
-    // TOP_SCOREBOARD_20260603: baseball line-score scoreboard rendered at the top of the result card.
+    // TOP_SCOREBOARD_20260603: the projected score at the top of the result card.
     function renderTopScoreboard(result) {
         var wrap = byId('topScoreboard');
         if (!wrap) return;
@@ -10282,30 +9801,26 @@
             wrap.innerHTML = '';
             return;
         }
-        var box = result.boxScore;
-        var awayWon = box.away.runs > box.home.runs;
-        var totalInnings = boxColumnCount(box);
-        function sbRow(line, won) {
-            return '<tr class="sb-row' + (won ? ' sb-winner' : '') + '">' +
-                '<th scope="row" class="sb-team">' + logoMarkup(line.team, 'sb-logo') + '<span class="sb-team-text"><strong>' + escapeHtml(line.team.abbreviation) + '</strong><span>' + escapeHtml(line.team.name) + '</span></span></th>' +
-                inningCells(line, totalInnings).map(function (runs) { return '<td class="sb-inning">' + runs + '</td>'; }).join('') +
-                '<td class="sb-total sb-runs">' + line.runs + '</td>' +
-                '<td class="sb-total">' + line.hits + '</td>' +
-                '<td class="sb-total">' + line.errors + '</td></tr>';
+        var one = onePrediction(result), avg = result.averages && projectedBox(result, one);
+        function sbRow(side) {
+            var team = result[side];
+            return '<tr class="sb-row' + (one.winner === side ? ' sb-winner' : '') + '">' +
+                '<th scope="row" class="sb-team">' + logoMarkup(team, 'sb-logo') + '<span class="sb-team-text"><strong>' + escapeHtml(team.abbreviation) + '</strong><span>' + escapeHtml(team.name) + '</span></span></th>' +
+                '<td class="sb-total sb-runs">' + one[side] + '</td>' +
+                (avg ? '<td class="sb-total">' + boxText(avg[side].team, 'h') + '</td><td class="sb-total">' + boxText(avg[side].team, 'hr') + '</td>' : '') + '</tr>';
         }
-        var winnerLine = awayWon ? box.away : box.home;
-        var loserLine = awayWon ? box.home : box.away;
-        var headerCols = [];
-        for (var n = 1; n <= totalInnings; n++) headerCols.push('<th class="sb-inning">' + n + '</th>');
-        wrap.setAttribute('data-state', box.gameStatus === 'suspended' ? 'suspended' : 'final');
+        wrap.setAttribute('data-state', 'final');
         wrap.innerHTML = '<div class="sb-topline">' +
-            '<span class="sb-final-tag">' + gameStatusLabel(box) + (totalInnings > 9 ? '/' + totalInnings : (box.gameStatus && box.gameStatus !== 'final' ? '/' + totalInnings : '')) + '</span>' +
-            '<span class="sb-final-score">' + escapeHtml(winnerLine.team.abbreviation) + ' ' + winnerLine.runs + ', ' + escapeHtml(loserLine.team.abbreviation) + ' ' + loserLine.runs + '</span>' +
-            '<span class="sb-sim-tag">Simulated</span></div>' +
-            '<div class="sb-scroll"><table class="sb-table" aria-label="Simulated line score by inning">' +
-            '<thead><tr><th class="sb-team-head">Team</th>' + headerCols.join('') +
-            '<th class="sb-total sb-runs-head">R</th><th class="sb-total">H</th><th class="sb-total">E</th></tr></thead>' +
-            '<tbody>' + sbRow(box.away, awayWon) + sbRow(box.home, !awayWon) + '</tbody></table></div>';
+            '<span class="sb-final-tag">Projected score</span>' +
+            '<span class="sb-final-score">' + escapeHtml(scoreText(result, one, ', ')) + '</span></div>' +
+            '<div class="sb-scroll"><table class="sb-table sb-projected" aria-label="Projected score">' +
+            '<thead><tr><th class="sb-team-head">Team</th><th class="sb-total sb-runs-head" title="Projected runs">R</th>' +
+            (avg ? '<th class="sb-total" title="Projected hits">H</th><th class="sb-total" title="Projected home runs">HR</th>' : '') +
+            '</tr></thead>' +
+            '<tbody>' + sbRow('away') + sbRow('home') + '</tbody></table></div>' +
+            '<dl class="sb-prediction"><div><dt>Predicted winner</dt><dd>' + escapeHtml(winnerText(result, one)) + '</dd></div>' +
+            '<div><dt>Model spread</dt><dd>' + escapeHtml(one.spread) + '</dd></div>' +
+            '<div><dt>Projected total</dt><dd>' + one.total + '</dd></div></dl>';
     }
     // HEADSHOTS_20261001: probable/selected starters with photos on the matchup card.
     function starterDuelHtml(result) {
@@ -10327,103 +9842,52 @@
             card.innerHTML = '';
             return;
         }
-        var box = result.boxScore;
+        var one = onePrediction(result);
         card.setAttribute('data-state', 'final');
-        function teamCard(side, line, won) {
+        function teamCard(side) {
+            var team = result[side], won = one.winner === side;
             return '<div class="box-score-team-card ' + side + (won ? ' winner' : '') + '">' +
-                logoMarkup(line.team, 'scoreboard-logo') +
-                '<div><strong>' + escapeHtml(line.team.abbreviation) + (won ? ' <span class="bx-win-dot" title="Winner">▸</span>' : '') + '</strong>' +
-                '<span>' + escapeHtml(line.team.name) + '</span>' +
-                '<small>' + line.hits + ' H / ' + line.errors + ' E</small></div></div>';
+                logoMarkup(team, 'scoreboard-logo') +
+                '<div><strong>' + escapeHtml(team.abbreviation) + (won ? ' <span class="bx-win-dot" title="Predicted winner">▸</span>' : '') + '</strong>' +
+                '<span>' + escapeHtml(team.name) + '</span>' +
+                '<small>' + one.win[side] + '% to win</small></div></div>';
         }
-        var statusLabel = gameStatusLabel(box).toUpperCase();
-        card.innerHTML = '<div class="box-score-matchup-main">' +
-            teamCard('away', box.away, box.gameStatus !== 'suspended' && box.away.runs > box.home.runs) +
-            '<div class="box-score-final' + (box.gameStatus === 'suspended' ? ' box-score-suspended' : '') + '"><span class="bsf-score"><strong>' + box.away.runs + '</strong><em>-</em><strong>' + box.home.runs + '</strong></span><span class="bsf-final">· ' + escapeHtml(statusLabel) + '</span></div>' +
-            teamCard('home', box.home, box.gameStatus !== 'suspended' && box.home.runs > box.away.runs) +
-            '</div>' +
+        card.innerHTML = '<div class="box-score-matchup-main">' + teamCard('away') +
+            '<div class="box-score-final"><span class="bsf-score"><strong>' + one.away + '</strong><em>-</em><strong>' + one.home + '</strong></span><span class="bsf-final">· PROJECTED</span></div>' +
+            teamCard('home') + '</div>' +
             starterDuelHtml(result) +
-            '<p class="box-score-honesty">' + (box.gameStatus === 'suspended' ? 'Simulated score at the point of a weather stoppage, not a final result - no decision has been recorded yet.' : 'Simulated final score, not official MLB stats.') + '</p>';
+            '<p class="box-score-honesty">Projected score, not official MLB stats.</p>';
     }
     function boxScoreText(result) {
         if (!result || !result.boxScore) return '';
-        var box = result.boxScore;
-        var generatedAt = new Date().toISOString();
+        var one = onePrediction(result), avg = result.averages && projectedBox(result, one);
         var lines = [];
-        lines.push('TrustMyRecord MLB Simulator Box Score');
-        lines.push('Generated: ' + generatedAt);
+        lines.push('TrustMyRecord MLB Simulator Projected Box Score');
+        lines.push('Generated: ' + new Date().toISOString());
         lines.push(result.away.name + ' at ' + result.home.name);
         lines.push('Mode: ' + result.simulationMode + ' / Data: ' + result.dataMode);
-        lines.push('Simulated final: ' + result.away.name + ' ' + box.away.runs + ', ' + result.home.name + ' ' + box.home.runs);
-        lines.push('Win probability: ' + result.away.name + ' ' + roundPct(result.awayWin) + ' / ' + result.home.name + ' ' + roundPct(result.homeWin));
-        lines.push('Expected runs: ' + result.away.name + ' ' + result.awayRuns + ' / ' + result.home.name + ' ' + result.homeRuns);
-        lines.push('Starting Pitchers: ' + result.away.name + ': ' + (result.awayPitcher ? result.awayPitcher.name : 'Roster temporarily unavailable') + ' | ' + result.home.name + ': ' + (result.homePitcher ? result.homePitcher.name : 'Roster temporarily unavailable'));
-        lines.push('');
-        var txtInnings = boxColumnCount(box);
-        var txtHeader = [];
-        for (var ti = 1; ti <= txtInnings; ti++) txtHeader.push(String(ti));
-        lines.push('Team        ' + txtHeader.join(' ') + ' | R H E');
-        [box.away, box.home].forEach(function (line) {
-            lines.push((line.team.abbreviation + '          ').slice(0, 10) + inningCells(line, txtInnings).join(' ') + ' | ' + line.runs + ' ' + line.hits + ' ' + line.errors);
-        });
-        lines.push('');
-        lines.push('Final: ' + box.winner.name + ' ' + Math.max(box.away.runs, box.home.runs) + ', ' + box.loser.name + ' ' + Math.min(box.away.runs, box.home.runs));
-        lines.push(box.summary);
-        lines.push('Pitcher lines: ' + box.pitcherLines.join(' / '));
-        lines.push('Key performers: ' + box.keyPerformers.join(' / '));
-        if (box.players) {
+        lines.push('Projected score: ' + result.away.name + ' ' + one.away + ', ' + result.home.name + ' ' + one.home);
+        lines.push('Predicted winner: ' + (one.winner ? result[one.winner].name : 'Even'));
+        lines.push('Win probability: ' + result.away.name + ' ' + one.win.away + '% / ' + result.home.name + ' ' + one.win.home + '%');
+        lines.push('Model spread: ' + one.spread);
+        lines.push('Projected total: ' + one.total);
+        if (result.awayPitcher && result.homePitcher) lines.push('Starting Pitchers: ' + result.away.name + ': ' + result.awayPitcher.name + ' | ' + result.home.name + ': ' + result.homePitcher.name);
+        if (avg) ['away', 'home'].forEach(function (side) {
+            function row(name, r, head) {
+                lines.push([name].concat(head.map(function (c) { return boxText(r, c[0]); })).join(', '));
+            }
+            function heads(first, head) { lines.push([first].concat(head.map(function (c) { return c[1]; })).join(', ')); }
             lines.push('');
-            lines.push('Player Box Score');
-            [
-                [result.away.name, box.players.away],
-                [result.home.name, box.players.home]
-            ].forEach(function (group) {
-                lines.push(group[0] + ' batters - ' + (group[1].rosterSource || 'Roster temporarily unavailable'));
-                lines.push('Batter, AB, R, H, HR, RBI, BB, SO');
-                group[1].batters.forEach(function (row) {
-                    lines.push([row.name, row.ab, row.r, row.h, row.hr || 0, row.rbi, row.bb, row.so].join(', '));
-                });
-                lines.push(group[0] + ' pitchers');
-                lines.push('Pitcher, IP, H, R, ER, BB, SO, HR');
-                group[1].pitchers.forEach(function (row) {
-                    lines.push([row.name, row.ip, row.h, row.r, row.er, row.bb, row.so, row.hr].join(', '));
-                });
-            });
-        }
-        lines.push('');
-        lines.push('Team summary:');
-        [box.away, box.home].forEach(function (line) {
-            var s = line.summaryStats || {};
-            lines.push(line.team.abbreviation + ': 2B ' + (s.doubles || 0) + ', 3B ' + (s.triples || 0) + ', HR ' + (s.homeRuns || 0) + ', TB ' + (s.totalBases || 0) + ', RBI ' + (s.rbi || 0) + ', BB ' + (s.walks || 0) + ', SO ' + (s.strikeouts || 0) + ', HBP ' + (s.hbp || 0) + ', SF ' + (s.sacFlies || 0) + ', SAC ' + (s.sacBunts || 0) + ', SB ' + (s.stolenBases || 0) + ', CS ' + (s.caughtStealing || 0) + ', GIDP ' + (s.gidp || 0) + ', LOB ' + (s.leftOnBase || 0) + ', RISP ' + (s.rispText || '0-for-0') + ', E ' + (s.errors || 0) + ', DP ' + (s.dp || 0) + ', Pitches ' + (s.totalPitches || 0) + '-' + (s.totalStrikes || 0));
+            lines.push(result[side].name + ' projected lines');
+            heads('Batter', BOX_BAT_HEAD);
+            avg[side].batters.forEach(function (r) { row(r.name, r, BOX_BAT_HEAD); });
+            row('Team', avg[side].team, BOX_BAT_HEAD);
+            heads('Pitcher', BOX_PIT_HEAD);
+            avg[side].pitchers.forEach(function (r) { row(r.name, r, BOX_PIT_HEAD); });
+            row('Team', avg[side].staff, BOX_PIT_HEAD);
         });
-        if (Array.isArray(box.scoringLog) && box.scoringLog.length) {
-            var ordT = function (n) { n = Number(n) || 0; var a = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (a[(v - 20) % 10] || a[v] || a[0]); };
-            var frameT = function (e) { return (e.half === 'bottom' ? 'Bot ' : 'Top ') + ordT(e.inning); };
-            var hrT = box.scoringLog.filter(function (e) { return e.type === 'HR' && (e.batter || e.runner); });
-            if (hrT.length) {
-                lines.push('');
-                lines.push('Home Runs:');
-                hrT.forEach(function (e) {
-                    lines.push('  ' + frameT(e) + ': ' + e.team + ': ' + homerLine(e));
-                });
-            }
-            var otherT = box.scoringLog.filter(function (e) { return e.type !== 'HR' && (e.batter || e.runner); });
-            if (otherT.length) {
-                lines.push('');
-                lines.push('Other scoring/baserunning detail:');
-                otherT.forEach(function (e) {
-                    var who = e.batter || e.runner;
-                    var desc = e.type === '2B' ? 'doubled off ' + e.pitcher : e.type === '3B' ? 'tripled off ' + e.pitcher
-                        : e.type === 'SB' ? 'stole ' + (e.base || '2nd') : e.type === 'CS' ? 'was caught stealing ' + (e.base || '2nd')
-                        : e.type === 'SF' ? 'hit a sacrifice fly off ' + e.pitcher : e.type === 'SAC' ? 'laid down a sacrifice bunt'
-                        : e.type === 'HBP' ? 'was hit by a pitch from ' + e.pitcher : e.type;
-                    var rbiT = Number(e.rbi) || 0;
-                    lines.push('  ' + frameT(e) + ': ' + e.team + ': ' + who + ' ' + desc +
-                        (rbiT ? ', driving in ' + (rbiT === 1 ? 'a run' : rbiT + ' runs') : ''));
-                });
-            }
-        }
-        lines.push('Matchup notes: ' + result.keyExplanation);
+        lines.push('');
+        lines.push('Matchup notes: ' + explanationText(result));
         lines.push('Projection notice: Simulation-based estimate, not sportsbook odds or a guaranteed result.');
         return lines.join('\n');
     }
@@ -10438,102 +9902,49 @@
         var save = byId('saveBoxScoreButton');
         var view = byId('viewBoxScoreLink');
         var viewControl = byId('viewBoxScoreControl');
-        var viewLabel = state.aggregate && state.aggregate.count > 1 ? 'View Summary & Box Score' : 'View Box Score';
         if (copy) copy.disabled = !enabled;
         if (save) save.disabled = !enabled;
         if (view) {
             view.setAttribute('aria-disabled', enabled ? 'false' : 'true');
-            view.textContent = viewLabel;
+            view.textContent = 'View Box Score';
         }
         if (viewControl) {
             viewControl.setAttribute('aria-disabled', enabled ? 'false' : 'true');
-            viewControl.textContent = viewLabel;
+            viewControl.textContent = 'View Box Score';
         }
-    }
-    function selectedSimulationCount() {
-        var select = byId('simulationCountSelect');
-        var value = select ? Number(select.value) : 1;
-        return [1, 10, 25, 50, 100].indexOf(value) !== -1 ? value : 1;
-    }
-    function buildAggregate(results, away, home) {
-        var count = results.length;
-        var awayWins = results.filter(function (result) { return result.boxScore && result.boxScore.winner.id === away.id; }).length;
-        var homeWins = count - awayWins;
-        var awayRuns = sum(results.map(function (result) { return result.boxScore ? result.boxScore.away.runs : 0; }));
-        var homeRuns = sum(results.map(function (result) { return result.boxScore ? result.boxScore.home.runs : 0; }));
-        var commonWinner = awayWins >= homeWins ? away : home;
-        return {
-            count: count,
-            away: away,
-            home: home,
-            awayWins: awayWins,
-            homeWins: homeWins,
-            awayWinPct: awayWins / count,
-            homeWinPct: homeWins / count,
-            awayAverageScore: round1(awayRuns / count),
-            homeAverageScore: round1(homeRuns / count),
-            commonWinner: commonWinner,
-            summary: away.name + ' won ' + roundPct(awayWins / count) + ' of the simulated games and ' + home.name + ' won ' + roundPct(homeWins / count) + '. Most common simulated winner: ' + commonWinner.name + '.'
-        };
-    }
-    function renderAggregate(aggregate) {
-        var panel = byId('aggregatePanel');
-        var grid = byId('aggregateSummaryGrid');
-        var summary = byId('aggregateSummaryText');
-        if (!panel || !grid || !summary) return;
-        if (!aggregate || aggregate.count <= 1) {
-            panel.setAttribute('data-aggregate-state', 'empty');
-            grid.innerHTML = '<div><strong>Summary</strong><span>Play more than one box score to see averages.</span></div>';
-            summary.textContent = 'Multiple-simulation output is simulation-based, not official prediction certainty.';
-            return;
-        }
-        panel.setAttribute('data-aggregate-state', 'projected');
-        var rows = [
-            [aggregate.away.abbreviation + ' Wins', roundPct(aggregate.awayWinPct)],
-            [aggregate.home.abbreviation + ' Wins', roundPct(aggregate.homeWinPct)],
-            ['Average Score', aggregate.away.abbreviation + ' ' + aggregate.awayAverageScore + ' / ' + aggregate.home.abbreviation + ' ' + aggregate.homeAverageScore],
-            ['Most Common Winner', aggregate.commonWinner.name],
-            ['Output Type', 'Simulation-based estimate']
-        ];
-        grid.innerHTML = rows.map(function (row) {
-            return '<div><strong>' + escapeHtml(row[0]) + '</strong><span>' + escapeHtml(row[1]) + '</span></div>';
-        }).join('');
-        summary.textContent = aggregate.summary + ' This is simulation output, not official prediction certainty.';
     }
     function renderBoxScore(result) {
         var panel = byId('boxScorePanel');
         var title = byId('boxScoreTitle');
         var body = byId('boxScoreBody');
         var summary = byId('boxScoreSummary');
+        var headRow = byId('boxScoreHeadRow');
         if (!panel || !title || !body) return;
+        var avg = result && result.averages;
+        var cols = !result || avg ? [['r', 'R'], ['h', 'H'], ['hr', 'HR'], ['bb', 'BB'], ['so', 'SO']] : [['r', 'R']];
+        if (headRow) headRow.innerHTML = '<th>Team</th>' + cols.map(function (c) { return '<th>' + c[1] + '</th>'; }).join('');
         if (!result || !result.boxScore) {
             panel.setAttribute('data-box-score-state', 'empty');
-            title.textContent = 'Run a simulation to generate a box score.';
-            var emptyHeadRow = byId('boxScoreHeadRow');
-            if (emptyHeadRow) emptyHeadRow.innerHTML = '<th>Team</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>R</th><th>H</th><th>E</th>';
-            body.innerHTML = '<tr><td colspan="13">Run a simulation to generate a box score.</td></tr>';
-            if (summary) summary.textContent = 'Run a simulation to generate a box score.';
+            title.textContent = 'Run a simulation to generate a projected box score.';
+            body.innerHTML = '<tr><td colspan="6">Run a simulation to generate a projected box score.</td></tr>';
+            if (summary) summary.textContent = 'Run a simulation to generate a projected box score.';
             setExportButtons(false);
             renderTopScoreboard(null);
             renderBoxScoreMatchupCard(null);
             renderPlayerBoxScore(null);
             return;
         }
-        var box = result.boxScore;
+        var one = onePrediction(result);
+        if (avg) avg = projectedBox(result, one);
         panel.setAttribute('data-box-score-state', 'projected');
         renderTopScoreboard(result);
         renderBoxScoreMatchupCard(result);
-        var totalInnings = boxColumnCount(box);
-        var headRow = byId('boxScoreHeadRow');
-        if (headRow) {
-            var headCols = ['<th>Team</th>'];
-            for (var n = 1; n <= totalInnings; n++) headCols.push('<th>' + n + '</th>');
-            headCols.push('<th>R</th><th>H</th><th>E</th>');
-            headRow.innerHTML = headCols.join('');
-        }
-        title.textContent = result.away.name + ' at ' + result.home.name + ' / Final' + (totalInnings > 9 ? '/' + totalInnings : '') + ' ' + result.away.abbreviation + ' ' + box.away.runs + ', ' + result.home.abbreviation + ' ' + box.home.runs;
-        body.innerHTML = boxRow(box.away, box.winner.id, totalInnings) + boxRow(box.home, box.winner.id, totalInnings);
-        if (summary) summary.innerHTML = '<strong>' + escapeHtml(box.summary) + '</strong><span>' + escapeHtml(box.pitcherLines.join(' / ')) + '</span><span>' + escapeHtml(box.keyPerformers.join(' / ')) + '</span>';
+        title.textContent = result.away.name + ' at ' + result.home.name + ' / Projected score ' + scoreText(result, one, ', ');
+        body.innerHTML = ['away', 'home'].map(function (side) {
+            return '<tr' + (one.winner === side ? ' class="winner-row"' : '') + '><th scope="row"><span class="line-score-team">' + logoMarkup(result[side], 'line-score-logo') + '<span class="ls-abbr">' + escapeHtml(result[side].abbreviation) + '</span></span></th>' +
+                cols.map(function (c) { return c[0] === 'r' ? '<td class="total-runs">' + one[side] + '</td>' : '<td>' + boxText(avg[side].team, c[0]) + '</td>'; }).join('') + '</tr>';
+        }).join('');
+        if (summary) summary.innerHTML = '<strong>Predicted winner: ' + escapeHtml(winnerText(result, one)) + '</strong><span>Model spread: ' + escapeHtml(one.spread) + '</span><span>Projected total: ' + one.total + '</span>';
         renderPlayerBoxScore(result);
         setExportButtons(true);
     }
@@ -10551,14 +9962,15 @@
         var m = result.marketWin;
         function pct(x) { return Math.round(x * 100) + '%'; }
         function diff(model, market) { var d = (model - market) * 100; return (d >= 0 ? '+' : '') + d.toFixed(1); }
-        function row(name, model, market) {
-            return '<tr><th scope="row">' + escapeHtml(name) + '</th><td>' + pct(model) + '</td><td>' + pct(market) + '</td><td>' + diff(model, market) + '</td></tr>';
+        var one = onePrediction(result);
+        function row(name, model, market, shown) {
+            return '<tr><th scope="row">' + escapeHtml(name) + '</th><td>' + shown + '%' + '</td><td>' + pct(market) + '</td><td>' + diff(model, market) + '</td></tr>';
         }
         el.setAttribute('data-mvm-state', 'shown');
         el.innerHTML = '<div class="mvm-head">Model vs Market <span class="mvm-note">research context — not a betting edge</span></div>' +
             '<table class="mvm-table"><thead><tr><th>Team</th><th>Model</th><th>Market</th><th>Diff (pts)</th></tr></thead><tbody>' +
-            row(result.away.abbreviation, result.awayWin, m.awayPct) +
-            row(result.home.abbreviation, result.homeWin, m.homePct) +
+            row(result.away.abbreviation, result.awayWin, m.awayPct, one.win.away) +
+            row(result.home.abbreviation, result.homeWin, m.homePct, one.win.home) +
             '</tbody></table>' +
             '<div class="mvm-foot">' + escapeHtml(m.book) + ' no-vig moneyline snapshot. Simulation estimate only; no wager is implied or recommended.</div>';
     }
@@ -10735,14 +10147,13 @@
             setText('homeScoreBig', '--');
             setText('awayExpectedTile', 'Starter selected above');
             setText('homeExpectedTile', 'Starter selected above');
-            setText('keyExplanationValue', 'Select two teams, choose starting pitchers, then run the simulator to generate projected score, win probability, expected runs, confidence band, and full box score.');
+            setText('keyExplanationValue', 'Select two teams, choose starting pitchers, then run the simulator to see the projected score, predicted winner, win probability, model spread, projected total and projected box score.');
             var emptyCard = byId('resultCard');
             if (emptyCard) emptyCard.setAttribute('data-result-state', 'empty');
             setText('projectionNotice', 'Simulation-based estimate mode is ready. Select two teams and click Run Simulation.');
             renderComparison(null);
             renderInputStatus(null);
             renderNotes(null);
-            renderAggregate(null);
             renderBoxScore(null);
             renderBullpenPanels(null);
             state.postseasonResult = null;
@@ -10757,18 +10168,19 @@
         if (probabilityProjected) probabilityProjected.setAttribute('data-probability-state', 'projected');
         var resultCard = byId('resultCard');
         if (resultCard) resultCard.setAttribute('data-result-state', 'projected');
-        setText('winnerBadge', result.winner.name + ' ' + roundPct(result.winnerPct));
+        var one = onePrediction(result);
+        setText('winnerBadge', winnerText(result, one));
         setText('awayScoreLabel', result.away.name);
         setText('homeScoreLabel', result.home.name);
-        setText('awayScoreBig', result.projectedAwayScore);
-        setText('homeScoreBig', result.projectedHomeScore);
-        setText('awayExpectedTile', 'Expected runs ' + result.awayRuns);
-        setText('homeExpectedTile', 'Expected runs ' + result.homeRuns);
-        setText('keyExplanationValue', result.keyExplanation);
-        setText('projectedScoreValue', result.away.abbreviation + ' ' + result.awayRange[0] + '-' + result.awayRange[1] + ' / ' + result.home.abbreviation + ' ' + result.homeRange[0] + '-' + result.homeRange[1]);
-        setText('winProbabilityValue', result.winner.abbreviation + ' ' + roundPct(result.winnerPct));
-        setText('expectedRunsValue', result.away.abbreviation + ' ' + result.awayRuns + ' / ' + result.home.abbreviation + ' ' + result.homeRuns);
-        setText('totalRangeValue', result.totalRange[0] + '-' + result.totalRange[1]);
+        setText('awayScoreBig', one.away);
+        setText('homeScoreBig', one.home);
+        setText('awayExpectedTile', one.win.away + '% win probability');
+        setText('homeExpectedTile', one.win.home + '% win probability');
+        setText('keyExplanationValue', explanationText(result));
+        setText('projectedScoreValue', scoreText(result, one, ' / '));
+        setText('winProbabilityValue', one.winner ? result[one.winner].abbreviation + ' ' + one.win[one.winner] + '%' : 'Even');
+        setText('expectedRunsValue', one.spread);
+        setText('totalRangeValue', one.total);
         setText('runEnvironmentValue', result.runEnvironment);
         setText('simulationConfidenceValue', result.confidenceBand);
         setText('eraAdjustmentValue', result.eraAdjustment);
@@ -10780,17 +10192,16 @@
         renderModelVsMarket(result);
         setText('awayProbabilityLabel', result.away.name);
         setText('homeProbabilityLabel', result.home.name);
-        setText('awayProbabilityValue', roundPct(result.awayWin));
-        setText('homeProbabilityValue', roundPct(result.homeWin));
+        setText('awayProbabilityValue', one.win.away + '%');
+        setText('homeProbabilityValue', one.win.home + '%');
         var awayBar = byId('awayProbabilityBar');
         var homeBar = byId('homeProbabilityBar');
-        if (awayBar) awayBar.style.width = clamp(result.awayWin * 100, 2, 98) + '%';
-        if (homeBar) homeBar.style.width = clamp(result.homeWin * 100, 2, 98) + '%';
-        setText('projectionNotice', state.aggregate && state.aggregate.count > 1 ? 'Aggregate summary covers every game in this run. Latest Simulated Box Score is shown below for copy/save.' : (result.dataSourcesUsed.length ? 'Verified live inputs are included where listed. No SportsDataIO data, betting edge, or official record is created.' : 'Simulation-based estimate, not sportsbook odds or provider projection. No SportsDataIO data, betting edge, or official record is created.'));
+        if (awayBar) awayBar.style.width = clamp(one.win.away, 2, 98) + '%';
+        if (homeBar) homeBar.style.width = clamp(one.win.home, 2, 98) + '%';
+        setText('projectionNotice', result.dataSourcesUsed.length ? 'Verified live inputs are included where listed. No SportsDataIO data, betting edge, or official record is created.' : 'Simulation-based estimate, not sportsbook odds or provider projection. No SportsDataIO data, betting edge, or official record is created.');
         renderComparison(result);
         renderInputStatus(result);
         renderNotes(result);
-        renderAggregate(state.aggregate);
         renderBoxScore(result);
         renderBullpenPanels(result);
         // POSTSEASON_MODE_20261001 + SHARE_RESULT_20261001: additive panels.
@@ -10798,15 +10209,15 @@
             state.postseasonResult = null;
             renderPostseasonPanel(result, { fresh: true });
             ensureShareActions();
-            if (result.postseason && result.postseason.label) setText('winnerBadge', result.winner.name + ' ' + roundPct(result.winnerPct) + ' \u00b7 ' + (result.postseason.shortLabel || result.postseason.label));
+            if (result.postseason && result.postseason.label) setText('winnerBadge', winnerText(result, one) + ' \u00b7 ' + (result.postseason.shortLabel || result.postseason.label));
         } catch (e) { }
         /* SHARE_YOUR_TAKE_20260927: static/js/tmr-take.js places its composer after the result card. */
         try {
             document.dispatchEvent(new CustomEvent('tmr:sim-result', { detail: {
                 sport: 'mlb', away: { name: result.away.name, abbr: result.away.abbreviation },
                 home: { name: result.home.name, abbr: result.home.abbreviation },
-                away_wp: result.awayWin, home_wp: result.homeWin,
-                simulations: state.aggregate && state.aggregate.count > 1 ? state.aggregate.count : null,
+                away_wp: one.win.away / 100, home_wp: one.win.home / 100, winner: one.winner,
+                simulations: null,
                 anchor: resultCard
             } }));
         } catch (e) { }
@@ -10889,27 +10300,21 @@
             setLiveInputsForMatchup(away, home);
             renderPitcherOptions('away', away, state.activeLiveContext);
             renderPitcherOptions('home', home, state.activeLiveContext);
-            state.simulationCount = selectedSimulationCount();
-            var count = state.simulationCount;
-            var stamp = Date.now();
-            var results = [];
+            state.simulationCount = 1;
             // POSTSEASON_MODE_20261001: a live, unfinished postseason series between
             // these two clubs switches the engine into playoff mode for this game.
             var psSeries = postseasonContextFor(away, home);
             var psOpts = psSeries && !psSeries.isOver ? { postseason: postseasonGameOpts(psSeries) } : undefined;
             // SHARE_RESULT_20261001: a shared link's seed is used once, for the
-            // matchup it was shared for, on a single run.
+            // matchup it was shared for.
             var sharedSeed = null;
-            if (count === 1 && state.pendingShare && state.pendingShare.away === away.abbreviation && state.pendingShare.home === home.abbreviation) {
+            if (state.pendingShare && state.pendingShare.away === away.abbreviation && state.pendingShare.home === home.abbreviation) {
                 sharedSeed = state.pendingShare.seed;
                 state.pendingShare = null;
             }
-            for (var i = 0; i < count; i += 1) {
-                results.push(simulate(away, home, state.activeLiveContext, count === 1 ? (sharedSeed || 'single-' + stamp) : 'batch-' + stamp + '-' + i, count > 1, state.simWeatherCondition, psOpts));
-            }
-            results.forEach(function (r) { if (r) r.postseasonSeries = psSeries || null; });
-            state.aggregate = count > 1 ? buildAggregate(results, away, home) : null;
-            state.simulation = results[results.length - 1];
+            var sim = simulate(away, home, state.activeLiveContext, sharedSeed || 'single-' + Date.now(), false, state.simWeatherCondition, psOpts);
+            if (sim) sim.postseasonSeries = psSeries || null;
+            state.simulation = sim;
             state.restored = false;
             renderResult(state.simulation);
             saveLastResult();
@@ -10921,7 +10326,7 @@
     var LAST_KEY = 'tmr_mlb_last_v1';
     var LAST_KEPT = ['awayPool', 'homePool', 'awayTeamId', 'homeTeamId', 'awayPitcherId', 'homePitcherId', 'awayPitcherTouched', 'homePitcherTouched'];
     function keepResult() {
-        var keep = { at: Date.now(), sim: state.simulation, aggregate: state.aggregate || null, count: state.simulationCount || 1, sel: {} };
+        var keep = { at: Date.now(), sim: state.simulation, sel: {} };
         LAST_KEPT.forEach(function (k) { keep.sel[k] = state[k]; });
         keep.live = state.restored ? state.keptLive || null : keepLive(state.simulation);
         return keep;
@@ -10950,8 +10355,7 @@
     }
     function showKept(kept) {
         LAST_KEPT.forEach(function (k) { state[k] = kept.sel[k]; });
-        state.aggregate = kept.aggregate;
-        state.simulationCount = kept.count;
+        state.simulationCount = 1;
         state.simulation = kept.sim;
         state.restored = true;
         state.keptLive = kept.live || null;
@@ -11028,7 +10432,7 @@
             setText('projectionNotice', 'Run a simulation first. The box score appears automatically after a completed simulation.');
             return;
         }
-        var panel = state.aggregate && state.aggregate.count > 1 ? byId('aggregatePanel') : byId('boxScorePanel');
+        var panel = byId('boxScorePanel');
         if (!panel) return;
         if (typeof panel.scrollIntoView === 'function') {
             panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -11200,7 +10604,6 @@
         var awayPitcherSelect = byId('awayPitcherSelect');
         var homePitcherSelect = byId('homePitcherSelect');
         var run = byId('runSimulationButton');
-        var simulationCountSelect = byId('simulationCountSelect');
         var simWeatherSelect = byId('simWeatherSelect');
         if (simWeatherSelect) {
             simWeatherSelect.addEventListener('change', function () {
@@ -11241,7 +10644,6 @@
             renderResult(null);
         });
         if (run) run.addEventListener('click', runSimulation);
-        if (simulationCountSelect) simulationCountSelect.addEventListener('change', function () { state.simulationCount = selectedSimulationCount(); });
         var depthSelect = byId('simDepthSelect');
         if (depthSelect) {
             depthSelect.value = String(state.wpSamples || 2000);
@@ -11276,28 +10678,6 @@
         if (current) current.addEventListener('click', function () { switchMode('current'); });
         if (historical) historical.addEventListener('click', function () { switchMode('historical'); });
         if (mixed) mixed.addEventListener('click', function () { switchMode('mixed'); });
-        // PBP_PLAYBACK_20260725: the play-by-play controls live inside content
-        // that gets wholesale-replaced by renderPlayerBoxScore's innerHTML
-        // assignment on every simulation, so direct listeners on the buttons
-        // would be destroyed each time. Delegate from the STABLE container
-        // (bound once here, persists across re-renders) instead.
-        var pbpContainer = byId('playerBoxScoreContent');
-        if (pbpContainer) {
-            pbpContainer.addEventListener('click', function (e) {
-                var btn = e.target && e.target.closest && e.target.closest('[data-pbp-action]');
-                if (!btn) return;
-                e.preventDefault();
-                pbpPlaybackAction(btn.getAttribute('data-pbp-action'), pbpContainer);
-            });
-            pbpContainer.addEventListener('change', function (e) {
-                if (!e.target || !e.target.classList || !e.target.classList.contains('pbp-speed')) return;
-                pbpPlaybackState.speedMs = Number(e.target.value) || 1200;
-                if (pbpPlaybackState.playing) {
-                    clearInterval(pbpPlaybackState.timer);
-                    pbpPlaybackState.timer = setInterval(function () { pbpPlaybackTick(pbpContainer); }, pbpPlaybackState.speedMs);
-                }
-            });
-        }
     }
 
     function init() {
@@ -11342,6 +10722,7 @@
         simulate: simulate,
         simWeatherConditions: SIM_WEATHER_CONDITIONS,
         simWeatherByKey: simWeatherByKey,
+        onePrediction: onePrediction,
         boxScoreText: boxScoreText,
         copyBoxScore: copyBoxScore,
         saveBoxScore: saveBoxScore,

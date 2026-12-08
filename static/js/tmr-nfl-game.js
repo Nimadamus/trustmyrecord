@@ -1,6 +1,6 @@
 /* NFL game simulator finish, runs after the page app and tmr-sim-broadcast.js. Moves
    existing blocks only; it never changes a run or a number.
-   Order on the result: score, win chance, line score, team stats, then the pick,
+   Order on the result: projected score, win probability, then the pick,
    then the deep tabs. The first pick reminder sits under the result, so it cannot
    push the Simulate button down while the page loads. */
 (function (global) {
@@ -20,7 +20,7 @@
     var out = $('#result');
     var panel = out && $('#simConvertPanel', out);
     if (!panel) return;
-    var before = $('.bc-nflbox', out) || (($('#simTab_box', out) || panel).closest('.panel'));
+    var before = $('.bc-nflbox', out) || (($('#simTab_proj', out) || panel).closest('.panel'));
     if (!before || before === panel || before.parentNode !== out) return;
     var next = $('#simNextGames', out);
     if (panel.nextElementSibling !== before && !(next && next.nextElementSibling === before)) {

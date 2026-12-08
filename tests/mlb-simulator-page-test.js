@@ -70,7 +70,7 @@ assert(/id="boxScorePanel"/.test(html), 'box score panel is present');
 assert(/id="projectionEmptyState"/.test(html), 'pre-run projection empty state is present');
 assert(/Copy Box Score/.test(html), 'copy box score action is present');
 assert(/Save Box Score/.test(html), 'save box score action is present');
-assert(/Player Box Score/.test(html), 'player box score is labeled as player output backed by roster names');
+assert(/Projected Player Lines/.test(html), 'player lines are labeled as projected');
 assert(!/ARI CF \(modeled\)|ATL CF \(modeled\)|Reliever A \(modeled\)|Reliever B \(modeled\)/.test(script + html), 'player box score does not use fake modeled player labels');
 assert(/Select two teams, choose starting pitchers, then run the simulator/.test(html), 'pre-run state uses a single polished instruction panel');
 assert(/Choose starters/.test(html), 'starter-dependent empty state is polished');
@@ -102,8 +102,7 @@ const elementIds = [
   'awayProbabilityValue','homeProbabilityValue','awayProbabilityBar','homeProbabilityBar','projectionNotice',
   'comparisonGrid','inputSummary','matchupNotes','boxScorePanel','boxScoreTitle','boxScoreBody',
   'boxScoreSummary','copyBoxScoreButton','saveBoxScoreButton','playerBoxScorePanel','playerBoxScoreContent',
-  'projectionEmptyState','probabilityLab','viewBoxScoreLink','viewBoxScoreControl','simulationCountSelect',
-  'aggregatePanel','aggregateSummaryGrid','aggregateSummaryText'
+  'projectionEmptyState','probabilityLab','viewBoxScoreLink','viewBoxScoreControl'
 ];
 
 let savedDownload = null;
@@ -601,26 +600,23 @@ async function flushAsync() {
   assert(/%/.test(elements.winProbabilityValue.textContent), 'estimated win percentage renders after simulation');
   assert.strictEqual(elements.boxScorePanel.getAttribute('data-box-score-state'), 'projected', 'box score panel renders after simulation');
   assert(/<tr/.test(elements.boxScoreBody.innerHTML), 'box score table rows render after simulation');
-  assert(/Final/.test(elements.boxScoreTitle.textContent), 'box score title includes final score');
+  assert(!/Final/.test(elements.boxScoreTitle.textContent), 'box score title does not claim a final');
   assert.strictEqual(elements.copyBoxScoreButton.disabled, false, 'copy box score button enables after simulation');
   assert.strictEqual(elements.saveBoxScoreButton.disabled, false, 'save box score button enables after simulation');
-  assert(/Lineup unavailable\. Verified roster data could not be loaded\./.test(elements.playerBoxScoreContent.innerHTML), 'network-unavailable path labels roster limitation clearly');
+  assert(!/bx-slot|unavailable/i.test(elements.playerBoxScoreContent.innerHTML), 'without verified rosters the batting tables are simply left out');
   const fallbackBox = simulator.state.simulation.boxScore;
   assert.strictEqual(fallbackBox.away.innings.reduce((total, value) => total + value, 0), fallbackBox.away.runs, 'away inning totals equal away final score');
   assert.strictEqual(fallbackBox.home.innings.reduce((total, value) => total + value, 0), fallbackBox.home.runs, 'home inning totals equal home final score');
   assert(fallbackBox.away.runs <= 20 && fallbackBox.home.runs <= 20, 'box score caps individual scores at baseball range');
   assert(fallbackBox.away.runs + fallbackBox.home.runs <= 30, 'box score caps combined scores at baseball range');
   const fallbackText = simulator.boxScoreText(simulator.state.simulation);
-  assert(/TrustMyRecord MLB Simulator Box Score/.test(fallbackText), 'readable box score export text is generated');
+  assert(/TrustMyRecord MLB Simulator Projected Box Score/.test(fallbackText), 'readable box score export text is generated');
   assert(/Starting Pitchers:/.test(fallbackText), 'box score export includes starting pitchers');
-  // A simulated game can go to extras, and the line score then carries a
-  // column per extra inning - so pinning exactly nine made this depend on
-  // the dice. Require the regulation nine and allow any extras after them.
-  assert(/Team\s+1 2 3 4 5 6 7 8 9(?: \d+)* \| R H E/.test(fallbackText),
-    'box score export includes inning header');
+  assert(/Projected score:/.test(fallbackText) && !/Simulated final|1 2 3 4 5 6 7 8 9/.test(fallbackText),
+    'box score export carries the one projection and no sampled line score');
   simulator.copyBoxScore();
   await flushAsync();
-  assert(/TrustMyRecord MLB Simulator Box Score/.test(clipboardText), 'copy box score writes readable export text');
+  assert(/TrustMyRecord MLB Simulator Projected Box Score/.test(clipboardText), 'copy box score writes readable export text');
   simulator.saveBoxScore();
   assert(/^trustmyrecord-mlb-simulator-box-score-.*-\d{4}-\d{2}-\d{2}\.txt$/.test(savedDownload), 'save box score uses clean dated filename');
   assert(/Starting pitchers/.test(elements.inputSummary.innerHTML), 'output includes selected starters row');
@@ -639,10 +635,14 @@ async function flushAsync() {
   await rostered.simulator.runSimulation();
   assert(/Corbin Carroll|Ketel Marte|Geraldo Perdomo/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'current matchup renders verified Arizona hitter names');
   assert(/Michael Harris II|Ronald Acuna Jr\.|Matt Olson|Ozzie Albies/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'current matchup renders verified Atlanta hitter names');
-  assert(/Ketel Marte[\s\S]*Corbin Carroll[\s\S]*Josh Naylor/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'current matchup uses official recent Arizona batting order instead of generic position sorting');
-  assert(/Ronald Acuna Jr\.[\s\S]*Ozzie Albies[\s\S]*Austin Riley/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'current matchup uses official recent Atlanta batting order instead of generic position sorting');
-  assert(/Eduardo Rodriguez|Brandon Pfaadt|Kevin Ginkel|Ryan Thompson/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'current matchup renders Arizona pitcher names');
-  assert(/Bryce Elder|Aaron Bummer|Raisel Iglesias/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'current matchup renders Atlanta pitcher names');
+  ['away', 'home'].forEach((side) => {
+    const ran = rostered.simulator.state.simulation.boxScore.players[side].batters.map((b) => b.name.replace(/ \([^)]*\)$/, ''));
+    const at = ran.map((name) => rostered.elements.playerBoxScoreContent.innerHTML.indexOf('>' + name + '<'));
+    assert(at.every((i, n) => i > 0 && (!n || i > at[n - 1])), side + ' projected lines follow the batting order the engine ran: ' + ran);
+  });
+  ['awayPitcher', 'homePitcher'].forEach((key) => {
+    assert(rostered.elements.playerBoxScoreContent.innerHTML.includes(rostered.simulator.state.simulation[key].name), 'projected pitching lines name the ' + key);
+  });
   // The single literal this used to pin was replaced by a four-way label set
   // (LINEUP_LABELS: confirmed / posted / recent / roster) when today's lineups
   // landed. Requiring one of the four is stronger than the old pin: it still
@@ -656,23 +656,8 @@ async function flushAsync() {
   assert(LINEUP_SOURCE_LABELS.some((label) => rostered.elements.playerBoxScoreContent.innerHTML.includes(label)),
     'current matchup labels MLB lineup and roster sources');
   assert(!/Verified ESPN team roster endpoint|ESPN roster endpoint|Jose Fernandez|Jorge Mateo|Dominic Smith|Kyle Farmer|Mike Yastrzemski/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'current matchup does not render ESPN/stale wrong-team roster names');
-  assert(/Simulation output from TrustMyRecord/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'box score keeps the top simulation disclaimer');
-  assert(/Pitching &amp; Game Notes/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'box score renders clean pitching and game notes');
-  assert(/Pitches-strikes/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'pitching notes include pitches-strikes');
-  assert(/Groundouts-flyouts/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'pitching notes include groundouts-flyouts');
-  assert(/Batters faced/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'pitching notes include batters faced');
-  // Conditional row: inheritedRunnersLine() returns null when no reliever
-  // inherited a runner (`if (!ir) return null;`), which is a perfectly normal
-  // game, so demanding it unconditionally made this suite depend on the dice.
-  // Require the shape whenever the row IS rendered - both clubs, an ir-irs
-  // pair each - which is what would actually break if the accounting broke.
-  const inheritedRow = rostered.elements.playerBoxScoreContent.innerHTML
-    .match(/Inherited runners-scored[^<]*<[^>]*>([^<]*)/);
-  if (inheritedRow) {
-    const inheritedValue = inheritedRow[1].trim();
-    assert(/^[A-Z]{2,3} \d+-\d+; [A-Z]{2,3} \d+-\d+$/.test(inheritedValue),
-      'inherited runners-scored reports an ir-irs pair for both clubs: ' + JSON.stringify(inheritedValue));
-  }
+  assert(/Projected player lines from TrustMyRecord/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'box score keeps the top simulation disclaimer');
+  assert(!/Game Notes|Inherited runners|Pitches-strikes/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'no single game detail competes with the projection');
   assert(!/Not verified for simulated output|Simulated neutral MLB environment|Simulated run time|Not used in this simulation|0 simulated|ABS Challenge|Umpires|Attendance|Venue|First pitch/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'pitching notes omit placeholder metadata and unused ABS lines');
   assert(!/Nolan Arenado/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'Arizona box score blocks reported wrong-team Nolan Arenado row');
   assert(!/Lineup Slot|Pitching Slot|Simulation Slot Lines|simulation slot -/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'current roster-backed box score does not show generic slot labels');

@@ -1,12 +1,15 @@
 // SIM_SHARE_SHORTLINK_20261206: what a short result link stores and how it is checked.
 // Pure: no database and no network, so the same file runs in the Worker and in the tests.
 //
-// A saved result is { v, card, state }. `card` is the preview (teams, score, win
-// probability, projections). `state` is the finished result the simulator page drew,
+// A saved result is { v, card, state }. `card` is the preview. A v 2 game carries `one`, the
+// prediction it was shared with; a v 1 game is shown the way it was when it was shared (v1.js
+// and static/share-v1). `state` is the finished result the simulator page drew,
 // so opening the link shows that result again without running the engine.
 // Anyone can send one, so every string in it is cleaned before it is stored.
 import { TEAMS } from './teams.js';
-import { LABEL, teamOf, percents } from './card.js';
+import { LABEL, teamOf } from './card.js';
+import { prediction } from './predict.js';
+import { metaText as metaTextV1 } from './v1.js';
 
 export const SITE = 'https://trustmyrecord.com';
 export const MAX_BODY = 1500000;
@@ -97,8 +100,10 @@ export function cleanCard(c) {
     const [pa, ph, total] = whole ? dp.map((s) => s && s.replace(/\.0$/, '')) : dp;
     // Never print two team scores beside a total they do not add up to.
     const adds = pa != null && ph != null && (total == null || Math.abs(Number(pa) + Number(ph) - Number(total)) <= 0.5);
+    const margin = numIn(c.margin, -200, 200);
     return { kind: 'game', sport, title: `${away.name} at ${home.name}`, away, home,
-      projected: adds ? { away: pa, home: ph } : null, projTotal: total };
+      projected: adds ? { away: pa, home: ph } : null, projTotal: total,
+      ...(margin == null ? {} : { margin: Number(margin.toFixed(1)) }) };
   }
   if (c.kind !== 'season' && c.kind !== 'playoff') return null;
   const rows = (Array.isArray(c.rows) ? c.rows : []).slice(0, 32).map((r) => {
@@ -132,15 +137,14 @@ export const boardWord = (card) => card.picks ? (card.kind === 'playoff' ? 'Brac
 export function metaText(card) {
   const sport = LABEL[String(card.sport || '').toLowerCase()] || '';
   if (card.kind === 'game' && card.away && card.home) {
-    const a = teamOf(card.sport, card.away), h = teamOf(card.sport, card.home), p = percents(card);
-    const scored = card.away.score != null && card.home.score != null;
-    const title = scored ? `Simulated final: ${a.nick} ${card.away.score}, ${h.nick} ${card.home.score} | ${sport} Matchup Prediction` : `${a.nick} at ${h.nick} | ${sport} Matchup Prediction`;
-    const bits = [];
-    if (p) bits.push(`Win probability: ${a.nick} ${p.away}%, ${h.nick} ${p.home}%.`);
-    const j = card.projected;
-    if (j && j.away != null && j.home != null) bits.push(`Average projection: ${a.nick} ${j.away}, ${h.nick} ${j.home}${card.projTotal ? `, total ${card.projTotal}` : ''}.`);
-    else if (card.projTotal) bits.push(`Average projected total: ${card.projTotal}.`);
-    bits.push('Full simulated box score on TrustMyRecord.');
+    if (!card.one) return metaTextV1(card);
+    const a = teamOf(card.sport, card.away), h = teamOf(card.sport, card.home), p = prediction(card);
+    const title = `${p.away != null ? `Projected score: ${a.nick} ${p.away}, ${h.nick} ${p.home}` : `${a.nick} at ${h.nick}`} | ${sport} Matchup Prediction`;
+    const lead = p.winner === 'home' ? h : a, bits = [];
+    if (p.winner) bits.push(`Predicted winner: ${lead.nick}${p.win ? `, ${p.win[p.winner]}% win probability` : ''}.`);
+    if (p.margin != null) bits.push(`Model spread: ${p.margin ? `${lead.abbr} -${p.margin}` : "Pick'em"}.`);
+    if (p.total != null) bits.push(`Projected total: ${p.total}.`);
+    bits.push('See the full projection on TrustMyRecord.');
     return { title, description: bits.join(' ') };
   }
   const what = `${sport} ${card.kind === 'playoff' ? 'Playoff' : 'Season'} ${boardWord(card)}`;

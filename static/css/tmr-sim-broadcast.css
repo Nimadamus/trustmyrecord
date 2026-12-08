@@ -144,40 +144,25 @@ html.simbc .sb[data-bc] .sb-mid{grid-row:1;align-self:center;padding:0 10px;text
 html.simbc .sb[data-bc] .sb-status{display:inline-block;padding:6px 13px;border-radius:7px;background:var(--bc-blue);color:#fff;font:800 1.15rem/1 var(--bc-display);letter-spacing:.1em;text-transform:uppercase}
 html.simbc .sb[data-bc] .sb-sub{margin:7px auto 0;font:600 .84rem/1.15 var(--bc-display);letter-spacing:.04em;color:var(--bc-mut);white-space:normal;max-width:124px}
 html.simbc .sb[data-bc] .sb-line{grid-row:2;grid-column:1/-1;margin:0;padding:0;background:rgba(3,8,18,.55);border-top:1px solid rgba(47,224,255,.2)}
-html.simbc .sb[data-bc] .sb-line table,.bc-line table{width:100%;font-family:var(--bc-display);font-size:1.25rem;border-collapse:collapse}
-html.simbc .sb[data-bc] .sb-line th,.bc-line th{padding:8px 12px;font-size:.9rem;font-weight:800;letter-spacing:.12em;color:var(--bc-cyan);text-align:center}
-html.simbc .sb[data-bc] .sb-line td,.bc-line td{padding:7px 12px;text-align:center;font-weight:700;color:var(--bc-mut);font-variant-numeric:tabular-nums}
-html.simbc .sb[data-bc] .sb-line td.name,html.simbc .sb[data-bc] .sb-line th:first-child,.bc-line td.name{text-align:left;padding-left:18px;letter-spacing:.08em;color:var(--bc-ink)}
+html.simbc .sb[data-bc] .sb-line table{width:100%;font-family:var(--bc-display);font-size:1.25rem;border-collapse:collapse}
+html.simbc .sb[data-bc] .sb-line th{padding:8px 12px;font-size:.9rem;font-weight:800;letter-spacing:.12em;color:var(--bc-cyan);text-align:center}
+html.simbc .sb[data-bc] .sb-line td{padding:7px 12px;text-align:center;font-weight:700;color:var(--bc-mut);font-variant-numeric:tabular-nums}
+html.simbc .sb[data-bc] .sb-line td.name,html.simbc .sb[data-bc] .sb-line th:first-child{text-align:left;padding-left:18px;letter-spacing:.08em;color:var(--bc-ink)}
 html.simbc .sb[data-bc] .sb-line tr.won td{color:#fff}
-html.simbc .sb[data-bc] .sb-line .tot,.bc-line .tot{background:rgba(31,143,255,.2);color:#fff;font-weight:800;width:70px}
+html.simbc .sb[data-bc] .sb-line .tot{background:rgba(31,143,255,.2);color:#fff;font-weight:800;width:70px}
+html.simbc .sb[data-bc] .sb-share{padding-bottom:14px}
 html.simbc .sb[data-bc] .sb-foot{grid-row:3;grid-column:1/-1;margin:0;padding:7px 18px;border-top:1px solid rgba(120,160,220,.14);font-size:.72rem;color:#93a5c0}
 
 /* ---- result: bands and cards ---- */
-.bc-odds,.bc-compare,.bc-line,.bc-high{margin:12px 0 0}
-.bc-odds,.bc-compare,.bc-line{padding:14px 16px;border:1px solid var(--bc-line);border-radius:14px;background:var(--bc-panel);overflow:hidden}
-.bc-line{padding:10px 0 6px}
-.bc-line .bc-cap{padding:0 16px 4px;margin:0;text-align:left}
+.bc-odds{margin:12px 0 0}
+.bc-odds{padding:14px 16px;border:1px solid var(--bc-line);border-radius:14px;background:var(--bc-panel);overflow:hidden}
 .bc-cap{margin-top:8px;text-align:center;font:600 .9rem/1.15 var(--bc-display);letter-spacing:.05em;color:var(--bc-mut)}
 .bc-odds-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
 .bc-odds-row .pc{font:800 2.3rem/1 var(--bc-display);color:#fff;font-variant-numeric:tabular-nums}
-.bc-odds .bar,.bc-compare .bar{display:flex;gap:2px;border-radius:99px;overflow:hidden;background:#071226}
+.bc-odds .bar{display:flex;gap:2px;border-radius:99px;overflow:hidden;background:#071226}
 .bc-odds .bar{height:12px}
-.bc-odds .bar .a,.bc-compare .bar .a{background:var(--away)}
-.bc-odds .bar .h,.bc-compare .bar .h{background:var(--home)}
-.bc-cmp{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center;padding:5px 0}
-.bc-cmp .v{font:800 1.4rem/1 var(--bc-display);color:#fff;font-variant-numeric:tabular-nums}
-.bc-cmp .v:last-child{text-align:right}
-.bc-cmp .lb{text-align:center;font:700 .84rem/1 var(--bc-display);letter-spacing:.12em;text-transform:uppercase;color:var(--bc-mut);margin-bottom:5px}
-.bc-compare .bar{height:6px}
-.bc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.bc-card{padding:14px;border:1px solid var(--bc-line);border-radius:14px;background:var(--bc-panel);text-align:center}
-.bc-card .n{font:800 2.4rem/1 var(--bc-display);color:#fff;font-variant-numeric:tabular-nums}
-.bc-card .l{margin-top:5px;font:700 .82rem/1 var(--bc-display);letter-spacing:.12em;text-transform:uppercase;color:var(--bc-mut)}
-.bc-moments{list-style:none;margin:10px 0 0;padding:0}
-.bc-moments li{display:grid;grid-template-columns:82px 48px minmax(0,1fr);gap:8px;align-items:baseline;padding:8px 2px;border-bottom:1px solid rgba(130,175,240,.12);font:600 1.02rem/1.2 var(--bc-display);color:var(--bc-ink)}
-.bc-moments li:last-child{border-bottom:0}
-.bc-moments .w{color:var(--bc-cyan);font-size:.9rem;letter-spacing:.05em;font-variant-numeric:tabular-nums}
-.bc-moments b{letter-spacing:.06em}
+.bc-odds .bar .a{background:var(--away)}
+.bc-odds .bar .h{background:var(--home)}
 .bc-after{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 2px}
 .bc-after button{min-height:48px;padding:10px 24px;border-radius:12px;cursor:pointer;font:800 1.1rem/1 var(--bc-display);letter-spacing:.08em;text-transform:uppercase}
 .bc-again{border:0;color:#04121f;background:var(--bc-grad)}
@@ -297,11 +282,9 @@ html.simbc-run .sa-head h1{font-family:var(--bc-display);text-transform:uppercas
   html.simbc .sb[data-bc] .sb-score{font-size:4.4rem}
   html.simbc .sb[data-bc] .sb-line{grid-row:3}
   html.simbc .sb[data-bc] .sb-foot{grid-row:4}
-  html.simbc .sb[data-bc] .sb-line table,.bc-line table{font-size:1.12rem}
-  html.simbc .sb[data-bc] .sb-line th,html.simbc .sb[data-bc] .sb-line td,.bc-line th,.bc-line td{padding:6px 5px}
-  .bc-cmp{grid-template-columns:52px 1fr 52px}
+  html.simbc .sb[data-bc] .sb-line table{font-size:1.12rem}
+  html.simbc .sb[data-bc] .sb-line th,html.simbc .sb[data-bc] .sb-line td{padding:6px 5px}
   .bc-odds-row .pc{font-size:1.9rem}
-  .bc-moments li{grid-template-columns:64px 40px minmax(0,1fr);font-size:.96rem}
   .bc-after button{flex:1 1 140px}
 }
 @media print{

@@ -25,7 +25,7 @@
   if (FLAGS.conversionPanel === false) return;
 
   var API_BASE_ENDPOINT = '/mlb-simulator-save';
-  var FIELD_IDS = ['awayPoolSelect', 'awayTeamSelect', 'awayPitcherSelect', 'homePoolSelect', 'homeTeamSelect', 'homePitcherSelect', 'simWeatherSelect', 'simulationCountSelect', 'simDepthSelect'];
+  var FIELD_IDS = ['awayPoolSelect', 'awayTeamSelect', 'awayPitcherSelect', 'homePoolSelect', 'homeTeamSelect', 'homePitcherSelect', 'simWeatherSelect', 'simDepthSelect'];
   // MLB_SAVED_SETTINGS_20260913: saved since this date. Older saves do not have them.
   var SETTING_IDS = ['simDepthSelect'];
   var MODE_BUTTON_IDS = { current: 'currentModeButton', historical: 'historicalModeButton', mixed: 'mixedModeButton' };
@@ -80,9 +80,10 @@
       awayTeam: txt('awayHeaderName'), homeTeam: txt('homeHeaderName'),
       awayScore: txt('awayScoreBig'), homeScore: txt('homeScoreBig'),
       projectedScore: txt('projectedScoreValue'), winProbability: txt('winProbabilityValue'),
-      expectedRuns: txt('expectedRunsValue'), totalRange: txt('totalRangeValue'),
+      expectedRuns: txt('projectedScoreValue'), totalRange: txt('totalRangeValue'),
       runEnvironment: txt('runEnvironmentValue'), confidence: txt('simulationConfidenceValue'),
-      simulationMode: txt('simulationModeValue'), dataMode: txt('dataModeValue')
+      simulationMode: txt('simulationModeValue'), dataMode: txt('dataModeValue'),
+      scoreKind: 'projected'
     };
   }
 
@@ -114,7 +115,7 @@
           if (el && inputs[id] !== undefined) { el.value = inputs[id]; fire(el, 'change'); }
         });
         setTimeout(function () {
-          ['awayPitcherSelect', 'homePitcherSelect', 'simWeatherSelect', 'simulationCountSelect'].concat(SETTING_IDS).forEach(function (id) {
+          ['awayPitcherSelect', 'homePitcherSelect', 'simWeatherSelect'].concat(SETTING_IDS).forEach(function (id) {
             var el = qs(id);
             if (el && inputs[id] !== undefined) { el.value = inputs[id]; fire(el, 'change'); }
           });
@@ -349,7 +350,10 @@
     var r = saved.summarized_result || {};
     var e = escHtml;
     var bannerHtml = opts && opts.banner ? '<div class="simc-banner">' + opts.banner + '</div>' : '';
-    // SAVED_SIMS_REDESIGN_20260913: every MLB save's awayScore/homeScore is the
+    // SIM_ONE_PREDICTION_20261207: saves from then on hold the one projected score. An older save
+    // keeps the result it was saved with.
+    var projected = r.scoreKind === 'projected';
+    // SAVED_SIMS_REDESIGN_20260913: every older MLB save's awayScore/homeScore is the
     // one simulated game from its box score; expectedRuns is the run average.
     // Label both so neither is mistaken for the other.
     var hasScore = r.awayScore != null && r.awayScore !== '' && r.awayScore !== '--';
@@ -369,13 +373,13 @@
       (hasScore
         ? '<div class="simc-score"><div class="simc-team' + cls(a, h) + '"><span>' + e(r.awayTeam || 'Away') + '</span><b>' + e(r.awayScore) + '</b></div>' +
           '<div class="simc-team' + cls(h, a) + '"><span>' + e(r.homeTeam || 'Home') + '</span><b>' + e(r.homeScore) + '</b></div></div>' +
-          '<div class="simc-kind">Simulated final score</div>'
+          '<div class="simc-kind">' + (projected ? 'Projected score' : 'Simulated final score') + '</div>'
         : '<div>' + e(r.awayTeam || 'Away') + ' at ' + e(r.homeTeam || 'Home') + '</div>') +
       lineHtml +
-      (r.expectedRuns ? '<div>Expected runs (average): ' + e(r.expectedRuns) + '</div>' : '') +
+      (r.expectedRuns && !projected ? '<div>Expected runs (average): ' + e(r.expectedRuns) + '</div>' : '') +
       (r.winProbability ? '<div>Win probability: ' + e(r.winProbability) + '</div>' : '') +
       '<div class="simc-note">' + (saved.created_at ? 'Saved ' + e(new Date(saved.created_at).toLocaleString()) + '. ' : '') +
-      (hasScore ? 'This is the simulated game you saved.' : '') + '</div>' +
+      (!hasScore ? '' : projected ? 'This is the projection you saved.' : 'This is the simulated game you saved.') + '</div>' +
       '</div>' +
       '<div class="simc-row" style="margin-top:14px;"><button type="button" class="simc-btn primary" id="simcRerunBtn">Run again with current data</button>' +
       '<a class="simc-btn secondary" href="/sports-simulators/saved/">My Saved Simulations</a></div>';

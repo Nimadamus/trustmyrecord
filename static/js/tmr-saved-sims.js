@@ -12,6 +12,8 @@
  *     and nothing here invents a single game for them.
  *   - NFL rows saved after it carry scoreKind:'simulated' plus the average in
  *     projectedAwayScore/projectedHomeScore, and are labelled accordingly.
+ *   - SIM_ONE_PREDICTION_20261207: rows saved from then on carry scoreKind:'projected' and the
+ *     one projected score in awayScore/homeScore. Older rows keep the result they were saved with.
  */
 (function () {
     'use strict';
@@ -169,14 +171,15 @@
             away: teamInfo(sport, r.awayTeam, inp.awayTeamSelect, r.awayAbbr, r.awayLogo),
             home: teamInfo(sport, r.homeTeam, inp.homeTeamSelect, r.homeAbbr, r.homeLogo),
             created: saved.created_at, rerun: saved.last_rerun_at,
-            sims: num(r.simulations) || (sport === 'mlb' ? num(inp.simulationCountSelect) : null),
             score: null, stats: [], chips: []
         };
         m.defaultName = m.away.name + ' @ ' + m.home.name;
         m.customName = (saved.name && saved.name.trim() && saved.name.trim() !== m.defaultName) ? saved.name.trim() : '';
         m.winProb = winProbability(m, r);
 
-        if (sport === 'nfl' || sport === 'nba' || sport === 'nhl') {
+        if (r.scoreKind === 'projected') {
+            if (num(r.awayScore) !== null && num(r.homeScore) !== null) m.score = { away: num(r.awayScore), home: num(r.homeScore), kind: 'projected' };
+        } else if (sport === 'nfl' || sport === 'nba' || sport === 'nhl') {
             if (r.scoreKind === 'simulated' && num(r.simulatedAwayScore) !== null) {
                 m.score = { away: num(r.simulatedAwayScore), home: num(r.simulatedHomeScore), kind: 'simulated', ot: !!r.simulatedOt };
                 if (num(r.projectedAwayScore) !== null && num(r.projectedHomeScore) !== null) {
@@ -224,6 +227,7 @@
     function scoreLabel(m) {
         if (!m.score) return 'Score not saved';
         if (m.score.kind === 'simulated') return 'This run' + (m.score.ot ? ' · overtime' : '');
+        if (m.score.kind === 'projected') return 'Projected score';
         if (m.score.kind === 'average') return 'Model average';
         return 'Saved score';
     }
@@ -237,7 +241,7 @@
         }
         return '<div class="' + cls + '">' + logoHtml(t) +
             '<span class="ss-tname">' + esc(t.name) + '<small>' + (side === 'away' ? 'Away' : 'Home') + '</small></span>' +
-            '<span class="ss-pts">' + (won ? '<span class="ss-sr">Winner, </span>' : '') + (pts === null || pts === undefined ? '&ndash;' : esc(pts)) + '</span></div>';
+            '<span class="ss-pts">' + (won ? '<span class="ss-sr">' + (s.kind === 'projected' ? 'Predicted winner, ' : 'Winner, ') + '</span>' : '') + (pts === null || pts === undefined ? '&ndash;' : esc(pts)) + '</span></div>';
     }
 
     function cardHtml(m) {

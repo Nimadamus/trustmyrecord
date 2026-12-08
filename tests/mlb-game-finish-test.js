@@ -13,12 +13,12 @@ const css = read('static/css/tmr-mlb-game.css');
 const cta = read('static/js/sim-run-cta.js');
 
 assert(hub.includes('/static/js/tmr-mlb-game.js') && hub.includes('/static/css/tmr-mlb-game.css'), 'finish layer loads on the hub');
-assert(hub.includes('Simulation depth') && hub.includes('Box scores to play'), 'the two controls say what they do');
+assert(!hub.includes('Box scores to play') && !hub.includes('simulationCountSelect'), 'one result per simulation, no box score count');
 assert(!/resultShowing = [^;]*realButtonInView/.test(cta), 'sticky run bar stays away once a result is showing');
 assert(/saveLastResult\(\);\s*return state\.simulation;/.test(engine), 'a finished run is kept for refresh and Back');
 assert(/if \(state\.pendingShare/.test(engine.slice(engine.indexOf('function restoreLastResult'))), 'a shared link beats a kept result');
 assert(!/runSimulation\(\)/.test(engine.slice(engine.indexOf('function restoreLastResult'), engine.indexOf('function copyBoxScore'))), 'restoring never starts a run');
 assert(/#tmr-fp-reminder/.test(finish) && /#tmr-fp-reminder:not\(\.bc-afterbox \*\)\{display:none\}/.test(css), 'first pick reminder cannot push the tool');
-assert(/\.bc-tally/.test(css) && /box scores played/.test(finish), 'multi game runs show their tally');
+assert(!/bc-tally/.test(css + finish) && !/box scores played/.test(finish), 'one projection, no tally of separate games');
 assert(/-webkit-text-fill-color:var\(--bc-ink\)/.test(css), 'team abbreviations stay readable on the dark board');
 console.log('mlb-game-finish-test: ok');

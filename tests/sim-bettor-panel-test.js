@@ -36,7 +36,7 @@ const ta = a.textContent;
 assert.ok(/Market anchored/.test(ta), 'anchored badge');
 assert.ok(/DraftKings/.test(ta), 'names the book');
 assert.ok(/Moneyline/.test(ta) && /Spread/.test(ta) && /Total/.test(ta), 'three markets');
-assert.ok(/Independent model, before the book line/.test(ta), 'independent number shown beside the anchored one');
+assert.ok(!/before the book line/.test(ta), 'one set of win probabilities, no second number beside it');
 assert.ok(!/\bedge\b/i.test(ta.replace(/not an edge/i, '')), 'never claims an edge');
 const bet = S.nba.projection.betting;
 assert.ok(ta.includes((Math.round(bet.moneyline.book_novig_home_prob * 1000) / 10).toFixed(1) + '%'), 'book no-vig printed');

@@ -12,7 +12,7 @@
      Homepage:   TMRTake.dock()                  fixed dock, logged-in only
      Simulator:  document.dispatchEvent(new CustomEvent('tmr:sim-result', {
                    detail: { sport, away: {name, abbr}, home: {name, abbr},
-                             away_wp, home_wp, simulations, anchor } }))
+                             away_wp, home_wp, winner, simulations, anchor } }))
                  -> an inline composer is placed right after `anchor`.
      Anywhere:   TMRTake.mount(el, context)
                  context = { source, sport, team, label, game_id, url,
@@ -726,7 +726,7 @@
     var d = (e && e.detail) || {};
     if (!d.away || !d.home) return;
     var awayWp = Number(d.away_wp), homeWp = Number(d.home_wp);
-    var homeFav = !(awayWp > homeWp);
+    var homeFav = d.winner ? d.winner === 'home' : !(awayWp > homeWp);
     var fav = homeFav ? d.home : d.away;
     var sport = d.sport ? String(d.sport).toUpperCase() : null;
     var ctx = {

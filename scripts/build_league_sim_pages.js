@@ -840,7 +840,7 @@ function weekBlock(sport, inputs, result) {
   </section>
   <section class="panel" id="weekQuestions">
     <h2>Who will win this week's ${L.label} games?</h2>
-    <p>Straight from the simulator's numbers. Pick any of these games in the simulator at the top of this page to play it out with a full box score.</p>
+    <p>Straight from the simulator's numbers. Pick any of these games in the simulator at the top of this page for its projected score and box score.</p>
     ${asks}
   </section>
   ${leaders.length ? `<section class="panel" id="projectedLeaders">
@@ -900,7 +900,7 @@ function hubBlock(sport, inputs, rivalries, result) {
   </style>
   ${cards ? `<section class="panel" id="todaysGames">
     <h2>Next ${L.label} games: ${esc(day)}</h2>
-    <p>${slateNote(sport, inputs, games)} Choose the game in the simulator above to play it out with a full box score.</p>
+    <p>${slateNote(sport, inputs, games)} Choose the game in the simulator above for its projected score and box score.</p>
     <div class="lsimh-games">${cards}</div>
   </section>` : ''}
   ${result ? weekBlock(sport, inputs, result) : ''}

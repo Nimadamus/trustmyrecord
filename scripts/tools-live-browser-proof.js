@@ -230,7 +230,6 @@ async function verifyMlbSimulator(page) {
   if (pitcherState.home.disabled || pitcherState.home.optionCount < 1 || pitcherState.home.unavailable) {
     throw new Error(`Home pitcher dropdown is not populated: ${JSON.stringify(pitcherState.home)}`);
   }
-  await setHiddenSelect(page, '#simulationCountSelect', '10');
   await page.click('#runSimulationButton');
   await page.waitForFunction(() => document.querySelector('#projectionShell')?.getAttribute('data-projection-state') === 'projected', null, { timeout: 30000 });
 

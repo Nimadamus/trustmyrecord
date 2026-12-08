@@ -297,108 +297,39 @@
 
   /* ---------- shared result pieces --------------------------------------- */
 
-  function countUp(node, to) {
-    if (calm || !isFinite(to) || to <= 0) { node.textContent = String(to); return; }
+  /* Counts up to the score already printed, decimals kept, and ends on that exact text. */
+  function countUp(node) {
+    var text = node.textContent;
+    var to = Number(text);
+    if (calm || !text || !isFinite(to) || to <= 0) return;
+    var places = (text.split('.')[1] || '').length;
     var t0 = null;
     function step(t) {
       if (t0 === null) t0 = t;
       var p = Math.min((t - t0) / 600, 1);
-      node.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      node.textContent = p < 1 ? (to * (1 - Math.pow(1 - p, 3))).toFixed(places) : text;
       if (p < 1) global.requestAnimationFrame(step);
     }
-    node.textContent = '0';
+    node.textContent = (0).toFixed(places);
     global.requestAnimationFrame(step);
   }
 
-  /* Two chances side by side round as a pair (largest remainder), so they add up
-     to the rounded total: 80.5 and 19.5 must not print as 81% and 20%. */
-  function pctPair(a, h) {
-    var total = Math.round((a + h) * 100);
-    var fa = a * 100, fh = h * 100;
-    var ra = Math.floor(fa), rh = Math.floor(fh);
-    var left = total - ra - rh;
-    while (left > 0) {
-      if (fa - ra >= fh - rh) { ra += 1; fa = ra; } else { rh += 1; fh = rh; }
-      left -= 1;
-    }
-    return [ra + '%', rh + '%'];
-  }
-  function r1(v) { return Math.round(v * 10) / 10; }
-
-  /* rows: [label, awayValue, homeValue, unit] */
-  function compareBox(rows) {
-    rows = rows.filter(function (r) { return typeof r[1] === 'number' && typeof r[2] === 'number'; });
-    if (!rows.length) return null;
-    var box = el('div', 'bc-compare');
-    rows.forEach(function (r) {
-      var av = r[1], hv = r[2], unit = r[3] || '';
-      var total = (av + hv) || 1;
-      var line = el('div', 'bc-cmp');
-      line.appendChild(el('div', 'v', r1(av) + unit));
-      var mid = el('div', 'mid');
-      mid.appendChild(el('div', 'lb', r[0]));
-      var bar = el('div', 'bar');
-      var ab = el('span', 'a'); ab.style.width = (av / total * 100).toFixed(1) + '%';
-      var hb = el('span', 'h'); hb.style.width = (hv / total * 100).toFixed(1) + '%';
-      bar.appendChild(ab); bar.appendChild(hb);
-      mid.appendChild(bar);
-      line.appendChild(mid);
-      line.appendChild(el('div', 'v', r1(hv) + unit));
-      box.appendChild(line);
-    });
-    return box;
-  }
-
-  /* The share of simulated games each side won. Keeps the one game on the board
-     from reading as the forecast. */
-  function oddsBand(aName, hName, aw, hw, n, score) {
+  /* The one pair of win probabilities, whole percents: the same numbers as the board. */
+  function oddsBand(aName, hName, win) {
     var box = el('div', 'bc-odds');
     var row = el('div', 'bc-odds-row');
-    var pair = pctPair(aw, hw);
-    row.appendChild(el('div', 'pc', pair[0]));
+    row.appendChild(el('div', 'pc', win.away + '%'));
     var bar = el('div', 'bar');
     bar.setAttribute('role', 'img');
-    bar.setAttribute('aria-label', aName + ' ' + pair[0] + ', ' + hName + ' ' + pair[1]);
-    var ab = el('span', 'a'); ab.style.width = (aw * 100).toFixed(1) + '%';
-    var hb = el('span', 'h'); hb.style.width = (hw * 100).toFixed(1) + '%';
+    bar.setAttribute('aria-label', aName + ' ' + win.away + '%, ' + hName + ' ' + win.home + '%');
+    var ab = el('span', 'a'); ab.style.width = win.away + '%';
+    var hb = el('span', 'h'); hb.style.width = win.home + '%';
     bar.appendChild(ab); bar.appendChild(hb);
     row.appendChild(bar);
-    row.appendChild(el('div', 'pc', pair[1]));
+    row.appendChild(el('div', 'pc', win.home + '%'));
     box.appendChild(row);
-    var cap = 'Win chance';
-    if (score) cap += ' · projected ' + score;
-    box.appendChild(el('div', 'bc-cap', cap));
+    box.appendChild(el('div', 'bc-cap', 'Win probability'));
     return box;
-  }
-
-  /* cards: [value, label]; lines: [when, team, what] */
-  function highlights(cards, lines) {
-    var box = el('div', 'bc-high');
-    var any = false;
-    if (cards.length) {
-      var g = el('div', 'bc-cards');
-      cards.forEach(function (c) {
-        var k = el('div', 'bc-card');
-        k.appendChild(el('div', 'n', c[0]));
-        k.appendChild(el('div', 'l', c[1]));
-        g.appendChild(k);
-      });
-      box.appendChild(g);
-      any = true;
-    }
-    if (lines.length) {
-      var ul = el('ul', 'bc-moments');
-      lines.forEach(function (m) {
-        var li = el('li');
-        li.appendChild(el('span', 'w', m[0]));
-        li.appendChild(el('b', '', m[1]));
-        li.appendChild(el('span', 'd', m[2]));
-        ul.appendChild(li);
-      });
-      box.appendChild(ul);
-      any = true;
-    }
-    return any ? box : null;
   }
 
   function afterBar(again, stage) {
@@ -422,13 +353,6 @@
     var setup = $('#setup');
     var runBtn = $('#runBtn');
     var box = $('#result');
-
-    /* The result opens on the scoreboard; a visitor's own choice still wins. */
-    try {
-      if (global.localStorage && !global.localStorage.getItem('tmr-sim-view')) {
-        global.localStorage.setItem('tmr-sim-view', 'box');
-      }
-    } catch (e) { /* private window: the page default applies */ }
 
     function view(t) {
       if (!t) return null;
@@ -551,57 +475,18 @@
         var old = $('.crest, .crest-fallback', cell);
         if (old) old.parentNode.replaceChild(S.crest(t, 104), old);
         var score = $('.sb-score', cell);
-        if (score) countUp(score, parseInt(score.textContent, 10));
+        if (score) countUp(score);
         var nm = $('.sb-name', cell);
         if (nm) nm.textContent = t.common || nick(t.name);
       });
-      var n = (d.meta && d.meta.simulations) || 0;
-      var sub = $('.sb-sub', sb);
-      if (sub) sub.textContent = 'Simulated game';
-
       var after = sb.nextSibling;
-      var p = d.projection || {};
-      if (n > 1 && p.win_probability && p.sample_supports_projection !== false) {
-        var ps = p.projected_score ? r1(p.projected_score.away) + ' to ' + r1(p.projected_score.home) : '';
-        box.insertBefore(oddsBand(a.name, h.name, p.win_probability.away, p.win_probability.home, n, ps), after);
-      }
-      var ta = (d.result.box_score.away || {}).totals || {};
-      var th = (d.result.box_score.home || {}).totals || {};
-      var list = app === global.TMRNhlSim
-        ? [['Shots', 'shots'], ['Hits', 'hits'], ['Blocks', 'blocks'], ['Faceoff', 'faceoffPct', '%']]
-        : [['FG', 'fgPct', '%'], ['3PT', 'threePct', '%'], ['Rebounds', 'reb'], ['Assists', 'ast'], ['Turnovers', 'tov']];
-      var cmp = compareBox(list.map(function (r) { return [r[0], ta[r[1]], th[r[1]], r[2]]; }));
-      if (cmp) box.insertBefore(cmp, after);
-
-      var f = d.result.game_flow;
-      var cards = [];
-      if (f) {
-        if (f.lead_changes) cards.push([f.lead_changes, 'Lead changes']);
-        if (f.times_tied) cards.push([f.times_tied, 'Ties']);
-        if (f.biggest_lead) cards.push([Math.max(f.biggest_lead.home, f.biggest_lead.away), 'Biggest lead']);
-      }
-      var lines = (d.result.key_moments || []).slice(0, 3).map(function (m) {
-        return [m.quarter || m.period || '', m.team || '', m.detail || ''];
-      });
-      (d.result.three_stars || []).slice(0, 3).forEach(function (s) {
-        var t = s.team === 'home' ? h : a;
-        lines.push(['Star ' + s.star, t.abbr, s.name + ', ' + s.line]);
-      });
-      var hi = highlights(cards, lines);
-      if (hi) box.insertBefore(hi, after);
+      var one = S.onePrediction(app === global.TMRNhlSim ? 'nhl' : 'nba', d);
+      if (one.win) box.insertBefore(oddsBand(a.name, h.name, one.win), after);
       /* The real Run again, so the gate and the meter see the same press. */
       box.insertBefore(afterBar(function () {
         var again = $('.actionbar button.primary', box);
         if (again) again.click();
       }, stage), after);
-
-      /* The highlights above replace the summary tab: open on the box score. */
-      var tabs = $$('.tabs button', box);
-      var boxTab = tabs.filter(function (b) { return /^Box score$/.test(b.textContent.trim()); })[0];
-      if (boxTab && tabs[0] && /summary/i.test(tabs[0].textContent)) {
-        tabs[0].hidden = true;
-        boxTab.click();
-      }
 
       box.classList.add('bc-show');
       box.style.minHeight = '';
@@ -759,14 +644,6 @@
       };
     }
 
-    function quarterRow(rep) {
-      var a = rep.away && rep.away.line, h = rep.home && rep.home.line;
-      if (!Array.isArray(a) || !Array.isArray(h) || !a.length) return null;
-      var sum = function (x) { return x.reduce(function (s, v) { return s + (+v || 0); }, 0); };
-      if (sum(a) !== rep.away_score || sum(h) !== rep.home_score) return null;
-      return { a: a, h: h };
-    }
-
     function dress(out, d) {
       var mh = $('#simHeadline', out);
       if (!mh || !d || !d.game) return;
@@ -775,49 +652,9 @@
       sides(out, colour(aAbbr), colour(hAbbr));
       out.classList.add('bc-show');
 
-      var rep = d.box_score && !d.box_score.unavailable && d.box_score.representative;
       var after = mh.nextSibling;
-      var n = (d.meta && d.meta.simulations) || 0;
-      if (p && p.win_probability) {
-        mh.parentNode.insertBefore(oddsBand(g.away, g.home, p.win_probability.away, p.win_probability.home, n, ''), after);
-      }
-      if (rep) {
-        var q = quarterRow(rep);
-        if (q) {
-          var wrap = el('div', 'bc-line');
-          wrap.appendChild(el('div', 'bc-cap', 'Simulated game'));
-          var tb = el('table');
-          var cols = q.a.map(function (v, i) { return i < 4 ? String(i + 1) : 'OT'; });
-          var hr = el('tr');
-          hr.appendChild(el('th', '', ''));
-          cols.forEach(function (c) { hr.appendChild(el('th', '', c)); });
-          hr.appendChild(el('th', 'tot', 'T'));
-          tb.appendChild(hr);
-          [[aAbbr, q.a, rep.away_score], [hAbbr, q.h, rep.home_score]].forEach(function (r) {
-            var tr = el('tr');
-            tr.appendChild(el('td', 'name', r[0]));
-            r[1].forEach(function (v) { tr.appendChild(el('td', '', v)); });
-            tr.appendChild(el('td', 'tot', r[2]));
-            tb.appendChild(tr);
-          });
-          wrap.appendChild(tb);
-          mh.parentNode.insertBefore(wrap, after);
-        }
-        var sa = (rep.away && rep.away.summary) || {}, sh = (rep.home && rep.home.summary) || {};
-        var cmp = compareBox([
-          ['Total yards', sa.total_yards, sh.total_yards],
-          ['Rush yards', sa.rush_yards, sh.rush_yards],
-          ['Pass yards', sa.net_pass_yards, sh.net_pass_yards],
-          ['First downs', sa.first_downs, sh.first_downs],
-          ['Turnovers', sa.turnovers, sh.turnovers],
-        ]);
-        if (cmp) mh.parentNode.insertBefore(cmp, after);
-        var tds = (rep.scoring || []).filter(function (s) { return s.type === 'TD'; }).slice(0, 4).map(function (s) {
-          return [s.quarter + ' ' + (s.clock || ''), s.team, s.detail];
-        });
-        var hi = highlights([], tds);
-        if (hi) mh.parentNode.insertBefore(hi, after);
-      }
+      var one = p && p.win_probability && p.score ? pg.onePrediction(p, aAbbr, hAbbr) : null;
+      if (one && one.win) mh.parentNode.insertBefore(oddsBand(g.away, g.home, one.win), after);
       var try2 = el('button', 'btn ghost bc-try', 'Try another matchup');
       try2.type = 'button';
       try2.addEventListener('click', function () { goTo(stage.node); stage.picker.flow(); });
@@ -836,27 +673,14 @@
         if (sharePanel) fc.body.appendChild(sharePanel);
         fc.d.firstChild.textContent = 'Charts and share card';
       }
-      var boxTab = $('#simTab_box', out);
+      /* Phone: the score, the odds and the prediction, then folds. */
+      var boxTab = $('#simTab_proj', out);
+      var tabsPanel = boxTab ? boxTab.closest('.panel') : null;
       if (boxTab) boxTab.click();
-      /* Phone: the score, the odds and the line, then folds. */
-      if (global.matchMedia && global.matchMedia('(max-width:640px)').matches) {
-        var stats = fold('bc-charts bc-nflstats', 'Team stats and scoring');
-        ['.bc-compare', '.bc-high'].forEach(function (s) {
-          var n = $(s, out);
-          if (n) stats.body.appendChild(n);
-        });
-        var tabsPanel = boxTab ? boxTab.closest('.panel') : null;
-        var boxFold = fold('bc-charts bc-nflbox', 'Full box score');
-        if (tabsPanel) {
-          tabsPanel.parentNode.insertBefore(boxFold.d, tabsPanel);
-          boxFold.body.appendChild(tabsPanel);
-        }
-        var chartFold = $('.bc-charts:not(.bc-nflstats):not(.bc-nflbox)', out);
-        if (kpis[0] && chartFold) {
-          var cb = $('.bc-fold-body', chartFold);
-          cb.insertBefore(kpis[0], cb.firstChild);
-        }
-        if (stats.body.children.length) out.insertBefore(stats.d, chartFold || boxFold.d);
+      if (tabsPanel && global.matchMedia && global.matchMedia('(max-width:640px)').matches) {
+        var boxFold = fold('bc-charts bc-nflbox', 'Projected box score');
+        tabsPanel.parentNode.insertBefore(boxFold.d, tabsPanel);
+        boxFold.body.appendChild(tabsPanel);
       }
       goTo(box);
     }
@@ -946,7 +770,7 @@
 
     /* Everything past the box score sits behind one control. */
     var detail = fold('bc-detail', 'Projection, bullpens and notes');
-    ['#projectionShell', '#aggregatePanel', '#probabilityLab', '#modelVsMarket', '#bullpenPanel',
+    ['#projectionShell', '#probabilityLab', '#modelVsMarket', '#bullpenPanel',
       '.sim-compare-panel', '.sim-notes-panel', '#simcConversionPanel'].forEach(function (s) {
       var n = $(s, work);
       if (n) detail.body.appendChild(n);
@@ -1012,11 +836,9 @@
         var p = $(s);
         if (p && !detail.d.contains(p)) detail.body.appendChild(p);
       });
-      var n = parseInt(($('#simDepthSelect') || {}).value, 10) || 0;
-      if (typeof sim.awayWin === 'number' && typeof sim.homeWin === 'number' && n) {
-        var scale = sim.awayWin > 1 ? 100 : 1;
-        var nameOf = function (s) { var o = sel[s].options[sel[s].selectedIndex]; return o ? o.text : s; };
-        var band = oddsBand(nameOf('away'), nameOf('home'), sim.awayWin / scale, sim.homeWin / scale, n, '');
+      var one = api.onePrediction(sim);
+      if (one.win) {
+        var band = oddsBand(sim.away.name, sim.home.name, one.win);
         band.classList.add('bc-mlb-odds');
         top.parentNode.insertBefore(band, top.nextSibling);
       }
@@ -1101,7 +923,7 @@
     if (!league || league === 'ALL') { var m = path.match(/\/(mlb|nfl|nba|nhl)-/); league = m ? m[1].toUpperCase() : ''; }
     var KICK = { game: 'Game simulator', season: 'Season simulator', playoff: 'Playoff simulator' };
     var SUB = {
-      game: 'Pick a matchup and play it out: projected score, win probability and a full box score.',
+      game: 'Pick a matchup and play it out: projected score, win probability and a projected box score.',
       season: 'Every remaining game played out: projected standings, playoff odds and seeds.',
       playoff: 'The bracket played out from today: each team\u2019s odds to advance and win it all.',
     };

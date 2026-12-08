@@ -3,11 +3,15 @@
 // It never prints how many times the engine ran, the seed or the model.
 import { TEAMS } from './teams.js';
 import { boardWord, leadLabel } from './snap.js';
+import { prediction } from './predict.js';
+import { gameSvg as gameSvgV1 } from './v1.js';
 
-const W = 1200, H = 630;
+export const W = 1200;
+const H = 630;
 export const LABEL = { nfl: 'NFL', nba: 'NBA', mlb: 'MLB', nhl: 'NHL' };
-const COND = 'Barlow Condensed', BAR = 'Barlow';
-const GOLD = '#f2c14e';
+const COND = 'Barlow Condensed';
+export const BAR = 'Barlow';
+export const GOLD = '#f2c14e';
 
 export const escXml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -22,21 +26,13 @@ export function teamOf(sport, t) {
   return { abbr, name: own || abbr, nick: own || abbr, color: '#1d3a66', alt: '#1d3a66', logo: '' };
 }
 
-export function percents(card) {
-  const f = (v) => { const n = Number(v); return v == null || v === '' || !isFinite(n) ? null : (n <= 1 ? n * 100 : n); };
-  const a = f(card.away && card.away.winProb), h = f(card.home && card.home.winProb);
-  if (a == null || h == null || a + h <= 0) return null;
-  const away = Math.round(a / (a + h) * 100);
-  return { away, home: 100 - away };
-}
-
 const rgb = (hex) => { const n = parseInt(String(hex).replace('#', ''), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-const lum = (hex) => { const [r, g, b] = rgb(hex); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
-const mix = (hex, to, k) => '#' + rgb(hex).map((v, i) => Math.round(v + (rgb(to)[i] - v) * k).toString(16).padStart(2, '0')).join('');
-const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+export const lum = (hex) => { const [r, g, b] = rgb(hex); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
+export const mix = (hex, to, k) => '#' + rgb(hex).map((v, i) => Math.round(v + (rgb(to)[i] - v) * k).toString(16).padStart(2, '0')).join('');
+export const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
 
 /** A panel color that carries white text and a logo: never near black, never near white. */
-function panel(t) {
+export function panel(t) {
   let c = t.color;
   if (lum(c) < 0.035 && lum(t.alt) > 0.05 && lum(t.alt) < 0.75) c = t.alt;
   if (lum(c) < 0.05) c = mix(c, '#8aa0bd', 0.28);
@@ -44,9 +40,9 @@ function panel(t) {
   return c;
 }
 
-const text = (x, y, size, s, o = {}) => `<text x="${x}" y="${y}" font-family="${o.f || COND}" font-weight="${o.w || 700}" font-size="${size}" fill="${o.c || '#ffffff'}" text-anchor="${o.a || 'middle'}"${o.ls ? ` letter-spacing="${o.ls}"` : ''}${o.o ? ` opacity="${o.o}"` : ''}>${escXml(s)}</text>`;
+export const text = (x, y, size, s, o = {}) => `<text x="${x}" y="${y}" font-family="${o.f || COND}" font-weight="${o.w || 700}" font-size="${size}" fill="${o.c || '#ffffff'}" text-anchor="${o.a || 'middle'}"${o.ls ? ` letter-spacing="${o.ls}"` : ''}${o.o ? ` opacity="${o.o}"` : ''}>${escXml(s)}</text>`;
 // Barlow Condensed Bold capitals average about 0.47 em.
-const fit = (s, max, size) => Math.min(size, Math.floor(max / (Math.max(1, String(s).length) * 0.485)));
+export const fit = (s, max, size) => Math.min(size, Math.floor(max / (Math.max(1, String(s).length) * 0.485)));
 
 // The shield and wordmark from the site header.
 const BRAND_DEFS = `<linearGradient id="bs" x1="0" y1="0" x2=".22" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#e9eff6"/><stop offset=".74" stop-color="#a3b4c8"/><stop offset="1" stop-color="#f4f8fc"/></linearGradient><linearGradient id="bb" x1="0" y1="0" x2=".28" y2="1"><stop offset="0" stop-color="#5aa9ff"/><stop offset=".5" stop-color="#1d7fe8"/><stop offset="1" stop-color="#0a4694"/></linearGradient>`;
@@ -55,7 +51,7 @@ function brand(x, y) {
     + `<text x="${x + 70}" y="${y + 43}" font-family="${BAR}" font-weight="700" font-size="36" fill="#ffffff">Trust<tspan fill="#5aa9ff">My</tspan>Record</text>`;
 }
 
-function frame(kicker, defs, under, body) {
+export function frame(kicker, defs, under, body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
     + `<defs>${defs}${BRAND_DEFS}<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a14"/><stop offset="1" stop-color="#0a1426"/></linearGradient></defs>`
     + `<rect width="${W}" height="${H}" fill="#08101f"/>${under}`
@@ -65,7 +61,7 @@ function frame(kicker, defs, under, body) {
     + body + '</svg>';
 }
 
-function badge(t, data, cx, cy, size) {
+export function badge(t, data, cx, cy, size) {
   if (data) return `<image href="${data}" xlink:href="${data}" x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>`;
   return `<circle cx="${cx}" cy="${cy}" r="${size * 0.42}" fill="#0a1426" stroke="#ffffff" stroke-opacity=".35" stroke-width="4"/>` + text(cx, cy + size * 0.13, size * 0.36, t.abbr || t.nick.slice(0, 3).toUpperCase());
 }
@@ -86,29 +82,29 @@ function gameSvg(card, logos) {
     + ghost(logos.away, -210, 'pa') + ghost(logos.home, 890, 'ph')
     + `<path d="M410 86L350 452" stroke="#ffffff" stroke-opacity=".55" stroke-width="4"/><path d="M850 86L790 452" stroke="#ffffff" stroke-opacity=".55" stroke-width="4"/>`
     + `<circle cx="188" cy="238" r="170" fill="url(#glow)"/><circle cx="1008" cy="238" r="170" fill="url(#glow)"/>`;
-  const sa = card.away.score, sh = card.home.score, done = sa != null && sh != null;
-  const awayWon = done && Number(sa) > Number(sh), homeWon = done && Number(sh) > Number(sa);
-  const size = done && (String(sa).length > 2 || String(sh).length > 2) ? 142 : 176;
-  const gap = size === 142 ? 102 : 100;
+  const one = prediction(card), won = one.winner, lead = won === 'home' ? h : a;
+  const size = one.away == null ? 0 : [176, 176, 176, 142, 112, 90][Math.min(5, Math.max(one.away.length, one.home.length))];
+  const gap = size < 142 ? 108 : size === 142 ? 102 : 100;
   let b = badge(a, logos.away, 188, 238, 232) + badge(h, logos.home, 1008, 238, 232);
   const na = a.nick.toUpperCase(), nh = h.nick.toUpperCase();
   b += text(188, 418, fit(na, 310, 56), na) + text(1008, 418, fit(nh, 310, 56), nh);
-  b += text(600, 152, 28, 'SIMULATED FINAL', { c: GOLD, ls: 4 });
-  if (done) {
-    b += text(600 - gap, 308, size, sa, { c: homeWon ? '#9fb0c8' : '#ffffff' }) + text(600 + gap, 308, size, sh, { c: awayWon ? '#9fb0c8' : '#ffffff' });
+  b += text(600, 152, 28, size ? 'PROJECTED SCORE' : 'PREDICTED WINNER', { c: GOLD, ls: 4 });
+  if (size) {
+    b += text(600 - gap, 308, size, one.away, { c: won === 'home' ? '#9fb0c8' : '#ffffff' }) + text(600 + gap, 308, size, one.home, { c: won === 'away' ? '#9fb0c8' : '#ffffff' });
     b += `<rect x="${592}" y="${308 - size * 0.36}" width="16" height="7" rx="3" fill="${GOLD}"/>`;
     b += text(600 - gap, 356, 36, a.abbr, { c: '#c9d5e6', ls: 2 }) + text(600 + gap, 356, 36, h.abbr, { c: '#c9d5e6', ls: 2 });
-    const win = awayWon ? -1 : homeWon ? 1 : 0;
-    if (win) b += `<rect x="${600 + win * gap - 34}" y="368" width="68" height="6" rx="3" fill="${GOLD}"/>`;
-    b += text(600, 420, 26, 'ONE SIMULATED GAME', { c: '#c9d5e6', ls: 2 });
-  } else b += text(600, 300, 110, 'AT', { c: '#9fb0c8' });
-  const p = percents(card);
+    if (won) {
+      const line = `PREDICTED WINNER: ${lead.nick.toUpperCase()}`;
+      b += `<rect x="${600 + (won === 'home' ? gap : -gap) - 34}" y="368" width="68" height="6" rx="3" fill="${GOLD}"/>`;
+      b += text(597, 420, fit(line, 390, 28), line, { c: '#c9d5e6', ls: 1 });
+    }
+  } else b += text(600, 320, won ? 150 : 110, won ? lead.abbr : 'AT', { c: won ? '#ffffff' : '#9fb0c8' });
+  const p = one.win;
   // Lower third: win probability on the left, projections on the right.
   b += `<rect y="452" width="${W}" height="178" fill="#060c18"/><rect y="452" width="${W}" height="2" fill="#ffffff" opacity=".18"/>`;
-  const proj = card.projected && card.projected.away != null && card.projected.home != null ? card.projected : null;
   const tiles = [];
-  if (proj) tiles.push(['AVG PROJECTION', [[a.abbr, proj.away], [h.abbr, proj.home]]]);
-  if (card.projTotal != null && card.projTotal !== '') tiles.push(['PROJECTED TOTAL', String(card.projTotal)]);
+  if (one.margin != null) tiles.push(['MODEL SPREAD', one.margin ? `${lead.abbr} -${one.margin}` : "PICK'EM"]);
+  if (one.total != null) tiles.push(['PROJECTED TOTAL', one.total]);
   const tw = [0, 250, 480][tiles.length], barR = W - 40 - (tw ? tw + 40 : 0), barW = barR - 40;
   if (p) {
     const cut = Math.round(barW * Math.min(96, Math.max(4, p.away)) / 100);
@@ -124,8 +120,7 @@ function gameSvg(card, logos) {
     const x = W - 40 - tw + i * (each + 16);
     b += `<rect x="${x}" y="474" width="${each}" height="132" rx="12" fill="#111d35" stroke="#ffffff" stroke-opacity=".16"/>`
       + text(x + each / 2, 506, 25, t[0], { c: GOLD, ls: 1 });
-    if (Array.isArray(t[1])) t[1].forEach((r, j) => { b += text(x + 24, 550 + j * 42, 38, r[0], { a: 'start', c: '#c9d5e6' }) + text(x + each - 24, 550 + j * 42, 42, r[1], { a: 'end' }); });
-    else b += text(x + each / 2, 582, fit(t[1], each - 20, 78), t[1]);
+    b += text(x + each / 2, 582, fit(t[1], each - 20, 78), t[1]);
   });
   return frame(`${sport} MATCHUP PREDICTION`, defs, under, b);
 }
@@ -182,6 +177,8 @@ export function logoUrls(card) {
   return { champion: hit ? hit.l : '' };
 }
 
+/** A game saved with its prediction (card.one) prints that; an older one keeps its original card. */
 export function cardSvg(card, logos) {
-  return card.kind === 'game' && card.away && card.home ? gameSvg(card, logos || {}) : leagueSvg(card, logos || {});
+  if (card.kind !== 'game' || !card.away || !card.home) return leagueSvg(card, logos || {});
+  return (card.one ? gameSvg : gameSvgV1)(card, logos || {});
 }

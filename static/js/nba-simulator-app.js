@@ -13,65 +13,9 @@
 
   function n1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
 
-  /* ---------- box score ---------------------------------------------------- */
-
-  var BOX_COLS = [
-    { h: 'Player', fmt: function (p) {
-      var wrap = el('span');
-      if (p.id != null) wrap.appendChild(S.headshot('nba', p, { size: 24 }));
-      wrap.appendChild(el('span', 'nm', p.name));
-      if (p.pos) wrap.appendChild(el('span', 'pos', p.pos));
-      // Left the game for good (engine NBA_INGAME_EXITS_20261030): his line is
-      // what he did before he went.
-      if (p.exit && p.exit.kind) {
-        var t = el('span', 'tag', (p.exit.kind === 'injury' ? 'INJ ' : 'EJ ') + (p.exit.period || ''));
-        t.title = p.exit.kind === 'injury' ? 'Left the game injured and did not return'
-          : (p.exit.why === 'flagrant 2' ? 'Ejected for a Flagrant 2 foul'
-            : (p.exit.why === 'two technicals' ? 'Ejected after a second technical foul' : 'Ejected'));
-        t.style.cssText = 'margin-left:6px;padding:0 4px;border:1px solid currentColor;border-radius:4px;'
-          + 'font-size:10px;font-weight:700;letter-spacing:.02em;white-space:nowrap;color:#f59e0b';
-        wrap.appendChild(t);
-      }
-      return wrap;
-    } },
-    { h: 'MIN', title: 'Minutes played', sortValue: function (p) { return p.min; },
-      fmt: function (p) { return n1(p.min); } },
-    { h: 'PTS', k: 'pts', title: 'Points' },
-    { h: 'FG', title: 'Field goals made and attempted',
-      sortValue: function (p) { return p.fgm; },
-      fmt: function (p) { return p.fgm + '-' + p.fga; } },
-    { h: 'FG%', title: 'Field-goal percentage',
-      sortValue: function (p) { return p.fga ? p.fgPct : -1; },
-      fmt: function (p) { return p.fga ? p.fgPct.toFixed(1) : '--'; } },
-    { h: '3PT', title: 'Three-pointers made and attempted',
-      sortValue: function (p) { return p.tpm; },
-      fmt: function (p) { return p.tpm + '-' + p.tpa; } },
-    { h: '3P%', title: 'Three-point percentage',
-      sortValue: function (p) { return p.tpa ? p.threePct : -1; },
-      fmt: function (p) { return p.tpa ? p.threePct.toFixed(1) : '--'; } },
-    { h: 'FT', title: 'Free throws made and attempted',
-      sortValue: function (p) { return p.ftm; },
-      fmt: function (p) { return p.ftm + '-' + p.fta; } },
-    { h: 'FT%', title: 'Free-throw percentage',
-      sortValue: function (p) { return p.fta ? p.ftPct : -1; },
-      fmt: function (p) { return p.fta ? p.ftPct.toFixed(1) : '--'; } },
-    { h: 'OREB', k: 'oreb', title: 'Offensive rebounds' },
-    { h: 'DREB', k: 'dreb', title: 'Defensive rebounds' },
-    { h: 'REB', k: 'reb', title: 'Total rebounds' },
-    { h: 'AST', k: 'ast', title: 'Assists' },
-    { h: 'STL', k: 'stl', title: 'Steals' },
-    { h: 'BLK', k: 'blk', title: 'Blocks' },
-    { h: 'TO', k: 'tov', title: 'Turnovers' },
-    { h: 'PF', title: 'Personal fouls', sortValue: function (p) { return p.pf; },
-      fmt: function (p) { return p.fouledOut ? p.pf + ' (out)' : p.pf; } },
-    { h: '+/-', title: 'Point differential while he was on the floor, counted possession by possession',
-      sortValue: function (p) { return p.plusMinus; },
-      fmt: function (p) { return S.signed(p.plusMinus, 0); } },
-  ];
-
   /* ---------- distribution charts ----------------------------------------- */
 
-  function charts(d) {
+  function charts(d, one) {
     var p = d.projection;
     var away = d.matchup.away;
     var home = d.matchup.home;
@@ -105,7 +49,7 @@
         colorOf: function () { return '#38bdf8'; },
         labelOf: function (b) { return b.bucket + ' to ' + (b.bucket + b.width - 1) + ' points'; },
       }),
-      [{ color: '#38bdf8', label: 'Median ' + p.total.p50 }],
+      [{ color: '#38bdf8', label: 'Projected total ' + one.total }],
     ));
 
     grid.appendChild(S.chartCard(
@@ -122,127 +66,6 @@
     ));
 
     return grid;
-  }
-
-  function boxTable(side, teamName) {
-    var rows = side.players.map(function (p, i) {
-      var r = Object.assign({}, p);
-      // The line between the five who started and everybody else.
-      if (i > 0 && side.players[i - 1].starter && !p.starter) r._class = 'bench-start';
-      return r;
-    });
-    var t = side.totals;
-    var footer = {
-      name: 'TEAM', min: t.min, pts: t.pts, fgm: t.fgm, fga: t.fga, fgPct: t.fgPct,
-      tpm: t.tpm, tpa: t.tpa, threePct: t.threePct, ftm: t.ftm, fta: t.fta, ftPct: t.ftPct,
-      oreb: t.oreb, dreb: t.dreb, reb: t.reb, ast: t.ast, stl: t.stl, blk: t.blk,
-      tov: t.tov, pf: t.pf, plusMinus: 0,
-    };
-    var wrap = el('div');
-    var head = el('div', 'teamhead');
-    if (side.team) head.appendChild(S.crest(side.team, 30));
-    head.appendChild(el('div', 'nm', teamName));
-    head.appendChild(el('div', 'rec', t.pts + ' points on ' + t.fga + ' shots, '
-      + t.teamRebounds + ' team rebounds'));
-    wrap.appendChild(head);
-    wrap.appendChild(S.table(BOX_COLS, rows, {
-      footer: footer, sortable: true, sticky: true,
-    }));
-
-    // WHO WAS THERE AND DID NOT PLAY.
-    //
-    // A sheet listing only the men who took the floor cannot tell a rested star
-    // from an injured one from somebody the coach did not use, and those are
-    // three different pieces of information. None of them are given a statistical
-    // line: a row of zeroes would claim he dressed and did nothing.
-    var out = side.did_not_play || [];
-    if (out.length) {
-      var dnp = el('div', 'dnp');
-      dnp.appendChild(el('b', '', 'Did not play: '));
-      out.forEach(function (p, i) {
-        var span = el('span');
-        span.appendChild(el('span', 'tag', p.status === 'inactive' ? 'INACTIVE'
-          : (p.status === 'held out' ? 'HELD OUT' : 'DNP')));
-        span.appendChild(document.createTextNode(p.name + ' (' + p.reason + ')'
-          + (i < out.length - 1 ? ' · ' : '')));
-        dnp.appendChild(span);
-      });
-      wrap.appendChild(dnp);
-    }
-    return wrap;
-  }
-
-  /* ---------- line score --------------------------------------------------- */
-
-  function lineScore(d) {
-    var q = d.result.line_score.quarters;
-    var ot = d.result.line_score.overtime;
-    var cols = [{ h: '' }];
-    for (var i = 0; i < 4; i += 1) cols.push({ h: 'Q' + (i + 1), k: 'q' + i });
-    for (var j = 0; j < ot.home.length; j += 1) cols.push({ h: 'OT' + (ot.home.length > 1 ? (j + 1) : ''), k: 'ot' + j });
-    cols.push({ h: 'Final', k: 'final' });
-
-    var mk = function (side, name) {
-      var r = { name: name, final: '<b>' + d.result.final[side] + '</b>' };
-      q[side].forEach(function (v, i) { r['q' + i] = v; });
-      ot[side].forEach(function (v, i) { r['ot' + i] = v; });
-      return r;
-    };
-    cols[0].fmt = function (r) { return r.name; };
-    var wrap = el('div', 'linescore');
-    wrap.appendChild(S.table(cols, [
-      mk('away', d.matchup.away.name),
-      mk('home', d.matchup.home.name),
-    ]));
-    return wrap;
-  }
-
-  /* ---------- team stats --------------------------------------------------- */
-
-  function teamStats(d) {
-    var a = d.result.box_score.away.totals;
-    var h = d.result.box_score.home.totals;
-    var wrap = el('div');
-    wrap.appendChild(S.compare([
-      { label: 'Points', away: a.pts, home: h.pts },
-      { label: 'FG made', away: a.fgm, home: h.fgm },
-      { label: 'FG%', away: a.fgPct, home: h.fgPct, fmt: function (v) { return v.toFixed(1) + '%'; } },
-      { label: 'eFG%', away: a.efgPct, home: h.efgPct, fmt: function (v) { return v.toFixed(1) + '%'; } },
-      { label: '3PT made', away: a.tpm, home: h.tpm },
-      { label: '3PT%', away: a.threePct, home: h.threePct, fmt: function (v) { return v.toFixed(1) + '%'; } },
-      { label: 'FT made', away: a.ftm, home: h.ftm },
-      { label: 'FT%', away: a.ftPct, home: h.ftPct, fmt: function (v) { return v.toFixed(1) + '%'; } },
-      { label: 'Off reb', away: a.oreb, home: h.oreb },
-      { label: 'Def reb', away: a.dreb, home: h.dreb },
-      { label: 'Rebounds', away: a.reb, home: h.reb },
-      { label: 'Assists', away: a.ast, home: h.ast },
-      { label: 'Steals', away: a.stl, home: h.stl },
-      { label: 'Blocks', away: a.blk, home: h.blk },
-      { label: 'Turnovers', away: a.tov, home: h.tov },
-      { label: 'Fouls', away: a.pf, home: h.pf },
-      // COUNTED, NOT ESTIMATED. Points off turnovers is what a side scored on
-      // trips that began with the other side giving the ball away; second-chance
-      // points are what it scored after an offensive rebound had already
-      // extended the trip. Both come out of the possession loop rather than off
-      // a league average, which is why they are shown at all.
-      { label: 'Points off turnovers', away: a.pointsOffTurnovers, home: h.pointsOffTurnovers },
-      { label: 'Second-chance points', away: a.secondChancePoints, home: h.secondChancePoints },
-    ]));
-
-    var s = el('div', 'statstrip');
-    [
-      ['Possessions', d.result.possessions],
-      ['Projected pace', n1(d.matchup.projected_pace)],
-      ['Away off rating', n1(d.matchup.projected_offensive_rating.away)],
-      ['Home off rating', n1(d.matchup.projected_offensive_rating.home)],
-    ].forEach(function (p) {
-      var c = el('div', 'cell');
-      c.appendChild(el('div', 'k', p[0]));
-      c.appendChild(el('div', 'v', String(p[1])));
-      s.appendChild(c);
-    });
-    wrap.appendChild(s);
-    return wrap;
   }
 
   /* ---------- season profile ---------------------------------------------- */
@@ -454,77 +277,6 @@
   /* ---------- the whole result -------------------------------------------- */
 
   /**
-   * How the game went, in a sentence, plus who led it.
-   *
-   * Everything here comes from the simulated game itself -- the ordered facts the
-   * engine recorded rather than a description inferred from the final score. If
-   * the recap says a side led by twenty, a side led by twenty.
-   */
-  function recapPanel(d) {
-    var wrap = el('div');
-    if (d.recap) {
-      var para = el('div', 'recap', d.recap);
-      wrap.appendChild(para);
-    }
-    var f = d.result.game_flow;
-    if (f) {
-      var bits = [];
-      if (f.lead_changes) bits.push(f.lead_changes + ' lead change' + (f.lead_changes === 1 ? '' : 's'));
-      if (f.times_tied) bits.push(f.times_tied + ' tie' + (f.times_tied === 1 ? '' : 's'));
-      var bl = Math.max(f.biggest_lead.home, f.biggest_lead.away);
-      if (bl) bits.push('biggest lead ' + bl);
-      if (bits.length) wrap.appendChild(el('div', 'disc', bits.join(' \u00b7 ')));
-    }
-    return wrap;
-  }
-
-  function leadersPanel(d) {
-    var L = d.result.leaders;
-    if (!L) return el('div');
-    var rows = [];
-    ['away', 'home'].forEach(function (side) {
-      var team = d.matchup[side];
-      var x = L[side];
-      if (!x) return;
-      rows.push({
-        team: team.abbr,
-        pts: x.points ? x.points.name + ' \u2014 ' + x.points.line : '\u2014',
-        reb: x.rebounds ? x.rebounds.name + ' (' + x.rebounds.value + ')' : '\u2014',
-        ast: x.assists ? x.assists.name + ' (' + x.assists.value + ')' : '\u2014',
-      });
-    });
-    return S.table([
-      { h: 'Team', fmt: function (r) { return r.team; } },
-      { h: 'Points', fmt: function (r) { return r.pts; } },
-      { h: 'Rebounds', fmt: function (r) { return r.reb; } },
-      { h: 'Assists', fmt: function (r) { return r.ast; } },
-    ], rows);
-  }
-
-  /**
-   * The scorelines that actually came up.
-   *
-   * A projected score is an average, and an average is often a result that was
-   * never once played: 114.9 to 106.8 is not a basketball score and 3.14 to 2.71
-   * is not a hockey one. These are the exact finals the simulation produced,
-   * most common first, which is the resolution the game is really decided in.
-   */
-  function commonScores(d) {
-    var list = d.projection.most_common_scores || [];
-    var wrap = el('div');
-    if (!list.length) return wrap;
-    var away = d.matchup.away.abbr;
-    var home = d.matchup.home.abbr;
-    wrap.appendChild(S.table([
-      { h: 'Final', fmt: function (r) { return away + ' ' + r.away + ' \u2013 ' + r.home + ' ' + home; } },
-      { h: 'Share of runs', fmt: function (r) { return (r.share * 100).toFixed(1) + '%'; } },
-    ], list));
-    wrap.appendChild(el('div', 'disc',
-      'How often each final score comes up.'));
-    return wrap;
-  }
-
-  /**
    * A notice, but only when there is something to notice.
    *
    * When the season snapshot is current this says nothing at all, because a
@@ -619,7 +371,7 @@
     return abbr + ' ' + S.signed(line);
   }
 
-  function marketPanel(app, d, show) {
+  function marketPanel(d, one, show) {
     var host = el('div', 'market-compare');
     var p = d.projection;
     if (!p || !p.spread || !p.total) return host;
@@ -643,7 +395,7 @@
         rows.push({
           name: 'Spread',
           market: spreadText(home.abbr, c.spread),
-          model: spreadText(home.abbr, Math.round(modelHomeLine * 2) / 2),
+          model: one.spread,
           diff: Math.abs(edge) < 0.5 ? 'In line with the market'
             : 'Model ' + Math.abs(edge).toFixed(1) + ' points stronger on ' + (edge < 0 ? home.abbr : away.abbr),
         });
@@ -653,7 +405,7 @@
         rows.push({
           name: 'Total',
           market: c.total.toFixed(1),
-          model: n1(p.total.mean),
+          model: one.total,
           diff: Math.abs(td) < 0.5 ? 'In line with the market'
             : 'Model ' + Math.abs(td).toFixed(1) + ' points ' + (td > 0 ? 'over' : 'under'),
         });
@@ -726,52 +478,6 @@
     }).catch(function () { /* the sentence stays */ });
   }
 
-  /**
-   * The win-probability line, drawn from the game that was played.
-   *
-   * Every point is a state the simulation actually reached. Labelled at both
-   * ends and at the extremes rather than everywhere, because a line with a
-   * number on every point is a table pretending to be a chart.
-   */
-  function winProbChart(d) {
-    var pts = d.result.win_probability_track || [];
-    var wrap = el('div');
-    if (pts.length < 3) return wrap;
-
-    var W = 720, H = 200, PAD = 34;
-    var svg = S.svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'wpchart',
-      role: 'img', 'aria-label':
-        'Win probability for ' + d.matchup.home.name + ' through the simulated game, '
-        + 'starting at ' + Math.round(pts[0].home_win_probability * 100)
-        + ' per cent and ending at ' + Math.round(pts[pts.length - 1].home_win_probability * 100) + ' per cent.' });
-
-    var xOf = function (i) { return PAD + (i / (pts.length - 1)) * (W - PAD * 2); };
-    var yOf = function (p) { return PAD + (1 - p) * (H - PAD * 2); };
-
-    // The even line, so a reader can see which side of it the game sat on.
-    svg.appendChild(S.svgEl('line', { x1: PAD, x2: W - PAD, y1: yOf(0.5), y2: yOf(0.5),
-      class: 'wp-even' }));
-
-    var dpath = '';
-    for (var i = 0; i < pts.length; i += 1) {
-      dpath += (i ? ' L ' : 'M ') + xOf(i).toFixed(1) + ' ' + yOf(pts[i].home_win_probability).toFixed(1);
-    }
-    svg.appendChild(S.svgEl('path', { d: dpath, class: 'wp-line' }));
-
-    [[PAD, yOf(1), '100%'], [PAD, yOf(0.5), '50%'], [PAD, yOf(0), '0%']].forEach(function (t) {
-      var lab = S.svgEl('text', { x: t[0] - 6, y: t[1] + 4, class: 'wp-axis', 'text-anchor': 'end' });
-      lab.textContent = t[2];
-      svg.appendChild(lab);
-    });
-
-    wrap.appendChild(svg);
-    wrap.appendChild(el('div', 'disc',
-      'The chance ' + d.matchup.home.name + ' wins, at each point of the simulated game shown above. '
-      + 'Computed from the score and the time left with the same spread the projection uses, '
-      + 'not fitted to the result afterwards.'));
-    return wrap;
-  }
-
 
   /**
    * THE PROP EXPLORER.
@@ -790,14 +496,7 @@
   function propExplorer(d, cfg) {
     var pd = d.result.player_distributions;
     var wrap = el('div');
-    if (!pd) {
-      wrap.appendChild(el('div', 'disc',
-        d.projection && d.projection.sample_supports_projection === false
-          ? 'Single-game mode plays one game, so there is no distribution to describe. '
-            + 'Run the full simulation to see player ranges.'
-          : 'Player ranges are unavailable for this run.'));
-      return wrap;
-    }
+    if (!pd) return wrap;
 
     var stat = cfg.stats[0];
     var lines = {};        // player name -> the line being asked about
@@ -842,15 +541,14 @@
         body.appendChild(el('div', 'sechead', d.matchup[side].name));
         body.appendChild(S.table([
           { h: 'Player', fmt: function (r) { return r.name; } },
-          { h: 'Median', fmt: function (r) { return r.stats[stat.id].median; },
-            title: 'Median across the replays' },
+          { h: 'Projected', fmt: function (r) { return Number(r.stats[stat.id].mean).toFixed(1); } },
           { h: 'Range', fmt: function (r) {
             var v = r.stats[stat.id];
             return v.p10 + ' – ' + v.p90;
           }, title: 'Tenth to ninetieth percentile' },
           { h: 'Line', fmt: function (r) {
             var v = r.stats[stat.id];
-            if (lines[r.name] === undefined) lines[r.name] = half(v.median);
+            if (lines[r.name] === undefined) lines[r.name] = half(v.mean);
             return S.lineInput(lines[r.name], function (n) {
               lines[r.name] = n;
               draw();
@@ -872,13 +570,7 @@
         ], rows));
       });
       body.appendChild(el('div', 'disc',
-        'From complete replays of this matchup, counted directly: '
-        + 'a probability here is the share of those replays on that side of the line, '
-        + 'not a curve fitted to them. A stated percentage '
-        + 'carries about ' + (100 / (2 * Math.sqrt(pd.runs))).toFixed(1)
-        + ' points of sampling error. The replays where a player had a big night are the '
-        + 'same replays where his team scored a lot, so the numbers move together the way '
-        + 'they do in a real game.'));
+        'Set any line to see how often the player lands over or under it.'));
     }
     draw();
     return wrap;
@@ -958,121 +650,6 @@
     });
   }
 
-  /**
-   * IMPORTANT EVENTS, from the possessions that were played.
-   *
-   * Basketball here is simulated possession by possession, not pass by pass, so
-   * there is no honest play-by-play to print and inventing one would be writing
-   * fiction around a number. What the record does hold is the score after every
-   * possession, which is enough for the things a reader actually asks: the runs,
-   * the last time the lead changed hands, and the point after which it was over.
-   * Each line is a fact about the simulated score with the quarter it happened
-   * in. See keyMoments in the engine.
-   */
-  function keyMoments(d) {
-    var wrap = el('div');
-    var ms = d.result.key_moments || [];
-    if (!ms.length) {
-      wrap.appendChild(el('div', 'disc',
-        'This game had no run, lead change or decisive stretch worth calling out: '
-        + 'it stayed close throughout, or it was never close.'));
-      return wrap;
-    }
-    ms.forEach(function (m) {
-      var row = el('div', 'evrow');
-      row.appendChild(el('span', 'when', m.quarter));
-      var what = el('span', 'what');
-      what.appendChild(el('b', '', m.team + ' '));
-      what.appendChild(document.createTextNode(m.detail));
-      row.appendChild(what);
-      row.appendChild(el('span', 'tag', m.kind));
-      wrap.appendChild(row);
-    });
-    var f = d.result.game_flow || {};
-    wrap.appendChild(el('div', 'disc',
-      (f.lead_changes || 0) + ' lead changes, ' + (f.times_tied || 0) + ' ties, biggest lead '
-      + Math.max(f.biggest_lead ? f.biggest_lead.home : 0, f.biggest_lead ? f.biggest_lead.away : 0)
-      + '. Every line above is read off the score after each simulated possession, '
-      + 'not from a play-by-play, because this engine simulates possessions rather '
-      + 'than individual plays and will not describe events it did not generate.'));
-    return wrap;
-  }
-
-
-  /**
-   * THE BROADCAST VIEW.
-   *
-   * Same game, different order: scoreboard first, then the sheet. Sections are
-   * the ones a box score has -- summary, the full sheet, team comparison,
-   * quarters, leaders, what turned it -- and the analysis panels are still one
-   * click away rather than removed, because hiding the model's reasoning behind
-   * a nicer table would be a worse product, not a better one.
-   */
-  function renderBroadcast(app, d, box) {
-    var away = d.matchup.away;
-    var home = d.matchup.home;
-    var ls = d.result.line_score;
-    var ot = ls.overtime_periods || 0;
-    var winner = d.result.final.home > d.result.final.away ? 'home' : 'away';
-    var rec = function (t) {
-      return t.record ? t.record.wins + '-' + t.record.losses : null;
-    };
-    var cols = ['1', '2', '3', '4'];
-    for (var i = 0; i < ot; i += 1) cols.push(ot === 1 ? 'OT' : 'OT' + (i + 1));
-
-    box.appendChild(S.scoreboard({
-      away: away,
-      home: home,
-      score: { away: d.result.final.away, home: d.result.final.home },
-      records: { away: rec(away), home: rec(home) },
-      winner: winner,
-      status: ot > 0 ? (ot === 1 ? 'Final/OT' : 'Final/' + ot + 'OT') : 'Final',
-      subStatus: 'Simulated',
-      line: {
-        cols: cols,
-        away: (ls.quarters.away || []).concat(ls.overtime.away || []),
-        home: (ls.quarters.home || []).concat(ls.overtime.home || []),
-      },
-      footnote: rosterFootnote(d),
-    }));
-
-    box.appendChild(resultBar(app, d));
-
-    var tabsBox = el('div', 'panel');
-    S.tabs(tabsBox, [
-      { id: 'summary', label: 'Game summary', build: function (node) {
-        if (d.recap || d.result.game_flow) {
-          node.appendChild(S.panel('How it played out', recapPanel(d)));
-        }
-        if (d.result.leaders) node.appendChild(S.panel('Game leaders', leadersPanel(d)));
-      } },
-      { id: 'box', label: 'Box score', build: function (node) {
-        d.result.box_score.away.team = away;
-        d.result.box_score.home.team = home;
-        node.appendChild(boxTable(d.result.box_score.away, away.name));
-        var sp = el('div'); sp.style.height = '18px'; node.appendChild(sp);
-        node.appendChild(boxTable(d.result.box_score.home, home.name));
-      } },
-      { id: 'team', label: 'Team stats', build: function (node) { node.appendChild(teamStats(d)); } },
-      { id: 'quarters', label: 'Scoring by quarter', build: function (node) {
-        node.appendChild(lineScore(d));
-      } },
-      { id: 'leaders', label: 'Game leaders', build: function (node) {
-        if (d.result.leaders) node.appendChild(leadersPanel(d));
-      } },
-      { id: 'events', label: 'Important events', build: function (node) {
-        node.appendChild(keyMoments(d));
-      } },
-      { id: 'scores', label: 'Likely scores', build: function (node) { node.appendChild(commonScores(d)); } },
-      { id: 'wp', label: 'Win probability', build: function (node) { node.appendChild(winProbChart(d)); } },
-      { id: 'props', label: 'Player ranges', build: function (node) { node.appendChild(propsPanel(d)); } },
-      { id: 'analysis', label: 'Simulation analysis', build: function (node) {
-        node.appendChild(S.panel('What it rests on', sensitivityPanel(d)));
-        node.appendChild(S.panel('Why the model moved', S.driverCards(d.drivers)));
-      } },
-    ]);
-    box.appendChild(tabsBox);
-  }
 
   /** The one line that says where the data came from and how old it is. */
   function rosterFootnote(d) {
@@ -1085,163 +662,114 @@
     return bits.join(' · ');
   }
 
+  var PROJECTED_COLS = [['PTS', 'points'], ['REB', 'rebounds'], ['AST', 'assists'], ['3PM', 'threes']];
+
+  /** Whole player lines whose points add up to the projected score. */
+  function playerLines(rows, score) {
+    rows = (rows || []).filter(function (r) { return r && r.stats; });
+    var pts = S.scoredColumn(S.means(rows, 'points'), score);
+    var reb = S.means(rows, 'rebounds'), ast = S.means(rows, 'assists'), three = S.means(rows, 'threes');
+    return rows.map(function (r, i) {
+      return { name: r.name, line: { points: pts[i], rebounds: Math.round(reb[i]), assists: Math.round(ast[i]),
+        threes: Math.min(Math.round(three[i]), Math.floor(pts[i] / 3)) } };
+    });
+  }
+
+  /** The projected box score: both teams' players, pace and efficiency. */
+  function projectedBoxPanel(d, one) {
+    var pd = d.result.player_distributions;
+    var wrap = pd && S.projectedBox(d, function (side) { return [{ rows: playerLines(pd[side], one[side]), cols: PROJECTED_COLS }]; });
+    if (!wrap) return null;
+    var rating = d.matchup.projected_offensive_rating;
+    if (rating && isFinite(d.matchup.projected_pace)) {
+      wrap.appendChild(S.kpis([
+        { k: 'Projected pace', v: n1(d.matchup.projected_pace), s: 'Possessions per team' },
+        { k: d.matchup.away.abbr + ' offensive rating', v: n1(rating.away), s: 'Points per 100 possessions' },
+        { k: d.matchup.home.abbr + ' offensive rating', v: n1(rating.home), s: 'Points per 100 possessions' },
+      ]));
+    }
+    return wrap;
+  }
+
+  /*
+   * SIM_ONE_PREDICTION_20261207: the result is ONE prediction, the model's average.
+   * The single game the API also returns is never shown: its score and box score
+   * could point the other way from the projection.
+   */
   function render(app, d, box) {
+    var one = S.onePrediction('nba', d);
     /* SHARE_YOUR_TAKE_20260927: static/js/tmr-take.js places its composer after this box. */
     try {
-      var tkA = d.matchup.away, tkH = d.matchup.home, tkP = d.projection.win_probability;
+      var tkA = d.matchup.away, tkH = d.matchup.home;
       document.dispatchEvent(new CustomEvent('tmr:sim-result', { detail: {
         sport: 'nba', away: { name: tkA.name, abbr: tkA.abbr }, home: { name: tkH.name, abbr: tkH.abbr },
-        away_wp: tkP.away, home_wp: tkP.home, simulations: d.meta && d.meta.simulations, anchor: box
+        away_wp: one.win.away / 100, home_wp: one.win.home / 100, winner: one.winner, simulations: d.meta && d.meta.simulations, anchor: box
       } }));
     } catch (e) { }
-    box.appendChild(S.viewToggle(app));
-    if (S.currentView() === 'box') { renderBroadcast(app, d, box); return; }
     var p = d.projection;
     var away = d.matchup.away;
     var home = d.matchup.home;
-    var otText = d.result.line_score.overtime_periods > 0
-      ? (d.result.line_score.overtime_periods === 1 ? 'Overtime' : d.result.line_score.overtime_periods + ' overtimes')
-      : 'Final';
 
     var fresh = freshnessNotice(d);
     if (fresh) box.appendChild(fresh);
 
     box.appendChild(resultBar(app, d));
 
-    box.appendChild(S.matchupHeader(
-      away, home,
-      d.result.final.away, d.result.final.home,
-      p.win_probability.away, p.win_probability.home,
-      [otText,
-        d.meta.neutral_site ? 'Neutral site' : home.name + ' at home'],
-    ));
+    var projected = p.sample_supports_projection !== false;
 
-    box.appendChild(S.kpis(p.sample_supports_projection === false ? [
-      { k: 'Final', v: d.result.final.away + ' - ' + d.result.final.home,
-        s: 'One game, played out possession by possession' },
-      { k: 'Pregame win probability', v: pct(p.win_probability.home, 1),
-        s: home.abbr + ', from the rating model rather than this game' },
-      { k: 'Possessions', v: d.result.possessions || '—',
-        s: 'In the game above' },
-    ] : [
-      { k: 'Projected score', v: n1(p.projected_score.away) + ' - ' + n1(p.projected_score.home),
-        s: away.abbr + ' at ' + home.abbr },
-      // spread.home is the mean margin FROM THE HOME TEAM'S POINT OF VIEW, so a
-      // positive number means the home team is favoured. Getting this the wrong
-      // way round printed the underdog as the favourite.
-      { k: 'Projected spread',
-        v: Math.abs(p.spread.home) < 0.5
-          ? "Pick 'em"
-          : (p.spread.home > 0 ? home.abbr : away.abbr) + ' ' + S.signed(-Math.abs(p.spread.home)),
-        s: 'Margin standard deviation ' + p.spread.sd },
-      { k: 'Projected total', v: n1(p.total.mean),
-        s: 'Middle half ' + p.total.p25 + ' to ' + p.total.p75 },
-      { k: 'Within three points', v: pct(p.close_game_share, 0),
-        s: 'Share of runs decided by a possession' },
-    ]));
+    box.appendChild(S.projectionBoard(d, one,
+      d.meta.neutral_site ? 'Neutral site' : home.name + ' at home', rosterFootnote(d)));
+    box.appendChild(S.predictionKpis(d, one,
+      projected ? 'Middle half ' + p.total.p25 + ' to ' + p.total.p75 : '',
+      projected ? [{ k: 'Within three points', v: pct(p.close_game_share, 0), s: 'Chance of a one possession finish' }] : []));
 
     // Model against the sportsbook consensus, for a game that is on the board.
-    if (p.sample_supports_projection !== false) {
+    if (projected) {
       var marketBox = S.panel('Model vs market', null);
       marketBox.hidden = true;
-      marketBox.appendChild(marketPanel(app, d, function () { marketBox.hidden = false; }));
+      marketBox.appendChild(marketPanel(d, one, function () { marketBox.hidden = false; }));
       box.appendChild(marketBox);
     }
 
     var tabsBox = el('div', 'panel');
+    var averages = projectedBoxPanel(d, one);
     var panes = [
-      // GAME SUMMARY OPENS FIRST, and is a summary rather than a landing page:
-      // what happened, who led it, and the quarters, without a click.
-      { id: 'summary', label: 'Game summary', build: function (node) {
-        if (d.recap || d.result.game_flow) {
-          node.appendChild(S.panel('How it played out', recapPanel(d)));
-        }
-        if (d.result.leaders) node.appendChild(S.panel('Game leaders', leadersPanel(d)));
-        node.appendChild(S.panel('Scoring by quarter', lineScore(d)));
+      { id: 'proj', label: 'Projected Box Score', when: !!averages, build: function (node) {
+        node.appendChild(averages);
       } },
-      { id: 'box', label: 'Full box score', build: function (node) {
-        d.result.box_score.away.team = away;
-        d.result.box_score.home.team = home;
-        node.appendChild(boxTable(d.result.box_score.away, away.name));
-        var spacer = el('div'); spacer.style.height = '18px'; node.appendChild(spacer);
-        node.appendChild(boxTable(d.result.box_score.home, home.name));
-        node.appendChild(el('div', 'disc',
-          'Every team number above is the sum of the player lines beneath it, and the points total is the final score. '
-          + 'Plus-minus is weighted by minutes played rather than tracked possession by possession.'));
-      } },
-      { id: 'scores', label: 'Likely scores', build: function (node) {
-        node.appendChild(commonScores(d));
-      } },
-      { id: 'wp', label: 'Win probability', build: function (node) {
-        node.appendChild(winProbChart(d));
-      } },
-      { id: 'props', label: 'Player ranges', build: function (node) {
+      { id: 'props', label: 'Player ranges', when: !!averages, build: function (node) {
         node.appendChild(propsPanel(d));
       } },
       { id: 'sens', label: 'Simulation analysis', build: function (node) {
         node.appendChild(sensitivityPanel(d));
       } },
-      { id: 'quarters', label: 'Scoring by quarter', build: function (node) {
-        node.appendChild(lineScore(d));
-      } },
-      { id: 'leaders', label: 'Game leaders', build: function (node) {
-        if (d.result.leaders) node.appendChild(leadersPanel(d));
-      } },
-      { id: 'events', label: 'Important events', build: function (node) {
-        node.appendChild(keyMoments(d));
-      } },
-      { id: 'team', label: 'Team stats', build: function (node) { node.appendChild(teamStats(d)); } },
       { id: 'why', label: 'Why the model moved', build: function (node) {
         node.appendChild(S.driverCards(d.drivers));
       } },
       { id: 'season', label: 'Season profile', build: function (node) { node.appendChild(seasonProfile(d)); } },
       { id: 'avail', label: 'Availability', build: function (node) { node.appendChild(availability(app, d)); } },
-      { id: 'charts', label: 'Distributions', build: function (node) {
-        node.appendChild(charts(d));
+      { id: 'charts', label: 'Distributions', when: projected, build: function (node) {
+        node.appendChild(charts(d, one));
         node.appendChild(el('div', 'disc',
           'Every bar is how often that result comes up. Hover or tap a bar for its exact share.'));
       } },
-      { id: 'range', label: 'Range of outcomes', build: function (node) {
+      { id: 'range', label: 'Range of outcomes', when: projected, build: function (node) {
         node.appendChild(S.table(
           [{ h: 'Percentile', fmt: function (r) { return r.name; } },
             { h: 'Margin', k: 'margin' }, { h: 'Total', k: 'total' }],
           [
             { name: '10th', margin: S.signed(p.spread.percentiles.p10, 0), total: p.total.p10 },
             { name: '25th', margin: S.signed(p.spread.percentiles.p25, 0), total: p.total.p25 },
-            { name: 'Median', margin: S.signed(p.spread.percentiles.p50, 0), total: p.total.p50 },
             { name: '75th', margin: S.signed(p.spread.percentiles.p75, 0), total: p.total.p75 },
             { name: '90th', margin: S.signed(p.spread.percentiles.p90, 0), total: p.total.p90 },
           ],
         ));
         node.appendChild(el('div', 'disc',
-          'Margin is from the home team\'s point of view. A projection is a range, not a number.'));
+          'Margin is from the home team\'s point of view.'));
       } },
     ];
-    // THE ORDER THE SECTIONS ARE ASKED FOR IN.
-    //
-    // Sorted rather than declared in order, because the build functions above
-    // are grouped by what they need and reordering them by hand invites a pane
-    // being lost in the move. Anything not named here keeps its place after the
-    // ones that are.
-    var ORDER = ['summary', 'box', 'team', 'quarters', 'leaders', 'events', 'props', 'sens',
-      'scores', 'wp', 'charts', 'range', 'why', 'season', 'avail'];
-    panes.sort(function (a, b) {
-      var ai = ORDER.indexOf(a.id);
-      var bi = ORDER.indexOf(b.id);
-      return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
-    });
-
-    // A SINGLE GAME HAS NO DISTRIBUTION TO SHOW.
-    //
-    // These three panels describe the shape of many runs: the most common
-    // finals, the histograms, the percentile ladder. In single-game mode the
-    // engine publishes none of it, deliberately, so the tabs that would present
-    // it are not offered rather than opened onto an empty box.
-    if (d.projection.sample_supports_projection === false) {
-      panes = panes.filter(function (t) {
-        return ['scores', 'charts', 'range'].indexOf(t.id) < 0;
-      });
-    }
+    // A section with no data behind it is not offered.
+    panes = panes.filter(function (t) { return t.when !== false; });
     S.tabs(tabsBox, panes);
     box.appendChild(tabsBox);
   }

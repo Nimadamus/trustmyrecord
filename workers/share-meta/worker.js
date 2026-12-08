@@ -23,7 +23,8 @@
  */
 import { renderCardPng } from './render.js';
 import { metaText } from './snap.js';
-import { matchShort, createShort, load, shortMeta, pageFor, snapshotTag } from './store.js';
+import { summary } from './v1.js';
+import { matchShort, createShort, load, shortMeta, pageFor, isKept, snapshotTag } from './store.js';
 
 
 const API_BASE = 'https://api.trustmyrecord.com/api';
@@ -114,9 +115,7 @@ function sportLabel(s) {
 
 function summaryFrom(card) {
   if (card.kind === 'game' && card.away && card.home) {
-    const a = card.away, h = card.home;
-    const score = (a.score != null && h.score != null) ? `${a.abbr} ${a.score}, ${h.abbr} ${h.score}` : `${a.name} at ${h.name}`;
-    return `Simulated ${sportLabel(card.sport)}: ${score}`;
+    return summary(card);
   }
   if (card.champion && card.champion.name) {
     return `Simulated ${sportLabel(card.sport)} ${card.kind === 'playoff' ? 'playoffs' : 'season'}: ${card.champion.name}`;
@@ -224,7 +223,7 @@ class HeadInjector {
 
 const notFound = () => new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
-// Raise this when the card design changes, so cached cards are drawn again.
+// Raise this to draw cached cards again. A saved card keeps its own design, so a new design does not need it.
 const CARD_DESIGN = '1';
 
 /** One PNG card, kept at the edge. A card missing a logo is kept only briefly. */
@@ -247,7 +246,11 @@ async function shortPage(short, url, env) {
   const saved = await load(env, short.id);
   if (!saved) return null;
   const origin = await fetch(pageFor(saved.card, env), { headers: { accept: 'text/html' } });
-  if (!origin.ok || !(origin.headers.get('content-type') || '').includes('text/html')) return origin;
+  const kept = isKept(saved.card, env); // a kept page is stored as text, so it is not a page of its own
+  if (!origin.ok || !(origin.headers.get('content-type') || '').includes(kept ? 'text/plain' : 'text/html')) {
+    if (kept) throw new Error(`kept page ${origin.status}`);
+    return origin;
+  }
   const tag = snapshotTag(saved.body);
   const rewritten = new HTMLRewriter()
     .on('meta[property^="og:"]', new DropTag())
@@ -257,6 +260,7 @@ async function shortPage(short, url, env) {
     .transform(origin);
   const response = new Response(rewritten.body, rewritten);
   ['etag', 'last-modified', 'content-length'].forEach((h) => response.headers.delete(h));
+  response.headers.set('content-type', 'text/html; charset=utf-8');
   response.headers.set('cache-control', 'public, max-age=300');
   response.headers.set('x-tmr-share-meta', `short:${short.id}`);
   return response;

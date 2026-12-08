@@ -250,86 +250,6 @@ function assertBoxScore(result) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Pitcher decisions.
-//
-// A pitcher's decision renders inside the name cell as
-//   <span class="bx-dec bx-dec-W">W</span>
-// and a blown save is INDEPENDENT of the W/L/SV/HLD decision, so the same cell
-// legitimately reads "L, BS" or "W, BS" (BLOWN_SAVE_20260727 - a pitcher can
-// blow the save and still take the win if his team retakes the lead).
-//
-// Parsing that cell with /([A-Z]+)/ silently discards every combined label,
-// which is what made this suite look like the engine was dropping decisions.
-// Split the cell on commas instead, then assert the real baseball rules.
-// ---------------------------------------------------------------------------
-const DECISION_LABELS = ['W', 'L', 'SV', 'HLD', 'BS'];
-
-function parsePitchingTables(html) {
-  return [...html.matchAll(/<p class="team-box-label">([^<]*?) Pitching<\/p>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/g)]
-    .map(([, team, body]) => ({
-      team: team.trim(),
-      rows: [...body.matchAll(/<tr><th scope="row">([\s\S]*?)<\/th>/g)]
-        .map((match) => match[1])
-        .filter((cell) => cell.trim() !== 'Totals')
-        .map((cell) => {
-          const decisionCell = cell.match(/<span class="bx-dec[^"]*">([^<]+)<\/span>/);
-          return {
-            // HEADSHOTS_20261001: the name sits in its own span after the photo.
-            name: (cell.match(/<span class="bx-pname">([^<]*)<\/span>/) || [null, cell.replace(/<span[\s\S]*$/, '')])[1].trim(),
-            decisions: decisionCell ? decisionCell[1].split(',').map((part) => part.trim()) : [],
-          };
-        }),
-    }));
-}
-
-function assertPitcherDecisions(html, box, label) {
-  const tables = parsePitchingTables(html);
-  assert.strictEqual(tables.length, 2, label + ' renders a pitching table for both clubs');
-  const all = tables.flatMap((table) => table.rows.flatMap((row) => row.decisions));
-  const show = ' | decisions: ' + JSON.stringify(tables.map((t) => t.rows.map((r) => ({ [r.name]: r.decisions }))));
-
-  all.forEach((decision) => {
-    assert(DECISION_LABELS.includes(decision),
-      label + ' pitching table uses only real decision labels, got ' + JSON.stringify(decision) + show);
-  });
-
-  // MLB awards no decision until a suspended game is resumed and completed.
-  if (box.gameStatus === 'suspended') {
-    assert.strictEqual(all.length, 0, label + ' suspended game awards no decisions' + show);
-    return;
-  }
-
-  const count = (decision) => all.filter((entry) => entry === decision).length;
-  assert.strictEqual(count('W'), 1, label + ' credits exactly one winning pitcher' + show);
-  assert.strictEqual(count('L'), 1, label + ' charges exactly one losing pitcher' + show);
-  assert(count('SV') <= 1, label + ' credits zero or one save' + show);
-
-  const winnerTable = tables.find((table) => table.rows.some((row) => row.decisions.includes('W')));
-  const loserTable = tables.find((table) => table.rows.some((row) => row.decisions.includes('L')));
-  assert(winnerTable && loserTable, label + ' places both decisions in a rendered table' + show);
-  assert.notStrictEqual(winnerTable.team, loserTable.team,
-    label + ' puts the win and the loss on opposite clubs' + show);
-
-  // The save always belongs to the winning club, never the losing one.
-  const saveTable = tables.find((table) => table.rows.some((row) => row.decisions.includes('SV')));
-  if (saveTable) {
-    assert.strictEqual(saveTable.team, winnerTable.team, label + ' credits the save to the winning club' + show);
-  }
-
-  tables.forEach((table) => table.rows.forEach((row) => {
-    assert.strictEqual(new Set(row.decisions).size, row.decisions.length,
-      label + ' does not repeat a decision on one pitcher' + show);
-    if (row.decisions.length) {
-      // Requirement: never label a pitcher who did not appear in the game.
-      assert(row.name, label + ' never labels an unnamed pitcher row' + show);
-    }
-    // A pitcher cannot both win the game and save it.
-    assert(!(row.decisions.includes('W') && row.decisions.includes('SV')),
-      label + ' never gives one pitcher both the win and the save' + show);
-  }));
-}
-
 function assertCleanProjectedLineups(html, label) {
   // Batter rows render as
   //   <th scope="row"><span class="bx-slot">N</span> Name <span class="bx-pos">POS</span></th>
@@ -511,57 +431,31 @@ function assertDecisionRules(simulator) {
     await simulator.runSimulation();
     assert.strictEqual(elements.boxScorePanel.getAttribute('data-box-score-state'), 'projected', mode + ' renders box score panel');
     assert(/<tr/.test(elements.boxScoreBody.innerHTML), mode + ' renders box score rows');
-    assert(/FINAL/.test(elements.boxScoreMatchupCard.innerHTML), mode + ' renders final-status scoreboard card');
-    assert(/not official MLB stats/.test(elements.boxScoreMatchupCard.innerHTML), mode + ' renders honest simulation label');
-    assert(!/Key simulated moments|Game Summary|[A-Z]{2,3} Totals/i.test(elements.playerBoxScoreContent.innerHTML), mode + ' does not render removed summary/totals blocks');
-    assert(/<h4>Batting<\/h4>/.test(elements.playerBoxScoreContent.innerHTML), mode + ' renders batting section directly under line score');
-    const battingDetailsIndex = elements.playerBoxScoreContent.innerHTML.search(/Batting, Baserunning (?:&amp;|&) Fielding/);
-    assert(battingDetailsIndex >= 0, mode + ' renders batting details before pitching');
-    assert(battingDetailsIndex < elements.playerBoxScoreContent.innerHTML.indexOf('<h4>Pitching</h4>'), mode + ' batting details appear above pitching');
-    assert(/<h4>Pitching<\/h4>/.test(elements.playerBoxScoreContent.innerHTML), mode + ' renders pitching section after batting details');
-    assert(/Pitching (?:&amp;|&) Game Notes/.test(elements.playerBoxScoreContent.innerHTML), mode + ' renders compact game notes under pitching');
-    ['2B:', '3B:', 'HR:', 'TB:', 'RBI:', '2-out RBI:', 'Runners left in scoring position, 2 out:', 'GIDP:', 'Team RISP:', 'Team LOB:', 'SB:', 'CS:', 'Pickoffs:', 'E:', 'Outfield assists:', 'DP:'].forEach((label) => {
-      assert(elements.playerBoxScoreContent.innerHTML.includes(label), mode + ' batting details include ' + label);
+    const shown = simulator.state.simulation;
+    const players = elements.playerBoxScoreContent.innerHTML;
+    const text = simulator.boxScoreText(shown);
+    assert(/PROJECTED/.test(elements.boxScoreMatchupCard.innerHTML) && !/FINAL/.test(elements.boxScoreMatchupCard.innerHTML), mode + ' scoreboard card is the projection');
+    assert(/not official MLB stats/.test(elements.boxScoreMatchupCard.innerHTML), mode + ' renders honest projection label');
+    assert(/Projected player lines from TrustMyRecord/.test(players), mode + ' labels player lines as projected');
+    assert(players.indexOf('<h4>Pitching</h4>') > 0, mode + ' renders pitching section');
+    // One projection: nothing that can only belong to a single sampled game.
+    assert(!/Batting, Baserunning|Game Notes|Inherited runners|2-out RBI|Team LOB|bx-dec/.test(players), mode + ' shows no single game detail');
+    if (shown.averages.away.batters.length && shown.averages.home.batters.length) assertCleanProjectedLineups(players, mode);
+    // The R on the Team rows is the featured score.
+    const score = [...elements.boxScoreMatchupCard.innerHTML.matchAll(/<strong>(\d+)<\/strong>/g)].map((m) => m[1]);
+    assert.strictEqual(score.length, 2, mode + ' card shows one projected score');
+    const pitchingTeams = [...players.slice(players.indexOf('<h4>Pitching</h4>')).matchAll(/<tr class="totals-row"><th scope="row">Team<\/th><td>[\d.]+<\/td><td>[\d.]+<\/td><td>([\d.]+)<\/td>/g)].map((m) => m[1]);
+    assert.deepStrictEqual(pitchingTeams, [score[1], score[0]], mode + ' runs allowed equal the projected score');
+    ['Starting Pitchers:', 'Projected score:', 'Predicted winner:', 'Win probability:', 'Model spread:', 'Projected total:', 'Matchup notes:', 'Projection notice: Simulation-based estimate'].forEach((label) => {
+      assert(text.includes(label), mode + ' export includes ' + label);
     });
-    ['Pitches-strikes:', 'Groundouts-flyouts:', 'Batters faced:'].forEach((label) => {
-      assert(elements.playerBoxScoreContent.innerHTML.includes(label), mode + ' game notes include ' + label);
-    });
-    // Conditional row: inheritedRunnersLine() returns null when no reliever
-    // inherited a runner (`if (!ir) return null;`), which is a perfectly normal
-    // game, so demanding it unconditionally made this suite depend on the dice.
-    // Require the shape whenever the row IS rendered - both clubs, an ir-irs
-    // pair each - which is what would actually break if the accounting broke.
-    // (Same rule the page suite applies; keep the two in step.)
-    const inheritedRow = elements.playerBoxScoreContent.innerHTML
-      .match(/Inherited runners-scored[^<]*<[^>]*>([^<]*)/);
-    if (inheritedRow) {
-      const inheritedValue = inheritedRow[1].trim();
-      assert(/^[A-Z]{2,3} \d+-\d+; [A-Z]{2,3} \d+-\d+$/.test(inheritedValue),
-        mode + ' inherited runners-scored reports an ir-irs pair for both clubs: ' + JSON.stringify(inheritedValue));
-    }
-    assert(!/Not verified for simulated output|Simulated neutral MLB environment|Simulated run time|Not used in this simulation|ABS Challenge|Umpires:|Weather:|Wind:|First pitch:|Attendance:|Venue:|Date:/.test(elements.playerBoxScoreContent.innerHTML), mode + ' game notes omit placeholder metadata');
-    // Header cells carry class/title attributes now (tooltips, plus separate
-    // THIS GAME vs season rate columns), so match the column by its label.
-    assert(/<th[^>]*>AVG<\/th>/.test(elements.playerBoxScoreContent.innerHTML), mode + ' renders batting average column');
-    assert(/<th[^>]*>OPS<\/th>/.test(elements.playerBoxScoreContent.innerHTML), mode + ' renders OPS column');
-    assert(/<th[^>]*>ERA<\/th>/.test(elements.playerBoxScoreContent.innerHTML), mode + ' renders simulated ERA column');
-    assertCleanProjectedLineups(elements.playerBoxScoreContent.innerHTML, mode);
-    assertPitcherDecisions(elements.playerBoxScoreContent.innerHTML, simulator.state.simulation.boxScore, mode);
-    assert(/Totals/.test(elements.playerBoxScoreContent.innerHTML), mode + ' renders table totals rows');
-    assert(/Starting Pitchers:/.test(simulator.boxScoreText(result)), mode + ' export includes starters');
-    assert(/Team summary:/.test(simulator.boxScoreText(result)), mode + ' export includes team summary stats');
-    assert(/LOB/.test(simulator.boxScoreText(result)), mode + ' export includes left on base');
-    assert(/Pitches/.test(simulator.boxScoreText(result)), mode + ' export includes total pitches');
-    assert(/Generated: \d{4}-\d{2}-\d{2}T/.test(simulator.boxScoreText(result)), mode + ' export includes generated timestamp');
-    assert(/Simulated final:/.test(simulator.boxScoreText(result)), mode + ' export includes simulated final score');
-    assert(/Win probability:/.test(simulator.boxScoreText(result)), mode + ' export includes win probability');
-    assert(/Expected runs:/.test(simulator.boxScoreText(result)), mode + ' export includes expected runs');
-    assert(/Matchup notes:/.test(simulator.boxScoreText(result)), mode + ' export includes matchup notes');
-    assert(/Projection notice: Simulation-based estimate/.test(simulator.boxScoreText(result)), mode + ' export includes honest projection notice');
+    assert(/Generated: \d{4}-\d{2}-\d{2}T/.test(text), mode + ' export includes generated timestamp');
+    assert(text.includes(score[0]) && text.includes(score[1]), mode + ' export carries the featured score');
+    assert(!/Simulated final:|Expected runs:|LOB/.test(text), mode + ' export has no competing score');
   }
   simulator.copyBoxScore();
   await Promise.resolve();
-  assert(/TrustMyRecord MLB Simulator Box Score/.test(clipboard), 'copy action writes box score text');
+  assert(/TrustMyRecord MLB Simulator Projected Box Score/.test(clipboard), 'copy action writes box score text');
   simulator.saveBoxScore();
   assert(/^trustmyrecord-mlb-simulator-box-score-.*-\d{4}-\d{2}-\d{2}\.txt$/.test(savedFilename), 'save action downloads a clean dated text filename');
   console.log('mlb-simulator-boxscore-test: ok');
