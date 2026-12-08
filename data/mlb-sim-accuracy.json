@@ -1,53 +1,154 @@
 {
- "replayedOn": "November 5, 2026",
+ "replayedOn": "December 8, 2026",
  "source": {
-  "engineSha256": "36b72acddab22e97c2a359c1903bf53947be3d62e25bbc0856afc23a9b766d13",
-  "harness": "tmr_sim_remediation/program_1105/evidence/mlb/replay.js",
+  "engineSha256": "3b097b3947782bc508617c848f551e1e379d7751455abefc1039ee31898ccb1c",
+  "harness": "sim_mission_1206/mlb/strict/wp/replayW.js",
   "reports": [
-   "report_r08.json",
-   "report_r08c.json"
+   "sim_mission_1206/mlb/strict/wp/wf_score.txt",
+   "sim_mission_1206/mlb/strict/wp/wf_second.txt",
+   "sim_mission_1206/mlb/release/disc.txt"
   ],
-  "method": "point in time replay through the real engine, 1,000 win probability samples a game, posted lineups and probable starters, stats through the day before"
+  "method": "retrospective point in time replay, 1,000 win probability samples a game, each club's previous lineup, starters from pages archived before the scheduled start, day before forecast weather, stats and league averages through the day before; regular season games with such a starter and a closing price. The scored engine differs from the released file in the weekly rotation table, which the replay does not read, and in play by play wording, batted ball labels and the runners left on base in a walk off, none of which decides a score."
  },
- "holdout": {
-  "season": 2025,
-  "n": 2430,
-  "accuracyPct": 57.37,
-  "homeRatePct": 54.28,
-  "brier": 0.24172,
-  "baselineBrier": 0.24862,
+ "tuning": {
+  "winnerFormula": 2026,
+  "playerRates": "2021 to 2024",
+  "note": "2025 and 2026 had both been looked at with other settings before this replay, so games played after release are the final judge"
+ },
+ "combined": {
+  "season": "2025 and 2026",
+  "n": 3786,
+  "accuracyPct": 56.841,
+  "previousAccuracyPct": 56.418,
+  "homeRatePct": 53.936,
+  "brier": 0.24255,
+  "previousBrier": 0.24328,
+  "baselineBrier": 0.24845,
+  "marketBrier": 0.24215,
   "vsBaseline": {
-   "mean": -0.0069,
-   "lo": -0.01007,
-   "hi": -0.00373
+   "lo": -0.00842,
+   "hi": -0.00331
   },
-  "slope": 1.001,
-  "slopeSE": 0.124
- },
- "tuned": {
-  "season": 2026,
-  "n": 2429,
-  "accuracyPct": 54.88,
-  "homeRatePct": 52.86,
-  "brier": 0.24479,
-  "baselineBrier": 0.24938,
-  "vsBaseline": {
-   "mean": -0.0046,
-   "lo": -0.00774,
-   "hi": -0.00146
+  "vsMarket": {
+   "lo": -0.00108,
+   "hi": 0.00204
   },
-  "slope": 0.853,
-  "slopeSE": 0.129
+  "slope": 0.979,
+  "slopeSE": 0.102
  },
- "market": {
-  "season": 2026,
-  "n": 1716,
-  "model": 0.24309,
-  "market": 0.24235,
-  "gap": {
-   "mean": 0.00074,
-   "lo": -0.00139,
-   "hi": 0.00287
+ "seasons": [
+  {
+   "season": 2025,
+   "n": 1863,
+   "accuracyPct": 57.649,
+   "previousAccuracyPct": 58.239,
+   "homeRatePct": 54.267,
+   "brier": 0.24199,
+   "previousBrier": 0.24232,
+   "baselineBrier": 0.24818,
+   "marketBrier": 0.24182,
+   "vsBaseline": {
+    "lo": -0.01001,
+    "hi": -0.00223
+   },
+   "vsMarket": {
+    "lo": -0.00209,
+    "hi": 0.00249
+   },
+   "slope": 0.954,
+   "slopeSE": 0.137
+  },
+  {
+   "season": 2026,
+   "n": 1923,
+   "accuracyPct": 56.058,
+   "previousAccuracyPct": 54.654,
+   "homeRatePct": 53.614,
+   "brier": 0.2431,
+   "previousBrier": 0.24422,
+   "baselineBrier": 0.24869,
+   "marketBrier": 0.24248,
+   "vsBaseline": {
+    "lo": -0.00883,
+    "hi": -0.00223
+   },
+   "vsMarket": {
+    "lo": -0.00145,
+    "hi": 0.00275
+   },
+   "slope": 1.01,
+   "slopeSE": 0.152
+  }
+ ],
+ "winnerChangeVsPrevious": {
+  "points": 0.42,
+  "lo": -0.43,
+  "hi": 1.26,
+  "verdict": "not proven"
+ },
+ "totals": {
+  "n": 3786,
+  "meanAbsError": 3.5423,
+  "previous": 3.5578,
+  "market": 3.4828,
+  "verdictVsPrevious": "not proven",
+  "verdictVsMarket": "market closer"
+ },
+ "knownLimits": [
+  "Short relief outings (3 outs or fewer) that allow 5 or more hits are rarer than in real games, and rarer than in the previous version",
+  "The 12,000 game realism gate failed its zero tolerance rule with 1 game, see docs/MLB_BOX_RATES_RELEASE_20261208.md"
+ ],
+ "previousReport": {
+  "replayedOn": "November 5, 2026",
+  "source": {
+   "engineSha256": "36b72acddab22e97c2a359c1903bf53947be3d62e25bbc0856afc23a9b766d13",
+   "harness": "tmr_sim_remediation/program_1105/evidence/mlb/replay.js",
+   "reports": [
+    "report_r08.json",
+    "report_r08c.json"
+   ],
+   "method": "point in time replay through the real engine, 1,000 win probability samples a game, posted lineups and probable starters, stats through the day before"
+  },
+  "holdout": {
+   "season": 2025,
+   "n": 2430,
+   "accuracyPct": 57.37,
+   "homeRatePct": 54.28,
+   "brier": 0.24172,
+   "baselineBrier": 0.24862,
+   "vsBaseline": {
+    "mean": -0.0069,
+    "lo": -0.01007,
+    "hi": -0.00373
+   },
+   "slope": 1.001,
+   "slopeSE": 0.124
+  },
+  "tuned": {
+   "season": 2026,
+   "n": 2429,
+   "accuracyPct": 54.88,
+   "homeRatePct": 52.86,
+   "brier": 0.24479,
+   "baselineBrier": 0.24938,
+   "vsBaseline": {
+    "mean": -0.0046,
+    "lo": -0.00774,
+    "hi": -0.00146
+   },
+   "slope": 0.853,
+   "slopeSE": 0.129
+  },
+  "market": {
+   "season": 2026,
+   "n": 1716,
+   "model": 0.24309,
+   "market": 0.24235,
+   "gap": {
+    "mean": 0.00074,
+    "lo": -0.00139,
+    "hi": 0.00287
+   }
   }
  }
 }

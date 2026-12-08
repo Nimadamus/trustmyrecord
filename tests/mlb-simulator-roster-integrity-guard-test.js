@@ -107,6 +107,11 @@ function routedFetch(url) {
   });
   let m = /\/teams\/(\d+)\/roster/.exec(u);
   if (m) return body(ROSTERS[m[1]] || { roster: [] });
+  // The daily player rates table, as committed. The fixture players are not in it,
+  // so they take the league averages.
+  if (/\/static\/data\/mlb-rates\.json/.test(u)) {
+    return body(JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'static/data/mlb-rates.json'), 'utf8')));
+  }
   if (/\/transactions\?/.test(u)) return body({ transactions: [] });
   if (/\/standings\?/.test(u)) return body({ records: [] });
   if (/\/people[/?]/.test(u)) return body({ people: [] });

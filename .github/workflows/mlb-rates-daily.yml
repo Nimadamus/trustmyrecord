@@ -1,0 +1,64 @@
+name: MLB Simulator Daily Rates
+
+# The MLB Simulator's box score engine reads static/data/mlb-rates.json: league averages and
+# each player's projected rates. This job adds yesterday's finished games from the MLB Stats
+# API every morning and commits only when something changed. If it fails, the last good file
+# stays in place.
+
+on:
+  schedule:
+    # 10:40 UTC = 2:40am PST / 3:40am PDT, after the last West Coast game.
+    - cron: '40 10 * * *'
+    # Second try the same morning. It finds nothing new when the first one worked.
+    - cron: '20 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mlb-rates-daily
+  cancel-in-progress: false
+
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # Stops without writing when a box score is incomplete, the sums differ from the
+      # official season totals, or a league average is out of range.
+      - name: Learn finished games
+        run: node scripts/build_mlb_rates.cjs
+
+      - name: Detect change
+        id: drift
+        run: |
+          if git diff --quiet -- static/data/mlb-rates.json scripts/mlb_rates_state.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rates guard
+        if: steps.drift.outputs.changed == 'true'
+        run: node tests/mlb-rates-feed-test.js
+
+      - name: Commit
+        if: steps.drift.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add static/data/mlb-rates.json scripts/mlb_rates_state.json
+          git commit -m "chore(mlb-simulator): daily player and league rates"
+          for attempt in 1 2 3 4 5; do
+            if git push; then exit 0; fi
+            git pull --rebase --autostash origin main
+            sleep $((attempt * 5))
+          done
+          echo "::error::push still rejected after 5 attempts - rates not updated"
+          exit 1

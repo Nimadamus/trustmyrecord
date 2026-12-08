@@ -1665,6 +1665,7 @@
         var priorIds = players.slice(0, 9).concat(pitchers).map(function (p) { return p && p.mlbId; }).filter(Boolean);
         if (roster.todayProbableStarter && roster.todayProbableStarter.id) priorIds.push(roster.todayProbableStarter.id);
         jobs.push(fetchPriorSeasonLines(priorIds));
+        jobs.push(fetchRateFeed());
         pitchers.forEach(function (p) {
             jobs.push(fetchPlayerSeasonStats(p.mlbId, 'pitching'));
             // RELIEVER_HAND_20260623: load each bullpen arm's profile so pitchHandOf()
@@ -2943,6 +2944,119 @@
     function evLwRuns(v) {
         return EV_PA_PER_GAME * (EV_LW.b1 * v.b1 + EV_LW.b2 * v.b2 + EV_LW.b3 * v.b3 + EV_LW.hr * v.hr + EV_LW.bb * v.bb + EV_LW.out * (v.out + v.so));
     }
+    // projected rates already average over a start: keep the shape of the times through effect, mean 1 over 22 batters
+    function nrTto(p, n) {
+        var m = evTtoMultipliers(n); if (!nrOf() || p.role !== 'SP') return m;
+        var a = evTtoMultipliers(1), b = evTtoMultipliers(2), c = evTtoMultipliers(3), o = {};
+        for (var k in m) o[k] = m[k] * 22 / (9 * a[k] + 9 * b[k] + 4 * c[k]);
+        return o;
+    }
+    // measured runner movement, 2022-24: key = outs before + bases occupied (bit 1 = first), value = [bases after, lead runner first, 4 = scores; share]
+    var BR_T = {"go":{"01":[["1",0.6295],["2",0.3705]],"02":[["3",0.606],["2",0.394]],"03":[["31",0.5284],["32",0.3657],["21",0.0858],["41",0.0126],["42",0.0076]],"04":[["3",0.6975],["4",0.3025]],"05":[["41",0.4611],["42",0.2246],["31",0.2066],["32",0.1078]],"06":[["32",0.563],["43",0.2988],["42",0.1383]],"07":[["321",0.3509],["431",0.3509],["432",0.2175],["421",0.0596],["441",0.0211]],"11":[["1",0.5808],["2",0.4143],["3",0.0049]],"12":[["3",0.6375],["2",0.3625]],"13":[["31",0.5163],["32",0.3866],["21",0.0705],["41",0.018],["42",0.0086]],"14":[["3",0.6394],["4",0.3606]],"15":[["41",0.4919],["42",0.3016],["31",0.1339],["32",0.0645],["43",0.0081]],"16":[["32",0.4467],["43",0.3995],["42",0.1489],["44",0.005]],"17":[["431",0.411],["432",0.2862],["321",0.2367],["421",0.0275],["442",0.022],["441",0.0165]]},"dp":{"03":[["3",0.9071],["2",0.0929]],"05":[["4",0.9432],["3",0.0568]],"07":[["43",0.6726],["32",0.3036],["42",0.0238]]},"ao":{"01":[["1",0.9804],["2",0.0196]],"02":[["2",0.7061],["3",0.2939]],"03":[["21",0.7106],["31",0.2379],["32",0.0515]],"04":[["3",1.0]],"05":[["31",0.9545],["32",0.0455]],"06":[["32",1.0]],"07":[["321",1.0]],"11":[["1",0.99],["2",0.01]],"12":[["2",0.8156],["3",0.1844]],"13":[["21",0.8],["31",0.1791],["32",0.0209]],"14":[["3",1.0]],"15":[["31",0.9876],["32",0.0124]],"16":[["32",1.0]],"17":[["321",1.0]]},"sf":{"04":[["4",1.0]],"05":[["41",0.878],["42",0.1138],["43",0.0081]],"06":[["43",0.6026],["42",0.3931],["44",0.0042]],"07":[["421",0.4407],["431",0.4259],["432",0.1334]],"14":[["4",1.0]],"15":[["41",0.8666],["42",0.1334]],"16":[["43",0.508],["42",0.492]],"17":[["421",0.544],["431",0.3254],["432",0.1305]]}};
+    var BR_K = {
+        s2: [0.392, 0.520, 0.774], s2o: [0.017, 0.021, 0.044], s1: [0.266, 0.291, 0.386], s1o: [0.016, 0.021, 0.041], bat2: 0.068, stretch: 0.0099,
+        d1: [0.278, 0.317, 0.535], d1o: [0.018, 0.024, 0.034], sf: [0.577, 0.601],
+        gdp: { 1: 0.474, 3: 0.452, 5: 0.411, 7: 0.411 }, adp: { 1: 0.0476, 2: 0.0193, 3: 0.0402, 4: 0.0319, 5: 0.0558, 6: 0.0587, 7: 0.0519 },
+        roe: 0.44, roe3: 0.947, roe2: [0.093, 0.504], roe1: 0.608, roeBat: 0.164, errHit: 0.018, errOut: 0.042, st2: 0.87, st3: 0.0187, ph: 0.75, ibb: 0.75,
+        // outcome rates with nobody on / a man on first and second open / a man in scoring position, real against simulated, each averaging 1 over a game
+        state: { bb: [0.964, 0.917, 1.154], so: [1.035, 0.921, 0.970], hr: [1.027, 1.006, 0.929], b3: [0.987, 1.031, 1.012], b2: [0.987, 1.031, 1.012], b1: [0.979, 1.083, 0.996] }
+    };
+    function brOf() { var R = nrOf(); return R && R.br ? BR_K : null; }
+    // PROJECTED_RATES_20261207: the box score engine's player rates come from the daily table
+    // built by scripts/build_mlb_rates.cjs (season to date, last season and the league, weighted
+    // by sample). nrCur is set only while a matchup is being built or played, so the run targets
+    // and the winner formula never read it. No table, or a historical club: the engine runs on
+    // the season lines as before.
+    var RATE_FEED_URL = '/static/data/mlb-rates.json';
+    var RATE_SETTINGS = { lvl: .925, trim: { so: 0.98, bb: .97, hr: 0.97, hit: 1 }, lenk: { k: 0.4, b: 0.6, g: 5, l: 4, lo: 0.5 }, br: 1 };
+    var rateFeed = null, rateFeedPromise = null, rateBat = null, nrCur = null;
+    function setRateFeed(t) {
+        var ok = t && t.v === 1 && t.lg && t.lg.so > 0.1 && t.lg.so < 0.35 && t.bat && t.pit && t.len && t.platoon;
+        rateFeed = ok ? t : null; rateBat = null;
+        if (!ok) return null;
+        rateBat = {};
+        Object.keys(t.bat).forEach(function (id) { var b = t.bat[id]; rateBat[id] = { side: b[0], so: b[1], bb: b[2], hr: b[3], b3: b[4], b2: b[5], b1: b[6] }; });
+        return rateFeed;
+    }
+    function fetchRateFeed() {
+        if (rateFeed) return Promise.resolve(rateFeed);
+        if (!rateFeedPromise) {
+            rateFeedPromise = fetchJson(RATE_FEED_URL + '?d=' + new Date().toISOString().slice(0, 10), { cache: 'default' })
+                .then(setRateFeed).catch(function () { rateFeedPromise = null; return null; });
+        }
+        return rateFeedPromise;
+    }
+    // Expected outs for a starter: his own projection, the home edge, and the days since his last
+    // start. Fewer than three days means he is not really due to pitch, so it reads as normal rest.
+    function rateStarterLength(id, isHome, day) {
+        var L = rateFeed.len, p = rateFeed.pit[id], n = p ? p[8] : L.none, last = p && p[9];
+        if (isHome) n += L.home;
+        if (last) {
+            var rest = Math.round((Date.parse(day) - Date.parse(last)) / 864e5);
+            if (rest >= 3 && rest <= 4) n += L.r4; else if (rest >= 100) n += L.off; else if (rest >= 12) n += L.lay;
+        }
+        return clamp(n, 3, 21);
+    }
+    function ratesForMatchup(away, home, awayPitcher, homePitcher, postseason) {
+        if (typeof window !== 'undefined' && window.TMR_MLB_RATES !== undefined) return window.TMR_MLB_RATES || null;
+        if (!rateFeed || !away || !home || away.era !== 'current' || home.era !== 'current') return null;
+        var lg = rateFeed.lg, day = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10);
+        var R = {
+            through: rateFeed.through || null, day: day, bat: rateBat, pit: {}, lg: { so: lg.so, bb: lg.bb, hr: lg.hr }, lgp: { so: lg.so, bb: lg.bb, hr: lg.hr, hitFactor: 1 }, batLg: lg,
+            platoon: rateFeed.platoon, trim: RATE_SETTINGS.trim, lvl: RATE_SETTINGS.lvl, lenk: RATE_SETTINGS.lenk, br: RATE_SETTINGS.br, len: postseason ? null : {}
+        };
+        var sp = {};
+        [[awayPitcher, false], [homePitcher, true]].forEach(function (x) {
+            var id = x[0] && x[0].mlbId; if (!id) return;
+            sp[id] = true; if (R.len) R.len[id] = rateStarterLength(id, x[1], day);
+        });
+        Object.keys(rateFeed.pit).forEach(function (id) {
+            var p = rateFeed.pit[id], o = sp[id] ? 0 : 4;
+            R.pit[id] = { so: p[o], bb: p[o + 1], hr: p[o + 2], hitFactor: p[o + 3] };
+        });
+        return R;
+    }
+    // MLB_TOTALS_20261207: expected total runs of both clubs together, from the same daily table
+    // (scripts/mlb_total_model.cjs): club scoring, starters, bullpen and its recent work, fielding,
+    // lineup, ballpark, posted weather. No sportsbook number. Returns null when the table is not
+    // loaded or either side is not a current club. The weather terms were fitted on MLB's own
+    // wording ("13 mph, Out To CF"), so any other source uses the fit without weather.
+    function expectedTotal(away, home, awayPitcher, homePitcher, opts) {
+        var F = rateFeed && rateFeed.tot;
+        if (!F || (typeof window !== 'undefined' && window.TMR_MLB_RATES !== undefined) || !away || !home || away.era !== 'current' || home.era !== 'current') return null;
+        var A = F.team[MLB_TEAM_IDS[away.abbreviation]], H = F.team[MLB_TEAM_IDS[home.abbreviation]];
+        if (!A || !H || A === H) return null;
+        var a = F.pit[awayPitcher && awayPitcher.mlbId] || F.none, h = F.pit[homePitcher && homePitcher.mlbId] || F.none;
+        var sched = state.liveContext.todaySchedule, found = !opts.skipTodayWeather && sched ? todaysGameForTeam(sched.games, home) : null;
+        var g = found && found.side === 'home' && String(found.game.teams.away.team.id) === String(MLB_TEAM_IDS[away.abbreviation]) ? found.game : null;
+        var venue = g && g.venue && g.venue.id || H[6], w = g && g.weather, sky = String(w && w.condition || '');
+        var wind = String(w && w.wind || ''), roof = /Dome|Roof/.test(sky), temp = w && w.temp != null && w.temp !== '' ? Number(w.temp) : NaN;
+        var useWeather = roof || Number.isFinite(temp);
+        var x = [
+            A[0] + H[0], A[1] + H[1], A[4] + H[4], A[3] + H[3], A[5] + H[5],
+            A[2] * (1 - a[3] / 27) + H[2] * (1 - h[3] / 27),
+            (a[0] * a[3] + h[0] * h[3]) / 27, (a[1] * a[3] + h[1] * h[3]) / 27, a[2] + h[2], a[3] + h[3],
+            F.lgr, F.park[venue] || 0,
+            g && g.dayNight ? (g.dayNight === 'day' ? 1 : 0) : F.day,
+            opts.postseason || (g && /^[FDLW]$/.test(g.gameType)) ? 1 : 0, 0
+        ];
+        if (useWeather) {
+            var mph = parseFloat(wind) || 0, dir = / Out /.test(wind) ? 1 : / In /.test(wind) ? -1 : 0;
+            x = x.concat(roof ? [0, 0, 1] : [(temp - 72) / 10, mph / 10 * dir, 0]);
+        }
+        var c = useWeather ? F.wx : F.nowx, t = x.reduce(function (s, v, i) { return s + v * c[i + 1]; }, c[0]);
+        return Number.isFinite(t) ? clamp(t, 5, 16) : null;
+    }
+    function nrOf() { return nrCur; }
+    // projected batter vector against a pitcher hand ('L','R' or null)
+    function nrBat(id, hand) {
+        var R = nrOf(), b = R && id && R.bat[id];
+        if (!b && R && id && R.batLg) { var lb = R.batLg; b = { side: batSideOf(id) || 'R', so: lb.so, bb: lb.bb, hr: lb.hr, b3: lb.b3, b2: lb.b2, b1: lb.b1 }; }
+        if (!b) return null;
+        var x = hand && R.platoon && R.platoon[b.side + hand] || null, v = {}, t = 0;
+        ['bb', 'so', 'hr', 'b3', 'b2', 'b1'].forEach(function (k) { v[k] = b[k] * (x ? x[k] : 1); t += v[k]; });
+        v.out = Math.max(0.1, 1 - t); return evNormalize(v);
+    }
     function evBatterVector(s) {
         var paAb = (s && s.ab > 0 && s.pa > 0) ? s.ab / s.pa : 0.92;
         var bb = clamp(s && s.bbRate != null ? s.bbRate : EV_LEAGUE.bb, 0.02, 0.25);
@@ -2992,6 +3106,7 @@
     }
 
     function evPitcherVector(pitcher, fallbackQuality) {
+        var nr = nrOf(); if (nr) return (pitcher && pitcher.mlbId && nr.pit[pitcher.mlbId]) || nr.lgp;
         var quality = Number(pitcher && pitcher.quality);
         if (!Number.isFinite(quality)) quality = Number.isFinite(fallbackQuality) ? fallbackQuality : 100;
         var k9, bb9, hr9;
@@ -3022,6 +3137,7 @@
         };
     }
     function evStaffVector(team, fromBullpen) {
+        if (nrOf()) return nrOf().lgp;
         var live = fromBullpen ? teamLiveBullpenFactor(team) : null;
         var rating = fromBullpen ? (team && team.bullpen || 100) : (team && team.startingPitching || 100);
         var k9, bb9, hr9;
@@ -3076,6 +3192,13 @@
     // baserunners -> less left on base, without touching BB/HR/K/GIDP/errors.
     var EV_HIT_TRIM = 0.85;
     function evCombine(bv, pv) {
+        var R = nrOf();
+        if (R) {
+            var q = function (k) { return evFromOdds(evOdds(bv[k]) * evOdds(pv[k]) / evOdds(R.lg[k])) * (R.trim ? R.trim[k] : 1); };
+            var o = { bb: q('bb'), so: q('so'), hr: q('hr') }, h = pv.hitFactor * (R.trim ? R.trim.hit : 1);
+            o.b3 = bv.b3 * h; o.b2 = bv.b2 * h; o.b1 = bv.b1 * h;
+            o.out = Math.max(0.1, 1 - o.bb - o.so - o.hr - o.b3 - o.b2 - o.b1); return evNormalize(o);
+        }
         function orc(b, p, l) { return evFromOdds(evOdds(b) * evOdds(p) / evOdds(l)); }
         function deskew(raw, league, k) { return raw > league ? league + (raw - league) * k : raw; }
         var hf = pv && pv.hitFactor != null ? pv.hitFactor : 1;
@@ -3277,7 +3400,7 @@
         // baserunners into runs (runs per hit 0.525 -> 0.540, real 0.549), so the
         // run target needs fewer hits: hits per team-game 8.38 -> 8.29 (real 8.19),
         // runs 4.40 -> 4.48 (4.50), AVG .244 -> .243 (.244), OBP .317 (.317).
-        var target = t * evAnchorTargetCorrection(t) * (workloadV2() ? 0.98 : 1);
+        var target = t * evAnchorTargetCorrection(t) * (workloadV2() ? 0.98 : 1) * ((nrOf() && nrOf().lvl) || 1);
         function runsAt(f) {
             var avg = { bb: 0, so: 0, hr: 0, b3: 0, b2: 0, b1: 0, out: 0 };
             combinedVectors.forEach(function (v) { var sv = evScale(v, f); for (var k in avg) avg[k] += sv[k] / combinedVectors.length; });
@@ -3323,10 +3446,10 @@
         var lineup = [];
         for (var i = 0; i < 9; i++) {
             var s = slotStats[i];
-            var baseVec = (s && s.real) ? evBatterVector(s) : evSyntheticVector(team && team.offense, i);
+            var baseVec = nrBat(s && s.mlbId, oppHand) || ((s && s.real) ? evBatterVector(s) : evSyntheticVector(team && team.offense, i));
             var sL = slotStatsL[i], sR = slotStatsR[i];
-            var baseVecVsL = (sL && sL.real) ? evBatterVector(sL) : baseVec;
-            var baseVecVsR = (sR && sR.real) ? evBatterVector(sR) : baseVec;
+            var baseVecVsL = nrBat(s && s.mlbId, 'L') || ((sL && sL.real) ? evBatterVector(sL) : baseVec);
+            var baseVecVsR = nrBat(s && s.mlbId, 'R') || ((sR && sR.real) ? evBatterVector(sR) : baseVec);
             var plainName = (s && s.name) || (names[i] ? names[i].replace(/\s*\([^)]*\)\s*$/, '') : '');
             var rawPos = (s && s.position) || ((names[i] || '').match(/\(([A-Z0-9]+)\)\s*$/) || [null, ''])[1];
             lineup.push({
@@ -3381,7 +3504,7 @@
         var combinedForAnchor = lineup.map(function (b) {
             var vsStarter = evApplyParkHr(evCombine(b.baseVec, oppVec), parkHr);
             var reliefBat = evBlend(b.baseVecVsR, b.baseVecVsL, 0.70);
-            var vsLeague = evApplyParkHr(evCombine(reliefBat, EV_LEAGUE_PITCHER), parkHr);
+            var vsLeague = evApplyParkHr(evCombine(reliefBat, nrOf() ? nrOf().lgp : EV_LEAGUE_PITCHER), parkHr);
             return evBlend(vsStarter, vsLeague, 0.72);
         });
         var anchorFactor = evAnchorFactor(combinedForAnchor, targetRuns);
@@ -3625,7 +3748,12 @@
     }
     var RELIEF_SECOND_INNING_P = 0.22;
     var RELIEF_OUTS_PER_APP = 3.5, STARTER_RELIEF_PRIOR_K = 1.6, BULK_POCKET_OUTS = 9;
+    // starter length: pitch leash and the efficient starter rule follow his projected length
+    var NR_LEN = { k: 0, b: 0, g: 4, l: 3.5, lo: 0 };
+    function nrLen(side) { var R = nrOf(), p = side.pitchers && side.pitchers[0]; return (R && R.len && p && R.len[p.mlbId]) || null; }
     function evStarterOuts(starter, team) {
+        if (nrOf() && nrOf().lenk) NR_LEN = nrOf().lenk;
+        var nl = nrOf() && nrOf().len && starter && nrOf().len[starter.mlbId]; if (nl) return { outs: nl + (nl < 10 ? -0.8 : (nl - 15.8) * NR_LEN.k + NR_LEN.b), isOpener: nl < 10 };
         var quality = Number(starter && starter.quality); if (!Number.isFinite(quality)) quality = 100;
         var era = Number(starter && starter.era);
         var stat = starter && starter.mlbId ? cachedPlayerStat(starter.mlbId, 'pitching') : null;
@@ -3783,7 +3911,7 @@
     var EL_BIP_NAMES = { GB: 'ground ball', LD: 'line drive', FB: 'fly ball', PU: 'pop up' };
     // Every play-by-play sentence is generated from the structured event, never
     // written by hand: outcome code + batted-ball detail + the run ledger.
-    function elDescribePa(code, batter, pitcherName, bip, runsScored, outsAfter, ofAssist, isWalkOff) {
+    function elDescribePa(code, batter, pitcherName, bip, runsScored, outsAfter, ofAssist, isWalkOff, advErr, airDp, force, typed) {
         var where = bip ? (EL_FIELD_NAMES[bip.field] || bip.field) : null;
         var shape = bip ? EL_BIP_NAMES[bip.type] : null;
         var s;
@@ -3797,6 +3925,8 @@
         else if (code === 'E') s = batter + ' reaches on an error on a ' + shape + ' to ' + where;
         else if (code === 'SF') s = batter + ' hits a sacrifice fly to ' + where;
         else if (code === 'SH') s = batter + ' sacrifice bunts';
+        else if (force) s = batter + ' grounds into a force out, ball hit to ' + where;
+        else if (code === 'GIDP' && typed && bip && bip.field === '2B') s = batter + ' grounds into a double play, second to shortstop to first';
         else if (code === 'GIDP') s = batter + ' grounds into a double play, ' + where + ' to second to first';
         else s = batter + (bip && bip.type === 'GB' ? ' grounds out to ' + where : bip && bip.type === 'PU' ? ' pops out to ' + where : bip && bip.type === 'LD' ? ' lines out to ' + where : ' flies out to ' + where);
         var scorers = (runsScored || []).filter(function (r) { return r.runnerId; }).map(function (r) { return r.runnerId; });
@@ -3806,6 +3936,9 @@
         // OOB_NARRATION_20261031: say where the out was made. Every out on the
         // bases read "thrown out at home", including a runner cut down at third
         // and a batter caught stretching a single.
+        if (force) s += '. Runner out at ' + force;
+        if (airDp) s += '. Runner doubled off ' + airDp;
+        if (advErr) s += '. Runners advance on an error';
         if (ofAssist === 'third') s += '. Runner thrown out at third';
         else if (ofAssist === 'second') s += '. ' + batter + ' thrown out trying for second';
         else if (ofAssist) s += '. Runner thrown out at home';
@@ -3819,7 +3952,9 @@
     var EL_FIELDS_GB = ['3B', 'SS', '2B', '1B', 'P'];
     var EL_FIELDS_AIR = ['LF', 'LCF', 'CF', 'RCF', 'RF'];
     // Batted-ball profile per outcome, anchored on real Statcast distributions.
-    function elBattedBall(code, seed) {
+    // kind: what the engine already decided about an out or error. GB = on the ground,
+    // FB = a fly ball deep enough to move a runner, AIR = any ball in the air. Without it the type is drawn.
+    function elBattedBall(code, seed, kind) {
         var r = elRng(seed);
         var type, ev, la, field, dist = null;
         if (code === 'hr') {
@@ -3841,7 +3976,9 @@
             ev = 80 + r() * 20; la = type === 'GB' ? -8 + r() * 12 : (type === 'LD' ? 8 + r() * 12 : 24 + r() * 12);
             field = type === 'GB' ? EL_FIELDS_GB[Math.floor(r() * 5)] : EL_FIELDS_AIR[Math.floor(r() * 5)];
         } else { // batted-ball out / error / sac
-            type = r() < 0.45 ? 'GB' : (r() < 0.72 ? 'FB' : (r() < 0.9 ? 'LD' : 'PU'));
+            type = r() < 0.45 ? 'GB' : 'AIR';
+            if (kind) type = kind;
+            if (type === 'AIR') type = (r() < 0.72 ? 'FB' : (r() < 0.9 ? 'LD' : 'PU'));
             ev = 70 + r() * 25;
             la = type === 'GB' ? -18 + r() * 16 : (type === 'LD' ? 8 + r() * 12 : (type === 'PU' ? 55 + r() * 20 : 26 + r() * 18));
             field = type === 'GB' ? EL_FIELDS_GB[Math.floor(r() * 5)] : EL_FIELDS_AIR[Math.floor(r() * 5)];
@@ -4078,11 +4215,11 @@
                 hrRate: reg(Number(seasonStat.homeRuns || 0) / Math.max(1, Number(seasonStat.atBats || 1)), LG.hrRate),
                 ab: Number(seasonStat.atBats || 0), pa: pa
             } : null;
-            var baseVec = statObj ? evBatterVector(statObj) : evSyntheticVector(team && team.offense, 7);
+            var baseVec = nrBat(p.mlbId, null) || (statObj ? evBatterVector(statObj) : evSyntheticVector(team && team.offense, 7));
             var pos = playerPositionLabel(p) || 'PH';
             return {
                 pid: p.mlbId ? ('id' + p.mlbId) : ('nm' + normalizeName(p.name)),
-                baseVec: baseVec, baseVecVsL: baseVec, baseVecVsR: baseVec,
+                baseVec: baseVec, baseVecVsL: nrBat(p.mlbId, 'L') || baseVec, baseVecVsR: nrBat(p.mlbId, 'R') || baseVec,
                 playerName: p.name, name: p.name + ' (' + pos + ')', rawPos: pos,
                 realAvg: hasReal ? Number(seasonStat.avg) : null,
                 realOps: hasReal ? Number(seasonStat.ops) : null,
@@ -4482,9 +4619,44 @@
         // of the last inning the game is over (Rule 5.08); later runners on the
         // same play do not score unless the ball left the park. 12 of 134 seeded
         // walk-offs had counted two or three runs on a double or single.
-        var hrPlay = false;
+        var hrPlay = false, forceAt = null, held = [];
+        function brMask() { return (bases[0] !== null ? 1 : 0) + (bases[1] !== null ? 2 : 0) + (bases[2] !== null ? 4 : 0); }
+        // moves every runner by the measured table. batter >= 0: a forced runner who did not move was put out and the batter is on first in his place
+        // (he takes over that runner's pitcher and earned status, as the scoring rules do). Returns runs batted in.
+        function brMove(table, key, batter, rbiOk) {
+            var L = BR_T[table][key], n = 0; if (!L) return 0;
+            var u = random(), j = 0; while (j < L.length - 1 && (u -= L[j][1]) >= 0) j++;
+            var d = L[j][0], M = [], k, i;
+            for (k = 2; k >= 0; k--) if (bases[k] !== null) M.push({ p: k + 1, s: bases[k], q: bp[k], u: bu[k] });
+            if (batter >= 0 && d.charAt(d.length - 1) === '1') {
+                for (i = 0; i < M.length; i++) {
+                    if (+d.charAt(i) === M[i].p && M.length - i === M[i].p) { var x = M.splice(i, 1)[0]; forceAt = ['second', 'third', 'home'][x.p - 1]; M.push({ p: 0, s: batter, q: x.q, u: x.u }); break; }
+                }
+            }
+            for (k = 0; k < 3; k++) { bases[k] = null; bp[k] = null; bu[k] = false; }
+            for (i = 0; i < M.length; i++) {
+                k = +d.charAt(i);
+                if (k === 4) { if (score(M[i].s, !M[i].u, M[i].q, rbiOk) !== false) n++; }
+                else { bases[k - 1] = M[i].s; bp[k - 1] = M[i].q; bu[k - 1] = M[i].u; }
+            }
+            return rbiOk ? n : 0;
+        }
+        // a fielding or throwing error that moves every runner up one base: unearned, no run batted in
+        function brErrorAdvance() {
+            if (bases[2] !== null) score(bases[2], false, bp[2], false);
+            bases[2] = bases[1]; bp[2] = bp[1]; bu[2] = bu[1]; bases[1] = bases[0]; bp[1] = bp[0]; bu[1] = bu[0]; bases[0] = null; bp[0] = null; bu[0] = false;
+            errors++; defSide.gameErrors = (defSide.gameErrors || 0) + 1;
+        }
+        // runners still moving when the winning run scored stop on the bases in the order they started, nobody behind his own base
+        function holdRunners(before) {
+            var M = held.map(function (h) { return { s: h[0], q: h[1], u: h[2], b: 3 }; }), top = 4, k;
+            for (k = 0; k < 3; k++) { if (bases[k] !== null) M.push({ s: bases[k], q: bp[k], u: bu[k], b: k + 1 }); bases[k] = null; bp[k] = null; bu[k] = false; }
+            M.sort(function (x, y) { return before.indexOf(y.s) - before.indexOf(x.s); }); // the batter is not in before and comes last
+            M.forEach(function (m, i) { top = Math.min(Math.max(m.b, M.length - i), top - 1); bases[top - 1] = m.s; bp[top - 1] = m.q; bu[top - 1] = m.u; });
+            held = [];
+        }
         function score(slot, earned, resp, rbiCredited) {
-            if (workloadV2() && !hrPlay && endLead !== undefined && endLead !== null && runs > endLead) return false;
+            if (workloadV2() && !hrPlay && endLead !== undefined && endLead !== null && runs > endLead) { held.push([slot, resp || pitcher, !earned]); return false; }
             lineup[slot].acc.r++; runs++; apptRuns++;
             var rp = resp || pitcher; rp.acc.r++; if (earned) rp.acc.er++;
             // Inherited runner scored: charged to the arm that put him on, but it
@@ -4952,12 +5124,29 @@
                 if (bkWalkOff) break;
                 maybeChange();
             }
+            if (brOf() && outs < 2 + (random() < 0.3 ? 1 : 0) && bases[1] !== null && bases[2] === null) {
+                var r3 = lineup[bases[1]];
+                if (random() < BR_K.st3 * 1.2 * (r3.stealRate != null ? r3.stealRate / 0.10 : 1)) {
+                    var s3Slot = bases[1], s3Name = bname(bases[1]), s3Before = baseSnapshot(), s3Outs = outs;
+                    if (random() < clamp((r3.stealSuccess != null ? r3.stealSuccess : 0.78) + 0.04, 0, 0.97)) { r3.acc.sb++; side.sb++; logEvent({ type: 'SB', runner: s3Name, pitcher: pitcher.name, base: '3rd' }); bases[2] = bases[1]; bp[2] = bp[1]; bu[2] = bu[1]; }
+                    else { r3.acc.cs++; side.cs++; logEvent({ type: 'CS', runner: s3Name, pitcher: pitcher.name, base: '3rd' }); pitcher.acc.outs++; outs++; }
+                    bases[1] = null; bp[1] = null; bu[1] = false;
+                    elEmit(EL_TYPES.STEAL, {
+                        runnerId: s3Name, runnerSlot: s3Slot, base: '3rd', safe: outs === s3Outs,
+                        baseStateBefore: s3Before, baseStateAfter: baseSnapshot(), runnerPitcher: pitcherRefs(),
+                        outsBefore: s3Outs, outsAfter: outs, scoreBefore: elScore(), scoreAfter: elScore(),
+                        result: { code: outs === s3Outs ? 'SB' : 'CS', detail: s3Name + (outs === s3Outs ? ' steals third base' : ' caught stealing third base') },
+                        runsScored: [], rbi: 0
+                    });
+                    if (outs >= 3) break;
+                }
+            }
             // Steal attempt with a runner on 1B and 2B open (live event, not post-hoc).
             // Per-runner rate/success (real SB profile) when available, else team default.
             var runner0 = lineup[bases[0]];
             var rSteal = runner0 && runner0.stealRate != null ? runner0.stealRate : side.stealRate;
             var rSucc = runner0 && runner0.stealSuccess != null ? runner0.stealSuccess : side.stealSuccess;
-            if (bases[0] !== null && bases[1] === null && random() < rSteal) {
+            if (bases[0] !== null && bases[1] === null && random() < (brOf() ? rSteal * BR_K.st2 : rSteal)) {
                 var stealerSlot = bases[0];
                 var stealerName = bname(bases[0]);
                 var stBefore = baseSnapshot(), stOuts = outs;
@@ -5028,7 +5217,7 @@
                 var benchBest = side.bench[0] ? side.bench[0].realOps : null;
                 // 1. The weak bat, late. Widened from .660 to .700: the old bar was
                 //    below where real pinch hitting actually happens.
-                if (log.inning >= 7 && b.realOps != null && b.realOps < 0.720 && random() < 0.25) {
+                if (log.inning >= 7 && b.realOps != null && b.realOps < 0.720 && random() < 0.25 * (brOf() ? BR_K.ph : 1)) {
                     phDone = !!elSwapSlot(bi, 'PH', 'pinch hitter for a weak bat');
                 }
                 // 2. The platoon move: a left-handed bat off the bench against a
@@ -5036,14 +5225,14 @@
                 //    common, and the engine already knows both hands.
                 if (!phDone && log.inning >= 7 && pitcher && pitcher.hand
                     && b.batSide && b.batSide === pitcher.hand && b.batSide !== 'S'
-                    && random() < 0.13) {
+                    && random() < 0.13 * (brOf() ? BR_K.ph : 1)) {
                     phDone = !!elSwapSlot(bi, 'PH', 'platoon pinch hitter');
                 }
                 // 3. Anyone, very late, in a game already decided -- the bench gets
                 //    an inning of work. Small, and it is why real substitute counts
                 //    have a tail rather than a hard ceiling.
                 if (!phDone && log.inning >= 8 && Math.abs((endLead == null ? 0 : endLead)) >= 5
-                    && random() < 0.09) {
+                    && random() < 0.09 * (brOf() ? BR_K.ph : 1)) {
                     phDone = !!elSwapSlot(bi, 'PH', 'bench work in a decided game');
                 }
                 if (phDone) b = lineup[bi];
@@ -5095,7 +5284,7 @@
                 var onDeck = lineup[(side.idx + 1) % 9];
                 // GAME_REALISM_20261030: 0.85 / 0.30 gave 0.30 IBB a team-game against
                 // a real 0.117 (700 real 2025-26 games); 0.34 / 0.12 measured 0.12.
-                var ibbProb = outs === 2 ? 0.34 : 0.12;
+                var ibbProb = (outs === 2 ? 0.34 : 0.12) * (brOf() ? BR_K.ibb : 1);
                 if (onDeck && (onDeck.realOps == null || onDeck.realOps < b.realOps - 0.070) && random() < ibbProb) {
                     var ibbBefore = baseSnapshot(), ibbName = bname(bi);
                     b.acc.pa++; b.acc.bb++; b.acc.ibb = (b.acc.ibb || 0) + 1; pitcher.acc.bb++; pitcher.acc.bf++; evStampAppearance(pitcher);
@@ -5117,6 +5306,7 @@
                 }
             }
             var timesThrough = Math.floor(pitcher.acc.bf / 9) + 1;
+            if (nrOf() && pitcher.role !== 'SP') timesThrough = Math.max(2, timesThrough); // a reliever's own rates are first time through rates
             // PLATOON_VS_RELIEVER_20260623: face the batter with the split that matches
             // the ACTIVE pitcher's hand (starter or reliever). baseVecVsL/R default to
             // baseVec when no real split exists, and pitcher.hand is null for synthetic
@@ -5146,11 +5336,16 @@
             if (side.parkHrByHand && (b.batSide === 'L' || b.batSide === 'R')) {
                 paParkHr = side.parkHrByHand[b.batSide];
             }
-            var v = evScale(evApplyTto(evApplyWeatherBb(evApplyParkHr(evCombine(batVec, pitcher.vec), paParkHr), side.simWeatherBb), evTtoMultipliers(timesThrough)), side.anchorFactor * mopUpFactor * dealingFactor);
+            var v = evScale(evApplyTto(evApplyWeatherBb(evApplyParkHr(evCombine(batVec, pitcher.vec), paParkHr), side.simWeatherBb), nrTto(pitcher, timesThrough)), side.anchorFactor * mopUpFactor * dealingFactor);
+            if (brOf()) {
+                var stI = bases[1] !== null || (bases[2] !== null && bases[0] === null) ? 2 : bases[0] !== null ? 1 : 0, sv = { out: 1 };
+                ['bb', 'so', 'hr', 'b3', 'b2', 'b1'].forEach(function (q) { sv[q] = v[q] * BR_K.state[q][stI]; sv.out -= sv[q]; });
+                sv.out = Math.max(0.02, sv.out); v = evNormalize(sv);
+            }
             var ev = evSample(v, random), acc = b.acc; acc.pa++; pitcher.acc.bf++; evStampAppearance(pitcher);
             // Event-sourced situational accounting (no post-hoc estimates):
             var paBefore = baseSnapshot(), paName = bname(bi), paRunnerPitchers = pitcherRefs();
-            var paIsHbp = false, paErrorReach = false, paSf = false, paSac = false, paGidp = false, paOfAssist = false, paOfAssistBase = null;
+            var paIsHbp = false, paErrorReach = false, paSf = false, paSac = false, paGidp = false, paOfAssist = false, paOfAssistBase = null, paAdvErr = false, paAirDp = null, paKind = null, BR = brOf(); forceAt = null;
             // WALKOFF_NO_EXTRA_OUT_20261031: the game is over the moment the winning
             // run scores (Rule 5.08), so a runner or batter cut down later on the same
             // play is not an out. The draws are still taken so the random stream is
@@ -5174,17 +5369,24 @@
             } else if (ev === 'hr') {
                 hrPlay = true;
                 acc.ab++; acc.h++; acc.hr++; pitcher.acc.h++; pitcher.acc.hr++;
-                for (var k = 0; k < 3; k++) { if (bases[k] !== null) { if (score(bases[k], !bu[k], bp[k]) !== false) rbi++; bases[k] = null; bp[k] = null; bu[k] = false; } }
+                for (var k = 2; k >= 0; k--) { if (bases[k] !== null) { if (score(bases[k], !bu[k], bp[k]) !== false) rbi++; bases[k] = null; bp[k] = null; bu[k] = false; } }
                 if (score(bi, true, pitcher) !== false) rbi++;
                 hrPlay = false;
             } else if (ev === 'b3') {
                 acc.ab++; acc.h++; acc.b3++; pitcher.acc.h++;
-                for (var k2 = 0; k2 < 3; k2++) { if (bases[k2] !== null) { if (score(bases[k2], !bu[k2], bp[k2]) !== false) rbi++; bases[k2] = null; bp[k2] = null; bu[k2] = false; } }
+                for (var k2 = 2; k2 >= 0; k2--) { if (bases[k2] !== null) { if (score(bases[k2], !bu[k2], bp[k2]) !== false) rbi++; bases[k2] = null; bp[k2] = null; bu[k2] = false; } }
                 bases[2] = bi; bp[2] = pitcher; bu[2] = false;
             } else if (ev === 'b2') {
                 acc.ab++; acc.h++; acc.b2++; pitcher.acc.h++;
                 if (bases[2] !== null) { if (score(bases[2], !bu[2], bp[2]) !== false) rbi++; bases[2] = null; bp[2] = null; bu[2] = false; }
                 if (bases[1] !== null) { if (score(bases[1], !bu[1], bp[1]) !== false) rbi++; bases[1] = null; bp[1] = null; bu[1] = false; }
+                if (BR && bases[0] !== null) {
+                    var d1 = clamp(BR.d1[outs] * (lineup[bases[0]].speed || 1) * (defSide.armFactor || 1), 0.1, 0.9), d1u = random();
+                    if (d1u < d1) { if (score(bases[0], !bu[0], bp[0]) !== false) rbi++; }
+                    else if (d1u < d1 + BR.d1o[outs] / (defSide.armFactor || 1) && !walkOffNow()) { ofAssists++; paOfAssist = true; paOfAssistBase = 'home'; pitcher.acc.outs++; outs++; }
+                    else { bases[2] = bases[0]; bp[2] = bp[0]; bu[2] = bu[0]; }
+                    bases[0] = null; bp[0] = null; bu[0] = false;
+                }
                 if (bases[0] !== null) { if (random() < clamp((outs === 2 ? 0.62 : 0.36) * (lineup[bases[0]].speed || 1) * (defSide.armFactor || 1), 0.18, 0.82)) { if (score(bases[0], !bu[0], bp[0]) !== false) rbi++; } else { bases[2] = bases[0]; bp[2] = bp[0]; bu[2] = bu[0]; } bases[0] = null; bp[0] = null; bu[0] = false; }
                 bases[1] = bi; bp[1] = pitcher; bu[1] = false;
             } else if (ev === 'b1') {
@@ -5196,14 +5398,14 @@
                     // strong D) scales the send probability directly and the kill
                     // window inversely, so a good outfield arm both holds runners
                     // more AND throws out more of the ones who still go.
-                    var scoreT = clamp((outs === 2 ? 0.86 : 0.56) * sp2 * (defSide.armFactor || 1), 0.42, 0.95), outT = scoreT + 0.04 / (defSide.armFactor || 1);
+                    var scoreT = BR ? clamp(BR.s2[preOuts] * sp2 * (defSide.armFactor || 1), 0.2, 0.95) : clamp((outs === 2 ? 0.86 : 0.56) * sp2 * (defSide.armFactor || 1), 0.42, 0.95), outT = scoreT + (BR ? BR.s2o[preOuts] : 0.04) / (defSide.armFactor || 1);
                     var send = random();
-                    if (send < scoreT) { if (score(bases[1], !bu[1], bp[1]) !== false) rbi++; bases[1] = null; bp[1] = null; bu[1] = false; if (workloadV2() && random() < 0.22) paTookThrow = true; }
+                    if (send < scoreT) { if (score(bases[1], !bu[1], bp[1]) !== false) rbi++; bases[1] = null; bp[1] = null; bu[1] = false; if (workloadV2() && random() < (BR ? BR.bat2 : 0.22)) paTookThrow = true; }
                     else if (send < outT && !(workloadV2() && walkOffNow())) { ofAssists++; paOfAssist = true; paOfAssistBase = 'home'; pitcher.acc.outs++; outs++; bases[1] = null; bp[1] = null; bu[1] = false; } // thrown out at home (outfield assist)
                     else { bases[2] = bases[1]; bp[2] = bp[1]; bu[2] = bu[1]; bases[1] = null; bp[1] = null; bu[1] = false; }
                 }
-                if (bases[0] !== null) { if (random() < clamp(0.28 * (lineup[bases[0]].speed || 1) * (defSide.armFactor || 1), 0.12, 0.5) && bases[2] === null) { if (workloadV2() && outs < 3 && random() < OOB_FIRST_TO_THIRD && !walkOffNow()) { ofAssists++; paOfAssist = true; paOfAssistBase = 'third'; pitcher.acc.outs++; outs++; } else { bases[2] = bases[0]; bp[2] = bp[0]; bu[2] = bu[0]; } } else { bases[1] = bases[0]; bp[1] = bp[0]; bu[1] = bu[0]; } bases[0] = null; bp[0] = null; bu[0] = false; }
-                if (workloadV2() && outs < 3 && random() < OOB_STRETCH && !walkOffNow()) { ofAssists++; paOfAssist = true; paOfAssistBase = 'second'; pitcher.acc.outs++; outs++; } else if (paTookThrow && bases[1] === null) { bases[1] = bi; bp[1] = pitcher; bu[1] = false; } else { bases[0] = bi; bp[0] = pitcher; bu[0] = false; }
+                if (bases[0] !== null) { if (random() < (BR ? clamp((BR.s1[preOuts] + BR.s1o[preOuts]) * (lineup[bases[0]].speed || 1) * (defSide.armFactor || 1), 0.1, 0.7) : clamp(0.28 * (lineup[bases[0]].speed || 1) * (defSide.armFactor || 1), 0.12, 0.5)) && bases[2] === null) { if (workloadV2() && outs < 3 && random() < (BR ? BR.s1o[preOuts] / (BR.s1[preOuts] + BR.s1o[preOuts]) : OOB_FIRST_TO_THIRD) && !walkOffNow()) { ofAssists++; paOfAssist = true; paOfAssistBase = 'third'; pitcher.acc.outs++; outs++; } else { bases[2] = bases[0]; bp[2] = bp[0]; bu[2] = bu[0]; } } else { bases[1] = bases[0]; bp[1] = bp[0]; bu[1] = bu[0]; } bases[0] = null; bp[0] = null; bu[0] = false; }
+                if (workloadV2() && outs < 3 && random() < (BR ? BR.stretch : OOB_STRETCH) && !walkOffNow()) { ofAssists++; paOfAssist = true; paOfAssistBase = 'second'; pitcher.acc.outs++; outs++; } else if (paTookThrow && bases[1] === null) { bases[1] = bi; bp[1] = pitcher; bu[1] = false; } else { bases[0] = bi; bp[0] = pitcher; bu[0] = false; }
             } else { // out in play, with a small chance of a reach-on-error (unearned)
                 // ERROR_ATTRIBUTION_FIX_20260725: an error is a FIELDING mistake, so it
                 // must roll off the team in the field (defSide), not the team at bat
@@ -5252,7 +5454,22 @@
                 var errRateNow = isGround === null ? defSide.errRate : (isGround ? errG : errA);
                 var sfRateNow = isGround === null ? 0.25 : (isGround ? 0 : sfAir);
                 var dpRateNow = isGround === null ? 0.21 : (isGround ? dpGround : 0);
-                if (errCap && random() < errRateNow) {
+                if (isGround === null) BR = null;
+                if (BR) paKind = isGround ? 'GB' : 'AIR';
+                if (BR && errCap && random() < errRateNow * BR.roe) {
+                    errors++; defSide.gameErrors = (defSide.gameErrors || 0) + 1; paErrorReach = true; acc.ab++;
+                    var hold3 = false, e2 = random(), e1 = random(), q2 = null, q1 = null;
+                    var at = function (k) { var o = { s: bases[k], q: bp[k], u: bu[k] }; bases[k] = null; bp[k] = null; bu[k] = false; return o; };
+                    var put = function (k, o) { bases[k] = o.s; bp[k] = o.q; bu[k] = o.u; };
+                    if (bases[2] !== null) { if (brMask() === 7 || random() < BR.roe3) { var o3 = at(2); score(o3.s, false, o3.q, false); } else hold3 = true; }
+                    if (bases[1] !== null && !hold3) {
+                        if (bases[0] === null && e2 < BR.roe2[0]) { /* stays at second */ }
+                        else { q2 = at(1); if (e2 < BR.roe2[0] + BR.roe2[1]) put(2, q2); else score(q2.s, false, q2.q, false); }
+                    }
+                    if (bases[0] !== null) { q1 = at(0); if (e1 < BR.roe1 || bases[2] !== null) put(1, q1); else put(2, q1); }
+                    put(bases[1] === null && random() < BR.roeBat * 1.5 ? 1 : 0, { s: bi, q: pitcher, u: true });
+                }
+                else if (!BR && errCap && random() < errRateNow) {
                     errors++; defSide.gameErrors = (defSide.gameErrors || 0) + 1; paErrorReach = true; // batter reaches as if a single but no hit, runs charged unearned
                     // A run that scores on an error is NOT an RBI (official scoring).
                     if (bases[2] !== null) { score(bases[2], false, bp[2], false); bases[2] = null; bp[2] = null; bu[2] = false; }
@@ -5261,11 +5478,19 @@
                     bases[0] = bi; bp[0] = pitcher; bu[0] = true; acc.ab++;
                 } else {
                     acc.ab++; pitcher.acc.outs++;
+                    var brK = BR ? preOuts + '' + brMask() : '', brM = BR ? brMask() : 0;
+                    if (BR) { sfRateNow = isGround ? 0 : BR.sf[Math.min(preOuts, 1)]; dpRateNow = isGround ? BR.gdp[brM] || 0 : 0; }
+                    if (BR && !isGround && outs < 2 && brM && random() < BR.adp[brM] * (defSide.dpFactor || 1)) {
+                        // caught in the air, a runner is doubled off
+                        var w = [bases[0] !== null ? 329 : 0, bases[1] !== null ? 90 : 0, bases[2] !== null ? 23 : 0], wu = random() * (w[0] + w[1] + w[2]), wk = wu < w[0] ? 0 : wu < w[0] + w[1] ? 1 : 2;
+                        paAirDp = ['first', 'second', 'third'][wk]; gidp++; outs += 2; pitcher.acc.outs++; bases[wk] = null; bp[wk] = null; bu[wk] = false;
+                    }
+                    else
                     // A sacrifice fly needs a ball in the air. See BATTED_BALL_20260827.
                     if (outs < 2 && bases[2] !== null && random() < sfRateNow) {
                         // Sac fly: run scores, batter is NOT charged an at-bat (official scoring).
-                        acc.ab--; acc.sf = (acc.sf || 0) + 1; side.sf = (side.sf || 0) + 1; paSf = true;
-                        if (score(bases[2], !bu[2], bp[2]) !== false) rbi++; bases[2] = null; bp[2] = null; bu[2] = false; outs++;
+                        acc.ab--; acc.sf = (acc.sf || 0) + 1; side.sf = (side.sf || 0) + 1; paSf = true; if (BR) paKind = 'FB';
+                        if (BR) rbi += brMove('sf', brK, -1, true); else { if (score(bases[2], !bu[2], bp[2]) !== false) rbi++; bases[2] = null; bp[2] = null; bu[2] = false; } outs++;
                         logEvent({ type: 'SF', batter: bname(bi), pitcher: pitcher.name, rbi: 1 });
                     }
                     else if (outs < 2 && bases[2] === null && (bases[1] !== null || bases[0] !== null) && (b.realOps == null || b.realOps < 0.680) && random() < 0.065) {
@@ -5273,7 +5498,7 @@
                         // third base open -> lay one down. Batter out (no AB, official
                         // scoring), the lead runner(s) move up one base, no run scores, so
                         // the run environment is essentially unchanged (calibration-safe).
-                        acc.ab--; acc.sac = (acc.sac || 0) + 1; side.sacBunts = (side.sacBunts || 0) + 1; paSac = true;
+                        acc.ab--; acc.sac = (acc.sac || 0) + 1; side.sacBunts = (side.sacBunts || 0) + 1; paSac = true; if (BR) paKind = 'GB';
                         if (bases[1] !== null) { bases[2] = bases[1]; bp[2] = bp[1]; bu[2] = bu[1]; bases[1] = null; bp[1] = null; bu[1] = false; }
                         if (bases[0] !== null) { bases[1] = bases[0]; bp[1] = bp[0]; bu[1] = bu[0]; bases[0] = null; bp[0] = null; bu[0] = false; }
                         outs++;
@@ -5288,6 +5513,13 @@
                         // double plays, not the same flat rate regardless of fielder.
                         acc.gidp = (acc.gidp || 0) + 1; side.gidp = (side.gidp || 0) + 1; gidp++; paGidp = true;
                         outs += 2; pitcher.acc.outs++; bases[0] = null; bp[0] = null; bu[0] = false;
+                        if (BR && outs < 3) brMove('dp', brK, -1, false);
+                    }
+                    else if (BR) {
+                        outs++;
+                        var brWas = bases.join();
+                        if (outs < 3 && brM) rbi += brMove(isGround ? 'go' : 'ao', brK, isGround ? bi : -1, true);
+                        if (!isGround && bases.join() !== brWas) paKind = 'FB';
                     }
                     else {
                         outs++;
@@ -5338,6 +5570,8 @@
                     }
                 }
             }
+            if (brOf() && outs < 3 && !paErrorReach && !walkOffNow() && brMask() && (defSide.gameErrors || 0) < ERROR_GAME_CAP && ev !== 'hr' && ev !== 'bb' && ev !== 'so'
+                && random() < (ev === 'b1' || ev === 'b2' || ev === 'b3' ? BR_K.errHit : BR_K.errOut) * (defSide.errRate / 0.028)) { paAdvErr = true; brErrorAdvance(); }
             // Event log for extra-base hits (SB/CS/SF/SAC/HBP already recorded inline).
             if (log) {
                 if (ev === 'hr') logEvent({ type: 'HR', batter: bname(bi), pitcher: pitcher.name, outs: preOuts, runners: runnersOnBefore, rbi: rbi });
@@ -5349,6 +5583,7 @@
             // and strike tally of an actual legal ball/strike progression, so the
             // pitch log and the box score cannot disagree.
             var paSeq = evPitchSequence(ev, paIsHbp, random);
+            if (outs < 3 && held.length) holdRunners(paBefore);
             pitcher.acc.pitches = (pitcher.acc.pitches || 0) + paSeq.count;
             pitcher.acc.strikes = (pitcher.acc.strikes || 0) + paSeq.strikes;
             if (paSeq.pitches.length && paSeq.pitches[0].call !== 'B') pitcher.acc.fps = (pitcher.acc.fps || 0) + 1;
@@ -5359,7 +5594,8 @@
                     : ev === 'hr' ? 'HR' : ev === 'b3' ? '3B' : ev === 'b2' ? '2B' : ev === 'b1' ? '1B'
                     : paErrorReach ? 'E' : paSf ? 'SF' : paSac ? 'SH' : paGidp ? 'GIDP' : 'OUT';
                 var isBip = paCode !== 'BB' && paCode !== 'HBP' && paCode !== 'K';
-                var bipDetail = isBip ? elBattedBall(ev, elHashSeed(el.gameId, el.seq + 1, bi, preOuts)) : null;
+                if (!paKind && brOf()) paKind = paGidp || paSac ? 'GB' : paSf ? 'FB' : null;
+                var bipDetail = isBip ? elBattedBall(ev, elHashSeed(el.gameId, el.seq + 1, bi, preOuts), paKind) : null;
                 if (paCode === 'HR' && bipDetail) { paSeq.pitches[paSeq.pitches.length - 1].hr = true; }
                 // WALKOFF_NARRATION_20260726: `runs > endLead` is the exact same
                 // condition the half-inning loop checks right after this PA to decide
@@ -5378,7 +5614,8 @@
                         code: paCode,
                         bip: bipDetail,
                         ofAssist: paOfAssist,
-                        detail: elDescribePa(paCode, paName, pitcher && pitcher.name, bipDetail, evRuns, outs, paOfAssist ? (workloadV2() && paOfAssistBase ? paOfAssistBase : true) : false, isWalkOffPlay)
+                        advError: paAdvErr || undefined, airDp: paAirDp ? true : undefined, force: forceAt || undefined,
+                        detail: elDescribePa(paCode, paName, pitcher && pitcher.name, bipDetail, evRuns, outs, paOfAssist ? (workloadV2() && paOfAssistBase ? paOfAssistBase : true) : false, isWalkOffPlay, paAdvErr, paAirDp, forceAt, !!paKind)
                     },
                     pitches: paSeq.pitches,
                     runsScored: evRuns.slice(),
@@ -5425,7 +5662,8 @@
             // out with the runners stranded on base (per-batter LOB, as on mlb.com).
             lineup[bi].acc.lob = (lineup[bi].acc.lob || 0) + bases.filter(function (x) { return x !== null; }).length;
         }
-        var stranded = bases.filter(function (x) { return x !== null; }).length;
+        // any runner still on his way when the winning run scored was left on base too
+        var stranded = bases.filter(function (x) { return x !== null; }).length + held.length;
         side.lob = (side.lob || 0) + stranded;
         elEmit(EL_TYPES.INNING_END, {
             baseStateBefore: baseSnapshot(), baseStateAfter: [null, null, null],
@@ -5488,6 +5726,7 @@
     // 98 left 7.9% of starts at 100+ (real 10.2%); 99 measured 11.5%.
     var STARTER_PITCH_LIMIT_V2 = 99;
     function starterPitchLimit(side) {
+        var nl = !side.postseason && nrLen(side); if (nl) return clamp(99 + NR_LEN.lo + (nl - 15.8) * NR_LEN.l, 60, 108);
         if (!side.postseason && workloadV2() && side.spPitchLimit) return side.spPitchLimit;
         return side.postseason ? POSTSEASON_PITCH_LIMIT : (workloadV2() ? STARTER_PITCH_LIMIT_V2 : STARTER_PITCH_LIMIT);
     }
@@ -5527,7 +5766,7 @@
     // has-gas nor the cruising extension applies to him.
     function evOpenerSide(side) { return workloadV2() && !!side.isOpener; }
     function evStarterHasGas(side, sp) {
-        return !evOpenerSide(side) && !side.postseason && (sp.pitches || 0) < STARTER_EFFICIENT_PITCHES && (sp.er || 0) <= 3;
+        return !evOpenerSide(side) && !side.postseason && (sp.pitches || 0) < (nrLen(side) ? STARTER_EFFICIENT_PITCHES + (nrLen(side) - 15.8) * NR_LEN.g : STARTER_EFFICIENT_PITCHES) && (sp.er || 0) <= 3;
     }
     // STARTER_HOOK_CALIBRATION_20261024: inning-boundary headroom (see evActivePitcher).
     var STARTER_BOUNDARY_HEADROOM = 10;
@@ -6152,6 +6391,10 @@
         return chosen;
     }
     function evSimGame(awaySide, homeSide, random, logSink, simWeather, bbRandom) {
+        nrCur = awaySide.rates || null;
+        try { return evPlayGame(awaySide, homeSide, random, logSink, simWeather, bbRandom); } finally { nrCur = null; }
+    }
+    function evPlayGame(awaySide, homeSide, random, logSink, simWeather, bbRandom) {
         // BATTED_BALL_20260827: its own stream, so adding the layer does not shift
         // the plate-appearance sequence and a before/after run stays paired.
         awaySide.bbRandom = bbRandom || null;
@@ -6583,6 +6826,10 @@
         if (built) {
             built.seedSalt = (seedSalt === undefined || seedSalt === null || seedSalt === '')
                 ? null : String(seedSalt);
+            // the daily rate table this game was played with, null when none was used
+            built.rateTable = inputs.awaySide.rates && inputs.awaySide.rates.through || null;
+            // and the day it was played on: a starter's days of rest are counted from it
+            built.rateDay = inputs.awaySide.rates && inputs.awaySide.rates.day || null;
         }
         return built;
     }
@@ -6600,8 +6847,13 @@
             L: clamp(parkHrHand.L * weatherHr, 0.5, 2.0),
             R: clamp(parkHrHand.R * weatherHr, 0.5, 2.0),
         };
-        var awaySide = evBuildSide(away, homePitcher, awayPitcher, awayRuns, rosterContext && rosterContext.away, parkHr, simWeather, parkHrByHand, postseasonOpts || null);
-        var homeSide = evBuildSide(home, awayPitcher, homePitcher, homeRuns, rosterContext && rosterContext.home, parkHr, simWeather, parkHrByHand, postseasonOpts || null);
+        var rates = ratesForMatchup(away, home, awayPitcher, homePitcher, postseasonOpts), awaySide, homeSide;
+        nrCur = rates;
+        try {
+            awaySide = evBuildSide(away, homePitcher, awayPitcher, awayRuns, rosterContext && rosterContext.away, parkHr, simWeather, parkHrByHand, postseasonOpts || null);
+            homeSide = evBuildSide(home, awayPitcher, homePitcher, homeRuns, rosterContext && rosterContext.home, parkHr, simWeather, parkHrByHand, postseasonOpts || null);
+        } finally { nrCur = null; }
+        awaySide.rates = rates; homeSide.rates = rates;
         return { awaySide: awaySide, homeSide: homeSide };
     }
     function eventWinProbability(inputs, samples, statsOut, random, bbRandom) {
@@ -6948,7 +7200,7 @@
             } else {
                 if (elIsPa(e)) {
                     if (HIT[e.result.code]) bat.h++;
-                    if (e.result.code === 'E') fld.e++;
+                    if (e.result.code === 'E' || e.result.advError) fld.e++;
                 }
                 // WP/PASSED_BALL/BALK/INTERFERENCE also carry runsScored (a runner
                 // advancing home on one of these is not a plate appearance, but the
@@ -7163,8 +7415,8 @@
                 var countsAsAb = c !== 'BB' && c !== 'IBB' && c !== 'HBP' && c !== 'SF' && c !== 'SH';
                 if (risp && countsAsAb) { n.risp.ab++; if (c === '1B' || c === '2B' || c === '3B' || c === 'HR') n.risp.h++; }
             }
-            if (elIsPa(e) && isFld && e.result.code === 'E') n.errors.push({ pos: e.result.bip && e.result.bip.field, inning: e.inning });
-            if (elIsPa(e) && isFld && e.result.code === 'GIDP') n.dp++;
+            if (elIsPa(e) && isFld && (e.result.code === 'E' || e.result.advError)) n.errors.push({ pos: e.result.bip && e.result.bip.field, inning: e.inning });
+            if (elIsPa(e) && isFld && (e.result.code === 'GIDP' || e.result.airDp)) n.dp++;
             if (elIsPa(e) && isFld && e.result.ofAssist) n.ofAssists++;
             if (e.eventType === EL_TYPES.STEAL && isBat) { if (e.safe) n.sb.push(e.runnerId); else { n.cs.push(e.runnerId); n.outsOnBases++; } }
             if (e.eventType === EL_TYPES.PICKOFF && isBat) { n.pickoffs.push(e.runnerId); n.outsOnBases++; }
@@ -8226,6 +8478,14 @@
             var RSRA_W = (typeof window !== 'undefined' && window.__RSRA_W != null) ? window.__RSRA_W : 0.40;
             awayRuns = clamp(awayRuns * (1 - RSRA_W) + rExpA * RSRA_W, 1.6, 9.4);
             homeRuns = clamp(homeRuns * (1 - RSRA_W) + rExpH * RSRA_W, 1.6, 9.4);
+        }
+        // MLB_TOTALS_20261207: move both clubs by the same amount to the expected total, so the
+        // projected margin, and with it the winner side of the model, stays what it was.
+        var gameTotal = expectedTotal(away, home, awayPitcher, homePitcher, simOpts);
+        if (gameTotal != null) {
+            var totalShift = Math.max((gameTotal - awayRuns - homeRuns) / 2, 1.6 - Math.min(awayRuns, homeRuns));
+            awayRuns += totalShift;
+            homeRuns += totalShift;
         }
         var eventInputs = buildEventInputs(away, home, awayPitcher, homePitcher, awayRuns, homeRuns, rosterContext, simWeather, simOpts.postseason || null);
         // BULLPEN_WORKLOAD_LEDGER_20261023: say which arms recent work took away.
@@ -11069,6 +11329,7 @@
         simPresets: SIM_PRESETS,
         fetchTeamRoster: fetchTeamRoster,
         fetchLineupUsage: fetchLineupUsage,
+        fetchRateFeed: fetchRateFeed, setRateFeed: setRateFeed, expectedTotal: expectedTotal,
         usualLineupFromUsage: usualLineupFromUsage,
         fieldableRosterOrder: fieldableRosterOrder,
         prefetchPlayerStatsForRoster: prefetchPlayerStatsForRoster,
@@ -11125,6 +11386,7 @@
             recentLineupUrl: recentLineupUrl
         },
         _engine: {
+            state: state, elNewLog: elNewLog, pitcherQualityFor: pitcherQualityFor, evAllBatters: evAllBatters, evStarterOuts: evStarterOuts, teamIds: MLB_TEAM_IDS,
             buildEventInputs: buildEventInputs,
             evSimGame: evSimGame,
             eventWinProbability: eventWinProbability,

@@ -287,7 +287,9 @@
    * key here is one the engine reads as `state.liveContext.<key>`. The two
    * largest things in liveContext -- boardGames at 3.3MB and espnSummaries at
    * 4.3MB -- are board and summary data for the page and are read by no
-   * simulation code, so they are not sent. What remains is tens of kilobytes.
+   * simulation code, so they are not sent. What remains was at most about
+   * 125 KB in the 50 archived runs measured on 2026-12-08, before last
+   * season's lines, teamPrior and bullpen use were added to it.
    *
    * Sending the whole context would have been easier and would have archived
    * eight megabytes of scoreboard per simulation to reproduce a game that does
@@ -296,8 +298,28 @@
   var MODEL_INPUT_KEYS = [
     'teamRosters', 'teamInjured', 'playerStats', 'playerSplits',
     'playerProfiles', 'todaySchedule', 'teamTransactions', 'teamSeason',
-    'teamOaa', 'statcast'
+    'teamOaa', 'statcast', 'teamPrior'
   ];
+
+  // Last season's lines, only the numbers the engine reads: the full lines are many times
+  // larger, and a request that is too large is not archived at all.
+  var PRIOR_FIELDS = {
+    hitting: ['plateAppearances', 'atBats', 'baseOnBalls', 'hitByPitch', 'sacFlies', 'hits', 'doubles', 'triples', 'homeRuns'],
+    pitching: ['outs', 'earnedRuns']
+  };
+  function priorLines(all) {
+    var out = {};
+    Object.keys(all).forEach(function (id) {
+      out[id] = {};
+      Object.keys(PRIOR_FIELDS).forEach(function (g) {
+        var line = all[id] && all[id][g];
+        if (!line) return;
+        out[id][g] = {};
+        PRIOR_FIELDS[g].forEach(function (f) { if (line[f]) out[id][g][f] = line[f]; });
+      });
+    });
+    return out;
+  }
 
   /**
    * THE CONFIRMED LINEUP LIVES IN THE TWO BLOBS I FIRST EXCLUDED.
@@ -370,6 +392,7 @@
         out[k] = lc[k];
         any = true;
       }
+      if (lc.priorStats) { out.priorStats = priorLines(lc.priorStats); any = true; }
       // The per-game context object the engine is HANDED as an argument, as
       // opposed to the state it reads. 395 bytes of schedule, odds and recent
       // form, and it is passed straight into simulate(), so a replay that
@@ -387,6 +410,15 @@
         if (res && res.away && res.home) {
           out.__awayTeam = res.away;
           out.__homeTeam = res.home;
+          // the daily player rate table (static/data/mlb-rates.json) by its date, and the day the game was played on
+          if (res.boxScore && res.boxScore.rateTable) { out.__rateTable = res.boxScore.rateTable; out.__rateDay = res.boxScore.rateDay || null; }
+          // playoff settings are an argument of simulate() too
+          if (res.postseason) out.__postseason = res.postseason;
+          // recent bullpen use of these two clubs, without the fetch time: the engine reads only byId
+          [res.away, res.home].forEach(function (t) {
+            var w = t.era === 'current' && lc.bullpenWorkload && lc.bullpenWorkload[t.abbreviation];
+            if (w && w.byId) { out.bullpenWorkload = out.bullpenWorkload || {}; out.bullpenWorkload[t.abbreviation] = { byId: w.byId }; }
+          });
           any = true;
           // Only this matchup's board entry and summary: the confirmed batting
           // order the engine read, without the other thirty games.

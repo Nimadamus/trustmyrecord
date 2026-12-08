@@ -27,7 +27,8 @@ const report = JSON.parse(read('data/mlb-sim-accuracy.json'));
 const stamp = require(path.join(root, 'scripts', 'stamp-mlb-accuracy.js'));
 assert.deepStrictEqual(stamp.run(true), [], 'accuracy copy drifted from data/mlb-sim-accuracy.json: run scripts/stamp-mlb-accuracy.js');
 assert.ok(report.source && report.source.engineSha256, 'report names the engine it scored');
-assert.ok((report.holdout || report.tuned).n >= 500, 'scored sample');
+assert.ok(report.combined.n >= 500, 'scored sample');
+assert.strictEqual(report.combined.n, report.seasons.reduce((t, y) => t + y.n, 0), 'seasons add up to the combined sample');
 assert.ok(!/<!--MLB_ACCURACY:[a-z-]+--><!--\/MLB_ACCURACY-->/.test(read('mlb-simulator/index.html') + read('methodology/index.html')), 'an accuracy marker is empty');
 
 if (complete) {
@@ -44,7 +45,10 @@ if (complete) {
   assert.ok(!/Every club.s live playoff odds/.test(hub), 'hub in season wording');
   const season = read('mlb-season-simulator/index.html');
   assert.ok(!/The builder above is live/.test(text(season)));
-  assert.ok(!/"name":"Can I submit MLB season predictions on this page\?","acceptedAnswer":\{"@type":"Answer","text":"Yes/.test(season), 'JSON-LD still says Yes');
+  // Entries for the next season open as soon as one ends (11/11), so "Yes" has to name that season.
+  const submit = (season.match(/"name":"Can I submit MLB season predictions on this page\?","acceptedAnswer":\{"@type":"Answer","text":"([^"]*)"/) || [])[1];
+  assert.ok(submit, 'season page has no submission answer');
+  assert.ok(!/^Yes/.test(submit) || submit.startsWith('Yes. ' + (state.season + 1) + ' entries are open'), 'JSON-LD says Yes for a finished season');
   const playoff = text(read('mlb-playoff-simulator/index.html'));
   assert.ok(!/bracket is set|fixed today|reruns as results/.test(playoff));
 }

@@ -140,14 +140,14 @@
 
     <section class="tmr-glass" id="accuracy">
         <h2 class="tmr-h2">Published simulator accuracy</h2>
-        <p>The Model column is how often the engine picked the winner; Home team only is how often simply taking the home team would have. Every figure was measured on games the model had not seen, each projected using only information available before it was played. We publish the unflattering part along with the rest.</p>
+        <p>The Model column is how often the engine picked the winner; Home team only is how often simply taking the home team would have. The NBA and NHL figures were measured on games the model had not seen, each projected using only information available before it was played. <!--MLB_ACCURACY:method-seen-->The MLB row is a backtest: each game used only information available before first pitch, but the winner formula was chosen on 2026 games, and both seasons had been used to check earlier versions, so it is not a test on unseen games.<!--/MLB_ACCURACY--> We publish the unflattering part along with the rest.</p>
         <table class="tp-table">
             <tr><th>Engine</th><th>Test set</th><th>Model</th><th>Home team only</th></tr>
-            <tr><td>MLB</td><td><!--MLB_ACCURACY:method-set-->2,430 games of 2025, replayed with only pregame information<!--/MLB_ACCURACY--></td><td><!--MLB_ACCURACY:method-model-->57.4%, Brier 0.242<!--/MLB_ACCURACY--></td><td><!--MLB_ACCURACY:method-home-->54.3%, Brier 0.249<!--/MLB_ACCURACY--></td></tr>
+            <tr><td>MLB</td><td><!--MLB_ACCURACY:method-set-->3,786 games of 2025 and 2026, replayed with only pregame information<!--/MLB_ACCURACY--></td><td><!--MLB_ACCURACY:method-model-->56.8%, Brier 0.243<!--/MLB_ACCURACY--></td><td><!--MLB_ACCURACY:method-home-->53.9%, Brier 0.248<!--/MLB_ACCURACY--></td></tr>
             <tr><td>NBA</td><td>3,701 games across four seasons</td><td>66.7%, calibration error 1.8%</td><td>54.8%</td></tr>
             <tr><td>NHL</td><td>3,939 games across four seasons</td><td>57.6%, calibration error 1.5%</td><td>54.1%</td></tr>
         </table>
-        <p>Read those honestly. The baseball and hockey engines are better than a coin flip and better than the home team, and the edge is small because those sports are close to random game to game. <!--MLB_ACCURACY:method-market-->The MLB engine has now been compared with pregame market prices on 1,716 games of 2026, the season its settings were tuned on, and the market was more accurate (Brier 0.242 against 0.243). The other engines have not been compared, so none of these numbers is evidence of a betting edge.<!--/MLB_ACCURACY--> A simulation is a research input. It is never counted as a pick, and it never appears on anyone's record.</p>
+        <p>Read those honestly. The baseball and hockey engines are better than a coin flip and better than the home team, and the edge is small because those sports are close to random game to game. <!--MLB_ACCURACY:method-market-->The MLB engine has been compared with closing market prices on the same 3,786 games, and the market scored slightly better (Brier 0.242 against 0.243). None of these numbers is evidence of a betting edge.<!--/MLB_ACCURACY--> A simulation is a research input. It is never counted as a pick, and it never appears on anyone's record.</p>
     </section>
 
     <section class="tmr-glass" id="betlegend-pro">
