@@ -217,12 +217,15 @@
     function season(v) { return v === null || v === undefined || v === '' ? null : num(v); }
     function players(side) {
       var from = played[side] || {};
+      var subTag = isPlayed ? s.playedSubNotes(result, side).tag : {};
       var out = {
         batters: lines[side].batters.slice(0, MAX_BATTERS).map(function (b) {
           var row = batterLine(b);
           if (isPlayed) {
             delete row.lob;
             row.seasonAvg = season(b.seasonAvg); row.seasonObp = season(b.seasonObp); row.seasonSlg = season(b.seasonSlg);
+            var tag = subTag[b.playerName || row.name];
+            if (tag) row.sub_tag = tag;
           }
           return row;
         }),

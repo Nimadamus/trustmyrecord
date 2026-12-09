@@ -1216,6 +1216,9 @@
     var pitching = keys.indexOf('ip') !== -1;
     var foldDecision = pitching && keys.indexOf('decision') !== -1 && keys.indexOf('name') !== -1;
     if (foldDecision) keys.splice(keys.indexOf('decision'), 1);
+    // A pinch hitter or runner carries the letter of his note, "a-Name", as a printed box has it.
+    var foldSub = keys.indexOf('sub_tag') !== -1 && keys.indexOf('name') !== -1;
+    if (foldSub) keys.splice(keys.indexOf('sub_tag'), 1);
     var rank = pitching ? PITCHING_RANK : keys.indexOf('g') !== -1 ? SKATER_RANK : COLUMN_RANK;
     keys.sort(function (a, b) {
       var ra = rank[a] === undefined ? 999 : rank[a];
@@ -1254,6 +1257,7 @@
         }
         var v = r[k];
         if (foldDecision && k === 'name' && r.decision) v = String(v) + ' (' + r.decision + ')';
+        if (foldSub && k === 'name' && r.sub_tag) v = String(r.sub_tag) + '-' + String(v);
         tr.appendChild(el('td', typeof v === 'number' ? 'sa-num' : null,
           // A projected line lists only the work a player is expected to have.
           projected && (v === null || v === undefined) ? '' : cellText(k, v)));

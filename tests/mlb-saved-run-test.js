@@ -80,7 +80,7 @@ for (let i = 0; i < 8; i++) {
 assert(differed > 0, 'the played games must differ from the projection for this to test anything');
 
 // SIM_SAVED_ESPN_20261209: a run whose box is the played game keeps the ESPN box the page printed.
-let played = 0;
+let played = 0, subTagged = 0;
 ctx.TMR_MLB_WORKLOAD_V2 = true;   // as mlb-simulator/index.html sets it
 for (let i = 0; i < 4; i++) {
   const flip = i % 2;
@@ -108,6 +108,11 @@ for (let i = 0; i < 4; i++) {
       assert.strictEqual(x.seasonAvg, sa === null || sa === undefined || sa === '' ? null : Number(sa), 'season AVG never invented');
       assert(!('lob' in x), 'the ESPN table carries no LOB column');
     });
+    const tags = ps.batters.map((x) => x.sub_tag).filter(Boolean).sort();
+    const letters = ps.notes.subs.map((n) => n.split('-')[0]);
+    tags.forEach((t) => assert(letters.includes(t), side + ' letter ' + t + ' has a note'));
+    ps.notes.subs.forEach((n) => { const t = n.split('-')[0]; if (ps.batters.length < 12) assert(ps.batters.some((x) => x.sub_tag === t), side + ' note ' + t + ' has a batter row'); });
+    subTagged += tags.length;
   }
   assert.deepStrictEqual(p.player_stats.game_notes.pitching, notes.pitching);
   assert(Object.values(dec).includes('W') && Object.values(dec).includes('L'), 'a W and an L ' + JSON.stringify(dec) + ' ' + JSON.stringify([result.boxScore.derivedWinPitcherName, result.boxScore.derivedLosePitcherName]));
@@ -118,8 +123,9 @@ for (let i = 0; i < 4; i++) {
     assert.deepStrictEqual(checked.invalid, []);
     assert.deepStrictEqual(checked.warnings, []);
     assert.deepStrictEqual(v.row.player_stats.game_notes, p.player_stats.game_notes, 'notes survive validation');
+    for (const side of ['away', 'home']) assert.deepStrictEqual(v.row.player_stats[side].batters.map((x) => x.sub_tag || null), p.player_stats[side].batters.map((x) => x.sub_tag || null), 'sub letters survive validation');
   }
 }
 assert(played >= 3, 'matchOne must find the played game: ' + played);
-console.log('PASS mlb-saved-run: ' + n + ' engine results, ' + played + ' played boxes' + (backend ? ', accepted by the server checks' : ''));
+console.log('PASS mlb-saved-run: ' + n + ' engine results, ' + played + ' played boxes, ' + subTagged + ' sub letters' + (backend ? ', accepted by the server checks' : ''));
 process.exit(0);
