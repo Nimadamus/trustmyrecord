@@ -9854,7 +9854,7 @@
             return order.map(function (k) { return show(k, by[k]); }).join('; ');
         }
         function named(list) { return group(list, function (x) { return x; }, function (k, xs) { return k + (xs.length > 1 ? ' ' + xs.length : ''); }); }
-        function detail(list, text) { return group(list, function (x) { return x.who; }, function (k, xs) { return k + (xs.length > 1 ? ' ' + xs.length : '') + ' (' + xs.map(text).join(', ') + ')'; }); }
+        function detail(list, text) { return group(list, function (x) { return x.who; }, function (k, xs) { var seen = [], cnt = {}; xs.map(text).forEach(function (t) { if (!cnt[t]) { cnt[t] = 0; seen.push(t); } cnt[t]++; }); return k + (xs.length > 1 ? ' ' + xs.length : '') + ' (' + seen.map(function (t) { return t + (cnt[t] > 1 ? ' ' + cnt[t] : ''); }).join(', ') + ')'; }); }
         function add(arr, label, text) { if (text) arr.push([label, text]); }
         var pa = ev.filter(function (e) { return e.eventType === 'PA' && e.result; });
         ['away', 'home'].forEach(function (side) {
@@ -11006,6 +11006,7 @@
     window.TMRMlbSimulator = {
         uiBuild: UI_BUILD,
         projectedBox: projectedBox, teamColors: teamColors, teamLogoUrl: teamLogoUrl,
+        playedNotes: playedNotes, playedDecisions: playedDecisions, playedSubNotes: playedSubNotes,
         state: state,
         applyPreset: applyPreset,
         simPresets: SIM_PRESETS,

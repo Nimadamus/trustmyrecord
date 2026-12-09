@@ -58,6 +58,7 @@ for (let i = 0; i < N; i++) {
     whole(l, 'nba full');
     assert.strictEqual(2 * l.fgm + l.threes + l.ftm, l.points, 'FG identity');
     assert(l.fgm >= l.threes && l.fga >= l.fgm && l.tpa >= l.threes && l.fta >= l.ftm, 'made within attempts');
+    assert(l.fga >= l.tpa && l.fgm - l.threes <= l.fga - l.tpa, 'two point makes within two point attempts');
     assert.strictEqual(l.oreb + l.dreb, l.rebounds, 'rebound split');
   });
   assert.strictEqual(sum(lines, 'points'), score);

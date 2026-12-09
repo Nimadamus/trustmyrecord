@@ -364,3 +364,7 @@ body.tmr-light .sa-root .sa-metric.is-accent .sa-metric-label,
 body.tmr-light .sa-root .sa-metric.is-accent .sa-metric-value{ color:#0B4FA8; }
 body:is(.tmr-ds,.tmr-ds-shell):not(.tmr-ds--dark) .sa-root .sa-feed-cta,
 body.tmr-light .sa-root .sa-feed-cta{ color:#0B4FA8; }
+/* SIM_SAVED_ESPN_20261209: baseball game notes under a saved box score */
+.sa-notes{ margin:10px 0 4px; font-size:13px; line-height:1.5; }
+.sa-notes .sa-stat-label{ font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin:8px 0 2px; }
+.sa-note b{ font-weight:700; }

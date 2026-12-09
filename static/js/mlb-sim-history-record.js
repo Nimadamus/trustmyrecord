@@ -201,25 +201,51 @@
     if (away === null || home === null || away === home) return null;
     var lines = s.projectedBox(result, one);
     var played = result.boxScore.players || {};
+    // SIM_SAVED_ESPN_20261209: a box taken from one played game keeps everything the live
+    // page printed from it (line score, decisions, season columns, game notes), so the saved
+    // run reads the same as the result the visitor saw.
+    var isPlayed = !!(lines.away.played && lines.home.played && s.playedNotes && s.playedDecisions && s.playedSubNotes);
+    var notes = isPlayed ? s.playedNotes(result, lines) : null;
+    var dec = isPlayed ? s.playedDecisions(result.boxScore) : {};
     function team(side) {
       var t = lines[side].team;
       var out = { runs: t.r, hits: t.h, home_runs: t.hr, rbi: t.rbi, walks: t.bb, strikeouts: t.so };
       if (t.e != null) out.errors = t.e;
+      if (isPlayed) out.innings = (lines[side].innings || []).filter(function (v) { return typeof v === 'number'; });
       return out;
     }
+    function season(v) { return v === null || v === undefined || v === '' ? null : num(v); }
     function players(side) {
       var from = played[side] || {};
-      return {
-        batters: lines[side].batters.slice(0, MAX_BATTERS).map(batterLine),
+      var out = {
+        batters: lines[side].batters.slice(0, MAX_BATTERS).map(function (b) {
+          var row = batterLine(b);
+          if (isPlayed) {
+            delete row.lob;
+            row.seasonAvg = season(b.seasonAvg); row.seasonObp = season(b.seasonObp); row.seasonSlg = season(b.seasonSlg);
+          }
+          return row;
+        }),
         pitchers: lines[side].pitchers.slice(0, MAX_PITCHERS).map(function (p) {
-          return pitcherLine(Object.assign({ ip: Math.floor(p.outs / 3) + '.' + p.outs % 3 }, p));
+          var row = pitcherLine(Object.assign({ ip: Math.floor(p.outs / 3) + '.' + p.outs % 3 }, p));
+          if (isPlayed) {
+            row.strikes = num(p.strikes); row.seasonEra = season(p.seasonEra);
+            if (dec[row.name]) row.decision = dec[row.name];
+          }
+          return row;
         }),
         roster_source: from.rosterSource || null,
         lineup_status: from.lineupStatus || null
       };
+      if (isPlayed) {
+        out.notes = { subs: s.playedSubNotes(result, side).list, batting: notes[side].batting,
+          running: notes[side].running, fielding: notes[side].fielding };
+      }
+      return out;
     }
-    return { away: away, home: home, team: { away: team('away'), home: team('home') },
-      players: { away: players('away'), home: players('home') } };
+    var ps = { away: players('away'), home: players('home') };
+    if (isPlayed) ps.game_notes = { pitching: notes.pitching };
+    return { away: away, home: home, team: { away: team('away'), home: team('home') }, players: ps };
   }
 
   function buildPayload(result) {
@@ -288,7 +314,8 @@
       },
       player_stats: {
         away: shown ? shown.players.away : sideStats(box.players && box.players.away),
-        home: shown ? shown.players.home : sideStats(box.players && box.players.home)
+        home: shown ? shown.players.home : sideStats(box.players && box.players.home),
+        game_notes: shown ? shown.players.game_notes : undefined
       },
       lineups: {
         away: lineupOf(box.players && box.players.away),

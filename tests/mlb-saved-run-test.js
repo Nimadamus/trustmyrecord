@@ -78,5 +78,48 @@ for (let i = 0; i < 8; i++) {
   n++;
 }
 assert(differed > 0, 'the played games must differ from the projection for this to test anything');
-console.log('PASS mlb-saved-run: ' + n + ' engine results' + (backend ? ', accepted by the server checks' : ''));
+
+// SIM_SAVED_ESPN_20261209: a run whose box is the played game keeps the ESPN box the page printed.
+let played = 0;
+ctx.TMR_MLB_WORKLOAD_V2 = true;   // as mlb-simulator/index.html sets it
+for (let i = 0; i < 4; i++) {
+  const flip = i % 2;
+  const result = M.simulate(club(flip ? 'MIL' : 'TB'), club(flip ? 'TB' : 'MIL'), live, 'played-' + i, false, 'clear',
+    { awayPitcher: flip ? fx.homePitcher : fx.awayPitcher, homePitcher: flip ? fx.awayPitcher : fx.homePitcher, matchOne: true });
+  const one = M.onePrediction(result);
+  const box = M.projectedBox(result, one);
+  if (!box.away.played) continue;
+  played++;
+  const p = plain(ctx.buildPayloadForTest(result));
+  const dec = plain(M.playedDecisions(result.boxScore)), notes = plain(M.playedNotes(result, box));
+  for (const side of ['away', 'home']) {
+    const t = p.team_stats[side], ps = p.player_stats[side];
+    assert.deepStrictEqual(t.innings, plain(box[side].innings.filter((v) => v !== 'X')), side + ' innings are the played line');
+    assert.strictEqual(t.innings.reduce((a, v) => a + v, 0), t.runs, side + ' innings add to the final');
+    assert.deepStrictEqual(ps.notes.batting, notes[side].batting);
+    assert.deepStrictEqual(ps.notes.fielding, notes[side].fielding);
+    assert.deepStrictEqual(ps.notes.subs, plain(M.playedSubNotes(result, side).list));
+    ps.pitchers.forEach((x, j) => {
+      assert.strictEqual(x.decision, dec[x.name], x.name + ' decision');
+      assert.strictEqual(x.strikes, box[side].pitchers[j].strikes);
+    });
+    ps.batters.forEach((x, j) => {
+      const sa = box[side].batters[j].seasonAvg;
+      assert.strictEqual(x.seasonAvg, sa === null || sa === undefined || sa === '' ? null : Number(sa), 'season AVG never invented');
+      assert(!('lob' in x), 'the ESPN table carries no LOB column');
+    });
+  }
+  assert.deepStrictEqual(p.player_stats.game_notes.pitching, notes.pitching);
+  assert(Object.values(dec).includes('W') && Object.values(dec).includes('L'), 'a W and an L ' + JSON.stringify(dec) + ' ' + JSON.stringify([result.boxScore.derivedWinPitcherName, result.boxScore.derivedLosePitcherName]));
+  if (backend) {
+    const v = require(path.join(backend, 'routes/mlbSimHistory.js'))._validateRun(p);
+    assert(!v.error, v.error);
+    const checked = require(path.join(backend, 'services/simArchive/mlbIntegrity.js')).checkMlbRun(v.row);
+    assert.deepStrictEqual(checked.invalid, []);
+    assert.deepStrictEqual(checked.warnings, []);
+    assert.deepStrictEqual(v.row.player_stats.game_notes, p.player_stats.game_notes, 'notes survive validation');
+  }
+}
+assert(played >= 3, 'matchOne must find the played game: ' + played);
+console.log('PASS mlb-saved-run: ' + n + ' engine results, ' + played + ' played boxes' + (backend ? ', accepted by the server checks' : ''));
 process.exit(0);

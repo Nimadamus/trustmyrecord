@@ -635,8 +635,9 @@
         var fgm = Math.max(tpm, Math.min(Math.floor((p - tpm) / 2), Math.round((p - tpm - m.ftm[i]) / 2)));
         var ftm = p - 2 * fgm - tpm, oreb = Math.min(Math.round(m.oreb[i]), rb);
         line.minutes = Math.round(m.minutes[i]);
-        line.fgm = fgm; line.fga = Math.max(Math.round(m.fga[i]), fgm);
-        line.tpa = Math.max(Math.round(m.tpa[i]), tpm);
+        line.fgm = fgm; line.tpa = Math.max(Math.round(m.tpa[i]), tpm);
+        /* two point makes never outnumber two point attempts */
+        line.fga = Math.max(Math.round(m.fga[i]), line.tpa + fgm - tpm);
         line.ftm = ftm; line.fta = Math.max(Math.round(m.fta[i]), ftm);
         line.oreb = oreb; line.dreb = rb - oreb;
         line.steals = Math.round(m.steals[i]); line.blocks = Math.round(m.blocks[i]);

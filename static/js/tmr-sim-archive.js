@@ -1008,7 +1008,10 @@
       tr.appendChild(el('td', null, side.abbr));
       for (var i = 0; i < away.length; i += 1) {
         var v = cells[i];
-        tr.appendChild(el('td', 'sa-num', v === null || v === undefined ? 'n/a' : String(v)));
+        // The home side that leads after the top of the last inning does not bat: X, as printed.
+        var skipped = (v === null || v === undefined) && side === run.home && meta.period_noun === 'inning'
+          && i === away.length - 1 && cells.length === away.length - 1 && run.home.score > run.away.score;
+        tr.appendChild(el('td', 'sa-num', skipped ? 'X' : v === null || v === undefined ? 'n/a' : String(v)));
       }
       tr.appendChild(el('td', 'sa-num is-total', String(side.score)));
       tbody.appendChild(tr);
@@ -1209,14 +1212,18 @@
       return rows.some(function (r) { var v = r && r[k]; return v !== null && v !== undefined && v !== ''; });
     });
     if (!keys.length) return null;
-    var rank = keys.indexOf('ip') !== -1 ? PITCHING_RANK : keys.indexOf('g') !== -1 ? SKATER_RANK : COLUMN_RANK;
+    // A baseball decision prints beside the pitcher, "Gallen (W)", as a printed box score has it.
+    var pitching = keys.indexOf('ip') !== -1;
+    var foldDecision = pitching && keys.indexOf('decision') !== -1 && keys.indexOf('name') !== -1;
+    if (foldDecision) keys.splice(keys.indexOf('decision'), 1);
+    var rank = pitching ? PITCHING_RANK : keys.indexOf('g') !== -1 ? SKATER_RANK : COLUMN_RANK;
     keys.sort(function (a, b) {
       var ra = rank[a] === undefined ? 999 : rank[a];
       var rb = rank[b] === undefined ? 999 : rank[b];
       return ra - rb;   // stable, so unranked columns keep their incoming order
     });
     var labels = {};
-    PAIRS.forEach(function (p) {
+    (pitching ? PAIRS.concat([['pitches', 'strikes', 'PC-ST']]) : PAIRS).forEach(function (p) {
       var i = keys.indexOf(p[0]), j = keys.indexOf(p[1]);
       if (i === -1 || j === -1) return;
       var together = rows.every(function (r) { return r && (r[p[0]] == null) === (r[p[1]] == null); });
@@ -1246,6 +1253,7 @@
           return;
         }
         var v = r[k];
+        if (foldDecision && k === 'name' && r.decision) v = String(v) + ' (' + r.decision + ')';
         tr.appendChild(el('td', typeof v === 'number' ? 'sa-num' : null,
           // A projected line lists only the work a player is expected to have.
           projected && (v === null || v === undefined) ? '' : cellText(k, v)));
@@ -1323,8 +1331,42 @@
         if (!Array.isArray(value) || !value.length || typeof value[0] !== 'object') return;
         pushSplit(out, value, (side.name || side.abbr) + ' ' + listTitle(listKey), run.projected);
       });
+      var n = boxNotes(data.notes);
+      if (n) out.push(n);
     });
+    var g = boxNotes(ps.game_notes);
+    if (g) out.push(g);
     return out;
+  }
+
+  /*
+   * SIM_SAVED_ESPN_20261209: the game notes under a baseball box, as the live page printed
+   * them: pinch hitter letters, then Batting, Baserunning, Fielding and Pitching, each a list
+   * of [label, text] pairs counted off the game's own play log.
+   */
+  var NOTE_TITLE = [['batting', 'Batting'], ['running', 'Baserunning'], ['fielding', 'Fielding'], ['pitching', 'Pitching']];
+  function boxNotes(notes) {
+    if (!notes || typeof notes !== 'object') return null;
+    var wrap = el('div', 'sa-notes'), any = false;
+    if (Array.isArray(notes.subs)) notes.subs.forEach(function (t) {
+      if (typeof t !== 'string' || !t) return;
+      wrap.appendChild(el('div', 'sa-note', t)); any = true;
+    });
+    NOTE_TITLE.forEach(function (pair) {
+      var rows = Array.isArray(notes[pair[0]]) ? notes[pair[0]].filter(function (r) {
+        return Array.isArray(r) && typeof r[0] === 'string' && typeof r[1] === 'string' && r[1];
+      }) : [];
+      if (!rows.length) return;
+      wrap.appendChild(el('div', 'sa-stat-label', pair[1]));
+      rows.forEach(function (r) {
+        var line = el('div', 'sa-note');
+        line.appendChild(el('b', null, r[0] + ':'));
+        line.appendChild(document.createTextNode(' ' + r[1]));
+        wrap.appendChild(line);
+      });
+      any = true;
+    });
+    return any ? wrap : null;
   }
 
   var STAT_LABEL = {
