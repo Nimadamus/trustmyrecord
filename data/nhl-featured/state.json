@@ -35095,7 +35095,7 @@
      }
     },
     "model": {
-     "at": "2026-12-09T00:50:01Z",
+     "at": "2026-12-09T01:20:01Z",
      "data": {
       "drivers": [
        {
@@ -35107,7 +35107,7 @@
         "label": "Defence"
        },
        {
-        "detail": "Jesper Wallstedt (0.907) against Devon Levi (0.897). Jesper Wallstedt carries the better save percentage, which is worth about 0.17 of a goal in this projection.",
+        "detail": "Jesper Wallstedt (0.907) against Devon Levi (0.897). Jesper Wallstedt carries the better save percentage, which is worth about 0.18 of a goal in this projection.",
         "label": "Goaltending"
        },
        {
@@ -35127,30 +35127,30 @@
        "away": "Devon Levi",
        "home": "Jesper Wallstedt"
       },
-      "ot": 0.231,
+      "ot": 0.234,
       "puckline": {
-       "away_minus_1_5": 0.229,
-       "home_minus_1_5": 0.367
+       "away_minus_1_5": 0.199,
+       "home_minus_1_5": 0.392
       },
       "score": {
-       "away": 2.8,
-       "home": 3.34
+       "away": 2.68,
+       "home": 3.41
       },
       "sims": 10000,
-      "so": 0.1,
+      "so": 0.097,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6.14,
+       "mean": 6.09,
        "p10": 3,
-       "p25": 5,
+       "p25": 4,
        "p50": 6,
        "p75": 8,
        "p90": 9
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.408,
-       "home": 0.592
+       "away": 0.378,
+       "home": 0.622
       }
      }
     },
@@ -35182,7 +35182,7 @@
    },
    "date": "2026-12-08",
    "et_time": "8:00 PM",
-   "hash": "d90ef4c1ccfa4ca0",
+   "hash": "e6f56192641acc2b",
    "headline": "Oilers vs. Wild Preview, Prediction, Stats and Trends",
    "home": "MIN",
    "logos": {
@@ -35197,28 +35197,7 @@
     "home": "Minnesota Wild",
     "home_common": "Wild"
    },
-   "odds": {
-    "book": "DraftKings",
-    "ml": {
-     "away": 135,
-     "home": -159
-    },
-    "pl": {
-     "away": {
-      "point": 1.5,
-      "price": -192
-     },
-     "home": {
-      "point": -1.5,
-      "price": 160
-     }
-    },
-    "total": {
-     "over": -136,
-     "point": 5.5,
-     "under": 116
-    }
-   },
+   "odds": null,
    "pt_time": "5:00 PM",
    "published": "2026-12-08T02:50:02Z",
    "records": {
@@ -35317,10 +35296,10 @@
    },
    "slug": "oilers-wild-mcdavid-vs-boldy",
    "start": "2026-12-09T01:00:00Z",
-   "state": "PRE",
+   "state": "LIVE",
    "teaser": "The Oilers are 5-4-1 in their last 10 games, with 33 goals for and 34 against.",
    "title": "Oilers vs. Wild Prediction, Odds & Preview (Dec 8, 2026)",
-   "updated": "2026-12-09T00:50:01Z",
+   "updated": "2026-12-09T01:20:01Z",
    "validation": null
   }
  }
