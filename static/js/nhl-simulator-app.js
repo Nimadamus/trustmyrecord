@@ -709,16 +709,28 @@
     return cols;
   }
 
+  /** The players the teams feed sent for the two clubs on screen. */
+  function rosters(app) {
+    var t = app.currentTeams();
+    function men(x) { return x && x.lineup ? x.lineup.forwards.concat(x.lineup.defence, x.goalies || []) : []; }
+    return { sport: 'nhl', away: men(t.away), home: men(t.home) };
+  }
+
   /** The projected box score: skaters, then the man in net. */
-  function projectedBoxPanel(d, one) {
+  function projectedBoxPanel(d, one, app) {
     var pd = d.result.player_distributions;
-    var wrap = pd && S.projectedBox(d, function (side) {
+    var wrap = pd && S.projectedBox(d, one, function (side) {
+      var men = skaterLines(pd[side], one[side]);
+      /* Shots are added up only when they meet the team's projected shots on the scoreboard. */
+      var sog = d.matchup.projected_shots && Math.round(d.matchup.projected_shots[side]);
+      var same = men.reduce(function (n, r) { return n + r.line.shots; }, 0) === sog;
       return [
-        { rows: skaterLines(pd[side], one[side]), cols: [['G', 'goals'], ['A', 'assists'], ['PTS', 'points'], ['SOG', 'shots']] },
+        { rows: men, label: '', total: ['goals', 'assists', 'points'].concat(same ? ['shots'] : []),
+          cols: [['G', 'goals', 'Goals'], ['A', 'assists', 'Assists'], ['PTS', 'points', 'Points'], ['SOG', 'shots', 'Shots on goal']] },
         { rows: goalieLine(pd.goalies && pd.goalies[side], one[side === 'away' ? 'home' : 'away']), label: 'Goaltender',
-          cols: [['SV', 'saves'], ['GA', 'goals_against']] },
+          cols: [['SV', 'saves', 'Saves'], ['GA', 'goals_against', 'Goals against']] },
       ];
-    });
+    }, rosters(app));
     if (!wrap) return null;
     var shots = d.matchup.projected_shots, power = d.matchup.projected_power_plays;
     if (shots && isFinite(shots.away) && isFinite(shots.home)) {
@@ -789,7 +801,7 @@
     }
 
     var tabsBox = el('div', 'panel');
-    var averages = projectedBoxPanel(d, one);
+    var averages = projectedBoxPanel(d, one, app);
     var panes = [
       { id: 'proj', label: 'Projected Box Score', when: !!averages, build: function (node) {
         node.appendChild(averages);

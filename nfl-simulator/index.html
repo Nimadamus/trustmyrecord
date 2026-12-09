@@ -384,15 +384,15 @@
 <link rel="stylesheet" href="/static/css/tmr-ds.d4d41a955166.css">
 <link rel="stylesheet" href="/static/css/tmr-ds-header.bc2311f6625e.css">
 <link rel="stylesheet" href="/static/css/tmr-sim-archive.css?v=c26240fef1ad">
-<script defer src="/static/js/tmr-sim-archive.js?v=0e385925cd1f"></script>
+<script defer src="/static/js/tmr-sim-archive.js?v=609fdfc2915f"></script>
 <link rel="stylesheet" href="/static/css/tmr-light-surface.css?v=3bb2788875de">
 <!-- The one approved navbar: the shared header component (tmr-ds-nav.js)
      plus the homepage's own navbar rules, so every page renders the same bar. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
-<link rel="stylesheet" href="/static/css/tmr-nfl-game.css?v=ad882f06ba65">
+<link rel="stylesheet" href="/static/css/tmr-nfl-game.css?v=81fb64936b44">
 <!--SIM_UX--><link rel="stylesheet" href="/static/css/tmr-sim-ux.css?v=f70e7f2b899b"><script defer src="/static/js/tmr-sim-ux.js?v=701abf8a8268"></script><!--/SIM_UX-->
-<!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=8c0f9ae94140"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nfl');function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-broadcast.js?v=c3a16b49b2de"></script><!--/SIM_BC-->
+<!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=314bd3c3962b"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nfl');function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-broadcast.js?v=1dac16508a2a"></script><!--/SIM_BC-->
 <!--SIM_A11Y--><style>.simux-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}html.simbc :is(a,button,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid #2fe0ff;outline-offset:2px}html.simbc main :is(p,li) a:not([class]){text-decoration:underline;text-underline-offset:2px}html.simbc .simcrumb,html.simbc main>nav[aria-label="Breadcrumb"]{opacity:.9}</style><script defer src="/static/js/tmr-sim-a11y.js?v=0e86cff426c8"></script><!--/SIM_A11Y-->
 
 <!-- TMR_SIM_SHARE -->
@@ -1843,7 +1843,7 @@ function renderResult(out,d){
   const tp=el('div','panel');
   const tabs=el('div','tabs');
   const body=el('div');body.style.marginTop='8px';
-  const TABS=[['overview','Overview'],['props','Player Props'],['proj','Projected Box Score'],['roster','Rosters & Injuries'],['why','Why the model moved']];
+  const TABS=[['proj','Projected Box Score'],['overview','Overview'],['props','Player Props'],['roster','Rosters & Injuries'],['why','Why the model moved']];
   tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Result sections');
   body.id='simTabPanel';body.setAttribute('role','tabpanel');
   const setTab=(id)=>{
@@ -1952,31 +1952,27 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
        projected score above. The totals row is what the scoreboard shows. */
     const bx=d.box_score;
     if(!bx||bx.unavailable||!bx.projections){body.appendChild(Object.assign(el('div','unavail'),{textContent:'Player projections unavailable for this matchup.'}));return}
-    const lead=el('p','muted');
-    lead.style.cssText='margin:0 0 16px;font-size:1rem';
-    lead.textContent='Each player\'s projected line. The percentage columns are the chance of reaching that mark.';
-    body.appendChild(lead);
     const pctTxt=(v)=>v==null?'':(v<=0?'':(v*100).toFixed(0)+'%');
+    const one=onePrediction(d.projection,aAbbr,hAbbr);
+    const sheet=el('div','boxsheet boxwide');
+    // A column appears when anybody in the game has that stat, so both teams' tables line up.
+    const all=[].concat(bx.projections.away||[],bx.projections.home||[]);
+    const cols=[['pass_yards','Pass yds'],['rush_yards','Rush yds'],['rec_yards','Rec yds']].filter(c=>all.some(r=>r[c[0]]&&(r[c[0]].mean>0||r[c[0]].p90>0)));
+    const mile=[['p300_pass','300+ pass'],['p2_pass_td','2+ pass TD'],['p100_rush','100+ rush'],['p100_rec','100+ rec'],['anytime_td','Any TD']]
+      .filter(m=>all.some(r=>r.milestones&&r.milestones[m[0]]>0));
+    const showRec=all.some(r=>r.rec>0);
     for(const [side,abbr,name] of [['away',aAbbr,g.away],['home',hAbbr,g.home]]){
       const rows=bx.projections[side];
       if(!rows||!rows.length)continue;
-      const sec=el('div','nflbx');sec.style.marginBottom='18px';
-      const hd=el('div','team');hd.style.marginBottom='6px';
-      hd.appendChild(teamMark(abbr,26));
-      hd.appendChild(Object.assign(el('span','nm'),{textContent:name}));
+      const sec=el('section','nflbx boxteam ml'+mile.length);
+      sec.setAttribute('data-side',side);
+      sec.setAttribute('aria-label',name+' projected box score');
+      const hd=el('div','teamhead');
+      hd.appendChild(teamMark(abbr,34));
+      hd.appendChild(Object.assign(el('div','nm'),{textContent:name}));
+      if(one[side]!=null)hd.appendChild(Object.assign(el('div','bxscore'+(one.winner===side?' lead':'')),{textContent:one[side]}));
       sec.appendChild(hd);
-      // A receiver has no passing line and a quarterback rarely has a receiving
-      // one. Printing a column of zeroes for every player is noise, so each
-      // stat column only appears when somebody on this side actually has it.
-      const has=(k)=>rows.some(r=>r[k]&&(r[k].mean>0||r[k].p90>0));
-      const cols=[['pass_yards','Pass yds'],['rush_yards','Rush yds'],['rec_yards','Rec yds']].filter(c=>has(c[0]));
-      const mile=[['p300_pass','300+ pass'],['p2_pass_td','2+ pass TD'],['p100_rush','100+ rush'],['p100_rec','100+ rec'],['anytime_td','Any TD']]
-        .filter(m=>rows.some(r=>r.milestones&&r.milestones[m[0]]>0));
-      const head=['Player','Pos'];
-      cols.forEach(c=>head.push(c[1]));
-      if(rows.some(r=>r.rec>0))head.push('Rec');
-      mile.forEach(m=>head.push(m[1]));
-      const showRec=rows.some(r=>r.rec>0);
+      const head=['Player','Pos'].concat(cols.map(c=>c[1]),showRec?['Rec']:[],mile.map(m=>m[1]));
       const body2=rows.map(r=>{
         const line=[r.name,r.pos];
         cols.forEach(c=>{
@@ -1991,18 +1987,16 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
         mile.forEach(m=>line.push(pctTxt(r.milestones&&r.milestones[m[0]])));
         return line;
       });
+      // The team's yards, the same two numbers the scoreboard shows.
+      const total=cols.length?['Team',''].concat(cols.map(c=>c[0]==='rec_yards'?'':teamYards(d,side,c[0])),showRec?['']:[],mile.map(()=>'')):null;
       // Sortable. Eight players and fourteen columns is a table people want to
       // reorder -- who catches the most, who is likeliest to score -- and
       // re-sorting is cheaper than making them read it twice.
-      sec.appendChild(sortableTable(head,body2,2));
-      if(cols.length)sec.appendChild(Object.assign(el('p','boxtotals'),{textContent:abbr+' totals: '+cols.filter(c=>c[0]!=='rec_yards').map(c=>c[1].toLowerCase().replace(' yds',' yards')+' '+teamYards(d,side,c[0])).join(', ')}));
-      body.appendChild(sec);
+      sec.appendChild(sortableTable(head,body2,2,total,n=>avatar(n,espnIdFor(d,n),30)));
+      sheet.appendChild(sec);
     }
-    const note=el('div','callout');
-    note.innerHTML='<span style="font-size:1.1rem;line-height:1">📊</span><span>These are model projections, and they move as depth charts '
-      +'and availability do. A player who is ruled out is excluded entirely rather than '
-      +'projected at zero.</span>';
-    body.appendChild(note);
+    body.appendChild(sheet);
+    body.appendChild(Object.assign(el('p','boxnote'),{textContent:'Percentages are the chance of reaching that mark. A player who is ruled out is left out.'}));
     return;
   }
 }
@@ -2014,7 +2008,7 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
  * are read by their leading number, and an em-dash sorts last in either
  * direction rather than jumping to the top as a zero would.
  */
-function sortableTable(headers,rows,firstNumeric){
+function sortableTable(headers,rows,firstNumeric,total,photo){
   const w=el('div','tablewrap');
   const numOf=(v)=>{
     if(v==null)return null;
@@ -2040,8 +2034,15 @@ function sortableTable(headers,rows,firstNumeric){
     const th=headers.map((h,i)=>`<th data-i="${i}" tabindex="0" role="columnheader" style="cursor:pointer;user-select:none"`
       +` aria-sort="${sortCol===i?((i>=firstNumeric)===(dir===1)?'descending':'ascending'):'none'}">${esc(h)}`
       +(sortCol===i?(((i>=firstNumeric)===(dir===1))?' ▾':' ▴'):'')+'</th>').join('');
-    const tb=body.map(r=>`<tr>${r.map(c=>`<td>${esc(c==null?'':c)}</td>`).join('')}</tr>`).join('');
+    const cells=(r)=>r.map(c=>`<td>${esc(c==null?'':c)}</td>`).join('');
+    // The totals row stays last however the table is sorted.
+    const tb=body.map(r=>`<tr>${cells(r)}</tr>`).join('')+(total?`<tr class="groupsplit">${cells(total)}</tr>`:'');
     w.innerHTML=`<table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
+    if(photo)w.querySelectorAll('tbody tr:not(.groupsplit) td:first-child').forEach(td=>{
+      const s=el('span','bxp');
+      s.append(photo(td.textContent),Object.assign(el('span','bxn'),{textContent:td.textContent}));
+      td.replaceChildren(s);
+    });
     w.querySelectorAll('th').forEach(h=>{
       const go=()=>{const i=+h.dataset.i;if(i===sortCol)dir=-dir;else{sortCol=i;dir=1}draw()};
       h.onclick=go;
@@ -2279,7 +2280,8 @@ function simRenderConversion(out,d){
   const signHref=()=>{try{const u=shareUrl();su.href='/register/?return='+encodeURIComponent(u?new URL(u).pathname+new URL(u).search:'/nfl-simulator/')}catch(e){}};
   if(su){signHref();su.onclick=()=>{signHref();try{window.TMRSimGate.track('simulator_result_signup_clicked',{simulation_type:'nfl_game'})}catch(e){}}}
 
-  const after=$('#nflScenario',out)||$('#simHeadline',out);
+  const boxTab=document.documentElement.classList.contains('simbc')&&$('#simTab_proj',out);
+  const after=(boxTab&&boxTab.closest('.panel'))||$('#nflScenario',out)||$('#simHeadline',out);
   if(after&&after.parentNode===out)out.insertBefore(panel,after.nextSibling);
   else out.appendChild(panel);
   try{simRenderNextGames(out,panel)}catch(e){}
@@ -2925,7 +2927,7 @@ boot().then(installSimGate,installSimGate);
 </script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=a7f115cf460a"></script><script src="/static/js/tmr-ds-nav.e275fac5bbcd.js"></script>
   <script defer src="/static/js/sim-board-match.js?v=ff17b76659d9"></script>
-  <script defer src="/static/js/tmr-nfl-game.js?v=29a5e9b4b679"></script><script defer src="/static/js/tmr-sim-bettor.js?v=e95951de811f"></script>
+  <script defer src="/static/js/tmr-nfl-game.js?v=20529215367b"></script><script defer src="/static/js/tmr-sim-bettor.js?v=e95951de811f"></script>
   <script defer src="/static/js/pick-progress-nudge.js?v=d83b51180b6b"></script>
   <script defer src="/static/js/first-pick-onboarding.js?v=73dc762988a9"></script>
     <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>

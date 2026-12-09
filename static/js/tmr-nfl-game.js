@@ -20,13 +20,12 @@
     var out = $('#result');
     var panel = out && $('#simConvertPanel', out);
     if (!panel) return;
-    var before = $('.bc-nflbox', out) || (($('#simTab_proj', out) || panel).closest('.panel'));
-    if (!before || before === panel || before.parentNode !== out) return;
+    /* Scoreboard, box score, then the pick. */
+    var box = ($('#simTab_proj', out) || panel).closest('.panel');
+    if (!box || box === panel || box.parentNode !== out) return;
+    if (box.nextElementSibling !== panel) out.insertBefore(panel, box.nextElementSibling);
     var next = $('#simNextGames', out);
-    if (panel.nextElementSibling !== before && !(next && next.nextElementSibling === before)) {
-      out.insertBefore(panel, before);
-      if (next) out.insertBefore(next, before);
-    }
+    if (next && panel.nextElementSibling !== next) out.insertBefore(next, panel.nextElementSibling);
   }
 
   function settle() { reminder(); pick(); }

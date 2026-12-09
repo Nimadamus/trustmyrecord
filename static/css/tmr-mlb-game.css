@@ -24,16 +24,6 @@ html.simbc-game[data-bc="mlb"] .result-jump-actions :is(a,button):hover{color:va
 html.simbc-game[data-bc="mlb"] #copyBoxScoreButton,
 html.simbc-game[data-bc="mlb"] #saveBoxScoreButton{min-height:40px;width:auto;padding:8px 14px;background:transparent !important;border:1px solid var(--bc-line) !important;border-radius:10px;color:var(--bc-ink) !important;font:600 .84rem/1.1 Inter,system-ui,sans-serif;box-shadow:none !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel p.lineup-banner{display:none}
-html.simbc-game[data-bc="mlb"] #boxScorePanel #boxScoreTitle ~ h2,html.simbc-game[data-bc="mlb"] #boxScorePanel .box-score-heading h2{display:none}
-html.simbc-game[data-bc="mlb"] .bc-statsbtn{display:inline-flex;align-items:center;min-height:40px;margin:0 0 8px;padding:6px 14px;background:transparent;border:1px solid var(--bc-line);border-radius:10px;color:var(--bc-cyan);font:700 .82rem/1 Inter,system-ui,sans-serif;cursor:pointer}
-html.simbc-game[data-bc="mlb"] .player-box-table:not(.bc-all) .bc-far{display:none}
-@media (max-width:640px){
-  html.simbc-game[data-bc="mlb"] .player-box-table:not(.bc-all) .bc-adv{display:none}
-  html.simbc-game[data-bc="mlb"] .player-box-table:not(.bc-all){min-width:0 !important;width:100%;table-layout:auto;font-size:.76rem}
-  html.simbc-game[data-bc="mlb"] .player-box-table:not(.bc-all) :is(th,td){min-width:0 !important;padding:7px 3px !important;white-space:nowrap}
-  html.simbc-game[data-bc="mlb"] .player-box-table:not(.bc-all) :is(th,td):first-child{position:static !important;max-width:134px;overflow:hidden;text-overflow:ellipsis}
-  html.simbc-game[data-bc="mlb"] .player-box-table:not(.bc-all) :is(th,td):first-child img{width:20px;height:20px}
-}
 
 /* play by play joins the dark system */
 
@@ -49,9 +39,6 @@ html.simbc-game[data-bc="mlb"] .bc-note{margin:10px 0 0;text-align:center;color:
   html.simbc-game[data-bc="mlb"] .sb-team{width:100%;box-sizing:border-box;min-width:0 !important;padding:6px 2px 6px 6px !important;position:static !important}
   html.simbc-game[data-bc="mlb"] .sb-projected .sb-team-text{max-width:none !important}
   html.simbc-game[data-bc="mlb"] .sb-prediction > div:first-child{flex:1 0 100%}
-  html.simbc-game[data-bc="mlb"] .player-team-box{grid-template-columns:minmax(0,1fr)}
-  html.simbc-game[data-bc="mlb"] .player-team-box > *{min-width:0;max-width:100%}
-  html.simbc-game[data-bc="mlb"] .lineup-status-chip{white-space:normal;max-width:100%}
   html.simbc-game[data-bc="mlb"] :is(.sb-table th,.sb-table td):not(.sb-team):not(.sb-team-head){min-width:0 !important;width:auto;padding:8px 0 !important;text-align:center}
   html.simbc-game[data-bc="mlb"] .box-score-actions{display:flex;flex-direction:row;gap:8px;width:100%}
   html.simbc-game[data-bc="mlb"] :is(#copyBoxScoreButton,#saveBoxScoreButton){flex:1 1 0;min-width:0;white-space:nowrap}

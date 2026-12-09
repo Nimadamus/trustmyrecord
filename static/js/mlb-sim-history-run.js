@@ -42,11 +42,13 @@
   function teamStatCard(label, line) {
     if (!line) return '';
     return '<div class="sh-split-card"><h3>' + esc(label) + '</h3>' +
-      '<div class="sh-kv"><span>Runs / Hits / Errors</span><b>' + cell(line.runs) + ' / ' + cell(line.hits) + ' / ' + cell(line.errors) + '</b></div>' +
+      (line.errors == null
+        ? '<div class="sh-kv"><span>Runs / Hits</span><b>' + cell(line.runs) + ' / ' + cell(line.hits) + '</b></div>'
+        : '<div class="sh-kv"><span>Runs / Hits / Errors</span><b>' + cell(line.runs) + ' / ' + cell(line.hits) + ' / ' + cell(line.errors) + '</b></div>') +
       '<div class="sh-kv"><span>Home runs</span><b>' + cell(line.home_runs) + '</b></div>' +
-      '<div class="sh-kv"><span>Total bases</span><b>' + cell(line.total_bases) + '</b></div>' +
+      (line.total_bases == null ? '' : '<div class="sh-kv"><span>Total bases</span><b>' + cell(line.total_bases) + '</b></div>') +
       '<div class="sh-kv"><span>Walks / Strikeouts</span><b>' + cell(line.walks) + ' / ' + cell(line.strikeouts) + '</b></div>' +
-      '<div class="sh-kv"><span>Left on base</span><b>' + cell(line.left_on_base) + '</b></div>' +
+      (line.left_on_base == null ? '' : '<div class="sh-kv"><span>Left on base</span><b>' + cell(line.left_on_base) + '</b></div>') +
       (line.risp ? '<div class="sh-kv"><span>With runners in scoring position</span><b>' + esc(line.risp) + '</b></div>' : '') +
       '</div>';
   }
@@ -66,14 +68,15 @@
 
   function pitchersTable(label, side) {
     if (!side || !side.pitchers || !side.pitchers.length) return '';
+    var counts = side.pitchers.some(function (p) { return p.pitches != null; });
     var rows = side.pitchers.map(function (p) {
       return '<tr><td>' + cell(p.name) + '</td><td>' + cell(p.ip) + '</td><td>' + cell(p.h) + '</td><td>' + cell(p.r) +
         '</td><td>' + cell(p.er) + '</td><td>' + cell(p.bb) + '</td><td>' + cell(p.so) + '</td><td>' + cell(p.hr) +
-        '</td><td>' + cell(p.pitches) + '</td></tr>';
+        '</td>' + (counts ? '<td>' + cell(p.pitches) + '</td>' : '') + '</tr>';
     }).join('');
     return '<div class="sh-scroll"><table class="sh-table"><caption>' + esc(label) + ' pitching</caption>' +
       '<thead><tr><th scope="col">Pitcher</th><th scope="col">IP</th><th scope="col">H</th><th scope="col">R</th>' +
-      '<th scope="col">ER</th><th scope="col">BB</th><th scope="col">SO</th><th scope="col">HR</th><th scope="col">P</th></tr></thead>' +
+      '<th scope="col">ER</th><th scope="col">BB</th><th scope="col">SO</th><th scope="col">HR</th>' + (counts ? '<th scope="col">P</th>' : '') + '</tr></thead>' +
       '<tbody>' + rows + '</tbody></table></div>';
   }
 
@@ -93,6 +96,8 @@
 
     var ts = r.team_stats || {};
     var ps = r.player_stats || {};
+    // The run holds the projected final the visitor was shown, not one played game.
+    var projected = ts.record === 'projected';
     var settings = r.settings || {};
     var matchupHref = '/mlb-simulator/simulations/' + encodeURIComponent(r.game_date) + '/' + encodeURIComponent(r.slug) + '/';
 
@@ -111,14 +116,16 @@
       '</header>' +
 
       '<div class="sh-metrics">' +
-        '<div class="sh-metric is-accent"><b>' + esc(r.away_score) + '&ndash;' + esc(r.home_score) + '</b><span>Final simulated score</span></div>' +
-        '<div class="sh-metric"><b>' + esc(r.winner_abbr || 'None') + '</b><span>Simulated winner</span></div>' +
+        '<div class="sh-metric is-accent"><b>' + esc(r.away_score) + '&ndash;' + esc(r.home_score) + '</b><span>' + (projected ? 'Projected final score' : 'Final simulated score') + '</span></div>' +
+        '<div class="sh-metric"><b>' + esc(r.winner_abbr || 'None') + '</b><span>' + (projected ? 'Predicted winner' : 'Simulated winner') + '</span></div>' +
         '<div class="sh-metric"><b>' + esc(r.total_runs) + '</b><span>Total runs</span></div>' +
-        '<div class="sh-metric"><b>' + esc(r.total_innings || 9) + (r.extra_innings ? '*' : '') + '</b><span>Innings</span></div>' +
+        (projected
+          ? '<div class="sh-metric"><b>' + esc(r.margin) + '</b><span>Projected margin</span></div>'
+          : '<div class="sh-metric"><b>' + esc(r.total_innings || 9) + (r.extra_innings ? '*' : '') + '</b><span>Innings</span></div>') +
       '</div>' +
 
       '<section class="sh-panel">' +
-        '<div class="sh-panel-head"><h2>Team Statistics</h2><span class="sh-count">' + esc(r.sim_status) + '</span></div>' +
+        '<div class="sh-panel-head"><h2>' + (projected ? 'Projected Team Statistics' : 'Team Statistics') + '</h2><span class="sh-count">' + (projected ? 'Projected' : esc(r.sim_status)) + '</span></div>' +
         '<div class="sh-split">' +
           teamStatCard(r.away_team_name || r.away_abbr, ts.away) +
           teamStatCard(r.home_team_name || r.home_abbr, ts.home) +
@@ -128,14 +135,14 @@
             '<div class="sh-kv"><span>Weather</span><b>' + cell(r.weather_label) + '</b></div>' +
             '<div class="sh-kv"><span>Ballpark</span><b>' + cell(r.venue) + '</b></div>' +
             '<div class="sh-kv"><span>Data mode</span><b>' + cell(settings.data_mode) + '</b></div>' +
-            '<div class="sh-kv"><span>Runs in batch</span><b>' + cell(r.sim_run_count) + '</b></div>' +
+            (projected ? '' : '<div class="sh-kv"><span>Runs in batch</span><b>' + cell(r.sim_run_count) + '</b></div>') +
           '</div>' +
         '</div>' +
       '</section>' +
 
       ((ps.away || ps.home) ?
       '<section class="sh-panel">' +
-        '<div class="sh-panel-head"><h2>Player Statistics</h2><span class="sh-count">Simulated, not official MLB stats</span></div>' +
+        '<div class="sh-panel-head"><h2>' + (projected ? 'Projected Box Score' : 'Player Statistics') + '</h2><span class="sh-count">Simulated, not official MLB stats</span></div>' +
         '<div style="padding:12px 14px;display:flex;flex-direction:column;gap:14px;">' +
           battersTable(r.away_abbr, ps.away) + pitchersTable(r.away_abbr, ps.away) +
           battersTable(r.home_abbr, ps.home) + pitchersTable(r.home_abbr, ps.home) +
@@ -151,9 +158,12 @@
         '</div>' +
       '</section>' : '') +
 
-      '<p class="sh-note">This is one completed run of the TrustMyRecord MLB Simulator, stored exactly as it was ' +
-      'generated. Player lines are modelled output, not official MLB statistics, and nothing on this page is a ' +
-      'prediction or betting advice. ' +
+      '<p class="sh-note">' + (projected
+        ? 'This is the projected final and box score from one TrustMyRecord MLB simulation, the same result shown ' +
+          'when it was run. Player lines are projections, not official MLB statistics or betting advice. '
+        : 'This is one completed run of the TrustMyRecord MLB Simulator, stored exactly as it was ' +
+          'generated. Player lines are modelled output, not official MLB statistics, and nothing on this page is a ' +
+          'prediction or betting advice. ') +
       '<a href="' + esc(matchupHref) + '">See every simulation of this matchup</a> or ' +
       '<a href="/mlb-simulator/simulations/?date=' + esc(r.game_date) + '">all simulations from that day</a>.</p>';
   }

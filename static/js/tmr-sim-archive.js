@@ -245,6 +245,10 @@
     meta.appendChild(el('span', null, String(run.league || run.sport).toUpperCase()));
     meta.appendChild(el('span', null, '•'));
     meta.appendChild(el('span', null, ago(run.recorded_at)));
+    if (run.projected) {
+      meta.appendChild(el('span', null, '•'));
+      meta.appendChild(el('span', null, 'Projected final'));
+    }
     if (run.overtime) {
       meta.appendChild(el('span', null, '•'));
       meta.appendChild(el('span', null, run.shootout ? 'Shootout' : (run.decided_in === 'extra_innings' ? 'Extra innings' : 'Overtime')));
@@ -639,6 +643,9 @@
       var a = data.teams.a;
       var b = data.teams.b;
       var agg = data.aggregate;
+      // A projected final names the side the simulation had ahead. Counting those is
+      // how often a club was the pick, which is not its chance of winning the game.
+      var picks = agg.projected_runs > 0;
 
       if (o.heading !== false) {
         var head = el('header', 'sa-head');
@@ -646,7 +653,7 @@
           el('div', 'sa-kick', String(data.league || sport).toUpperCase() + ' simulation history'),
           el('h1', null, (a.name || a.abbr) + ' vs. ' + (b.name || b.abbr)),
           el('p', 'sa-sub', commas(agg.simulations) + ' completed simulations of this matchup. '
-            + 'Every number below is an average of simulator output, not a prediction and not betting advice.'));
+            + 'Every number below is an average of simulator output, not betting advice.'));
         container.appendChild(head);
       }
 
@@ -655,15 +662,15 @@
       append(top,
         metricCard('Simulations', commas(agg.simulations), data.engine !== 'all'
           ? 'Engine ' + data.engine : 'All engines combined', true),
-        metricCard((a.name || a.abbr) + ' wins', commas(a.wins), pctText(a.win_pct)),
-        metricCard((b.name || b.abbr) + ' wins', commas(b.wins), pctText(b.win_pct)),
+        metricCard((a.name || a.abbr) + (picks ? ' ahead' : ' wins'), commas(a.wins), pctText(a.win_pct) + (picks ? ' of simulations' : '')),
+        metricCard((b.name || b.abbr) + (picks ? ' ahead' : ' wins'), commas(b.wins), pctText(b.win_pct) + (picks ? ' of simulations' : '')),
         metricCard('Average score',
           (a.abbr) + ' ' + dec(a.avg_score, 1) + ', ' + (b.abbr) + ' ' + dec(b.avg_score, 1),
           'Average across every run'));
       container.appendChild(top);
 
       /* win share */
-      var winPanel = panel('Simulated win share');
+      var winPanel = panel(picks ? 'Who the simulations had ahead' : 'Simulated win share');
       var parts = [
         { label: a.name || a.abbr, pct: a.win_pct, count: a.wins, className: 'sa-winbar-a' },
         { label: b.name || b.abbr, pct: b.win_pct, count: b.wins, className: 'sa-winbar-b' },
@@ -673,8 +680,8 @@
 
       var venue = el('div', 'sa-statgrid');
       append(venue,
-        statCell('Home win rate', pctText(agg.home_win_pct)),
-        statCell('Away win rate', pctText(agg.away_win_pct)),
+        statCell(picks ? 'Home side ahead' : 'Home win rate', pctText(agg.home_win_pct)),
+        statCell(picks ? 'Away side ahead' : 'Away win rate', pctText(agg.away_win_pct)),
         statCell('Average total', dec(agg.avg_total, 2)),
         statCell('Average margin', dec(agg.avg_margin, 2)));
       winPanel.body.appendChild(venue);
@@ -787,6 +794,7 @@
         }
         var t = data.team;
         var agg = data.aggregate;
+        var rate = agg.projected_runs > 0 ? ' ahead' : ' win rate';
 
         if (o.heading !== false) {
           var head = el('header', 'sa-head');
@@ -806,7 +814,7 @@
         var cards = el('div', 'sa-metrics');
         append(cards,
           metricCard('Simulations', commas(agg.simulations), null, true),
-          metricCard('Simulated record', agg.record, pctText(agg.win_pct) + ' win rate'),
+          metricCard('Simulated record', agg.record, pctText(agg.win_pct) + rate),
           metricCard('Average scored', dec(agg.avg_score_for, 2)),
           metricCard('Average allowed', dec(agg.avg_score_against, 2)));
         container.appendChild(cards);
@@ -814,8 +822,8 @@
         var splitPanel = panel('Venue split');
         var grid = el('div', 'sa-statgrid');
         append(grid,
-          statCell('Home simulations', commas(agg.home_games), pctText(agg.home_win_pct) + ' win rate'),
-          statCell('Away simulations', commas(agg.away_games), pctText(agg.away_win_pct) + ' win rate'),
+          statCell('Home simulations', commas(agg.home_games), pctText(agg.home_win_pct) + rate),
+          statCell('Away simulations', commas(agg.away_games), pctText(agg.away_win_pct) + rate),
           statCell('Average margin', dec(agg.avg_margin, 2)),
           statCell('Highest score', commas(agg.highest_score)));
         splitPanel.body.appendChild(grid);
@@ -1075,7 +1083,8 @@
     comp: 'CMP', att: 'ATT', yards: 'YDS', td: 'TD', tds: 'TD',
     int: 'INT', ints: 'INT', sacks: 'SACK', ypa: 'Y/A', rating: 'RTG',
     carries: 'CAR', ypc: 'Y/C', long: 'LNG', fumbles: 'FUM', kneels: 'KN',
-    rec: 'REC', targets: 'TGT', ypr: 'Y/R'
+    rec: 'REC', targets: 'TGT', ypr: 'Y/R',
+    pass_yards: 'PASS YDS', rush_yards: 'RUSH YDS', rec_yards: 'REC YDS', rush_td: 'RUSH TD'
   };
 
   /**
@@ -1161,7 +1170,7 @@
     'evenSaves', 'powerPlaySaves', 'shortHandedSaves', 'emptyNetGoalsAgainst', 'decision',
     // football
     'comp', 'att', 'yards', 'ypa', 'td', 'tds', 'int', 'ints', 'rating',
-    'carries', 'ypc', 'rec', 'targets', 'ypr', 'long', 'fumbles', 'sacks',
+    'pass_yards', 'rush_yards', 'rec_yards', 'carries', 'ypc', 'rec', 'targets', 'ypr', 'long', 'fumbles', 'sacks',
   ];
   var COLUMN_RANK = {};
   COLUMN_ORDER.forEach(function (k, i) { COLUMN_RANK[k] = i; });
@@ -1175,7 +1184,7 @@
   var PITCHING_RANK = {};
   PITCHING_ORDER.forEach(function (k, i) { PITCHING_RANK[k] = i; });
 
-  function playerTable(rows, caption) {
+  function playerTable(rows, caption, projected) {
     if (!Array.isArray(rows) || !rows.length) return null;
     var keys = [];
     rows.forEach(function (r) {
@@ -1208,7 +1217,8 @@
       keys.forEach(function (k) {
         var v = r[k];
         tr.appendChild(el('td', typeof v === 'number' ? 'sa-num' : null,
-          cellText(k, v)));
+          // A projected line lists only the work a player is expected to have.
+          projected && (v === null || v === undefined) ? '' : cellText(k, v)));
       });
       tbody.appendChild(tr);
     });
@@ -1232,7 +1242,7 @@
    * table have no starters in this sense and stay whole, which is why this is
    * conditional rather than applied everywhere.
    */
-  function pushSplit(out, rows, caption) {
+  function pushSplit(out, rows, caption, projected) {
     var hasFlag = rows.some(function (r) { return r && r.starter !== undefined; });
     if (hasFlag) {
       var starters = rows.filter(function (r) { return r && r.starter; });
@@ -1245,7 +1255,7 @@
         return;
       }
     }
-    var t = playerTable(rows, caption);
+    var t = playerTable(rows, caption, projected);
     if (t) out.push(t);
   }
 
@@ -1262,7 +1272,7 @@
         var value = data[listKey];
         if (!Array.isArray(value) || !value.length) return;
         if (typeof value[0] !== 'object') return;
-        pushSplit(out, value, (side.name || side.abbr) + ' \u2014 ' + listKey.replace(/_/g, ' '));
+        pushSplit(out, value, (side.name || side.abbr) + ': ' + listKey.replace(/_/g, ' '), run.projected);
       });
     });
     // MLB's client-side simulator sends its lines under player_stats instead.
@@ -1274,7 +1284,7 @@
       Object.keys(data).forEach(function (listKey) {
         var value = data[listKey];
         if (!Array.isArray(value) || !value.length || typeof value[0] !== 'object') return;
-        pushSplit(out, value, (side.name || side.abbr) + ' \u2014 ' + listKey.replace(/_/g, ' '));
+        pushSplit(out, value, (side.name || side.abbr) + ': ' + listKey.replace(/_/g, ' '), run.projected);
       });
     });
     return out;
@@ -1333,23 +1343,24 @@
       var winnerName = run.winner_abbr === run.away.abbr ? (run.away.name || run.away.abbr)
         : (run.winner_abbr === run.home.abbr ? (run.home.name || run.home.abbr) : null);
       append(head,
-        el('div', 'sa-kick', String(run.league || run.sport).toUpperCase() + ' simulated result'),
+        el('div', 'sa-kick', String(run.league || run.sport).toUpperCase() + (run.projected ? ' projected final' : ' simulated result')),
         el('h1', null, (run.away.name || run.away.abbr) + ' ' + run.away.score
           + ', ' + (run.home.name || run.home.abbr) + ' ' + run.home.score),
         el('p', 'sa-sub', (winnerName ? winnerName + ' win by ' + run.margin + '. ' : 'A tie. ')
-          + 'Simulated ' + ago(run.recorded_at) + '. This is one simulated game, not a prediction '
-          + 'and not betting advice.'));
+          + 'Simulated ' + ago(run.recorded_at) + (run.projected
+            ? '. The projected score and box score from this simulation, not betting advice.'
+            : '. This is one simulated game, not a prediction and not betting advice.')));
       container.appendChild(head);
 
       /* scoreboard */
-      var board = panel('Final');
+      var board = panel(run.projected ? 'Projected final' : 'Final');
       var chips = el('div', 'sa-chips');
       chips.appendChild(el('span', 'sa-chip is-brand', String(run.league || run.sport).toUpperCase()));
       if (run.overtime) {
         chips.appendChild(el('span', 'sa-chip', run.shootout ? 'Shootout'
           : (meta.overtime_label || 'Overtime')));
       }
-      if (run.periods) chips.appendChild(el('span', 'sa-chip', run.periods + ' ' + (meta.period_noun_plural || 'periods')));
+      if (run.periods && !run.projected) chips.appendChild(el('span', 'sa-chip', run.periods + ' ' + (meta.period_noun_plural || 'periods')));
       if (run.neutral_site) chips.appendChild(el('span', 'sa-chip', 'Neutral site'));
       if (run.venue) chips.appendChild(el('span', 'sa-chip', run.venue));
       if (run.scope && run.scope !== 'default') {
@@ -1398,7 +1409,7 @@
       /* team stats */
       var tsTable = teamStatsTable(details, run);
       if (tsTable) {
-        var tp = panel('Team statistics');
+        var tp = panel(run.projected ? 'Projected team statistics' : 'Team statistics');
         tp.body.appendChild(tsTable);
         container.appendChild(tp.root);
       }
@@ -1406,7 +1417,7 @@
       /* player box score */
       var sections = playerSections(details, run);
       if (sections.length) {
-        var pp = panel('Box score');
+        var pp = panel(run.projected ? 'Projected box score' : 'Box score');
         sections.forEach(function (s) { pp.body.appendChild(s); });
         container.appendChild(pp.root);
       }
@@ -1455,7 +1466,8 @@
       append(grid,
         statCell('Engine', run.engine_version),
         statCell('Seed', run.seed || 'n/a',
-          run.seed ? 'Passing this seed back reproduces this exact game' : null),
+          run.seed ? (run.projected ? 'Passing this seed back reproduces this projection'
+            : 'Passing this seed back reproduces this exact game') : null),
         statCell('Settings', run.scope === 'default' ? 'Default' :
           (run.scope === 'historical' ? 'Historical teams' : 'Custom')),
         statCell('Recorded', new Date(run.recorded_at).toLocaleString('en-US')),

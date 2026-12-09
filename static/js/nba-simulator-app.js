@@ -607,7 +607,7 @@
     return bits.join(' · ');
   }
 
-  var PROJECTED_COLS = [['PTS', 'points'], ['REB', 'rebounds'], ['AST', 'assists'], ['3PM', 'threes']];
+  var PROJECTED_COLS = [['PTS', 'points', 'Points'], ['REB', 'rebounds', 'Rebounds'], ['AST', 'assists', 'Assists'], ['3PM', 'threes', 'Three pointers made']];
 
   /** Whole player lines whose points add up to the projected score. */
   function playerLines(rows, score) {
@@ -634,10 +634,18 @@
     return cols;
   }
 
+  /** The players the teams feed sent for the two clubs on screen. */
+  function rosters(app) {
+    var t = app.currentTeams();
+    return { sport: 'nba', away: t.away && t.away.rotation, home: t.home && t.home.rotation };
+  }
+
   /** The projected box score: both teams' players, pace and efficiency. */
-  function projectedBoxPanel(d, one) {
+  function projectedBoxPanel(d, one, app) {
     var pd = d.result.player_distributions;
-    var wrap = pd && S.projectedBox(d, function (side) { return [{ rows: playerLines(pd[side], one[side]), cols: PROJECTED_COLS }]; });
+    var wrap = pd && S.projectedBox(d, one, function (side) {
+      return [{ rows: playerLines(pd[side], one[side]), cols: PROJECTED_COLS, total: ['points', 'rebounds', 'assists', 'threes'] }];
+    }, rosters(app));
     if (!wrap) return null;
     var rating = d.matchup.projected_offensive_rating;
     if (rating && isFinite(d.matchup.projected_pace)) {
@@ -693,7 +701,7 @@
     }
 
     var tabsBox = el('div', 'panel');
-    var averages = projectedBoxPanel(d, one);
+    var averages = projectedBoxPanel(d, one, app);
     var panes = [
       { id: 'proj', label: 'Projected Box Score', when: !!averages, build: function (node) {
         node.appendChild(averages);

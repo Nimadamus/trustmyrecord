@@ -87,7 +87,8 @@
     var meta = [];
     meta.push('<span>Total <b>' + esc(r.total_runs) + '</b></span>');
     meta.push('<span>Margin <b>' + esc(r.margin) + '</b></span>');
-    if (r.total_innings) meta.push('<span>' + esc(r.total_innings) + ' innings' + (r.extra_innings ? ' (extras)' : '') + '</span>');
+    if (r.projected) meta.push('<span>Projected final</span>');
+    else if (r.total_innings) meta.push('<span>' + esc(r.total_innings) + ' innings' + (r.extra_innings ? ' (extras)' : '') + '</span>');
     if (r.away_pitcher || r.home_pitcher) {
       meta.push('<span>' + esc(r.away_pitcher || 'TBD') + ' vs ' + esc(r.home_pitcher || 'TBD') + '</span>');
     }
@@ -217,8 +218,8 @@
           '<div class="sh-cons-stat is-wide"><span>Avg score</span><b>' +
             '<span class="sh-cons-nw">' + esc(g.away_abbr) + ' ' + esc(num1(g.avg_away_score)) + '</span> &ndash; ' +
             '<span class="sh-cons-nw">' + esc(g.home_abbr) + ' ' + esc(num1(g.avg_home_score)) + '</span></b></div>' +
-          '<div class="sh-cons-stat"><span>Simulation record</span><b>' + record + '</b></div>' +
-          '<div class="sh-cons-stat"><span>Win rate</span><b>' +
+          '<div class="sh-cons-stat"><span>' + (g.projected_runs ? 'Times ahead' : 'Simulation record') + '</span><b>' + record + '</b></div>' +
+          '<div class="sh-cons-stat"><span>' + (g.projected_runs ? 'Share of simulations' : 'Win rate') + '</span><b>' +
             '<span class="sh-cons-nw">' + esc(g.away_abbr) + ' ' + esc(num1(awayPct)) + '%</span> ' +
             '<i class="sh-cons-sep">/</i> ' +
             '<span class="sh-cons-nw">' + esc(g.home_abbr) + ' ' + esc(num1(homePct)) + '%</span></b></div>' +

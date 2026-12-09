@@ -1371,11 +1371,19 @@
     return out;
   }
 
-  /** A scoring column: adds up to the projected score when the players listed can account for it. */
+  /**
+   * A scoring column: adds up to the projected score. Averages a few percent away from it keep each
+   * player's share; a list that cannot account for the score is only rounded.
+   * The archive applies the same rule (backend services/simArchive/projected.js).
+   */
   function scoredColumn(values, score) {
-    var floor = values.reduce(function (a, v) { return a + Math.floor(v + 1e-9); }, 0);
-    var fits = score != null && floor <= Number(score) && Number(score) - floor <= values.length;
-    return fits ? wholeColumn(values, Number(score)) : values.map(function (v) { return Math.round(v); });
+    var total = Number(score), floor = 0, sum = 0;
+    values.forEach(function (v) { floor += Math.floor(v + 1e-9); sum += v; });
+    if (score != null && floor <= total && total - floor <= values.length) return wholeColumn(values, total);
+    if (score != null && sum > 0 && Math.abs(total / sum - 1) <= 0.15) {
+      return wholeColumn(values.map(function (v) { return v * total / sum; }), total);
+    }
+    return values.map(function (v) { return Math.round(v); });
   }
 
   /** The averages of one stat for a list of players. */
@@ -1385,25 +1393,44 @@
 
   /**
    * PROJECTED BOX SCORE: one whole line per player, matched to the projected score.
-   * groups(side) lists { rows: [{ name, line: {stat: number} }], cols: [[heading, stat id]], label }.
+   * groups(side) lists { rows: [{ name, line: {stat: number} }], cols: [[heading, stat id, title]], label, total }.
+   * total names the columns added up in the last row. rosters holds the sport and each side's players
+   * as the teams feed sent them, for the photo and position; a player who is not in it shows his name alone.
    * Null when the result carries no player averages.
    */
-  function projectedBox(d, groups) {
-    var wrap = el('div');
+  function projectedBox(d, one, groups, rosters) {
+    var wrap = el('div', 'boxsheet');
     ['away', 'home'].forEach(function (side) {
+      var t = d.matchup[side], known = {}, sec = el('section', 'boxteam');
+      ((rosters && rosters[side]) || []).forEach(function (p) { if (p && p.name) known[p.name] = p; });
+      sec.setAttribute('data-side', side);
+      sec.setAttribute('aria-label', t.name + ' projected box score');
       groups(side).forEach(function (g) {
         if (!g.rows.length) return;
         if (!g.label) {
           var head = el('div', 'teamhead');
-          head.appendChild(crest(d.matchup[side], 26));
-          head.appendChild(el('div', 'nm', d.matchup[side].name));
-          wrap.appendChild(head);
+          head.appendChild(crest(t, 34));
+          head.appendChild(el('div', 'nm', t.name));
+          if (one[side] != null) head.appendChild(el('div', 'bxscore' + (one.winner === side ? ' lead' : ''), String(one[side])));
+          sec.appendChild(head);
         }
-        wrap.appendChild(table([{ h: g.label || 'Player', fmt: function (r) { return r.name; } }]
-          .concat(g.cols.map(function (col) {
-            return { h: col[0], fmt: function (r) { return r.line[col[1]] == null ? '' : String(r.line[col[1]]); } };
-          })), g.rows));
+        var sums = null;
+        if (g.total) {
+          sums = { team: true, line: {} };
+          g.total.forEach(function (k) { sums.line[k] = g.rows.reduce(function (n, r) { return n + (r.line[k] || 0); }, 0); });
+        }
+        sec.appendChild(table([{ h: g.label || 'Player', fmt: function (r) {
+          if (r.team) return 'Team';
+          var p = known[r.name], cell = el('span', 'bxp');
+          if (p && (p.id != null || p.headshot)) cell.appendChild(headshot(rosters.sport, p, { team: t.abbr, size: 30 }));
+          cell.appendChild(el('span', 'bxn', r.name));
+          if (p && (p.pos || p.position)) cell.appendChild(el('span', 'bxpos', p.pos || p.position));
+          return cell;
+        } }].concat(g.cols.map(function (col) {
+          return { h: col[0], title: col[2], fmt: function (r) { return r.line[col[1]] == null ? '' : String(r.line[col[1]]); } };
+        })), g.rows, sums ? { footer: sums } : null));
       });
+      if (sec.firstChild) wrap.appendChild(sec);
     });
     return wrap.firstChild ? wrap : null;
   }

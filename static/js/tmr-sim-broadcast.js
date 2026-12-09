@@ -224,6 +224,7 @@
         if (t) {
           s.crest.appendChild(t.crest());
           s.name.textContent = t.short || nick(t.name);
+          s.name.classList.toggle('bc-long', /\S{11}/.test(s.name.textContent));
           s.rec.textContent = t.rec || '';
           stage.style.setProperty('--' + side, t.color || '#1f8fff');
           if (!calm) {
@@ -327,17 +328,23 @@
   function hexFrom(p) {
     return '#' + p.map(function (x) { return ('0' + Math.max(0, Math.min(255, Math.round(x))).toString(16)).slice(-2); }).join('');
   }
-  /* A deep club colour under stadium lights: same hue, brightest channel raised. */
+  /* A deep club colour lifted just enough to stand off navy; a colour that already does is left alone. */
   function lit(c) {
     var p = rgbOf(c), top = Math.max(p[0], p[1], p[2]);
-    if (top >= 200 || !top) return hexOf(c);
-    return hexFrom(p.map(function (x) { return x * 205 / top; }));
+    if (top >= 165 || !top) return hexOf(c);
+    return hexFrom(p.map(function (x) { return x * 165 / top; }));
   }
+  /* Relative luminance, and the figure colour that reads best on a filled score tile. */
+  function rl(c) {
+    var p = rgbOf(c).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2];
+  }
+  function onFill(c) { return 1.05 / (rl(c) + 0.05) >= 3.1 ? '#ffffff' : '#08101f'; }
   /* The same colour as text on navy: mixed toward white until it reads. */
   function inkOf(c) {
     var p = rgbOf(c), top = Math.max(p[0], p[1], p[2], 1);
-    p = p.map(function (x) { return x * 255 / top; });
-    for (var i = 0; i < 12 && lum(hexFrom(p)) < 135; i += 1) p = p.map(function (x) { return x + (255 - x) * 0.14; });
+    if (top < 225) p = p.map(function (x) { return x * 225 / top; });
+    for (var i = 0; i < 12 && lum(hexFrom(p)) < 140; i += 1) p = p.map(function (x) { return x + (255 - x) * 0.14; });
     return hexFrom(p);
   }
   function apart(a, b) {
@@ -355,6 +362,11 @@
       else if (top - low > 20) dim.push(lit(c));
     });
     return good.concat(dim);
+  }
+  /* How strongly a side's colour washes the scoreboard: greys and sands lightly, so they never look muddy. */
+  function wash(c) {
+    var p = rgbOf(c), top = Math.max(p[0], p[1], p[2], 1);
+    return (top - Math.min(p[0], p[1], p[2])) / top < 0.45 ? '16%' : '36%';
   }
   function sideColours(a, h) {
     var silver = '#b9c8dc';
@@ -407,11 +419,69 @@
     return b;
   }
 
+  /* The full name; the city gives way on a phone so everything fits. */
+  function teamName(t) {
+    var full = String(t.name || ''), nk = t.nick || nick(full), label = el('span', '');
+    if (full.length > nk.length && full.slice(-nk.length) === nk) {
+      label.appendChild(el('span', 'bcr-tc', full.slice(0, -nk.length)));
+      label.appendChild(global.document.createTextNode(nk));
+    } else label.textContent = full;
+    return label;
+  }
+
   /*
    * o.away, o.home: { name, nick, abbr, rec, logo, colors }
    * o.one: the run's one prediction. o.cols: [{ h, title, away, home }].
    * o.box, o.again, o.share, o.next: what each button does.
    */
+  /**
+   * The box score wears the board's team colours, and on a phone shows one team at
+   * a time: a switch with each team's logo and projected score stands in for the two
+   * team headings. host holds the sheet; pages rebuild the sheet, so host is watched.
+   */
+  function boxSheet(host, up, o) {
+    if (!host) return;
+    ['--ca', '--ch', '--ta', '--th'].forEach(function (v) { host.style.setProperty(v, up.style.getPropertyValue(v)); });
+    host._box = o;
+    if (!host.getAttribute('data-show')) host.setAttribute('data-show', 'away');
+    $$('.bxsw', host).forEach(function (n) { n.remove(); });
+    function add() {
+      /* A phone shows "J. Tatum"; the full name stays in the cell. */
+      $$('.bxn:not([data-s]),.bx-pname:not([data-s])', host).forEach(function (n) {
+        var w = n.textContent.trim().split(/\s+/);
+        n.setAttribute('data-s', w.length > 1 ? w[0].charAt(0) + '. ' + w.slice(1).join(' ') : w[0]);
+      });
+      var first = $('.boxteam', host);
+      if (!first || $('.bxsw', first.parentNode)) return;
+      var bar = el('div', 'bxsw');
+      bar.setAttribute('role', 'group');
+      bar.setAttribute('aria-label', 'Team');
+      var names = ['away', 'home'].map(function (side) { var t = host._box[side]; return t.nick || nick(t.name); });
+      var brief = host._box.away.abbr && host._box.home.abbr && names.some(function (n) { return n.length > 9; });
+      ['away', 'home'].forEach(function (side) {
+        var t = host._box[side], b = el('button', 'bxsw-' + side);
+        b.type = 'button';
+        b.appendChild(crestOf(t));
+        b.appendChild(el('span', 'bxsw-n', brief ? t.abbr : names[side === 'away' ? 0 : 1]));
+        b.setAttribute('aria-label', t.name + ' ' + host._box.one[side]);
+        b.appendChild(el('b', '', host._box.one[side]));
+        b.setAttribute('aria-pressed', String(host.getAttribute('data-show') === side));
+        b.addEventListener('click', function () {
+          host.setAttribute('data-show', side);
+          $$('button', bar).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        });
+        bar.appendChild(b);
+      });
+      first.parentNode.insertBefore(bar, first.parentNode.firstChild);
+    }
+    if (!host._boxWatch) {
+      host._boxWatch = new global.MutationObserver(function () { host._boxAdd(); });
+      host._boxWatch.observe(host, { childList: true, subtree: true });
+    }
+    host._boxAdd = add;
+    add();
+  }
+
   function board(o) {
     var one = o.one, won = one.winner, win = one.win;
     var scored = one.away != null && one.away !== '' && one.home != null && one.home !== '';
@@ -421,6 +491,10 @@
     root2.style.setProperty('--ch', c.home);
     root2.style.setProperty('--ta', inkOf(c.away));
     root2.style.setProperty('--th', inkOf(c.home));
+    root2.style.setProperty('--wa', wash(c.away));
+    root2.style.setProperty('--wh', wash(c.home));
+    root2.style.setProperty('--fa', onFill(c.away));
+    root2.style.setProperty('--fh', onFill(c.home));
     root2.setAttribute('aria-label', scored ?
       'Projected final: ' + o.away.name + ' ' + one.away + ', ' + o.home.name + ' ' + one.home :
       o.away.name + ' at ' + o.home.name);
@@ -483,7 +557,7 @@
       bar.setAttribute('role', 'img');
       bar.setAttribute('aria-label', o.away.name + ' ' + win.away + '%, ' + o.home.name + ' ' + win.home + '%');
       var fill = el('i', '');
-      fill.style.setProperty('--p', win.away + '%');
+      bar.style.setProperty('--p', win.away + '%');
       bar.appendChild(fill);
       row.appendChild(bar);
       row.appendChild(el('span', 'bcr-pc bcr-home' + (won === 'home' ? ' bcr-win' : ''), win.home + '%'));
@@ -492,19 +566,26 @@
     }
 
     var cards = el('div', 'bcr-cards');
-    function card(cls, ic, label, value) {
+    function card(cls, ic, label, value, note) {
       if (value == null || value === '') return;
       var d = el('div', 'bcr-card ' + cls);
       var k = el('div', 'bcr-k');
       k.appendChild(icon(ic));
       k.appendChild(el('span', '', label));
       d.appendChild(k);
-      d.appendChild(el('div', 'bcr-v', value));
+      var v = el('div', 'bcr-v');
+      v.appendChild(value.nodeType ? value : global.document.createTextNode(value));
+      d.appendChild(v);
+      if (note) d.appendChild(el('div', 'bcr-note', note));
       cards.appendChild(d);
     }
-    card('bcr-pick', 'trophy', 'Predicted winner', won ? o[won].name : 'Even game');
-    card('', 'scales', 'Model spread', one.spread);
-    card('', 'rise', 'Projected total', one.total);
+    /* The margin belongs to the projected final; the spread and total are averages. Each says which. */
+    var unit = { mlb: 'run', nhl: 'goal' }[SPORT] || 'point';
+    var gap = scored ? Math.abs(Number(one.away) - Number(one.home)) : 0;
+    card('bcr-pick', 'trophy', 'Predicted winner', won ? teamName(o[won]) : 'Even game',
+      won && gap ? 'Projected margin: ' + gap + ' ' + unit + (gap === 1 ? '' : 's') : '');
+    card('', 'scales', 'Model spread', one.spread, 'Average margin');
+    card('', 'rise', 'Projected total', one.total, 'Average ' + unit + 's');
     body.appendChild(cards);
 
     var line = el('div', 'bcr-row');
@@ -532,13 +613,7 @@
         th.scope = 'row';
         var wrap = el('span', 'bcr-tn');
         wrap.appendChild(crestOf(o[side]));
-        /* the city gives way on a phone so every column fits */
-        var full = String(o[side].name || ''), nk = o[side].nick || nick(full), label = el('span', '');
-        if (full.length > nk.length && full.slice(-nk.length) === nk) {
-          label.appendChild(el('span', 'bcr-tc', full.slice(0, -nk.length)));
-          label.appendChild(global.document.createTextNode(nk));
-        } else label.textContent = full;
-        wrap.appendChild(label);
+        wrap.appendChild(teamName(o[side]));
         th.appendChild(wrap);
         r.appendChild(th);
         cols.forEach(function (x) { r.appendChild(el('td', '', x[side])); });
@@ -704,7 +779,7 @@
         return { name: t.name, nick: t.common || t.nickname, abbr: t.abbr, rec: view(t).rec, logo: t.logo, colors: [t.color, t.altColor] };
       };
       var press = function (s) { var b = $('.actionbar ' + s, box); if (b) b.click(); };
-      var up = board({
+      var info = {
         away: team(a),
         home: team(h),
         one: S.onePrediction(sport, d),
@@ -717,11 +792,17 @@
         again: function () { press('button.primary'); },
         share: function () { press('button.tmr-ss-launch'); },
         next: function () { goTo(stage.node); stage.picker.flow(); },
-      });
+      };
+      var up = board(info);
+      boxSheet(box, up, info);
       /* The board opens the results; the quiet actions and notes follow it. */
       box.insertBefore(up, box.firstChild);
       sb.remove();
       dropRepeats(box);
+      /* Then the box score; where the data came from closes the page. */
+      var sheet = $('.tabs', box), fresh = $('.freshness', box);
+      if (sheet) box.insertBefore(sheet.closest('.panel') || sheet, up.nextSibling);
+      if (fresh) box.appendChild(fresh);
 
       box.classList.add('bc-show');
       box.style.minHeight = '';
@@ -899,7 +980,7 @@
       var yards = function (h, title, key) {
         return { h: h, title: title, away: pg.teamYards(d, 'away', key), home: pg.teamYards(d, 'home', key) };
       };
-      var up = board({
+      var info = {
         away: { name: g.away, abbr: aAbbr, logo: logo(aAbbr), colors: [col(aAbbr), NFL_ALT[aAbbr]] },
         home: { name: g.home, abbr: hAbbr, logo: logo(hAbbr), colors: [col(hAbbr), NFL_ALT[hAbbr]] },
         one: one,
@@ -918,7 +999,9 @@
         again: function () { var b = $('button', again); if (b) b.click(); },
         share: function () { press('.tmr-ss-main'); },
         next: function () { goTo(stage.node); stage.picker.flow(); },
-      });
+      };
+      var up = board(info);
+      boxSheet(out, up, info);
       mh.insertBefore(up, mh.firstChild);
       mh.classList.add('bcr-host');
       again.classList.add('bcr-off');
@@ -931,14 +1014,14 @@
         sharePanel.parentNode.insertBefore(fc.d, sharePanel);
         fc.body.appendChild(sharePanel);
       }
-      /* Phone: the score, the odds and the prediction, then folds. */
+      /* The box score comes straight after the scoreboard, as on the other sports. */
       var boxTab = $('#simTab_proj', out);
       var tabsPanel = boxTab ? boxTab.closest('.panel') : null;
       if (boxTab) boxTab.click();
-      if (tabsPanel && global.matchMedia && global.matchMedia('(max-width:640px)').matches) {
-        var boxFold = fold('bc-charts bc-nflbox', 'Projected box score');
-        tabsPanel.parentNode.insertBefore(boxFold.d, tabsPanel);
-        boxFold.body.appendChild(tabsPanel);
+      if (tabsPanel) {
+        mh.parentNode.insertBefore(tabsPanel, mh.nextSibling);
+        var take = $('#simConvertPanel', out);
+        if (take) tabsPanel.parentNode.insertBefore(take, tabsPanel.nextSibling);
       }
       goTo(box);
     }
@@ -1097,14 +1180,14 @@
       var lines = sim.averages ? api.projectedBox(sim, one) : null;
       var team = function (side) {
         var t = sim[side];
-        return { name: t.name, abbr: t.abbreviation, logo: api.teamLogoUrl(t), colors: api.teamColors(t) };
+        return { name: t.name, abbr: t.abbreviation, logo: api.teamLogoUrl(t), colors: t.abbreviation === 'ARI' ? ['#a71930', '#30ced8'] : api.teamColors(t) };
       };
       var stat = function (h, title, key) {
         return { h: h, title: title, away: lines && lines.away.team[key], home: lines && lines.home.team[key] };
       };
       var press = function (s) { var b = $(s); if (b) b.click(); };
       top.textContent = '';
-      top.appendChild(board({
+      var info = {
         away: team('away'),
         home: team('home'),
         one: one,
@@ -1119,7 +1202,10 @@
         again: function () { run.dispatchEvent(new global.MouseEvent('click', { bubbles: true, cancelable: true })); },
         share: function () { press('#shareResultsButton'); },
         next: function () { goTo(stage.node); stage.picker.flow(); },
-      }));
+      };
+      var up = board(info);
+      top.appendChild(up);
+      boxSheet($('#boxScorePanel'), up, info);
       if (fresh && !(api.state && api.state.restored)) goTo($('#resultCard'));
     }
     if (top) new global.MutationObserver(dress).observe(top, { attributes: true, childList: true, subtree: true });

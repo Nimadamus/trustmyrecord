@@ -4,7 +4,6 @@
 (function (global) {
   'use strict';
   var doc = global.document;
-  var CORE = { BATTER: 1, PITCHER: 1, AB: 1, R: 1, H: 1, RBI: 1, BB: 1, SO: 1, K: 1, AVG: 1, IP: 1, ER: 1, ERA: 1, HR: 1 };
   function $(s, r) { return (r || doc).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); }
 
@@ -26,34 +25,6 @@
     ['#simv2PickPanel', '#tmr-fp-reminder', '.tmr-take-inline', '#tpfSimLine'].forEach(function (s) {
       var n = $(s);
       if (n && n.parentNode !== t) t.appendChild(n);
-    });
-  }
-
-  function coreTables() {
-    $$('.player-box-table').forEach(function (tb) {
-      if (tb.getAttribute('data-bc-core')) return;
-      tb.setAttribute('data-bc-core', '1');
-      var heads = $$('thead th', tb).map(function (h) { return h.textContent.trim().toUpperCase(); });
-      if (heads.length < 8) return;
-      var keep = heads.map(function (h, i) { return i === 0 || !!CORE[h]; });
-      $$('tr', tb).forEach(function (row) {
-        Array.prototype.forEach.call(row.cells, function (c, i) {
-          if (!keep[i] && c.colSpan === 1) c.classList.add('bc-adv');
-          if (/^SEA /.test(heads[i]) && c.colSpan === 1) c.classList.add('bc-far');
-        });
-      });
-      var wrap = tb.closest('.player-table-wrap') || tb;
-      var b = doc.createElement('button');
-      b.type = 'button';
-      b.className = 'bc-statsbtn';
-      b.textContent = 'All stats';
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', function () {
-        var on = tb.classList.toggle('bc-all');
-        b.textContent = on ? 'Core stats' : 'All stats';
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      wrap.parentNode.insertBefore(b, wrap);
     });
   }
 
@@ -84,7 +55,7 @@
   }
 
   function after() {
-    era(); settle(); coreTables(); matchNote();
+    era(); settle(); matchNote();
     var t = $('.bc-try');
     if (t) t.textContent = 'New matchup';
   }

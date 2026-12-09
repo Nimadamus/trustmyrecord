@@ -111,8 +111,8 @@
     if (c.run_line) {
       cards.push(
         '<div class="sh-split-card"><h3>Run line (&plusmn;' + esc(c.run_line.line) + ')</h3>' +
-          '<div class="sh-kv"><span>' + esc(c.run_line.away_abbr) + ' wins by 2+</span><b>' + esc(c.run_line.away_cover_pct) + '%</b></div>' +
-          '<div class="sh-kv"><span>' + esc(c.run_line.home_abbr) + ' wins by 2+</span><b>' + esc(c.run_line.home_cover_pct) + '%</b></div>' +
+          '<div class="sh-kv"><span>' + esc(c.run_line.away_abbr) + (c.projected_runs ? ' ahead by 2+' : ' wins by 2+') + '</span><b>' + esc(c.run_line.away_cover_pct) + '%</b></div>' +
+          '<div class="sh-kv"><span>' + esc(c.run_line.home_abbr) + (c.projected_runs ? ' ahead by 2+' : ' wins by 2+') + '</span><b>' + esc(c.run_line.home_cover_pct) + '%</b></div>' +
         '</div>');
     }
 
@@ -161,6 +161,7 @@
           '</div>' +
           '<div class="sh-meta"><span>Total <b>' + esc(r.total_runs) + '</b></span>' +
             '<span>Margin <b>' + esc(r.margin) + '</b></span>' +
+            (r.projected ? '<span>Projected final</span>' : '') +
             '<span>' + esc(localTime(r.completed_at)) + '</span></div>' +
         '</div>' +
         '<div class="sh-row-actions">' +
@@ -210,7 +211,7 @@
       '<div class="sh-layout">' +
         '<div class="sh-main">' +
           '<section class="sh-panel">' +
-            '<div class="sh-panel-head"><h2>Simulated Win Share</h2>' +
+            '<div class="sh-panel-head"><h2>' + (c && c.projected_runs ? 'Who The Simulations Had Ahead' : 'Simulated Win Share') + '</h2>' +
               '<span class="sh-count">Default settings</span></div>' +
             winSplitHtml(d, c) +
             splitCardsHtml(c) +
@@ -240,8 +241,8 @@
               '<div class="sh-split" style="grid-template-columns:1fr;">' +
                 '<div class="sh-split-card"><h3>Kept separate on purpose</h3>' +
                   '<div class="sh-kv"><span>Average score</span><b>' + esc(d.custom.avg_away_score) + '&ndash;' + esc(d.custom.avg_home_score) + '</b></div>' +
-                  '<div class="sh-kv"><span>' + esc(away.abbr) + ' win</span><b>' + esc(num(d.custom.away_win_pct)) + '%</b></div>' +
-                  '<div class="sh-kv"><span>' + esc(home.abbr) + ' win</span><b>' + esc(num(d.custom.home_win_pct)) + '%</b></div>' +
+                  '<div class="sh-kv"><span>' + esc(away.abbr) + (d.custom.projected_runs ? ' ahead' : ' win') + '</span><b>' + esc(num(d.custom.away_win_pct)) + '%</b></div>' +
+                  '<div class="sh-kv"><span>' + esc(home.abbr) + (d.custom.projected_runs ? ' ahead' : ' win') + '</span><b>' + esc(num(d.custom.home_win_pct)) + '%</b></div>' +
                   '<div class="sh-kv"><span>Simulations</span><b>' + esc(d.custom.total_simulations) + '</b></div>' +
                 '</div></div></section>'
             : '') +

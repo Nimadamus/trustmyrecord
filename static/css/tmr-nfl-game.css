@@ -35,6 +35,7 @@ html.simbc .setup .bc-fold{width:100%}
 @media (max-width:640px){
   html.simbc #result{scroll-margin-top:0}
   html.simbc #simConvertPanel{display:block}
+  html.simbc #simConvertPanel .cv-sign{margin-top:12px}
   html.simbc #simConvertPanel .cv-row{margin-top:10px !important}
   html.simbc #simConvertPanel .cv-row + .cv-row{margin-left:0 !important}
   .grp3{grid-template-columns:minmax(0,1fr)}
@@ -43,7 +44,11 @@ html.simbc .setup .bc-fold{width:100%}
 /* Phone box score: the position column gives its room to the stats. */
 @media (max-width:640px){
   html.simbc .nflbx th:nth-child(2),html.simbc .nflbx td:nth-child(2){display:none}
-  html.simbc .nflbx th,html.simbc .nflbx td{padding-left:5px;padding-right:5px}
-  html.simbc .nflbx th{white-space:normal;line-height:1.1;vertical-align:bottom}
-  html.simbc .nflbx td:first-child{white-space:normal;max-width:132px}
+  html.simbc #result .boxsheet .nflbx :is(th,td):not(:first-child){width:37px;padding-left:2px;padding-right:3px}
+  html.simbc #result .boxsheet .nflbx th{white-space:normal;line-height:1.1;vertical-align:bottom}
+  /* yards, catches and any TD fit a phone; the other marks show on wider screens */
+  html.simbc .nflbx.ml2 :is(th,td):nth-last-child(-n+2):not(:last-child){display:none}
+  html.simbc .nflbx.ml3 :is(th,td):nth-last-child(-n+3):not(:last-child){display:none}
+  html.simbc .nflbx.ml4 :is(th,td):nth-last-child(-n+4):not(:last-child){display:none}
+  html.simbc .nflbx.ml5 :is(th,td):nth-last-child(-n+5):not(:last-child){display:none}
 }

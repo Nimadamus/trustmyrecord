@@ -188,17 +188,52 @@
     };
   }
 
+  /**
+   * SIM_ONE_RESULT_20261208: the saved run is the projected final and the projected
+   * box score the visitor was shown, so every page that reads it prints that same
+   * score. Null when the result carries no averages; the run is then saved as played.
+   */
+  function shownGame(result) {
+    var s = sim();
+    if (!s || !s.onePrediction || !s.projectedBox || !result.averages) return null;
+    var one = s.onePrediction(result);
+    var away = num(one.away), home = num(one.home);
+    if (away === null || home === null || away === home) return null;
+    var lines = s.projectedBox(result, one);
+    var played = result.boxScore.players || {};
+    function team(side) {
+      var t = lines[side].team;
+      var out = { runs: t.r, hits: t.h, home_runs: t.hr, rbi: t.rbi, walks: t.bb, strikeouts: t.so };
+      if (t.e != null) out.errors = t.e;
+      return out;
+    }
+    function players(side) {
+      var from = played[side] || {};
+      return {
+        batters: lines[side].batters.slice(0, MAX_BATTERS).map(batterLine),
+        pitchers: lines[side].pitchers.slice(0, MAX_PITCHERS).map(function (p) {
+          return pitcherLine(Object.assign({ ip: Math.floor(p.outs / 3) + '.' + p.outs % 3 }, p));
+        }),
+        roster_source: from.rosterSource || null,
+        lineup_status: from.lineupStatus || null
+      };
+    }
+    return { away: away, home: home, team: { away: team('away'), home: team('home') },
+      players: { away: players('away'), home: players('home') } };
+  }
+
   function buildPayload(result) {
     if (!result || !result.boxScore || !result.away || !result.home) return null;
     var box = result.boxScore;
     if (!box.away || !box.home) return null;
 
-    var awayScore = num(box.away.runs);
-    var homeScore = num(box.home.runs);
+    var shown = shownGame(result);
+    var awayScore = shown ? shown.away : num(box.away.runs);
+    var homeScore = shown ? shown.home : num(box.home.runs);
     if (awayScore === null || homeScore === null) return null;
 
     var status = String(box.gameStatus || 'final').toLowerCase();
-    if (status !== 'suspended' && status !== 'official') status = 'final';
+    if (shown || (status !== 'suspended' && status !== 'official')) status = 'final';
 
     var st = simState() || {};
     var weather = box.simWeather || null;
@@ -231,8 +266,8 @@
       away_score: awayScore,
       home_score: homeScore,
       sim_status: status,
-      total_innings: num(box.totalInnings),
-      extra_innings: !!box.extraInnings,
+      total_innings: shown ? 9 : num(box.totalInnings),
+      extra_innings: !shown && !!box.extraInnings,
       sim_run_count: num(st.simulationCount) || 1,
       away_pitcher: (result.awayPitcher && result.awayPitcher.name) || null,
       home_pitcher: (result.homePitcher && result.homePitcher.name) || null,
@@ -241,18 +276,19 @@
       config_flags: configFlags(result),
       session_id: sessionId(),
       team_stats: {
-        away: teamLine(box.away),
-        home: teamLine(box.home),
+        record: shown ? 'projected' : undefined,   // undefined is left out of the request
+        away: shown ? shown.team.away : teamLine(box.away),
+        home: shown ? shown.team.home : teamLine(box.home),
         win_probability: { away: num(result.awayWin), home: num(result.homeWin) },
         expected_runs: { away: num(result.awayRuns), home: num(result.homeRuns) },
         total_range: result.totalRange || null,
         run_environment: result.runEnvironment || null,
         confidence: result.confidence || null,
-        walk_off: !!box.walkOff
+        walk_off: shown ? undefined : !!box.walkOff
       },
       player_stats: {
-        away: sideStats(box.players && box.players.away),
-        home: sideStats(box.players && box.players.home)
+        away: shown ? shown.players.away : sideStats(box.players && box.players.away),
+        home: shown ? shown.players.home : sideStats(box.players && box.players.home)
       },
       lineups: {
         away: lineupOf(box.players && box.players.away),

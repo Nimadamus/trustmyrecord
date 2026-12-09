@@ -9642,8 +9642,8 @@
             return '<span class="lineup-status-chip" data-lineup-status="fallback">LINEUP UNAVAILABLE</span>';
         }
         var tone = info.status === 'confirmed' ? 'confirmed' : (info.status === 'posted' ? 'posted' : (info.status === 'historical' ? 'historical' : 'fallback'));
-        var prefix = info.status === 'confirmed' ? 'CONFIRMED LINEUP' : 'PROJECTED LINEUP';
-        return '<span class="lineup-status-chip" data-lineup-status="' + escapeAttr(tone) + '">' + prefix + ' - ' + escapeHtml(info.badge) + '</span>';
+        var prefix = info.status === 'confirmed' ? 'Confirmed lineup' : 'Projected lineup';
+        return '<span class="lineup-status-chip" data-lineup-status="' + escapeAttr(tone) + '">' + prefix + ': ' + escapeHtml(info.badge) + '</span>';
     }
     // LINEUP_BANNER_20261001: one plain sentence saying whether this batting order
     // is MLB's posted order or a projection, so nobody mistakes one for the other.
@@ -9735,12 +9735,12 @@
         return '<div class="player-table-wrap"><table class="player-box-table ' + cls + '"><thead><tr><th>' + first + '</th>' +
             head.map(function (c) { return '<th title="' + c[2] + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
     }
-    function battingTableSection(result, side, lines) {
+    function battingTableSection(result, side, lines, one) {
         var team = result[side], avg = lines[side], players = result.boxScore.players[side] || {};
         if (!avg.batters.length) return '';
         var positions = assignLineupPositions(avg.batters);
         var freshness = lineupFreshnessNote(players.lineupStatus);
-        return '<section class="player-team-box"' + boxTeamAttrs(team) + '><div class="team-box-header">' + logoMarkup(team, 'bx-team-logo') + '<p class="team-box-label">' + escapeHtml(team.name) + ' (' + escapeHtml(team.abbreviation) + ') Batting</p>' + lineupStatusChip(players) + '</div>' +
+        return '<section class="player-team-box boxteam" data-side="' + side + '"' + boxTeamAttrs(team) + '><div class="team-box-header">' + logoMarkup(team, 'bx-team-logo') + '<p class="team-box-label">' + escapeHtml(team.name) + '<span class="tbl-x"> (' + escapeHtml(team.abbreviation) + ') Batting</span></p>' + lineupStatusChip(players) + '<span class="bxscore' + (one.winner === side ? ' lead' : '') + '">' + escapeHtml(String(one[side])) + '</span></div>' +
             (players.rosterSource ? '<p class="player-source-note">Lineup source: ' + escapeHtml(players.rosterSource) + '.</p>' : '') +
             lineupBannerHtml(players.lineupStatus) + (freshness ? '<p class="player-source-note lineup-freshness-note">' + escapeHtml(freshness) + '</p>' : '') +
             boxTable('bx-bat-table', 'Batter', BOX_BAT_HEAD, avg.batters.map(function (row, i) {
@@ -9750,7 +9750,7 @@
     }
     function pitchingTableSection(result, side, lines) {
         var team = result[side], avg = lines[side];
-        return '<section class="player-team-box"' + boxTeamAttrs(team) + '><div class="team-box-header">' + logoMarkup(team, 'bx-team-logo') + '<p class="team-box-label">' + escapeHtml(team.name) + ' Pitching</p></div>' +
+        return '<section class="player-team-box boxteam bx-arms" data-side="' + side + '"' + boxTeamAttrs(team) + '><div class="team-box-header">' + logoMarkup(team, 'bx-team-logo') + '<p class="team-box-label">' + escapeHtml(team.name) + ' Pitching</p></div>' +
             boxTable('bx-pit-table', 'Pitcher', BOX_PIT_HEAD, avg.pitchers.map(function (row) {
                 return boxRow('<span class="bx-pname">' + escapeHtml(row.name) + '</span>', row, BOX_PIT_HEAD);
             }).join('') + boxRow('Team', avg.staff, BOX_PIT_HEAD, 'totals-row')) + '</section>';
@@ -9787,8 +9787,8 @@
         // A result saved without player averages shows no player tables.
         panel.hidden = !result.averages;
         if (!result.averages) { content.innerHTML = ''; return; }
-        var lines = projectedBox(result, onePrediction(result));
-        var batting = battingTableSection(result, 'away', lines) + battingTableSection(result, 'home', lines);
+        var one = onePrediction(result), lines = projectedBox(result, one);
+        var batting = battingTableSection(result, 'away', lines, one) + battingTableSection(result, 'home', lines, one);
         content.innerHTML = '<p class="player-source-note box-score-disclaimer">Projected player lines from TrustMyRecord, matched to the projected score. Not official MLB stats.</p>' +
             (batting ? '<h4>Batting</h4>' + batting : '') +
             '<h4>Pitching</h4>' + pitchingTableSection(result, 'away', lines) + pitchingTableSection(result, 'home', lines) +
