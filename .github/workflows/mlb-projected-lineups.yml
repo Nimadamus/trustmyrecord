@@ -1,0 +1,48 @@
+name: MLB Projected Lineups
+
+# STAGED, NOT ENABLED BY ANY DEPLOY. Builds static/data/mlb-projected-lineups.json for the MLB
+# Simulator: the batting nine each club is expected to use when MLB has not posted its lineup.
+# Runs mid morning Pacific, again early afternoon. If it fails the last good file stays; the
+# engine ignores a file older than 40 hours and falls back to the recent or usual lineup.
+
+on:
+  schedule:
+    - cron: '30 16 * * *'
+    - cron: '30 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mlb-projected-lineups
+  cancel-in-progress: false
+
+jobs:
+  project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Build projected lineups
+        run: node scripts/build_mlb_projected_lineups.js --days 2
+      - name: Offline guards
+        run: |
+          node tests/mlb-projected-lineup-builder-test.js
+          node tests/mlb-projected-lineup-test.js
+      - name: Commit
+        run: |
+          if git diff --quiet -- static/data/mlb-projected-lineups.json scripts/mlb_lineup_hist_state.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add static/data/mlb-projected-lineups.json scripts/mlb_lineup_hist_state.json
+          git commit -m "chore(mlb-simulator): projected lineups"
+          for attempt in 1 2 3 4 5; do
+            if git push; then exit 0; fi
+            git pull --rebase --autostash origin main
+          done
+          echo "::error::push still rejected after 5 attempts"
+          exit 1

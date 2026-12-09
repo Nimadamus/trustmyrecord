@@ -1398,6 +1398,11 @@
                 lineupSource: "Today's posted MLB starting lineup (pregame)",
                 badge: 'Posted lineup (today, pregame)'
             },
+            projected: {
+                source: 'Projected nine from the club\'s season starts, roster moves and the opposing starter plus verified MLB active roster endpoint',
+                lineupSource: 'Projected nine (season starts, roster moves, opposing starter)',
+                badge: 'Projected nine (model)'
+            },
             recent: {
                 source: 'Projected from most recent game starting lineup plus verified MLB active roster endpoint',
                 lineupSource: 'Projected from most recent game starting lineup',
@@ -1441,7 +1446,7 @@
             rosterFetchedAt: Date.now(),
             lineupFeed: lineupStatus === 'confirmed' || lineupStatus === 'posted'
                 ? 'MLB Stats API /schedule?hydrate=lineups (today)'
-                : (lineupStatus === 'recent' ? 'MLB Stats API game feed/live boxscore starters (battingOrder N00)'
+                : (lineupStatus === 'projected' ? 'MLB Stats API box scores, roster moves and probable starter, run through the lineup model' : lineupStatus === 'recent' ? 'MLB Stats API game feed/live boxscore starters (battingOrder N00)'
                     : (lineupStatus === 'usual' ? 'Every ' + LINEUP_USAGE_SEASON + ' MLB box score (most used order and positions)' : 'none - active roster order')),
             lineupFetchedAt: (recentLineup && recentLineup.fetchedAt) || Date.now(),
             lineupSourceGamePk: (recentLineup && recentLineup.sourceGamePk) || (recentLineup && recentLineup.gamePk) || null,
@@ -1586,10 +1591,61 @@
             substitutesRejected: substitutesRejected
         };
     }
+    // MLB_PROJECTED_LINEUP_20261209: when MLB has not posted today's lineup, the best guess is a
+    // model built from the club's own season of starts, roster moves and the opposing starter's
+    // hand (scripts/build_mlb_projected_lineups.js, refreshed by the daily workflow). The file is
+    // keyed teamId|date|gameNumber. The result still goes through the same active roster and
+    // injured list checks as any carried forward lineup, so a man who is out is replaced.
+    var PROJECTED_LINEUPS_URL = '/static/data/mlb-projected-lineups.json';
+    var PROJECTED_LINEUPS_MAX_AGE_MS = 40 * 3600000;
+    var projectedLineupsPromise = null;
+    function fetchProjectedLineups() {
+        if (!projectedLineupsPromise) {
+            projectedLineupsPromise = fetchJson(PROJECTED_LINEUPS_URL + '?_=' + encodeURIComponent(UI_BUILD), { cache: 'no-store' }).then(function (t) {
+                return t && t.lineups ? t : null;
+            }).catch(function () { projectedLineupsPromise = null; return null; });
+        }
+        return projectedLineupsPromise;
+    }
+    function projectedLineupForTeam(games, team) {
+        var found = todaysGameForTeam(games, team);
+        var teamId = team && MLB_TEAM_IDS[team.abbreviation];
+        if (!found || !teamId) return Promise.resolve(null);
+        var g = found.game;
+        var key = teamId + '|' + (g.officialDate || todayIsoLocal()) + '|' + (g.gameNumber || 1);
+        return Promise.all([fetchProjectedLineups(), fetchLineupUsage()]).then(function (res) {
+            var table = res[0];
+            var nine = table && table.lineups && table.lineups[key];
+            if (!Array.isArray(nine) || nine.length !== 9) return null;
+            var made = Date.parse(table.generated);
+            if (!(made > 0) || Date.now() - made > PROJECTED_LINEUPS_MAX_AGE_MS) return null;
+            var seen = {};
+            for (var i = 0; i < 9; i += 1) { if (!nine[i] || !nine[i].id || seen[nine[i].id]) return null; seen[nine[i].id] = true; }
+            var pool = nine.map(function (x) { return { name: x.n || '', mlbId: x.id, position: x.pos || '' }; });
+            var usage = res[1];
+            var fielded = assignFieldableNine(pool, function (p) { return usage && usage.players ? usage.players[String(p.mlbId)] || null : null; });
+            var byId = {};
+            (fielded || pool).forEach(function (p) { byId[p.mlbId] = p; });
+            return {
+                players: pool.map(function (p, idx) {
+                    var f = byId[p.mlbId] || p;
+                    return { name: p.name, mlbId: p.mlbId, position: f.position || 'DH', battingOrder: (idx + 1) * 100, teamId: String(teamId) };
+                }),
+                source: 'Projected nine from the club\'s season starts, roster moves and the opposing starter',
+                confirmed: false,
+                lineupStatus: 'projected',
+                sourceGameDate: g.officialDate || null,
+                fetchedAt: Date.now(),
+                substitutesRejected: []
+            };
+        }).catch(function () { return null; });
+    }
     function fetchRecentStartingLineup(team) {
         return fetchTodaysSchedule().then(function (sched) {
             var todays = todaysLineupForTeam(sched.games, team);
             if (todays && Array.isArray(todays.players) && todays.players.length >= 9) return todays;
+            return projectedLineupForTeam(sched.games, team).then(function (projected) {
+            if (projected) return projected;
             var url = recentLineupUrl(team);
             if (!url) return null;
             // LINEUP_INTEGRITY_20260722 - hierarchy step 2: the most recent VALID
@@ -1613,6 +1669,7 @@
                     }).catch(function () { return tryGame(index + 1); });
                 }
                 return tryGame(0);
+            });
             });
         }).catch(function () {
             return null;
