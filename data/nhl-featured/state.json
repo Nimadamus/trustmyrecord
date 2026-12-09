@@ -344,6 +344,11 @@
    "game_id": 2026020494,
    "score": 54.3,
    "selected_at": "2026-12-08T02:50:02Z"
+  },
+  "2026-12-09": {
+   "game_id": 2026020498,
+   "score": 34.3,
+   "selected_at": "2026-12-09T03:50:02Z"
   }
  },
  "games": {
@@ -35182,7 +35187,12 @@
    },
    "date": "2026-12-08",
    "et_time": "8:00 PM",
-   "hash": "7ecf95fd85eb3a3d",
+   "final": {
+    "away": 5,
+    "ended": "REG",
+    "home": 1
+   },
+   "hash": "47f1e19284a20de4",
    "headline": "Oilers vs. Wild Preview, Prediction, Stats and Trends",
    "home": "MIN",
    "logos": {
@@ -35296,10 +35306,689 @@
    },
    "slug": "oilers-wild-mcdavid-vs-boldy",
    "start": "2026-12-09T01:00:00Z",
-   "state": "LIVE",
+   "state": "FINAL",
    "teaser": "The Oilers are 5-4-1 in their last 10 games, with 33 goals for and 34 against.",
    "title": "Oilers vs. Wild Prediction, Odds & Preview (Dec 8, 2026)",
-   "updated": "2026-12-09T03:20:01Z",
+   "updated": "2026-12-09T03:50:02Z",
+   "validation": null
+  },
+  "2026020498": {
+   "away": "SJS",
+   "cache": {
+    "goalies": {
+     "at": "2026-12-09T03:50:02Z",
+     "data": {
+      "away": {
+       "profile": null,
+       "reported_at": null,
+       "roster": [
+        {
+         "career": {
+          "gaa": 3.403926,
+          "gp": 85,
+          "record": "34-38-8",
+          "so": 0,
+          "sv": 0.888426
+         },
+         "catches": "R",
+         "current": {
+          "ga": 69,
+          "gaa": 3.2123,
+          "gp": 22,
+          "record": "8-11-2",
+          "sa": 634,
+          "so": 0,
+          "sv": 0.89117
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/SJS/8482137.png",
+         "home": {
+          "ga": 32,
+          "gaa": 2.6544,
+          "gp": 12,
+          "record": "5-6-1",
+          "sa": 346,
+          "so": 0,
+          "sv": 0.90751
+         },
+         "id": 8482137,
+         "last_label": "2025-26",
+         "last_name": "Askarov",
+         "last_season": {
+          "ga": 157,
+          "gaa": 3.628,
+          "gp": 47,
+          "record": "21-20-4",
+          "sa": 1341,
+          "so": 0,
+          "sv": 0.88292
+         },
+         "name": "Yaroslav Askarov",
+         "recent": [
+          {
+           "date": "2026-12-06",
+           "dec": "O",
+           "ga": 3,
+           "ha": "R",
+           "opp": "PIT",
+           "sa": 33,
+           "sv": 0.909091
+          },
+          {
+           "date": "2026-12-04",
+           "dec": "W",
+           "ga": 2,
+           "ha": "R",
+           "opp": "NYI",
+           "sa": 29,
+           "sv": 0.931034
+          },
+          {
+           "date": "2026-12-03",
+           "dec": "ND",
+           "ga": 3,
+           "ha": "R",
+           "opp": "NYR",
+           "sa": 8,
+           "sv": 0.625
+          },
+          {
+           "date": "2026-12-01",
+           "dec": "L",
+           "ga": 4,
+           "ha": "R",
+           "opp": "NJD",
+           "sa": 32,
+           "sv": 0.875
+          },
+          {
+           "date": "2026-11-27",
+           "dec": "W",
+           "ga": 1,
+           "ha": "H",
+           "opp": "VGK",
+           "sa": 28,
+           "sv": 0.964286
+          }
+         ],
+         "road": {
+          "ga": 37,
+          "gaa": 3.926,
+          "gp": 10,
+          "record": "3-5-1",
+          "sa": 288,
+          "so": 0,
+          "sv": 0.87153
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 23,
+          "gaa": 3.7519,
+          "gp": 6,
+          "record": "4-2-0",
+          "sa": 159,
+          "so": 0,
+          "sv": 0.85535
+         },
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 3.029245,
+          "gp": 231,
+          "record": "97-80-32",
+          "so": 9,
+          "sv": 0.900244
+         },
+         "catches": "L",
+         "current": {
+          "ga": 47,
+          "gaa": 4.0131,
+          "gp": 12,
+          "record": "5-6-1",
+          "sa": 364,
+          "so": 0,
+          "sv": 0.87088
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/SJS/8477968.png",
+         "home": {
+          "ga": 9,
+          "gaa": 3.042,
+          "gp": 3,
+          "record": "2-1-0",
+          "sa": 99,
+          "so": 0,
+          "sv": 0.90909
+         },
+         "id": 8477968,
+         "last_label": "2025-26",
+         "last_name": "Nedeljkovic",
+         "last_season": {
+          "ga": 109,
+          "gaa": 2.871,
+          "gp": 40,
+          "record": "18-14-4",
+          "sa": 1049,
+          "so": 0,
+          "sv": 0.89609
+         },
+         "name": "Alex Nedeljkovic",
+         "recent": [
+          {
+           "date": "2026-12-03",
+           "dec": "L",
+           "ga": 7,
+           "ha": "R",
+           "opp": "NYR",
+           "sa": 22,
+           "sv": 0.681818
+          },
+          {
+           "date": "2026-11-28",
+           "dec": "L",
+           "ga": 5,
+           "ha": "R",
+           "opp": "COL",
+           "sa": 27,
+           "sv": 0.814815
+          },
+          {
+           "date": "2026-11-25",
+           "dec": "L",
+           "ga": 7,
+           "ha": "R",
+           "opp": "ANA",
+           "sa": 30,
+           "sv": 0.766667
+          },
+          {
+           "date": "2026-11-21",
+           "dec": "W",
+           "ga": 3,
+           "ha": "H",
+           "opp": "SEA",
+           "sa": 30,
+           "sv": 0.9
+          },
+          {
+           "date": "2026-11-15",
+           "dec": "W",
+           "ga": 2,
+           "ha": "H",
+           "opp": "NSH",
+           "sa": 35,
+           "sv": 0.942857
+          }
+         ],
+         "road": {
+          "ga": 38,
+          "gaa": 4.3413,
+          "gp": 9,
+          "record": "3-5-1",
+          "sa": 265,
+          "so": 0,
+          "sv": 0.8566
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 3,
+          "gaa": 1.4807,
+          "gp": 2,
+          "record": "2-0-0",
+          "sa": 57,
+          "so": 0,
+          "sv": 0.94737
+         },
+         "vs_span": "2024-25 through 2026-27"
+        }
+       ],
+       "source": null,
+       "status": "unknown"
+      },
+      "home": {
+       "profile": null,
+       "reported_at": null,
+       "roster": [
+        {
+         "career": {
+          "gaa": 2.941434,
+          "gp": 237,
+          "record": "92-100-20",
+          "so": 11,
+          "sv": 0.905124
+         },
+         "catches": "L",
+         "current": {
+          "ga": 27,
+          "gaa": 2.578,
+          "gp": 11,
+          "record": "2-7-1",
+          "sa": 282,
+          "so": 0,
+          "sv": 0.90426
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/LAK/8476341.png",
+         "home": {
+          "ga": 14,
+          "gaa": 2.1471,
+          "gp": 7,
+          "record": "2-4-0",
+          "sa": 177,
+          "so": 0,
+          "sv": 0.9209
+         },
+         "id": 8476341,
+         "last_label": "2025-26",
+         "last_name": "Forsberg",
+         "last_season": {
+          "ga": 87,
+          "gaa": 2.5688,
+          "gp": 36,
+          "record": "16-12-5",
+          "sa": 952,
+          "so": 3,
+          "sv": 0.90861
+         },
+         "name": "Anton Forsberg",
+         "recent": [
+          {
+           "date": "2026-12-05",
+           "dec": "W",
+           "ga": 1,
+           "ha": "H",
+           "opp": "UTA",
+           "sa": 24,
+           "sv": 0.958333
+          },
+          {
+           "date": "2026-11-28",
+           "dec": "W",
+           "ga": 4,
+           "ha": "H",
+           "opp": "ANA",
+           "sa": 35,
+           "sv": 0.885714
+          },
+          {
+           "date": "2026-11-21",
+           "dec": "L",
+           "ga": 4,
+           "ha": "R",
+           "opp": "OTT",
+           "sa": 28,
+           "sv": 0.857143
+          },
+          {
+           "date": "2026-11-14",
+           "dec": "L",
+           "ga": 2,
+           "ha": "H",
+           "opp": "CGY",
+           "sa": 23,
+           "sv": 0.913043
+          },
+          {
+           "date": "2026-11-10",
+           "dec": "L",
+           "ga": 2,
+           "ha": "H",
+           "opp": "NSH",
+           "sa": 29,
+           "sv": 0.931034
+          }
+         ],
+         "road": {
+          "ga": 13,
+          "gaa": 3.2886,
+          "gp": 4,
+          "record": "0-3-1",
+          "sa": 105,
+          "so": 0,
+          "sv": 0.87619
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 8,
+          "gaa": 3.8015,
+          "gp": 2,
+          "record": "0-0-2",
+          "sa": 49,
+          "so": 0,
+          "sv": 0.83673
+         },
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 2.583292,
+          "gp": 506,
+          "record": "238-166-69",
+          "so": 40,
+          "sv": 0.911936
+         },
+         "catches": "L",
+         "current": {
+          "ga": 51,
+          "gaa": 3.094,
+          "gp": 17,
+          "record": "10-6-1",
+          "sa": 458,
+          "so": 1,
+          "sv": 0.88865
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/LAK/8475311.png",
+         "home": {
+          "ga": 27,
+          "gaa": 3.6658,
+          "gp": 8,
+          "record": "3-5-0",
+          "sa": 182,
+          "so": 0,
+          "sv": 0.85165
+         },
+         "id": 8475311,
+         "last_label": "2025-26",
+         "last_name": "Kuemper",
+         "last_season": {
+          "ga": 134,
+          "gaa": 2.784,
+          "gp": 50,
+          "record": "19-14-15",
+          "sa": 1234,
+          "so": 3,
+          "sv": 0.89141
+         },
+         "name": "Darcy Kuemper",
+         "recent": [
+          {
+           "date": "2026-12-03",
+           "dec": "L",
+           "ga": 4,
+           "ha": "H",
+           "opp": "MIN",
+           "sa": 28,
+           "sv": 0.857143
+          },
+          {
+           "date": "2026-12-01",
+           "dec": "W",
+           "ga": 3,
+           "ha": "H",
+           "opp": "VGK",
+           "sa": 25,
+           "sv": 0.88
+          },
+          {
+           "date": "2026-11-27",
+           "dec": "W",
+           "ga": 3,
+           "ha": "R",
+           "opp": "ANA",
+           "sa": 28,
+           "sv": 0.892857
+          },
+          {
+           "date": "2026-11-23",
+           "dec": "W",
+           "ga": 1,
+           "ha": "R",
+           "opp": "MTL",
+           "sa": 30,
+           "sv": 0.966667
+          },
+          {
+           "date": "2026-11-19",
+           "dec": "W",
+           "ga": 3,
+           "ha": "R",
+           "opp": "TOR",
+           "sa": 27,
+           "sv": 0.888889
+          }
+         ],
+         "road": {
+          "ga": 24,
+          "gaa": 2.6321,
+          "gp": 9,
+          "record": "7-1-1",
+          "sa": 276,
+          "so": 1,
+          "sv": 0.91304
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 9,
+          "gaa": 2.9508,
+          "gp": 3,
+          "record": "2-0-1",
+          "sa": 100,
+          "so": 0,
+          "sv": 0.91
+         },
+         "vs_span": "2024-25 through 2026-27"
+        }
+       ],
+       "source": null,
+       "status": "unknown"
+      }
+     }
+    },
+    "injuries": {
+     "at": "2026-12-09T03:50:02Z",
+     "data": {
+      "away": [
+       {
+        "date": "2026-12-08",
+        "name": "Mason Marchment",
+        "pos": "LW",
+        "return": "2026-12-09",
+        "status": "Out",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-11-15",
+        "name": "Igor Chernyshov",
+        "pos": "LW",
+        "return": "2026-12-29",
+        "status": "Injured Reserve",
+        "type": "Upper Body"
+       },
+       {
+        "date": "2026-09-28",
+        "name": "Kyle Keyser",
+        "pos": "G",
+        "return": "2026-12-29",
+        "status": "Injured Reserve",
+        "type": "Upper Body"
+       },
+       {
+        "date": "2026-11-15",
+        "name": "Quentin Musty",
+        "pos": "LW",
+        "return": "2027-01-01",
+        "status": "Injured Reserve",
+        "type": "Upper Body"
+       }
+      ],
+      "home": [
+       {
+        "date": "2026-11-23",
+        "name": "Erik Gustafsson",
+        "pos": "D",
+        "return": "2026-12-20",
+        "status": "Injured Reserve",
+        "type": "Hand"
+       }
+      ]
+     }
+    },
+    "model": {
+     "at": "2026-12-09T03:50:02Z",
+     "data": {
+      "drivers": [
+       {
+        "detail": "Both teams scored at a similar rate, so the projection leans on defence and goaltending.",
+        "label": "Scoring"
+       },
+       {
+        "detail": "Los Angeles Kings allowed 0.63 fewer goals a game.",
+        "label": "Defence"
+       },
+       {
+        "detail": "Darcy Kuemper (0.893) against Yaroslav Askarov (0.89). The two starters graded within half a percentage point of each other.",
+        "label": "Goaltending"
+       },
+       {
+        "detail": "Los Angeles Kings run a 19.6% power play against a 73.3% kill; San Jose Sharks run 21.4% against 73.2%. Roughly 3.4 and 3.1 power plays are expected.",
+        "label": "Special teams"
+       },
+       {
+        "detail": "Projected shots on goal of 29.2 for Los Angeles Kings and 27.3 for San Jose Sharks, against a league average of 27.5.",
+        "label": "Shot volume"
+       }
+      ],
+      "goalies": {
+       "away": "Yaroslav Askarov",
+       "home": "Darcy Kuemper"
+      },
+      "named_goalies": {},
+      "ot": 0.22,
+      "puckline": {
+       "away_minus_1_5": 0.184,
+       "home_minus_1_5": 0.43
+      },
+      "score": {
+       "away": 2.67,
+       "home": 3.62
+      },
+      "sims": 10000,
+      "so": 0.095,
+      "stats_season": "2025-26",
+      "total": {
+       "mean": 6.29,
+       "p10": 3,
+       "p25": 5,
+       "p50": 6,
+       "p75": 8,
+       "p90": 9
+      },
+      "version": "tmr-nhl-sim-1.1.0",
+      "win": {
+       "away": 0.352,
+       "home": 0.648
+      }
+     }
+    }
+   },
+   "date": "2026-12-09",
+   "et_time": "9:30 PM",
+   "hash": "5559abce47f13870",
+   "headline": "Sharks vs. Kings Preview, Prediction, Stats and Trends",
+   "home": "LAK",
+   "logos": {
+    "away": "https://a.espncdn.com/i/teamlogos/nhl/500/sj.png",
+    "home": "https://a.espncdn.com/i/teamlogos/nhl/500/la.png"
+   },
+   "long_date": "Wednesday, December 9, 2026",
+   "matchup": "San Jose Sharks at Los Angeles Kings",
+   "names": {
+    "away": "San Jose Sharks",
+    "away_common": "Sharks",
+    "home": "Los Angeles Kings",
+    "home_common": "Kings"
+   },
+   "odds": {
+    "book": "DraftKings",
+    "ml": {
+     "away": 172,
+     "home": -210
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -145
+     },
+     "home": {
+      "point": -1.5,
+      "price": 119
+     }
+    },
+    "total": {
+     "over": -100,
+     "point": 6.5,
+     "under": -122
+    }
+   },
+   "pt_time": "6:30 PM",
+   "published": "2026-12-09T03:50:02Z",
+   "records": {
+    "away": "13-17-3",
+    "home": "12-13-2"
+   },
+   "selection": {
+    "board": [
+     {
+      "id": 2026020498,
+      "matchup": "SJS at LAK",
+      "score": 34.3
+     },
+     {
+      "id": 2026020496,
+      "matchup": "DET at NJD",
+      "score": 29.9
+     },
+     {
+      "id": 2026020497,
+      "matchup": "TOR at DAL",
+      "score": 17.8
+     }
+    ],
+    "factors": [
+     {
+      "detail": "Combined points percentage this season of 0.460",
+      "label": "Team quality",
+      "points": 4.8
+     },
+     {
+      "detail": "Combined points rate over the last ten of 0.525",
+      "label": "Recent form",
+      "points": 4.2
+     },
+     {
+      "detail": "Both clubs play in the Pacific Division",
+      "label": "Division game",
+      "points": 6
+     },
+     {
+      "detail": "Sharks and Kings",
+      "label": "Rivalry",
+      "points": 10
+     },
+     {
+      "detail": "The moneyline makes it close to a coin flip (home side 64.8% with the margin removed)",
+      "label": "Betting interest",
+      "points": 1.3
+     },
+     {
+      "detail": "National US broadcast on HBO MAX, TNT, TRUTV",
+      "label": "National TV",
+      "points": 8
+     }
+    ],
+    "score": 34.3,
+    "selected_at": "2026-12-09T03:50:02Z",
+    "selected_pt": "December 8, 2026, 7:50 PM PT",
+    "slate_games": 3
+   },
+   "slug": "sharks-kings-celebrini-vs-panarin",
+   "start": "2026-12-10T02:30:00Z",
+   "state": "FUT",
+   "teaser": "The Sharks are 3-6-1 in their last 10 games, with 25 goals for and 47 against.",
+   "title": "Sharks vs. Kings Prediction, Odds & Preview (Dec 9, 2026)",
+   "updated": "2026-12-09T03:50:02Z",
    "validation": null
   }
  }
