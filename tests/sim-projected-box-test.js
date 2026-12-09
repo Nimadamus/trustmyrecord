@@ -32,7 +32,7 @@ const core = pick('static/js/tmr-sim-core.js', CORE);
 const S = 'var S = { wholeColumn: wholeColumn, scoredColumn: scoredColumn, means: means };\n';
 const nba = load(core + '\n' + S + pick('static/js/nba-simulator-app.js', ['playerLines']), ['playerLines']);
 const nhl = load(core + '\n' + S + pick('static/js/nhl-simulator-app.js', ['skaterLines', 'goalieLine']), ['skaterLines', 'goalieLine']);
-const mlb = load(pick('static/js/mlb-simulator.js', ['wholeColumn', 'projectedBox']), ['projectedBox']);
+const mlb = load(pick('static/js/mlb-simulator.js', ['wholeColumn', 'playedBox', 'plainPlayerName', 'projectedBox']), ['projectedBox']);
 const players = (n, make) => Array.from({ length: n }, (x, i) => {
   const s = make(), stats = {};
   Object.keys(s).forEach((k) => { stats[k] = { mean: s[k] }; });

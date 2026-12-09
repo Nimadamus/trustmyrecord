@@ -503,6 +503,54 @@ html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table tr
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table .totals-row > *{border-top:1px solid var(--pm-line2) !important;font-weight:700 !important;color:var(--pm-ink) !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bxsw{background-color:var(--pm-panel3) !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bxsw button[aria-pressed="true"]{background-color:var(--pm-panel) !important}
+/* ESPN style box: one played game that ended on the projected final */
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-lede{margin:0;font:500 .95rem/1.45 var(--pm-font);color:var(--dim) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn.bx-arms .team-box-header{display:grid !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn .player-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn{grid-column:1 / -1}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table{min-width:560px !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table .bx-season{width:52px}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table :is(td,th){width:36px}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table :is(td,th):first-child{width:auto;min-width:150px !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table .bx-season{color:var(--dim) !important;font-weight:500}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table :is(thead th,td).bx-season:not(.bx-season + .bx-season){border-left:1px solid var(--ln) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-pit-table :is(td,th):nth-last-child(2){width:58px}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table tr.bx-sub th{padding-left:16px !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table tr.bx-sub th .bx-pname{font-weight:500}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-dec{font-size:.86rem;font-weight:600;color:var(--dim) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-subnotes{margin:8px 0 0;font:500 .88rem/1.45 var(--pm-font);color:var(--dim) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-notes{margin:12px 0 0}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-nh{margin:0 0 4px;font:700 .98rem/1.2 var(--pm-font);color:var(--pm-ink) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-note{margin:0 0 3px;font:400 .92rem/1.45 var(--pm-font);color:var(--pm-ink) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-note b{font-weight:700}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-gamenotes:empty{display:none}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model{margin:4px 0 0;padding:14px 0 0;border-top:1px solid var(--pm-line) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-kpis{display:flex;flex-wrap:wrap;gap:10px 28px;margin:6px 0 10px}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-kpis span{display:block;font:500 .84rem/1.2 var(--pm-font);color:var(--dim) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-kpis b{display:block;font:700 1.15rem/1.25 var(--pm-font);color:var(--pm-ink) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-table :is(td,th){width:52px}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-src{margin:8px 0 0;font:500 .86rem/1.45 var(--pm-font);color:var(--dim) !important}
+html.simbc .bcr .bcr-table.bcr-linescore :is(th,td){width:auto;min-width:26px;padding:0 4px;font-size:1.02rem}
+html.simbc .bcr .bcr-table.bcr-linescore :is(th,td):nth-last-child(3){border-left:1px solid var(--ln)}
+html.simbc .bcr .bcr-table.bcr-linescore tbody td:nth-child(2){font-weight:700}
+html.simbc .bcr .bcr-table.bcr-linescore tbody td:nth-last-child(3){font-weight:800}
+html.simbc .bcr-tablebox:has(.bcr-linescore){overflow-x:auto}
+@media (max-width:640px){
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn .team-box-header{display:grid !important;padding:0 0 8px}
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn .team-box-header > :is(.bx-team-logo,.team-box-label){display:grid}
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn .team-box-header > .bx-team-logo{grid-row:1}
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn .team-box-label{font-size:1.1rem}
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table{min-width:470px !important}
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table :is(td,th){width:31px}
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table :is(td,th):first-child{position:sticky !important;left:0;z-index:1;min-width:118px !important;max-width:118px;background-color:var(--pm-panel) !important}
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table tr.bx-sub th{padding-left:10px !important}
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-pit-table :is(td,th):nth-last-child(2){width:50px}
+  html.simbc .bcr .bcr-table.bcr-linescore :is(th,td){min-width:0;padding:0 1px;font-size:.84rem}
+  html.simbc .bcr .bcr-table.bcr-linescore thead :is(th,td){font-size:.78rem}
+  html.simbc .bcr .bcr-table.bcr-linescore th:first-child{width:1%;white-space:nowrap;padding:0 4px 0 6px;font-size:.84rem}
+  html.simbc .bcr .bcr-table.bcr-linescore :is(th,td):not(:first-child){font-size:.9rem}
+  html.simbc .bcr .bcr-table.bcr-linescore tbody th img{width:18px;height:18px}
+}
 @media (min-width:1000px){
   html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel #playerBoxScoreContent{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

@@ -612,8 +612,13 @@ async function flushAsync() {
   const fallbackText = simulator.boxScoreText(simulator.state.simulation);
   assert(/TrustMyRecord MLB Simulator Projected Box Score/.test(fallbackText), 'readable box score export text is generated');
   assert(/Starting Pitchers:/.test(fallbackText), 'box score export includes starting pitchers');
-  assert(/Projected score:/.test(fallbackText) && !/Simulated final|1 2 3 4 5 6 7 8 9/.test(fallbackText),
-    'box score export carries the one projection and no sampled line score');
+  assert(/Projected score:/.test(fallbackText) && !/Simulated final/.test(fallbackText),
+    'box score export carries the one projection');
+  {
+    const proj = /Projected score: .*? (\d+), .*? (\d+)/.exec(fallbackText);
+    const ls = /Line score: [^\n]*\n[A-Z]+: [^,]*, (\d+) \d+ \d+\n[A-Z]+: [^,]*, (\d+) \d+ \d+/.exec(fallbackText);
+    assert(!ls || (proj && ls[1] === proj[1] && ls[2] === proj[2]), 'any exported line score ends on the one projected score');
+  }
   simulator.copyBoxScore();
   await flushAsync();
   assert(/TrustMyRecord MLB Simulator Projected Box Score/.test(clipboardText), 'copy box score writes readable export text');
@@ -657,7 +662,15 @@ async function flushAsync() {
     'current matchup labels MLB lineup and roster sources');
   assert(!/Verified ESPN team roster endpoint|ESPN roster endpoint|Jose Fernandez|Jorge Mateo|Dominic Smith|Kyle Farmer|Mike Yastrzemski/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'current matchup does not render ESPN/stale wrong-team roster names');
   assert(/Projected player lines from TrustMyRecord/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'box score keeps the top simulation disclaimer');
-  assert(!/Game Notes|Inherited runners|Pitches-strikes/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'no single game detail competes with the projection');
+  {
+    const html = rostered.elements.playerBoxScoreContent.innerHTML;
+    const sim = rostered.simulator.state.simulation;
+    const one = rostered.simulator.onePrediction(sim);
+    const played = /class="bx-lede"/.test(html);
+    assert(!played || (sim.boxScore.away.runs === Number(one.away) && sim.boxScore.home.runs === Number(one.home)),
+      'game detail is shown only for a played game that ended on the projected score');
+    if (!played) assert(!/Pitches-strikes|Inherited runners/.test(html), 'no game detail without a matched played game');
+  }
   assert(!/Not verified for simulated output|Simulated neutral MLB environment|Simulated run time|Not used in this simulation|0 simulated|ABS Challenge|Umpires|Attendance|Venue|First pitch/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'pitching notes omit placeholder metadata and unused ABS lines');
   assert(!/Nolan Arenado/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'Arizona box score blocks reported wrong-team Nolan Arenado row');
   assert(!/Lineup Slot|Pitching Slot|Simulation Slot Lines|simulation slot -/.test(rostered.elements.playerBoxScoreContent.innerHTML), 'current roster-backed box score does not show generic slot labels');

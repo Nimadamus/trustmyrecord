@@ -600,10 +600,11 @@
     var line = el('div', 'bcr-row');
     var cols = (o.cols || []).filter(function (x) { return x.away != null && x.home != null && x.away !== '' && x.home !== ''; });
     /* the scoreboard already shows the score: the line below carries only the other totals */
-    if (scored && cols.length && String(cols[0].away) === String(one.away) && String(cols[0].home) === String(one.home)) cols = cols.slice(1);
+    if (!o.lineScore && scored && cols.length && String(cols[0].away) === String(one.away) && String(cols[0].home) === String(one.home)) cols = cols.slice(1);
     if (cols.length) {
       var table = el('table', 'bcr-table');
-      table.appendChild(el('caption', '', 'Projected team totals'));
+      table.appendChild(el('caption', '', o.lineScore ? 'Line score' : 'Projected team totals'));
+      if (o.lineScore) table.classList.add('bcr-linescore');
       var tr = el('tr', '');
       var first = el('th', '', 'Team');
       first.scope = 'col';
@@ -1202,11 +1203,15 @@
         away: team('away'),
         home: team('home'),
         one: one,
-        cols: [
-          { h: 'R', title: 'Projected runs', away: one.away, home: one.home },
-          stat('H', 'Projected hits', 'h'),
-          stat('E', 'Projected errors', 'e'),
-        ],
+        /* MLB_ESPN_BOX_20261209: the shown game's line score, inning by inning, then R H E */
+        lineScore: !!(lines && lines.away.played),
+        cols: (lines && lines.away.played ? lines.away.innings.map(function (v, i) {
+          return { h: String(i + 1), title: 'Inning ' + (i + 1), away: v, home: lines.home.innings[i] };
+        }) : []).concat([
+          { h: 'R', title: 'Runs', away: one.away, home: one.home },
+          stat('H', 'Hits', 'h'),
+          stat('E', 'Errors', 'e'),
+        ]),
         box: function () { press('#viewBoxScoreLink'); },
         // The gate stops this click and presses the button again; a button ignores
         // click() while its own click() is still going, so an event is sent instead.
