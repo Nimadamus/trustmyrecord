@@ -543,8 +543,10 @@ html.simbc .bcr-tablebox:has(.bcr-linescore){overflow-x:auto}
   html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn .team-box-label{font-size:1.1rem}
   html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table{min-width:470px !important}
   html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table :is(td,th){width:31px}
-  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table :is(td,th):first-child{position:sticky !important;left:0;z-index:1;min-width:118px !important;max-width:118px;background-color:var(--pm-panel) !important}
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table :is(td,th):first-child{position:sticky !important;left:0;z-index:1;width:132px !important;min-width:132px !important;max-width:132px !important;background-color:var(--pm-panel) !important}
   html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table tr.bx-sub th{padding-left:10px !important}
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table tr.bx-sub th > .bx-pos:first-child{display:inline;margin-right:2px}
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-espn-table tr.bx-sub th > .bx-pos:first-child + .bx-pname{display:inline-block;vertical-align:bottom;max-width:calc(100% - 16px)}
   html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-pit-table :is(td,th):nth-last-child(2){width:50px}
   html.simbc .bcr .bcr-table.bcr-linescore :is(th,td){min-width:0;padding:0 1px;font-size:.84rem}
   html.simbc .bcr .bcr-table.bcr-linescore thead :is(th,td){font-size:.78rem}
@@ -563,7 +565,7 @@ html.simbc .bcr-tablebox:has(.bcr-linescore){overflow-x:auto}
   html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table :is(td,th){width:31px;height:46px;padding:4px 3px !important;font-size:1rem !important}
   html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table thead th{font-size:.86rem !important}
   html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table .bx-slot{display:none}
-  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table tbody .bx-pname{display:block;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+  html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table tbody .bx-pname{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
   html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table tbody .bx-pos{display:block;font-size:.8rem;line-height:1.15}
 }
 /* no CLS: everything that moves at boot waits for it, and late data has a seat */
