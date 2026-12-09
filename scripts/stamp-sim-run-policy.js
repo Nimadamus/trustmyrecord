@@ -39,9 +39,9 @@ function stampPage(html, question, answer) {
   const ldHits = (out.match(ldRe) || []).length;
   if (ldHits !== 1) problems.push('JSON-LD answer found ' + ldHits + ' times');
   out = out.replace(ldRe, (_, head) => head + JSON.stringify(answer));
-  // Visible FAQ: <summary>Q</summary><p>A</p> or <h3>Q</h3>\n<p>A</p>.
+  // Visible FAQ: <summary>Q</summary><p>A</p> or <h3>Q</h3>\n<p>A</p>; the <p> may carry attributes (BAKE_FAQ_ATTR_20261209: data-entry-claim on the MLB season page broke the hourly bake).
   const qh = reEsc(escHtml(question));
-  const visRe = new RegExp('((?:<summary>' + qh + '</summary>|<h3>' + qh + '</h3>)\\s*<p>)[\\s\\S]*?(</p>)', 'g');
+  const visRe = new RegExp('((?:<summary>' + qh + '</summary>|<h3>' + qh + '</h3>)\\s*<p(?: [^>]*)?>)[\\s\\S]*?(</p>)', 'g');
   const visHits = (out.match(visRe) || []).length;
   if (visHits !== 1) problems.push('visible answer found ' + visHits + ' times');
   out = out.replace(visRe, (_, head, tail) => head + escHtml(answer) + tail);

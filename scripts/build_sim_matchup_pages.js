@@ -749,8 +749,8 @@ function spliceNbaMatchup(live, gen) {
     const m = gen.match(re);
     if (m) out = out.replace(re, () => m[0]);
   }
-  const ld = /("@type":"WebPage".*?"description":")[^"]*"/;
-  const g = gen.match(/"@type":"WebPage".*?"description":"([^"]*)"/);
+  const ld = /("@type":"WebPage".*?"description"\s*:\s*")[^"]*"/;
+  const g = gen.match(/"@type":"WebPage".*?"description"\s*:\s*"([^"]*)"/);
   if (g) out = out.replace(ld, (x, p1) => p1 + g[1] + '"');
   const id = (t) => [(t.match(/<title>[\s\S]*?<\/title>/) || [''])[0], (t.match(/<link rel="canonical"[^>]*>/) || [''])[0]].join('|');
   if (id(out) !== id(live)) throw new Error('title or canonical would change');

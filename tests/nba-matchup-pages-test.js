@@ -26,7 +26,7 @@ for (const url of urls) {
     const m = html.match(re);
     assert.ok(m && !/\d%|\d+\.\d/.test(m[1]), slug + ': a description freezes a number: ' + (m && m[1]));
   }
-  const ld = html.match(/"@type":"WebPage".*?"description":"([^"]*)"/);
+  const ld = html.match(/"@type":"WebPage".*?"description"\s*:\s*"([^"]*)"/);
   assert.ok(ld && !/\d%/.test(ld[1]), slug + ': JSON-LD description freezes odds');
   const wp = [...html.matchAll(/<div class="wp">([\d.]+)% win probability<\/div>/g)].map((m) => Number(m[1]));
   assert.strictEqual(wp.length, 2, slug + ': two win probabilities');
