@@ -9662,7 +9662,7 @@
     // PROJECTED BOX SCORE: one whole line per player that adds up to the projected score. Each
     // number is the player's average rounded up or down, so the columns meet the team totals, and
     // one team's pitchers allow exactly what the other team's batters do.
-    var BOX_BAT_HEAD = [['ab', 'AB', 'At bats'], ['r', 'R', 'Runs'], ['h', 'H', 'Hits'], ['hr', 'HR', 'Home runs'], ['rbi', 'RBI', 'Runs batted in'], ['bb', 'BB', 'Walks'], ['so', 'SO', 'Strikeouts']];
+    var BOX_BAT_HEAD = [['ab', 'AB', 'At bats'], ['r', 'R', 'Runs'], ['h', 'H', 'Hits'], ['rbi', 'RBI', 'Runs batted in'], ['hr', 'HR', 'Home runs'], ['bb', 'BB', 'Walks'], ['so', 'SO', 'Strikeouts']];
     var BOX_PIT_HEAD = [['outs', 'IP', 'Innings pitched'], ['h', 'H', 'Hits allowed'], ['r', 'R', 'Runs allowed'], ['er', 'ER', 'Earned runs'], ['bb', 'BB', 'Walks'], ['so', 'SO', 'Strikeouts'], ['hr', 'HR', 'Home runs allowed']];
     // Whole numbers that add up to total. low holds the least each one may be.
     function wholeColumn(values, total, low) {

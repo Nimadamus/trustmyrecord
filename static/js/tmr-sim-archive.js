@@ -1154,7 +1154,7 @@
   var COLUMN_ORDER = [
     'name', 'player', 'pos', 'position', 'rawPos', 'order', 'slot', 'number',
     // baseball, batting then pitching
-    'ab', 'r', 'h', 'b2', 'b3', 'hr', 'rbi', 'bb', 'so', 'pa', 'tb', 'lob',
+    'ab', 'r', 'h', 'rbi', 'hr', 'bb', 'so', 'b2', 'b3', 'pa', 'tb', 'lob',
     'sb', 'cs', 'sf', 'sh', 'hbp', 'gidp', 'ibb',
     'gameAvg', 'gameObp', 'gameSlg', 'gameOps',
     'seasonAvg', 'seasonObp', 'seasonSlg', 'seasonOps',
@@ -1194,6 +1194,11 @@
         if (v !== null && typeof v === 'object') return;
         if (keys.indexOf(k) === -1) keys.push(k);
       });
+    });
+    // A column with no value in any row (LOB, PC on an older run) is dropped
+    // rather than printed as an empty column.
+    keys = keys.filter(function (k) {
+      return rows.some(function (r) { var v = r && r[k]; return v !== null && v !== undefined && v !== ''; });
     });
     if (!keys.length) return null;
     var rank = keys.indexOf('ip') !== -1 ? PITCHING_RANK : COLUMN_RANK;
@@ -1248,8 +1253,8 @@
       var starters = rows.filter(function (r) { return r && r.starter; });
       var bench = rows.filter(function (r) { return r && !r.starter; });
       if (starters.length && bench.length) {
-        var a = playerTable(starters, caption + ' \u00b7 starters');
-        var b = playerTable(bench, caption + ' \u00b7 bench');
+        var a = playerTable(starters, caption + ' \u00b7 Starters');
+        var b = playerTable(bench, caption + ' \u00b7 Bench');
         if (a) out.push(a);
         if (b) out.push(b);
         return;
@@ -1257,6 +1262,13 @@
     }
     var t = playerTable(rows, caption, projected);
     if (t) out.push(t);
+  }
+
+  // "batters" reads as a heading: "Tampa Bay Rays Batting", "Boston Bruins Skaters".
+  var LIST_TITLE = { batters: 'Batting', batting: 'Batting', pitchers: 'Pitching', pitching: 'Pitching' };
+  function listTitle(k) {
+    if (LIST_TITLE[k]) return LIST_TITLE[k];
+    return String(k).replace(/_/g, ' ').replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
   }
 
   function playerSections(details, run) {
@@ -1272,7 +1284,7 @@
         var value = data[listKey];
         if (!Array.isArray(value) || !value.length) return;
         if (typeof value[0] !== 'object') return;
-        pushSplit(out, value, (side.name || side.abbr) + ': ' + listKey.replace(/_/g, ' '), run.projected);
+        pushSplit(out, value, (side.name || side.abbr) + ' ' + listTitle(listKey), run.projected);
       });
     });
     // MLB's client-side simulator sends its lines under player_stats instead.
@@ -1284,11 +1296,34 @@
       Object.keys(data).forEach(function (listKey) {
         var value = data[listKey];
         if (!Array.isArray(value) || !value.length || typeof value[0] !== 'object') return;
-        pushSplit(out, value, (side.name || side.abbr) + ': ' + listKey.replace(/_/g, ' '), run.projected);
+        pushSplit(out, value, (side.name || side.abbr) + ' ' + listTitle(listKey), run.projected);
       });
     });
     return out;
   }
+
+  var STAT_LABEL = {
+    runs: 'Runs', hits: 'Hits', errors: 'Errors', home_runs: 'Home runs (HR)', rbi: 'RBI', walks: 'Walks (BB)',
+    strikeouts: 'Strikeouts (SO)', doubles: 'Doubles (2B)', triples: 'Triples (3B)', stolen_bases: 'Stolen bases (SB)',
+    left_on_base: 'Left on base (LOB)', at_bats: 'At bats (AB)',
+    points: 'Points', fgm: 'Field goals made (FGM)', fga: 'Field goals attempted (FGA)', fg3m: '3 pointers made (3PM)',
+    fg3a: '3 pointers attempted (3PA)', ftm: 'Free throws made (FTM)', fta: 'Free throws attempted (FTA)',
+    reb: 'Rebounds', rebounds: 'Rebounds', ast: 'Assists', assists: 'Assists', stl: 'Steals', steals: 'Steals',
+    blk: 'Blocks', blocks: 'Blocks', tov: 'Turnovers', turnovers: 'Turnovers', pf: 'Fouls',
+    goals: 'Goals', shots: 'Shots on goal', shots_on_goal: 'Shots on goal', power_play_goals: 'Power play goals',
+    power_plays: 'Power plays', pim: 'Penalty minutes (PIM)', penalty_minutes: 'Penalty minutes (PIM)',
+    faceoff_pct: 'Faceoff %', saves: 'Saves', save_pct: 'Save %',
+    pass_yards: 'Passing yards', passing_yards: 'Passing yards', rush_yards: 'Rushing yards', rushing_yards: 'Rushing yards',
+    total_yards: 'Total yards', first_downs: 'First downs', sacks: 'Sacks', interceptions: 'Interceptions (INT)',
+    fumbles_lost: 'Fumbles lost', time_of_possession: 'Time of possession', touchdowns: 'Touchdowns (TD)',
+    field_goals: 'Field goals', third_down_pct: 'Third down %', penalties: 'Penalties', plays: 'Plays'
+  };
+  var STAT_ORDER = {
+    mlb: ['runs', 'hits', 'errors', 'at_bats', 'doubles', 'triples', 'home_runs', 'rbi', 'walks', 'strikeouts', 'stolen_bases', 'left_on_base'],
+    nba: ['points', 'fgm', 'fga', 'fg3m', 'fg3a', 'ftm', 'fta', 'reb', 'rebounds', 'ast', 'assists', 'stl', 'steals', 'blk', 'blocks', 'tov', 'turnovers', 'pf'],
+    nhl: ['goals', 'shots', 'shots_on_goal', 'power_play_goals', 'power_plays', 'hits', 'pim', 'penalty_minutes', 'faceoff_pct', 'saves', 'save_pct'],
+    nfl: ['first_downs', 'total_yards', 'pass_yards', 'passing_yards', 'rush_yards', 'rushing_yards', 'touchdowns', 'field_goals', 'sacks', 'interceptions', 'fumbles_lost', 'penalties', 'third_down_pct', 'time_of_possession', 'plays']
+  };
 
   function teamStatsTable(details, run) {
     var ts = details.team_stats;
@@ -1311,9 +1346,17 @@
     // A team-stat row is a full-width label, not a box-score column heading, so
     // it reads as "Home runs" rather than the abbreviation a player table uses.
     var title = function (k) {
+      if (STAT_LABEL[k]) return STAT_LABEL[k];
       var words = k.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+      words = words.replace(/\b(rbi|hr|bb|so|era|ip|ops|obp|slg|fg|ft|3pt|pp|pk|sog|ot|td|int|ypa|ypc)\b/g, function (m) { return m.toUpperCase(); });
       return words.charAt(0).toUpperCase() + words.slice(1);
     };
+    // a logical reading order per sport; anything not listed keeps its order after these
+    var order = STAT_ORDER[String(run.sport || '').toLowerCase()] || [];
+    keys.sort(function (a, b) {
+      var ia = order.indexOf(a), ib = order.indexOf(b);
+      return (ia === -1 ? 999 + keys.indexOf(a) : ia) - (ib === -1 ? 999 + keys.indexOf(b) : ib);
+    });
     keys.forEach(function (k) {
       var tr = el('tr');
       var fmt = function (v) { return v === null || v === undefined ? 'n/a' : String(v); };
@@ -1344,8 +1387,7 @@
         : (run.winner_abbr === run.home.abbr ? (run.home.name || run.home.abbr) : null);
       append(head,
         el('div', 'sa-kick', String(run.league || run.sport).toUpperCase() + (run.projected ? ' projected final' : ' simulated result')),
-        el('h1', null, (run.away.name || run.away.abbr) + ' ' + run.away.score
-          + ', ' + (run.home.name || run.home.abbr) + ' ' + run.home.score),
+        el('h1', null, (run.away.name || run.away.abbr) + ' at ' + (run.home.name || run.home.abbr)),
         el('p', 'sa-sub', (winnerName ? winnerName + ' win by ' + run.margin + '. ' : 'A tie. ')
           + 'Simulated ' + ago(run.recorded_at) + (run.projected
             ? '. The projected score and box score from this simulation, not betting advice.'
@@ -1367,7 +1409,6 @@
         chips.appendChild(el('span', 'sa-chip is-warn',
           run.scope === 'historical' ? 'Historical teams' : 'Custom settings'));
       }
-      chips.appendChild(el('span', 'sa-chip', 'Engine ' + run.engine_version));
       board.head.appendChild(chips);
 
       var scoreline = el('div', 'sa-scoreline');

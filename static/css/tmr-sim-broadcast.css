@@ -133,15 +133,15 @@ html.simbc #result .state{padding:44px 16px;font:700 1.2rem/1.2 var(--bc-display
    board's own width (cqw). --ca/--ch are the team colours, --ta/--th the same as
    text on navy, --fa/--fh the figure colour on a filled score tile. Flat surfaces,
    hairlines and one solid accent: the score is the only loud thing here. */
-html.simbc .bcr{--ln:rgba(150,178,220,.16);--dim:#a6b6cf;--pad:clamp(12px,2.6cqw,24px);
-  container-type:inline-size;overflow:hidden;margin:12px 0 0;border:1px solid rgba(150,178,220,.24);border-radius:16px;
-  background:#0a1222;color:#f5f8fd;color-scheme:dark;font-family:Barlow,Inter,system-ui,sans-serif;text-align:left;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+html.simbc .bcr{--ln:var(--pm-line);--dim:var(--pm-mut);--pad:clamp(12px,2.6cqw,24px);
+  container-type:inline-size;overflow:hidden;margin:12px 0 0;border:1px solid var(--pm-line);border-radius:16px;
+  background:var(--pm-panel);color:var(--pm-ink);color-scheme:var(--pm-scheme);font-family:var(--pm-font);text-align:left;box-shadow:var(--pm-shadow)}
 html.simbc .bcr *{box-sizing:border-box}
 html.simbc .bcr-away{--c:var(--ca);--t:var(--ta);--f:var(--fa)}
 html.simbc .bcr-home{--c:var(--ch);--t:var(--th);--f:var(--fh)}
 
-html.simbc .bcr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px var(--pad);background:#0e182b;border-bottom:1px solid var(--ln);font-weight:600;font-size:.94rem;line-height:1.2;color:var(--dim)}
-html.simbc .bcr-title{display:flex;align-items:center;gap:9px;font-weight:700;font-size:1.02rem;color:#fff}
+html.simbc .bcr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px var(--pad);background:var(--pm-panel2);border-bottom:1px solid var(--ln);font-weight:600;font-size:.94rem;line-height:1.2;color:var(--dim)}
+html.simbc .bcr-title{display:flex;align-items:center;gap:9px;font-weight:700;font-size:1.02rem;color:var(--pm-ink)}
 html.simbc .bcr-title img{height:24px;width:auto;max-width:40px;object-fit:contain}
 
 /* the scoreboard */
@@ -151,7 +151,7 @@ html.simbc .bcr-score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,
     linear-gradient(270deg,var(--ch) 5px,transparent 5px),
     linear-gradient(90deg,color-mix(in srgb,var(--ca) var(--wa,36%),transparent),transparent 40%),
     linear-gradient(270deg,color-mix(in srgb,var(--ch) var(--wh,36%),transparent),transparent 40%),
-    #0a1222}
+    var(--pm-panel)}
 html.simbc .bcr-team{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(8px,1.5cqw,16px);min-width:0}
 html.simbc .bcr-team.bcr-home{direction:rtl}
 html.simbc .bcr-team.bcr-home > *{direction:ltr}
@@ -162,15 +162,15 @@ html.simbc .bcr-score .bcr-crest{font-size:clamp(76px,12.6cqw,142px)}
 html.simbc .bcr-score .bcr-mono{font-size:clamp(2rem,4.4cqw,3rem);height:auto}
 html.simbc .bcr-id{min-width:0}
 html.simbc .bcr-home .bcr-id{text-align:right}
-html.simbc .bcr-city{font-weight:500;font-size:clamp(.95rem,1.9cqw,1.35rem);line-height:1.2;color:#d3deee}
-html.simbc .bcr-nick{font-weight:800;font-size:min(3.9cqw,2.6rem,30cqw / var(--n,7));line-height:1.08;letter-spacing:-.005em;color:#fff}
+html.simbc .bcr-city{font-weight:500;font-size:clamp(.95rem,1.9cqw,1.35rem);line-height:1.2;color:var(--pm-ink2)}
+html.simbc .bcr-nick{font-weight:800;font-size:min(3.9cqw,2.6rem,30cqw / var(--n,7));line-height:1.08;letter-spacing:-.005em;color:var(--pm-ink)}
 html.simbc .bcr-rec{margin-top:4px;font-weight:600;font-size:.98rem;line-height:1.1;color:var(--dim);font-variant-numeric:tabular-nums}
-html.simbc .bcr-tile{display:grid;place-items:center;min-width:clamp(88px,13.6cqw,154px);height:clamp(92px,13cqw,148px);padding:0 8px;border-radius:12px;background:#142039;
-  font-weight:800;font-size:clamp(4rem,11.4cqw,8rem);line-height:1;letter-spacing:-.03em;color:#cbd6e7;font-variant-numeric:tabular-nums}
+html.simbc .bcr-tile{display:grid;place-items:center;min-width:clamp(88px,13.6cqw,154px);height:clamp(92px,13cqw,148px);padding:0 8px;border-radius:12px;background:var(--pm-panel3);
+  font-weight:800;font-size:clamp(4rem,11.4cqw,8rem);line-height:1;letter-spacing:-.03em;color:var(--pm-mut);font-variant-numeric:tabular-nums}
 html.simbc .bcr-tile.bcr-wide{font-size:clamp(3rem,7.6cqw,5.3rem)}
 html.simbc .bcr-win .bcr-tile{background:var(--c);color:var(--f)}
-html.simbc .bcr:not(.bcr-won-away):not(.bcr-won-home) .bcr-tile{color:#fff}
-html.simbc .bcr-mid{grid-column:1/-1;grid-row:1;text-align:center;font-weight:700;font-size:clamp(1rem,1.7cqw,1.2rem);line-height:1.1;color:#fff}
+html.simbc .bcr:not(.bcr-won-away):not(.bcr-won-home) .bcr-tile{color:var(--pm-ink)}
+html.simbc .bcr-mid{grid-column:1/-1;grid-row:1;text-align:center;font-weight:700;font-size:clamp(1rem,1.7cqw,1.2rem);line-height:1.1;color:var(--pm-ink)}
 html.simbc .bcr-mid b{margin-left:.28em;font-weight:inherit}
 
 /* win probability: the split sits exactly at the number */
@@ -178,21 +178,21 @@ html.simbc .bcr-body{padding:clamp(12px,1.7cqw,18px) var(--pad) clamp(14px,2.1cq
 html.simbc .bcr-prob{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;row-gap:7px}
 html.simbc .bcr-cap{grid-area:1/2;padding-bottom:3px;font-weight:600;font-size:.98rem;line-height:1;color:var(--dim)}
 html.simbc .bcr-probrow{display:contents}
-html.simbc .bcr-pc{grid-area:1/1;font-weight:700;font-size:clamp(1.7rem,2.9cqw,2.1rem);line-height:1;color:#cbd6e7;font-variant-numeric:tabular-nums}
+html.simbc .bcr-pc{grid-area:1/1;font-weight:700;font-size:clamp(1.7rem,2.9cqw,2.1rem);line-height:1;color:var(--pm-mut);font-variant-numeric:tabular-nums}
 html.simbc .bcr-pc.bcr-home{grid-area:1/3;justify-self:end}
 html.simbc .bcr-pc.bcr-win{font-weight:800;color:var(--t)}
 html.simbc .bcr-bar{grid-area:2/1/3/4;position:relative;overflow:hidden;height:14px;border-radius:7px;background:var(--ch)}
 html.simbc .bcr-bar i{position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--ca)}
-html.simbc .bcr-bar::after{content:"";position:absolute;inset:0 auto 0 var(--p);width:3px;margin-left:-1.5px;background:#0a1222}
+html.simbc .bcr-bar::after{content:"";position:absolute;inset:0 auto 0 var(--p);width:3px;margin-left:-1.5px;background:var(--pm-panel)}
 
 /* winner, spread, total */
-html.simbc .bcr-cards{display:grid;grid-template-columns:1.45fr 1fr 1.1fr;margin-top:clamp(12px,1.5cqw,17px);border:1px solid var(--ln);border-radius:12px;background:#0f1a2f}
+html.simbc .bcr-cards{display:grid;grid-template-columns:1.45fr 1fr 1.1fr;margin-top:clamp(12px,1.5cqw,17px);border:1px solid var(--ln);border-radius:12px;background:var(--pm-panel2)}
 html.simbc .bcr-card{min-width:0;padding:clamp(9px,1.15cqw,13px) clamp(10px,1.8cqw,18px)}
 html.simbc .bcr-card + .bcr-card{border-left:1px solid var(--ln)}
 html.simbc .bcr-k{display:flex;align-items:center;gap:7px;font-weight:600;font-size:clamp(.92rem,1.5cqw,1.04rem);line-height:1.15;color:var(--dim)}
 html.simbc .bcr-ic{display:inline-grid;flex:none}
 html.simbc .bcr-ic svg{display:block;width:1.2em;height:1.2em}
-html.simbc .bcr-v{margin-top:3px;font-weight:800;font-size:clamp(1.3rem,2.6cqw,1.85rem);line-height:1.15;color:#fff;font-variant-numeric:tabular-nums}
+html.simbc .bcr-v{margin-top:3px;font-weight:800;font-size:clamp(1.3rem,2.6cqw,1.85rem);line-height:1.15;color:var(--pm-ink);font-variant-numeric:tabular-nums}
 html.simbc .bcr-won-away .bcr-pick{--t:var(--ta)}
 html.simbc .bcr-won-home .bcr-pick{--t:var(--th)}
 html.simbc .bcr-pick :is(.bcr-v,.bcr-ic){color:var(--t,#fff)}
@@ -201,10 +201,10 @@ html.simbc .bcr-note{margin-top:1px;font-weight:500;font-size:clamp(.92rem,1.5cq
 /* team line and the way into the box score */
 html.simbc .bcr-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(12px,1.4cqw,16px);margin-top:clamp(12px,1.4cqw,16px)}
 html.simbc .bcr-row > :only-child{grid-column:1/-1}
-html.simbc .bcr-tablebox{min-width:0;overflow:hidden;border:1px solid var(--ln);border-radius:12px;background:#0f1a2f}
+html.simbc .bcr-tablebox{min-width:0;overflow:hidden;border:1px solid var(--ln);border-radius:12px;background:var(--pm-panel2)}
 html.simbc .bcr .bcr-table{width:100%;min-width:0;margin:0;border:0;border-collapse:collapse;background:none;font:inherit;table-layout:auto}
 html.simbc .bcr-table caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-html.simbc .bcr .bcr-table :is(th,td){position:static;width:13%;height:clamp(37px,3.8cqw,43px);padding:0 6px;border:0;background:none;text-align:center;font-family:inherit;font-weight:700;font-size:1.22rem;line-height:1;letter-spacing:0;text-transform:none;color:#f5f8fd;font-variant-numeric:tabular-nums}
+html.simbc .bcr .bcr-table :is(th,td){position:static;width:13%;height:clamp(37px,3.8cqw,43px);padding:0 6px;border:0;background:none;text-align:center;font-family:inherit;font-weight:700;font-size:1.22rem;line-height:1;letter-spacing:0;text-transform:none;color:var(--pm-ink);font-variant-numeric:tabular-nums}
 html.simbc .bcr .bcr-table thead :is(th,td){height:27px;font-size:clamp(.92rem,1.5cqw,1.04rem);font-weight:600;color:var(--dim)}
 html.simbc .bcr .bcr-table th:first-child{width:auto;text-align:left;padding-left:clamp(10px,1.8cqw,18px)}
 html.simbc .bcr .bcr-table tbody :is(th,td){border-top:1px solid var(--ln)}
@@ -212,48 +212,19 @@ html.simbc .bcr .bcr-table tbody th{font-weight:600;font-size:clamp(1.08rem,1.8c
 html.simbc .bcr .bcr-table tr.bcr-win th{font-weight:700;box-shadow:inset 4px 0 0 var(--c)}
 html.simbc .bcr .bcr-table tbody td:nth-child(2){font-weight:800}
 html.simbc .bcr .bcr-table tr.bcr-win td:nth-child(2){color:var(--t)}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .bcr .bcr-table :is(th,td){background:none!important;color:#f5f8fd!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .bcr .bcr-table thead :is(th,td){color:var(--dim)!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .bcr .bcr-table tr.bcr-win td:nth-child(2){color:var(--t)!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .tsx-preview{color:#eaf2fa}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) :is(#result,.tmr-bet){color:#eaf2fa;--ink:#eaf2fa;--muted:#8faecb;--line:rgba(174,198,220,.18);--panel:#0c2138;--bg:#0a0f1a;--text:#eaf2fa;--accent:#38bdf8}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) #result .notecard{color:#cdd8e8!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) #result .tablewrap,html[data-tmr-theme="light"].simbc body:not(#tmr-x) #result tbody td:first-child{background:none!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) #result th{color:#a6b6cf!important;background:#0a1222!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) :is(.tmr-bet,#simConvertPanel) h3{color:#9fb0c6!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .tmr-bet :is(h4,h4 span){color:#eaf2fa!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .tmr-bet :is(label,input){color:#c3d6ea!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .tmr-bet input{background:transparent!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .tmr-bet th{color:#c3d6ea!important;background:#101a2f!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .tmr-bet td{background-color:transparent!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .tmr-bet :is(td,caption,.tb-src){color:#eaf2fa!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .tmr-bet td a:not(.tb-lock){color:#eaf2fa!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .tmr-bet a.tb-lock{color:#f2c14e!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .tmr-take-login a{color:#7fc0ff!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) :is(.bcr,#result,.tmr-bet) :is(td,th,tr){border-color:rgba(174,198,220,.18)!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) #nflWeather h3{color:#9fb0c6!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) #nflWeather label{color:#94a3b8!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) #nflSharePanel .btn{color:#eaf2fa!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) #simConvertPanel a{color:#38bdf8!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) #result small{color:#a6b6cf!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) #simv2PickPanel p{color:#fff!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) .bullpen-team h3{color:#f1f5fa!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) #simcConversionPanel h3{color:#edf2fa!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) #simcConversionPanel p{color:#e8e8f0!important}
-html[data-tmr-theme="light"].simbc body:not(#tmr-x) #simcConversionPanel a.simc-btn{color:#00aeff!important}
 html.simbc .bcr-tn{display:inline-flex;align-items:center;gap:10px}
 html.simbc .bcr-tn .bcr-crest{font-size:26px}
 html.simbc .bcr-tn .bcr-mono{font-size:1rem;height:auto}
 
 /* one button, two weights */
-html.simbc .bcr .bcr-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:auto;max-width:none;min-width:0;min-height:clamp(46px,4.5cqw,50px);margin:0;padding:0 18px;border:1px solid rgba(150,178,220,.3);border-radius:12px;
-  background:#15223b;box-shadow:none;color:#fff;font:700 clamp(1.06rem,1.7cqw,1.16rem)/1.1 Barlow,Inter,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer;transition:background-color .15s,border-color .15s}
-html.simbc .bcr .bcr-btn:hover{background:#1d2e4e;border-color:rgba(170,198,240,.55);filter:none;transform:none}
-html.simbc .bcr .bcr-btn:active{background:#111c31}
-html.simbc .bcr .bcr-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-html.simbc .bcr .bcr-boxlink{padding-inline:clamp(18px,3cqw,30px);border-color:transparent;background:#1767d6;font-size:1.18rem}
-html.simbc .bcr .bcr-boxlink:hover{background:#2277ec;border-color:transparent}
-html.simbc .bcr .bcr-boxlink:active{background:#1259bd}
+html.simbc .bcr .bcr-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:auto;max-width:none;min-width:0;min-height:clamp(46px,4.5cqw,50px);margin:0;padding:0 18px;border:1px solid var(--pm-line2);border-radius:12px;
+  background:var(--pm-panel2);box-shadow:none;color:var(--pm-ink);font:700 clamp(1.06rem,1.7cqw,1.16rem)/1.1 var(--pm-font);letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer;transition:background-color .15s,border-color .15s}
+html.simbc .bcr .bcr-btn:hover{background:var(--pm-panel3);border-color:var(--pm-line2);filter:none;transform:none}
+html.simbc .bcr .bcr-btn:active{background:var(--pm-panel2)}
+html.simbc .bcr .bcr-btn:focus-visible{outline:3px solid var(--pm-brand);outline-offset:2px}
+html.simbc .bcr .bcr-boxlink{padding-inline:clamp(18px,3cqw,30px);border-color:transparent;background:var(--pm-brand);font-size:1.18rem}
+html.simbc .bcr .bcr-boxlink:hover{background:var(--pm-brand-h);border-color:transparent}
+html.simbc .bcr .bcr-boxlink:active{background:var(--pm-brand-a)}
 html.simbc .bcr-boxlink .bcr-ic:last-child svg{width:.9em;height:.9em}
 html.simbc .bcr-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4cqw,16px);margin-top:clamp(12px,1.4cqw,16px)}
 
@@ -274,7 +245,7 @@ html.simbc .bcr-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr
       linear-gradient(270deg,var(--ch) 4px,transparent 4px),
       linear-gradient(90deg,color-mix(in srgb,var(--ca) var(--wa,36%),transparent),transparent 48%),
       linear-gradient(270deg,color-mix(in srgb,var(--ch) var(--wh,36%),transparent),transparent 48%),
-      #0a1222}
+      var(--pm-panel)}
   html.simbc .bcr-mid{grid-column:1/-1;grid-row:1;padding:0 0 8px;font-size:.94rem;line-height:1}
   html.simbc .bcr-mid b{display:inline;margin-left:.28em;font-size:1em;font-weight:700}
   html.simbc .bcr-team{grid-template-columns:auto minmax(0,1fr);gap:8px}
@@ -308,22 +279,22 @@ html.simbc-game[data-bc="mlb"] #resultCard .result-jump-actions #shareResultsBut
 /* ---- result: bands and cards ---- */
 
 /* tabs and sheets: the board's surfaces, type and hairlines */
-html.simbc :is(#result,#boxScorePanel){--ln:rgba(150,178,220,.16);--dim:#a6b6cf}
-html.simbc #result .panel{padding:0 18px 18px;background:#0a1222;border:1px solid rgba(150,178,220,.24);border-radius:16px;margin-top:12px;font-family:Barlow,Inter,system-ui,sans-serif;box-shadow:none}
+html.simbc :is(#result,#boxScorePanel){--ln:var(--pm-line);--dim:var(--pm-mut)}
+html.simbc #result .panel{padding:0 18px 18px;background:var(--pm-panel);border:1px solid var(--pm-line);border-radius:16px;margin-top:12px;font-family:var(--pm-font);box-shadow:none}
 html.simbc #result .panel:not(:has(> .tabs)){padding-top:16px}
 html.simbc #result .tabs{gap:4px;margin:0 -18px 16px;padding:0 10px;border-bottom:1px solid var(--ln);overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
-html.simbc #result .tabs button{flex:0 0 auto;border-radius:0;min-height:50px;padding:12px 12px;background:transparent;border:0;font:600 1.04rem/1 Barlow,Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--dim);transition:color .15s}
-html.simbc #result .tabs button:hover{color:#fff}
-html.simbc #result .tabs button.on{color:#fff;box-shadow:inset 0 -3px 0 #3b8bf0}
+html.simbc #result .tabs button{flex:0 0 auto;border-radius:0;min-height:50px;padding:12px 12px;background:transparent;border:0;font:600 1.04rem/1 var(--pm-font);letter-spacing:0;text-transform:none;color:var(--dim);transition:color .15s}
+html.simbc #result .tabs button:hover{color:var(--pm-ink)}
+html.simbc #result .tabs button.on{color:var(--pm-ink);box-shadow:inset 0 -3px 0 var(--pm-brand)}
 html.simbc #result .tablewrap{background:none;border:0;border-radius:0}
 html.simbc #result .tablewrap table{font-family:inherit}
 html.simbc #result .tablewrap :is(th,td){border-color:var(--ln)}
-html.simbc #result .tablewrap table thead th{background:#0a1222;color:var(--dim);font:600 .92rem/1.15 Barlow,Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+html.simbc #result .tablewrap table thead th{background:var(--pm-panel);color:var(--dim);font:600 .92rem/1.15 var(--pm-font);letter-spacing:0;text-transform:none}
 html.simbc #result .tablewrap tbody td{font-size:1.06rem;line-height:1.3;font-variant-numeric:tabular-nums}
-html.simbc #result .tablewrap.sticky td.name{background:#0a1222}
-html.simbc #result .tablewrap tr.groupsplit td{background:none;border-top:1px solid rgba(150,178,220,.34);font-weight:700;color:#fff}
+html.simbc #result .tablewrap.sticky td.name{background:var(--pm-panel)}
+html.simbc #result .tablewrap tr.groupsplit td{background:none;border-top:1px solid var(--pm-line2);font-weight:700;color:var(--pm-ink)}
 html.simbc #result .teamhead{display:flex;align-items:center;gap:12px;margin:0 0 4px}
-html.simbc #result .teamhead .nm{font:700 1.3rem/1.15 Barlow,Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#fff}
+html.simbc #result .teamhead .nm{font:700 1.3rem/1.15 var(--pm-font);letter-spacing:0;text-transform:none;color:var(--pm-ink)}
 html.simbc #result .tablewrap + .teamhead{margin-top:26px}
 
 /* the projected box score, one section a team (projectedBox, the NFL page and the MLB
@@ -332,23 +303,23 @@ html.simbc #result .tablewrap + .teamhead{margin-top:26px}
 .boxteam[data-side="home"]{--c:var(--ch);--t:var(--th)}
 html.simbc #result .boxsheet{display:grid;grid-template-columns:minmax(0,1fr);gap:26px 36px}
 html.simbc .boxteam{min-width:0}
-html.simbc #result .boxteam .teamhead{margin:0;padding:0 8px 10px 0;border-bottom:3px solid var(--c,#3b8bf0)}
-html.simbc .bxscore{margin:0 0 0 auto;font:800 2.1rem/1 Barlow,Inter,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--dim)}
-html.simbc .bxscore.lead{color:#fff}
+html.simbc #result .boxteam .teamhead{margin:0;padding:0 8px 10px 0;border-bottom:3px solid var(--c,var(--pm-brand))}
+html.simbc .bxscore{margin:0 0 0 auto;font:800 2.1rem/1 var(--pm-font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--dim)}
+html.simbc .bxscore.lead{color:var(--pm-ink)}
 html.simbc #result .boxsheet:not(.boxwide) table{table-layout:fixed;width:100%;min-width:0}
 html.simbc #result .boxsheet :is(th,td){height:42px;padding:4px 8px;text-align:right;white-space:nowrap}
 html.simbc #result .boxsheet :is(th,td):first-child{padding-left:2px;text-align:left}
 html.simbc #result .boxsheet:not(.boxwide) :is(th,td):not(:first-child){width:60px}
-html.simbc #result .boxsheet tbody td:nth-child(2){font-weight:700;color:#fff}
+html.simbc #result .boxsheet tbody td:nth-child(2){font-weight:700;color:var(--pm-ink)}
 html.simbc #result .boxwide tbody td:nth-child(2){font-weight:500;color:var(--dim)}
 html.simbc #result .boxsheet tbody tr > *{background:none}
 html.simbc #result .boxsheet:not(.boxwide) td:first-child{position:static}
 html.simbc #result .boxsheet .tablewrap{margin-bottom:0}
 html.simbc #result .boxsheet > :not(.boxteam){grid-column:1 / -1}
-html.simbc #result .boxsheet tbody tr:not(.groupsplit):hover > *{background:rgba(150,178,220,.06)}
+html.simbc #result .boxsheet tbody tr:not(.groupsplit):hover > *{background:var(--pm-hover)}
 html.simbc .bxp{display:flex;align-items:center;gap:10px;min-width:0}
 html.simbc .bxp > :is(.tsx-hs,.av){flex:none}
-html.simbc .bxn{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#eef3fb}
+html.simbc .bxn{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--pm-ink)}
 html.simbc .bxpos{flex:none;font-size:.86rem;font-weight:500;color:var(--dim)}
 html.simbc #result .boxnote{margin:14px 0 0;font-size:.92rem;line-height:1.4;color:var(--dim)}
 html.simbc .bxsw{display:none}
@@ -359,9 +330,9 @@ html.simbc .bxsw{display:none}
   html.simbc #result .boxwide th:nth-child(2){width:6%}
 }
 @media (max-width:640px){
-  html.simbc .bxsw{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 0 4px;padding:4px;border-radius:14px;background:#142039}
-  html.simbc .bxsw button{display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;margin:0;padding:4px 12px 4px 8px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--dim);font:700 1.02rem/1.1 Barlow,Inter,system-ui,sans-serif;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer}
-  html.simbc .bxsw button[aria-pressed="true"]{background:#24365a;color:#fff}
+  html.simbc .bxsw{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 0 4px;padding:4px;border-radius:14px;background:var(--pm-panel3)}
+  html.simbc .bxsw button{display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;margin:0;padding:4px 12px 4px 8px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--dim);font:700 1.02rem/1.1 var(--pm-font);text-align:left;text-transform:none;letter-spacing:0;cursor:pointer}
+  html.simbc .bxsw button[aria-pressed="true"]{background:var(--pm-panel);color:var(--pm-ink)}
   html.simbc .bxsw .bcr-crest{flex:none;display:inline-grid;place-items:center;width:1em;height:1em;font-size:32px}
   html.simbc .bxsw .bcr-mono{font-size:1rem;width:auto;height:auto}
   html.simbc .bxsw-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -393,16 +364,16 @@ html.simbc .bxsw{display:none}
 
 /* no prose under a result: recap becomes the highlights above; notes shrink to a footnote */
 html.simbc #result .recap{display:none}
-html.simbc #result .disc{margin-top:12px;padding:0;border:0;background:none;font-size:.74rem;line-height:1.35;color:#93a5c0}
+html.simbc #result .disc{margin-top:12px;padding:0;border:0;background:none;font-size:.74rem;line-height:1.35;color:var(--pm-mut)}
 
 /* NFL result */
 html.simbc #result .mh .hl-meta,html.simbc #result .mh .envstrip,html.simbc #result .mh .dim{display:none}
 html.simbc #result .kpis{gap:10px}
 html.simbc #result .panel .kpis{margin-top:20px}
 html.simbc #result .boxsheet > .kpis{margin:0}
-html.simbc #result .kpi{padding:12px;background:#0f1a2f;border:1px solid var(--ln);border-radius:12px;box-shadow:none;text-align:center}
-html.simbc #result .kpi .v{font:800 1.6rem/1.1 Barlow,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
-html.simbc #result .kpi .k{font:600 .94rem/1.2 Barlow,Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--dim)}
+html.simbc #result .kpi{padding:12px;background:var(--pm-panel2);border:1px solid var(--ln);border-radius:12px;box-shadow:none;text-align:center}
+html.simbc #result .kpi .v{font:800 1.6rem/1.1 var(--pm-font);font-variant-numeric:tabular-nums;color:var(--pm-ink)}
+html.simbc #result .kpi .k{font:600 .94rem/1.2 var(--pm-font);letter-spacing:0;text-transform:none;color:var(--dim)}
 html.simbc #result > p.muted,html.simbc #simNextGames,html.simbc #simConvertPanel :is(p.muted,p.dim){display:none}
 html.simbc #result .tabs button[hidden]{display:none}
 /* the two big actions live on the board; the rest stay as a quiet row */
@@ -493,10 +464,10 @@ html.simbc-game[data-bc="mlb"] .simv2-convert > p{margin-inline:auto !important;
 html.simbc-game[data-bc="mlb"] .result-jump-actions{justify-content:center}
 /* what comes after the box score: one panel look, one typeface */
 html.simbc-game .tmr-take-inline{margin:12px 0}
-html.simbc-game .tmr-take-login{margin:0;padding:14px 18px;border:1px solid rgba(150,178,220,.24);border-radius:16px;background:#0a1222;color:#eef3fb;font:600 1rem/1.4 Barlow,Inter,system-ui,sans-serif}
-html.simbc-game .tmr-take-login b{font-weight:500;color:#a9b8cf}
-html.simbc-game .tmr-take-login a{color:#7fc0ff;text-underline-offset:3px}
-html.simbc-game :is(.freshness,.freshness *,.boxsheet .kpi,.boxsheet .kpi *){font-family:Barlow,Inter,system-ui,sans-serif}
+html.simbc-game .tmr-take-login{margin:0;padding:14px 18px;border:1px solid var(--pm-line);border-radius:16px;background:var(--pm-panel);color:var(--pm-ink);font:600 1rem/1.4 var(--pm-font)}
+html.simbc-game .tmr-take-login b{font-weight:500;color:var(--pm-mut)}
+html.simbc-game .tmr-take-login a{color:var(--pm-link);text-underline-offset:3px}
+html.simbc-game :is(.freshness,.freshness *,.boxsheet .kpi,.boxsheet .kpi *){font-family:var(--pm-font)}
 @media (max-width:640px){
   html.simbc-game #result :is(#simPickTeams,#simConvertPanel > div:has(> button + button)),html.simbc-game #simv2ConvertRow{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px !important;margin-top:10px !important}
   html.simbc-game :is(#simConvertPanel,#simv2ConvertRow) button{width:100%;min-width:0;min-height:48px;margin:0;padding:8px;font-size:.98rem;line-height:1.15;white-space:normal}
@@ -504,34 +475,34 @@ html.simbc-game :is(.freshness,.freshness *,.boxsheet .kpi,.boxsheet .kpi *){fon
 html.simbc .bc-stage .bc-run :is(#runBtn,#featBtn,#runSimulationButton){background:var(--bc-grad) !important;color:#04121f !important;border:0 !important}
 /* MLB box score: same sheet as the other three sports. The first rule keeps the page's
    older stylesheets out; everything after it names the panel twice to come last. */
-html.simbc-game[data-bc="mlb"] #boxScorePanel{--simux-bg:#0a1222;margin-top:12px;padding:16px 18px 18px;background:#0a1222 !important;border:1px solid rgba(150,178,220,.24) !important;border-radius:16px;color:#eef3fb !important;font-family:Barlow,Inter,system-ui,sans-serif;box-shadow:none !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel{--simux-bg:var(--pm-panel);margin-top:12px;padding:16px 18px 18px;background:var(--pm-panel) !important;border:1px solid var(--pm-line) !important;border-radius:16px;color:var(--pm-ink) !important;font-family:var(--pm-font);box-shadow:none !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel :is(div,section,article,table,thead,tbody,tr,td,th,ul,li,h3,h4,h5,p,strong,small,span:not(.team-logo-mark):not(.team-logo-fallback)){background-color:transparent !important;background-image:none !important;border-color:var(--ln) !important;color:inherit !important;box-shadow:none !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel :is(#boxScoreSummary,.box-score-heading .sim-label,#boxScoreTitle,.box-score-heading > div:first-child small,.bx-hs,#playerBoxScoreContent > p,#playerBoxScoreContent > h4,.boxteam > p,.bx-arms .team-box-header,.tbl-x){display:none !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .box-score-heading{display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 18px;padding:0 0 14px;border:0 !important;border-bottom:1px solid var(--ln) !important}
-html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .box-score-heading h2{display:block;margin:0;-webkit-text-fill-color:#fff !important;opacity:1 !important;font:700 1.3rem/1.15 Barlow,Inter,system-ui,sans-serif !important;letter-spacing:0;text-transform:none;color:#fff !important}
-html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel :is(#copyBoxScoreButton,#saveBoxScoreButton){font:600 .96rem/1.1 Barlow,Inter,system-ui,sans-serif !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .box-score-heading h2{display:block;margin:0;-webkit-text-fill-color:var(--pm-ink) !important;opacity:1 !important;font:700 1.3rem/1.15 var(--pm-font) !important;letter-spacing:0;text-transform:none;color:var(--pm-ink) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel :is(#copyBoxScoreButton,#saveBoxScoreButton){font:600 .96rem/1.1 var(--pm-font) !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel #playerBoxScoreContent{display:grid;grid-template-columns:minmax(0,1fr);gap:22px 36px}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel #playerBoxScoreContent > :not(.boxteam){grid-column:1 / -1}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .boxteam{display:block;min-width:0;margin:0;padding:0;border:0 !important;border-radius:0;overflow:visible}
-html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .team-box-header{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:1px 12px;margin:0;padding:0 8px 10px 0;border:0 !important;border-bottom:3px solid var(--c,#3b8bf0) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .team-box-header{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:1px 12px;margin:0;padding:0 8px 10px 0;border:0 !important;border-bottom:3px solid var(--c,var(--pm-brand)) !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-team-logo{grid-row:1 / span 2;display:grid;place-items:center;width:34px;height:34px;min-width:0;margin:0;padding:0;border:0 !important;background:none !important;box-shadow:none !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-team-logo img{width:34px;height:34px;object-fit:contain}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bxscore{grid-column:3;grid-row:1 / span 2}
-html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .team-box-label{grid-column:2;margin:0;font:700 1.3rem/1.15 Barlow,Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#fff !important}
-html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .lineup-status-chip{grid-column:2;display:block;max-width:100%;margin:0;padding:0;white-space:normal;border:0 !important;font:500 .9rem/1.2 Barlow,Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--dim) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .team-box-label{grid-column:2;margin:0;font:700 1.3rem/1.15 var(--pm-font);letter-spacing:0;text-transform:none;color:var(--pm-ink) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .lineup-status-chip{grid-column:2;display:block;max-width:100%;margin:0;padding:0;white-space:normal;border:0 !important;font:500 .9rem/1.2 var(--pm-font);letter-spacing:0;text-transform:none;color:var(--dim) !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bxscore{color:var(--dim) !important}
-html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bxscore.lead{color:#fff !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bxscore.lead{color:var(--pm-ink) !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-table-wrap{margin:0;padding:0;border:0 !important;border-radius:0}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table{table-layout:fixed;width:100%;min-width:0 !important;font-family:inherit;border-collapse:collapse}
-html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table :is(td,th){width:42px;min-width:0 !important;height:42px;padding:4px 6px !important;border:0 !important;border-bottom:1px solid var(--ln) !important;font:500 1.06rem/1.3 Barlow,Inter,system-ui,sans-serif !important;letter-spacing:0 !important;text-transform:none !important;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table :is(td,th){width:42px;min-width:0 !important;height:42px;padding:4px 6px !important;border:0 !important;border-bottom:1px solid var(--ln) !important;font:500 1.06rem/1.3 var(--pm-font) !important;letter-spacing:0 !important;text-transform:none !important;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table :is(td,th):first-child{position:static !important;width:auto;max-width:none;padding-left:2px !important;text-align:left;overflow:hidden;text-overflow:ellipsis}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table thead th{font-weight:600 !important;font-size:.92rem !important;color:var(--dim) !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table tbody th{font-weight:600 !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table :is(.bx-pos,.bx-slot){font-size:.86rem;font-weight:500;color:var(--dim) !important}
-html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table tr:not(.totals-row):hover > *{background-color:rgba(150,178,220,.06) !important}
-html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table .totals-row > *{border-top:1px solid rgba(150,178,220,.34) !important;font-weight:700 !important;color:#fff !important}
-html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bxsw{background-color:#142039 !important}
-html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bxsw button[aria-pressed="true"]{background-color:#24365a !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table tr:not(.totals-row):hover > *{background-color:var(--pm-hover) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .player-box-table .totals-row > *{border-top:1px solid var(--pm-line2) !important;font-weight:700 !important;color:var(--pm-ink) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bxsw{background-color:var(--pm-panel3) !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bxsw button[aria-pressed="true"]{background-color:var(--pm-panel) !important}
 @media (min-width:1000px){
   html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel #playerBoxScoreContent{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -624,3 +595,148 @@ html.simbc .tsb h1,html.simbc main .tsb h1{font:italic 800 clamp(1.9rem,4.2vw,3.
 html.simbc .tsb h1 em{font-style:italic;background:linear-gradient(180deg,#ffdf7e,#f5c84c 60%,#d99a1e);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:.06em}
 html.simbc .tsb-sub{margin:0;max-width:60ch;color:#dbe6f7;font-size:clamp(14px,1.2vw,17px);line-height:1.5}
 @media (max-width:640px){html.simbc .tsb{padding:18px 14px 16px;border-radius:18px;margin-bottom:14px}html.simbc .tsb-kicker{font-size:11px;padding:6px 11px}}
+
+/* SIM_PREMIUM_20261208: results, box scores and saved runs on TMR's own surfaces.
+   Panels, ink, hairlines and brand come from the site theme; team colours are accents only. */
+html.simbc{--pm-scheme:dark;--pm-panel:#0C2138;--pm-panel2:#0A1B2D;--pm-panel3:#143453;--pm-ink:#EAF2FA;--pm-ink2:#C3D8EC;--pm-mut:#8FAECB;
+  --pm-line:rgba(174,198,220,.18);--pm-line2:rgba(174,198,220,.30);--pm-hover:rgba(174,198,220,.06);--pm-zebra:rgba(174,198,220,.045);
+  --pm-brand:#1D7FE8;--pm-brand-h:#2F8EF2;--pm-brand-a:#176DCB;--pm-link:#7FB6FF;--pm-font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --pm-disp:"Barlow Condensed",Inter,system-ui,sans-serif;--pm-shadow:0 10px 28px rgba(0,0,0,.28)}
+html[data-tmr-theme="light"].simbc{--pm-scheme:light;--pm-panel:#FFFFFF;--pm-panel2:#F7F9FC;--pm-panel3:#EEF3F8;--pm-ink:#07182A;--pm-ink2:#22374D;--pm-mut:#566C83;
+  --pm-line:#D6E0EB;--pm-line2:#B7C8DA;--pm-hover:#F1F5FA;--pm-zebra:#F7F9FC;--pm-brand:#0B5FCC;--pm-brand-h:#0A54B5;--pm-brand-a:#094A9F;--pm-link:#0B5FCC;
+  --pm-shadow:0 1px 2px rgba(7,24,42,.06),0 8px 24px rgba(7,24,42,.07)}
+html.simbc body .bcr{border-radius:12px}
+html.simbc body .bcr-head{background:var(--pm-panel);font-size:.86rem}
+html.simbc body .bcr-head .bcr-eng,html.simbc body .bcr-head small{font-size:.78rem;font-weight:500;color:var(--pm-mut);opacity:.85}
+/* one scoreboard: neutral panel, a thin split strip in the two team colours */
+html.simbc body .bcr-score,html.simbc body .bcr .bcr-score{background:linear-gradient(90deg,var(--ca) 50%,var(--ch) 50%) top/100% 3px no-repeat,var(--pm-panel)}
+html.simbc body .bcr-tile{position:relative;background:none;border-radius:0;font-family:var(--pm-disp);font-weight:700;letter-spacing:-.01em;color:var(--pm-mut)}
+html.simbc body .bcr-win .bcr-tile{background:none;color:var(--pm-ink)}
+html.simbc body .bcr-win .bcr-tile::after{content:"";position:absolute;left:50%;bottom:4px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--c)}
+html.simbc body .bcr-nick{font-family:var(--pm-disp);font-weight:700;letter-spacing:.005em}
+html.simbc body .bcr-mid{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pm-mut)}
+html.simbc body .bcr-pc.bcr-win,html.simbc body .bcr-pick :is(.bcr-v,.bcr-ic){color:var(--pm-ink)}
+html.simbc body .bcr-bar{height:8px;border-radius:4px}
+html.simbc body .bcr-cards,html.simbc body .bcr-tablebox{border-radius:8px}
+html.simbc body .bcr .bcr-btn{border-radius:8px}
+html.simbc body .bcr .bcr-boxlink,html.simbc body .bcr .bcr-boxlink :is(span,.bcr-ic){color:#fff}
+html.simbc body .bcr .bcr-table tbody tr:nth-child(even) :is(th,td){background:var(--pm-zebra)}
+html.simbc body .bcr .bcr-table tr.bcr-win th{box-shadow:inset 3px 0 0 var(--c)}
+html.simbc body .bcr .bcr-table tr.bcr-win td:nth-child(2){color:var(--pm-ink)}
+/* sheets */
+html.simbc body #result .panel{border-radius:12px;box-shadow:var(--pm-shadow)}
+html.simbc body #result .tablewrap tbody tr:nth-child(even) td{background:var(--pm-zebra)}
+html.simbc body #result .tablewrap tbody tr:hover td{background:var(--pm-hover)}
+html.simbc body #result .tablewrap tbody td{font-size:1.08rem;color:var(--pm-ink)}
+html.simbc body #result .tablewrap table thead th{font-size:.84rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+html.simbc body #result .tablewrap.sticky tbody tr:nth-child(even) td.name{background:color-mix(in srgb,var(--pm-ink) 3%,var(--pm-panel))}
+/* saved run: same surfaces, one scoreboard */
+html.simbc-run body .sa-head{background:var(--pm-panel);border:1px solid var(--pm-line);border-radius:12px;box-shadow:var(--pm-shadow)}
+html.simbc-run body .sa-head h1,html.simbc-run body .sa-head .sa-sub{color:var(--pm-ink)}
+html.simbc-run body .sa-head h1{font-family:var(--pm-disp);font-weight:700;text-transform:none;letter-spacing:0}
+html.simbc-run body .sa-head .sa-kick,html.simbc-run body .sa-head .sa-sub a{color:var(--pm-link)}
+html.simbc-run body .sa-scoreline{grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--pm-line);border-radius:12px;overflow:hidden;background:var(--pm-panel)}
+html.simbc-run body .sa-team-row{grid-template-columns:56px minmax(0,1fr) auto;gap:14px;padding:18px 20px;border:0;border-radius:0}
+html.simbc-run body .sa-team-row + .sa-team-row{border-left:1px solid var(--pm-line)}
+html.simbc-run body .sa-team-row .sa-team-name{font-family:var(--pm-disp);font-weight:700;text-transform:none}
+html.simbc-run body .sa-team-row .sa-team-score{position:relative;font-family:var(--pm-disp);font-weight:700}
+html.simbc-run body .sa-team-row.is-winner .sa-team-score::after{content:"";position:absolute;left:50%;bottom:-6px;width:28px;height:4px;margin-left:-14px;border-radius:2px;background:var(--pm-brand)}
+html.simbc-run body .sa-table{font-size:15px}
+html.simbc-run body .sa-table :is(th,td){padding:11px 14px;color:var(--pm-ink)}
+html.simbc-run body .sa-table thead th{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--pm-mut)}
+html.simbc-run body .sa-table tbody tr:nth-child(even) td{background:var(--pm-zebra)}
+@media (max-width:640px){
+  html.simbc-run body .sa-scoreline{grid-template-columns:1fr}
+  html.simbc-run body .sa-team-row + .sa-team-row{border-left:0;border-top:1px solid var(--pm-line)}
+  html.simbc-run body .sa-team-row{grid-template-columns:44px minmax(0,1fr) auto;padding:14px 16px}
+  html.simbc-run body .sa-team-row :is(img,.sa-team-logo){width:44px;height:44px}
+}
+/* the arena and bettor panels inside the result read the same theme tokens */
+html.simbc body :is(#result,.tmr-bet,#simConvertPanel,#nflWeather,#nflSharePanel,#simv2PickPanel,.bullpen-team,#simcConversionPanel,.tmr-take-login,#boxScorePanel){
+  --bg:var(--pm-panel);--bg2:var(--pm-panel2);--card:var(--pm-panel);--line:var(--pm-line);--ink:var(--pm-ink);--mut:var(--pm-mut);--muted:var(--pm-mut);
+  --panel:var(--pm-panel);--text:var(--pm-ink);--accent:var(--pm-link)}
+/* light mode: the shell and the arena take the site's light surfaces */
+html[data-tmr-theme="light"].simbc{--bc-bg:#F4F7FB;--bc-panel:#FFFFFF;--bc-panel2:#F7F9FC;--bc-line:#D6E0EB;--bc-ink:#07182A;--bc-mut:#566C83;
+  --bg:#F4F7FB;--bg2:#F7F9FC;--card:#FFFFFF;--line:#D6E0EB;--ink:#07182A;--mut:#566C83;--dim:#566C83;--accent:#0B5FCC}
+html[data-tmr-theme="light"].simbc body{background:#F4F7FB}
+html[data-tmr-theme="light"].simbc .bc-fold{background:#FFFFFF}
+/* the photo hero and the matchup stage stay broadcast dark in both themes */
+html[data-tmr-theme="light"].simbc :is(.tsb,.bc-stage){--bc-panel:rgba(16,30,58,.72);--bc-panel2:#0d1a33;--bc-line:rgba(130,175,240,.18);--bc-ink:#f4f8ff;--bc-mut:#a9bbd6;
+  --ink:#e8eef7;--mut:#94a3b8;--dim:#9aabc2;--line:#1f2b40;--card:#111a2b;--bg:#0a0f1a;--bg2:#0e1524;--accent:#38bdf8}
+html.simbc body #simConvertPanel .btn{background:var(--pm-brand)!important;border-color:var(--pm-brand)!important;color:#fff!important}
+html[data-tmr-theme="light"].simbc body .tmr-bet .tb-badge{color:#0B5FCC}
+html[data-tmr-theme="light"].simbc body .sa-root :is(.sa-metric-label,.sa-metric-value,.sa-feed-cta){color:#0B5FCC}
+html[data-tmr-theme="light"].simbc body .bc-fold .tmr-blpx{color:#566C83!important}
+html.simbc:not([data-tmr-theme="light"]) body .bc-fold .tmrlh-related{--tmrlh-fg:#C3D8EC;--tmrlh-muted:#8FAECB;--tmrlh-link:#7FB6FF;--tmrlh-link-hover:#B5D4FF;--tmrlh-line:rgba(174,198,220,.30);--tmrlh-surface:#0C2138}
+html[data-tmr-theme="light"].simbc body #result .pill.warn{color:#8A5A00;background:#FFF6E0;border-color:#F2D58A}
+html[data-tmr-theme="light"].simbc body span.badge[style*="background"]:not([style*="color: rgb(17, 17, 17)"]):not([style*="#111"]),html[data-tmr-theme="light"].simbc body #nflWeather .btn{color:#fff!important}
+html[data-tmr-theme="light"].simbc body .seo .acc :is(th,td){color:#22374D}
+html[data-tmr-theme="light"].simbc body .seo .acc-prov b{color:#8A5A00}
+html[data-tmr-theme="light"].simbc body #nflResultCard{--good:#047857}
+/* MLB light mode: projection, probability, conversion panel and about copy take light ink */
+html[data-tmr-theme="light"].simbc body :is(#projectionShell,#probabilityLab) :is(.projection-value,strong,span){color:#07182A}
+html[data-tmr-theme="light"].simbc body .sim-shell>nav :is(a,span){color:#566C83}
+html[data-tmr-theme="light"].simbc body #simcConversionPanel.simc-panel{background:#FFFFFF!important;border-color:#D6E0EB!important;color:#07182A}
+html[data-tmr-theme="light"].simbc body #simcConversionPanel :is(h3,p){color:#07182A}
+html[data-tmr-theme="light"].simbc body #simcConversionPanel a:not(.simc-btn){color:#0B5FCC}
+html[data-tmr-theme="light"].simbc body #simcConversionPanel a.simc-btn{background:var(--pm-brand,#0B5FCC);color:#fff}
+html[data-tmr-theme="light"].simbc body .bc-fold :is(.tmr-gfx,.tmr-mlbx,.tmr-simarchive,.tmr-nflsimx):is(p,li,span),html[data-tmr-theme="light"].simbc body .bc-fold :is(.tmr-gfx,.tmr-mlbx,.tmr-simarchive,.tmr-nflsimx) :is(p,li,span){color:#566C83!important}
+html.simbc:not([data-tmr-theme="light"]) body .sa-root :is(.sa-embed-head h2,.sa-panel-head h2){color:#EAF2FA}
+
+/* MLB light mode: legacy pitching, notes and settings panels take site ink */
+html[data-tmr-theme="light"].simbc body .sim-shell :is(.sim-panel-heading h2,.simv2-convert h2,.bp-name,.input-summary strong,.bullpen-subhead){color:#07182A}
+html[data-tmr-theme="light"].simbc body .sim-shell :is(.bp-num,.bp-num.era-mid){color:#22374D}
+html[data-tmr-theme="light"].simbc body .sim-shell .bp-num.era-good{color:#047857}
+html[data-tmr-theme="light"].simbc body .sim-shell .bp-num.era-high{color:#B45309}
+html[data-tmr-theme="light"].simbc body .sim-shell :is(.bp-row>span:not([class]),.bp-count,.bp-info,.bp-nostat,.bp-num.era-na,.bullpen-meta,.bp-chip,.bullpen-methodology p,.comparison-bar strong,.input-summary span,.sim-field>span,.sim-count-field>span,.sim-toggle button){color:#566C83}
+html[data-tmr-theme="light"].simbc body .sim-shell :is(.bp-hand,.bullpen-methodology summary){color:#0F766E}
+html[data-tmr-theme="light"].simbc body .sim-shell .bullpen-tag-projected{color:#8A5A00}
+html[data-tmr-theme="light"].simbc body .sim-shell .team-picker-card .team-side{color:#0B5FCC}
+html[data-tmr-theme="light"].simbc body .sim-shell .sim-toggle button.active{color:#fff;background:#0B5FCC}
+html[data-tmr-theme="light"].simbc body .sim-shell .sim-actions .sim-button.secondary{color:#0B5FCC}
+html[data-tmr-theme="light"].simbc body .sim-shell #simcConversionPanel .simc-secondary .simc-btn.secondary{background:#FFFFFF!important;color:#0B5FCC!important;border-color:#B9CCE3!important}
+html[data-tmr-theme="light"].simbc body .bc-about div[style*="background"],html[data-tmr-theme="light"].simbc body .bc-about :is(.tmr-gfx,.tmr-mlbx,.tmr-simarchive,.tmr-nflsimx){background:#FFFFFF!important;border-color:#D6E0EB!important}
+html[data-tmr-theme="light"].simbc body #bullpenPanel :is(.bp-name,.bullpen-subhead,.bp-row){color:#07182A}
+html[data-tmr-theme="light"].simbc body #bullpenPanel :is(.bp-num,.bp-num.era-mid){color:#22374D}
+html[data-tmr-theme="light"].simbc body #bullpenPanel .bp-num.era-good{color:#047857}
+html[data-tmr-theme="light"].simbc body #bullpenPanel .bp-num.era-high{color:#B45309}
+html[data-tmr-theme="light"].simbc body #bullpenPanel :is(.bp-count,.bp-info,.bp-nostat,.bp-num.era-na,.bullpen-meta,.bp-chip,.bp-cols,.bp-row>span:not([class]),.bullpen-methodology p){color:#566C83}
+html[data-tmr-theme="light"].simbc body #bullpenPanel :is(.bp-hand,.bullpen-hand,.bullpen-methodology summary){color:#0F766E;border-color:rgba(15,118,110,.35)}
+html[data-tmr-theme="light"].simbc body #bullpenPanel .bullpen-tag-projected{color:#8A5A00;background:#FFF6E0;border-color:#F2D58A}
+html[data-tmr-theme="light"].simbc body #bullpenPanel .bullpen-tag-confirmed{color:#047857;background:#E7F7EF;border-color:#9AD9B9}
+html[data-tmr-theme="light"].simbc body #bullpenPanel .bullpen-list .bp-row:nth-child(even){background:#F4F7FB}
+html[data-tmr-theme="light"].simbc body #bullpenPanel :is(.bullpen-subhead,.bp-chip){border-color:#D6E0EB}
+html[data-tmr-theme="light"].simbc body .sim-shell nav:not([class])>span{color:#22374D!important}
+html[data-tmr-theme="light"].simbc body .sim-shell :is(.probability-lab,.comparison-card,.input-summary div){background:#F7F9FC;border-color:#D6E0EB}
+html[data-tmr-theme="light"].simbc body .sim-shell :is(#awayPitcherSelect,#homePitcherSelect,.starter-select),html[data-tmr-theme="light"].simbc body .sim-shell :is(#awayPitcherSelect,#homePitcherSelect) option{background-color:#FFFFFF!important;color:#07182A!important;border-color:#B9CCE3!important}
+html[data-tmr-theme="light"] body .sa-root:not(.sa-force-dark) .sa-chip.is-brand{color:#0B5FCC}
+/* stat tables: one visible zebra in light mode, sticky first column included */
+html[data-tmr-theme="light"].simbc body :is(.sa-table,.bcr-table,#result .tablewrap table,.player-box-table,#boxScorePanel table) tbody tr:nth-child(even) :is(td,th){background:#F4F7FB!important}
+html[data-tmr-theme="light"].simbc body :is(.sa-table,.bcr-table,#result .tablewrap table,.player-box-table,#boxScorePanel table) tbody tr:nth-child(odd) :is(td,th){background:#FFFFFF!important}
+@media (min-width:760px){html.simbc:not([data-tmr-theme="light"]) body .sa-table tbody tr:nth-child(odd) td:first-child,html.simbc:not([data-tmr-theme="light"]) body .sa-table thead th:first-child{background:transparent}}
+/* Dark theme: a tmr-ds host without tmr-ds--dark is read as light by the archive sheet, so a
+   force-dark embed came out white on the dark sim page. Restore the dark ramp there. */
+html.simbc:not([data-tmr-theme="light"]) body.tmr-ds .sa-root.sa-force-dark{
+  --page:#061321;--panel:#0C2138;--panel-2:#0A1B2D;--panel-3:#143453;
+  --ink:#EAF2FA;--ink-2:#C3D8EC;--muted:#8FAECB;
+  --line:rgba(174,198,220,.18);--line-2:rgba(174,198,220,.30);--edge:rgba(174,198,220,.16);
+  --brand:#1D7FE8;--brand-dk:#8CC0FF;--brand-lt:#1D7FE8;--green:#3FD08A;
+}
+html.simbc:not([data-tmr-theme="light"]) body.tmr-ds .sa-root.sa-force-dark .sa-panel-head :is(h2,h3){color:#EAF2FA}
+html.simbc:not([data-tmr-theme="light"]) body.tmr-ds .sa-root.sa-force-dark .sa-metric.is-accent :is(.sa-metric-label,.sa-metric-value){color:#7FB6FF}
+html.simbc:not([data-tmr-theme="light"]) body.tmr-ds .sa-root.sa-force-dark .sa-feed-cta{color:#8CC0FF}
+html.simbc:not([data-tmr-theme="light"]) body.tmr-ds :is(.sim-panel,.sim-panel-heading) :is(h2,h3){color:#EAF2FA}
+html[data-tmr-theme="light"].simbc body .bc-about details[style*="background"]{background:#FFFFFF!important;border-color:#D6E0EB!important;color:#2C3E55!important}
+html[data-tmr-theme="light"].simbc body .bc-about :is(.sim-seo-content,section[style*="background"]){color:#2C3E55!important}
+html[data-tmr-theme="light"].simbc body .bc-about :is(.sim-seo-content,section[style*="background"]) [style*="background"]{background:#FFFFFF!important;border-color:#D6E0EB!important}
+html[data-tmr-theme="light"].simbc body .bc-about :is(.sim-seo-content,section[style*="background"]) :is(h2,h3,h4,summary,strong,b){color:#07182A!important}
+html[data-tmr-theme="light"].simbc body .bc-about :is(.sim-seo-content,section[style*="background"]) :is(p,li,dd,span){color:#2C3E55!important}
+html[data-tmr-theme="light"].simbc body .bc-about :is(.sim-seo-content,section[style*="background"]) a{color:#0B4FA8!important}
+html[data-tmr-theme="light"].simbc body .bc-about section[style*="background"]{background:#FFFFFF!important;border-color:#D6E0EB!important}
+html[data-tmr-theme="light"].simbc body .bc-about section[style*="background"] div[style*="#ffd700" i],html[data-tmr-theme="light"].simbc body .bc-about section[style*="background"] div[style*="255, 215, 0"]{color:#8A6A00!important}
+/* Crest variants: dark-background mark in dark theme, normal mark in light theme. */
+html:not([data-tmr-theme="light"]) img.bcr-crest-l{display:none!important}
+html[data-tmr-theme="light"] img.bcr-crest-d{display:none!important}
+/* Saved run box score: each team table opens with a real section heading, spaced from the one before. */
+html.simbc body .sa-root .sa-panel-body > div > .sa-stat-label{font-family:inherit;font-size:14px!important;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);margin:22px 0 8px;padding-left:10px;border-left:3px solid var(--brand)}
+html.simbc .sa-root .sa-panel-body > div:first-child > .sa-stat-label{margin-top:4px}

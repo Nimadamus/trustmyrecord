@@ -391,22 +391,31 @@
     s.innerHTML = '<svg viewBox="0 0 24 24" focusable="false">' + ICON[name] + '</svg>';
     return s;
   }
-  /* The version drawn for dark backgrounds, then the normal mark, then the letters. */
+  /* Two marks: the version drawn for dark backgrounds and the normal one. CSS shows the one that
+     suits the current theme, so a light/dark switch never leaves a white crest on a white card.
+     A mark that fails falls back to the other; with neither, the letters. */
   function crestOf(t) {
     var w = el('span', 'bcr-crest');
-    var urls = [];
-    if (t.logo) {
-      var dark = String(t.logo).replace('/500/', '/500-dark/');
-      if (dark !== t.logo) urls.push(dark);
-      urls.push(t.logo);
-    }
     function letters() { w.textContent = t.abbr || nick(t.name).slice(0, 3).toUpperCase(); w.classList.add('bcr-mono'); }
-    if (!urls.length) { letters(); return w; }
-    var i = new global.Image();
-    i.alt = '';
-    i.onerror = function () { if (urls.length) i.src = urls.shift(); else letters(); };
-    i.src = urls.shift();
-    w.appendChild(i);
+    if (!t.logo) { letters(); return w; }
+    var normal = String(t.logo);
+    var dark = normal.replace('/500/', '/500-dark/');
+    var failed = 0;
+    function add(cls, url, alt) {
+      var i = new global.Image();
+      i.alt = '';
+      i.className = cls;
+      i.onerror = function () {
+        if (url !== alt) { url = alt; i.src = alt; return; }
+        failed += 1;
+        i.remove();
+        if (failed >= 2) letters();
+      };
+      i.src = url;
+      w.appendChild(i);
+    }
+    add('bcr-crest-d', dark, normal);
+    add('bcr-crest-l', normal, dark);
     return w;
   }
   function button(cls, ic, text, act, tail) {
@@ -590,6 +599,8 @@
 
     var line = el('div', 'bcr-row');
     var cols = (o.cols || []).filter(function (x) { return x.away != null && x.home != null && x.away !== '' && x.home !== ''; });
+    /* the scoreboard already shows the score: the line below carries only the other totals */
+    if (scored && cols.length && String(cols[0].away) === String(one.away) && String(cols[0].home) === String(one.home)) cols = cols.slice(1);
     if (cols.length) {
       var table = el('table', 'bcr-table');
       table.appendChild(el('caption', '', 'Projected team totals'));
@@ -1218,6 +1229,30 @@
 
   var KEEP_GAME = '.simcrumb,.hero,.setup,#simStatus,#result,#featured,#boardAimNote,#games,nav,[aria-label="Breadcrumb"]';
 
+  /* Box score team marks come from the engine page in the normal colours only, so a navy crest
+     (Tampa Bay, Yankees) vanished on the dark card. Each one gets a sibling drawn for dark
+     backgrounds; the bcr-crest-l / bcr-crest-d rules show the one that suits the theme. */
+  var BOX_CREST = '.team-box-header .team-logo-mark img,.boxteam .team-logo-mark img,.sa-team-logo img';
+  function pairCrest(img) {
+    if (img._bcPair || img.classList.contains('bcr-crest-d')) return;
+    img._bcPair = true;
+    var src = img.getAttribute('src') || '';
+    if (src.indexOf('/500/') < 0) return;
+    var d = img.cloneNode(false);
+    d._bcPair = true;
+    d.removeAttribute('onerror');
+    d.className = 'bcr-crest-d';
+    d.onerror = function () { if (d.parentNode) d.parentNode.removeChild(d); img.classList.remove('bcr-crest-l'); };
+    d.src = src.replace('/500/', '/500-dark/');
+    img.classList.add('bcr-crest-l');
+    img.parentNode.insertBefore(d, img);
+  }
+  function pairBoxCrests() {
+    var scan = function () { $$(BOX_CREST).forEach(pairCrest); };
+    scan();
+    new global.MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  }
+
   function boot() {
     try {
       if (root.classList.contains('simbc-game')) {
@@ -1263,6 +1298,7 @@
         bootRun();
       }
       titleBar();
+      if (root.classList.contains('simbc-game') || root.classList.contains('simbc-run')) pairBoxCrests();
     } finally {
       ready();
     }
