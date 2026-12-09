@@ -11,7 +11,7 @@ name: Simulator Data Health
 
 on:
   schedule:
-    - cron: '45 */3 * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -57,6 +57,28 @@ jobs:
                   out.append("%s data is %s (%sh old)" % (k.upper(), s.get("freshness"), s.get("data_age_hours")))
               if (s.get("consecutive_failures") or 0) > 0:
                   out.append("%s refresh failed %sx: %s" % (k.upper(), s.get("consecutive_failures"), s.get("last_error")))
+          # DATA_FRESHNESS_20261209: per-source budgets (injury report 15 min, goalies, MLB/NFL feeds) from the API's
+          # /api/data/freshness, plus the MLB projected-lineup file age. Before the endpoint is deployed it 404s and is skipped.
+          import urllib.request, datetime
+          try:
+              f = json.load(urllib.request.urlopen("https://api.trustmyrecord.com/api/data/freshness", timeout=60))
+              for r in f.get("sources", []):
+                  if r.get("state") != "ok":
+                      out.append("%s %s is %s (%s min since last success, allowed %s)" % (r["sport"].upper(), r["id"], r["state"], r.get("age_min"), r.get("stale_after_min")))
+          except urllib.error.HTTPError as e:
+              if e.code != 404: out.append("roster status data freshness endpoint error %s" % e.code)
+          except Exception as e:
+              out.append("roster status data freshness endpoint did not answer: %s" % e)
+          try:
+              t = datetime.date.today()
+              if datetime.date(t.year, 3, 25) <= t <= datetime.date(t.year, 10, 31):
+                  pl = json.load(urllib.request.urlopen("https://trustmyrecord.com/static/data/mlb-projected-lineups.json", timeout=60))
+                  age = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(pl["generated"].replace("Z", "+00:00"))).total_seconds() / 3600
+                  if age > 8: out.append("MLB projected lineups file is %.0fh old (engine falls back to usual lineups)" % age)
+          except urllib.error.HTTPError as e:
+              if e.code == 404 and (datetime.date.today().month in range(4, 11)): out.append("MLB projected lineups file missing in season")
+          except Exception as e:
+              out.append("MLB projected lineups file unreadable: %s" % e)
           print("\n".join(out))
           PY
           python3 check.py > problems.txt

@@ -7,8 +7,7 @@ name: MLB Projected Lineups
 
 on:
   schedule:
-    - cron: '30 16 * * *'
-    - cron: '30 19 * * *'
+    - cron: '30 14,16,18,20,22 * * *'   # every 2h through the day (7:30 AM to 3:30 PM PDT); confirmed lineups are read live by the engine
   workflow_dispatch:
 
 permissions:
