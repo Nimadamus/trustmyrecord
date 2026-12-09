@@ -276,6 +276,25 @@ function assertCleanProjectedLineups(html, label) {
   });
 }
 
+// MLB_ESPN_BOX_20261209: the played box lists the nine starters of each side in batting order
+// (rows without the bx-sub class), then substitutes indented under the man they replaced.
+function assertCleanPlayedLineups(html, label) {
+  const hitting = html.slice(0, html.indexOf('bx-arms'));
+  const tables = hitting.split('bx-bat-table').slice(1);
+  assert.strictEqual(tables.length, 2, label + ' renders two hitting tables');
+  tables.forEach((table, index) => {
+    const who = label + ' team ' + (index + 1);
+    const starters = [...table.matchAll(/<tr><th scope="row"><span class="bx-pname">([^<]+)<\/span> <span class="bx-pos">([A-Z0-9-]+)<\/span>/g)]
+      .map((m) => ({ name: m[1].trim(), position: m[2] }));
+    assert.strictEqual(starters.length, 9, who + ' has nine starting hitters (got ' + starters.length + ')');
+    starters.forEach((row) => {
+      assert(row.name && !/\(|\)|slot|Slot|modeled/.test(row.name), who + ' batting slot uses a real name: ' + row.name);
+      assert(!/^(P|SP|RP|CP)$/.test(row.position), who + ' does not bat a pitcher: ' + row.name);
+    });
+    assert.strictEqual(new Set(starters.map((row) => row.name)).size, 9, who + ' does not repeat a starter');
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Deterministic pitcher-decision rules.
 //
@@ -437,21 +456,30 @@ function assertDecisionRules(simulator) {
     assert(/PROJECTED/.test(elements.boxScoreMatchupCard.innerHTML) && !/FINAL/.test(elements.boxScoreMatchupCard.innerHTML), mode + ' scoreboard card is the projection');
     assert(/not official MLB stats/.test(elements.boxScoreMatchupCard.innerHTML), mode + ' renders honest projection label');
     assert(/Projected player lines from TrustMyRecord/.test(players), mode + ' labels player lines as projected');
-    assert(players.indexOf('<h4>Pitching</h4>') > 0, mode + ' renders pitching section');
-    // One projection: nothing that can only belong to a single sampled game.
-    assert(!/Batting, Baserunning|Game Notes|Inherited runners|2-out RBI|Team LOB|bx-dec/.test(players), mode + ' shows no single game detail');
-    if (shown.averages.away.batters.length && shown.averages.home.batters.length) assertCleanProjectedLineups(players, mode);
+    // MLB_ESPN_BOX_20261209: when the shown game is the simulated game that ended on the projected
+    // final, the box is that game's ESPN style box (notes, decisions, LOB belong to it).
+    const played = /class="bx-lede"/.test(players);
+    const pitchAt = played ? players.indexOf('bx-arms') : players.indexOf('<h4>Pitching</h4>');
+    assert(pitchAt > 0, mode + ' renders pitching section');
+    if (!played) {
+      // One projection: nothing that can only belong to a single sampled game.
+      assert(!/Batting, Baserunning|Game Notes|Inherited runners|2-out RBI|Team LOB|bx-dec/.test(players), mode + ' shows no single game detail');
+    }
+    if (shown.averages.away.batters.length && shown.averages.home.batters.length) {
+      if (played) assertCleanPlayedLineups(players, mode);
+      else assertCleanProjectedLineups(players, mode);
+    }
     // The R on the Team rows is the featured score.
     const score = [...elements.boxScoreMatchupCard.innerHTML.matchAll(/<strong>(\d+)<\/strong>/g)].map((m) => m[1]);
     assert.strictEqual(score.length, 2, mode + ' card shows one projected score');
-    const pitchingTeams = [...players.slice(players.indexOf('<h4>Pitching</h4>')).matchAll(/<tr class="totals-row"><th scope="row">Team<\/th><td>[\d.]+<\/td><td>[\d.]+<\/td><td>([\d.]+)<\/td>/g)].map((m) => m[1]);
+    const pitchingTeams = [...players.slice(pitchAt).matchAll(/<tr class="totals-row"><th scope="row">Team<\/th><td>[\d.]+<\/td><td>[\d.]+<\/td><td>([\d.]+)<\/td>/g)].map((m) => m[1]);
     assert.deepStrictEqual(pitchingTeams, [score[1], score[0]], mode + ' runs allowed equal the projected score');
     ['Starting Pitchers:', 'Projected score:', 'Predicted winner:', 'Win probability:', 'Model spread:', 'Projected total:', 'Matchup notes:', 'Projection notice: Simulation-based estimate'].forEach((label) => {
       assert(text.includes(label), mode + ' export includes ' + label);
     });
     assert(/Generated: \d{4}-\d{2}-\d{2}T/.test(text), mode + ' export includes generated timestamp');
     assert(text.includes(score[0]) && text.includes(score[1]), mode + ' export carries the featured score');
-    assert(!/Simulated final:|Expected runs:|LOB/.test(text), mode + ' export has no competing score');
+    assert(!/Simulated final:|Expected runs:/.test(text) && (played || !/LOB/.test(text)), mode + ' export has no competing score');
   }
   simulator.copyBoxScore();
   await Promise.resolve();

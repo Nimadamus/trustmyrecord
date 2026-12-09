@@ -608,15 +608,41 @@
   }
 
   var PROJECTED_COLS = [['PTS', 'points', 'Points'], ['REB', 'rebounds', 'Rebounds'], ['AST', 'assists', 'Assists'], ['3PM', 'threes', 'Three pointers made']];
+  /* SIM_BOX_ESPN_20261209: the full box score line in ESPN's order, when the result carries it. */
+  var ESPN_COLS = [['MIN', 'minutes', 'Minutes'], ['FG', 'fgm|fga', 'Field goals made and attempted'],
+    ['3PT', 'threes|tpa', 'Three pointers made and attempted'], ['FT', 'ftm|fta', 'Free throws made and attempted'],
+    ['OREB', 'oreb', 'Offensive rebounds'], ['DREB', 'dreb', 'Defensive rebounds'], ['REB', 'rebounds', 'Rebounds'],
+    ['AST', 'assists', 'Assists'], ['STL', 'steals', 'Steals'], ['BLK', 'blocks', 'Blocks'], ['TO', 'turnovers', 'Turnovers'],
+    ['PF', 'fouls', 'Personal fouls'], ['PTS', 'points', 'Points']];
+  var ESPN_TOTAL = ['fgm', 'fga', 'threes', 'tpa', 'ftm', 'fta', 'oreb', 'dreb', 'rebounds', 'assists', 'steals', 'blocks', 'turnovers', 'fouls', 'points'];
 
-  /** Whole player lines whose points add up to the projected score. */
+  /**
+   * Whole player lines whose points add up to the projected score. With the full line the
+   * shooting is built around each player's points, so 2 x FGM + 3PM + FTM is exactly PTS.
+   * services/simArchive/projected.js nba() stores the same line; change both together.
+   */
   function playerLines(rows, score) {
     rows = (rows || []).filter(function (r) { return r && r.stats; });
     var pts = S.scoredColumn(S.means(rows, 'points'), score);
     var reb = S.means(rows, 'rebounds'), ast = S.means(rows, 'assists'), three = S.means(rows, 'threes');
+    var full = rows.length > 0 && rows.every(function (r) { return r.stats.fga && r.stats.fta && r.stats.tpa; });
+    var m = {};
+    ['minutes', 'fga', 'tpa', 'ftm', 'fta', 'oreb', 'steals', 'blocks', 'turnovers', 'fouls'].forEach(function (k) { m[k] = S.means(rows, k); });
     return rows.map(function (r, i) {
-      return { name: r.name, line: { points: pts[i], rebounds: Math.round(reb[i]), assists: Math.round(ast[i]),
-        threes: Math.min(Math.round(three[i]), Math.floor(pts[i] / 3)) } };
+      var p = pts[i], rb = Math.round(reb[i]), tpm = Math.min(Math.round(three[i]), Math.floor(p / 3));
+      var line = { points: p, rebounds: rb, assists: Math.round(ast[i]), threes: tpm };
+      if (full) {
+        var fgm = Math.max(tpm, Math.min(Math.floor((p - tpm) / 2), Math.round((p - tpm - m.ftm[i]) / 2)));
+        var ftm = p - 2 * fgm - tpm, oreb = Math.min(Math.round(m.oreb[i]), rb);
+        line.minutes = Math.round(m.minutes[i]);
+        line.fgm = fgm; line.fga = Math.max(Math.round(m.fga[i]), fgm);
+        line.tpa = Math.max(Math.round(m.tpa[i]), tpm);
+        line.ftm = ftm; line.fta = Math.max(Math.round(m.fta[i]), ftm);
+        line.oreb = oreb; line.dreb = rb - oreb;
+        line.steals = Math.round(m.steals[i]); line.blocks = Math.round(m.blocks[i]);
+        line.turnovers = Math.round(m.turnovers[i]); line.fouls = Math.round(m.fouls[i]);
+      }
+      return { name: r.name, line: line };
     });
   }
 
@@ -644,7 +670,8 @@
   function projectedBoxPanel(d, one, app) {
     var pd = d.result.player_distributions;
     var wrap = pd && S.projectedBox(d, one, function (side) {
-      return [{ rows: playerLines(pd[side], one[side]), cols: PROJECTED_COLS, total: ['points', 'rebounds', 'assists', 'threes'] }];
+      var lines = playerLines(pd[side], one[side]), full = lines.length && lines[0].line.fgm != null;
+      return [{ rows: lines, cols: full ? ESPN_COLS : PROJECTED_COLS, total: full ? ESPN_TOTAL : ['points', 'rebounds', 'assists', 'threes'] }];
     }, rosters(app));
     if (!wrap) return null;
     var rating = d.matchup.projected_offensive_rating;

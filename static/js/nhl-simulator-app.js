@@ -684,16 +684,31 @@
     var assists = S.means(rows, 'assists'), shots = S.means(rows, 'shots');
     assists = S.wholeColumn(assists, Math.min(Math.round(sum(assists)), 2 * sum(goals)));
     shots = S.wholeColumn(shots, Math.round(sum(shots)), goals);
+    /* SIM_BOX_ESPN_20261209: blocked shots, hits, penalty minutes and ice time, when the result carries them. */
+    var full = rows.length > 0 && rows.every(function (r) { return r.stats.toi; });
+    var bs = S.means(rows, 'blocked'), ht = S.means(rows, 'hits'), pim = S.means(rows, 'pim'), toi = S.means(rows, 'toi');
     return rows.map(function (r, i) {
-      return { name: r.name, line: { goals: goals[i], assists: assists[i], points: goals[i] + assists[i], shots: shots[i] } };
+      var line = { goals: goals[i], assists: assists[i], points: goals[i] + assists[i], shots: shots[i] };
+      if (full) {
+        var t = Math.round(toi[i] * 10) / 10, mm = Math.floor(t), ss = Math.round((t - mm) * 60);
+        if (ss === 60) { mm += 1; ss = 0; }
+        line.blocked = Math.round(bs[i]); line.hits = Math.round(ht[i]); line.pim = Math.round(pim[i]);
+        line.toi = mm + ':' + (ss < 10 ? '0' : '') + ss;
+      }
+      return { name: r.name, line: line };
     });
   }
 
-  /** The goaltender allows the other team's projected score. */
-  function goalieLine(g, against) {
+  /**
+   * The goaltender faces the other team's projected shots and allows its projected score.
+   * services/simArchive/projected.js nhl() stores the same line; change both together.
+   */
+  function goalieLine(g, against, shots) {
     if (!g || !g.stats) return [];
-    return [{ name: g.name, line: { saves: Math.round(S.means([g], 'saves')[0]),
-      goals_against: against != null ? against : Math.round(S.means([g], 'goals_against')[0]) } }];
+    var ga = against != null ? Number(against) : Math.round(S.means([g], 'goals_against')[0]);
+    var sa = shots != null && isFinite(shots) && Math.round(shots) >= ga ? Math.round(shots) : Math.round(S.means([g], 'saves')[0]) + ga;
+    return [{ name: g.name, line: { shots_against: sa, goals_against: ga, saves: sa - ga,
+      save_pct: sa > 0 ? ((sa - ga) / sa).toFixed(3).replace(/^0/, '') : '' } }];
   }
 
   /** The scoreboard's summary columns: the projected score, then the model's shots and power plays. */
@@ -724,11 +739,13 @@
       /* Shots are added up only when they meet the team's projected shots on the scoreboard. */
       var sog = d.matchup.projected_shots && Math.round(d.matchup.projected_shots[side]);
       var same = men.reduce(function (n, r) { return n + r.line.shots; }, 0) === sog;
+      var full = men.length && men[0].line.toi != null, opp = side === 'away' ? 'home' : 'away';
       return [
-        { rows: men, label: '', total: ['goals', 'assists', 'points'].concat(same ? ['shots'] : []),
-          cols: [['G', 'goals', 'Goals'], ['A', 'assists', 'Assists'], ['PTS', 'points', 'Points'], ['SOG', 'shots', 'Shots on goal']] },
-        { rows: goalieLine(pd.goalies && pd.goalies[side], one[side === 'away' ? 'home' : 'away']), label: 'Goaltender',
-          cols: [['SV', 'saves', 'Saves'], ['GA', 'goals_against', 'Goals against']] },
+        { rows: men, label: '', total: ['goals', 'assists', 'points'].concat(same ? ['shots'] : [], full ? ['blocked', 'hits', 'pim'] : []),
+          cols: [['G', 'goals', 'Goals'], ['A', 'assists', 'Assists'], ['PTS', 'points', 'Points'], ['SOG', 'shots', 'Shots on goal']].concat(full
+            ? [['BS', 'blocked', 'Blocked shots'], ['HT', 'hits', 'Hits'], ['PIM', 'pim', 'Penalty minutes'], ['TOI', 'toi', 'Time on ice']] : []) },
+        { rows: goalieLine(pd.goalies && pd.goalies[side], one[opp], d.matchup.projected_shots && d.matchup.projected_shots[opp]), label: 'Goaltender',
+          cols: [['SA', 'shots_against', 'Shots against'], ['GA', 'goals_against', 'Goals against'], ['SV', 'saves', 'Saves'], ['SV%', 'save_pct', 'Save percentage']] },
       ];
     }, rosters(app));
     if (!wrap) return null;

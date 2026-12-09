@@ -49,6 +49,19 @@ for (let i = 0; i < N; i++) {
   lines.forEach((l) => { whole(l, 'nba'); assert(3 * l.threes <= l.points); });
   assert.strictEqual(sum(lines, 'points'), score);
 
+  // SIM_BOX_ESPN_20261209: with full stat rows the FG, 3PT and FT splits rebuild each player's points.
+  rows = players(10, () => ({ points: rnd() * 23, rebounds: rnd() * 9, assists: rnd() * 7, threes: rnd() * 3, minutes: 10 + rnd() * 28,
+    fga: rnd() * 18, tpa: rnd() * 8, ftm: rnd() * 5, fta: rnd() * 6, oreb: rnd() * 3, steals: rnd() * 2, blocks: rnd() * 2, turnovers: rnd() * 3, fouls: rnd() * 4 }));
+  score = Math.round(total(rows, 'points')) + (i % 3) - 1;
+  lines = nba.playerLines(rows, String(score)).map((r) => r.line);
+  lines.forEach((l) => {
+    whole(l, 'nba full');
+    assert.strictEqual(2 * l.fgm + l.threes + l.ftm, l.points, 'FG identity');
+    assert(l.fgm >= l.threes && l.fga >= l.fgm && l.tpa >= l.threes && l.fta >= l.ftm, 'made within attempts');
+    assert.strictEqual(l.oreb + l.dreb, l.rebounds, 'rebound split');
+  });
+  assert.strictEqual(sum(lines, 'points'), score);
+
   // NHL: goals add up to the score, points are goals plus assists, no goal without a shot.
   rows = players(18, () => ({ goals: rnd() * 0.36, assists: rnd() * 0.6, shots: rnd() * 3.2 }));
   score = Math.round(total(rows, 'goals')) + (i % 2);
@@ -57,6 +70,18 @@ for (let i = 0; i < N; i++) {
   assert.strictEqual(sum(lines, 'goals'), score);
   assert(sum(lines, 'assists') <= 2 * score);
   assert.strictEqual(Number(nhl.goalieLine(players(1, () => ({ saves: 26.4, goals_against: 2.8 }))[0], String(score))[0].line.goals_against), score);
+  rows = players(18, () => ({ goals: rnd() * 0.36, assists: rnd() * 0.6, shots: rnd() * 3.2, toi: 8 + rnd() * 18, blocked: rnd() * 2, hits: rnd() * 3, pim: rnd() }));
+  nhl.skaterLines(rows, String(score)).forEach((r) => {
+    const l = r.line;
+    assert(/^\d+:[0-5]\d$/.test(l.toi), 'toi ' + l.toi);
+    [l.blocked, l.hits, l.pim].forEach((v) => assert(Number.isInteger(v) && v >= 0));
+  });
+  [null, 0, 31.6, score - 1].forEach((shots) => {
+    const g = nhl.goalieLine(players(1, () => ({ saves: 26.4, goals_against: 2.8 }))[0], String(score), shots)[0].line;
+    assert.strictEqual(g.goals_against, score);
+    assert.strictEqual(g.shots_against, g.saves + g.goals_against, 'SA = SV + GA');
+    assert(g.saves >= 0 && (g.shots_against === 0 ? g.save_pct === '' : /^(1\.000|\.\d{3})$/.test(g.save_pct)), 'sv% ' + g.save_pct);
+  });
 
   // MLB: batting adds up to the score and the other staff allows exactly that.
   const side = () => {

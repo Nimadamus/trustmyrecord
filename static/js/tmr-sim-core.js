@@ -1419,6 +1419,8 @@
           sums = { team: true, line: {} };
           g.total.forEach(function (k) { sums.line[k] = g.rows.reduce(function (n, r) { return n + (r.line[k] || 0); }, 0); });
         }
+        /* SIM_BOX_ESPN_20261209: a full ESPN style line is too wide for two teams side by side; stack them. */
+        if (g.cols.length >= 8) wrap.classList.add('boxwide');
         sec.appendChild(table([{ h: g.label || 'Player', fmt: function (r) {
           if (r.team) return 'Team';
           var p = known[r.name], cell = el('span', 'bxp');
@@ -1427,7 +1429,12 @@
           if (p && (p.pos || p.position)) cell.appendChild(el('span', 'bxpos', p.pos || p.position));
           return cell;
         } }].concat(g.cols.map(function (col) {
-          return { h: col[0], title: col[2], fmt: function (r) { return r.line[col[1]] == null ? '' : String(r.line[col[1]]); } };
+          /* SIM_BOX_ESPN_20261209: 'made|attempted' prints as one column, 7-15, the way a box score reads. */
+          var pair = col[1].split('|');
+          return { h: col[0], title: col[2], fmt: function (r) {
+            if (pair.length === 2) return r.line[pair[0]] == null || r.line[pair[1]] == null ? '' : r.line[pair[0]] + '-' + r.line[pair[1]];
+            return r.line[col[1]] == null ? '' : String(r.line[col[1]]);
+          } };
         })), g.rows, sums ? { footer: sums } : null));
       });
       if (sec.firstChild) wrap.appendChild(sec);

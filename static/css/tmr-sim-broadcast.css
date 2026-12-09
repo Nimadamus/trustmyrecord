@@ -311,7 +311,7 @@ html.simbc #result .boxsheet :is(th,td){height:42px;padding:4px 8px;text-align:r
 html.simbc #result .boxsheet :is(th,td):first-child{padding-left:2px;text-align:left}
 html.simbc #result .boxsheet:not(.boxwide) :is(th,td):not(:first-child){width:60px}
 html.simbc #result .boxsheet tbody td:nth-child(2){font-weight:700;color:var(--pm-ink)}
-html.simbc #result .boxwide tbody td:nth-child(2){font-weight:500;color:var(--dim)}
+html.simbc[data-bc="nba"] #result .boxwide tbody td:nth-child(2){font-weight:500;color:var(--dim)}
 html.simbc #result .boxsheet tbody tr > *{background:none}
 html.simbc #result .boxsheet:not(.boxwide) td:first-child{position:static}
 html.simbc #result .boxsheet .tablewrap{margin-bottom:0}
@@ -326,8 +326,8 @@ html.simbc .bxsw{display:none}
 @media (min-width:1000px){
   html.simbc #result .boxsheet:not(.boxwide){grid-template-columns:repeat(2,minmax(0,1fr))}
   html.simbc #result .boxwide table{table-layout:fixed;width:100%}
-  html.simbc #result .boxwide th:first-child{width:23%}
-  html.simbc #result .boxwide th:nth-child(2){width:6%}
+  html.simbc #result .boxwide th:first-child{width:190px}
+  html.simbc #result .boxwide th:not(:first-child){width:56px}
 }
 @media (max-width:640px){
   html.simbc .bxsw{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 0 4px;padding:4px;border-radius:14px;background:var(--pm-panel3)}
@@ -345,9 +345,10 @@ html.simbc .bxsw{display:none}
   html.simbc #result .boxsheet table{font-size:1rem}
   html.simbc #result .boxsheet :is(th,td){height:46px;padding:4px 5px}
   html.simbc #result .boxsheet:not(.boxwide) :is(th,td):not(:first-child){width:39px;padding-left:2px}
-  html.simbc #result .boxwide table{table-layout:fixed;width:100%;min-width:0}
-  html.simbc #result .boxwide :is(th,td):not(:first-child){width:42px}
-  html.simbc #result .boxwide :is(th,td):first-child{position:static;width:auto}
+  html.simbc #result .boxwide table{table-layout:fixed;width:auto;min-width:100%}
+  html.simbc #result .boxwide :is(th,td):not(:first-child){width:44px;min-width:44px}
+  html.simbc #result .boxwide :is(th,td):first-child{position:sticky;left:0;z-index:1;width:162px;min-width:162px;background:var(--pm-panel)}
+  html.simbc #result .boxwide tbody tr > :first-child{background:var(--pm-panel)}
   html.simbc .bxp{gap:7px}
   html.simbc .bxp:has(.bxpos){display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 9px}
   html.simbc .bxp:has(.bxpos) > :first-child{grid-row:1 / 3}

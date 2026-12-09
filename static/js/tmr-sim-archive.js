@@ -1063,7 +1063,7 @@
 
     /* hockey -- skaters */
     g: 'G', a: 'A', p: 'PTS', shots: 'SOG', attempts: 'ATT',
-    hits: 'HIT', blocks: 'BLK', pim: 'PIM', giveaways: 'GV', takeaways: 'TK',
+    hits: 'HT', blocks: 'BS', pim: 'PIM', giveaways: 'GV', takeaways: 'TK',
     faceoffWins: 'FOW', faceoffLosses: 'FOL', faceoffs: 'FO', faceoffPct: 'FO%',
     ppG: 'PPG', shG: 'SHG', shootingPct: 'S%',
     toi: 'TOI', toiEven: 'EV TOI', toiPowerPlay: 'PP TOI', toiShortHanded: 'SH TOI',
@@ -1110,7 +1110,7 @@
     fgPct: 1, threePct: 1, ftPct: 1, efgPct: 1, faceoffPct: 1,
     shootingPct: 1, powerPlayPct: 1
   };
-  var ONE_DP_KEYS = { ypa: 1, ypc: 1, ypr: 1, min: 1 };
+  var ONE_DP_KEYS = { ypa: 1, ypc: 1, ypr: 1 };
   // An earned run average is printed to two places, always. 3.4 is not an ERA.
   var TWO_DP_KEYS = { seasonEra: 1, era: 1, gaa: 1 };
 
@@ -1160,13 +1160,14 @@
     'seasonAvg', 'seasonObp', 'seasonSlg', 'seasonOps',
     'ip', 'er', 'bf', 'pitches', 'strikes', 'fps', 'whiff', 'ir', 'irs', 'seasonEra',
     // basketball
-    'min', 'pts', 'fgm', 'fga', 'fgPct', 'tpm', 'tpa', 'threePct', 'ftm', 'fta', 'ftPct',
-    'oreb', 'dreb', 'reb', 'ast', 'stl', 'blk', 'tov', 'pf', 'plusMinus',
+    // SIM_BOX_ESPN_20261209: ESPN's order, points last.
+    'min', 'fgm', 'fga', 'fgPct', 'tpm', 'tpa', 'threePct', 'ftm', 'fta', 'ftPct',
+    'oreb', 'dreb', 'reb', 'ast', 'stl', 'blk', 'tov', 'pf', 'plusMinus', 'pts',
     // hockey
-    'g', 'a', 'p', 'shots', 'attempts', 'hits', 'blocks', 'pim', 'giveaways', 'takeaways',
+    'g', 'a', 'p', 'shots', 'attempts', 'blocks', 'hits', 'pim', 'giveaways', 'takeaways',
     'faceoffWins', 'faceoffLosses', 'faceoffPct', 'ppG', 'shG', 'shootingPct',
     'toi', 'toiEven', 'toiPowerPlay', 'toiShortHanded',
-    'shotsAgainst', 'saves', 'goalsAgainst', 'savePct',
+    'shotsAgainst', 'goalsAgainst', 'saves', 'savePct',
     'evenSaves', 'powerPlaySaves', 'shortHandedSaves', 'emptyNetGoalsAgainst', 'decision',
     // football
     'comp', 'att', 'yards', 'ypa', 'td', 'tds', 'int', 'ints', 'rating',
@@ -1174,6 +1175,13 @@
   ];
   var COLUMN_RANK = {};
   COLUMN_ORDER.forEach(function (k, i) { COLUMN_RANK[k] = i; });
+  // A skater's points follow his goals and assists, not the basketball position.
+  var SKATER_RANK = {};
+  Object.keys(COLUMN_RANK).forEach(function (k) { SKATER_RANK[k] = COLUMN_RANK[k]; });
+  SKATER_RANK.pts = COLUMN_RANK.a + 0.5;
+
+  /* Made and attempted read as one column, 7-15, the way a basketball box score prints them. */
+  var PAIRS = [['fgm', 'fga', 'FG'], ['tpm', 'tpa', '3PT'], ['ftm', 'fta', 'FT']];
 
   /**
    * A pitching line shares its column NAMES with a batting line (r, h, hr, bb,
@@ -1201,11 +1209,21 @@
       return rows.some(function (r) { var v = r && r[k]; return v !== null && v !== undefined && v !== ''; });
     });
     if (!keys.length) return null;
-    var rank = keys.indexOf('ip') !== -1 ? PITCHING_RANK : COLUMN_RANK;
+    var rank = keys.indexOf('ip') !== -1 ? PITCHING_RANK : keys.indexOf('g') !== -1 ? SKATER_RANK : COLUMN_RANK;
     keys.sort(function (a, b) {
       var ra = rank[a] === undefined ? 999 : rank[a];
       var rb = rank[b] === undefined ? 999 : rank[b];
       return ra - rb;   // stable, so unranked columns keep their incoming order
+    });
+    var labels = {};
+    PAIRS.forEach(function (p) {
+      var i = keys.indexOf(p[0]), j = keys.indexOf(p[1]);
+      if (i === -1 || j === -1) return;
+      var together = rows.every(function (r) { return r && (r[p[0]] == null) === (r[p[1]] == null); });
+      if (!together) return;
+      keys[i] = p[0] + '|' + p[1];
+      labels[keys[i]] = p[2];
+      keys.splice(j, 1);
     });
 
     var wrap = el('div', null);
@@ -1214,12 +1232,19 @@
     var table = el('table', 'sa-table');
     var thead = el('thead');
     var hr = el('tr');
-    keys.forEach(function (k) { hr.appendChild(el('th', null, COLUMN_LABELS[k] || k.replace(/_/g, ' '))); });
+    keys.forEach(function (k) { hr.appendChild(el('th', null, labels[k] || COLUMN_LABELS[k] || k.replace(/_/g, ' '))); });
     thead.appendChild(hr);
     var tbody = el('tbody');
     rows.forEach(function (r) {
       var tr = el('tr');
       keys.forEach(function (k) {
+        var pair = k.split('|');
+        if (pair.length === 2) {
+          var made = r[pair[0]], att = r[pair[1]];
+          tr.appendChild(el('td', 'sa-num', made == null || att == null
+            ? (projected ? '' : 'n/a') : cellText(pair[0], made) + '-' + cellText(pair[1], att)));
+          return;
+        }
         var v = r[k];
         tr.appendChild(el('td', typeof v === 'number' ? 'sa-num' : null,
           // A projected line lists only the work a player is expected to have.
