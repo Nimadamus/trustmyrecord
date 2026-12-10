@@ -591,13 +591,21 @@ html.simbc #result > :is(.disc,.againrow){display:none}
 html.simbc-game main.wrap{padding-bottom:0}
 html.simbc-game .bc-about{margin-top:14px}
 
-/* Pro after the folds, one line. The offer's full copy stays in the node. */
-.bc-proline{box-sizing:border-box;width:min(1180px,calc(100% - 32px));margin:-14px auto 28px}
-.bc-proline .tpf-offer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:8px 12px 8px 16px;
+/* Pro after the folds. Compact, but it says what the membership buys: headline, benefits, one graded record. */
+html body .bc-proline{box-sizing:border-box;width:min(1180px,calc(100% - 32px));margin:18px auto 28px}
+.bc-proline .tpf-offer{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px;row-gap:4px;align-items:center;margin:0;padding:14px 18px;
   border:1px solid var(--bc-line);border-radius:12px;background:rgba(9,18,38,.55)}
-.bc-proline .tpf-offer-k{margin:0;min-width:0;font:700 .95rem/1.15 var(--bc-display);letter-spacing:.05em;text-transform:none;color:var(--bc-mut)}
-.bc-proline :is(.tpf-offer-h,.tpf-offer ul,.tpf-spot,.tpf-offer-fine){display:none}
-.bc-proline .tpf-offer-btn{flex:0 0 auto;display:inline-flex;align-items:center;width:auto;min-height:40px;margin:0;padding:0 14px;font-size:.84rem}
+.bc-proline .tpf-offer-k{grid-column:1;margin:0;min-width:0;font:700 .95rem/1.15 var(--bc-display);letter-spacing:.05em;text-transform:none;color:var(--bc-mut)}
+.bc-proline .tpf-offer-h{grid-column:1;margin:0;font-size:1.05rem}
+.bc-proline .tpf-offer ul{grid-column:1;display:flex;flex-wrap:wrap;gap:2px 18px;margin:0;padding:0;list-style:none;font-size:.84rem;line-height:1.45;color:var(--bc-mut)}
+.bc-proline .tpf-offer li{margin:0}
+.bc-proline .tpf-offer li::before{content:"\2713\00a0";color:#F5C542}
+.bc-proline .tpf-spot{grid-column:1/-1;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--bc-line);font-size:.84rem;line-height:1.45}
+.bc-proline .tpf-offer-fine{display:none}
+.bc-proline .tpf-offer-btn{grid-column:2;grid-row:1/span 3;display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:44px;margin:0;padding:0 20px;font-size:.9rem}
+@media (max-width:640px){.bc-proline .tpf-offer{grid-template-columns:minmax(0,1fr);padding:14px}
+  .bc-proline .tpf-offer ul{flex-direction:column}
+  .bc-proline .tpf-offer-btn{grid-column:1;grid-row:auto;width:100%;margin-top:8px}}
 
 /* Season and playoff: stamp and notes */
 html.simbc-shell .bc-stamp{margin:0 0 8px;font-size:.84rem;color:var(--bc-mut)}
