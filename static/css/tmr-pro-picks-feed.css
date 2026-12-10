@@ -115,3 +115,24 @@ html body.pro-board-page main #board .an-sheet .an-cb.neg{border-radius:0 0 4px 
   html body.pro-board-page main #board .an-sheet .an-col b{font-size:9px}
   html body.pro-board-page main #board .an-sheet .an-col i{font-size:8.5px}
 }
+
+/* PRO_DESK_20261210 */
+#board .pf-desk{margin:0 0 16px;padding:14px;border:1px solid var(--pf-line);border-radius:14px;background:#0d1422}
+#board .pf-desk h3,#board .pf-desk h4{margin:0 0 10px;font:800 15px Inter,system-ui,sans-serif;color:var(--pf-ink);letter-spacing:0;text-transform:none;text-align:left}
+#board .pf-desk h4{margin-top:16px}
+#board .pf-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#board .pf-tile{display:flex;flex-direction:column;gap:4px;margin:0;padding:11px 12px;border:1px solid var(--pf-line);border-radius:10px;background:var(--pf-card);color:var(--pf-ink);text-align:left;font-family:inherit;min-width:0}
+#board button.pf-tile{cursor:pointer}
+#board .pf-tile i{font:600 11.5px Inter,system-ui,sans-serif;color:var(--pf-mut);font-style:normal}
+#board .pf-tile b{font:800 22px/1.1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#board .pf-tile span{font-size:11.5px;color:var(--pf-mut)}
+#board .pf-backed{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#board .pf-backed li{margin:0;padding:0}
+#board .pf-backed button{display:flex;gap:10px;align-items:center;width:100%;margin:0;padding:9px 12px;border:1px solid var(--pf-line);border-radius:10px;background:var(--pf-card);color:var(--pf-ink);text-align:left;font-family:inherit;cursor:pointer}
+#board .pf-backed button:hover,#board button.pf-tile:hover{border-color:var(--pf-accent)}
+#board .pf-backed .pf-lg{flex:0 0 52px}
+#board .pf-bk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#board .pf-bk-n{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
+#board .pf-backed b{font-size:14px}
+#board .pf-backed small{font-size:11.5px;color:var(--pf-mut)}
+@media (max-width:600px){#board .pf-desk{padding:10px}#board .pf-tiles{grid-template-columns:1fr 1fr}#board .pf-backed .pf-lg{display:none}#board .pf-bk-n small{font-size:10.5px}}

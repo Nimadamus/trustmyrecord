@@ -96,6 +96,64 @@
             + '</article>';
     }
 
+    /* PRO_DESK_20261210: today's command center, built from the same pending rows.
+       A side is a team (spread or moneyline) or Over/Under; one handicapper counts once per side. */
+    function sideOf(p) {
+        var s = String(p.selection || '');
+        if (p.bet_type === 'Total') { var m = /^(over|under)\b/i.exec(s); return m ? (m[1].toLowerCase() === 'over' ? 'Over' : 'Under') : ''; }
+        if (p.bet_type !== 'Spread' && p.bet_type !== 'Moneyline' && p.bet_type !== 'Alt spread') return '';
+        if (p.home && s.indexOf(p.home) === 0) return p.home;
+        if (p.away && s.indexOf(p.away) === 0) return p.away;
+        return '';
+    }
+    function backed(all) {
+        var g = {};
+        all.forEach(function (r) {
+            var side = sideOf(r.p); if (!side) return;
+            var market = r.p.bet_type === 'Total' ? 'total' : 'side';
+            var k = [r.p.league, r.p.matchup, r.p.start, market].join('|');
+            var m = g[k] || (g[k] = { league: r.p.league, matchup: r.p.matchup, start: r.start, market: market, sides: {} });
+            (m.sides[side] || (m.sides[side] = {}))[r.c.key] = !!r.c.proven;
+        });
+        var out = [];
+        Object.keys(g).forEach(function (k) {
+            var m = g[k], names = Object.keys(m.sides);
+            names.forEach(function (side) {
+                var keys = Object.keys(m.sides[side]);
+                if (keys.length < 2) return;
+                out.push({ league: m.league, matchup: m.matchup, start: m.start, market: m.market, side: side, n: keys.length,
+                    proven: keys.filter(function (x) { return m.sides[side][x]; }).length,
+                    against: names.reduce(function (n, o) { return o === side ? n : n + Object.keys(m.sides[o]).length; }, 0) });
+            });
+        });
+        return out.sort(function (a, b) { return (b.n - b.against) - (a.n - a.against) || b.n - a.n || a.start - b.start; });
+    }
+    function desk(all, follow, canFollow, now) {
+        if (!all.length) return '';
+        var soon = all.filter(function (r) { return r.start - now <= 864e5; }).length;
+        var posted = all.filter(function (r) { return r.posted && now - r.posted <= 864e5; }).length;
+        var next = all.reduce(function (a, r) { return !a || r.start < a.start ? r : a; }, null);
+        var mine = all.filter(function (r) { return follow[r.c.key]; }).length;
+        var tile = function (label, value, sub, attr) {
+            return '<' + (attr ? 'button type="button" ' + attr : 'div') + ' class="pf-tile"><i>' + label + '</i><b>' + value + '</b><span>' + sub + '</span></' + (attr ? 'button' : 'div') + '>';
+        };
+        var out = '<section class="pf-desk" aria-label="Today"><h3>Today</h3><div class="pf-tiles">'
+            + tile('Next start', esc(clock(next.start)) + ' PT', esc(dayKey(next.start)), 'data-pf-game="' + esc(next.p.matchup) + '"')
+            + tile('Starting in 24 hours', soon, 'of ' + all.length + ' pending picks')
+            + tile('Posted in 24 hours', posted, 'still pending')
+            + (canFollow ? tile('From your follows', mine, mine ? 'tap to show them' : 'follow a handicapper below', mine ? 'data-pf-mine="1"' : '') : '')
+            + '</div>';
+        var top = backed(all).slice(0, 5);
+        if (top.length) {
+            out += '<h4>Most backed sides</h4><ol class="pf-backed">' + top.map(function (t) {
+                return '<li><button type="button" data-pf-game="' + esc(t.matchup) + '"><span class="pf-lg">' + esc(t.league) + '</span>'
+                    + '<span class="pf-bk-main"><b>' + esc(t.side) + (t.market === 'total' ? ' total' : '') + '</b><small>' + esc(t.matchup) + ' &middot; ' + esc(dayKey(t.start)) + '</small></span>'
+                    + '<span class="pf-bk-n"><b>' + t.n + ' to ' + t.against + '</b><small>' + t.proven + ' with 25+ graded</small></span></button></li>';
+            }).join('') + '</ol><p class="pf-note">Handicappers on this side against handicappers on the other side. Spread and moneyline count together and lines can differ. Agreement is not a prediction.</p>';
+        }
+        return out + '</section>';
+    }
+
     function html(d, ctx) {
         var now = ctx.now || Date.now();
         var all = flatten(d, now), follow = ctx.follow || {};
@@ -111,6 +169,7 @@
         var total = Object.keys(leagues).reduce(function (n, k) { return n + leagues[k]; }, 0);
 
         var out = '<div class="pf">';
+        out += desk(all, follow, ctx.canFollow, now);
         out += '<div class="pf-chips">' + chip('data-pf-lg', 'all', 'All <b>' + total + '</b>', st.league === 'all')
             + Object.keys(leagues).sort(function (a, b) { return leagues[b] - leagues[a]; }).map(function (l) { return chip('data-pf-lg', l, esc(l) + ' <b>' + leagues[l] + '</b>', st.league === l); }).join('') + '</div>';
         out += '<div class="pf-bar"><input type="search" id="pfSearch" placeholder="Team or handicapper" aria-label="Search team or handicapper" value="' + esc(st.q) + '">'
@@ -143,9 +202,19 @@
     function bind(root, redraw) {
         var keep = function () { var y = window.scrollY; redraw(); window.scrollTo(0, y); };
         var each = function (sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), fn); };
-        var click = function (attr, fn) { each('[' + attr + ']', function (b) { b.addEventListener('click', function () { fn(b.getAttribute(attr)); keep(); }); }); };
+        var click = function (attr, fn, show) {
+            each('[' + attr + ']', function (b) {
+                b.addEventListener('click', function () {
+                    fn(b.getAttribute(attr)); keep();
+                    /* desk taps filter the cards below, so bring them into view */
+                    var top = show && root.querySelector('.pf-chips'); if (top) { top.style.scrollMarginTop = '80px'; top.scrollIntoView(); }
+                });
+            });
+        };
         click('data-pf-lg', function (v) { st.league = v; st.limit = PAGE; });
         click('data-pf-tog', function (v) { st[v] = !st[v]; st.limit = PAGE; });
+        click('data-pf-game', function (v) { st.q = v; st.league = 'all'; st.bt = 'all'; st.graded = st.following = st.fresh = false; st.limit = PAGE; }, true);
+        click('data-pf-mine', function () { st.following = true; st.q = ''; st.league = 'all'; st.limit = PAGE; }, true);
         click('data-pf-more', function () { st.limit += PAGE; });
         click('data-pf-clear', function () { st.league = 'all'; st.bt = 'all'; st.q = ''; st.graded = st.following = st.fresh = false; });
         var on = function (id, ev, fn) { var el = root.querySelector('#' + id); if (el) el.addEventListener(ev, fn); };
@@ -157,7 +226,7 @@
         });
     }
 
-    var api = { html: html, bind: bind, state: st };
+    var api = { html: html, bind: bind, state: st, backed: backed, sideOf: sideOf };
     if (typeof window !== 'undefined') window.TMRPicks = api;
     if (typeof module !== 'undefined') module.exports = api;
 })();
