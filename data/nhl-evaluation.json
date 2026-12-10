@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-09T21:45:46.494Z",
+ "fetched_at": "2026-12-10T09:59:01.099Z",
  "source": {
   "live": "/api/nhl/ledger/report",
   "backtest": "/api/nhl/public/accuracy (report)"
@@ -7,28 +7,28 @@
  "live": {
   "definition_version": "nhl-ledger-v1",
   "from": "2026-10-07",
-  "to": "2026-12-08",
-  "games": 443,
-  "model_brier": 0.234945,
-  "market_brier": 0.229729,
-  "market_games": 443,
-  "gap": 0.005216,
-  "brier": 0.234945,
-  "log_loss": 0.661958,
-  "winner_accuracy": 0.598194,
-  "home_won": 0.514673,
+  "to": "2026-12-09",
+  "games": 446,
+  "model_brier": 0.234022,
+  "market_brier": 0.229113,
+  "market_games": 446,
+  "gap": 0.004909,
+  "brier": 0.234022,
+  "log_loss": 0.660024,
+  "winner_accuracy": 0.600897,
+  "home_won": 0.517937,
   "goalie_accuracy": {
-   "sides": 886,
-   "correct": 707,
-   "rate": 0.797968
+   "sides": 892,
+   "correct": 713,
+   "rate": 0.799327
   },
   "goalie_accuracy_at_close": {
-   "sides": 562,
-   "correct": 545,
-   "rate": 0.969751,
+   "sides": 568,
+   "correct": 551,
+   "rate": 0.97007,
    "confirmed": {
-    "sides": 524,
-    "correct": 524,
+    "sides": 530,
+    "correct": 530,
     "rate": 1
    },
    "projected": {
@@ -55,7 +55,7 @@
    "tmr-nhl-engine-71838a5afa8f",
    "tmr-nhl-engine-89042e978ece"
   ],
-  "fingerprints": 222,
+  "fingerprints": 225,
   "first_game_utc": "2026-10-07T23:30:00.000Z",
   "team_vs_market": [
    {
@@ -65,8 +65,8 @@
    },
    {
     "abbr": "NJD",
-    "games": 28,
-    "model_minus_market": -0.062334
+    "games": 29,
+    "model_minus_market": -0.05901
    },
    {
     "abbr": "UTA",
@@ -75,13 +75,13 @@
    },
    {
     "abbr": "TOR",
-    "games": 27,
-    "model_minus_market": -0.040295
+    "games": 28,
+    "model_minus_market": -0.041199
    },
    {
     "abbr": "SJS",
-    "games": 31,
-    "model_minus_market": -0.030645
+    "games": 32,
+    "model_minus_market": -0.032158
    },
    {
     "abbr": "VGK",
@@ -90,8 +90,8 @@
    },
    {
     "abbr": "LAK",
-    "games": 24,
-    "model_minus_market": -0.026579
+    "games": 25,
+    "model_minus_market": -0.022353
    },
    {
     "abbr": "CAR",
@@ -129,9 +129,9 @@
     "model_minus_market": -0.006487
    },
    {
-    "abbr": "DAL",
-    "games": 26,
-    "model_minus_market": 0.004506
+    "abbr": "DET",
+    "games": 27,
+    "model_minus_market": 0.005257
    },
    {
     "abbr": "WPG",
@@ -139,8 +139,8 @@
     "model_minus_market": 0.006147
    },
    {
-    "abbr": "DET",
-    "games": 26,
+    "abbr": "DAL",
+    "games": 27,
     "model_minus_market": 0.006769
    },
    {
