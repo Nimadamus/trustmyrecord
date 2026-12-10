@@ -35556,7 +35556,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-10T01:20:02Z",
+     "at": "2026-12-10T02:50:01Z",
      "data": {
       "away": [
        {
@@ -35582,14 +35582,6 @@
         "return": "2027-01-01",
         "status": "Injured Reserve",
         "type": "Upper Body"
-       },
-       {
-        "date": "2026-12-09",
-        "name": "Mason Marchment",
-        "pos": "LW",
-        "return": "2026-12-09",
-        "status": "Day-To-Day",
-        "type": "Lower Body"
        }
       ],
       "home": [
@@ -35605,7 +35597,7 @@
      }
     },
     "model": {
-     "at": "2026-12-10T01:50:00Z",
+     "at": "2026-12-10T02:50:01Z",
      "data": {
       "drivers": [
        {
@@ -35637,17 +35629,17 @@
        "away": "Yaroslav Askarov",
        "home": "Darcy Kuemper"
       },
-      "ot": 0.221,
+      "ot": 0.205,
       "puckline": {
-       "away_minus_1_5": 0.196,
-       "home_minus_1_5": 0.41
+       "away_minus_1_5": 0.144,
+       "home_minus_1_5": 0.489
       },
       "score": {
-       "away": 2.65,
-       "home": 3.48
+       "away": 2.4,
+       "home": 3.73
       },
       "sims": 10000,
-      "so": 0.096,
+      "so": 0.086,
       "stats_season": "2025-26",
       "total": {
        "mean": 6.13,
@@ -35659,8 +35651,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.365,
-       "home": 0.635
+       "away": 0.286,
+       "home": 0.714
       }
      }
     },
@@ -35692,7 +35684,7 @@
    },
    "date": "2026-12-09",
    "et_time": "9:30 PM",
-   "hash": "0e22e03bdfa8ba47",
+   "hash": "80d0aad3995c52d0",
    "headline": "Sharks vs. Kings Preview, Prediction, Stats and Trends",
    "home": "LAK",
    "logos": {
@@ -35707,28 +35699,7 @@
     "home": "Los Angeles Kings",
     "home_common": "Kings"
    },
-   "odds": {
-    "book": "DraftKings",
-    "ml": {
-     "away": 160,
-     "home": -190
-    },
-    "pl": {
-     "away": {
-      "point": 1.5,
-      "price": -156
-     },
-     "home": {
-      "point": -1.5,
-      "price": 128
-     }
-    },
-    "total": {
-     "over": -114,
-     "point": 6.5,
-     "under": -108
-    }
-   },
+   "odds": null,
    "pt_time": "6:30 PM",
    "published": "2026-12-09T03:50:02Z",
    "records": {
@@ -35792,10 +35763,10 @@
    },
    "slug": "sharks-kings-celebrini-vs-panarin",
    "start": "2026-12-10T02:30:00Z",
-   "state": "PRE",
+   "state": "LIVE",
    "teaser": "The Sharks are 4-5-1 in their last 10 games, with 28 goals for and 46 against.",
    "title": "Sharks vs. Kings Prediction, Odds & Preview (Dec 9, 2026)",
-   "updated": "2026-12-10T02:20:02Z",
+   "updated": "2026-12-10T02:50:01Z",
    "validation": null
   }
  }
