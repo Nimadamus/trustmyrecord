@@ -218,6 +218,15 @@
         not_suspended: 'No marketplace suspension',
     };
 
+    // The seller has sent Stripe everything and Stripe has not approved the account yet.
+    // There is nothing for the seller to set up, so the page must not ask them to.
+    function stripeReviewing() {
+        if (!status || elig.onboarding_status === 'complete' || !status.details_submitted) return false;
+        if (status.requirements_due && status.requirements_due.length) return false;
+        const why = status.requirements_disabled_reason || '';
+        return why === '' || why === 'under_review' || why === 'requirements.pending_verification';
+    }
+
     function renderLoggedOut() {
         app.innerHTML = '<div class="panel"><h2>Log in to start selling</h2>' +
             '<p style="color:#c5cee0;font-size:13.5px;line-height:1.6;margin-bottom:14px;">Anyone with a verified TrustMyRecord account can open a storefront — connect your own Stripe account, set your prices, and sell. Your public record travels with every listing, so <a href="/sportsbook/" style="color:var(--cyan);">locking picks in the sportsbook</a> is what earns buyers.</p>' +
@@ -385,6 +394,7 @@
             const ok = Boolean(elig.rules[k]);
             let extra = '';
             if (k === 'min_graded_picks') extra = '<small>' + elig.graded_picks + ' / ' + elig.min_graded_picks + '</small>';
+            if (!ok && k.indexOf('stripe_') === 0 && stripeReviewing()) extra = '<small>Waiting on Stripe review</small>';
             return '<div class="rule"><span class="' + (ok ? 'ok' : 'no') + '">' + (ok ? '&#10003;' : '&#10007;') + '</span> ' + RULE_LABELS[k] + extra + '</div>';
         }).join('');
     }
@@ -394,6 +404,9 @@
         const st = elig.onboarding_status;
         if (elig.suspension_reason) {
             return '<div class="next-action next-red"><b>Selling is paused on your account:</b> ' + esc(elig.suspension_reason) + '</div>';
+        }
+        if (stripeReviewing()) {
+            return '<div class="next-action"><b>Stripe is reviewing your information. Your setup is submitted and there is nothing else for you to do. Selling turns on once Stripe approves it.</b></div>';
         }
         let label, target, cta;
         if (!elig.rules.seller_agreement_accepted) {
@@ -441,6 +454,7 @@
         const st = elig.onboarding_status;
         html += '<div class="panel" id="step3"><a id="payouts"></a><h2><span class="step-num">3</span> Stripe &amp; Payout Settings ' +
             (st === 'complete' ? '<span class="status-pill pill-green">Connected</span>' :
+             stripeReviewing() ? '<span class="status-pill pill-amber">Stripe Reviewing</span>' :
              st === 'in_progress' ? '<span class="status-pill pill-amber">Finishing Setup</span>' :
              '<span class="status-pill pill-amber">Not Connected</span>') + '</h2>' +
             '<p style="color:#c5cee0;font-size:13.5px;line-height:1.6;margin-bottom:12px;">You sell through <strong>your own Stripe account</strong>. Buyers pay it directly, so the money is yours from the moment of the sale and payouts land in your bank on your own schedule. Sign in to Stripe, or create an account there in a couple of minutes, and approve the connection. TrustMyRecord never asks for, sees, or stores your Stripe keys or your banking details, and you can disconnect whenever you want.</p>' +
@@ -448,7 +462,9 @@
         if (elig.requirements_due && elig.requirements_due.length) {
             html += '<p class="hint" style="color:var(--amber);">Stripe still needs: ' + elig.requirements_due.map(esc).join(', ') + '</p>';
         }
-        if (st !== 'complete') {
+        if (stripeReviewing()) {
+            html += '<p style="color:var(--amber);font-size:13.5px;line-height:1.6;">Your details are with Stripe and they are checking them. You do not need to connect or set up anything again. Reload this page later to see the result.</p>';
+        } else if (st !== 'complete') {
             html += '<button class="btn btn-primary" id="onboardBtn" ' + (elig.can_start_onboarding && elig.rules.seller_agreement_accepted ? '' : 'disabled') + '>' +
                 (st === 'in_progress' ? 'Finish connecting Stripe' : 'Connect your Stripe account') + '</button>' +
                 (!elig.can_start_onboarding ? '<p class="hint">Finish the eligibility items in step 1 first.</p>' :
@@ -758,11 +774,13 @@
         // so the page reflects the link straight away instead of on next load.
         const q = new URLSearchParams(location.search);
         const stripeResult = q.get('stripe');
-        if (stripeResult === 'connected' || q.get('onboard') === 'return') {
+        // Any unfinished account is also re-checked on every load, so a missed webhook
+        // or a pending Stripe review never shows up as "set up Stripe".
+        if (stripeResult === 'connected' || q.get('onboard') === 'return' || (elig.has_stripe_account && elig.onboarding_status !== 'complete')) {
             try { status = await api.request('/marketplace/me/stripe/status'); elig = await api.request('/marketplace/me/eligibility'); } catch (e) {}
         }
         render();
-        if (stripeResult === 'connected') toast('Stripe account connected.');
+        if (stripeResult === 'connected') toast(stripeReviewing() ? 'Details sent to Stripe. They are reviewing them now.' : 'Stripe account connected.');
         else if (stripeResult === 'denied') toast('Stripe connection cancelled. You can try again whenever you are ready.');
         else if (stripeResult === 'error') {
             const reason = q.get('reason') || '';
