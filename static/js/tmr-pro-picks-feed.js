@@ -7,6 +7,16 @@
     var PAGE = 40, SEEN = 'tmrPicksSeen';
     var st = { league: 'all', bt: 'all', graded: false, following: false, fresh: false, q: '', sort: 'time', limit: PAGE };
     var seenAt = 0;
+    /* The member's league, bet type, sort and toggles come back on the next visit. Search text does not. */
+    var PREFS = 'tmr_pro_feed_v1', KEPT = ['league', 'bt', 'sort', 'graded', 'following'];
+    try {
+        var was = JSON.parse(localStorage.getItem(PREFS)) || {};
+        KEPT.forEach(function (k) { if (typeof was[k] === typeof st[k]) st[k] = was[k]; });
+    } catch (e) { }
+    function remember() {
+        var o = {}; KEPT.forEach(function (k) { o[k] = st[k]; });
+        try { localStorage.setItem(PREFS, JSON.stringify(o)); } catch (e) { }
+    }
     try {
         seenAt = Number(localStorage.getItem(SEEN)) || 0;
         localStorage.setItem(SEEN, String(Date.now()));
@@ -179,6 +189,8 @@
     function html(d, ctx) {
         var now = ctx.now || Date.now();
         var all = flatten(d, now), follow = ctx.follow || {};
+        if (all.length && st.league !== 'all' && !all.some(function (r) { return r.p.league === st.league; })) st.league = 'all';
+        if (all.length && st.bt !== 'all' && !all.some(function (r) { return r.p.bet_type === st.bt; })) st.bt = 'all';
         var leagues = {}, types = {};
         all.forEach(function (r) {
             if (r.p.bet_type) types[r.p.bet_type] = 1;
@@ -233,15 +245,15 @@
                 });
             });
         };
-        click('data-pf-lg', function (v) { st.league = v; st.limit = PAGE; });
-        click('data-pf-tog', function (v) { st[v] = !st[v]; st.limit = PAGE; });
+        click('data-pf-lg', function (v) { st.league = v; st.limit = PAGE; remember(); });
+        click('data-pf-tog', function (v) { st[v] = !st[v]; st.limit = PAGE; remember(); });
         click('data-pf-game', function (v) { st.q = v; st.league = 'all'; st.bt = 'all'; st.graded = st.following = st.fresh = false; st.limit = PAGE; }, true);
         click('data-pf-mine', function () { st.following = true; st.q = ''; st.league = 'all'; st.limit = PAGE; }, true);
         click('data-pf-more', function () { st.limit += PAGE; });
         click('data-pf-clear', function () { st.league = 'all'; st.bt = 'all'; st.q = ''; st.graded = st.following = st.fresh = false; });
         var on = function (id, ev, fn) { var el = root.querySelector('#' + id); if (el) el.addEventListener(ev, fn); };
-        on('pfSort', 'change', function (e) { st.sort = e.target.value; st.limit = PAGE; keep(); });
-        on('pfType', 'change', function (e) { st.bt = e.target.value; st.limit = PAGE; keep(); });
+        on('pfSort', 'change', function (e) { st.sort = e.target.value; st.limit = PAGE; remember(); keep(); });
+        on('pfType', 'change', function (e) { st.bt = e.target.value; st.limit = PAGE; remember(); keep(); });
         on('pfSearch', 'input', function (e) {
             st.q = e.target.value; st.limit = PAGE; var pos = e.target.selectionStart; keep();
             var s = root.querySelector('#pfSearch'); if (s) { s.focus(); try { s.setSelectionRange(pos, pos); } catch (x) { } }
