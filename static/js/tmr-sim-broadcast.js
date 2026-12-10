@@ -645,6 +645,13 @@
     acts.appendChild(button('tmr-ss-launch tmr-ss-score', 'share', 'Share Results', o.share));
     acts.appendChild(button('bcr-next', 'plus', 'New Matchup', o.next));
     body.appendChild(acts);
+    /* the measured record of this model sits further down the page: one tap from the result */
+    var rec = ['modelAccuracy', 'live-accuracy', 'accuracy'].filter(function (id) { return document.getElementById(id); })[0];
+    if (rec) {
+      var al = el('a', 'bcr-record', 'How accurate is this model?');
+      al.href = '#' + rec;
+      body.appendChild(al);
+    }
     frame.appendChild(body);
     root2.appendChild(frame);
     if (scored) tiles.forEach(countUp);

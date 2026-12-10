@@ -151,6 +151,9 @@
             .filter(function (h) { return h.x.n >= 10 && h.x.units > 0; })
             .sort(function (a, b) { return b.x.units - a.x.units; }).slice(0, 5);
     }
+    /* Everything a TMR Pro plan opens, one tap from the Today desk. */
+    var TOOLS = [['Find handicappers', '/pro/picks/?view=find'], ['Consensus', '/pro/picks/?view=consensus'], ['Simulators', '/sports-simulators/'],
+        ['Bet Legend Pro', '/betlegend-pro/app/'], ['Trend Spotter', '/trendspotter/'], ['Model Builder', '/model-builder/'], ['Saved sims', '/my-sims/'], ['All features', '/pro/dashboard/#included']];
     function desk(all, follow, canFollow, now) {
         if (!all.length) return '';
         var soon = all.filter(function (r) { return r.start - now <= 864e5; }).length;
@@ -165,7 +168,8 @@
             + tile('Starting in 24 hours', soon, 'of ' + all.length + ' pending picks')
             + tile('Posted in 24 hours', posted, 'still pending')
             + (canFollow ? tile('From your follows', mine, mine ? 'tap to show them' : 'follow a handicapper below', mine ? 'data-pf-mine="1"' : '') : '')
-            + '</div>';
+            + '</div>'
+            + '<nav class="pf-tools" aria-label="Your TMR Pro tools"><i>Your tools</i>' + TOOLS.map(function (t) { return '<a href="' + t[1] + '">' + t[0] + '</a>'; }).join('') + '</nav>';
         var top = backed(all).slice(0, 5);
         if (top.length) {
             out += '<h4>Most backed sides</h4><ol class="pf-backed">' + top.map(function (t) {

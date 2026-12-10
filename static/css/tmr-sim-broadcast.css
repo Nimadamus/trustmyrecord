@@ -803,3 +803,5 @@ html.simbc body .sa-root .sa-panel-body > .sa-notes > .sa-stat-label{font-size:1
 html.simbc .sa-root .sa-notes{color:var(--ink)}
 
 /* phone box names 1209 */
+html.simbc .bcr .bcr-record{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:6px;font-size:.92rem;font-weight:600;color:inherit;opacity:.8;text-decoration:underline;text-underline-offset:3px}
+html.simbc .bcr .bcr-record:hover,html.simbc .bcr .bcr-record:focus-visible{opacity:1}
