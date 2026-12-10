@@ -2082,6 +2082,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
         </div>
     </main>
 
+    <script src="/static/js/tmr-pro-picks-feed.js?v=25a748b6136f"></script>
     <script>
     /* TMR_PRO_PRICING_PAGE_20260912, reworked TMR_PRO_ACCOUNT_20260928.
 
@@ -2266,7 +2267,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
         var boardData = null;
         /* 2026-09-29: Proven was on by default, so a board with no handicapper at 25+ graded
            picks looked empty to a paying member. Every pending pick shows first; Proven is a filter. */
-        var boardFilter = { proven: false, league: 'all', source: 'all', q: '', view: 'cappers', win: 'all', sortG: 'time', bt: 'all' };
+        var boardFilter = { proven: false, league: 'all', source: 'all', q: '', view: 'picks', win: 'all', sortG: 'time', bt: 'all' };
         /* PRO_BOARD_RANKED_20261128 (Nima: rank the handicappers, show the top people's pending picks, with names): the board opens on the leaderboard, ranked by units; the view and filters live in the URL */
         try {
             var bq = new URLSearchParams(window.location.search);
@@ -2277,7 +2278,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
         function boardUrl() {
             try {
                 var p = new URLSearchParams(), f = boardFilter;
-                if (f.view !== 'cappers') p.set('view', f.view);
+                if (f.view !== 'picks') p.set('view', f.view);
                 if (f.league !== 'all') p.set('league', f.league);
                 if (f.source !== 'all') p.set('source', f.source);
                 if (f.win !== 'all') p.set('win', f.win);
@@ -2624,7 +2625,10 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 return '<th class="' + (cls || '') + '"><button type="button" class="wd-sort' + (on ? ' on' : '') + '" data-sort="' + k + '">' + label + (on ? (boardSort.dir < 0 ? ' &darr;' : ' &uarr;') : '') + '</button></th>';
             };
             var games = f.view === 'games' ? drawGames(d, f, q) : null;
-            var html = sinceStrip(d) + '<div class="wdg-switch" role="tablist" aria-label="Board view">'
+            var picksView = f.view === 'picks' && !!window.TMRPicks;
+            document.body.classList.toggle('pf-on', picksView);
+            var html = (picksView ? '' : sinceStrip(d)) + '<div class="wdg-switch" role="tablist" aria-label="Board view">'
+                + '<button type="button" role="tab" data-view="picks" aria-selected="' + (f.view === 'picks') + '" class="' + (f.view === 'picks' ? 'on' : '') + '">Picks</button>'
                 + '<button type="button" role="tab" data-view="cappers" aria-selected="' + (f.view === 'cappers') + '" class="' + (f.view === 'cappers' ? 'on' : '') + '">Leaderboard</button>'
                 + '<button type="button" role="tab" data-view="games" aria-selected="' + (f.view === 'games') + '" class="' + (f.view === 'games' ? 'on' : '') + '">By game</button>'
                 + '<button type="button" role="tab" data-view="consensus" aria-selected="' + (f.view === 'consensus') + '" class="' + (f.view === 'consensus' ? 'on' : '') + '">Consensus</button>'
@@ -2637,7 +2641,11 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 (f.view === 'games' ? '<select id="wdWin" aria-label="Starts within">' + [['all', 'Any start time'], ['3', 'Starts within 3 hours'], ['12', 'Starts within 12 hours'], ['24', 'Starts within 24 hours']].map(function (o) { return '<option value="' + o[0] + '"' + (f.win === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'
                     + '<select id="wdSortG" aria-label="Sort games">' + [['time', 'Soonest first'], ['record', 'Best record first'], ['count', 'Most picks first']].map(function (o) { return '<option value="' + o[0] + '"' + (f.sortG === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' : '') +
                 '<span class="wd-count"><b>' + picks + '</b> pending picks &middot; <b>' + rows.length + '</b> handicappers &middot; updated ' + esc(new Date(d.generated_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' })) + ' PT</span></div>';
-            if (f.view === 'consensus') {
+            if (picksView) {
+                var since = sinceStrip(d);
+                html = html.replace(/<div class="wd-bar">[\s\S]*$/, '') + window.TMRPicks.html(d, { follow: followKeys, canFollow: canFollow })
+                    + (since ? '<details class="pf-since"><summary>Followed handicappers and results since your last visit</summary>' + since + '</details>' : '');
+            } else if (f.view === 'consensus') {
                 var cv = drawConsensus(f);
                 html = html.replace(/<span class="wd-count">[\s\S]*?<\/span>(?=<\/div>)/, cv.count);
                 html += cv.html;
@@ -2656,6 +2664,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             boardEl.innerHTML = html;
             if (openP) { var freshP = document.getElementById('wdPanel'); if (freshP) freshP.parentNode.replaceChild(openP, freshP); }
             var on = function (id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+            if (picksView) window.TMRPicks.bind(boardEl, drawBoard);
             on('wdProven', 'change', function (e) { boardFilter.proven = e.target.checked; drawBoard(); });
             on('wdLeague', 'change', function (e) { boardFilter.league = e.target.value; drawBoard(); });
             on('wdSource', 'change', function (e) { boardFilter.source = e.target.value; drawBoard(); });
@@ -3565,6 +3574,7 @@ body.tmr-light .wdx .px-explore { background: #FFFFFF !important; color: #07182A
 body.tmr-light .px-watch .pro-cta { background: #F5C542 !important; border-color: #F5C542 !important; color: #1A1400 !important; }
 </style>
 <link rel="stylesheet" href="/static/css/tmr-pro-redesign.f5af58ae59a9.css">
+<link rel="stylesheet" href="/static/css/tmr-pro-picks-feed.css?v=20e41dede49f">
 <style>
 /* PRO_PAGE_COMPACT_20261016 + PRO_PERFORMANCE_20261016 */
 .pperf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:880px;margin:0 auto}
