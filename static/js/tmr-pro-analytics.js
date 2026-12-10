@@ -18,10 +18,10 @@
     function title(box) { var h = box.querySelector('.an-bh'); return h && h.firstChild ? h.firstChild.textContent.trim() : ''; }
 
     function agg(rows) {
-        var a = { n: rows.length, w: 0, l: 0, p: 0, u: 0 };
-        rows.forEach(function (x) { if (x.result === 'won') a.w++; else if (x.result === 'lost') a.l++; else a.p++; a.u += Number(x.units) || 0; });
+        var a = { n: rows.length, w: 0, l: 0, p: 0, u: 0 }, ru = 0, risk = 0, noRisk = 0;
+        rows.forEach(function (x) { if (x.result === 'won') a.w++; else if (x.result === 'lost') a.l++; else a.p++; a.u += Number(x.units) || 0; if (x.units == null) return; if (Number(x.stake) > 0) { ru += Number(x.units); risk += Number(x.stake); } else if (x.result !== 'push') noRisk++; });
         a.u = Math.round(a.u * 100) / 100;
-        a.roi = a.n ? 100 * a.u / a.n : null;
+        a.roi = !noRisk && risk > 0 ? 100 * ru / risk : null;
         a.win = a.w + a.l ? 100 * a.w / (a.w + a.l) : null;
         return a;
     }

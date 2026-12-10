@@ -2084,7 +2084,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
 
     <script src="/static/js/tmr-pro-picks-feed.js?v=383479e2406a"></script>
     <script src="/static/js/tmr-pro-discovery.js?v=e56d767c6125"></script>
-    <script src="/static/js/tmr-pro-analytics.js?v=4a7aafb66a7e"></script>
+    <script src="/static/js/tmr-pro-analytics.js?v=a015f79ca26a"></script>
     <script>
     /* TMR_PRO_PRICING_PAGE_20260912, reworked TMR_PRO_ACCOUNT_20260928.
 
@@ -2751,12 +2751,14 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
            favorite or underdog, odds range, month and weekday, a units chart, streaks and a full pick log. */
         var anCache = {}, AN_PT = 'America/Los_Angeles', AN_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         function anAgg(rows) {
-            var a = { n: 0, w: 0, l: 0, p: 0, u: 0 };
-            rows.forEach(function (x) { a.n++; if (x.result === 'won') a.w++; else if (x.result === 'lost') a.l++; else a.p++; a.u += Number(x.units) || 0; });
+            var a = { n: 0, w: 0, l: 0, p: 0, u: 0 }, ru = 0, risk = 0, noRisk = 0;
+            rows.forEach(function (x) { a.n++; if (x.result === 'won') a.w++; else if (x.result === 'lost') a.l++; else a.p++; a.u += Number(x.units) || 0; if (x.units == null) return; if (Number(x.stake) > 0) { ru += Number(x.units); risk += Number(x.stake); } else if (x.result !== 'push') noRisk++; });
+            /* ROI on units risked, the same definition as the card; no figure when a stake is unknown. */
+            a.roi = !noRisk && risk > 0 ? 100 * ru / risk : null;
             a.u = Math.round(a.u * 100) / 100; return a;
         }
         function anWin(a) { var t = a.w + a.l; return t ? (100 * a.w / t).toFixed(1) + '%' : 'n/a'; }
-        function anRoi(a) { return a.n ? signed(100 * a.u / a.n, 1) + '%' : 'n/a'; }
+        function anRoi(a) { return a.roi == null ? 'n/a' : signed(a.roi, 1) + '%'; }
         function anGroup(rows, fn) { var g = {}; rows.forEach(function (x) { var k = fn(x); if (k == null || k === '') return; (g[k] = g[k] || []).push(x); }); return g; }
         function anTable(title, g, order, limit) {
             var keys = (order || Object.keys(g).sort(function (a, b) { return g[b].length - g[a].length; })).filter(function (k) { return g[k] && g[k].length; });
@@ -2925,7 +2927,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             var met = function (r, asc) {
                 var a = anAgg(r), t = a.w + a.l, ods = r.map(function (x) { return anOdds(x.odds); }).filter(function (o) { return o != null; }).sort(function (x, y) { return x - y; });
                 var l25 = anAgg(asc.slice(-25)), l30 = anAgg(r.filter(function (x) { return Date.now() - Date.parse(x.date) <= 30 * 864e5; })), sk = anStreaks(asc);
-                return { a: a, win: t ? 100 * a.w / t : null, roi: a.n ? 100 * a.u / a.n : null, med: ods.length ? ods[Math.floor(ods.length / 2)] : null, l25: l25, l30: l30, best: sk.best, worst: sk.worst };
+                return { a: a, win: t ? 100 * a.w / t : null, roi: a.roi, med: ods.length ? ods[Math.floor(ods.length / 2)] : null, l25: l25, l30: l30, best: sk.best, worst: sk.worst };
             };
             var A = met(rA, aA), B = met(rB, aB);
             var rec = function (a) { return a.n ? a.w + '-' + a.l + (a.p ? '-' + a.p : '') : 'n/a'; };
@@ -3036,7 +3038,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 + '<div class="an-scope">Showing ' + scope + ' &middot; ' + rows.length + ' graded picks' + (h.history && h.graded > all.length ? ' (latest ' + all.length + ' of ' + h.graded + ')' : '') + '</div>'
                 + (st.cmpErr ? '<div class="an-scope down">' + esc(st.cmpErr) + '</div>' : '')
                 + (st.cmp ? (hB ? anCompare(h, rows, hB, st) : '<div class="an-box an-cmpbox"><div class="an-empty">Loading comparison</div></div>') : '')
-                + (rows.length ? '<div class="an-tiles">' + tile('Record', a.w + '-' + a.l + (a.p ? '-' + a.p : '')) + tile('Win %', anWin(a)) + tile('Units', signed(a.u) + 'u', unitsCls(a.u)) + tile('ROI', anRoi(a), unitsCls(a.u), 'per 1u staked')
+                + (rows.length ? '<div class="an-tiles">' + tile('Record', a.w + '-' + a.l + (a.p ? '-' + a.p : '')) + tile('Win %', anWin(a)) + tile('Units', signed(a.u) + 'u', unitsCls(a.u)) + tile('ROI', anRoi(a), unitsCls(a.u), 'on units risked')
                     + tile('Median odds', med == null ? 'n/a' : odds(med)) + tile('Streak now', stk(sk.cur), sk.cur > 0 ? 'up' : sk.cur < 0 ? 'down' : '') + tile('Best run', stk(sk.best), sk.best ? 'up' : '') + tile('Worst run', stk(sk.worst), sk.worst ? 'down' : '')
                     + tile('Last 10', form(10)) + tile('Last 25', form(25)) + tile('Last 50', form(50)) + tile('Last 100', form(100))
                     + tile('Max drawdown', maxDd ? signed(-maxDd) + 'u' : '0.00u', maxDd ? 'down' : '', 'peak to low') + tile('Below peak now', nowDd ? signed(-nowDd) + 'u' : 'At peak', nowDd ? 'down' : 'up') + tile('Peak units', signed(peak) + 'u', unitsCls(peak))
