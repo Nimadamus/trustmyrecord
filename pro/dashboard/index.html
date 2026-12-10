@@ -170,6 +170,16 @@ html body.wd-page .wdd .wdd-cap li .odds{color:#7dd3fc !important;margin-left:6p
 html body.wd-page .wdd .wdd-cap .wdd-none{color:#8fa6c9 !important;font-weight:500;font-size:14px}
 html body.wd-page .wdd .wdd-cap li b.up{color:#5ee0a6 !important}
 html body.wd-page .wdd .wdd-cap li b.down{color:#ff8a8a !important}
+html body.wd-page .wdd .wdd-form{width:100%;border-collapse:collapse;background:#0a1a36 !important;border:1px solid rgba(120,160,230,.22);border-radius:14px;overflow:hidden;margin:8px 0 18px;font-variant-numeric:tabular-nums}
+html body.wd-page .wdd .wdd-form th,html body.wd-page .wdd .wdd-form td{padding:12px 16px;text-align:right;border-bottom:1px solid rgba(120,160,230,.16);color:#fff !important;font-size:15px}
+html body.wd-page .wdd .wdd-form th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#8fa6c9 !important;font-weight:700}
+html body.wd-page .wdd .wdd-form th:first-child,html body.wd-page .wdd .wdd-form td:first-child{text-align:left}
+html body.wd-page .wdd .wdd-form td span{display:block;font-size:13px;font-weight:700;color:#8fa6c9 !important}
+html body.wd-page .wdd .wdd-form .up{color:#5ee0a6 !important}
+html body.wd-page .wdd .wdd-form .down{color:#ff8a8a !important}
+html body.wd-page .wdd .wdd-form tfoot td{font-weight:800;background:rgba(120,160,230,.1);border-bottom:0}
+html body.wd-page .wdd table.wdd-form thead th{background:#12254a !important}
+@media(max-width:640px){html body.wd-page .wdd table.wdd-form,html body.wd-page .wdd table.wdd-form tbody,html body.wd-page .wdd table.wdd-form tfoot{display:block !important;width:100% !important;min-width:0 !important}html body.wd-page .wdd table.wdd-form thead{display:none !important}html body.wd-page .wdd table.wdd-form tr{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid rgba(120,160,230,.16);padding:10px 12px}html body.wd-page .wdd table.wdd-form td{display:block !important;border:0 !important;padding:2px 0 !important;text-align:left !important;min-width:0 !important;background:transparent !important}html body.wd-page .wdd table.wdd-form td:first-child{grid-column:1/-1;font-weight:800;padding-bottom:6px !important}html body.wd-page .wdd table.wdd-form td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#8fa6c9}html body.wd-page .wdd table.wdd-form tfoot tr{background:rgba(120,160,230,.1);border-bottom:0}}
 html body.wd-page .wdd .wdd-ghost{opacity:.85;pointer-events:none;user-select:none}
 html body.wd-page .wdd .wdd-lock{display:inline-block;background:rgba(120,160,230,.18);color:transparent !important;text-shadow:0 0 9px #cfe0ff;border-radius:6px;padding:2px 10px}
 html body.wd-page .wdd a.wdd-link{display:flex;flex-direction:column;text-decoration:none}
@@ -216,6 +226,18 @@ html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
     <h2 id="wddRes">Graded since your last visit</h2>
     <p class="wd-sub">Latest settled picks from the handicappers you follow, one unit risked on each.</p>
     <div class="wdd-list" id="wddResList"></div>
+  </div>
+</section>
+
+<section class="wd-sec" id="form" aria-labelledby="wddForm" hidden>
+  <div class="wd-wrap">
+    <h2 id="wddForm">How your handicappers are running</h2>
+    <p class="wd-sub">Every graded pick from the handicappers you follow, over the last 7 and 30 days.</p>
+    <table class="wdd-form">
+      <thead><tr><th scope="col">Handicapper</th><th scope="col">7 days</th><th scope="col">30 days</th><th scope="col">30 day ROI</th></tr></thead>
+      <tbody id="wddFormBody"></tbody>
+      <tfoot id="wddFormFoot"></tfoot>
+    </table>
   </div>
 </section>
 
@@ -312,6 +334,32 @@ html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
     }).join('');
     box.hidden = false;
   }
+  function form() {
+    var S = window.TMRSession, box = document.getElementById('form');
+    if (!box) return;
+    S.authFetch(API + '/pro/watchdog/following/form').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var rows = (d && d.handicappers) || [];
+      if (!rows.length) return;
+      var cell = function (v, label) {
+        if (!v || !(v.w + v.l + v.p)) return '<td data-l="' + label + '"><span>No graded picks</span></td>';
+        return '<td data-l="' + label + '">' + v.w + '-' + v.l + (v.p ? '-' + v.p : '') + '<span class="' + cls(v.units) + '">' + sgn(v.units, 2) + 'u</span></td>';
+      };
+      var roi = function (v) { return v && v.roi != null ? '<td data-l="30d ROI" class="' + cls(v.roi) + '">' + sgn(v.roi, 1) + '%</td>' : '<td></td>'; };
+      var total = function (k) {
+        var t = { w: 0, l: 0, p: 0, units: 0, risked: 0 };
+        rows.forEach(function (x) { var v = x[k]; t.w += v.w; t.l += v.l; t.p += v.p; t.units += v.units; t.risked = t.risked == null || v.risked == null ? null : t.risked + v.risked; });
+        t.roi = t.risked > 0 ? t.units / t.risked * 100 : null;
+        return t;
+      };
+      document.getElementById('wddFormBody').innerHTML = rows.slice().sort(function (a, b) { return b.d30.units - a.d30.units; }).map(function (x) {
+        return '<tr><td>' + esc(x.name || 'Handicapper') + '</td>' + cell(x.d7, '7 days') + cell(x.d30, '30 days') + roi(x.d30) + '</tr>';
+      }).join('');
+      // A combined line only when every follow was read, so it is never a partial sum.
+      var t7 = total('d7'), t30 = total('d30');
+      document.getElementById('wddFormFoot').innerHTML = rows.length > 1 && rows.length === d.followed ? '<tr><td>All you follow</td>' + cell(t7, '7 days') + cell(t30, '30 days') + roi(t30) + '</tr>' : '';
+      box.hidden = false;
+    }).catch(function () { /* module stays hidden */ });
+  }
   function board() {
     var S = window.TMRSession, sub = document.getElementById('wddFolSub'), list = document.getElementById('wddList'), more = document.getElementById('wddMore');
     if (!S || !S.authFetch || !list) return;
@@ -321,6 +369,7 @@ html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
       var since = d.since || {}, fol = since.following || [], names = {};
       (d.handicappers || []).forEach(function (h) { names[h.key] = h; });
       graded.then(function (g) { results(g, names); });
+      form();
       var withPending = fol.filter(function (c) { return c.pending && c.pending.length; });
       var total = withPending.reduce(function (a, c) { return a + c.pending.length; }, 0);
       var none = (since.following_without_pending || []).map(function (k) { return names[k] ? { key: k, name: names[k].name, pending: [] } : null; }).filter(Boolean);
