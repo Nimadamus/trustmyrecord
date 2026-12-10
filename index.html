@@ -2513,7 +2513,7 @@ if(av<nat)g.style.setProperty('--hxs',Math.max(0.74,av/nat).toFixed(3));else g.s
             if (!d || !d.accounts) return;
             var f = function (v) { return Number(v).toLocaleString('en-US'); };
             document.querySelectorAll('[data-hwd]').forEach(function (el) { var v = d[el.getAttribute('data-hwd')]; if (v != null) el.textContent = f(v); });
-            var m = document.getElementById('tkWdMsg'); if (m) m.textContent = f(d.accounts) + ' handicappers tracked';
+            var m = document.getElementById('tkWdMsg'); if (m) m.textContent = f(d.accounts) + ' handicappers tracked'; fetch('https://api.trustmyrecord.com/api/pro/pending-board/summary').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) { if (m && s && s.picks > 0) m.textContent = f(s.picks) + ' picks pending right now'; }).catch(function () { });
           }).catch(function () { });
         })();
         </script>

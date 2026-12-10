@@ -125,7 +125,8 @@
     function move() {
       var line = $('#tpfSimLine', main);
       var last = $$('body > .bc-fold').pop();
-      if (!line || !last) return;
+      /* Only the sales card goes after the folds. The matched game line (Pro members) stays under the result. */
+      if (!line || !last || !$('.tpf-offer', line)) return;
       line.classList.add('bc-proline');
       last.parentNode.insertBefore(line, last.nextSibling);
     }
