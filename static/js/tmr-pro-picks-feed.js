@@ -128,6 +128,19 @@
         });
         return out.sort(function (a, b) { return (b.n - b.against) - (a.n - a.against) || b.n - a.n || a.start - b.start; });
     }
+    /* Who is up over the last 30 days and has a pick starting in the next 24 hours. Needs the per window splits. */
+    function hotToday(all, now) {
+        var slice = window.TMRDiscovery && window.TMRDiscovery.slice, by = {};
+        if (!slice) return [];
+        all.forEach(function (r) {
+            if (r.start - now > 864e5) return;
+            var h = by[r.c.key] || (by[r.c.key] = { c: r.c, next: r, n: 0 });
+            h.n++; if (r.start < h.next.start) h.next = r;
+        });
+        return Object.keys(by).map(function (k) { var h = by[k]; h.x = slice(h.c, { days: 30, sp: '', mk: '' }); return h; })
+            .filter(function (h) { return h.x.n >= 10 && h.x.units > 0; })
+            .sort(function (a, b) { return b.x.units - a.x.units; }).slice(0, 5);
+    }
     function desk(all, follow, canFollow, now) {
         if (!all.length) return '';
         var soon = all.filter(function (r) { return r.start - now <= 864e5; }).length;
@@ -150,6 +163,15 @@
                     + '<span class="pf-bk-main"><b>' + esc(t.side) + (t.market === 'total' ? ' total' : '') + '</b><small>' + esc(t.matchup) + ' &middot; ' + esc(dayKey(t.start)) + '</small></span>'
                     + '<span class="pf-bk-n"><b>' + t.n + ' to ' + t.against + '</b><small>' + t.proven + ' with 25+ graded</small></span></button></li>';
             }).join('') + '</ol><p class="pf-note">Handicappers on this side against handicappers on the other side. Spread and moneyline count together and lines can differ. Agreement is not a prediction.</p>';
+        }
+        var hot = hotToday(all, now);
+        if (hot.length) {
+            out += '<h4>Up over 30 days, playing in the next 24 hours</h4><ol class="pf-backed">' + hot.map(function (h) {
+                var p = h.next.p, x = h.x;
+                return '<li><button type="button" data-pf-game="' + esc(h.c.name) + '">'
+                    + '<span class="pf-bk-main"><b>' + esc(h.c.name) + '</b><small>' + esc(selection(p)) + ' &middot; ' + esc(clock(h.next.start)) + ' PT' + (h.n > 1 ? ' &middot; ' + (h.n - 1) + ' more' : '') + '</small></span>'
+                    + '<span class="pf-bk-n"><b class="up">' + signed(x.units, 2) + 'u</b><small>' + x.w + '-' + x.l + (x.p ? '-' + x.p : '') + ' in 30 days</small></span></button></li>';
+            }).join('') + '</ol>';
         }
         return out + '</section>';
     }
