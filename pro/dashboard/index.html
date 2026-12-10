@@ -357,6 +357,9 @@ html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
       // A combined line only when every follow was read, so it is never a partial sum.
       var t7 = total('d7'), t30 = total('d30');
       document.getElementById('wddFormFoot').innerHTML = rows.length > 1 && rows.length === d.followed ? '<tr><td>All you follow</td>' + cell(t7, '7 days') + cell(t30, '30 days') + roi(t30) + '</tr>' : '';
+      // No handicapper with a 30 day ROI: drop the column instead of showing it empty.
+      var table = document.querySelector('#form .wdd-form'), noRoi = !rows.some(function (x) { return x.d30.roi != null; });
+      if (noRoi) Array.prototype.forEach.call(table.rows, function (r) { r.deleteCell(r.cells.length - 1); });
       box.hidden = false;
     }).catch(function () { /* module stays hidden */ });
   }
