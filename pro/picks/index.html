@@ -2083,6 +2083,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
     </main>
 
     <script src="/static/js/tmr-pro-picks-feed.js?v=20261210a"></script>
+    <script src="/static/js/tmr-pro-discovery.js?v=20261210a"></script>
     <script src="/static/js/tmr-pro-analytics.js?v=20261209a"></script>
     <script>
     /* TMR_PRO_PRICING_PAGE_20260912, reworked TMR_PRO_ACCOUNT_20260928.
@@ -2627,11 +2628,13 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             };
             var games = f.view === 'games' ? drawGames(d, f, q) : null;
             var picksView = f.view === 'picks' && !!window.TMRPicks;
-            document.body.classList.toggle('pf-on', picksView);
-            var html = (picksView ? '' : sinceStrip(d)) + '<div class="wdg-switch" role="tablist" aria-label="Board view">'
+            var findView = f.view === 'find' && !!window.TMRDiscovery;
+            document.body.classList.toggle('pf-on', picksView || findView);
+            var html = (picksView || findView ? '' : sinceStrip(d)) + '<div class="wdg-switch" role="tablist" aria-label="Board view">'
                 + '<button type="button" role="tab" data-view="picks" aria-selected="' + (f.view === 'picks') + '" class="' + (f.view === 'picks' ? 'on' : '') + '">Picks</button>'
                 + '<button type="button" role="tab" data-view="cappers" aria-selected="' + (f.view === 'cappers') + '" class="' + (f.view === 'cappers' ? 'on' : '') + '">Leaderboard</button>'
-                + '<button type="button" role="tab" data-view="games" aria-selected="' + (f.view === 'games') + '" class="' + (f.view === 'games' ? 'on' : '') + '">By game</button>'
+                + '<button type="button" role="tab" data-view="find" aria-selected="' + (f.view === 'find') + '" class="' + (f.view === 'find' ? 'on' : '') + '">Find</button>'
+                + '<button type="button" role="tab" data-view="games" aria-selected="' + (f.view === 'games') + '" style="white-space:nowrap" class="' + (f.view === 'games' ? 'on' : '') + '">By game</button>'
                 + '<button type="button" role="tab" data-view="consensus" aria-selected="' + (f.view === 'consensus') + '" class="' + (f.view === 'consensus' ? 'on' : '') + '">Consensus</button>'
                 + '<span class="wdg-upd">Updated ' + esc(new Date(d.generated_at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })) + ' <button type="button" id="wdRefresh">Refresh</button></span></div>'
                 + '<div class="wd-bar">' +
@@ -2646,6 +2649,8 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 var since = sinceStrip(d);
                 html = html.replace(/<div class="wd-bar">[\s\S]*$/, '') + window.TMRPicks.html(d, { follow: followKeys, canFollow: canFollow })
                     + (since ? '<details class="pf-since"><summary>Followed handicappers and results since your last visit</summary>' + since + '</details>' : '');
+            } else if (findView) {
+                html = html.replace(/<div class="wd-bar">[\s\S]*$/, '') + window.TMRDiscovery.html(d, { follow: followKeys, canFollow: canFollow });
             } else if (f.view === 'consensus') {
                 var cv = drawConsensus(f);
                 html = html.replace(/<span class="wd-count">[\s\S]*?<\/span>(?=<\/div>)/, cv.count);
@@ -2666,6 +2671,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             if (openP) { var freshP = document.getElementById('wdPanel'); if (freshP) freshP.parentNode.replaceChild(openP, freshP); }
             var on = function (id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
             if (picksView) window.TMRPicks.bind(boardEl, drawBoard);
+            if (findView) window.TMRDiscovery.bind(boardEl, drawBoard);
             on('wdProven', 'change', function (e) { boardFilter.proven = e.target.checked; drawBoard(); });
             on('wdLeague', 'change', function (e) { boardFilter.league = e.target.value; drawBoard(); });
             on('wdSource', 'change', function (e) { boardFilter.source = e.target.value; drawBoard(); });
