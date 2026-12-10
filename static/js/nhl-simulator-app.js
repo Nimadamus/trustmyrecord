@@ -843,6 +843,35 @@
 
   /* ---------- boot --------------------------------------------------------- */
 
+  /* LAST_MATCHUP_20261210: one tap back to the visitor's last matchup. Kept in
+     this browser only. It selects the two teams and never starts a run. */
+  function lastMatchup() {
+    var KEY = 'tmrSimLast:nhl';
+    var read = function () {
+      var q = new URLSearchParams(window.location.search);
+      var a = q.get('away'), h = q.get('home');
+      return /^[a-z0-9-]{2,30}$/i.test(a || '') && /^[a-z0-9-]{2,30}$/i.test(h || '') ? { a: a, h: h } : null;
+    };
+    var save = function () {
+      var m = read();
+      if (m) try { window.localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) { /* storage off */ }
+    };
+    window.addEventListener('pagehide', save);
+    var setup = document.getElementById('setup');
+    var last = null;
+    try { last = JSON.parse(window.localStorage.getItem(KEY)); } catch (e) { /* storage off */ }
+    if (!setup || read() || !last || !last.a || !last.h) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Last matchup: ' + String(last.a).toUpperCase() + ' at ' + String(last.h).toUpperCase();
+    b.style.cssText = 'display:block;margin:0 auto 12px;min-height:40px;padding:8px 14px;border-radius:8px;'
+      + 'border:1px solid currentColor;background:transparent;color:inherit;font:600 14px/1.2 inherit;cursor:pointer';
+    b.addEventListener('click', function () {
+      window.location.assign(window.location.pathname + '?away=' + encodeURIComponent(last.a) + '&home=' + encodeURIComponent(last.h));
+    });
+    setup.insertBefore(b, setup.firstChild);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var app = new S.SimApp({
       sport: 'nhl',
@@ -874,5 +903,6 @@
     });
     app.mount();
     window.TMRNhlSim = app;
+    lastMatchup();
   });
 }());
