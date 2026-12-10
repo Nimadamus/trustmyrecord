@@ -1,4 +1,5 @@
 name: Simulator Data Health
+# Schedule re-registered 2026-12-09 (no logic change).
 
 # SIM_DATA_HEALTH_20261001. Watches the simulators' roster and personnel data
 # (GET /api/roster/status on the TMR API: NBA, NHL, MLB, NFL). The API refreshes
