@@ -2859,7 +2859,8 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             if (ov.streaks) { tiles.push(tile('Longest win streak', 'W' + ov.streaks.longest_win, 'up')); tiles.push(tile('Longest loss streak', 'L' + ov.streaks.longest_loss, 'down')); tiles.push(tile('Streak now', esc(ov.streaks.current || 'n/a'))); }
             if (ov.avg_odds != null) tiles.push(tile('Average odds', odds(ov.avg_odds)));
             if (adv.push_rate != null) tiles.push(tile('Push rate', Number(adv.push_rate).toFixed(1) + '%'));
-            if (adv.clv && adv.clv.n >= 5 && adv.clv.avg_pts != null && adv.clv.beat_pct != null) tiles.push(tile('Closing line value', signed(adv.clv.avg_pts, 2) + ' pts', adv.clv.avg_pts > 0 ? 'up' : 'down', 'beat the close ' + adv.clv.beat_pct + '% of ' + adv.clv.n));
+            /* CLV_COVERAGE_20261210: shown only with 30+ closing lines covering at least half the graded picks */
+            if (adv.clv && adv.clv.n >= 30 && H && adv.clv.n * 2 >= H.length && adv.clv.avg_pts != null && adv.clv.beat_pct != null) tiles.push(tile('Closing line value', signed(adv.clv.avg_pts, 2) + ' pts', adv.clv.avg_pts > 0 ? 'up' : 'down', 'beat the close ' + adv.clv.beat_pct + '% of ' + adv.clv.n));
             if (ov.sports) tiles.push(tile('Sports covered', ov.sports));
             if (ov.first_game) tiles.push(tile('First graded game', esc(day(ov.first_game))));
             var Hs = H.slice().sort(function (a, b) { return Date.parse(a.game) - Date.parse(b.game); });
