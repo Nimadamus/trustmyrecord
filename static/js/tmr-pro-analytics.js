@@ -124,7 +124,7 @@
         ['split', 'team'].forEach(function (p) { var g = document.createElement('div'); g.className = 'an-grid'; pane[p].appendChild(g); });
         var seen = {};
         grids.forEach(function (g, gi) {
-            if (gi > 0 && (st.lg !== 'all' || st.bt !== 'all')) {
+            if (gi > 0 && (st.lg !== 'all' || st.bt !== 'all' || st.per)) {
                 ['split', 'team'].forEach(function (p) { pane[p].firstChild.insertAdjacentHTML('beforeend', '<div class="an-kick" style="grid-column:1/-1;margin:6px 0 10px">Tables below cover all graded picks</div>'); });
             }
             Array.prototype.slice.call(g.children).forEach(function (box) {
