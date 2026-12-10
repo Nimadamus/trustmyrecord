@@ -21,7 +21,7 @@ body.pf-on #board{padding-top:10px}
 #board .pf-card:hover{border-color:#3a4c70}
 #board .pf-game{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--pf-mut)}
 #board .pf-lg{padding:2px 7px;border-radius:6px;background:#1d2840;color:var(--pf-ink);font-weight:800;font-size:11px}
-#board .pf-mu{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board .pf-mu{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere;min-height:2.7em}
 #board .pf-game time{flex:0 0 auto;color:var(--pf-ink);font-weight:700}
 #board .pf-pick{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 #board .pf-sel{font:800 21px/1.2 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
