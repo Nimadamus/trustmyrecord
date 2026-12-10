@@ -186,11 +186,31 @@
         return out.join('');
     }
 
-    var last = { d: null, ctx: null };
+    var last = { d: null, ctx: null, rows: [] };
+    /* the last filters used come back on the next visit; the name search does not */
+    var STATE = 'tmr_pro_find_v1';
+    try {
+        var kept = JSON.parse(localStorage.getItem(STATE)) || {};
+        Object.keys(BASE).forEach(function (k) { if (k !== 'q' && k in kept) st[k] = kept[k]; });
+    } catch (e) { }
+    function remember() { try { localStorage.setItem(STATE, JSON.stringify(Object.assign({}, st, { q: '' }))); } catch (e) { } }
+
+    function csv(rows) {
+        var cell = function (v) {
+            v = v == null ? '' : String(v);
+            if (/^[=+@\t\r]|^-(?![\d.])/.test(v)) v = "'" + v; /* a name never runs as a spreadsheet formula */
+            return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+        };
+        var num = function (v, d) { return v == null ? '' : (+v).toFixed(d); };
+        return [['Handicapper', 'Wins', 'Losses', 'Pushes', 'Units', 'ROI %', 'Max drawdown units']].concat(rows.map(function (r) {
+            return [r.name, r.w, r.l, r.p, num(r.units, 2), num(r.roi, 1), num(r.dd, 2)];
+        })).map(function (line) { return line.map(cell).join(','); }).join('\r\n');
+    }
     function html(d, ctx) {
-        last = { d: d, ctx: ctx };
         var today = Date.parse(d.generated_at) || Date.now();
         var rows = screen(d, st, ctx.follow, today);
+        last = { d: d, ctx: ctx, rows: rows };
+        remember();
         /* the comparison keeps a handicapper even after a filter hides the card */
         var every = screen(d, Object.assign({}, st, BASE, { sp: st.sp, mk: st.mk, days: st.days, min: 0 }), ctx.follow, today);
         var sports = options(d, 0), types = options(d, 1, st.sp);
@@ -215,6 +235,7 @@
             + '<div class="pfd-bar"><span class="n"><b>' + rows.length + '</b> match</span>' + active()
             + '<button type="button" class="link" id="pfdMore">' + (more ? 'Fewer filters' : 'More filters') + '</button>'
             + '<button type="button" class="link" id="pfdSave">Save view</button>'
+            + (rows.length ? '<button type="button" class="link" id="pfdCsv">Download CSV</button>' : '')
             + (views.length ? '<button type="button" class="link" id="pfdForget">Delete saved views</button>' : '')
             + '<button type="button" class="link" id="pfdReset">Reset</button></div>'
             + (rows.length ? '<div class="pfd-grid">' + rows.slice(0, limit).map(function (r) { return card(r, ctx); }).join('') + '</div>'
@@ -251,6 +272,13 @@
                 if (i >= 0) cmp.splice(i, 1); else { if (cmp.length >= 4) cmp.shift(); cmp.push(k); }
                 if (cmp.length < 2) showCmp = false;
             });
+        });
+        each('#pfdCsv', 'click', function () {
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv(last.rows)], { type: 'text/csv' }));
+            a.download = 'tmr-pro-handicappers.csv';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
         });
         each('#pfdCmpOpen', 'click', function () { keep(function () { showCmp = !showCmp; }); });
         each('#pfdCmpClear', 'click', function () { keep(function () { cmp = []; showCmp = false; }); });
