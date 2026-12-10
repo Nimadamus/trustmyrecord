@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My TMR Pro | Dashboard | TrustMyRecord</title>
     <link rel="canonical" href="https://trustmyrecord.com/pro/dashboard/">
-    Your TMR Pro dashboard: the handicappers you follow, their current pending picks and every tool in your membership.">
+    <meta name="description" content="Your TMR Pro dashboard: the handicappers you follow, their current pending picks and every tool in your membership.">
     <meta property="og:title" content="My TMR Pro | TrustMyRecord">
     <meta property="og:description" content="Handicappers tracked around the web, every pick graded independently. Verified records free, the pending picks board with TMR Pro.">
     <meta property="og:url" content="https://trustmyrecord.com/pro/dashboard/">
@@ -168,6 +168,8 @@ html body.wd-page .wdd .wdd-cap li{display:flex;flex-direction:column;gap:2px;co
 html body.wd-page .wdd .wdd-cap li em{font-style:normal;font-weight:500;font-size:13px;color:#8fa6c9 !important}
 html body.wd-page .wdd .wdd-cap li .odds{color:#7dd3fc !important;margin-left:6px}
 html body.wd-page .wdd .wdd-cap .wdd-none{color:#8fa6c9 !important;font-weight:500;font-size:14px}
+html body.wd-page .wdd .wdd-cap li b.up{color:#5ee0a6 !important}
+html body.wd-page .wdd .wdd-cap li b.down{color:#ff8a8a !important}
 html body.wd-page .wdd .wdd-ghost{opacity:.85;pointer-events:none;user-select:none}
 html body.wd-page .wdd .wdd-lock{display:inline-block;background:rgba(120,160,230,.18);color:transparent !important;text-shadow:0 0 9px #cfe0ff;border-radius:6px;padding:2px 10px}
 html body.wd-page .wdd a.wdd-link{display:flex;flex-direction:column;text-decoration:none}
@@ -206,6 +208,14 @@ html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
       <div><strong data-pxh="graded_picks">&nbsp;</strong><span>picks graded</span></div>
       <span class="wd-live-ago">Updated <b data-pxh-ago="last_capture_at">&hellip;</b></span>
     </div>
+  </div>
+</section>
+
+<section class="wd-sec" id="results" aria-labelledby="wddRes" hidden>
+  <div class="wd-wrap">
+    <h2 id="wddRes">Graded since your last visit</h2>
+    <p class="wd-sub">Latest settled picks from the handicappers you follow, one unit risked on each.</p>
+    <div class="wdd-list" id="wddResList"></div>
   </div>
 </section>
 
@@ -285,12 +295,32 @@ html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
     return '<article class="wdd-cap"><header><b>' + (tpSlug(c, m) ? '<a href="/profile/?user=' + tpSlug(c, m) + '" style="color:inherit;text-decoration:none" title="Full profile">' + esc(c.name || m.name || 'Handicapper') + ' &#8599;</a>' : esc(c.name || m.name || 'Handicapper')) + '</b><span>' + r.w + '-' + r.l + (r.p ? '-' + r.p : '') + ' &middot; <span class="' + cls(units) + '">' + (units == null ? 'units n/a' : sgn(units, 1) + 'u') + '</span> &middot; '
       + (roi == null ? 'ROI n/a' : sgn(roi, 1) + '% ROI') + '</span></header><ul>' + lis + '</ul></article>';
   }
+  function results(d, names) {
+    var box = document.getElementById('results'), list = document.getElementById('wddResList');
+    var rows = ((d && d.settled) || []).filter(function (x) { return names[x.key] && x.settled && x.settled.length; });
+    if (!box || !list || !rows.length) return;
+    list.innerHTML = rows.map(function (x) {
+      var w = 0, l = 0, p = 0, u = 0, priced = true;
+      var lis = x.settled.map(function (g) {
+        if (g.result === 'won') w++; else if (g.result === 'lost') l++; else p++;
+        if (g.units == null) priced = false; else u += Number(g.units);
+        var tag = g.result === 'won' ? '<b class="up">Won</b>' : g.result === 'lost' ? '<b class="down">Lost</b>' : '<b>Push</b>';
+        var day = new Date(String(g.date).slice(0, 10) + 'T12:00:00Z');
+        return '<li><span>' + tag + ' ' + esc(g.pick || 'Pick') + '</span><em>' + esc(g.league || '') + (isNaN(day) ? '' : ' &middot; ' + day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + (g.units == null ? '' : ' &middot; ' + sgn(Number(g.units), 2) + 'u') + '</em></li>';
+      }).join('');
+      return '<article class="wdd-cap"><header><b>' + esc(names[x.key].name || 'Handicapper') + '</b><span>' + w + '-' + l + (p ? '-' + p : '') + (priced ? ' &middot; <span class="' + cls(u) + '">' + sgn(u, 2) + 'u</span>' : '') + '</span></header><ul>' + lis + '</ul></article>';
+    }).join('');
+    box.hidden = false;
+  }
   function board() {
     var S = window.TMRSession, sub = document.getElementById('wddFolSub'), list = document.getElementById('wddList'), more = document.getElementById('wddMore');
     if (!S || !S.authFetch || !list) return;
-    S.authFetch(API + '/pro/pending-board').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+    // Results first: opening the board moves the "last visit" mark.
+    var graded = S.authFetch(API + '/pro/watchdog/following').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    graded.then(function () { return S.authFetch(API + '/pro/pending-board'); }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
       var since = d.since || {}, fol = since.following || [], names = {};
       (d.handicappers || []).forEach(function (h) { names[h.key] = h; });
+      graded.then(function (g) { results(g, names); });
       var withPending = fol.filter(function (c) { return c.pending && c.pending.length; });
       var total = withPending.reduce(function (a, c) { return a + c.pending.length; }, 0);
       var none = (since.following_without_pending || []).map(function (k) { return names[k] ? { key: k, name: names[k].name, pending: [] } : null; }).filter(Boolean);
