@@ -174,6 +174,14 @@
                     + '<span class="pf-bk-n"><b>' + t.n + ' to ' + t.against + '</b><small>' + t.proven + ' with 25+ graded</small></span></button></li>';
             }).join('') + '</ol><p class="pf-note">Handicappers on this side against handicappers on the other side. Spread and moneyline count together and lines can differ. Agreement is not a prediction.</p>';
         }
+        var yours = canFollow ? all.filter(function (r) { return follow[r.c.key]; }).sort(function (a, b) { return a.start - b.start; }).slice(0, 5) : [];
+        if (yours.length) {
+            out += '<h4>Next up from your follows</h4><ol class="pf-backed">' + yours.map(function (r) {
+                return '<li><button type="button" data-pf-game="' + esc(r.c.name) + '">'
+                    + '<span class="pf-bk-main"><b>' + esc(r.c.name) + '</b><small>' + esc(selection(r.p)) + ' &middot; ' + esc(r.p.matchup) + '</small></span>'
+                    + '<span class="pf-bk-n"><b>' + esc(clock(r.start)) + ' PT</b><small>' + esc(dayKey(r.start)) + '</small></span></button></li>';
+            }).join('') + '</ol>';
+        }
         var hot = hotToday(all, now);
         if (hot.length) {
             out += '<h4>Up over 30 days, playing in the next 24 hours</h4><ol class="pf-backed">' + hot.map(function (h) {
