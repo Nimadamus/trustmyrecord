@@ -2083,6 +2083,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
     </main>
 
     <script src="/static/js/tmr-pro-picks-feed.js?v=25a748b6136f"></script>
+    <script src="/static/js/tmr-pro-analytics.js?v=20261209a"></script>
     <script>
     /* TMR_PRO_PRICING_PAGE_20260912, reworked TMR_PRO_ACCOUNT_20260928.
 
@@ -3063,6 +3064,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 svg.addEventListener('mouseleave', function () { tip.hidden = true; });
             }
             var sb = panel.querySelector('[data-ansrc]'); if (sb) sb.addEventListener('click', function () { boardFilter.source = sb.getAttribute('data-ansrc'); boardFilter.view = 'cappers'; closePanel(); drawBoard(); var t = document.getElementById('board'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+            if (window.TMRAnalytics) { window.TMRAnalytics.enhance(panel, rows, st); if (sh) sh.scrollTop = keepY; }
         }
         function openCapper(key, keep) {
             var panel = document.getElementById('wdPanel'); if (!panel) return;
@@ -3574,7 +3576,7 @@ body.tmr-light .wdx .px-explore { background: #FFFFFF !important; color: #07182A
 body.tmr-light .px-watch .pro-cta { background: #F5C542 !important; border-color: #F5C542 !important; color: #1A1400 !important; }
 </style>
 <link rel="stylesheet" href="/static/css/tmr-pro-redesign.f5af58ae59a9.css">
-<link rel="stylesheet" href="/static/css/tmr-pro-picks-feed.css?v=20e41dede49f">
+<link rel="stylesheet" href="/static/css/tmr-pro-picks-feed.css?v=20261209a">
 <style>
 /* PRO_PAGE_COMPACT_20261016 + PRO_PERFORMANCE_20261016 */
 .pperf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:880px;margin:0 auto}
