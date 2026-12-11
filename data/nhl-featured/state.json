@@ -354,6 +354,11 @@
    "game_id": 2026020501,
    "score": 40.1,
    "selected_at": "2026-12-10T05:50:03Z"
+  },
+  "2026-12-11": {
+   "game_id": 2026020512,
+   "score": 35.7,
+   "selected_at": "2026-12-11T02:50:00Z"
   }
  },
  "games": {
@@ -35784,7 +35789,7 @@
    "away": "VGK",
    "cache": {
     "goalies": {
-     "at": "2026-12-11T01:20:00Z",
+     "at": "2026-12-11T02:50:00Z",
      "data": {
       "away": {
        "name": "Carter Hart",
@@ -35798,13 +35803,13 @@
         },
         "catches": "L",
         "current": {
-         "ga": 48,
-         "gaa": 2.797,
-         "gp": 17,
-         "record": "9-5-3",
-         "sa": 429,
+         "ga": 52,
+         "gaa": 2.8665,
+         "gp": 18,
+         "record": "9-6-3",
+         "sa": 445,
          "so": 0,
-         "sv": 0.88811
+         "sv": 0.88315
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/VGK/8479394.png",
@@ -35831,6 +35836,15 @@
         },
         "name": "Carter Hart",
         "recent": [
+         {
+          "date": "2026-12-10",
+          "dec": "L",
+          "ga": 4,
+          "ha": "R",
+          "opp": "OTT",
+          "sa": 16,
+          "sv": 0.75
+         },
          {
           "date": "2026-12-05",
           "dec": "W",
@@ -35866,28 +35880,27 @@
           "opp": "EDM",
           "sa": 24,
           "sv": 0.875
-         },
-         {
-          "date": "2026-11-21",
-          "dec": "W",
-          "ga": 4,
-          "ha": "R",
-          "opp": "WPG",
-          "sa": 30,
-          "sv": 0.866667
          }
         ],
         "road": {
-         "ga": 23,
-         "gaa": 2.5029,
-         "gp": 9,
-         "record": "4-2-3",
-         "sa": 241,
+         "ga": 27,
+         "gaa": 2.6553,
+         "gp": 10,
+         "record": "4-3-3",
+         "sa": 257,
          "so": 0,
-         "sv": 0.90456
+         "sv": 0.89494
         },
         "split_label": "2026-27",
-        "vs": null,
+        "vs": {
+         "ga": 4,
+         "gaa": 4.0851,
+         "gp": 1,
+         "record": "0-1-0",
+         "sa": 16,
+         "so": 0,
+         "sv": 0.75
+        },
         "vs_span": "2024-25 through 2026-27"
        },
        "reported_at": "2026-12-10T20:28:22.434Z",
@@ -35907,24 +35920,24 @@
         },
         "catches": "L",
         "current": {
-         "ga": 31,
-         "gaa": 1.6778,
-         "gp": 19,
-         "record": "16-3-0",
-         "sa": 457,
+         "ga": 33,
+         "gaa": 1.6943,
+         "gp": 20,
+         "record": "17-3-0",
+         "sa": 474,
          "so": 1,
-         "sv": 0.93217
+         "sv": 0.93038
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/OTT/8476999.png",
         "home": {
-         "ga": 16,
-         "gaa": 1.6157,
-         "gp": 10,
-         "record": "9-1-0",
-         "sa": 243,
+         "ga": 18,
+         "gaa": 1.6509,
+         "gp": 11,
+         "record": "10-1-0",
+         "sa": 260,
          "so": 1,
-         "sv": 0.93416
+         "sv": 0.93077
         },
         "id": 8476999,
         "last_label": "2025-26",
@@ -35940,6 +35953,15 @@
         },
         "name": "Linus Ullmark",
         "recent": [
+         {
+          "date": "2026-12-10",
+          "dec": "W",
+          "ga": 2,
+          "ha": "H",
+          "opp": "VGK",
+          "sa": 17,
+          "sv": 0.882353
+         },
          {
           "date": "2026-12-08",
           "dec": "W",
@@ -35975,15 +35997,6 @@
           "opp": "NSH",
           "sa": 28,
           "sv": 0.928571
-         },
-         {
-          "date": "2026-11-27",
-          "dec": "W",
-          "ga": 2,
-          "ha": "R",
-          "opp": "TBL",
-          "sa": 21,
-          "sv": 0.904762
          }
         ],
         "road": {
@@ -35997,13 +36010,13 @@
         },
         "split_label": "2026-27",
         "vs": {
-         "ga": 11,
-         "gaa": 3.639,
-         "gp": 3,
-         "record": "1-2-0",
-         "sa": 94,
+         "ga": 13,
+         "gaa": 3.2316,
+         "gp": 4,
+         "record": "2-2-0",
+         "sa": 111,
          "so": 0,
-         "sv": 0.88298
+         "sv": 0.88288
         },
         "vs_span": "2024-25 through 2026-27"
        },
@@ -36126,7 +36139,12 @@
    },
    "date": "2026-12-10",
    "et_time": "7:00 PM",
-   "hash": "5b063b8ef3a714ab",
+   "final": {
+    "away": 2,
+    "ended": "REG",
+    "home": 5
+   },
+   "hash": "7ab45455216f598a",
    "headline": "Golden Knights vs. Senators Preview, Prediction, Stats and Trends",
    "home": "OTT",
    "logos": {
@@ -36235,10 +36253,575 @@
    },
    "slug": "golden-knights-senators-marner-vs-stutzle",
    "start": "2026-12-11T00:00:00Z",
-   "state": "LIVE",
+   "state": "FINAL",
    "teaser": "The Golden Knights are 6-1-3 in their last 10 games, with 40 goals for and 31 against.",
    "title": "Golden Knights vs. Senators Prediction, Odds & Preview (Dec 10, 2026)",
-   "updated": "2026-12-11T02:09:18Z",
+   "updated": "2026-12-11T02:50:00Z",
+   "validation": null
+  },
+  "2026020512": {
+   "away": "NYI",
+   "cache": {
+    "goalies": {
+     "at": "2026-12-11T02:50:00Z",
+     "data": {
+      "away": {
+       "name": "Semyon Varlamov",
+       "profile": {
+        "career": {
+         "gaa": 2.650608,
+         "gp": 631,
+         "record": "291-236-74",
+         "so": 41,
+         "sv": 0.915312
+        },
+        "catches": "L",
+        "current": {
+         "ga": 27,
+         "gaa": 2.8624,
+         "gp": 10,
+         "record": "2-4-3",
+         "sa": 256,
+         "so": 0,
+         "sv": 0.89453
+        },
+        "current_label": "2026-27",
+        "headshot": "https://assets.nhle.com/mugs/nhl/20262027/NYI/8473575.png",
+        "home": {
+         "ga": 14,
+         "gaa": 3.2695,
+         "gp": 5,
+         "record": "0-3-1",
+         "sa": 141,
+         "so": 0,
+         "sv": 0.90071
+        },
+        "id": 8473575,
+        "last_label": "2025-26",
+        "last_name": "Varlamov",
+        "last_season": null,
+        "name": "Semyon Varlamov",
+        "recent": [
+         {
+          "date": "2026-12-04",
+          "dec": "L",
+          "ga": 3,
+          "ha": "H",
+          "opp": "SJS",
+          "sa": 31,
+          "sv": 0.903226
+         },
+         {
+          "date": "2026-12-01",
+          "dec": "ND",
+          "ga": 1,
+          "ha": "H",
+          "opp": "FLA",
+          "sa": 8,
+          "sv": 0.875
+         },
+         {
+          "date": "2026-11-27",
+          "dec": "L",
+          "ga": 3,
+          "ha": "H",
+          "opp": "WPG",
+          "sa": 37,
+          "sv": 0.918919
+         },
+         {
+          "date": "2026-11-19",
+          "dec": "O",
+          "ga": 4,
+          "ha": "R",
+          "opp": "WPG",
+          "sa": 22,
+          "sv": 0.818182
+         },
+         {
+          "date": "2026-11-14",
+          "dec": "W",
+          "ga": 2,
+          "ha": "R",
+          "opp": "ANA",
+          "sa": 28,
+          "sv": 0.928571
+         }
+        ],
+        "road": {
+         "ga": 13,
+         "gaa": 2.524,
+         "gp": 5,
+         "record": "2-1-2",
+         "sa": 115,
+         "so": 0,
+         "sv": 0.88696
+        },
+        "split_label": "2026-27",
+        "vs": {
+         "ga": 4,
+         "gaa": 4.1037,
+         "gp": 1,
+         "record": "0-1-0",
+         "sa": 38,
+         "so": 0,
+         "sv": 0.89474
+        },
+        "vs_span": "2024-25 through 2026-27"
+       },
+       "reported_at": "2026-12-10T15:41:01.143Z",
+       "roster": [],
+       "source": "Daily Faceoff, citing Stefen Rosner",
+       "status": "expected"
+      },
+      "home": {
+       "profile": null,
+       "reported_at": null,
+       "roster": [
+        {
+         "career": {
+          "gaa": 2.46663,
+          "gp": 51,
+          "record": "39-8-4",
+          "so": 3,
+          "sv": 0.896211
+         },
+         "catches": "R",
+         "current": {
+          "ga": 30,
+          "gaa": 2.4711,
+          "gp": 12,
+          "record": "8-2-2",
+          "sa": 302,
+          "so": 1,
+          "sv": 0.90066
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CAR/8483548.png",
+         "home": {
+          "ga": 9,
+          "gaa": 2.8918,
+          "gp": 3,
+          "record": "1-1-1",
+          "sa": 72,
+          "so": 0,
+          "sv": 0.875
+         },
+         "id": 8483548,
+         "last_label": "2025-26",
+         "last_name": "Bussi",
+         "last_season": {
+          "ga": 97,
+          "gaa": 2.4652,
+          "gp": 39,
+          "record": "31-6-2",
+          "sa": 912,
+          "so": 2,
+          "sv": 0.89364
+         },
+         "name": "Brandon Bussi",
+         "recent": [
+          {
+           "date": "2026-12-05",
+           "dec": "W",
+           "ga": 3,
+           "ha": "H",
+           "opp": "TOR",
+           "sa": 25,
+           "sv": 0.88
+          },
+          {
+           "date": "2026-11-30",
+           "dec": "W",
+           "ga": 0,
+           "ha": "R",
+           "opp": "NYR",
+           "sa": 29,
+           "sv": 1.0
+          },
+          {
+           "date": "2026-11-25",
+           "dec": "W",
+           "ga": 1,
+           "ha": "R",
+           "opp": "TBL",
+           "sa": 33,
+           "sv": 0.969697
+          },
+          {
+           "date": "2026-11-22",
+           "dec": "W",
+           "ga": 2,
+           "ha": "R",
+           "opp": "NYR",
+           "sa": 27,
+           "sv": 0.925926
+          },
+          {
+           "date": "2026-11-12",
+           "dec": "W",
+           "ga": 1,
+           "ha": "R",
+           "opp": "SEA",
+           "sa": 13,
+           "sv": 0.923077
+          }
+         ],
+         "road": {
+          "ga": 21,
+          "gaa": 2.3261,
+          "gp": 9,
+          "record": "7-1-1",
+          "sa": 230,
+          "so": 1,
+          "sv": 0.9087
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 9,
+          "gaa": 2.252,
+          "gp": 4,
+          "record": "4-0-0",
+          "sa": 101,
+          "so": 0,
+          "sv": 0.91089
+         },
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 2.368768,
+          "gp": 143,
+          "record": "86-40-13",
+          "so": 14,
+          "sv": 0.90548
+         },
+         "catches": "L",
+         "current": {
+          "ga": 32,
+          "gaa": 1.7812,
+          "gp": 18,
+          "record": "15-2-1",
+          "sa": 369,
+          "so": 3,
+          "sv": 0.91328
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CAR/8481611.png",
+         "home": {
+          "ga": 21,
+          "gaa": 1.7548,
+          "gp": 12,
+          "record": "10-1-1",
+          "sa": 249,
+          "so": 2,
+          "sv": 0.91566
+         },
+         "id": 8481611,
+         "last_label": "2025-26",
+         "last_name": "Kochetkov",
+         "last_season": {
+          "ga": 19,
+          "gaa": 2.3258,
+          "gp": 9,
+          "record": "6-2-0",
+          "sa": 189,
+          "so": 1,
+          "sv": 0.89947
+         },
+         "name": "Pyotr Kochetkov",
+         "recent": [
+          {
+           "date": "2026-12-08",
+           "dec": "W",
+           "ga": 0,
+           "ha": "H",
+           "opp": "NYR",
+           "sa": 14,
+           "sv": 1.0
+          },
+          {
+           "date": "2026-12-03",
+           "dec": "L",
+           "ga": 3,
+           "ha": "H",
+           "opp": "CBJ",
+           "sa": 28,
+           "sv": 0.892857
+          },
+          {
+           "date": "2026-11-28",
+           "dec": "W",
+           "ga": 2,
+           "ha": "H",
+           "opp": "OTT",
+           "sa": 25,
+           "sv": 0.92
+          },
+          {
+           "date": "2026-11-21",
+           "dec": "W",
+           "ga": 4,
+           "ha": "H",
+           "opp": "EDM",
+           "sa": 15,
+           "sv": 0.733333
+          },
+          {
+           "date": "2026-11-19",
+           "dec": "O",
+           "ga": 2,
+           "ha": "H",
+           "opp": "MTL",
+           "sa": 24,
+           "sv": 0.916667
+          }
+         ],
+         "road": {
+          "ga": 11,
+          "gaa": 1.8339,
+          "gp": 6,
+          "record": "5-1-0",
+          "sa": 120,
+          "so": 1,
+          "sv": 0.90833
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 11,
+          "gaa": 2.7754,
+          "gp": 4,
+          "record": "2-1-1",
+          "sa": 115,
+          "so": 1,
+          "sv": 0.90435
+         },
+         "vs_span": "2024-25 through 2026-27"
+        }
+       ],
+       "source": null,
+       "status": "unknown"
+      }
+     }
+    },
+    "injuries": {
+     "at": "2026-12-11T02:50:00Z",
+     "data": {
+      "away": [
+       {
+        "date": "2026-12-10",
+        "name": "Ryan Pulock",
+        "pos": "D",
+        "return": "2026-12-15",
+        "status": "Out",
+        "type": "Shoulder"
+       },
+       {
+        "date": "2026-10-19",
+        "name": "Alexander Romanov",
+        "pos": "D",
+        "return": "2027-04-08",
+        "status": "Injured Reserve",
+        "type": "Knee"
+       },
+       {
+        "date": "2026-11-30",
+        "name": "Anthony Duclair",
+        "pos": "LW",
+        "return": "2026-12-30",
+        "status": "Injured Reserve",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-11-27",
+        "name": "Kyle Palmieri",
+        "pos": "C",
+        "return": "2027-09-15",
+        "status": "Injured Reserve",
+        "type": "Knee"
+       }
+      ],
+      "home": [
+       {
+        "date": "2026-12-09",
+        "name": "Nikolaj Ehlers",
+        "pos": "LW",
+        "return": "2026-12-11",
+        "status": "Day-To-Day",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-12-09",
+        "name": "William Carrier",
+        "pos": "LW",
+        "return": "2026-12-11",
+        "status": "Day-To-Day",
+        "type": "Undisclosed"
+       }
+      ]
+     }
+    },
+    "model": {
+     "at": "2026-12-11T02:50:00Z",
+     "data": {
+      "drivers": [
+       {
+        "detail": "Carolina Hurricanes scored 1.02 more goals a game.",
+        "label": "Scoring"
+       },
+       {
+        "detail": "Carolina Hurricanes allowed 0.36 fewer goals a game.",
+        "label": "Defence"
+       },
+       {
+        "detail": "Pyotr Kochetkov (0.9) against Semyon Varlamov (0.895). The two starters graded within half a percentage point of each other.",
+        "label": "Goaltending"
+       },
+       {
+        "detail": "Carolina Hurricanes run a 25.5% power play against a 82.2% kill; New York Islanders run 16.4% against 81.8%. Roughly 3 and 2.4 power plays are expected.",
+        "label": "Special teams"
+       },
+       {
+        "detail": "Projected shots on goal of 32 for Carolina Hurricanes and 24.2 for New York Islanders, against a league average of 27.5.",
+        "label": "Shot volume"
+       }
+      ],
+      "goalies": {
+       "away": "Semyon Varlamov",
+       "home": "Pyotr Kochetkov"
+      },
+      "named_goalies": {
+       "away": "Semyon Varlamov"
+      },
+      "ot": 0.181,
+      "puckline": {
+       "away_minus_1_5": 0.094,
+       "home_minus_1_5": 0.574
+      },
+      "score": {
+       "away": 2.02,
+       "home": 3.93
+      },
+      "sims": 10000,
+      "so": 0.074,
+      "stats_season": "2025-26",
+      "total": {
+       "mean": 5.95,
+       "p10": 3,
+       "p25": 4,
+       "p50": 6,
+       "p75": 7,
+       "p90": 9
+      },
+      "version": "tmr-nhl-sim-1.1.0",
+      "win": {
+       "away": 0.214,
+       "home": 0.786
+      }
+     }
+    }
+   },
+   "date": "2026-12-11",
+   "et_time": "7:00 PM",
+   "hash": "e6b33cabd03c6441",
+   "headline": "Islanders vs. Hurricanes Preview, Prediction, Stats and Trends",
+   "home": "CAR",
+   "logos": {
+    "away": "https://a.espncdn.com/i/teamlogos/nhl/500/nyi.png",
+    "home": "https://a.espncdn.com/i/teamlogos/nhl/500/car.png"
+   },
+   "long_date": "Friday, December 11, 2026",
+   "matchup": "New York Islanders at Carolina Hurricanes",
+   "names": {
+    "away": "New York Islanders",
+    "away_common": "Islanders",
+    "home": "Carolina Hurricanes",
+    "home_common": "Hurricanes"
+   },
+   "odds": {
+    "book": "DraftKings",
+    "ml": {
+     "away": 325,
+     "home": -425
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": 128
+     },
+     "home": {
+      "point": -1.5,
+      "price": -146
+     }
+    },
+    "total": {
+     "over": 101,
+     "point": 6.5,
+     "under": -122
+    }
+   },
+   "pt_time": "4:00 PM",
+   "published": "2026-12-11T02:50:00Z",
+   "records": {
+    "away": "14-11-6",
+    "home": "23-4-3"
+   },
+   "selection": {
+    "board": [
+     {
+      "id": 2026020512,
+      "matchup": "NYI at CAR",
+      "score": 35.7
+     },
+     {
+      "id": 2026020513,
+      "matchup": "LAK at SJS",
+      "score": 34.1
+     },
+     {
+      "id": 2026020510,
+      "matchup": "NYR at DET",
+      "score": 22.3
+     },
+     {
+      "id": 2026020511,
+      "matchup": "CGY at PHI",
+      "score": 11.1
+     }
+    ],
+    "factors": [
+     {
+      "detail": "Combined points percentage this season of 0.683",
+      "label": "Team quality",
+      "points": 22.6
+     },
+     {
+      "detail": "Even the weaker side sits at 0.548",
+      "label": "Two good teams",
+      "points": 1.9
+     },
+     {
+      "detail": "Combined points rate over the last ten of 0.650",
+      "label": "Recent form",
+      "points": 5.2
+     },
+     {
+      "detail": "Both clubs play in the Metropolitan Division",
+      "label": "Division game",
+      "points": 6
+     }
+    ],
+    "score": 35.7,
+    "selected_at": "2026-12-11T02:50:00Z",
+    "selected_pt": "December 10, 2026, 6:50 PM PT",
+    "slate_games": 4
+   },
+   "slug": "islanders-hurricanes-holmstrom-vs-aho",
+   "start": "2026-12-12T00:00:00Z",
+   "state": "FUT",
+   "teaser": "The Islanders are 4-5-1 in their last 10 games, with 22 goals for and 28 against.",
+   "title": "Islanders vs. Hurricanes Prediction, Odds & Preview (Dec 11, 2026)",
+   "updated": "2026-12-11T02:50:00Z",
    "validation": null
   }
  }
