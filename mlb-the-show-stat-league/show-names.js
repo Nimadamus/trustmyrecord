@@ -72,7 +72,29 @@
     franco: { pit: 'John Franco' },
     'c lee': { pit: 'Cliff Lee' }
   };
-  function resolve(raw, kind) {
+  var FORCED_MINE = {
+    williams: { pit: 'Smokey Joe Williams' }
+  };
+  function fixMangled(s) {
+    s = String(s || '');
+    if (!/\S\s{2,}\S/.test(s)) return s;
+    return s.replace(/(\S+)\s{2,}(\S+)/g, function (m, a, b) {
+      var re = new RegExp('^' + fold(a).replace(/[^a-z0-9 ]/g, '') + '.' + fold(b).replace(/[^a-z0-9 ]/g, '') + '$');
+      for (var ln in INDEX) {
+        if (re.test(ln)) {
+          var full = INDEX[ln][0][0];
+          return splitCard(full)[1];
+        }
+      }
+      return a + b;
+    });
+  }
+  function resolve(raw, kind, side) {
+    raw = fixMangled(raw);
+    if (side === 'mine') {
+      var fm = FORCED_MINE[fold(baseName(raw)).replace(/\s+/g, ' ')];
+      if (fm && fm[kind]) return fm[kind];
+    }
     var core = String(raw || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/,.*$/, '').replace(/^\d+-/, '').replace(/^[A-Za-z]-(?=[A-Za-z])/, '').replace(/\.\.\.$/, '').trim();
     var forced = FORCED[fold(core).replace(/\s+/g, ' ')];
     if (forced) {
@@ -129,23 +151,42 @@
     }
     return fulls.length === 1 ? fulls[0] : null;
   }
-  function vote(raws, kind) {
+  function vote(raws, kind, side) {
     var bag = {};
     (raws || []).forEach(function (raw) {
       if (!raw) return;
-      var full = resolve(raw, kind);
+      var full = resolve(raw, kind, side);
       bag[full == null ? '' : full] = 1;
     });
     var names = Object.keys(bag);
     return names.length === 1 && names[0] ? names[0] : null;
   }
+  function decisions(line) {
+    var out = {};
+    String(line || '').split(/,\s*(?=(?:W|L|SV|S|H|BS):)/).forEach(function (part) {
+      var m = /^\s*(W|L|SV|S|H|BS):\s*(.+?)\s*(?:\(.*)?$/.exec(part);
+      if (m) out[m[1] === 'S' ? 'SV' : m[1]] = fixMangled(m[2]).trim();
+    });
+    return out;
+  }
+  function decisionName(raw, dec) {
+    var m = /\((W|L|S|SV)\)/.exec(String(raw || ''));
+    if (!m) return null;
+    var full = dec[m[1] === 'S' ? 'SV' : m[1]];
+    if (!full) return null;
+    var last = fold(splitCard(full)[1]);
+    var base = fold(fixMangled(baseName(raw)).replace(/^[A-Za-z]\.\s+/, ''));
+    return last === base || fold(full) === base ? full : null;
+  }
   function labelsFromGames(user, games) {
     var groups = {};
+    var sure = {};
     var u = String(user || '').toLowerCase();
     (games || []).forEach(function (g) {
       var home = String(((g.home || {}).member) || '').toLowerCase();
       var away = String(((g.away || {}).member) || '').toLowerCase();
       var mine = home === u ? 'home' : (away === u ? 'away' : '');
+      var dec = decisions(g.pitchers);
       (((g.box || {}).teams) || []).forEach(function (t) {
         var side = mine && t.side === mine ? 'mine' : 'against';
         [['bat', 'batting'], ['pit', 'pitching']].forEach(function (pair) {
@@ -155,17 +196,26 @@
             var id = side + '|' + pair[0] + '|' + baseName(raw);
             if (!groups[id]) groups[id] = [];
             groups[id].push(raw);
+            if (pair[0] === 'pit') {
+              var dn = decisionName(raw, dec);
+              if (dn) {
+                if (!sure[id]) sure[id] = {};
+                sure[id][dn] = 1;
+              }
+            }
           });
         });
       });
     });
     var out = {};
     for (var id in groups) {
-      var kind = id.split('|')[1];
-      var label = vote(groups[id], kind);
+      var bits = id.split('|');
+      var kind = bits[1];
+      var known = sure[id] ? Object.keys(sure[id]).sort() : [];
+      var label = known.length ? known.join(' / ') : vote(groups[id], kind, bits[0]);
       if (label) out[id] = label;
     }
     return out;
   }
-  root.SLShowNames = { resolve: resolve, baseName: baseName, vote: vote, labelsFromGames: labelsFromGames };
+  root.SLShowNames = { resolve: resolve, decisions: decisions, baseName: baseName, vote: vote, labelsFromGames: labelsFromGames };
 })(typeof window !== 'undefined' ? window : globalThis);
