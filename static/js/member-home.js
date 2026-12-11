@@ -536,7 +536,7 @@
       var ph = cardHead('crown', 'Your TMR Pro', 'You are a Pro member. Everything is unlocked.');
       ph.appendChild(link('mh2-pbtn', '/premium/?src=home', 'Plan & Billing →', 'pro_account'));
       pcard.appendChild(ph);
-      li(link(null, '/pro/dashboard/?src=home', 'Handicapper Watchdog', 'pro_watchdog'));
+      li(link(null, '/pro/picks/', 'Betting Board', 'pro_watchdog'));
       li(link(null, '/' + d.sports[0] + '-simulator/?src=home_pro', 'Unlimited ' + SPORTS[d.sports[0]].label + ' runs', 'pro_sim'));
       li(el('span', null, 'BetLegend Pro included'));
       pcard.appendChild(ul);

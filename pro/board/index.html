@@ -2157,7 +2157,7 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
                 + '<p class="wdv-sub">' + sub + '</p>'
                 + (summary && summary.posted_last_24h > 0 ? '<p class="wdv-sub">' + fmt(summary.posted_last_24h) + ' of them posted in the last 24 hours.</p>' : '')
                 + (lgs ? '<ul class="wdv-lgs">' + lgs + '</ul>' : '')
-                + (isMember ? '<a class="wdv-cta" href="/pro/picks/">Open the Leaderboard</a>'
+                + (isMember ? '<a class="wdv-cta" href="/pro/picks/">Open the Betting Board</a>'
                     : '<a class="wdv-cta" href="/premium/?src=watchdog_board#pricing" onclick="try{window.proPulse(\'click\',\'watchdog_board\',\'pro\');sessionStorage.setItem(\'tmr_pro_entry\',\'watchdog_board\')}catch(e){}">Get TMR Pro</a><p class="wdv-note">$49.99/mo. Cancel any time.</p><p class="wdv-note"><a href="/web-watchdog/">What is Web Watchdog?</a></p>')
                 + (signedOut ? '<p class="wdv-note">Already a member? <a href="/login/?next=' + encodeURIComponent(location.pathname) + '">Log in</a></p>' : '')
                 + '</div>';

@@ -2269,7 +2269,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
         var boardData = null;
         /* 2026-09-29: Proven was on by default, so a board with no handicapper at 25+ graded
            picks looked empty to a paying member. Every pending pick shows first; Proven is a filter. */
-        var boardFilter = { proven: false, league: 'all', source: 'all', q: '', view: 'picks', win: 'all', sortG: 'time', bt: 'all' };
+        var boardFilter = { proven: false, league: 'all', source: 'all', q: '', view: 'cappers', win: 'all', sortG: 'time', bt: 'all' };
         /* PRO_BOARD_RANKED_20261128 (Nima: rank the handicappers, show the top people's pending picks, with names): the board opens on the leaderboard, ranked by units; the view and filters live in the URL */
         try {
             var bq = new URLSearchParams(window.location.search);
@@ -2280,7 +2280,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
         function boardUrl() {
             try {
                 var p = new URLSearchParams(), f = boardFilter;
-                if (f.view !== 'picks') p.set('view', f.view);
+                if (f.view !== 'cappers') p.set('view', f.view);   /* BETTING_BOARD_DEFAULT_20261211: Betting Board is the default view */
                 if (f.league !== 'all') p.set('league', f.league);
                 if (f.source !== 'all') p.set('source', f.source);
                 if (f.win !== 'all') p.set('win', f.win);
@@ -2631,8 +2631,8 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             var findView = f.view === 'find' && !!window.TMRDiscovery;
             document.body.classList.toggle('pf-on', picksView || findView);
             var html = (picksView || findView ? '' : sinceStrip(d)) + '<div class="wdg-switch" role="tablist" aria-label="Board view">'
-                + '<button type="button" role="tab" data-view="picks" aria-selected="' + (f.view === 'picks') + '" class="' + (f.view === 'picks' ? 'on' : '') + '">Picks</button>'
-                + '<button type="button" role="tab" data-view="cappers" aria-selected="' + (f.view === 'cappers') + '" class="' + (f.view === 'cappers' ? 'on' : '') + '">Leaderboard</button>'
+                + '<button type="button" role="tab" data-view="cappers" aria-selected="' + (f.view === 'cappers') + '" class="' + (f.view === 'cappers' ? 'on' : '') + '">Betting Board</button>'
+                + '<button type="button" role="tab" data-view="picks" aria-selected="' + (f.view === 'picks') + '" class="' + (f.view === 'picks' ? 'on' : '') + '">Overview</button>'
                 + '<button type="button" role="tab" data-view="find" aria-selected="' + (f.view === 'find') + '" class="' + (f.view === 'find' ? 'on' : '') + '">Find</button>'
                 + '<button type="button" role="tab" data-view="games" aria-selected="' + (f.view === 'games') + '" style="white-space:nowrap" class="' + (f.view === 'games' ? 'on' : '') + '">By game</button>'
                 + '<button type="button" role="tab" data-view="consensus" aria-selected="' + (f.view === 'consensus') + '" class="' + (f.view === 'consensus' ? 'on' : '') + '">Consensus</button>'
