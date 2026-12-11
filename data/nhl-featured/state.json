@@ -35789,17 +35789,17 @@
    "away": "VGK",
    "cache": {
     "goalies": {
-     "at": "2026-12-11T02:50:00Z",
+     "at": "2026-12-11T03:20:03Z",
      "data": {
       "away": {
        "name": "Carter Hart",
        "profile": {
         "career": {
-         "gaa": 2.914754,
-         "gp": 262,
-         "record": "116-101-35",
+         "gaa": 2.91938,
+         "gp": 263,
+         "record": "116-102-35",
          "so": 6,
-         "sv": 0.90389
+         "sv": 0.903561
         },
         "catches": "L",
         "current": {
@@ -35912,11 +35912,11 @@
        "name": "Linus Ullmark",
        "profile": {
         "career": {
-         "gaa": 2.521732,
-         "gp": 360,
-         "record": "207-102-34",
+         "gaa": 2.520227,
+         "gp": 361,
+         "record": "208-102-34",
          "so": 16,
-         "sv": 0.914831
+         "sv": 0.914777
         },
         "catches": "L",
         "current": {
@@ -36028,9 +36028,18 @@
      }
     },
     "injuries": {
-     "at": "2026-12-11T02:09:18Z",
+     "at": "2026-12-11T03:20:03Z",
      "data": {
-      "away": [],
+      "away": [
+       {
+        "date": "2026-12-11",
+        "name": "Tomas Hertl",
+        "pos": "C",
+        "return": "2026-12-12",
+        "status": "Day-To-Day",
+        "type": "Undisclosed"
+       }
+      ],
       "home": [
        {
         "date": "2026-12-07",
@@ -36052,7 +36061,7 @@
      }
     },
     "model": {
-     "at": "2026-12-11T02:09:18Z",
+     "at": "2026-12-11T03:20:03Z",
      "data": {
       "drivers": [
        {
@@ -36084,17 +36093,17 @@
        "away": "Carter Hart",
        "home": "Linus Ullmark"
       },
-      "ot": 0.229,
+      "ot": 0.227,
       "puckline": {
-       "away_minus_1_5": 0.232,
-       "home_minus_1_5": 0.363
+       "away_minus_1_5": 0.229,
+       "home_minus_1_5": 0.378
       },
       "score": {
-       "away": 2.91,
-       "home": 3.4
+       "away": 2.87,
+       "home": 3.44
       },
       "sims": 10000,
-      "so": 0.097,
+      "so": 0.095,
       "stats_season": "2025-26",
       "total": {
        "mean": 6.3,
@@ -36106,8 +36115,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.423,
-       "home": 0.577
+       "away": 0.41,
+       "home": 0.59
       }
      }
     },
@@ -36144,7 +36153,7 @@
     "ended": "REG",
     "home": 5
    },
-   "hash": "7ab45455216f598a",
+   "hash": "9047a616ea31b646",
    "headline": "Golden Knights vs. Senators Preview, Prediction, Stats and Trends",
    "home": "OTT",
    "logos": {
@@ -36253,10 +36262,10 @@
    },
    "slug": "golden-knights-senators-marner-vs-stutzle",
    "start": "2026-12-11T00:00:00Z",
-   "state": "FINAL",
+   "state": "OFF",
    "teaser": "The Golden Knights are 6-1-3 in their last 10 games, with 40 goals for and 31 against.",
    "title": "Golden Knights vs. Senators Prediction, Odds & Preview (Dec 10, 2026)",
-   "updated": "2026-12-11T02:50:00Z",
+   "updated": "2026-12-11T03:20:03Z",
    "validation": null
   },
   "2026020512": {
@@ -36662,7 +36671,7 @@
      }
     },
     "model": {
-     "at": "2026-12-11T02:50:00Z",
+     "at": "2026-12-11T03:20:03Z",
      "data": {
       "drivers": [
        {
@@ -36693,17 +36702,17 @@
       "named_goalies": {
        "away": "Semyon Varlamov"
       },
-      "ot": 0.181,
+      "ot": 0.186,
       "puckline": {
-       "away_minus_1_5": 0.094,
-       "home_minus_1_5": 0.574
+       "away_minus_1_5": 0.097,
+       "home_minus_1_5": 0.571
       },
       "score": {
-       "away": 2.02,
-       "home": 3.93
+       "away": 2.03,
+       "home": 3.92
       },
       "sims": 10000,
-      "so": 0.074,
+      "so": 0.079,
       "stats_season": "2025-26",
       "total": {
        "mean": 5.95,
@@ -36715,15 +36724,15 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.214,
-       "home": 0.786
+       "away": 0.213,
+       "home": 0.787
       }
      }
     }
    },
    "date": "2026-12-11",
    "et_time": "7:00 PM",
-   "hash": "e6b33cabd03c6441",
+   "hash": "9d6920f5fc297592",
    "headline": "Islanders vs. Hurricanes Preview, Prediction, Stats and Trends",
    "home": "CAR",
    "logos": {
@@ -36821,7 +36830,7 @@
    "state": "FUT",
    "teaser": "The Islanders are 4-5-1 in their last 10 games, with 22 goals for and 28 against.",
    "title": "Islanders vs. Hurricanes Prediction, Odds & Preview (Dec 11, 2026)",
-   "updated": "2026-12-11T02:50:00Z",
+   "updated": "2026-12-11T03:20:03Z",
    "validation": null
   }
  }
