@@ -1195,7 +1195,7 @@
           "event_id": "401873109",
           "away": "MIN",
           "home": "NE",
-          "game_state": "in_progress",
+          "game_state": "final",
           "article": "none"
         },
         {
@@ -1233,6 +1233,25 @@
           "event_id": "401873123",
           "away": "PIT",
           "home": "JAX",
+          "game_state": "scheduled",
+          "article": "none"
+        },
+        {
+          "id": "nfl-event:401873124",
+          "source": "rotation",
+          "status": "active",
+          "href": "/handicapping/nfl/",
+          "headline": "49ers at Chargers",
+          "matchup": "49ers at Chargers",
+          "when": "Thursday, December 17 · Week 15 · 8:15pm ET",
+          "label": "Thursday Night Football",
+          "cta": "NFL Handicapping Hub",
+          "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/sf.png&h=96&w=96",
+          "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/lac.png&h=96&w=96",
+          "kickoff_utc": "2026-12-18T01:15:00Z",
+          "event_id": "401873124",
+          "away": "SF",
+          "home": "LAC",
           "game_state": "scheduled",
           "article": "none"
         }
