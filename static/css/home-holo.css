@@ -139,7 +139,7 @@ body.tmr-ds .hero.hx .cta a:focus-visible, body.tmr-ds .hero.hx .hx-card:focus-v
 .hero.hx .hb-spark b { color: #3dff86; font-style: italic; }
 .hero.hx .hb-spark b.neg { color: #ff8a8a; }
 .hero.hx .hb-picks { display: flex; flex-direction: column; gap: .5cqw; min-height: 9.6cqw; }
-.hero.hx .hb-pick { display: grid; grid-template-columns: 5.2cqw minmax(0, 1fr) minmax(0, 1.25fr) 5.6cqw 6.4cqw; /* PERIOD_LABELS_20261210: full pick line (2H Vikings -1.5) before the game name truncates */ align-items: center; gap: .7cqw; height: 2.9cqw; font-size: max(1.7cqw, var(--hb-min, 10.5px)); font-weight: 600; }
+.hero.hx .hb-pick { display: grid; grid-template-columns: 5.2cqw minmax(0, 1.25fr) minmax(0, 1fr) 5.6cqw 6.4cqw; align-items: center; gap: .7cqw; height: 2.9cqw; font-size: max(1.7cqw, var(--hb-min, 10.5px)); font-weight: 600; }
 .hero.hx .hb-pick .hb-sp { color: #9fc4f0; font-weight: 700; }
 .hero.hx .hb-pick .hb-gm, .hero.hx .hb-pick .hb-pk { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hero.hx .hb-pick .hb-pk { color: #e6eefa; }
@@ -847,6 +847,8 @@ body.tmr-ds .ticker { border-bottom: 1px solid rgba(124, 198, 255, .14); }
 .hero.hx .hx-board { --hb-min: 10.5px; }
 /* the league tag column grows with the floor so "NCAAB" keeps its gap from the game */
 .hero.hx .hb-pick { grid-template-columns: max(4.6cqw, calc(var(--hb-min, 10.5px) * 3.9)) minmax(0, 1.3fr) minmax(0, 1fr) 5.9cqw 6.6cqw; }
+/* PERIOD_LABELS_20261210: on phones the pick column gets an equal share so a period pick ("2H Vikings -1.5") shows in full */
+@media (max-width: 640px) { .hero.hx .hb-pick { grid-template-columns: max(4.6cqw, calc(var(--hb-min, 10.5px) * 3.9)) minmax(0, 1fr) minmax(0, 1fr) 5.9cqw 6.6cqw; } }
 /* avatar initials (shown when a member has no photo) */
 .hero.hx .hx-av i { font-size: max(.6em, var(--hb-min, 10.5px)); }
 
