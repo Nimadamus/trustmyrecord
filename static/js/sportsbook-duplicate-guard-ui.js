@@ -122,7 +122,10 @@
             parts.push(isSpread && Number(line) > 0 ? '+' + line : String(line));
         }
         var odds = Number(pick.odds_snapshot);
-        return parts.join(' ') + (isFinite(odds) ? ' (' + signed(odds) + ')' : '');
+        /* PERIOD_LABELS_20261210: name the period so a 2nd half pick is not read as full game. */
+        var L = window.TMR_MARKET_LABELS, txt = parts.join(' ');
+        if (L && L.withSegment) txt = L.withSegment(txt, pick.market_type, pick.sport_key, { short: true });
+        return txt + (isFinite(odds) ? ' (' + signed(odds) + ')' : '');
     }
 
     /* ---------------------------------------------------------------- */

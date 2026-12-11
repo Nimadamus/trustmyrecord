@@ -309,6 +309,7 @@
      plus the homepage's own navbar rules, so every page renders the same bar. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
+<script src="/static/js/tmr-market-labels.js?v=ff3f8e526592"></script>
 </head>
 <body class="tmr-size-md tmr-theme-a">
     <div id="tmrCard" class="tmr-card">
@@ -425,7 +426,12 @@
             var away = cleanName(p && p.away_team), home = cleanName(p && p.home_team);
             return away && home ? away + ' @ ' + home : (away || home);
         }
+        /* PERIOD_LABELS_20261210: a period wager always shows its period. */
         function pickLabel(p) {
+            var base = pickLabelBase(p), L = window.TMR_MARKET_LABELS;
+            return L && L.withSegment ? L.withSegment(base, p && p.market_type, p && p.sport_key) : base;
+        }
+        function pickLabelBase(p) {
             var mk = String((p && p.market_type) || '').toLowerCase();
             var sel = cleanName(p && (p.selection || p.pick_text || p.market_label));
             if (!sel) return '';

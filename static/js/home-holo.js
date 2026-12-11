@@ -188,6 +188,14 @@
   var COLORS = ['#35a8ff', '#3dff86', '#ffc61f', '#a779ff', '#22d3ee', '#8fa6c4'];
   function sportOf(k) { k = String(k || ''); return SPORTS[k] || (/^soccer/.test(k) ? 'Soccer' : /^tennis/.test(k) ? 'Tennis' : 'Other'); }
   function nick(t) { t = String(t || '').trim(); var w = t.split(/\s+/); return w.length > 1 ? w[w.length - 1] : t; }
+  /* PERIOD_LABELS_20261210: period wagers carry their period ("2H Vikings -1.5"),
+     never painted like a full game pick. Fallback covers the module not loading. */
+  function pickTxt(p, t) {
+    var L = window.TMR_MARKET_LABELS;
+    if (L && L.withSegment) return L.withSegment(t, p.market_type, p.sport_key, { short: true });
+    var m = String(p.market_type || '').toLowerCase(), seg = /^second_half/.test(m) ? '2H' : /^first_half/.test(m) ? '1H' : /^f5_|^first_five/.test(m) ? 'F5' : /^period_([1-4])_/.test(m) ? (/football|basketball_(nba|wnba)/.test(String(p.sport_key)) ? 'Q' : 'P') + m.charAt(7) : '';
+    return seg ? seg + ' ' + t : t;
+  }
   var PICK_KEYS = ['status', 'result_units', 'graded_at', 'sport_key', 'away_team', 'home_team', 'selection', 'line_snapshot', 'market_type'];
   function paintPicks(list) {
     var host = document.getElementById('hbPicks'), dn = document.getElementById('hbDonut');
@@ -198,7 +206,7 @@
         var u = Number(p.result_units), st = p.status === 'won' ? 'Win' : p.status === 'lost' ? 'Loss' : 'Push';
         var line = p.line_snapshot != null && p.line_snapshot !== '' ? ' ' + (/spread/.test(String(p.market_type)) && Number(p.line_snapshot) > 0 ? '+' : '') + Number(p.line_snapshot) : '';
         return '<div class="hb-pick"><span class="hb-sp">' + esc(sportOf(p.sport_key)) + '</span><span class="hb-gm">' + esc(nick(p.away_team)) + ' @ ' + esc(nick(p.home_team)) + '</span>'
-          + '<span class="hb-pk">' + esc(nick(p.selection)) + esc(line) + '</span><span class="hb-st ' + esc(p.status) + '">' + st + '</span>'
+          + '<span class="hb-pk">' + esc(pickTxt(p, nick(p.selection) + line)) + '</span><span class="hb-st ' + esc(p.status) + '">' + st + '</span>'
           + '<span class="hb-un' + (u < 0 ? ' neg' : '') + '">' + (u > 0 ? '+' : u < 0 ? '\u2212' : '') + Math.abs(u).toFixed(2) + 'u</span></div>';
       }).join('');
     }
@@ -206,7 +214,7 @@
     if (tk && graded.length >= 4) {
       var items = graded.slice(0, 14).map(function (p) {
         var u = Number(p.result_units), ln = p.line_snapshot != null && p.line_snapshot !== '' ? ' ' + (/spread/.test(String(p.market_type)) && Number(p.line_snapshot) > 0 ? '+' : '') + Number(p.line_snapshot) : '';
-        return '<span><b>' + esc(sportOf(p.sport_key)) + '</b> ' + esc(nick(p.away_team)) + ' @ ' + esc(nick(p.home_team)) + ' <i>' + esc(nick(p.selection)) + esc(ln) + '</i> <em class="' + esc(p.status) + '">'
+        return '<span><b>' + esc(sportOf(p.sport_key)) + '</b> ' + esc(nick(p.away_team)) + ' @ ' + esc(nick(p.home_team)) + ' <i>' + esc(pickTxt(p, nick(p.selection) + ln)) + '</i> <em class="' + esc(p.status) + '">'
           + (p.status === 'won' ? 'WIN' : p.status === 'lost' ? 'LOSS' : 'PUSH') + ' ' + (u > 0 ? '+' : u < 0 ? '\u2212' : '') + Math.abs(u).toFixed(2) + 'u</em></span>';
       }).join('');
       tk.innerHTML = items + items;

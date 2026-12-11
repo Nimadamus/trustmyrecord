@@ -167,7 +167,7 @@
             }
         }
         /* Football's period_1 is the 1st Quarter, not a hockey period. */
-        if (seg === '1st Period' && /football|^nfl$|^ncaaf$/i.test(text(sportKey))) seg = '1st Quarter';
+        if (seg === '1st Period' && /football|^nfl$|^ncaaf$|basketball_(nba|wnba)|^nba$|^wnba$/i.test(text(sportKey))) seg = '1st Quarter';
         /* The F3 / F7 result is three way (Tie is an outcome): never "Moneyline". */
         if ((seg === 'First 3 Innings' || seg === 'First 7 Innings') && key === 'h2h') return seg + ' Result';
         if (seg) {
@@ -213,7 +213,44 @@
         return l;
     }
 
-    var api = { label: label, plural: plural, humanize: humanize };
+    /* PERIOD_LABELS_20261210: a period wager (2nd half, F5, 1st quarter ...)
+     * must never be painted like a full game wager. Pick 14133 (Vikings 2nd
+     * Half -1.5, won the half 10-6) showed as "Vikings -1.5 WIN" on the
+     * homepage while the game ended 10-9. Every pick line goes through
+     * withSegment so the period always travels with the selection. */
+    var SHORT = {
+        '2nd Half': '2H', '1st Half': '1H', 'First 5': 'F5', 'First 3 Innings': 'F3',
+        'First 7 Innings': 'F7', '1st Inning': '1st Inn', '1st Period': 'P1', '2nd Period': 'P2',
+        '3rd Period': 'P3', '1st Quarter': 'Q1', '2nd Quarter': 'Q2', '3rd Quarter': 'Q3', '4th Quarter': 'Q4'
+    };
+    /* segment(market, sport, {short}) -> "2nd Half" / "2H", or "" for a full game market. */
+    function segment(market, sportKey, opts) {
+        var key = text(market).toLowerCase().replace(/[\s-]+/g, '_');
+        if (!key) return '';
+        var seg = '';
+        for (var i = 0; i < SEGMENTS.length; i++) {
+            if (SEGMENTS[i][0].test(key + (/_$/.test(key) ? '' : '_'))) { seg = SEGMENTS[i][1]; break; }
+        }
+        if (!seg) {
+            if (/^(second_half|2nd_half)$/.test(key)) seg = '2nd Half';
+            else if (/^(first_half|1st_half)$/.test(key)) seg = '1st Half';
+        }
+        if (seg === '1st Period' && /football|^nfl$|^ncaaf$|basketball_(nba|wnba)|^nba$|^wnba$/i.test(text(sportKey))) seg = '1st Quarter';
+        return seg && opts && opts.short ? (SHORT[seg] || seg) : seg;
+    }
+    /* withSegment("Vikings -1.5", "second_half_spreads", sport, {short})
+     *   short -> "2H Vikings -1.5", full -> "Vikings -1.5 (2nd Half)". */
+    function withSegment(pickText, market, sportKey, opts) {
+        var t = text(pickText);
+        var seg = segment(market, sportKey);
+        if (!t || !seg) return t;
+        var sh = SHORT[seg] || seg;
+        var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+        if (new RegExp('(^|[^A-Za-z0-9])(' + esc(seg) + '|' + esc(sh) + ')([^A-Za-z0-9]|$)', 'i').test(t)) return t;
+        return opts && opts.short ? sh + ' ' + t : t + ' (' + seg + ')';
+    }
+
+    var api = { label: label, plural: plural, humanize: humanize, segment: segment, withSegment: withSegment };
     global.TMR_MARKET_LABELS = api;
     global.TMR = global.TMR || {};
     global.TMR.marketLabel = label;

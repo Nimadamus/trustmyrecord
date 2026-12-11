@@ -918,6 +918,7 @@
 <link rel="stylesheet" href="/static/css/tmr-theme-a.css?v=abecf2896231">
 <link rel="stylesheet" href="/static/css/tmr-hc-electric.css?v=620455984bb9">
 <link rel="stylesheet" href="/static/css/tmr-hc-hero.css?v=d1ed435599d1">
+<script src="/static/js/tmr-market-labels.js?v=ff3f8e526592"></script>
 </head>
 <body class="tmr-ds">
     <main class="hm-page">
@@ -2043,7 +2044,12 @@
             return parts.length > 1 ? parts[parts.length - 1] : text;
         }
 
+        /* PERIOD_LABELS_20261210: a period wager always shows its period. */
         function formatPickTitle(pick) {
+            const base = formatPickTitleBase(pick), L = window.TMR_MARKET_LABELS;
+            return L && L.withSegment ? L.withSegment(base, pick.market_type || pick.market || pick.bet_type, pick.sport_key || pick.sport) : base;
+        }
+        function formatPickTitleBase(pick) {
             const selection = String(pick.selection || pick.pick || '').trim();
             const market = String(pick.market_type || pick.market || pick.bet_type || '').trim().toLowerCase();
             const line = formatLineValue(pick.line_snapshot || pick.line || pick.total || pick.spread);
