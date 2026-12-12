@@ -67,6 +67,10 @@
 .pk-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
 .pk-link{display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;border:1px solid #D2DEEA;background:rgba(7,24,42,0.02);color:#07182A;font-size:.86rem;font-weight:600;text-decoration:none;}
 .pk-link:hover{border-color:rgba(11, 79, 168,.28);color:#07182A;}
+.pk-link.pk-follow,.pk-card .pk-link.pk-follow{background:#0B4FA8;border-color:#0B4FA8;color:#fff;cursor:pointer;font-family:inherit;}
+.pk-link.pk-follow:hover,.pk-card .pk-link.pk-follow:hover{background:#0A438F;border-color:#0A438F;color:#fff;}
+.pk-link.pk-follow.is-on,.pk-card .pk-link.pk-follow.is-on{background:transparent;border-color:#22A565;color:#22A565;cursor:default;}
+.pk-link.pk-follow[disabled]{opacity:.75;}
 .pk-cta{margin-top:20px;border:1px solid rgba(11, 79, 168,.28);border-radius:16px;background:rgba(11, 79, 168,0.08);padding:18px 20px;}
 .pk-cta h2{margin:0 0 6px;font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;}
 .pk-cta p{margin:0 0 12px;color:#2E4459;font-size:.9rem;line-height:1.55;}
@@ -223,6 +227,51 @@
       '</div>';
 
     root.insertAdjacentHTML('afterend', ctaHtml());
+
+    // FOLLOW_ON_PICK_20261211: a shared pick is where most people first meet a
+    // member, and this page had no way to follow them. The existing follow
+    // call (POST /social/follow/<id>) is reused; a visitor who is not signed
+    // in goes to the same signup link as the card below. Never shown on the
+    // member's own pick. Unfollow stays on the profile.
+    (function () {
+      function setup() {
+        var actions = root.querySelector('.pk-actions');
+        if (!actions || !pick.user_id || !pick.username || actions.querySelector('.pk-follow')) return;
+        var S = window.TMRSession;
+        var signedIn = !!(S && S.hasTokens && S.hasTokens());
+        var me = (S && S.getCachedUser && S.getCachedUser()) || null;
+        if (signedIn && me && (String(me.id) === String(pick.user_id) ||
+            String(me.username || '').toLowerCase() === String(pick.username).toLowerCase())) return;
+        var el = document.createElement(signedIn ? 'button' : 'a');
+        el.className = 'pk-link pk-follow';
+        el.textContent = 'Follow ' + who;
+        if (!signedIn) {
+          el.href = '/signup/?utm_source=shared_pick&utm_medium=follow_cta&utm_campaign=tmr_share';
+          actions.insertBefore(el, actions.firstChild);
+          return;
+        }
+        el.type = 'button';
+        var following = false;
+        function on() { following = true; el.disabled = true; el.classList.add('is-on'); el.textContent = 'Following ' + who; }
+        actions.insertBefore(el, actions.firstChild);
+        S.authFetch(API + '/users/' + encodeURIComponent(pick.username)).then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) { var u = d && (d.user || d); if (u && u.is_following) on(); }).catch(function () {});
+        el.addEventListener('click', function () {
+          if (following || el.disabled) return;
+          el.disabled = true;
+          S.authFetch(API + '/social/follow/' + encodeURIComponent(pick.user_id), { method: 'POST' }).then(function (r) {
+            if (r.ok) { on(); return; }
+            if (r.status === 401) { location.href = '/login/'; return; }
+            // 400, 403, 404: this member cannot be followed by this viewer.
+            if (r.status === 400 || r.status === 403 || r.status === 404) { el.remove(); return; }
+            el.disabled = false;
+          }).catch(function () { el.disabled = false; });
+        });
+      }
+      // tmr-session.js loads after this script; wait for it when the pick arrives first.
+      if (window.TMRSession || document.readyState === 'complete') setup();
+      else window.addEventListener('load', setup);
+    })();
 
     // VERIFIED_RECEIPT_20261114: the proof behind this pick, from the server
     // (GET /api/share/receipt/pick/<id>). The page is unchanged when the
