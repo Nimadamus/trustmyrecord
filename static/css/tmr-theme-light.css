@@ -1776,3 +1776,10 @@ html[data-tmr-theme="light"] body .fgh .fgh-feat:not(#tmr-aa){color:#7DBBFF !imp
 html[data-tmr-theme="light"] body .fgh .fgh-facts small:not(#tmr-aa){color:rgba(234,242,250,.78) !important}
 @media(max-width:640px){html[data-tmr-theme="light"] body main.wrap > .hero.lsim-hero:not(#tmr-aa)::before{background:linear-gradient(90deg,#F4F7FA 0%,rgba(244,247,250,.94) 55%,rgba(244,247,250,.86) 100%),url(/static/img/blp/stadium-hero.jpg) center 30%/cover no-repeat !important}}
 
+/* LIGHT_SIM_TABLE_FIX_20261212: simulator pages carry inline dark-page inks for the run label and the finish table; give them readable ink on the light page. Colour only. */
+html[data-tmr-theme="light"] body .lsim-run label:not(#tmr-aa){color:#2E4459 !important}
+html[data-tmr-theme="light"] body table.lsim td.fin:not(#tmr-aa){color:#07182A !important}
+html[data-tmr-theme="light"] body table.lsim td.fin.champ:not(#tmr-aa){color:#8A6200 !important}
+html[data-tmr-theme="light"] body table.lsim td.p.yes:not(#tmr-aa){color:#07182A !important}
+html[data-tmr-theme="light"] body .lsim-wrap .lz:not(#tmr-aa){color:#5A6B7D !important}
+
