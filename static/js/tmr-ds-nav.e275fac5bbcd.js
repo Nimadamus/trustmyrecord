@@ -533,9 +533,19 @@
   /* TMR Pro as a direct top-level link (2026-09-29, Nima: a visitor must see
      that Pro exists without knowing the URL). Same .ds-navitem box as every
      other entry; only the colour differs so the paid product reads as one. */
+  /* PRO_DASHBOARD_TO_BOARD_20261211 (Nima): a paying member's TMR Pro link opens the full
+     Betting Board, the one subscriber experience. The hint is written by /pro/picks/ and
+     /premium/ from /premium/me; visitors and free accounts still get /premium/. */
+  function proMember() {
+    try {
+      var k = ['trustmyrecord_token', 'accessToken', 'access_token', 'token', 'tmr_token'];
+      return !!localStorage.getItem('tmr_pro_member_hint') && k.some(function (x) { return !!localStorage.getItem(x); });
+    } catch (e) { return false; }
+  }
   function proLink() {
-    var cur = isCurrent('/premium/');
-    return '<a class="ds-navitem ds-navitem--link ds-prolink" href="/premium/"' +
+    var href = proMember() ? '/pro/picks/' : '/premium/';
+    var cur = isCurrent(href);
+    return '<a class="ds-navitem ds-navitem--link ds-prolink" href="' + href + '"' +
       (cur ? ' aria-current="page"' : '') + ' style="color:#F5C542">TMR Pro</a>';
   }
 
@@ -819,7 +829,7 @@
           '<a href="/home/" role="menuitem">My Dashboard</a>' +  // MEMBER_HOME_20261101
           '<a href="/u/' + encodeURIComponent(name) + '/" role="menuitem">My Profile</a>' +
           '<a href="/account/settings/" role="menuitem">Account Settings</a>' +  // ACCOUNT_SETTINGS_20261115
-          '<a href="/pro/dashboard/" role="menuitem">TMR Pro Dashboard</a>' +
+          '<a href="/pro/picks/" role="menuitem">TMR Pro Dashboard</a>' +
           '<a href="/contact/" role="menuitem">Help &amp; Support</a>' +
           '<button type="button" class="v2nav-logout" role="menuitem" data-tmr-logout>Log Out</button>' +
         '</div>' +

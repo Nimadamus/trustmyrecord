@@ -153,7 +153,7 @@
     }
     /* Everything a TMR Pro plan opens, one tap from the Today desk. */
     var TOOLS = [['Find handicappers', '/pro/picks/?view=find'], ['Consensus', '/pro/picks/?view=consensus'], ['Simulators', '/sports-simulators/'],
-        ['Bet Legend Pro', '/betlegend-pro/app/'], ['Trend Spotter', '/trendspotter/'], ['Model Builder', '/model-builder/'], ['Saved sims', '/my-sims/'], ['All features', '/pro/dashboard/#included']];
+        ['Bet Legend Pro', '/betlegend-pro/app/'], ['Trend Spotter', '/trendspotter/'], ['Model Builder', '/model-builder/'], ['Saved sims', '/my-sims/'], ['All features', '/pro/picks/#dashboard']];
     function desk(all, follow, canFollow, now) {
         if (!all.length) return '';
         var soon = all.filter(function (r) { return r.start - now <= 864e5; }).length;

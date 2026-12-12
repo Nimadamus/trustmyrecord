@@ -1555,10 +1555,15 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                         <strong>Open Handicapper Watchdog</strong>
                         <span class="pd-card-d">Pending picks from tracked outside handicappers, each beside that handicapper's record, units and streak.</span>
                     </a>
-                    <a class="pd-card" href="/pro/dashboard/">
-                        <span class="pd-card-k">My handicappers</span>
-                        <strong>My TMR Pro dashboard</strong>
-                        <span class="pd-card-d">The handicappers you follow and their current pending picks, plus everything in your plan.</span>
+                    <a class="pd-card" href="/premium/#dashboard">
+                        <span class="pd-card-k">Membership</span>
+                        <strong>Membership and billing</strong>
+                        <span class="pd-card-d">Your plan, renewal date and payment settings.</span>
+                    </a>
+                    <a class="pd-card" href="/my-sims/">
+                        <span class="pd-card-k">Saved simulations</span>
+                        <strong>Your saved sims</strong>
+                        <span class="pd-card-d">Your simulations, checked against the actual winner once the game is played.</span>
                     </a>
                     <a class="pd-card" href="/betlegend-pro/app/">
                         <span class="pd-card-k">Bet Legend Pro</span>
@@ -2082,7 +2087,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
         </div>
     </main>
 
-    <script src="/static/js/tmr-pro-picks-feed.js?v=383479e2406a"></script>
+    <script src="/static/js/tmr-pro-picks-feed.js?v=20261211pd1"></script>
     <script src="/static/js/tmr-pro-discovery.js?v=e56d767c6125"></script>
     <script src="/static/js/tmr-pro-analytics.js?v=a015f79ca26a"></script>
     <script>
@@ -2234,6 +2239,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 takeIntent();
                 /* PRO_DASHBOARD_20260929: a member sees the dashboard, not the sales page. */
                 document.body.classList.add('is-pro-member');
+                try { localStorage.setItem('tmr_pro_member_hint', sub.tier || 'pro'); } catch (eh) { }   /* nav sends members straight here */
                 if (welcomeEl) {
                     welcomeEl.hidden = false;
                     var fresh = purchase === 'success';
@@ -2248,6 +2254,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 return;
             }
             mode = me && me.checkout_open ? 'buy' : 'closed';
+            try { localStorage.removeItem('tmr_pro_member_hint'); } catch (eh) { }
             paintStatus('Free account', mode === 'buy'
                 ? 'You are on the free plan, and everything free stays free. Pick a plan below to add TMR Pro.'
                 : 'You are on the free plan, and everything free stays free. Subscriptions are not open yet.',
