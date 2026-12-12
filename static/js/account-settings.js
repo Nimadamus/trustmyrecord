@@ -75,7 +75,7 @@
       if (light) {
         document.documentElement.setAttribute('data-tmr-theme', 'light');
         if (!document.getElementById('tmrThemeLight0')) {
-          var l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'tmrThemeLight0'; l.href = '/static/css/tmr-theme-light.css?v=39fa3ba941ed';
+          var l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'tmrThemeLight0'; l.href = '/static/css/tmr-theme-light.css?v=d7091a8e155b';
           document.head.appendChild(l);
         }
       } else document.documentElement.removeAttribute('data-tmr-theme');

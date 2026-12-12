@@ -743,7 +743,7 @@
      chain the homepage loads, in order, and only what is actually missing. */
   var NOTIF_CHAIN = [
     '/static/js/config.js?v=60a0696a58ba',
-    '/static/js/backend-api.js?v=db92279b8f16',
+    '/static/js/backend-api.js?v=5195d609c9bb',
     '/static/js/auth-persistent.js?v=b0b217feaa25',
     '/static/js/notifications.js?v=b94cab13e790'
   ];
@@ -904,7 +904,7 @@
     document.documentElement.setAttribute('data-tmr-theme', 'light');
     if (!document.getElementById('tmrThemeLight0')) {
       var l = document.createElement('link');
-      l.rel = 'stylesheet'; l.id = 'tmrThemeLight0'; l.href = '/static/css/tmr-theme-light.css?v=39fa3ba941ed';
+      l.rel = 'stylesheet'; l.id = 'tmrThemeLight0'; l.href = '/static/css/tmr-theme-light.css?v=d7091a8e155b';
       document.head.appendChild(l);
     }
   }
