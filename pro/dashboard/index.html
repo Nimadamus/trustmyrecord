@@ -187,101 +187,272 @@ html body.wd-page .wdd .wdd-go{margin-top:auto;padding-top:10px;color:#2fb4ff !i
 html body.wd-page .wdd .wdd-go::after{content:" \2192"}
 html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
 
+
+/* ---- DASHBOARD_V2_20261211: analytics layout for /pro/dashboard/ ---- */
+html body.wd-page .wdx .wd-wrap{max-width:1240px}
+html body.wd-page .wdx .wdx-head{padding:34px 0 26px;border-bottom:1px solid rgba(120,160,230,.16);background:radial-gradient(55% 140% at 0% 0%,rgba(31,143,255,.22),transparent 70%),radial-gradient(40% 120% at 100% 0%,rgba(47,224,255,.10),transparent 70%),#071229 !important}
+html body.wd-page .wdx .wdx-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 32px;flex-wrap:wrap}
+html body.wd-page .wdx .wdx-title .wd-h1{font-size:clamp(38px,5vw,56px);margin:8px 0 6px}
+html body.wd-page .wdx .wdx-date{margin:0;font-size:14px;font-weight:600;color:#8fa6c9 !important}
+html body.wd-page .wdx .wdx-date b{color:#5ee0a6 !important;font-weight:700}
+html body.wd-page .wdx .wdx-title .wd-lead{margin:6px 0 0;font-size:17px}
+html body.wd-page .wdx .wdx-actions .wd-cta{margin:0}
+html body.wd-page .wdx .wdx-actions .wd-btn{min-height:44px;font-size:14.5px}
+html body.wd-page .wdx .wdx-kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:0;max-width:none;margin:24px 0 0;padding:0;border-radius:14px;overflow:hidden;background:#0a1a36 !important;border:1px solid rgba(120,160,230,.22)}
+html.wd-sub body.wd-page .wdx .wdx-kpi{grid-template-columns:repeat(5,1fr)}
+html:not(.wd-sub) body.wd-page .wdx .wdx-kpi{grid-template-columns:repeat(3,1fr)}
+html body.wd-page .wdx .wdx-kpi .wd-live-k{grid-column:1/-1;display:flex;justify-content:space-between;padding:10px 18px;margin:0;border-bottom:1px solid rgba(120,160,230,.16);font-size:11px}
+html body.wd-page .wdx .wdx-kpi .wd-live-ago{margin:0;font-size:11px;letter-spacing:.04em;text-transform:none;font-weight:600}
+html body.wd-page .wdx .wdx-kpi>div{padding:14px 18px;border-right:1px solid rgba(120,160,230,.16)}
+html body.wd-page .wdx .wdx-kpi>div:last-child{border-right:0}
+html body.wd-page .wdx .wdx-kpi>div strong{font-size:32px;font-variant-numeric:tabular-nums}
+html body.wd-page .wdx .wdx-kpi>div:first-of-type strong{color:#5ee0a6 !important}
+html body.wd-page .wdx .wdx-kpi>div span{display:block;margin-top:4px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#8fa6c9 !important}
+html body.wd-page .wdx #wdxDay:empty,html body.wd-page .wdx #wdxProven:empty{background:rgba(255,255,255,.08);border-radius:4px}
+
+html body.wd-page .wdx .wdx-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start;padding-top:28px}
+html body.wd-page .wdx .wdx-sec{padding:0 0 30px}
+html body.wd-page .wdx .wdx-sec h2{font-family:var(--display) !important;font-weight:800;text-transform:uppercase;font-size:28px;line-height:1;margin:0;letter-spacing:.01em}
+html body.wd-page .wdx .wdx-sech{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+html body.wd-page .wdx .wdx-sech h2{flex:0 1 auto}
+html body.wd-page .wdx .wdx-more{margin-left:auto;font-size:13px;font-weight:700;color:#2fb4ff !important;white-space:nowrap}
+html body.wd-page .wdx .wdx-more::after{content:" \2192"}
+html body.wd-page .wdx .wdx-pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;background:rgba(94,224,166,.14);color:#5ee0a6 !important;font-size:12px;font-weight:800}
+html body.wd-page .wdx .wdx-sec p.wd-sub{margin:0 0 14px;font-size:14.5px;line-height:1.5;color:#8fa6c9 !important;max-width:none}
+html body.wd-page .wdx .wdx-sec p.wd-sub a{color:#2fb4ff !important;font-weight:600}
+html body.wd-page .wdx .wdx-list{display:flex;flex-direction:column;gap:14px}
+
+/* handicapper card */
+html body.wd-page .wdx .wdx-cap{display:grid;grid-template-columns:300px minmax(0,1fr);background:#0a1a36 !important;border:1px solid rgba(120,160,230,.22);border-radius:14px;overflow:hidden}
+html body.wd-page .wdx .wdx-cap:hover{border-color:rgba(47,180,255,.5)}
+html body.wd-page .wdx .wdx-an{padding:16px 18px;border-right:1px solid rgba(120,160,230,.16);background:rgba(18,37,74,.55) !important;display:flex;flex-direction:column;gap:12px}
+html body.wd-page .wdx .wdx-id{display:flex;align-items:center;gap:10px;min-width:0}
+html body.wd-page .wdx .wdx-rank{flex:none;display:grid;place-items:center;min-width:34px;height:34px;padding:0 6px;border-radius:9px;background:linear-gradient(135deg,#19c8ff,#4d6bff);color:#04122a !important;font-weight:900;font-size:14px;font-variant-numeric:tabular-nums}
+html body.wd-page .wdx .wdx-rank.off{background:rgba(120,160,230,.16);color:#a9bbd6 !important}
+html body.wd-page .wdx .wdx-nm{min-width:0;flex:1}
+html body.wd-page .wdx .wdx-nm a,html body.wd-page .wdx .wdx-nm b{display:block;font-size:17px;font-weight:800;color:#fff !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.wd-page .wdx .wdx-nm span{display:block;font-size:12px;font-weight:600;color:#8fa6c9 !important}
+html body.wd-page .wdx .wdx-stk{flex:none;padding:3px 8px;border-radius:7px;font-size:12px;font-weight:800;background:rgba(120,160,230,.14);color:#a9bbd6 !important}
+html body.wd-page .wdx .wdx-stk.w{background:rgba(94,224,166,.14);color:#5ee0a6 !important}
+html body.wd-page .wdx .wdx-stk.l{background:rgba(255,138,138,.14);color:#ff8a8a !important}
+html body.wd-page .wdx .wdx-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+html body.wd-page .wdx .wdx-st div{min-width:0}
+html body.wd-page .wdx .wdx-st b{display:block;font-size:16px;font-weight:800;color:#fff !important;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body.wd-page .wdx .wdx-st span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#7f95b8 !important}
+html body.wd-page .wdx .up{color:#5ee0a6 !important}
+html body.wd-page .wdx .down{color:#ff8a8a !important}
+html body.wd-page .wdx .wdx-l10{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#7f95b8 !important;text-transform:uppercase;letter-spacing:.06em}
+html body.wd-page .wdx .wdx-l10 i{width:14px;height:14px;border-radius:4px;background:rgba(120,160,230,.25)}
+html body.wd-page .wdx .wdx-l10 i.w{background:#2fbf86}
+html body.wd-page .wdx .wdx-l10 i.l{background:#d9545a}
+html body.wd-page .wdx .wdx-l10 .lab{margin-right:4px}
+html body.wd-page .wdx .wdx-l10 em{margin-left:auto;font-style:normal;text-transform:none;letter-spacing:0;font-size:12px;color:#a9bbd6 !important}
+html body.wd-page .wdx .wdx-best{margin:0;font-size:12.5px;line-height:1.4;color:#8fa6c9 !important}
+html body.wd-page .wdx .wdx-best b{color:#dbe6f7 !important}
+html body.wd-page .wdx .wdx-lnk{display:flex;gap:8px;margin-top:auto}
+html body.wd-page .wdx .wdx-lnk a{flex:1;display:inline-flex;justify-content:center;align-items:center;min-height:34px;border-radius:9px;font-size:12.5px;font-weight:700;border:1px solid rgba(120,160,230,.3);color:#dbe6f7 !important;background:rgba(130,175,240,.06)}
+html body.wd-page .wdx .wdx-lnk a.pri{border-color:rgba(47,180,255,.6);color:#7dd3fc !important;background:rgba(47,180,255,.1)}
+html body.wd-page .wdx .wdx-lnk a:hover{border-color:#2fb4ff}
+
+/* pending pick tickets */
+html body.wd-page .wdx .wdx-pk{list-style:none;margin:0;padding:6px 0;display:flex;flex-direction:column}
+html body.wd-page .wdx .wdx-pk li{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 18px;border-bottom:1px solid rgba(120,160,230,.1);color:#fff !important}
+html body.wd-page .wdx .wdx-pk li:last-child{border-bottom:0}
+html body.wd-page .wdx .wdx-lg{display:inline-flex;justify-content:center;padding:4px 0;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.05em;background:rgba(47,180,255,.12);color:#7dd3fc !important}
+html body.wd-page .wdx .wdx-pk .sel{min-width:0}
+html body.wd-page .wdx .wdx-pk .sel b{display:block;font-size:15.5px;font-weight:800;color:#fff !important;line-height:1.25}
+html body.wd-page .wdx .wdx-pk .sel .odds{margin-left:6px;font-weight:700;color:#7dd3fc !important}
+html body.wd-page .wdx .wdx-pk .sel em{display:block;font-style:normal;font-size:12.5px;font-weight:500;color:#8fa6c9 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.wd-page .wdx .wdx-pk time{text-align:right;font-size:13px;font-weight:700;color:#dbe6f7 !important;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body.wd-page .wdx .wdx-pk time small{display:block;font-size:11.5px;font-weight:700;color:#8fa6c9 !important}
+html body.wd-page .wdx .wdx-pk time small.soon{color:#F2C24E !important}
+html body.wd-page .wdx .wdx-pk li.none{display:block;padding:18px;font-size:14px;font-weight:500;color:#8fa6c9 !important}
+html body.wd-page .wdx .wdx-pk li.extra{display:block;padding:10px 18px;font-size:13px;font-weight:700}
+html body.wd-page .wdx .wdx-pk li.extra a{color:#2fb4ff !important}
+html body.wd-page .wdx .wdx-empty{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;border:1px dashed rgba(120,160,230,.35);background:rgba(130,175,240,.05) !important}
+html body.wd-page .wdx .wdx-empty p{margin:0;font-size:14px;line-height:1.5;color:#a9bbd6 !important}
+html body.wd-page .wdx .wdx-empty .wd-btn{flex:none;min-height:38px;padding:0 16px;font-size:13.5px}
+
+/* sidebar panels */
+html body.wd-page .wdx .wdx-side{position:sticky;top:84px;display:flex;flex-direction:column;gap:16px}
+html body.wd-page .wdx .wdx-panel{padding:16px 18px 6px;border-radius:14px;border:1px solid rgba(120,160,230,.22);background:#0a1a36 !important}
+html body.wd-page .wdx .wdx-panel h2{font-size:21px}
+html body.wd-page .wdx .wdx-panel p.wd-sub{font-size:13px;margin:4px 0 10px}
+html body.wd-page .wdx .wdx-panel .wdd-list{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+html body.wd-page .wdx .wdx-panel .wdd-cap{padding:12px 14px;background:#0d2044 !important}
+html body.wd-page .wdx .wdx-panel .wdd-cap header b{font-size:15px}
+html body.wd-page .wdx .wdx-panel .wdd-cap li{font-size:14px}
+html body.wd-page .wdx .wdx-panel table.wdd-form{margin:0 0 12px}
+html body.wd-page .wdx .wdx-panel table.wdd-form :is(th,td){padding:9px 8px;font-size:13.5px}
+html body.wd-page .wdx .wdx-panel table.wdd-form th{font-size:10.5px}
+html body.wd-page .wdx .wdx-con{list-style:none;margin:0 0 10px;padding:0}
+html body.wd-page .wdx .wdx-con li{padding:11px 0;border-top:1px solid rgba(120,160,230,.12)}
+html body.wd-page .wdx .wdx-con li:first-child{border-top:0}
+html body.wd-page .wdx .wdx-con a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+html body.wd-page .wdx .wdx-con b{font-size:14.5px;font-weight:800;color:#fff !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.wd-page .wdx .wdx-con em{grid-column:1;font-style:normal;font-size:12px;color:#8fa6c9 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.wd-page .wdx .wdx-con .n{grid-row:1/3;grid-column:2;text-align:right;font-size:20px;font-weight:900;color:#5ee0a6 !important;font-family:var(--display);line-height:1}
+html body.wd-page .wdx .wdx-con .n small{display:block;font-family:Inter,system-ui,sans-serif;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7f95b8 !important}
+html body.wd-page .wdx .wdx-con .bar{grid-column:1/-1;height:4px;border-radius:3px;background:rgba(120,160,230,.14);margin-top:6px;overflow:hidden}
+html body.wd-page .wdx .wdx-con .bar i{display:block;height:100%;background:linear-gradient(90deg,#19c8ff,#5ee0a6)}
+
+/* tools */
+html body.wd-page .wdx #included{padding-top:14px;border-top:1px solid rgba(120,160,230,.14)}
+html body.wd-page .wdx #included .wd-wrap{padding-top:28px}
+html body.wd-page .wdx .wdx-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+html body.wd-page .wdx .wdx-tools a{padding:14px 16px;border-radius:12px;border:1px solid rgba(120,160,230,.2);background:#0a1a36 !important;transition:border-color .15s}
+html body.wd-page .wdx .wdx-tools a:hover{border-color:rgba(47,180,255,.55);transform:none}
+html body.wd-page .wdx .wdx-tools h3{margin:0 0 3px;font-size:15px;font-weight:800}
+html body.wd-page .wdx .wdx-tools p{margin:0;font-size:13px;line-height:1.45;color:#8fa6c9 !important}
+html body.wd-page .wdx .wdx-tools .wdd-go{padding-top:8px;font-size:12.5px}
+html body.wd-page .wdx .wd-disc{margin:10px 0 60px}
+html body.wd-page .wdx .wd-disc a{color:#2fb4ff !important}
+
+@media(max-width:1060px){
+  html body.wd-page .wdx .wdx-grid{grid-template-columns:1fr}
+  html body.wd-page .wdx .wdx-side{position:static}
+}
+@media(max-width:760px){
+  html body.wd-page .wdx .wdx-cap{grid-template-columns:1fr}
+  html body.wd-page .wdx .wdx-an{border-right:0;border-bottom:1px solid rgba(120,160,230,.16)}
+  html body.wd-page .wdx .wdx-tools{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  html body.wd-page .wdx .wdx-head{padding:20px 0 16px}
+  html body.wd-page .wdx .wdx-title .wd-h1{font-size:36px;margin:6px 0 4px}
+  html body.wd-page .wdx .wdx-top{gap:12px}
+  html body.wd-page .wdx .wdx-actions{width:100%}
+  html body.wd-page .wdx .wdx-actions .wd-cta{display:grid;grid-template-columns:1fr auto;gap:8px}
+  html:not(.wd-sub) body.wd-page .wdx .wdx-actions .wd-cta{grid-template-columns:1fr}
+  html body.wd-page .wdx .wdx-actions .wd-btn{width:auto;min-height:42px;padding:0 14px}
+  html body.wd-page .wdx .wdx-kpi,html.wd-sub body.wd-page .wdx .wdx-kpi,html:not(.wd-sub) body.wd-page .wdx .wdx-kpi{grid-template-columns:repeat(3,1fr);margin-top:14px}
+  html body.wd-page .wdx .wdx-kpi .wd-live-k{padding:7px 12px}
+  html body.wd-page .wdx .wdx-kpi>div{padding:9px 10px;border-bottom:1px solid rgba(120,160,230,.12)}
+  html.wd-sub body.wd-page .wdx .wdx-kpi>div.wdx-k2{display:none !important}
+  html body.wd-page .wdx .wdx-kpi>div strong{font-size:22px}
+  html body.wd-page .wdx .wdx-kpi>div span{font-size:9.5px;letter-spacing:.04em;margin-top:2px}
+  html body.wd-page .wdx .wdx-grid{padding-top:18px;gap:0}
+  html body.wd-page .wdx .wdx-sec h2{font-size:24px}
+  html body.wd-page .wdx .wdx-an{padding:12px 14px;gap:10px}
+  html body.wd-page .wdx .wdx-st b{font-size:15px}
+  html body.wd-page .wdx .wdx-pk li{grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:10px 14px}
+  html body.wd-page .wdx .wdx-pk .sel b{font-size:14.5px}
+  html body.wd-page .wdx .wdx-empty{flex-direction:column;align-items:stretch}
+  html body.wd-page .wdx .wdx-tools{grid-template-columns:1fr}
+  html body.wd-page .wdx .wdx-side{gap:14px;margin-bottom:24px}
+}
 </style>
 </head>
 <body class="tmr-site-shell tmr-ds-shell tmr-light wd-page">
-<main class="wd wdd" id="wd">
+<main class="wd wdd wdx" id="wd">
 
-<section class="wd-hero" aria-labelledby="wddH1">
+<section class="wdx-head" aria-labelledby="wddH1">
   <div class="wd-wrap">
-    <span class="wd-eyebrow"><i aria-hidden="true"></i>TMR Pro</span>
-    <h1 class="wd-h1" id="wddH1">My <em>TMR Pro</em></h1>
-    <div data-sub>
-      <p class="wd-lead">Everything your membership includes, in one place. The handicappers you follow and their current pending picks are below.</p>
-      <div class="wd-cta">
-        <a class="wd-btn wd-btn--pri" href="/pro/picks/">Open the full Watchdog board</a>
-        <a class="wd-btn wd-btn--ghost" href="/web-watchdog/">About Web Watchdog</a>
+    <div class="wdx-top">
+      <div class="wdx-title">
+        <span class="wd-eyebrow"><i aria-hidden="true"></i>TMR Pro<span data-sub>&nbsp;member</span></span>
+        <h1 class="wd-h1" id="wddH1">My <em>TMR Pro</em></h1>
+        <div data-sub><p class="wdx-date" id="wdxDate">&nbsp;</p></div>
+        <div data-free><p class="wd-lead">This is the member area for TMR Pro. Members see the handicappers they follow, their current pending picks and every tool in their plan. Here is what it looks like.</p></div>
+      </div>
+      <div class="wdx-actions">
+        <div data-sub>
+          <div class="wd-cta">
+            <a class="wd-btn wd-btn--pri" href="/pro/picks/">Open the Betting Board</a>
+            <a class="wd-btn wd-btn--ghost" href="/pro/picks/?view=consensus">Consensus</a>
+          </div>
+        </div>
+        <div data-free>
+          <div class="wd-cta">
+            <a class="wd-btn wd-btn--gold" href="/premium/#pricing">Get TMR Pro</a>
+            <a class="wd-btn wd-btn--ghost" href="/login/?next=%2Fpro%2Fdashboard%2F" id="wddSignin">I am a member, sign in</a>
+            <a class="wd-btn wd-btn--ghost" href="/web-watchdog/">About Web Watchdog</a>
+          </div>
+        </div>
       </div>
     </div>
-    <div data-free>
-      <p class="wd-lead">This is the member area for TMR Pro. Members see the handicappers they follow, their current pending picks and every tool in their plan. Here is what it looks like.</p>
-      <div class="wd-cta">
-        <a class="wd-btn wd-btn--gold" href="/premium/#pricing">Get TMR Pro</a>
-        <a class="wd-btn wd-btn--ghost" href="/login/?next=%2Fpro%2Fdashboard%2F" id="wddSignin">I am a member, sign in</a>
-        <a class="wd-btn wd-btn--ghost" href="/web-watchdog/">About Web Watchdog</a>
-      </div>
-    </div>
-    <div class="wd-live" id="pxhPanel" aria-label="Web Watchdog live numbers">
-      <span class="wd-live-k"><i aria-hidden="true"></i>Watchdog board, live</span>
-      <div><strong data-pxh="accounts">&nbsp;</strong><span>handicappers tracked</span></div>
+    <div class="wd-live wdx-kpi" id="pxhPanel" aria-label="Web Watchdog live numbers">
+      <span class="wd-live-k"><i aria-hidden="true"></i>Watchdog board, live<span class="wd-live-ago">Updated <b data-pxh-ago="last_capture_at">&hellip;</b></span></span>
       <div><strong data-pxh="pending_picks">&nbsp;</strong><span>pending picks now</span></div>
-      <div><strong data-pxh="graded_picks">&nbsp;</strong><span>picks graded</span></div>
-      <span class="wd-live-ago">Updated <b data-pxh-ago="last_capture_at">&hellip;</b></span>
+      <div data-sub><strong id="wdxDay">&nbsp;</strong><span>posted last 24 hours</span></div>
+      <div data-sub><strong id="wdxProven">&nbsp;</strong><span>proven, 25+ graded</span></div>
+      <div class="wdx-k2"><strong data-pxh="accounts">&nbsp;</strong><span>handicappers tracked</span></div>
+      <div class="wdx-k2"><strong data-pxh="graded_picks">&nbsp;</strong><span>picks graded</span></div>
     </div>
   </div>
 </section>
 
-<section class="wd-sec" id="results" aria-labelledby="wddRes" hidden>
-  <div class="wd-wrap">
-    <h2 id="wddRes">Graded since your last visit</h2>
-    <p class="wd-sub">Latest settled picks from the handicappers you follow.</p>
-    <div class="wdd-list" id="wddResList"></div>
-  </div>
-</section>
-
-<section class="wd-sec" id="form" aria-labelledby="wddForm" hidden>
-  <div class="wd-wrap">
-    <h2 id="wddForm">How your handicappers are running</h2>
-    <p class="wd-sub">Every graded pick from the handicappers you follow, over the last 7 and 30 days.</p>
-    <table class="wdd-form">
-      <thead><tr><th scope="col">Handicapper</th><th scope="col">7 days</th><th scope="col">30 days</th><th scope="col">30 day ROI</th></tr></thead>
-      <tbody id="wddFormBody"></tbody>
-      <tfoot id="wddFormFoot"></tfoot>
-    </table>
-  </div>
-</section>
-
-<section class="wd-sec" id="following" aria-labelledby="wddFol">
-  <div class="wd-wrap">
-    <h2 id="wddFol">My handicappers, current pending picks</h2>
-
-    <div data-sub>
-      <p class="wd-sub" id="wddFolSub">Loading the handicappers you follow&hellip;</p>
-      <div class="wdd-list" id="wddList" aria-live="polite"></div>
-      <p class="wd-sub wdd-more" id="wddMore" hidden>Want more? Follow handicappers on the <a href="/pro/picks/?view=cappers">leaderboard</a> and their pending picks show up here.</p>
-    </div>
-
-    <div data-free>
-      <p class="wd-sub">Follow any tracked handicapper and this area lists their pending picks as soon as they are posted, beside their verified record. Pending picks are for TMR Pro members only.</p>
-      <div class="wdd-list wdd-ghost" aria-hidden="true">
-        <article class="wdd-cap"><header><b>Handicapper name</b><span>Record 00-00 &middot; +0.0u &middot; 0.0% ROI</span></header><ul><li><span class="wdd-lock">Pick locked</span><em>League &middot; Matchup &middot; kickoff</em></li><li><span class="wdd-lock">Pick locked</span><em>League &middot; Matchup &middot; kickoff</em></li></ul></article>
-        <article class="wdd-cap"><header><b>Handicapper name</b><span>Record 00-00 &middot; +0.0u &middot; 0.0% ROI</span></header><ul><li><span class="wdd-lock">Pick locked</span><em>League &middot; Matchup &middot; kickoff</em></li></ul></article>
+<div class="wd-wrap wdx-grid">
+  <div class="wdx-main">
+    <section class="wdx-sec" id="following" aria-labelledby="wddFol">
+      <div class="wdx-sech"><h2 id="wddFol">My handicappers</h2><span class="wdx-pill" id="wdxFolN" hidden></span></div>
+      <div data-sub>
+        <p class="wd-sub" id="wddFolSub">Loading the handicappers you follow&hellip;</p>
+        <div class="wdx-list" id="wddList" aria-live="polite"></div>
+        <p class="wd-sub wdd-more" id="wddMore" hidden>Follow more handicappers on the <a href="/pro/picks/">Betting Board</a> and their pending picks show up here.</p>
       </div>
-      <div class="wd-cta"><a class="wd-btn wd-btn--gold" href="/premium/#pricing">Unlock pending picks with TMR Pro</a></div>
-    </div>
-  </div>
-</section>
+      <div data-free>
+        <p class="wd-sub">Follow any tracked handicapper and this area lists their pending picks as soon as they are posted, beside their verified record. Pending picks are for TMR Pro members only.</p>
+        <div class="wdd-list wdd-ghost" aria-hidden="true">
+          <article class="wdd-cap"><header><b>Handicapper name</b><span>Record 00-00 &middot; +0.0u &middot; 0.0% ROI</span></header><ul><li><span class="wdd-lock">Pick locked</span><em>League &middot; Matchup &middot; kickoff</em></li><li><span class="wdd-lock">Pick locked</span><em>League &middot; Matchup &middot; kickoff</em></li></ul></article>
+          <article class="wdd-cap"><header><b>Handicapper name</b><span>Record 00-00 &middot; +0.0u &middot; 0.0% ROI</span></header><ul><li><span class="wdd-lock">Pick locked</span><em>League &middot; Matchup &middot; kickoff</em></li></ul></article>
+        </div>
+        <div class="wd-cta"><a class="wd-btn wd-btn--gold" href="/premium/#pricing">Unlock pending picks with TMR Pro</a></div>
+      </div>
+    </section>
 
-<section class="wd-sec" id="included" aria-labelledby="wddInc">
+    <section class="wdx-sec" id="top" aria-labelledby="wdxTopH" hidden>
+      <div class="wdx-sech"><h2 id="wdxTopH">Top of the Betting Board</h2><a class="wdx-more" href="/pro/picks/">Full board</a></div>
+      <p class="wd-sub" id="wdxTopSub">Ranked exactly as on the Betting Board, with every pick still pending.</p>
+      <div class="wdx-list" id="wdxTop"></div>
+    </section>
+  </div>
+
+  <aside class="wdx-side">
+    <section class="wdx-sec wdx-panel" id="results" aria-labelledby="wddRes" hidden>
+      <h2 id="wddRes">Graded since your last visit</h2>
+      <p class="wd-sub">Latest settled picks from the handicappers you follow.</p>
+      <div class="wdd-list" id="wddResList"></div>
+    </section>
+
+    <section class="wdx-sec wdx-panel" id="form" aria-labelledby="wddForm" hidden>
+      <h2 id="wddForm">How your handicappers are running</h2>
+      <p class="wd-sub">Every graded pick from the handicappers you follow, last 7 and 30 days.</p>
+      <table class="wdd-form">
+        <thead><tr><th scope="col">Handicapper</th><th scope="col">7 days</th><th scope="col">30 days</th><th scope="col">30 day ROI</th></tr></thead>
+        <tbody id="wddFormBody"></tbody>
+        <tfoot id="wddFormFoot"></tfoot>
+      </table>
+    </section>
+
+    <section class="wdx-sec wdx-panel" id="consensus" aria-labelledby="wdxConH" hidden>
+      <div class="wdx-sech"><h2 id="wdxConH">Strongest consensus</h2><a class="wdx-more" href="/pro/picks/?view=consensus">All</a></div>
+      <p class="wd-sub">Upcoming sides with the most proven handicappers on them.</p>
+      <ol class="wdx-con" id="wdxCon"></ol>
+    </section>
+  </aside>
+</div>
+
+<section class="wdx-sec" id="included" aria-labelledby="wddInc">
   <div class="wd-wrap">
-    <h2 id="wddInc">Everything in your plan</h2>
+    <div class="wdx-sech"><h2 id="wddInc">Everything in your plan</h2></div>
     <p class="wd-sub"><span data-sub>One place to open everything your membership includes.</span><span data-free>What TMR Pro members get. Records stay free for everyone.</span></p>
-    <div class="wd-grid">
-      <a class="wd-card wdd-link" href="/pro/picks/?view=games"><h3>Watchdog picks by game</h3><p>Every pending pick from every tracked handicapper, grouped by game with kickoff times.</p><span class="wdd-go" data-sub>Open the board</span></a>
-      <a class="wd-card wdd-link" href="/pro/picks/?view=consensus"><h3>Consensus</h3><p>Where tracked handicappers agree, and where they split, on each game.</p><span class="wdd-go" data-sub>Open consensus</span></a>
-      <a class="wd-card wdd-link" href="/pro/picks/?view=cappers"><h3>Handicapper leaderboard</h3><p>Verified record, units, ROI and streak for every tracked handicapper. Follow the ones you trust.</p><span class="wdd-go" data-sub>Open the leaderboard</span></a>
-      <a class="wd-card wdd-link" href="/betlegend-pro/app/"><h3>Bet Legend Pro</h3><p>Search every comparable game already played, with the games behind each answer.</p><span class="wdd-go" data-sub>Open Bet Legend Pro</span></a>
-      <a class="wd-card wdd-link" href="/sports-simulators/"><h3>Unlimited simulators</h3><p>MLB, NFL, NBA and NHL game, season and playoff simulators, no daily limit.</p><span class="wdd-go" data-sub>Open simulators</span></a>
-      <a class="wd-card wdd-link" href="/trendspotter/"><h3>Trend Spotter</h3><p>Units won or lost, ROI and the average price behind every trend.</p><span class="wdd-go" data-sub>Open Trend Spotter</span></a>
-      <a class="wd-card wdd-link" href="/model-builder/"><h3>Model Builder</h3><p>Define the bets you believe in and track up to 15 models forward.</p><span class="wdd-go" data-sub>Open Model Builder</span></a>
-      <a class="wd-card wdd-link" href="/my-sims/"><h3>Saved simulations</h3><p>Your saved simulations, checked against the actual winner once the game is played.</p><span class="wdd-go" data-sub>Open saved sims</span></a>
-      <a class="wd-card wdd-link" href="/premium/#dashboard"><h3>Membership and billing</h3><p>Your plan, renewal date and payment settings.</p><span class="wdd-go" data-sub>Manage membership</span></a>
+    <div class="wdx-tools">
+      <a class="wdd-link" href="/pro/picks/?view=games"><h3>Picks by game</h3><p>Every pending pick, grouped by game with kickoff times.</p><span class="wdd-go" data-sub>Open</span></a>
+      <a class="wdd-link" href="/pro/picks/?view=consensus"><h3>Consensus</h3><p>Where tracked handicappers agree, and where they split.</p><span class="wdd-go" data-sub>Open</span></a>
+      <a class="wdd-link" href="/pro/picks/"><h3>Betting Board</h3><p>Record, units, ROI and streak for every tracked handicapper.</p><span class="wdd-go" data-sub>Open</span></a>
+      <a class="wdd-link" href="/betlegend-pro/app/"><h3>Bet Legend Pro</h3><p>Search every comparable game already played.</p><span class="wdd-go" data-sub>Open</span></a>
+      <a class="wdd-link" href="/sports-simulators/"><h3>Unlimited simulators</h3><p>MLB, NFL, NBA and NHL game, season and playoff sims.</p><span class="wdd-go" data-sub>Open</span></a>
+      <a class="wdd-link" href="/trendspotter/"><h3>Trend Spotter</h3><p>Units, ROI and average price behind every trend.</p><span class="wdd-go" data-sub>Open</span></a>
+      <a class="wdd-link" href="/model-builder/"><h3>Model Builder</h3><p>Track up to 15 betting models forward.</p><span class="wdd-go" data-sub>Open</span></a>
+      <a class="wdd-link" href="/my-sims/"><h3>Saved simulations</h3><p>Your sims, checked against the actual winner.</p><span class="wdd-go" data-sub>Open</span></a>
+      <a class="wdd-link" href="/premium/#dashboard"><h3>Membership and billing</h3><p>Your plan, renewal date and payment settings.</p><span class="wdd-go" data-sub>Manage</span></a>
     </div>
   </div>
 </section>
 
 <section class="wd-sec" aria-label="Disclaimer">
-  <div class="wd-wrap"><p class="wd-disc">Pending picks come from public handicapper posts that Web Watchdog tracks. They are information, not advice or a guarantee. Past results do not predict future results. Please bet responsibly.</p></div>
+  <div class="wd-wrap"><p class="wd-disc">Pending picks come from public handicapper posts that Web Watchdog tracks. They are information, not advice or a guarantee. Past results do not predict future results. Please bet responsibly. <a href="/web-watchdog/">How Web Watchdog works</a>.</p></div>
 </section>
 </main>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.e275fac5bbcd.js"></script>
@@ -297,9 +468,23 @@ html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
   function sgn(n, d) { if (n == null || isNaN(n)) return 'n/a'; return (n > 0 ? '+' : '') + Number(n).toFixed(d); }
   function cls(n) { return n > 0 ? 'up' : n < 0 ? 'down' : ''; }
   function odds(o) { if (o == null || o === '') return ''; var n = Number(o); return isNaN(n) ? esc(o) : (n > 0 ? '+' + n : String(n)); }
+  var TZ = 'America/Los_Angeles';
+  function dayKey(t) { return new Date(t).toLocaleDateString('en-US', { timeZone: TZ }); }
   function kick(iso) {
     var d = new Date(iso); if (isNaN(d.getTime())) return '';
-    return d.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT';
+    var t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ }) + ' PT';
+    var now = Date.now(), k = dayKey(d.getTime());
+    if (k === dayKey(now)) return t;
+    if (k === dayKey(now + 864e5)) return 'Tomorrow ' + t;
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: TZ }) + ', ' + t;
+  }
+  function until(iso) {
+    var m = Math.round((Date.parse(iso) - Date.now()) / 60000);
+    if (isNaN(m) || m <= 0) return '';
+    if (m < 60) return '<small class="soon">in ' + m + ' min</small>';
+    var h = Math.floor(m / 60);
+    if (h < 24) return '<small' + (h < 3 ? ' class="soon"' : '') + '>in ' + h + 'h ' + (m % 60) + 'm</small>';
+    return '<small>in ' + Math.round(h / 24) + ' days</small>';
   }
   function pick(p) {
     var sel = String(p.selection || p.pick || '');
@@ -307,15 +492,54 @@ html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
     return esc(sel) + (hasLine ? ' ' + esc(p.line) : '') + (p.odds != null ? '<span class="odds">' + odds(p.odds) + '</span>' : '');
   }
   function tpSlug(c, m) { var x = /\/around-the-web\/(th-\d+)\/?/i.exec(String((c && c.profile_url) || (m && m.profile_url) || '')); return x ? x[1].toLowerCase() : null; }
-  function card(c, meta) {
+  /* The Betting Board's own default order (record: Wilson lower bound of win rate, then graded), on handicappers with an upcoming pick. */
+  function upcoming(p) { var t = Date.parse(p.start); return !isNaN(t) && t > Date.now(); }
+  function dedup(list) {
+    var seen = {};
+    return (list || []).slice().sort(function (a, b) { return String(a.posted_at || '').localeCompare(String(b.posted_at || '')); }).filter(function (p) {
+      var k = [p.league, p.matchup, p.bet_type, p.selection, p.line, p.start].join('|'); if (seen[k]) return false; seen[k] = 1; return true;
+    });
+  }
+  function wilson(c) { var n = c.record.w + c.record.l; if (!n) return -1; var p = c.record.w / n, z = 1.96; return (p + z * z / (2 * n) - z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n); }
+  function ranked(d) {
+    return (d.handicappers || []).map(function (c) {
+      return { c: c, shown: dedup(c.picks).filter(upcoming).sort(function (a, b) { return Date.parse(a.start) - Date.parse(b.start); }) };
+    }).filter(function (x) { return x.shown.length; }).sort(function (a, b) {
+      var x = wilson(a.c), y = wilson(b.c); return (x < y ? 1 : x > y ? -1 : 0) || (b.c.graded - a.c.graded);
+    });
+  }
+  function bestMarket(m) {
+    var k = m && m.splits && m.splits.k, best = null;
+    if (!k) return null;
+    Object.keys(k).forEach(function (key) {
+      var v = k[key], n = v[0] + v[1];
+      if (n >= 15 && v[3] > 0 && (!best || v[3] > best.u)) best = { label: key.replace('|', ' '), w: v[0], l: v[1], p: v[2], u: v[3] };
+    });
+    return best;
+  }
+  function card(c, meta, rank, pend) {
     var m = meta || {}, r = c.record || m.record || { w: 0, l: 0, p: 0 };
     var units = c.units != null ? c.units : m.units, roi = c.roi != null ? c.roi : m.roi;
-    var items = (c.pending || []);
-    var lis = items.length ? items.map(function (p) {
-      return '<li><span>' + pick(p) + '</span><em>' + esc(p.league || '') + (p.matchup ? ' &middot; ' + esc(p.matchup) : '') + (p.start ? ' &middot; ' + esc(kick(p.start)) : '') + '</em></li>';
-    }).join('') : '<li class="wdd-none">No pending picks right now.</li>';
-    return '<article class="wdd-cap"><header><b>' + (tpSlug(c, m) ? '<a href="/profile/?user=' + tpSlug(c, m) + '" style="color:inherit;text-decoration:none" title="Full profile">' + esc(c.name || m.name || 'Handicapper') + ' &#8599;</a>' : esc(c.name || m.name || 'Handicapper')) + '</b><span>' + r.w + '-' + r.l + (r.p ? '-' + r.p : '') + ' &middot; <span class="' + cls(units) + '">' + (units == null ? 'units n/a' : sgn(units, 1) + 'u') + '</span> &middot; '
-      + (roi == null ? 'ROI n/a' : sgn(roi, 1) + '% ROI') + '</span></header><ul>' + lis + '</ul></article>';
+    var name = esc(c.name || m.name || 'Handicapper'), slug = tpSlug(c, m), key = c.key || m.key;
+    var n = r.w + r.l, wp = n ? (r.w / n * 100).toFixed(1) + '%' : 'n/a';
+    var stk = m.streak, l10 = m.last10_results || [], best = bestMarket(m);
+    var items = pend || c.pending || [];
+    var cap = 4, lis = items.length ? items.slice(0, cap).map(function (p) {
+      return '<li><span class="wdx-lg">' + esc(p.league || 'PICK') + '</span><div class="sel"><b>' + pick(p) + '</b><em>' + esc(p.matchup || '') + (p.bet_type ? ' &middot; ' + esc(p.bet_type) : '') + '</em></div>'
+        + (p.start ? '<time datetime="' + esc(p.start) + '">' + esc(kick(p.start)) + until(p.start) + '</time>' : '<time></time>') + '</li>';
+    }).join('') + (items.length > cap ? '<li class="extra"><a href="/pro/picks/?capper=' + encodeURIComponent(key) + '">+' + (items.length - cap) + ' more pending</a></li>' : '') : '<li class="none">No pending picks right now.</li>';
+    var dots = l10.length ? '<div class="wdx-l10"><span class="lab">Last 10</span>' + l10.slice(0, 10).map(function (x) { return '<i class="' + (x === 'W' ? 'w' : x === 'L' ? 'l' : '') + '" title="' + esc(x) + '"></i>'; }).join('')
+      + (m.last10 ? '<em>' + m.last10.w + '-' + m.last10.l + (m.last10.p ? '-' + m.last10.p : '') + ', <span class="' + cls(m.last10.units) + '">' + sgn(m.last10.units, 1) + 'u</span></em>' : '') + '</div>' : '';
+    var nameHtml = slug ? '<a href="/profile/?user=' + slug + '" title="Full profile">' + name + '</a>' : '<b>' + name + '</b>';
+    return '<article class="wdx-cap"><div class="wdx-an">'
+      + '<div class="wdx-id"><span class="wdx-rank' + (rank ? '' : ' off') + '">' + (rank ? '#' + rank : '&#9733;') + '</span><div class="wdx-nm">' + nameHtml + '<span>' + esc(m.source || '') + (m.graded ? (m.source ? ' &middot; ' : '') + m.graded + ' graded' : '') + '</span></div>'
+      + (stk ? '<span class="wdx-stk ' + (stk > 0 ? 'w' : 'l') + '">' + (stk > 0 ? 'W' : 'L') + Math.abs(stk) + '</span>' : '') + '</div>'
+      + '<div class="wdx-st"><div><b>' + r.w + '-' + r.l + (r.p ? '-' + r.p : '') + '</b><span>Record</span></div><div><b class="' + cls(units) + '">' + (units == null ? 'n/a' : sgn(units, 1) + 'u') + '</b><span>Units</span></div>'
+      + '<div><b class="' + cls(roi) + '">' + (roi == null ? 'n/a' : sgn(roi, 1) + '%') + '</b><span>ROI</span></div><div><b>' + wp + '</b><span>Win rate</span></div></div>'
+      + dots
+      + (best ? '<p class="wdx-best">Best market: <b>' + esc(best.label) + '</b> ' + best.w + '-' + best.l + (best.p ? '-' + best.p : '') + ', <span class="up">' + sgn(best.u, 2) + 'u</span></p>' : '')
+      + '<div class="wdx-lnk">' + (key ? '<a class="pri" href="/pro/picks/?capper=' + encodeURIComponent(key) + '">Analytics</a>' : '') + (slug ? '<a href="/profile/?user=' + slug + '">Profile</a>' : '') + '</div>'
+      + '</div><ul class="wdx-pk">' + lis + '</ul></article>';
   }
   function results(d, names) {
     var box = document.getElementById('results'), list = document.getElementById('wddResList');
@@ -363,27 +587,62 @@ html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
       box.hidden = false;
     }).catch(function () { /* module stays hidden */ });
   }
+  function header(d) {
+    var s = d.summary || {}, f = function (n) { return n == null ? '' : Number(n).toLocaleString('en-US'); };
+    var day = document.getElementById('wdxDay'), pr = document.getElementById('wdxProven'), dt = document.getElementById('wdxDate');
+    if (day) day.textContent = f(s.posted_last_24h);
+    if (pr) pr.textContent = f(s.proven_handicappers);
+    if (dt) dt.innerHTML = esc(new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: TZ })) + (s.posted_last_hour ? ' &middot; <b>' + f(s.posted_last_hour) + ' new pick' + (s.posted_last_hour === 1 ? '' : 's') + ' in the last hour</b>' : '');
+  }
+  function topBoard(rows, followed) {
+    var box = document.getElementById('top'), list = document.getElementById('wdxTop');
+    if (!box || !list || !rows.length) return;
+    var show = rows.map(function (x, i) { return { x: x, rank: i + 1 }; }).filter(function (o) { return !followed[o.x.c.key]; }).slice(0, 5);
+    if (!show.length) return;
+    list.innerHTML = show.map(function (o) { return card(o.x.c, o.x.c, o.rank, o.x.shown); }).join('');
+    box.hidden = false;
+  }
+  function consensus(d) {
+    var box = document.getElementById('consensus'), list = document.getElementById('wdxCon');
+    var rows = (d.consensus || []).filter(upcoming).sort(function (a, b) { return (b.proven - a.proven) || (b.cappers - a.cappers); }).slice(0, 5);
+    if (!box || !list || !rows.length) return;
+    var max = rows[0].proven || 1;
+    list.innerHTML = rows.map(function (c) {
+      return '<li><a href="/pro/picks/?view=consensus' + (c.league ? '&amp;league=' + encodeURIComponent(c.league) : '') + '"><b>' + esc(c.selection) + '</b><span class="n">' + c.proven + '<small>proven</small></span>'
+        + '<em>' + esc(c.league || '') + ' &middot; ' + esc(c.bet_type || '') + ' &middot; ' + esc(kick(c.start)) + '</em>'
+        + '<span class="bar"><i style="width:' + Math.round(c.proven / max * 100) + '%"></i></span></a></li>';
+    }).join('');
+    box.hidden = false;
+  }
   function board() {
-    var S = window.TMRSession, sub = document.getElementById('wddFolSub'), list = document.getElementById('wddList'), more = document.getElementById('wddMore');
+    var S = window.TMRSession, sub = document.getElementById('wddFolSub'), list = document.getElementById('wddList'), more = document.getElementById('wddMore'), pill = document.getElementById('wdxFolN');
     if (!S || !S.authFetch || !list) return;
     // Results first: opening the board moves the "last visit" mark.
     var graded = S.authFetch(API + '/pro/watchdog/following').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     graded.then(function () { return S.authFetch(API + '/pro/pending-board'); }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
-      var since = d.since || {}, fol = since.following || [], names = {};
+      var since = d.since || {}, fol = since.following || [], names = {}, followed = {};
       (d.handicappers || []).forEach(function (h) { names[h.key] = h; });
       graded.then(function (g) { results(g, names); });
       form();
+      header(d);
+      consensus(d);
+      var rows = ranked(d), rankOf = {};
+      rows.forEach(function (x, i) { rankOf[x.c.key] = i + 1; });
       var withPending = fol.filter(function (c) { return c.pending && c.pending.length; });
       var total = withPending.reduce(function (a, c) { return a + c.pending.length; }, 0);
       var none = (since.following_without_pending || []).map(function (k) { return names[k] ? { key: k, name: names[k].name, pending: [] } : null; }).filter(Boolean);
+      fol.concat(none).forEach(function (c) { followed[c.key] = 1; });
+      topBoard(rows, followed);
       if (!fol.length && !none.length) {
-        sub.innerHTML = 'You are not following anyone yet. Open the <a href="/pro/picks/?view=cappers">leaderboard</a>, press Follow on handicappers you trust, and their pending picks appear here.';
-        list.innerHTML = ''; return;
+        sub.hidden = true;
+        list.innerHTML = '<div class="wdx-empty"><p>You are not following anyone yet. Press Follow on handicappers you trust on the Betting Board and their pending picks land here first.</p><a class="wd-btn wd-btn--pri" href="/pro/picks/">Find handicappers</a></div>';
+        return;
       }
+      if (pill && total) { pill.textContent = total + ' pending'; pill.hidden = false; }
       sub.textContent = total ? total + ' pending pick' + (total === 1 ? '' : 's') + ' from ' + withPending.length + ' handicapper' + (withPending.length === 1 ? '' : 's') + ' you follow.' : 'The handicappers you follow have no pending picks right now.';
-      list.innerHTML = withPending.concat(fol.filter(function (c) { return !(c.pending && c.pending.length); })).concat(none).map(function (c) { return card(c, names[c.key]); }).join('');
+      list.innerHTML = withPending.concat(fol.filter(function (c) { return !(c.pending && c.pending.length); })).concat(none).map(function (c) { return card(c, names[c.key], rankOf[c.key]); }).join('');
       if (more) more.hidden = false;
-    }).catch(function () { sub.innerHTML = 'Your handicappers could not load right now. Refresh in a minute, or open the <a href="/pro/picks/">full board</a>.'; });
+    }).catch(function () { sub.innerHTML = 'Your handicappers could not load right now. Refresh in a minute, or open the <a href="/pro/picks/">Betting Board</a>.'; });
   }
   function member() {
     var S = window.TMRSession;
@@ -395,7 +654,6 @@ html body.wd-page .wdd .wdd-link:hover{transform:translateY(-2px)}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', member); else member();
 })();
-
 </script>
 </body>
 </html>
