@@ -276,7 +276,7 @@ class TrustMyRecordAPI {
             const t = String(sp.get('user') || sp.get('username') || '').trim().toLowerCase();
             if (/^th-\d{1,6}$/.test(t)) return '/tracked/' + t + '/picks?' + e.split('?')[1];   // never the viewer's or everyone's picks
         }
-        m = /^\/(?:gaming|arena|tmr-challenges|follow|social)\/[^?]*(th-\d{1,6})/i.exec(e);
+        m = /^\/(?:gaming|arena|tmr-challenges|follow|social)\/[^?]*\b(th-\d{1,6})\b/i.exec(e);
         if (m) return '/tracked/none';
         return null;
     }
