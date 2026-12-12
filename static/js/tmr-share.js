@@ -77,13 +77,31 @@
       // CREATOR_REFERRALS_20261114: a signed in member's shared link names them,
       // so a signup that starts from it is attributed to them (no reward attached).
       try {
-        var me = window.auth && window.auth.currentUser && window.auth.currentUser.username;
+        // SHARE_REF_EVERY_PAGE_20261211: the pick page, the handicapper directory, the
+        // prerendered profiles and the forum threads do not load the auth module, so a
+        // signed in member's share from there named nobody. The stored session answers.
+        var me = (window.auth && window.auth.currentUser && window.auth.currentUser.username) || storedUsername();
         if (me && /^[A-Za-z0-9_.-]{2,40}$/.test(me) && u.hostname.replace(/^www\./, '') === 'trustmyrecord.com' && !u.searchParams.get('ref')) u.searchParams.set('ref', me);
       } catch (x) { /* signed out: plain link */ }
       return u.toString();
     } catch (e) {
       return absolute(url);
     }
+  }
+
+  // The signed in member's username exactly as stored (case kept), or ''.
+  function storedUsername() {
+    var keys = ['tmr_current_user', 'currentUser', 'trustmyrecord_session'];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var raw = localStorage.getItem(keys[i]);
+        if (!raw) continue;
+        var u = JSON.parse(raw);
+        u = (u && u.user) || u;
+        if (u && typeof u.username === 'string' && u.username) return u.username;
+      } catch (e) {}
+    }
+    return '';
   }
 
   function esc(s) {
@@ -297,7 +315,7 @@
       '</div>' +
       '<div class="tmrsh-grid">' + nativeRow + items + '</div>' +
       '<div class="tmrsh-linkrow">' +
-        '<input class="tmrsh-url" type="text" readonly value="' + esc(s.url) + '" aria-label="Shareable link">' +
+        '<input class="tmrsh-url" type="text" readonly value="' + esc(tagged(s.url, 'copy_link', s.type, s.id)) + '" aria-label="Shareable link">' +
         '<button type="button" class="tmrsh-copy">Copy</button>' +
       '</div>' +
       '<div class="tmrsh-sr" role="status" aria-live="polite"></div>' +
@@ -332,7 +350,7 @@
     var sub = sheet.querySelector('.tmrsh-title-sub');
     if (sub) sub.textContent = s.title;
     var input = sheet.querySelector('.tmrsh-url');
-    if (input) input.value = s.url;
+    if (input) input.value = tagged(s.url, 'copy_link', s.type, s.id);
     TARGETS.forEach(function (t) {
       var el = sheet.querySelector('[data-target="' + t.key + '"]');
       if (el && el.tagName === 'A') el.href = t.href(s);
