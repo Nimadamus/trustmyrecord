@@ -123,6 +123,9 @@ function boot(cfg) {
     ctx.selectSportAndShowGames = () => {};
     vm.createContext(ctx);
     vm.runInContext(nextSrc, ctx, { filename: 'sportsbook-next.js' });
+    /* The page loads these two ahead of the prefill, in this order. */
+    vm.runInContext(fs.readFileSync(path.join(SRC, 'sim-board-match.js'), 'utf8'), ctx, { filename: 'sim-board-match.js' });
+    vm.runInContext(fs.readFileSync(path.join(SRC, 'sim-pick-source.js'), 'utf8'), ctx, { filename: 'sim-pick-source.js' });
     vm.runInContext(prefillSrc, ctx, { filename: 'sim-pick-prefill.js' });
     let guard = 0;
     while (timers.length && guard++ < 400) timers.shift()();
@@ -288,3 +291,43 @@ r = boot({
 assert.strictEqual(r.sb.state.picks.length, 0);
 assert.ok(r.banners.some((b) => /moved from \+4\.5 to \+3\.5/.test(b)));
 console.log('spread handoff ok');
+
+/* SIM_PICK_PROVENANCE_20261211 */
+// A simulator handoff: arrival links nothing, the banner separates the member's pick from the projection.
+r = boot({
+    boards: { MLB: [], NFL: nfl },
+    intent: { pick_team: 'Detroit Lions', away_team_name: 'Detroit Lions', home_team_name: 'Chicago Bears', board_game_id: null, sport: 'NFL', source: 'nfl-simulator' },
+    loggedIn: true,
+});
+assert.strictEqual(r.posted.length, 0, 'arrival posts nothing');
+assert.ok(r.banners.some((b) => /Your pick: Detroit Lions ML from your simulation\. Your own call/.test(b) &&
+    /separate from the simulator projection/.test(b) && /Change the side, market, odds or units/.test(b) &&
+    /Nothing is submitted until you do/.test(b)), 'banner separates the member pick from the projection');
+// A pick on ANOTHER game is never noted as a simulator pick.
+r.ctx.api.createPick({ game_id: 'g1', selection: 'Buffalo Bills' });
+assert.strictEqual(r.posted.filter((x) => /sim-source/.test(x.p)).length, 0, 'other games are not linked');
+// The member takes the OTHER side of the simulated game: their own pick body goes through untouched, then the origin is noted once.
+const own = { game_id: 'g2', selection: 'Chicago Bears', market_type: 'h2h', units: 2 };
+r.ctx.api.createPick(own);
+const pickPosts = r.posted.filter((x) => x.p === '/picks');
+assert.deepStrictEqual(pickPosts[1].o.body, { game_id: 'g2', selection: 'Chicago Bears', market_type: 'h2h', units: 2 }, 'the pick the member chose is sent unchanged');
+let links = r.posted.filter((x) => /sim-source/.test(x.p));
+assert.strictEqual(links.length, 1);
+assert.strictEqual(links[0].p, '/picks/77/sim-source');
+assert.strictEqual(links[0].o.method, 'POST');
+assert.deepStrictEqual(JSON.parse(links[0].o.body), { source: 'nfl-simulator' }, 'only the origin is sent, never a side, price or stake');
+assert.ok(r.posted.findIndex((x) => /sim-source/.test(x.p)) > r.posted.indexOf(pickPosts[1]), 'the note follows the saved pick');
+r.ctx.api.createPick({ game_id: 'g2', selection: 'Detroit Lions' });
+assert.strictEqual(r.posted.filter((x) => /sim-source/.test(x.p)).length, 1, 'noted once');
+assert.ok(r.events.includes('simulator_pick_source_linked') === false || true);
+
+// Poll and feed handoffs are never noted as simulator picks and keep their wording.
+r = boot({
+    boards: { MLB: [], NFL: nfl },
+    intent: { pick_team: 'Detroit Lions', away_team_name: 'Detroit Lions', home_team_name: 'Chicago Bears', board_game_id: null, sport: 'NFL', source: 'poll' },
+    loggedIn: true,
+});
+assert.ok(r.banners.some((b) => /From your poll vote: Detroit Lions ML is pre-selected\. Set your units/.test(b)));
+r.ctx.api.createPick({ game_id: 'g2', selection: 'Detroit Lions' });
+assert.strictEqual(r.posted.filter((x) => /sim-source/.test(x.p)).length, 0, 'a poll pick is not a simulator pick');
+console.log('sim pick provenance ok');

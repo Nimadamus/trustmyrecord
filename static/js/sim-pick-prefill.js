@@ -159,6 +159,36 @@
        emit the funnel event once and clear the intent. Observes the same
        window.api.request bridge the sportsbook submit path uses; read-only. */
     var submitCounted = false;
+    /* SIM_PICK_PROVENANCE_20261211: a pick the member locks on the simulated
+       matchup is noted as having started from their simulation. This runs only
+       AFTER the normal pick call has succeeded, sends nothing but the origin,
+       and cannot change the pick, its side, market, odds or units. The side
+       that is graded is always the one the member chose. */
+    var IS_SIM_SOURCE = /^[a-z]{2,5}-simulator$/.test(String(intent.source || ''));
+    var simGameId = null;
+    var simLinked = false;
+    function bodyGameId(opts) {
+        var b = opts && opts.body;
+        if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }
+        if (!b) return null;
+        return b.game_id != null ? b.game_id : (b.external_game_id != null ? b.external_game_id : null);
+    }
+    function linkSimSource(orig, opts, resp) {
+        if (!IS_SIM_SOURCE || simLinked || simGameId == null) return;
+        if (!resp || !resp.pick || resp.pick.id == null) return;
+        var gid = bodyGameId(opts);
+        if (gid == null || String(gid) !== String(simGameId)) return;
+        /* The note itself is sent by sim-pick-source.js; this file still never
+           sends anything of its own. */
+        var noter = window.TMRSimPickSource;
+        if (!noter || typeof noter.note !== 'function') return;
+        simLinked = true;
+        try {
+            noter.note(orig, resp.pick.id, intent.source, function () {
+                track('simulator_pick_source_linked', { source: intent.source, sport: intent.sport || 'MLB' });
+            });
+        } catch (e) { }
+    }
     function armSubmitObserver() {
         if (!window.api || typeof window.api.request !== 'function' || window.api.__simPickPatched) return;
         var orig = window.api.request.bind(window.api);
@@ -170,6 +200,7 @@
                     opts && String(opts.method || '').toUpperCase() === 'POST';
                 if (isPickPost && p && typeof p.then === 'function') {
                     p.then(function (resp) {
+                        linkSimSource(orig, opts, resp);
                         if (resp && !submitCounted) {
                             submitCounted = true;
                             track('simulator_pick_submitted', { source: intent.source || 'mlb-simulator', sport: intent.sport || 'MLB' });
@@ -228,6 +259,7 @@
             return;
         }
         var g = list[idx];
+        simGameId = g.id;
         var res;
         if (IS_TOTAL) {
             var side = (intent.market === 'over') ? 'Over' : 'Under';
@@ -254,7 +286,9 @@
         }
         if (res.status === 'ok') {
             track('simulator_pick_preselected', { source: intent.source || 'mlb-simulator', sport: INTENT_SPORT });
-            showBanner(ORIGIN_LABEL + label + ' is pre-selected. Set your units and confirm to lock it. Nothing is submitted until you do.', true);
+            showBanner(IS_SIM_SOURCE
+                ? 'Your pick: ' + label + ' from your simulation. Your own call, separate from the simulator projection. Change the side, market, odds or units, then confirm. Nothing is submitted until you do.'
+                : ORIGIN_LABEL + label + ' is pre-selected. Set your units and confirm to lock it. Nothing is submitted until you do.', true);
         } else {
             showBanner('Your pick (' + label + ') has no price on the board right now. Choose it below when it opens; nothing is submitted automatically.', false);
         }
@@ -299,6 +333,7 @@
             return;
         }
         var game = games[idx];
+        simGameId = game.id;
 
         if (IS_SPREAD) {
             showBanner('Your pick (' + intent.pick_team + ' ' + signLine(intent.line) + ') is ready. Select it on the board to confirm; nothing is submitted automatically.', false);
