@@ -111,3 +111,16 @@ html[data-tmr-theme="light"] body .tmrlh-related-note:not(#tmr-aa){color:#4A5566
 html[data-tmr-theme="light"] body .u-chip.u-chip--rank:not(#tmr-aa){color:#765300 !important;-webkit-text-fill-color:#765300 !important}
 /* MEMBER_FIX2_20261201: the footer "Resources" label kept its dark theme #5AA9FF on the light footer (2.28:1). */
 html[data-tmr-theme="light"] body .tmr-global-footer__resources-label:not(#tmr-aa){color:#1F5FAE !important}
+/* LIGHT_HERO_FIX_20261212: (1) simulator .lsim-hero panels get a light surface from the generated sheet but its type rules are filtered out by the ".hero *" guard, so the white title and pale lede sat on white. Dark ink, colour only. */
+html[data-tmr-theme="light"] body main.wrap > .hero.lsim-hero h1:not(#tmr-aa){color:#07182A !important;-webkit-text-fill-color:#07182A !important;text-shadow:none !important}
+html[data-tmr-theme="light"] body main.wrap > .hero.lsim-hero h1 em:not(#tmr-aa){background:none !important;color:#8A6200 !important;-webkit-text-fill-color:#8A6200 !important}
+html[data-tmr-theme="light"] body main.wrap > .hero.lsim-hero > p:not(#tmr-aa){color:#2E4459 !important}
+html[data-tmr-theme="light"] body main.wrap > .hero.lsim-hero .simux-kicker:not(#tmr-aa){color:#1B4F9E !important;border-color:rgba(30,91,191,.45) !important;background:rgba(30,91,191,.08) !important}
+/* (2) featured game stage (.fgh, tmr-featured-game.css): the cards are translucent navy made for a dark page; on the white Light hero they turned grey and the generic paragraph ink landed on them. Solid navy cards, their own light type restored. */
+html[data-tmr-theme="light"] body .fgh .fgh-team:not(#tmr-aa),html[data-tmr-theme="light"] body .fgh .fgh-mid:not(#tmr-aa),html[data-tmr-theme="light"] body .fgh .fgo-mk:not(#tmr-aa){background-color:#0B1B2E !important}
+html[data-tmr-theme="light"] body .fgh .fgh-nick:not(#tmr-aa){color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important}
+html[data-tmr-theme="light"] body .fgh .fgh-place:not(#tmr-aa){color:rgba(234,242,250,.78) !important}
+html[data-tmr-theme="light"] body .fgh .fgh-names:not(#tmr-aa){color:rgba(234,242,250,.78) !important}
+html[data-tmr-theme="light"] body .fgh .fgh-feat:not(#tmr-aa){color:#7DBBFF !important}
+html[data-tmr-theme="light"] body .fgh .fgh-facts small:not(#tmr-aa){color:rgba(234,242,250,.78) !important}
+@media(max-width:640px){html[data-tmr-theme="light"] body main.wrap > .hero.lsim-hero:not(#tmr-aa)::before{background:linear-gradient(90deg,#F4F7FA 0%,rgba(244,247,250,.94) 55%,rgba(244,247,250,.86) 100%),url(/static/img/blp/stadium-hero.jpg) center 30%/cover no-repeat !important}}
