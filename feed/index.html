@@ -1257,9 +1257,13 @@
             </div>
             <nav class="sidebar-nav" aria-label="Community">
                 <a href="/feed/" class="sidebar-link active" aria-current="page"><i class="fas fa-house"></i> Feed</a>
-                <a href="/leaderboards/" class="sidebar-link"><i class="fas fa-ranking-star"></i> Leaderboards</a>
-                <a href="/arena/" class="sidebar-link"><i class="fas fa-trophy"></i> Arena</a>
+                <a href="/polls/" class="sidebar-link"><i class="fas fa-square-poll-vertical"></i> Polls</a>
                 <a href="/forum/" class="sidebar-link"><i class="fas fa-comments"></i> Forums</a>
+                <a href="/chat/" class="sidebar-link"><i class="fas fa-bolt"></i> Live Chat</a>
+                <a href="/trivia/" class="sidebar-link"><i class="fas fa-brain"></i> Trivia</a>
+                <a href="/leaderboards/" class="sidebar-link"><i class="fas fa-ranking-star"></i> Leaderboards</a>
+                <a href="/around-the-web/" class="sidebar-link"><i class="fas fa-radar"></i> Watchdog</a>
+                <a href="/arena/" class="sidebar-link"><i class="fas fa-trophy"></i> Arena</a>
                 <a href="/marketplace/" class="sidebar-link"><i class="fas fa-store"></i> Sell Picks</a>
                 <div class="sidebar-divider"></div>
                 <a href="/profile/" class="sidebar-link"><i class="fas fa-circle-user"></i> My Profile</a>
@@ -1299,6 +1303,32 @@
                     <img src="https://a.espncdn.com/i/headshots/nhl/players/full/3895074.png" alt="" width="600" height="436" decoding="async" onerror="this.remove()">
                 </div>
             </div>
+
+            <!-- SOCIAL_HUB_BAR_20261213: keeps all community rooms + Watchdog + Pro one tap
+                 away on mobile/tablet (where .left-sidebar hides) and reinforces /feed/ as
+                 the central social hub without removing any legacy destination. -->
+            <style id="tmrFeedHubBarCss">
+                .fv-hubbar{display:flex;align-items:center;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0 10px;margin:0 0 6px}
+                .fv-hubbar::-webkit-scrollbar{display:none}
+                .fv-hubbar a{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font:700 12.5px/1 Inter,sans-serif;text-decoration:none;white-space:nowrap;color:#cbd5e1;background:rgba(15,26,46,.85);border:1px solid rgba(148,163,184,.2);transition:border-color .15s,color .15s,background .15s}
+                .fv-hubbar a:hover{color:#fff;border-color:rgba(90,169,255,.55);background:rgba(22,42,74,.95)}
+                .fv-hubbar a.is-active{color:#fff;background:rgba(30,99,240,.24);border-color:rgba(90,169,255,.65)}
+                .fv-hubbar a.is-pro{color:#1a1200;background:linear-gradient(135deg,#f5c542,#e0a91d);border-color:transparent;font-weight:800}
+                .fv-hubbar a.is-pro:hover{filter:brightness(1.06);color:#1a1200}
+                html[data-tmr-theme="light"] .fv-hubbar a{color:#1e293b;background:#fff;border-color:#cbd5e1}
+                html[data-tmr-theme="light"] .fv-hubbar a.is-active{color:#0b4fa8;background:#eff6ff;border-color:#93c5fd}
+                html[data-tmr-theme="light"] .fv-hubbar a.is-pro{color:#1a1200;background:linear-gradient(135deg,#f5c542,#e0a91d);border-color:transparent}
+            </style>
+            <nav class="fv-hubbar" aria-label="Community quick switch">
+                <a href="/feed/" class="is-active" aria-current="page">Feed</a>
+                <a href="/polls/">Polls</a>
+                <a href="/forum/">Forums</a>
+                <a href="/chat/">Live Chat</a>
+                <a href="/trivia/">Trivia</a>
+                <a href="/leaderboards/">Leaderboards</a>
+                <a href="/around-the-web/">Watchdog</a>
+                <a href="/pro/" class="is-pro">TMR Pro</a>
+            </nav>
 
             <div class="composer-card" id="composerCard">
                 <div class="composer-top">

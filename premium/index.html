@@ -984,6 +984,30 @@
                 </div>
             </div>
 
+            <!-- PRO_CLARITY_PROOF_20261213: live Watchdog coverage metrics + clear product distinction
+                 (no changes to pricing, tiers, billing, or entitlements). -->
+            <style id="pmProofStripCss">
+                .pm-proof{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;margin:0 0 22px;border-radius:14px;background:#0c172b;border:1px solid rgba(90,169,255,.28);color:#e2ecfa}
+                .pm-proof-copy{flex:1 1 320px;font:500 14px/1.5 Inter,sans-serif;color:#b8c7dc;margin:0}
+                .pm-proof-copy strong{color:#fff}
+                .pm-proof-copy a{color:#7fb8ff;font-weight:700;text-decoration:none}
+                .pm-proof-copy a:hover{text-decoration:underline}
+                .pm-proof-stats{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+                .pm-proof-stat{display:flex;flex-direction:column;min-width:92px}
+                .pm-proof-stat b{font:800 20px/1.05 "Barlow Condensed",Inter,sans-serif;color:#f5c542;font-variant-numeric:tabular-nums}
+                .pm-proof-stat span{font:700 11px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8aa0bc;margin-top:3px}
+                @media (max-width:640px){.pm-proof{padding:14px 16px}.pm-proof-stats{gap:12px}}
+            </style>
+            <div class="pm-proof" id="pmProofStrip" aria-label="Live Watchdog coverage and product guide">
+                <p class="pm-proof-copy"><strong>How our products fit together:</strong> Browse graded external capper records free on <a href="/around-the-web/">Handicapper Watchdog</a>. Unlock live Watchdog pending picks, full graded pick history, unlimited simulators, Bet Legend Pro, Trend Spotter, and Model Builder with <strong>TMR Pro</strong>.</p>
+                <div class="pm-proof-stats" id="pmProofStats" hidden>
+                    <div class="pm-proof-stat"><b id="pmProofCappers"></b><span>Tracked cappers</span></div>
+                    <div class="pm-proof-stat"><b id="pmProofPicks"></b><span>Graded picks</span></div>
+                    <div class="pm-proof-stat"><b id="pmProofPlatforms"></b><span>Platforms</span></div>
+                </div>
+            </div>
+            <script>(function(){try{fetch('https://api.trustmyrecord.com/api/pro/watchdog/stats').then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.graded_picks)return;var s=document.getElementById('pmProofStats');if(!s)return;var c=document.getElementById('pmProofCappers'),p=document.getElementById('pmProofPicks'),pl=document.getElementById('pmProofPlatforms');if(c&&d.with_record)c.textContent=Number(d.with_record).toLocaleString('en-US')+'+';if(p)p.textContent=Number(d.graded_picks).toLocaleString('en-US')+'+';if(pl&&d.platforms)pl.textContent=String(d.platforms);s.hidden=false;}).catch(function(){});}catch(e){}})();</script>
+
             <div class="pm-plans">
                 <div class="pm-plan pm-plan--free" id="free">
                     <span class="pm-flag is-mine" data-mine="free" hidden>Your plan</span>
