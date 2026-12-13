@@ -37476,7 +37476,7 @@
      }
     },
     "model": {
-     "at": "2026-12-13T17:20:02Z",
+     "at": "2026-12-13T17:50:03Z",
      "data": {
       "drivers": [
        {
@@ -37508,20 +37508,20 @@
        "away": "Michael DiPietro",
        "home": "Pyotr Kochetkov"
       },
-      "ot": 0.179,
+      "ot": 0.182,
       "puckline": {
-       "away_minus_1_5": 0.096,
-       "home_minus_1_5": 0.578
+       "away_minus_1_5": 0.097,
+       "home_minus_1_5": 0.576
       },
       "score": {
-       "away": 2.02,
+       "away": 2.04,
        "home": 3.91
       },
       "sims": 10000,
       "so": 0.077,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.93,
+       "mean": 5.95,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -37530,18 +37530,18 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.213,
-       "home": 0.787
+       "away": 0.217,
+       "home": 0.783
       }
      }
     },
     "odds": {
-     "at": "2026-12-13T17:20:02Z",
+     "at": "2026-12-13T17:50:03Z",
      "data": {
       "book": "DraftKings",
       "ml": {
-       "away": 350,
-       "home": -450
+       "away": 355,
+       "home": -437
       },
       "pl": {
        "away": {
@@ -37550,20 +37550,20 @@
        },
        "home": {
         "point": -2,
-        "price": -116
+        "price": -117
        }
       },
       "total": {
-       "over": -105,
+       "over": -109,
        "point": 6.5,
-       "under": -116
+       "under": -111
       }
      }
     }
    },
    "date": "2026-12-13",
    "et_time": "1:00 PM",
-   "hash": "d2646d7a37b93f5f",
+   "hash": "eac9efa7d3ace406",
    "headline": "Bruins vs. Hurricanes Preview, Prediction, Stats and Trends",
    "home": "CAR",
    "logos": {
@@ -37581,14 +37581,14 @@
    "odds": {
     "book": "DraftKings",
     "ml": {
-     "away": 350,
-     "home": -450
+     "away": 355,
+     "home": -437
     },
     "pl": {},
     "total": {
-     "over": -105,
+     "over": -109,
      "point": 6.5,
-     "under": -116
+     "under": -111
     }
    },
    "pt_time": "10:00 AM",
@@ -37654,14 +37654,14 @@
    },
    "slug": "bruins-hurricanes-geekie-vs-aho",
    "start": "2026-12-13T18:00:00Z",
-   "state": "FUT",
+   "state": "PRE",
    "teaser": "The Bruins are 5-5-0 in their last 10 games, with 38 goals for and 38 against.",
    "title": "Bruins vs. Hurricanes Prediction, Odds & Preview (Dec 13, 2026)",
-   "updated": "2026-12-13T17:20:02Z",
+   "updated": "2026-12-13T17:50:03Z",
    "validation": {
     "errors": [],
     "warnings": [
-     "odds: puck line {'home': {'point': -2, 'price': -116}, 'away': {'point': 2, 'price': 106}} is not a valid pair"
+     "odds: puck line {'home': {'point': -2, 'price': -117}, 'away': {'point': 2, 'price': 106}} is not a valid pair"
     ]
    }
   }
