@@ -2129,6 +2129,21 @@ a.tkact-welcome:hover .tkact-mem b{color:#fff}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800;1,900&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-concept-a.css?v=42d1963500ea">
 <link rel="stylesheet" href="/static/css/home-holo.css?v=d25a6d3aa818">
+<style>
+/* Size the subtitle independently of the rotating text. */
+#tkWdMsg{display:flex;align-items:center;contain:inline-size;width:100%;height:2.4em;
+  white-space:normal;text-wrap:balance;transition:opacity .2s ease}
+@media(min-width:1620px) and (max-width:1699px){#tkWdMsg{width:14.35em}}
+@media(min-width:1180px) and (max-width:1619px){
+  #tkWdMsg{font-size:12px}
+}
+@media(max-width:1179px){
+  .ticker .ticker-in{position:relative;padding-bottom:122px}
+  .ticker .tkcenter{display:flex;position:absolute;bottom:0;left:10px;right:10px;padding:0}
+  .ticker .tkc-msg{display:flex}
+  #tkWdMsg{font-size:13px;contain:none;width:190px;max-width:100%}
+}
+</style>
 </head>
 <body class="tmr-ds">
 <!-- Nav height reservation. There is no static <nav> in this document —
@@ -2510,10 +2525,24 @@ if(av<nat)g.style.setProperty('--hxs',Math.max(0.74,av/nat).toFixed(3));else g.s
         <script>
         (function () {
           fetch('https://api.trustmyrecord.com/api/pro/watchdog/stats').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
-            if (!d || !d.accounts) return;
+            if (!d || d.accounts == null) return;
             var f = function (v) { return Number(v).toLocaleString('en-US'); };
             document.querySelectorAll('[data-hwd]').forEach(function (el) { var v = d[el.getAttribute('data-hwd')]; if (v != null) el.textContent = f(v); });
-            var m = document.getElementById('tkWdMsg'); if (m) m.textContent = f(d.accounts) + ' handicappers tracked'; fetch('https://api.trustmyrecord.com/api/pro/pending-board/summary').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) { if (m && s && s.picks > 0) m.textContent = f(s.picks) + ' picks pending right now'; }).catch(function () { });
+            // Same ledger totals as the Web Watchdog header.
+            var m = document.getElementById('tkWdMsg');
+            if (!m || !Number.isInteger(d.pending_picks) || !Number.isInteger(d.accounts)) return;
+            var messages = [f(d.pending_picks) + ' picks pending right now',
+                            f(d.accounts) + ' handicappers currently tracked'];
+            var current = 0;
+            m.textContent = messages[current];
+            setInterval(function () {
+              m.style.opacity = '0';
+              setTimeout(function () {
+                current = 1 - current;
+                m.textContent = messages[current];
+                m.style.opacity = '1';
+              }, 200);
+            }, 5000);
           }).catch(function () { });
         })();
         </script>
