@@ -37210,27 +37210,27 @@
    "away": "BOS",
    "cache": {
     "goalies": {
-     "at": "2026-12-13T19:50:00Z",
+     "at": "2026-12-13T21:20:01Z",
      "data": {
       "away": {
        "name": "Michael DiPietro",
        "profile": {
         "career": {
-         "gaa": 2.697325,
-         "gp": 13,
-         "record": "6-4-0",
+         "gaa": 2.809307,
+         "gp": 14,
+         "record": "6-5-0",
          "so": 1,
-         "sv": 0.9
+         "sv": 0.898773
         },
         "catches": "L",
         "current": {
-         "ga": 18,
-         "gaa": 2.104,
-         "gp": 9,
-         "record": "6-2-0",
-         "sa": 240,
+         "ga": 22,
+         "gaa": 2.3036,
+         "gp": 10,
+         "record": "6-3-0",
+         "sa": 276,
          "so": 1,
-         "sv": 0.925
+         "sv": 0.92029
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/BOS/8480022.png",
@@ -37257,6 +37257,15 @@
         },
         "name": "Michael DiPietro",
         "recent": [
+         {
+          "date": "2026-12-13",
+          "dec": "L",
+          "ga": 4,
+          "ha": "R",
+          "opp": "CAR",
+          "sa": 36,
+          "sv": 0.888889
+         },
          {
           "date": "2026-12-10",
           "dec": "W",
@@ -37292,28 +37301,27 @@
           "opp": "MTL",
           "sa": 14,
           "sv": 0.928571
-         },
-         {
-          "date": "2026-11-05",
-          "dec": "W",
-          "ga": 2,
-          "ha": "R",
-          "opp": "PIT",
-          "sa": 19,
-          "sv": 0.894737
          }
         ],
         "road": {
-         "ga": 8,
-         "gaa": 2.0178,
-         "gp": 4,
-         "record": "3-1-0",
-         "sa": 111,
+         "ga": 12,
+         "gaa": 2.4194,
+         "gp": 5,
+         "record": "3-2-0",
+         "sa": 147,
          "so": 0,
-         "sv": 0.92793
+         "sv": 0.91837
         },
         "split_label": "2026-27",
-        "vs": null,
+        "vs": {
+         "ga": 4,
+         "gaa": 4.019,
+         "gp": 1,
+         "record": "0-1-0",
+         "sa": 36,
+         "so": 0,
+         "sv": 0.88889
+        },
         "vs_span": "2024-25 through 2026-27"
        },
        "reported_at": "2026-12-13T16:56:56.016Z",
@@ -37325,32 +37333,32 @@
        "name": "Pyotr Kochetkov",
        "profile": {
         "career": {
-         "gaa": 2.368768,
-         "gp": 143,
-         "record": "86-40-13",
+         "gaa": 2.358922,
+         "gp": 144,
+         "record": "87-40-13",
          "so": 14,
-         "sv": 0.90548
+         "sv": 0.905655
         },
         "catches": "L",
         "current": {
-         "ga": 32,
-         "gaa": 1.7812,
-         "gp": 18,
-         "record": "15-2-1",
-         "sa": 369,
+         "ga": 33,
+         "gaa": 1.74,
+         "gp": 19,
+         "record": "16-2-1",
+         "sa": 386,
          "so": 3,
-         "sv": 0.91328
+         "sv": 0.91451
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CAR/8481611.png",
         "home": {
-         "ga": 21,
-         "gaa": 1.7548,
-         "gp": 12,
-         "record": "10-1-1",
-         "sa": 249,
+         "ga": 22,
+         "gaa": 1.6966,
+         "gp": 13,
+         "record": "11-1-1",
+         "sa": 266,
          "so": 2,
-         "sv": 0.91566
+         "sv": 0.91729
         },
         "id": 8481611,
         "last_label": "2025-26",
@@ -37366,6 +37374,15 @@
         },
         "name": "Pyotr Kochetkov",
         "recent": [
+         {
+          "date": "2026-12-13",
+          "dec": "W",
+          "ga": 1,
+          "ha": "H",
+          "opp": "BOS",
+          "sa": 17,
+          "sv": 0.941176
+         },
          {
           "date": "2026-12-08",
           "dec": "W",
@@ -37401,15 +37418,6 @@
           "opp": "EDM",
           "sa": 15,
           "sv": 0.733333
-         },
-         {
-          "date": "2026-11-19",
-          "dec": "O",
-          "ga": 2,
-          "ha": "H",
-          "opp": "MTL",
-          "sa": 24,
-          "sv": 0.916667
          }
         ],
         "road": {
@@ -37423,13 +37431,13 @@
         },
         "split_label": "2026-27",
         "vs": {
-         "ga": 6,
-         "gaa": 1.5007,
-         "gp": 4,
-         "record": "4-0-0",
-         "sa": 95,
+         "ga": 7,
+         "gaa": 1.4005,
+         "gp": 5,
+         "record": "5-0-0",
+         "sa": 112,
          "so": 0,
-         "sv": 0.93684
+         "sv": 0.9375
         },
         "vs_span": "2024-25 through 2026-27"
        },
@@ -37481,7 +37489,7 @@
      }
     },
     "model": {
-     "at": "2026-12-13T18:50:03Z",
+     "at": "2026-12-13T21:20:01Z",
      "data": {
       "drivers": [
        {
@@ -37573,7 +37581,7 @@
     "ended": "REG",
     "home": 4
    },
-   "hash": "6749634f4ee53897",
+   "hash": "59be1dca7cb52110",
    "headline": "Bruins vs. Hurricanes Preview, Prediction, Stats and Trends",
    "home": "CAR",
    "logos": {
@@ -37652,10 +37660,10 @@
    },
    "slug": "bruins-hurricanes-geekie-vs-aho",
    "start": "2026-12-13T18:00:00Z",
-   "state": "FINAL",
+   "state": "OFF",
    "teaser": "The Bruins are 5-5-0 in their last 10 games, with 38 goals for and 38 against.",
    "title": "Bruins vs. Hurricanes Prediction, Odds & Preview (Dec 13, 2026)",
-   "updated": "2026-12-13T20:50:00Z",
+   "updated": "2026-12-13T21:20:01Z",
    "validation": null
   },
   "2026020534": {
@@ -38348,7 +38356,7 @@
    },
    "date": "2026-12-14",
    "et_time": "9:00 PM",
-   "hash": "77119b37bccb4690",
+   "hash": "d740a4315b055060",
    "headline": "Mammoth vs. Avalanche Preview, Prediction, Stats and Trends",
    "home": "COL",
    "logos": {
@@ -38456,7 +38464,7 @@
    "state": "FUT",
    "teaser": "The Mammoth are 6-4-0 in their last 10 games, with 35 goals for and 36 against.",
    "title": "Mammoth vs. Avalanche Prediction, Odds & Preview (Dec 14, 2026)",
-   "updated": "2026-12-13T20:50:00Z",
+   "updated": "2026-12-13T21:20:01Z",
    "validation": null
   }
  }
