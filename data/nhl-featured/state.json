@@ -369,6 +369,11 @@
    "game_id": 2026020527,
    "score": 41.1,
    "selected_at": "2026-12-13T02:50:04Z"
+  },
+  "2026-12-14": {
+   "game_id": 2026020534,
+   "score": 35.3,
+   "selected_at": "2026-12-13T20:50:00Z"
   }
  },
  "games": {
@@ -37563,7 +37568,12 @@
    },
    "date": "2026-12-13",
    "et_time": "1:00 PM",
-   "hash": "250610202c7a9a9c",
+   "final": {
+    "away": 1,
+    "ended": "REG",
+    "home": 4
+   },
+   "hash": "6749634f4ee53897",
    "headline": "Bruins vs. Hurricanes Preview, Prediction, Stats and Trends",
    "home": "CAR",
    "logos": {
@@ -37642,10 +37652,811 @@
    },
    "slug": "bruins-hurricanes-geekie-vs-aho",
    "start": "2026-12-13T18:00:00Z",
-   "state": "LIVE",
+   "state": "FINAL",
    "teaser": "The Bruins are 5-5-0 in their last 10 games, with 38 goals for and 38 against.",
    "title": "Bruins vs. Hurricanes Prediction, Odds & Preview (Dec 13, 2026)",
-   "updated": "2026-12-13T18:50:03Z",
+   "updated": "2026-12-13T20:50:00Z",
+   "validation": null
+  },
+  "2026020534": {
+   "away": "UTA",
+   "cache": {
+    "goalies": {
+     "at": "2026-12-13T20:50:00Z",
+     "data": {
+      "away": {
+       "profile": null,
+       "reported_at": null,
+       "roster": [
+        {
+         "career": {
+          "gaa": 3.461692,
+          "gp": 14,
+          "record": "7-5-1",
+          "so": 0,
+          "sv": 0.867692
+         },
+         "catches": "L",
+         "current": {
+          "ga": 41,
+          "gaa": 3.5128,
+          "gp": 13,
+          "record": "6-5-1",
+          "sa": 311,
+          "so": 0,
+          "sv": 0.86817
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/UTA/8482657.png",
+         "home": {
+          "ga": 8,
+          "gaa": 2.3295,
+          "gp": 4,
+          "record": "3-0-0",
+          "sa": 85,
+          "so": 0,
+          "sv": 0.90588
+         },
+         "id": 8482657,
+         "last_label": "2025-26",
+         "last_name": "Cossa",
+         "last_season": null,
+         "name": "Sebastian Cossa",
+         "recent": [
+          {
+           "date": "2026-12-03",
+           "dec": "L",
+           "ga": 5,
+           "ha": "R",
+           "opp": "VGK",
+           "sa": 32,
+           "sv": 0.84375
+          },
+          {
+           "date": "2026-11-28",
+           "dec": "L",
+           "ga": 6,
+           "ha": "R",
+           "opp": "DAL",
+           "sa": 28,
+           "sv": 0.785714
+          },
+          {
+           "date": "2026-11-23",
+           "dec": "L",
+           "ga": 3,
+           "ha": "R",
+           "opp": "WPG",
+           "sa": 14,
+           "sv": 0.785714
+          },
+          {
+           "date": "2026-11-21",
+           "dec": "W",
+           "ga": 2,
+           "ha": "H",
+           "opp": "ANA",
+           "sa": 31,
+           "sv": 0.935484
+          },
+          {
+           "date": "2026-11-18",
+           "dec": "W",
+           "ga": 1,
+           "ha": "H",
+           "opp": "COL",
+           "sa": 31,
+           "sv": 0.967742
+          }
+         ],
+         "road": {
+          "ga": 33,
+          "gaa": 4.0061,
+          "gp": 9,
+          "record": "3-5-1",
+          "sa": 226,
+          "so": 0,
+          "sv": 0.85398
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 1,
+          "gaa": 1.0019,
+          "gp": 1,
+          "record": "1-0-0",
+          "sa": 31,
+          "so": 0,
+          "sv": 0.96774
+         },
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 3.092252,
+          "gp": 285,
+          "record": "120-125-24",
+          "so": 11,
+          "sv": 0.898055
+         },
+         "catches": "R",
+         "current": {
+          "ga": 67,
+          "gaa": 2.9829,
+          "gp": 23,
+          "record": "12-8-2",
+          "sa": 559,
+          "so": 3,
+          "sv": 0.88014
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/UTA/8478872.png",
+         "home": {
+          "ga": 30,
+          "gaa": 2.7836,
+          "gp": 11,
+          "record": "6-3-2",
+          "sa": 278,
+          "so": 3,
+          "sv": 0.89209
+         },
+         "id": 8478872,
+         "last_label": "2025-26",
+         "last_name": "Vejmelka",
+         "last_season": {
+          "ga": 169,
+          "gaa": 2.7459,
+          "gp": 64,
+          "record": "38-20-3",
+          "sa": 1626,
+          "so": 2,
+          "sv": 0.89606
+         },
+         "name": "Karel Vejmelka",
+         "recent": [
+          {
+           "date": "2026-12-12",
+           "dec": "W",
+           "ga": 1,
+           "ha": "R",
+           "opp": "CHI",
+           "sa": 19,
+           "sv": 0.947368
+          },
+          {
+           "date": "2026-12-10",
+           "dec": "W",
+           "ga": 1,
+           "ha": "H",
+           "opp": "STL",
+           "sa": 26,
+           "sv": 0.961538
+          },
+          {
+           "date": "2026-12-05",
+           "dec": "L",
+           "ga": 4,
+           "ha": "R",
+           "opp": "LAK",
+           "sa": 36,
+           "sv": 0.888889
+          },
+          {
+           "date": "2026-12-02",
+           "dec": "W",
+           "ga": 5,
+           "ha": "H",
+           "opp": "WPG",
+           "sa": 32,
+           "sv": 0.84375
+          },
+          {
+           "date": "2026-11-30",
+           "dec": "W",
+           "ga": 0,
+           "ha": "H",
+           "opp": "MTL",
+           "sa": 32,
+           "sv": 1.0
+          }
+         ],
+         "road": {
+          "ga": 37,
+          "gaa": 3.1668,
+          "gp": 12,
+          "record": "6-5-0",
+          "sa": 281,
+          "so": 0,
+          "sv": 0.86833
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 17,
+          "gaa": 2.8723,
+          "gp": 6,
+          "record": "2-4-0",
+          "sa": 171,
+          "so": 0,
+          "sv": 0.90058
+         },
+         "vs_span": "2024-25 through 2026-27"
+        }
+       ],
+       "source": null,
+       "status": "unknown"
+      },
+      "home": {
+       "profile": null,
+       "reported_at": null,
+       "roster": [
+        {
+         "career": {
+          "gaa": 2.868959,
+          "gp": 311,
+          "record": "140-117-31",
+          "so": 19,
+          "sv": 0.905556
+         },
+         "catches": "L",
+         "current": {
+          "ga": 48,
+          "gaa": 2.4681,
+          "gp": 20,
+          "record": "14-4-1",
+          "sa": 512,
+          "so": 2,
+          "sv": 0.90625
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/COL/8478406.png",
+         "home": {
+          "ga": 22,
+          "gaa": 2.2059,
+          "gp": 10,
+          "record": "8-1-1",
+          "sa": 274,
+          "so": 2,
+          "sv": 0.91971
+         },
+         "id": 8478406,
+         "last_label": "2025-26",
+         "last_name": "Blackwood",
+         "last_season": {
+          "ga": 90,
+          "gaa": 2.505,
+          "gp": 39,
+          "record": "23-10-2",
+          "sa": 933,
+          "so": 3,
+          "sv": 0.90354
+         },
+         "name": "Mackenzie Blackwood",
+         "recent": [
+          {
+           "date": "2026-12-01",
+           "dec": "W",
+           "ga": 3,
+           "ha": "R",
+           "opp": "BOS",
+           "sa": 24,
+           "sv": 0.875
+          },
+          {
+           "date": "2026-11-27",
+           "dec": "W",
+           "ga": 3,
+           "ha": "R",
+           "opp": "MIN",
+           "sa": 22,
+           "sv": 0.863636
+          },
+          {
+           "date": "2026-11-25",
+           "dec": "W",
+           "ga": 0,
+           "ha": "H",
+           "opp": "MTL",
+           "sa": 28,
+           "sv": 1.0
+          },
+          {
+           "date": "2026-11-18",
+           "dec": "L",
+           "ga": 3,
+           "ha": "R",
+           "opp": "UTA",
+           "sa": 28,
+           "sv": 0.892857
+          },
+          {
+           "date": "2026-11-14",
+           "dec": "W",
+           "ga": 1,
+           "ha": "R",
+           "opp": "MTL",
+           "sa": 26,
+           "sv": 0.961538
+          }
+         ],
+         "road": {
+          "ga": 26,
+          "gaa": 2.7441,
+          "gp": 10,
+          "record": "6-3-0",
+          "sa": 238,
+          "so": 0,
+          "sv": 0.89076
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 8,
+          "gaa": 2.6699,
+          "gp": 3,
+          "record": "2-1-0",
+          "sa": 86,
+          "so": 0,
+          "sv": 0.90698
+         },
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 2.328372,
+          "gp": 3,
+          "record": "1-2-0",
+          "so": 0,
+          "sv": 0.905405
+         },
+         "catches": "L",
+         "current": {
+          "ga": 7,
+          "gaa": 2.3284,
+          "gp": 3,
+          "record": "1-2-0",
+          "sa": 74,
+          "so": 0,
+          "sv": 0.90541
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/COL/8484996.png",
+         "home": {
+          "ga": 2,
+          "gaa": 2.1409,
+          "gp": 1,
+          "record": "0-1-0",
+          "sa": 30,
+          "so": 0,
+          "sv": 0.93333
+         },
+         "id": 8484996,
+         "last_label": "2025-26",
+         "last_name": "Nabokov",
+         "last_season": null,
+         "name": "Ilya Nabokov",
+         "recent": [
+          {
+           "date": "2026-12-12",
+           "dec": "L",
+           "ga": 2,
+           "ha": "H",
+           "opp": "WSH",
+           "sa": 30,
+           "sv": 0.933333
+          },
+          {
+           "date": "2026-12-08",
+           "dec": "L",
+           "ga": 4,
+           "ha": "R",
+           "opp": "STL",
+           "sa": 16,
+           "sv": 0.75
+          },
+          {
+           "date": "2026-12-07",
+           "dec": "W",
+           "ga": 1,
+           "ha": "R",
+           "opp": "NYI",
+           "sa": 28,
+           "sv": 0.964286
+          }
+         ],
+         "road": {
+          "ga": 5,
+          "gaa": 2.4129,
+          "gp": 2,
+          "record": "1-1-0",
+          "sa": 44,
+          "so": 0,
+          "sv": 0.88636
+         },
+         "split_label": "2026-27",
+         "vs": null,
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 2.693272,
+          "gp": 209,
+          "record": "98-63-32",
+          "so": 14,
+          "sv": 0.908586
+         },
+         "catches": "L",
+         "current": {
+          "ga": 28,
+          "gaa": 2.9273,
+          "gp": 10,
+          "record": "5-3-2",
+          "sa": 268,
+          "so": 2,
+          "sv": 0.89552
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/COL/8475809.png",
+         "home": {
+          "ga": 5,
+          "gaa": 1.626,
+          "gp": 3,
+          "record": "2-0-1",
+          "sa": 79,
+          "so": 1,
+          "sv": 0.93671
+         },
+         "id": 8475809,
+         "last_label": "2025-26",
+         "last_name": "Wedgewood",
+         "last_season": {
+          "ga": 86,
+          "gaa": 2.0243,
+          "gp": 45,
+          "record": "31-6-6",
+          "sa": 1093,
+          "so": 4,
+          "sv": 0.92132
+         },
+         "name": "Scott Wedgewood",
+         "recent": [
+          {
+           "date": "2026-12-05",
+           "dec": "W",
+           "ga": 3,
+           "ha": "R",
+           "opp": "NYR",
+           "sa": 18,
+           "sv": 0.833333
+          },
+          {
+           "date": "2026-12-03",
+           "dec": "W",
+           "ga": 0,
+           "ha": "R",
+           "opp": "DET",
+           "sa": 32,
+           "sv": 1.0
+          },
+          {
+           "date": "2026-11-28",
+           "dec": "W",
+           "ga": 3,
+           "ha": "H",
+           "opp": "SJS",
+           "sa": 30,
+           "sv": 0.9
+          },
+          {
+           "date": "2026-11-19",
+           "dec": "W",
+           "ga": 0,
+           "ha": "H",
+           "opp": "ANA",
+           "sa": 27,
+           "sv": 1.0
+          },
+          {
+           "date": "2026-11-12",
+           "dec": "O",
+           "ga": 4,
+           "ha": "R",
+           "opp": "OTT",
+           "sa": 26,
+           "sv": 0.846154
+          }
+         ],
+         "road": {
+          "ga": 23,
+          "gaa": 3.5439,
+          "gp": 7,
+          "record": "3-3-1",
+          "sa": 189,
+          "so": 1,
+          "sv": 0.87831
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 10,
+          "gaa": 2.029,
+          "gp": 5,
+          "record": "3-1-1",
+          "sa": 150,
+          "so": 1,
+          "sv": 0.93333
+         },
+         "vs_span": "2024-25 through 2026-27"
+        }
+       ],
+       "source": null,
+       "status": "unknown"
+      }
+     }
+    },
+    "injuries": {
+     "at": "2026-12-13T20:50:00Z",
+     "data": {
+      "away": [
+       {
+        "date": "2026-09-28",
+        "name": "Maveric Lamoureux",
+        "pos": "D",
+        "return": "2027-02-12",
+        "status": "Injured Reserve",
+        "type": "Shoulder"
+       },
+       {
+        "date": "2026-11-25",
+        "name": "Michael Carcone",
+        "pos": "LW",
+        "return": "2027-03-21",
+        "status": "Injured Reserve",
+        "type": "Upper Body"
+       },
+       {
+        "date": "2026-11-30",
+        "name": "Mikhail Sergachev",
+        "pos": "D",
+        "return": "2026-12-14",
+        "status": "Injured Reserve",
+        "type": "Lower Body"
+       }
+      ],
+      "home": [
+       {
+        "date": "2026-12-05",
+        "name": "Mackenzie Blackwood",
+        "pos": "G",
+        "return": "2026-12-14",
+        "status": "Out",
+        "type": "Ankle"
+       },
+       {
+        "date": "2026-12-09",
+        "name": "Josh Manson",
+        "pos": "D",
+        "return": "2026-12-27",
+        "status": "Injured Reserve",
+        "type": "Ankle"
+       },
+       {
+        "date": "2026-12-12",
+        "name": "Nathan MacKinnon",
+        "pos": "C",
+        "return": "2026-12-31",
+        "status": "Injured Reserve",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-12-12",
+        "name": "Zachary L'Heureux",
+        "pos": "LW",
+        "return": "2026-12-27",
+        "status": "Injured Reserve",
+        "type": "Upper Body"
+       },
+       {
+        "date": "2026-12-13",
+        "name": "Brock Nelson",
+        "pos": "C",
+        "return": "2026-12-14",
+        "status": "Day-To-Day",
+        "type": "Upper Body"
+       }
+      ]
+     }
+    },
+    "model": {
+     "at": "2026-12-13T20:50:00Z",
+     "data": {
+      "drivers": [
+       {
+        "detail": "Colorado Avalanche scored 0.43 more goals a game.",
+        "label": "Scoring"
+       },
+       {
+        "detail": "Colorado Avalanche allowed 0.61 fewer goals a game.",
+        "label": "Defence"
+       },
+       {
+        "detail": "Scott Wedgewood (0.907) against Karel Vejmelka (0.894). Scott Wedgewood carries the better save percentage, which is worth about 0.17 of a goal in this projection.",
+        "label": "Goaltending"
+       },
+       {
+        "detail": "Colorado Avalanche run a 20.8% power play against a 76% kill; Utah Mammoth run 24.3% against 83.7%. Roughly 3 and 2.4 power plays are expected.",
+        "label": "Special teams"
+       },
+       {
+        "detail": "Projected shots on goal of 29.2 for Colorado Avalanche and 27.7 for Utah Mammoth, against a league average of 27.5.",
+        "label": "Shot volume"
+       }
+      ],
+      "goalies": {
+       "away": "Karel Vejmelka",
+       "home": "Scott Wedgewood"
+      },
+      "named_goalies": {},
+      "ot": 0.236,
+      "puckline": {
+       "away_minus_1_5": 0.227,
+       "home_minus_1_5": 0.372
+      },
+      "score": {
+       "away": 2.85,
+       "home": 3.4
+      },
+      "sims": 10000,
+      "so": 0.101,
+      "stats_season": "2025-26",
+      "total": {
+       "mean": 6.25,
+       "p10": 3,
+       "p25": 5,
+       "p50": 6,
+       "p75": 8,
+       "p90": 9
+      },
+      "version": "tmr-nhl-sim-1.1.0",
+      "win": {
+       "away": 0.413,
+       "home": 0.587
+      }
+     }
+    },
+    "odds": {
+     "at": "2026-12-13T20:50:00Z",
+     "data": {
+      "book": "DraftKings",
+      "ml": {
+       "away": 129,
+       "home": -155
+      },
+      "pl": {
+       "away": {
+        "point": 1.5,
+        "price": -182
+       },
+       "home": {
+        "point": -1.5,
+        "price": 149
+       }
+      },
+      "total": {
+       "over": -115,
+       "point": 6.5,
+       "under": -105
+      }
+     }
+    }
+   },
+   "date": "2026-12-14",
+   "et_time": "9:00 PM",
+   "hash": "77119b37bccb4690",
+   "headline": "Mammoth vs. Avalanche Preview, Prediction, Stats and Trends",
+   "home": "COL",
+   "logos": {
+    "away": "https://a.espncdn.com/i/teamlogos/nhl/500/utah.png",
+    "home": "https://a.espncdn.com/i/teamlogos/nhl/500/col.png"
+   },
+   "long_date": "Monday, December 14, 2026",
+   "matchup": "Utah Mammoth at Colorado Avalanche",
+   "names": {
+    "away": "Utah Mammoth",
+    "away_common": "Mammoth",
+    "home": "Colorado Avalanche",
+    "home_common": "Avalanche"
+   },
+   "odds": {
+    "book": "DraftKings",
+    "ml": {
+     "away": 129,
+     "home": -155
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -182
+     },
+     "home": {
+      "point": -1.5,
+      "price": 149
+     }
+    },
+    "total": {
+     "over": -115,
+     "point": 6.5,
+     "under": -105
+    }
+   },
+   "pt_time": "6:00 PM",
+   "published": "2026-12-13T20:50:00Z",
+   "records": {
+    "away": "18-13-3",
+    "home": "20-9-3"
+   },
+   "selection": {
+    "board": [
+     {
+      "id": 2026020534,
+      "matchup": "UTA at COL",
+      "score": 35.3
+     },
+     {
+      "id": 2026020533,
+      "matchup": "EDM at MTL",
+      "score": 35.1
+     },
+     {
+      "id": 2026020531,
+      "matchup": "BUF at OTT",
+      "score": 30.0
+     },
+     {
+      "id": 2026020532,
+      "matchup": "FLA at PHI",
+      "score": 21.9
+     },
+     {
+      "id": 2026020535,
+      "matchup": "VAN at SJS",
+      "score": 9.5
+     }
+    ],
+    "factors": [
+     {
+      "detail": "Combined points percentage this season of 0.623",
+      "label": "Team quality",
+      "points": 17.8
+     },
+     {
+      "detail": "Even the weaker side sits at 0.574",
+      "label": "Two good teams",
+      "points": 2.9
+     },
+     {
+      "detail": "Combined points rate over the last ten of 0.700",
+      "label": "Recent form",
+      "points": 5.6
+     },
+     {
+      "detail": "Both clubs play in the Central Division",
+      "label": "Division game",
+      "points": 6
+     },
+     {
+      "detail": "The moneyline makes it close to a coin flip (home side 58.2% with the margin removed)",
+      "label": "Betting interest",
+      "points": 3.0
+     }
+    ],
+    "score": 35.3,
+    "selected_at": "2026-12-13T20:50:00Z",
+    "selected_pt": "December 13, 2026, 12:50 PM PT",
+    "slate_games": 5
+   },
+   "slug": "mammoth-avalanche-keller-vs-kadri",
+   "start": "2026-12-15T02:00:00Z",
+   "state": "FUT",
+   "teaser": "The Mammoth are 6-4-0 in their last 10 games, with 35 goals for and 36 against.",
+   "title": "Mammoth vs. Avalanche Prediction, Odds & Preview (Dec 14, 2026)",
+   "updated": "2026-12-13T20:50:00Z",
    "validation": null
   }
  }
