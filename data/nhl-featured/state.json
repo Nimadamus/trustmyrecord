@@ -37205,7 +37205,7 @@
    "away": "BOS",
    "cache": {
     "goalies": {
-     "at": "2026-12-13T16:50:00Z",
+     "at": "2026-12-13T17:20:02Z",
      "data": {
       "away": {
        "name": "Michael DiPietro",
@@ -37311,10 +37311,10 @@
         "vs": null,
         "vs_span": "2024-25 through 2026-27"
        },
-       "reported_at": "2026-12-13T16:31:41.924Z",
+       "reported_at": "2026-12-13T16:56:56.016Z",
        "roster": [],
-       "source": "Daily Faceoff, citing Jack Studley",
-       "status": "expected"
+       "source": "Daily Faceoff, citing Jim McBride",
+       "status": "confirmed"
       },
       "home": {
        "name": "Pyotr Kochetkov",
@@ -37436,9 +37436,17 @@
      }
     },
     "injuries": {
-     "at": "2026-12-13T16:20:03Z",
+     "at": "2026-12-13T17:20:02Z",
      "data": {
       "away": [
+       {
+        "date": "2026-12-13",
+        "name": "Hampus Lindholm",
+        "pos": "D",
+        "return": "2026-12-15",
+        "status": "Out",
+        "type": "Undisclosed"
+       },
        {
         "date": "2026-12-09",
         "name": "David Pastrnak",
@@ -37468,7 +37476,7 @@
      }
     },
     "model": {
-     "at": "2026-12-13T16:50:00Z",
+     "at": "2026-12-13T17:20:02Z",
      "data": {
       "drivers": [
        {
@@ -37500,20 +37508,20 @@
        "away": "Michael DiPietro",
        "home": "Pyotr Kochetkov"
       },
-      "ot": 0.177,
+      "ot": 0.179,
       "puckline": {
-       "away_minus_1_5": 0.097,
-       "home_minus_1_5": 0.579
+       "away_minus_1_5": 0.096,
+       "home_minus_1_5": 0.578
       },
       "score": {
-       "away": 2.03,
+       "away": 2.02,
        "home": 3.91
       },
       "sims": 10000,
-      "so": 0.076,
+      "so": 0.077,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.94,
+       "mean": 5.93,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -37522,18 +37530,18 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.214,
-       "home": 0.786
+       "away": 0.213,
+       "home": 0.787
       }
      }
     },
     "odds": {
-     "at": "2026-12-13T16:50:00Z",
+     "at": "2026-12-13T17:20:02Z",
      "data": {
       "book": "DraftKings",
       "ml": {
        "away": 350,
-       "home": -452
+       "home": -450
       },
       "pl": {
        "away": {
@@ -37555,7 +37563,7 @@
    },
    "date": "2026-12-13",
    "et_time": "1:00 PM",
-   "hash": "afc410a6c4dfd055",
+   "hash": "d2646d7a37b93f5f",
    "headline": "Bruins vs. Hurricanes Preview, Prediction, Stats and Trends",
    "home": "CAR",
    "logos": {
@@ -37574,7 +37582,7 @@
     "book": "DraftKings",
     "ml": {
      "away": 350,
-     "home": -452
+     "home": -450
     },
     "pl": {},
     "total": {
@@ -37649,7 +37657,7 @@
    "state": "FUT",
    "teaser": "The Bruins are 5-5-0 in their last 10 games, with 38 goals for and 38 against.",
    "title": "Bruins vs. Hurricanes Prediction, Odds & Preview (Dec 13, 2026)",
-   "updated": "2026-12-13T16:50:00Z",
+   "updated": "2026-12-13T17:20:02Z",
    "validation": {
     "errors": [],
     "warnings": [
