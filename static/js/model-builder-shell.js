@@ -1111,6 +1111,42 @@
       + '</tr>';
   }
 
+  // Single-day sensitivity. Remove a whole date, including every correlated pick.
+  function dayImpact(rows) {
+    var by = Object.create(null), n = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (r.count === 0) continue;
+      if (!Number.isInteger(r.count) || r.count < 1 || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !Number.isFinite(r.net)) return null;
+      by[r.date] = (by[r.date] || 0) + r.net;
+      n += r.count;
+    }
+    var dates = Object.keys(by).sort();
+    if (dates.length < 3) return null;
+    var best = dates[0], worst = dates[0], total = 0, positive = 0;
+    dates.forEach(function (d) {
+      total += by[d];
+      if (by[d] > by[best]) best = d;
+      if (by[d] < by[worst]) worst = d;
+      if (by[d] > 0) positive++;
+    });
+    function round(x) { return Math.round(x * 100) / 100; }
+    return { n: n, days: dates.length, first: dates[0], last: dates[dates.length - 1], positive: positive,
+      best: best, worst: worst, gain: round(by[best]), low: round(by[worst]), total: round(total),
+      withoutBest: round(total - by[best]), withoutWorst: round(total - by[worst]) };
+  }
+  function forwardImpact(days) {
+    var x = dayImpact(days.map(function (d) { return { date: d.date, count: d.settled, net: d.net_units }; }));
+    if (!x) return '';
+    return '<h3 class="section-title">How much did one day matter?</h3>' +
+      '<p class="model-meta">' + x.first + ' through ' + x.last + ' ET. Settled forward results from the daily table below, up to 60 dates. Open and void positions are excluded.</p>' +
+      '<div class="metric-grid">' + metricTile('Sample net', fmtUnits(x.total), x.n + ' settled') +
+      metricTile('Profitable days', x.positive + ' of ' + x.days, 'Days with settled picks') +
+      metricTile('Without best day', fmtUnits(x.withoutBest), x.best + ' removed (' + fmtUnits(x.gain) + ')') +
+      metricTile('Without worst day', fmtUnits(x.withoutWorst), x.worst + ' removed (' + fmtUnits(x.low) + ')') +
+      '</div><p class="model-meta">' + (x.total > 0 && x.withoutBest <= 0 ? 'The sample loses its profit without the best day. ' : '') +
+      'Each comparison removes one whole day. Ties use the earliest date. Small samples can swing sharply.</p>';
+  }
   function renderAuto(data) {
     if (!data || data.tracking === false) {
       return '<p class="notice">' + esc((data && data.message) || 'Not tracking yet.') + '</p>';
@@ -1201,7 +1237,7 @@
       + ' a day, from games starting inside ' + (caps.lookahead_hours || 72)
       + ' hours. These wagers are the model\'s own forward record: they never touch the verified graded ledger, your profile or the leaderboards, and no backtest result is ever added to them.</p>';
 
-    return head + tiles + upcomingHtml + liveHtml + dayHtml + settledHtml + note;
+    return head + tiles + upcomingHtml + liveHtml + forwardImpact(days) + dayHtml + settledHtml + note;
   }
 
   function statusPill(s) {

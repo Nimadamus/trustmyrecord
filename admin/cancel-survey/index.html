@@ -32,7 +32,7 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertic
 <body>
 <div class="wrap">
   <h1>Cancellation survey</h1>
-  <div class="mute">Why TMR Pro members cancelled. Admin only.</div>
+  <div class="mute">Cancellation feedback by product. Admin only.</div>
   <div class="bar">
     <input id="tok" type="password" placeholder="Admin token" autocomplete="off">
     <select id="days"><option value="30">30 days</option><option value="90">90 days</option><option value="365" selected>1 year</option><option value="1000">All</option></select>
@@ -41,6 +41,8 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertic
     <button id="rel" class="sec">Release saved free months</button>
   </div>
   <div id="err" class="err"></div>
+  <div id="exits" aria-live="polite"></div>
+  <h2>TMR Pro extended survey</h2>
   <div id="out"></div>
 </div>
 <script>
@@ -84,10 +86,30 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertic
       }).join('') : '<tr><td colspan="6" class="mute">No responses yet.</td></tr>') + '</tbody></table></div>';
     out.innerHTML = h;
   }
+  var exitLabels = {"too_expensive": "Too expensive", "low_value": "Not enough value for the price", "unused": "Rarely use it", "one_time": "Only needed it for one month", "renewal_control": "Prefer to renew manually", "picks": "Expected different picks or coverage", "accuracy": "Concerns about record accuracy", "too_complex": "Difficult to use", "missing_features": "Missing features", "technical": "Technical problems", "other": "Other", "skip": "No answer"};
+  var exitRequest = 0;
+  function exitSection(title, data) {
+    var h = '<h2>' + title + '</h2>';
+    if (!data) return h + '<p>Feedback unavailable</p>';
+    var keys = Object.keys(data.counts);
+    h += '<p>Last ' + Number(data.days) + ' days · ' + keys.reduce(function (n,k) { return n + (k === 'skip' ? 0 : Number(data.counts[k])); }, 0) + ' answers</p>';
+    h += '<table><tbody>' + keys.map(function (k) {
+      return '<tr><td>' + esc(label(exitLabels,k)) + '</td><td>' + Number(data.counts[k]) + '</td></tr>';
+    }).join('') + '</tbody></table>';
+    if (data.notes.length) h += '<details><summary>Latest written feedback (up to 25)</summary>' + data.notes.map(function (n) {
+      return '<p style="overflow-wrap:anywhere">' + esc(new Date(Number(n.at)*1000).toLocaleDateString()) + ' · ' + esc(label(exitLabels,n.reason)) + ' — ' + esc(n.comment) + '</p>';
+    }).join('') + '</details>';
+    return h;
+  }
   function load() {
     err.textContent = '';
     localStorage.setItem('tmr_admin_token', tok.value.trim());
     var d = document.getElementById('days').value;
+    var id = ++exitRequest, target = document.getElementById('exits');
+    target.textContent = 'Loading feedback…';
+    get('/exit-feedback?days=' + d).then(function (r) { return r.json(); }).then(function (data) {
+      if (id === exitRequest) target.innerHTML = exitSection('Handicapper Watchdog Pro',data.HWD) + exitSection('TrustMyRecord Pro',data.TMR);
+    }).catch(function () { if (id === exitRequest) target.textContent = 'Feedback unavailable'; });
     Promise.all([get('/summary?days=' + d).then(function (r) { return r.json(); }), get('/responses?limit=100').then(function (r) { return r.json(); })])
       .then(function (x) { show(x[0], x[1].rows || []); })
       .catch(function (e) { err.textContent = e.message; });

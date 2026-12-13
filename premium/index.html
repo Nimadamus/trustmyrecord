@@ -756,7 +756,7 @@
                     <span class="pm-live-k"><i aria-hidden="true"></i>Handicapper Watchdog, live</span>
                     <div><strong data-pxh="accounts">&nbsp;</strong><span>accounts tracked</span></div>
                     <div><strong data-pxh="graded_picks">&nbsp;</strong><span>picks graded</span></div>
-                    <div><strong data-pxh="pending_picks">&nbsp;</strong><span>pending picks now</span></div>
+                    <div><strong data-pxh="pending_picks">&nbsp;</strong><span>pending across all sources</span></div>
                     <div><strong data-pxh="platforms">&nbsp;</strong><span>sources watched</span></div>
                     <span class="pm-live-ago">Updated <b data-pxh-ago="last_capture_at">&hellip;</b></span>
                 </div>
@@ -791,28 +791,20 @@
         </ul>
     </div>
 
-    <!-- PRO_CANCEL_REASON_REQUIRED_20261023: a reason and a written answer before the cancel goes through. -->
     <dialog class="pro-cancel-dialog" id="proCancelDialog" aria-labelledby="pcdTitle">
         <form id="proCancelForm" method="dialog" novalidate>
             <h2 id="pcdTitle">Before you cancel</h2>
-            <p>Tell us why so we can fix it. You keep your membership until the end of the period you already paid for, and you will not be charged again.</p>
-            <fieldset>
-                <legend>Main reason (required)</legend>
-                <label class="pcd-opt"><input type="radio" name="reason" value="too_expensive" required> It costs too much</label>
-                <label class="pcd-opt"><input type="radio" name="reason" value="unused"> I did not use it enough</label>
-                <label class="pcd-opt"><input type="radio" name="reason" value="missing_features"> It is missing something I need</label>
-                <label class="pcd-opt"><input type="radio" name="reason" value="low_quality"> The picks or tools were not good enough</label>
-                <label class="pcd-opt"><input type="radio" name="reason" value="too_complex"> It was hard to use</label>
-                <label class="pcd-opt"><input type="radio" name="reason" value="switched_service"> I switched to another service</label>
-                <label class="pcd-opt"><input type="radio" name="reason" value="customer_service"> Support did not help me</label>
-                <label class="pcd-opt"><input type="radio" name="reason" value="other"> Something else</label>
-            </fieldset>
-            <label class="pcd-label" for="pcdComment">In a sentence, what would have made you stay? (required)</label>
-            <textarea id="pcdComment" name="comment" maxlength="2000" required></textarea>
+            <p>You keep access through your paid period. You can cancel without answering.</p>
+            <div id="pcdFeedback">
+                <label for="pcdReason">Why are you canceling? (optional)</label>
+                <select id="pcdReason" style="width:100%;min-height:44px;font-size:16px;color:#122334;background:white"><option value="">No answer</option><option value="too_expensive">Too expensive</option><option value="low_value">Not enough value for the price</option><option value="unused">Rarely use it</option><option value="one_time">Only needed it for one month</option><option value="renewal_control">Prefer to renew manually</option><option value="picks">Expected different picks or coverage</option><option value="accuracy">Concerns about record accuracy</option><option value="too_complex">Difficult to use</option><option value="missing_features">Missing features</option><option value="technical">Technical problems</option><option value="other">Other</option></select>
+                <div id="pcdOther" hidden><label for="pcdComment">Tell us more (optional)</label>
+                <textarea id="pcdComment" name="comment" maxlength="500"></textarea></div>
+            </div>
             <p class="pcd-err" id="pcdErr" role="alert"></p>
             <div class="pcd-actions">
                 <button type="button" class="pcd-keep" id="pcdKeep">Keep my membership</button>
-                <button type="submit" id="pcdSubmit" disabled>Cancel subscription</button>
+                <button type="submit" id="pcdSubmit">Cancel subscription</button>
             </div>
         </form>
     </dialog>
@@ -824,7 +816,7 @@
             <div class="pm-sec-head">
                 <div>
                     <span class="pm-sec-k" id="pmToolsK">What is included</span>
-                    <h2 class="pm-h2" id="pmToolsH">Seven tools. One membership.</h2>
+                    <h2 class="pm-h2" id="pmToolsH">Research tools included with Pro</h2>
                     <p class="pm-sec-lede" id="pmToolsLede"></p>
                 </div>
             </div>
@@ -856,7 +848,7 @@
                         <span class="pm-badge is-pro" data-badge>TMR Pro</span>
                     </div>
                     <h3>Handicapper Watchdog</h3>
-                    <p>Pending picks from tracked handicappers, beside their graded records.</p>
+                    <p>The board shows unflagged picks from outside sources with a known future start time. The network total also includes picks awaiting results.</p>
                     <div class="pmx-vis" aria-hidden="true">
                         <div class="pmx-vis-row"><i class="pmx-dot"></i><div><div class="pmx-skel"></div><div class="pmx-skel s"></div></div><span class="pmx-pill">Graded record</span></div>
                         <div class="pmx-vis-row"><i class="pmx-dot alt"></i><div><div class="pmx-skel"></div><div class="pmx-skel s"></div></div><span class="pmx-pill wait">Pending</span></div>
@@ -1158,8 +1150,7 @@
     <div class="pm-wrap">
         <p class="pm-fine">
             TMR Pro is a research and record keeping product. It provides historical data, measurement
-            and tracking tools. It does not provide predictions, guaranteed outcomes, profit or any form of edge, and
-            nothing on this page is a claim that any strategy will win. Sports betting involves risk of loss. Prices are in
+            and tracking tools. Simulations estimate possible scores and outcomes. Neither projections nor past results guarantee a win or a profit. Sports betting involves risk of loss. Prices are in
             US dollars and exclude any applicable tax. Bet Legend Pro remains separately available at its own price. If you
             or someone you know needs help with gambling, call 1-800-GAMBLER.
         </p>
@@ -1401,8 +1392,11 @@
         /* Live pending-pick count (public summary endpoint, counts only, PAYWALL_20261024). */
         function wdLive() {
             fetch(API + '/pro/pending-board/summary', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (sm) {
-                if (!sm || typeof sm.picks !== 'number' || !sm.picks) return;
-                var t = sm.picks.toLocaleString('en-US') + ' pending pick' + (sm.picks === 1 ? '' : 's') + ' from ' + sm.handicappers + ' handicapper' + (sm.handicappers === 1 ? '' : 's') + ' on the board now';
+                if (!sm || !Number.isInteger(sm.picks) || sm.picks < 0 || !Number.isInteger(sm.handicappers)) return;
+                var t = sm.picks.toLocaleString('en-US') + ' pending pick' + (sm.picks === 1 ? '' : 's') + ' from ' + sm.handicappers + ' handicapper' + (sm.handicappers === 1 ? '' : 's') + ' on the pregame board';
+                if (!sm.picks) t = 'No eligible pregame picks on the board.';
+                var captured = Date.parse(sm.generated_at);
+                if (Number.isFinite(captured)) t += ' · ' + new Date(captured).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT';
                 var el = document.getElementById('pdxWdLive'), tx = document.getElementById('pmWdLiveText');
                 if (el && tx) { tx.textContent = t; el.hidden = false; }
                 var st = document.getElementById('pmStepWd'); if (st) st.textContent = t;
@@ -1463,6 +1457,7 @@
                     line = sub.tier === 'ultimate' ? 'Everything in TMR Ultimate, including all of TMR Pro, is unlocked.' : 'Everything in TMR Pro is unlocked on your account.';
                 }
                 paintStatus(tname, line, true, !!me.can_manage_billing);
+                document.getElementById('pcdFeedback').hidden = !!sub.feedback_recorded;
                 if (cancelEl) cancelEl.hidden = !(me.can_manage_billing && sub.source === 'stripe' && !sub.cancel_at_period_end);
                 if (resumeEl) resumeEl.hidden = !(me.can_manage_billing && sub.source === 'stripe' && sub.cancel_at_period_end);
                 if (resumeEl) resumeEl.textContent = 'Resume ' + tname;
@@ -1616,45 +1611,41 @@
             });
         }
 
-        /* PRO_CANCEL_REASON_REQUIRED_20261023. The portal no longer cancels; this form does, and its
-           button stays off until a reason is picked and a sentence is written. The server checks the same. */
         var cancelDialog = document.getElementById('proCancelDialog');
         var cancelForm = document.getElementById('proCancelForm');
         if (cancelEl && cancelDialog && cancelForm) {
             var pcdSubmit = document.getElementById('pcdSubmit');
             var pcdComment = document.getElementById('pcdComment');
             var pcdErr = document.getElementById('pcdErr');
-            var pcdReason = function () { var r = cancelForm.querySelector('input[name="reason"]:checked'); return r ? r.value : ''; };
-            var pcdValid = function () { return !!pcdReason() && pcdComment.value.trim().length >= 10; };
-            var pcdCheck = function () { pcdSubmit.disabled = !pcdValid(); };
-            cancelForm.addEventListener('input', pcdCheck);
-            cancelForm.addEventListener('change', pcdCheck);
+            var reasonField = document.getElementById('pcdReason');
+            var pcdCheck = function () { pcdSubmit.disabled = false; };
+            reasonField.onchange = function () { document.getElementById('pcdOther').hidden = reasonField.value !== 'other'; };
             document.getElementById('pcdKeep').addEventListener('click', function () { cancelDialog.close(); ga('pro_cancel_kept', {}); });
             cancelEl.addEventListener('click', function () {
                 pcdErr.textContent = '';
-                pcdCheck();
+                cancelForm.reset(); reasonField.onchange();
                 ga('pro_cancel_open', {});
                 if (cancelDialog.showModal) cancelDialog.showModal(); else cancelDialog.setAttribute('open', '');
             });
             cancelForm.addEventListener('submit', function (ev) {
                 ev.preventDefault();
-                if (!pcdValid()) { pcdErr.textContent = 'Please pick a reason and write at least one sentence.'; return; }
+                if (pcdSubmit.disabled) return;
+                var reason = document.getElementById('pcdFeedback').hidden ? '' : reasonField.value;
                 pcdSubmit.disabled = true;
                 pcdErr.textContent = '';
                 S.authFetch(API + '/premium/cancel', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ reason: pcdReason(), comment: pcdComment.value.trim() })
+                    body: JSON.stringify({ reason: reason, comment: reason === 'other' ? pcdComment.value.trim() : '' })
                 }).then(function (r) {
                     return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; });
                 }).then(function (x) {
                     if (x.r.ok && x.b.ok) {
-                        ga('pro_cancel_done', { reason: pcdReason() });
+                        ga('pro_cancel_done', {});
                         cancelDialog.close();
                         var until = x.b.access_until ? fmtDate(x.b.access_until) : '';
-                        banner('Your subscription is cancelled. You keep ' + memberName + ' until ' + (until || 'the end of the paid period') + ', and you will not be charged again. Thank you for telling us why.', 'good');
+                        banner('Your subscription is cancelled. You keep ' + memberName + ' until ' + (until || 'the end of the paid period') + ', and you will not be charged again.', 'good');
                         loadMe().then(drawAccount).catch(function () { });
-                        S.authFetch(API + '/cancel-survey/status').then(function (r) { return r.json(); }).then(function (st) { if (st && st.enabled && st.eligible) { setTimeout(function () { location.href = '/premium/survey/'; }, 1800); } }).catch(function () { });
                         return;
                     }
                     pcdErr.textContent = x.b.error || 'The cancellation did not go through. Please try again in a minute.';
