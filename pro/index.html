@@ -15,7 +15,8 @@
         var l = window.location, q = l.search || '', h = l.hash || '';
         var isPro = false;
         try {
-            var hasToken = !!(localStorage.getItem('tmr_token') || localStorage.getItem('tmr_access_token') || localStorage.getItem('token') || localStorage.getItem('auth_token'));
+            var keys = ['trustmyrecord_token', 'accessToken', 'access_token', 'tmr_token', 'tmr_access_token', 'token', 'auth_token'];
+            var hasToken = keys.some(function (k) { return !!localStorage.getItem(k); });
             isPro = hasToken && !!localStorage.getItem('tmr_pro_member_hint');
         } catch (e) {}
         l.replace((isPro ? '/pro/picks/' : '/premium/') + q + h);
