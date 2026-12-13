@@ -213950,6 +213950,11 @@
  "2026020525": {
   "away": "VAN",
   "date": "2026-12-12",
+  "final": {
+   "away": 3,
+   "ended": "REG",
+   "home": 2
+  },
   "first": {
    "at": "2026-12-13T02:50:04Z",
    "book": "DraftKings",
@@ -214004,6 +214009,11 @@
  "2026020526": {
   "away": "NSH",
   "date": "2026-12-12",
+  "final": {
+   "away": 3,
+   "ended": "OT",
+   "home": 2
+  },
   "first": {
    "at": "2026-12-13T02:50:04Z",
    "book": "DraftKings",
@@ -214083,7 +214093,7 @@
   },
   "home": "CAR",
   "last": {
-   "at": "2026-12-13T03:32:37Z",
+   "at": "2026-12-13T05:50:03Z",
    "book": "DraftKings",
    "ml": {
     "away": 310,
@@ -214092,11 +214102,11 @@
    "pl": {
     "away": {
      "point": 1.5,
-     "price": 121
+     "price": 122
     },
     "home": {
      "point": -1.5,
-     "price": -144
+     "price": -147
     }
    },
    "total": {
@@ -214121,6 +214131,29 @@
      "home": {
       "point": -1.5,
       "price": -144
+     }
+    },
+    "total": {
+     "over": -100,
+     "point": 6.5,
+     "under": -119
+    }
+   },
+   {
+    "at": "2026-12-13T05:50:03Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": 310,
+     "home": -397
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": 122
+     },
+     "home": {
+      "point": -1.5,
+      "price": -147
      }
     },
     "total": {
