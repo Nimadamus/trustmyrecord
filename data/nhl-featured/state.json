@@ -36715,17 +36715,17 @@
    "away": "EDM",
    "cache": {
     "goalies": {
-     "at": "2026-12-13T03:20:01Z",
+     "at": "2026-12-13T03:32:37Z",
      "data": {
       "away": {
        "name": "Devon Levi",
        "profile": {
         "career": {
-         "gaa": 3.0636,
-         "gp": 58,
-         "record": "32-21-2",
-         "so": 1,
-         "sv": 0.896845
+         "gaa": 3.008884,
+         "gp": 59,
+         "record": "33-21-2",
+         "so": 2,
+         "sv": 0.898325
         },
         "catches": "L",
         "current": {
@@ -36830,11 +36830,11 @@
        "name": "Linus Ullmark",
        "profile": {
         "career": {
-         "gaa": 2.520227,
-         "gp": 361,
-         "record": "208-102-34",
+         "gaa": 2.515723,
+         "gp": 362,
+         "record": "208-102-35",
          "so": 16,
-         "sv": 0.914777
+         "sv": 0.914871
         },
         "catches": "L",
         "current": {
@@ -37003,15 +37003,15 @@
      }
     },
     "model": {
-     "at": "2026-12-13T01:20:08Z",
+     "at": "2026-12-13T03:32:37Z",
      "data": {
       "drivers": [
        {
-        "detail": "Edmonton Oilers scored 0.29 more goals a game.",
+        "detail": "Edmonton Oilers scored 0.3 more goals a game.",
         "label": "Scoring"
        },
        {
-        "detail": "Ottawa Senators allowed 0.12 fewer goals a game.",
+        "detail": "Neither team separates itself on goals against.",
         "label": "Defence"
        },
        {
@@ -37019,11 +37019,11 @@
         "label": "Goaltending"
        },
        {
-        "detail": "Ottawa Senators run a 17.7% power play against a 78.7% kill; Edmonton Oilers run 30.5% against 77.8%. Roughly 3.1 and 3.2 power plays are expected.",
+        "detail": "Ottawa Senators run a 17.5% power play against a 78.9% kill; Edmonton Oilers run 30.3% against 77.9%. Roughly 3.1 and 3.2 power plays are expected.",
         "label": "Special teams"
        },
        {
-        "detail": "Projected shots on goal of 26.5 for Ottawa Senators and 25.9 for Edmonton Oilers, against a league average of 27.5.",
+        "detail": "Projected shots on goal of 26.4 for Ottawa Senators and 25.9 for Edmonton Oilers, against a league average of 27.5.",
         "label": "Shot volume"
        }
       ],
@@ -37035,20 +37035,20 @@
        "away": "Devon Levi",
        "home": "Linus Ullmark"
       },
-      "ot": 0.227,
+      "ot": 0.242,
       "puckline": {
        "away_minus_1_5": 0.238,
-       "home_minus_1_5": 0.358
+       "home_minus_1_5": 0.351
       },
       "score": {
-       "away": 2.9,
-       "home": 3.36
+       "away": 2.83,
+       "home": 3.27
       },
       "sims": 10000,
-      "so": 0.097,
+      "so": 0.107,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6.25,
+       "mean": 6.1,
        "p10": 3,
        "p25": 5,
        "p50": 6,
@@ -37070,7 +37070,8 @@
     "ended": "OT",
     "home": 0
    },
-   "hash": "cf5dd960334bb08d",
+   "frozen": true,
+   "hash": "d582bfe87e28ee26",
    "headline": "Oilers vs. Senators Preview, Prediction, Stats and Trends",
    "home": "OTT",
    "logos": {
@@ -37197,7 +37198,7 @@
    "state": "OFF",
    "teaser": "The Oilers are 6-3-1 in their last 10 games, with 35 goals for and 31 against.",
    "title": "Oilers vs. Senators Prediction, Odds & Preview (Dec 12, 2026)",
-   "updated": "2026-12-13T03:20:01Z",
+   "updated": "2026-12-13T03:32:37Z",
    "validation": null
   },
   "2026020527": {
@@ -37698,7 +37699,7 @@
      }
     },
     "model": {
-     "at": "2026-12-13T03:20:01Z",
+     "at": "2026-12-13T03:32:37Z",
      "data": {
       "drivers": [
        {
@@ -37727,20 +37728,20 @@
        "home": "Brandon Bussi"
       },
       "named_goalies": {},
-      "ot": 0.186,
+      "ot": 0.188,
       "puckline": {
-       "away_minus_1_5": 0.111,
-       "home_minus_1_5": 0.554
+       "away_minus_1_5": 0.106,
+       "home_minus_1_5": 0.553
       },
       "score": {
-       "away": 2.13,
+       "away": 2.11,
        "home": 3.85
       },
       "sims": 10000,
-      "so": 0.08,
+      "so": 0.081,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.98,
+       "mean": 5.97,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -37749,27 +37750,27 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.235,
-       "home": 0.765
+       "away": 0.232,
+       "home": 0.768
       }
      }
     },
     "odds": {
-     "at": "2026-12-13T02:50:04Z",
+     "at": "2026-12-13T03:32:37Z",
      "data": {
       "book": "DraftKings",
       "ml": {
-       "away": 305,
-       "home": -390
+       "away": 310,
+       "home": -397
       },
       "pl": {
        "away": {
         "point": 1.5,
-        "price": 124
+        "price": 121
        },
        "home": {
         "point": -1.5,
-        "price": -148
+        "price": -144
        }
       },
       "total": {
@@ -37782,7 +37783,7 @@
    },
    "date": "2026-12-13",
    "et_time": "1:00 PM",
-   "hash": "e48a7fa5a71a88f7",
+   "hash": "3ea4a9e161dd0613",
    "headline": "Bruins vs. Hurricanes Preview, Prediction, Stats and Trends",
    "home": "CAR",
    "logos": {
@@ -37800,17 +37801,17 @@
    "odds": {
     "book": "DraftKings",
     "ml": {
-     "away": 305,
-     "home": -390
+     "away": 310,
+     "home": -397
     },
     "pl": {
      "away": {
       "point": 1.5,
-      "price": 124
+      "price": 121
      },
      "home": {
       "point": -1.5,
-      "price": -148
+      "price": -144
      }
     },
     "total": {
@@ -37885,7 +37886,7 @@
    "state": "FUT",
    "teaser": "The Bruins are 5-5-0 in their last 10 games, with 38 goals for and 38 against.",
    "title": "Bruins vs. Hurricanes Prediction, Odds & Preview (Dec 13, 2026)",
-   "updated": "2026-12-13T03:20:01Z",
+   "updated": "2026-12-13T03:32:37Z",
    "validation": null
   }
  }
