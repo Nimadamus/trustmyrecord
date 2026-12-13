@@ -37476,7 +37476,7 @@
      }
     },
     "model": {
-     "at": "2026-12-13T17:50:03Z",
+     "at": "2026-12-13T18:20:01Z",
      "data": {
       "drivers": [
        {
@@ -37508,17 +37508,17 @@
        "away": "Michael DiPietro",
        "home": "Pyotr Kochetkov"
       },
-      "ot": 0.182,
+      "ot": 0.204,
       "puckline": {
-       "away_minus_1_5": 0.097,
-       "home_minus_1_5": 0.576
+       "away_minus_1_5": 0.131,
+       "home_minus_1_5": 0.505
       },
       "score": {
-       "away": 2.04,
-       "home": 3.91
+       "away": 2.27,
+       "home": 3.69
       },
       "sims": 10000,
-      "so": 0.077,
+      "so": 0.089,
       "stats_season": "2025-26",
       "total": {
        "mean": 5.95,
@@ -37530,8 +37530,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.217,
-       "home": 0.783
+       "away": 0.274,
+       "home": 0.726
       }
      }
     },
@@ -37563,7 +37563,7 @@
    },
    "date": "2026-12-13",
    "et_time": "1:00 PM",
-   "hash": "eac9efa7d3ace406",
+   "hash": "704b5134b1c9fb1e",
    "headline": "Bruins vs. Hurricanes Preview, Prediction, Stats and Trends",
    "home": "CAR",
    "logos": {
@@ -37578,19 +37578,7 @@
     "home": "Carolina Hurricanes",
     "home_common": "Hurricanes"
    },
-   "odds": {
-    "book": "DraftKings",
-    "ml": {
-     "away": 355,
-     "home": -437
-    },
-    "pl": {},
-    "total": {
-     "over": -109,
-     "point": 6.5,
-     "under": -111
-    }
-   },
+   "odds": null,
    "pt_time": "10:00 AM",
    "published": "2026-12-13T02:50:04Z",
    "records": {
@@ -37654,16 +37642,11 @@
    },
    "slug": "bruins-hurricanes-geekie-vs-aho",
    "start": "2026-12-13T18:00:00Z",
-   "state": "PRE",
+   "state": "LIVE",
    "teaser": "The Bruins are 5-5-0 in their last 10 games, with 38 goals for and 38 against.",
    "title": "Bruins vs. Hurricanes Prediction, Odds & Preview (Dec 13, 2026)",
-   "updated": "2026-12-13T17:50:03Z",
-   "validation": {
-    "errors": [],
-    "warnings": [
-     "odds: puck line {'home': {'point': -2, 'price': -117}, 'away': {'point': 2, 'price': 106}} is not a valid pair"
-    ]
-   }
+   "updated": "2026-12-13T18:20:01Z",
+   "validation": null
   }
  }
 }
