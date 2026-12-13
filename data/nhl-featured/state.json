@@ -37699,7 +37699,7 @@
      }
     },
     "model": {
-     "at": "2026-12-13T14:38:57Z",
+     "at": "2026-12-13T14:50:00Z",
      "data": {
       "drivers": [
        {
@@ -37728,20 +37728,20 @@
        "home": "Brandon Bussi"
       },
       "named_goalies": {},
-      "ot": 0.176,
+      "ot": 0.179,
       "puckline": {
-       "away_minus_1_5": 0.096,
-       "home_minus_1_5": 0.583
+       "away_minus_1_5": 0.097,
+       "home_minus_1_5": 0.578
       },
       "score": {
        "away": 2.01,
-       "home": 3.94
+       "home": 3.92
       },
       "sims": 10000,
-      "so": 0.073,
+      "so": 0.074,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.95,
+       "mean": 5.93,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -37750,18 +37750,18 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.205,
-       "home": 0.795
+       "away": 0.207,
+       "home": 0.793
       }
      }
     },
     "odds": {
-     "at": "2026-12-13T13:50:00Z",
+     "at": "2026-12-13T14:50:00Z",
      "data": {
       "book": "DraftKings",
       "ml": {
-       "away": 345,
-       "home": -450
+       "away": 352,
+       "home": -430
       },
       "pl": {
        "away": {
@@ -37776,14 +37776,14 @@
       "total": {
        "over": -102,
        "point": 6.5,
-       "under": -117
+       "under": -119
       }
      }
     }
    },
    "date": "2026-12-13",
    "et_time": "1:00 PM",
-   "hash": "33c22cf1617762be",
+   "hash": "12ad8089683db316",
    "headline": "Bruins vs. Hurricanes Preview, Prediction, Stats and Trends",
    "home": "CAR",
    "logos": {
@@ -37801,14 +37801,14 @@
    "odds": {
     "book": "DraftKings",
     "ml": {
-     "away": 345,
-     "home": -450
+     "away": 352,
+     "home": -430
     },
     "pl": {},
     "total": {
      "over": -102,
      "point": 6.5,
-     "under": -117
+     "under": -119
     }
    },
    "pt_time": "10:00 AM",
@@ -37877,11 +37877,11 @@
    "state": "FUT",
    "teaser": "The Bruins are 5-5-0 in their last 10 games, with 38 goals for and 38 against.",
    "title": "Bruins vs. Hurricanes Prediction, Odds & Preview (Dec 13, 2026)",
-   "updated": "2026-12-13T14:38:57Z",
+   "updated": "2026-12-13T14:50:00Z",
    "validation": {
     "errors": [],
     "warnings": [
-     "odds: puck line {'away': {'point': 2, 'price': -101}, 'home': {'point': -2, 'price': -113}} is not a valid pair"
+     "odds: puck line {'home': {'point': -2, 'price': -113}, 'away': {'point': 2, 'price': -101}} is not a valid pair"
     ]
    }
   }
