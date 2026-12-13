@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- PRO_ROOT_ROUTE_20261213: /pro/ previously returned HTTP 404 while /pro/picks/,
+         /pro/board/, /pro/dashboard/, and /premium/ existed. Route active Pro members
+         straight to the Betting Board (/pro/picks/) and all other visitors to the
+         canonical TMR Pro page (/premium/), preserving query params and hash. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMR Pro | TrustMyRecord</title>
+    <link rel="canonical" href="https://trustmyrecord.com/premium/">
+    <meta name="robots" content="index, follow">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <script>(function () {
+        var l = window.location, q = l.search || '', h = l.hash || '';
+        var isPro = false;
+        try {
+            var hasToken = !!(localStorage.getItem('tmr_token') || localStorage.getItem('tmr_access_token') || localStorage.getItem('token') || localStorage.getItem('auth_token'));
+            isPro = hasToken && !!localStorage.getItem('tmr_pro_member_hint');
+        } catch (e) {}
+        l.replace((isPro ? '/pro/picks/' : '/premium/') + q + h);
+    })();</script>
+    <noscript><meta http-equiv="refresh" content="0; url=/premium/"></noscript>
+</head>
+<body style="background:#050b16;color:#cfd8e6;font-family:system-ui,sans-serif">
+    <p style="padding:24px">Opening <a href="/premium/" style="color:#5aa9ff">TMR Pro</a>.</p>
+</body>
+</html>

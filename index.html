@@ -2126,7 +2126,12 @@ a.tkact-welcome:hover .tkact-mem b{color:#fff}
 </style>
 <script>document.documentElement.className += ' tmr-lw-b1 tmr-lw-b2 tmr-lw-b3';</script>
 <!-- TMR Concept A homepage theme. Additive only. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800;1,900&display=swap">
+<!-- CONCEPT_A_FONT_NONBLOCKING_20261213: Barlow Condensed normal weights (600-900)
+     are already loaded non-blocking above; load Anton + italic weights the same
+     non-blocking way so Google Fonts cannot block First Contentful Paint. -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@1,600;1,700;1,800;1,900&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@1,600;1,700;1,800;1,900&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@1,600;1,700;1,800;1,900&display=swap"></noscript>
 <link rel="stylesheet" href="/static/css/tmr-concept-a.css?v=42d1963500ea">
 <link rel="stylesheet" href="/static/css/home-holo.css?v=d25a6d3aa818">
 <style>

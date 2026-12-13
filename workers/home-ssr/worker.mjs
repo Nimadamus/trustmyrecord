@@ -1033,20 +1033,51 @@ function buildRewriter(data, slate) {
   return rw;
 }
 
+/* EDGE_SECURITY_HEADERS_20261213: GitHub Pages origin omits baseline browser
+   security headers. Attach them at the edge across trustmyrecord.com/* without
+   breaking iframe embeds on /embed/ or /profile-widget.html. */
+const EMBED_PATH_RE = /^\/(?:embed(?:\/|$)|profile-widget\.html$)/i;
+
+function withSecurityHeaders(response, pathname) {
+  if (!response) return response;
+  const headers = new Headers(response.headers);
+  if (!headers.has('strict-transport-security')) {
+    headers.set('strict-transport-security', 'max-age=15552000; includeSubDomains');
+  }
+  if (!headers.has('x-content-type-options')) {
+    headers.set('x-content-type-options', 'nosniff');
+  }
+  if (!headers.has('referrer-policy')) {
+    headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+  }
+  if (!headers.has('permissions-policy')) {
+    headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
+  }
+  if (!EMBED_PATH_RE.test(pathname || '') && !headers.has('x-frame-options')) {
+    headers.set('x-frame-options', 'SAMEORIGIN');
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(req, env, ctx) {
+    let pathname = '/';
     try {
-      const pathname = new URL(req.url).pathname;
+      pathname = new URL(req.url).pathname;
 
       /* EDGE_FALLBACK_20260810 — guarantee /u/<username>/ exists for a real
          member from the instant the account does. GET/HEAD only; everything
          else about this path is the origin's business. */
       const uMatch = U_PATH_RE.exec(pathname);
       if (uMatch && (req.method === 'GET' || req.method === 'HEAD')) {
-        return handleUserProfile(req, ctx, uMatch[1], uMatch[2] === '/');
+        return withSecurityHeaders(await handleUserProfile(req, ctx, uMatch[1], uMatch[2] === '/'), pathname);
       }
 
-      if (!HOME_PATHS.has(pathname)) return fetch(req);
+      if (!HOME_PATHS.has(pathname)) return withSecurityHeaders(await fetch(req), pathname);
 
       /* Origin document and both data sources in parallel — the injection costs
          whichever of them is slowest, not the sum. */
@@ -1060,15 +1091,15 @@ export default {
         console.log('passthrough: data=', !!data, 'slate=', !!slate, 'ct=', contentType.slice(0, 40));
         const passthrough = new Response(origin.body, origin);
         passthrough.headers.set('x-tmr-ssr', 'passthrough');
-        return passthrough;
+        return withSecurityHeaders(passthrough, pathname);
       }
       const out = buildRewriter(data || {}, slate).transform(origin);
       out.headers.set('x-tmr-ssr', 'injected');
       out.headers.set('x-tmr-ssr-parts', `${data ? 'stats' : '-'},${slate ? 'slate' : '-'}`);
-      return out;
+      return withSecurityHeaders(out, pathname);
     } catch (e) {
       console.log('worker fail:', e && e.message);
-      return fetch(req);
+      return withSecurityHeaders(await fetch(req), pathname);
     }
   },
 };
