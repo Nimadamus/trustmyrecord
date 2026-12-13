@@ -37449,7 +37449,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-13T19:50:00Z",
+     "at": "2026-12-13T21:50:03Z",
      "data": {
       "away": [
        {
@@ -37489,15 +37489,15 @@
      }
     },
     "model": {
-     "at": "2026-12-13T21:20:01Z",
+     "at": "2026-12-13T21:50:03Z",
      "data": {
       "drivers": [
        {
-        "detail": "Carolina Hurricanes scored 0.43 more goals a game.",
+        "detail": "Carolina Hurricanes scored 0.47 more goals a game.",
         "label": "Scoring"
        },
        {
-        "detail": "Carolina Hurricanes allowed 0.56 fewer goals a game.",
+        "detail": "Carolina Hurricanes allowed 0.6 fewer goals a game.",
         "label": "Defence"
        },
        {
@@ -37505,11 +37505,11 @@
         "label": "Goaltending"
        },
        {
-        "detail": "Carolina Hurricanes run a 25.6% power play against a 78.4% kill; Boston Bruins run 23.2% against 82%. Roughly 3.9 and 2.4 power plays are expected.",
+        "detail": "Carolina Hurricanes run a 25.3% power play against a 78.7% kill; Boston Bruins run 23% against 82.2%. Roughly 3.9 and 2.4 power plays are expected.",
         "label": "Special teams"
        },
        {
-        "detail": "Projected shots on goal of 32 for Carolina Hurricanes and 24.6 for Boston Bruins, against a league average of 27.5.",
+        "detail": "Projected shots on goal of 32.1 for Carolina Hurricanes and 24.3 for Boston Bruins, against a league average of 27.5.",
         "label": "Shot volume"
        }
       ],
@@ -37521,20 +37521,20 @@
        "away": "Michael DiPietro",
        "home": "Pyotr Kochetkov"
       },
-      "ot": 0.206,
+      "ot": 0.204,
       "puckline": {
-       "away_minus_1_5": 0.171,
-       "home_minus_1_5": 0.453
+       "away_minus_1_5": 0.164,
+       "home_minus_1_5": 0.467
       },
       "score": {
-       "away": 2.57,
-       "home": 3.67
+       "away": 2.51,
+       "home": 3.71
       },
       "sims": 10000,
-      "so": 0.091,
+      "so": 0.087,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6.23,
+       "mean": 6.22,
        "p10": 3,
        "p25": 5,
        "p50": 6,
@@ -37543,8 +37543,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.327,
-       "home": 0.673
+       "away": 0.31,
+       "home": 0.69
       }
      }
     },
@@ -37581,7 +37581,8 @@
     "ended": "REG",
     "home": 4
    },
-   "hash": "59be1dca7cb52110",
+   "frozen": true,
+   "hash": "df5a6fc67deeb76a",
    "headline": "Bruins vs. Hurricanes Preview, Prediction, Stats and Trends",
    "home": "CAR",
    "logos": {
@@ -37663,7 +37664,7 @@
    "state": "OFF",
    "teaser": "The Bruins are 5-5-0 in their last 10 games, with 38 goals for and 38 against.",
    "title": "Bruins vs. Hurricanes Prediction, Odds & Preview (Dec 13, 2026)",
-   "updated": "2026-12-13T21:20:01Z",
+   "updated": "2026-12-13T21:50:03Z",
    "validation": null
   },
   "2026020534": {
@@ -38272,7 +38273,7 @@
      }
     },
     "model": {
-     "at": "2026-12-13T20:50:00Z",
+     "at": "2026-12-13T21:50:03Z",
      "data": {
       "drivers": [
        {
@@ -38301,20 +38302,20 @@
        "home": "Scott Wedgewood"
       },
       "named_goalies": {},
-      "ot": 0.236,
+      "ot": 0.238,
       "puckline": {
-       "away_minus_1_5": 0.227,
-       "home_minus_1_5": 0.372
+       "away_minus_1_5": 0.231,
+       "home_minus_1_5": 0.368
       },
       "score": {
-       "away": 2.85,
-       "home": 3.4
+       "away": 2.87,
+       "home": 3.38
       },
       "sims": 10000,
-      "so": 0.101,
+      "so": 0.102,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6.25,
+       "mean": 6.26,
        "p10": 3,
        "p25": 5,
        "p50": 6,
@@ -38323,8 +38324,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.413,
-       "home": 0.587
+       "away": 0.418,
+       "home": 0.582
       }
      }
     },
@@ -38356,7 +38357,7 @@
    },
    "date": "2026-12-14",
    "et_time": "9:00 PM",
-   "hash": "d740a4315b055060",
+   "hash": "bd4d8970e726c5eb",
    "headline": "Mammoth vs. Avalanche Preview, Prediction, Stats and Trends",
    "home": "COL",
    "logos": {
@@ -38464,7 +38465,7 @@
    "state": "FUT",
    "teaser": "The Mammoth are 6-4-0 in their last 10 games, with 35 goals for and 36 against.",
    "title": "Mammoth vs. Avalanche Prediction, Odds & Preview (Dec 14, 2026)",
-   "updated": "2026-12-13T21:20:01Z",
+   "updated": "2026-12-13T21:50:03Z",
    "validation": null
   }
  }
