@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-13T18:29:58.121Z",
+ "fetched_at": "2026-12-13T21:15:27.866Z",
  "source": {
   "live": "/api/nhl/ledger/report",
   "backtest": "/api/nhl/public/accuracy (report)"
@@ -7,28 +7,28 @@
  "live": {
   "definition_version": "nhl-ledger-v1",
   "from": "2026-10-07",
-  "to": "2026-12-12",
-  "games": 474,
-  "model_brier": 0.233985,
-  "market_brier": 0.228815,
-  "market_games": 474,
-  "gap": 0.005171,
-  "brier": 0.233985,
-  "log_loss": 0.65995,
-  "winner_accuracy": 0.601266,
-  "home_won": 0.512658,
+  "to": "2026-12-13",
+  "games": 475,
+  "model_brier": 0.233645,
+  "market_brier": 0.228429,
+  "market_games": 475,
+  "gap": 0.005216,
+  "brier": 0.233645,
+  "log_loss": 0.65922,
+  "winner_accuracy": 0.602105,
+  "home_won": 0.513684,
   "goalie_accuracy": {
-   "sides": 948,
-   "correct": 760,
-   "rate": 0.801688
+   "sides": 950,
+   "correct": 762,
+   "rate": 0.802105
   },
   "goalie_accuracy_at_close": {
-   "sides": 624,
-   "correct": 605,
-   "rate": 0.969551,
+   "sides": 626,
+   "correct": 607,
+   "rate": 0.969649,
    "confirmed": {
-    "sides": 581,
-    "correct": 581,
+    "sides": 583,
+    "correct": 583,
     "rate": 1
    },
    "projected": {
@@ -55,7 +55,7 @@
    "tmr-nhl-engine-71838a5afa8f",
    "tmr-nhl-engine-89042e978ece"
   ],
-  "fingerprints": 236,
+  "fingerprints": 237,
   "first_game_utc": "2026-10-07T23:30:00.000Z",
   "team_vs_market": [
    {
@@ -100,8 +100,8 @@
    },
    {
     "abbr": "CAR",
-    "games": 27,
-    "model_minus_market": -0.016399
+    "games": 28,
+    "model_minus_market": -0.017797
    },
    {
     "abbr": "ANA",
@@ -215,8 +215,8 @@
    },
    {
     "abbr": "BOS",
-    "games": 27,
-    "model_minus_market": 0.07602
+    "games": 28,
+    "model_minus_market": 0.075288
    }
   ]
  },
