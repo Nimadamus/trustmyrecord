@@ -55,7 +55,7 @@
  },
  "served": {
   "season": 2026,
-  "graded_games": 131,
+  "graded_games": 139,
   "period": {
    "first_kickoff": "2026-10-09T00:15:00.000Z",
    "last_kickoff": "2026-12-13T18:00:00.000Z",
@@ -75,25 +75,25 @@
    ]
   },
   "model": {
-   "games": 131,
-   "brier": 0.2149,
-   "log_loss": 0.6212,
-   "winner_accuracy": 0.6462,
-   "winner_n": 130
+   "games": 139,
+   "brier": 0.2124,
+   "log_loss": 0.6151,
+   "winner_accuracy": 0.6522,
+   "winner_n": 138
   },
   "market_same_games": {
-   "games": 131,
-   "brier": 0.2022,
-   "log_loss": 0.5953,
-   "winner_accuracy": 0.6899,
-   "winner_n": 129
+   "games": 139,
+   "brier": 0.2008,
+   "log_loss": 0.5911,
+   "winner_accuracy": 0.6861,
+   "winner_n": 137
   },
   "model_same_games": {
-   "games": 131,
-   "brier": 0.2149,
-   "log_loss": 0.6212,
-   "winner_accuracy": 0.6462,
-   "winner_n": 130
+   "games": 139,
+   "brier": 0.2124,
+   "log_loss": 0.6151,
+   "winner_accuracy": 0.6522,
+   "winner_n": 138
   },
   "model_versions": [
    "nfl-sim-drive-v1"
@@ -112,7 +112,7 @@
   ],
   "sources": {
    "qb_shadow_arm_a": 57,
-   "capture": 74
+   "capture": 82
   },
   "methodology": {
    "what": "The win probability the public NFL simulator serves for each game by default (projected rosters, no what-if changes, the game's real home team), recorded before kickoff and graded against the final score.",
@@ -2593,6 +2593,120 @@
     "engine_version": "tmr-nfl-engine-cfd574f2d1af"
    },
    {
+    "game_id": "espn_401873117",
+    "week": 14,
+    "kickoff_utc": "2026-12-13T18:00:00.000Z",
+    "home": "DET",
+    "away": "TEN",
+    "home_win_prob": 0.8374,
+    "final": {
+     "home": 31,
+     "away": 24
+    },
+    "market_home_win_prob": 0.803,
+    "minutes_before_kickoff": 56,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
+   },
+   {
+    "game_id": "espn_401873110",
+    "week": 14,
+    "kickoff_utc": "2026-12-13T18:00:00.000Z",
+    "home": "CLE",
+    "away": "ATL",
+    "home_win_prob": 0.673,
+    "final": {
+     "home": 27,
+     "away": 13
+    },
+    "market_home_win_prob": 0.6057,
+    "minutes_before_kickoff": 56,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
+   },
+   {
+    "game_id": "espn_401873119",
+    "week": 14,
+    "kickoff_utc": "2026-12-13T18:00:00.000Z",
+    "home": "CIN",
+    "away": "KC",
+    "home_win_prob": 0.4186,
+    "final": {
+     "home": 30,
+     "away": 20
+    },
+    "market_home_win_prob": 0.4428,
+    "minutes_before_kickoff": 56,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
+   },
+   {
+    "game_id": "espn_401873113",
+    "week": 14,
+    "kickoff_utc": "2026-12-13T18:00:00.000Z",
+    "home": "WAS",
+    "away": "HOU",
+    "home_win_prob": 0.2734,
+    "final": {
+     "home": 22,
+     "away": 19
+    },
+    "market_home_win_prob": 0.405,
+    "minutes_before_kickoff": 56,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
+   },
+   {
+    "game_id": "espn_401873115",
+    "week": 14,
+    "kickoff_utc": "2026-12-13T18:00:00.000Z",
+    "home": "CAR",
+    "away": "NO",
+    "home_win_prob": 0.6966,
+    "final": {
+     "home": 52,
+     "away": 35
+    },
+    "market_home_win_prob": 0.687,
+    "minutes_before_kickoff": 56,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
+   },
+   {
+    "game_id": "espn_401873116",
+    "week": 14,
+    "kickoff_utc": "2026-12-13T18:00:00.000Z",
+    "home": "BAL",
+    "away": "TB",
+    "home_win_prob": 0.3727,
+    "final": {
+     "home": 32,
+     "away": 33
+    },
+    "market_home_win_prob": 0.5514,
+    "minutes_before_kickoff": 56,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
+   },
+   {
     "game_id": "espn_401873114",
     "week": 14,
     "kickoff_utc": "2026-12-13T18:00:00.000Z",
@@ -2604,6 +2718,44 @@
      "away": 27
     },
     "market_home_win_prob": 0.589,
+    "minutes_before_kickoff": 56,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
+   },
+   {
+    "game_id": "espn_401873111",
+    "week": 14,
+    "kickoff_utc": "2026-12-13T18:00:00.000Z",
+    "home": "MIA",
+    "away": "CHI",
+    "home_win_prob": 0.0995,
+    "final": {
+     "home": 23,
+     "away": 29
+    },
+    "market_home_win_prob": 0.0874,
+    "minutes_before_kickoff": 56,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
+   },
+   {
+    "game_id": "espn_401873112",
+    "week": 14,
+    "kickoff_utc": "2026-12-13T18:00:00.000Z",
+    "home": "NYJ",
+    "away": "DEN",
+    "home_win_prob": 0.3622,
+    "final": {
+     "home": 22,
+     "away": 24
+    },
+    "market_home_win_prob": 0.3794,
     "minutes_before_kickoff": 56,
     "source": "capture",
     "model_version": "nfl-sim-drive-v1",
