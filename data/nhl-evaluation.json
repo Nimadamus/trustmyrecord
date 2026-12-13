@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-11T21:27:43.982Z",
+ "fetched_at": "2026-12-13T03:20:46.534Z",
  "source": {
   "live": "/api/nhl/ledger/report",
   "backtest": "/api/nhl/public/accuracy (report)"
@@ -7,28 +7,28 @@
  "live": {
   "definition_version": "nhl-ledger-v1",
   "from": "2026-10-07",
-  "to": "2026-12-10",
-  "games": 457,
-  "model_brier": 0.233931,
-  "market_brier": 0.229007,
-  "market_games": 457,
-  "gap": 0.004924,
-  "brier": 0.233931,
-  "log_loss": 0.659814,
-  "winner_accuracy": 0.601751,
-  "home_won": 0.516411,
+  "to": "2026-12-12",
+  "games": 470,
+  "model_brier": 0.233263,
+  "market_brier": 0.228448,
+  "market_games": 470,
+  "gap": 0.004815,
+  "brier": 0.233263,
+  "log_loss": 0.658374,
+  "winner_accuracy": 0.602128,
+  "home_won": 0.514894,
   "goalie_accuracy": {
-   "sides": 914,
-   "correct": 733,
-   "rate": 0.801969
+   "sides": 936,
+   "correct": 752,
+   "rate": 0.803419
   },
   "goalie_accuracy_at_close": {
-   "sides": 590,
-   "correct": 572,
-   "rate": 0.969492,
+   "sides": 612,
+   "correct": 594,
+   "rate": 0.970588,
    "confirmed": {
-    "sides": 549,
-    "correct": 549,
+    "sides": 571,
+    "correct": 571,
     "rate": 1
    },
    "projected": {
@@ -55,63 +55,63 @@
    "tmr-nhl-engine-71838a5afa8f",
    "tmr-nhl-engine-89042e978ece"
   ],
-  "fingerprints": 228,
+  "fingerprints": 233,
   "first_game_utc": "2026-10-07T23:30:00.000Z",
   "team_vs_market": [
    {
     "abbr": "FLA",
-    "games": 28,
-    "model_minus_market": -0.103963
+    "games": 29,
+    "model_minus_market": -0.100604
    },
    {
     "abbr": "NJD",
-    "games": 29,
-    "model_minus_market": -0.05901
+    "games": 30,
+    "model_minus_market": -0.05941
    },
    {
     "abbr": "UTA",
-    "games": 29,
-    "model_minus_market": -0.049099
+    "games": 30,
+    "model_minus_market": -0.0478
    },
    {
     "abbr": "TOR",
-    "games": 28,
-    "model_minus_market": -0.041199
+    "games": 29,
+    "model_minus_market": -0.039855
    },
    {
     "abbr": "SJS",
-    "games": 32,
-    "model_minus_market": -0.032158
+    "games": 33,
+    "model_minus_market": -0.03231
    },
    {
     "abbr": "VGK",
-    "games": 29,
-    "model_minus_market": -0.029739
+    "games": 30,
+    "model_minus_market": -0.028674
    },
    {
     "abbr": "LAK",
-    "games": 25,
-    "model_minus_market": -0.022353
-   },
-   {
-    "abbr": "CAR",
     "games": 26,
-    "model_minus_market": -0.017432
+    "model_minus_market": -0.020063
    },
    {
     "abbr": "TBL",
-    "games": 27,
-    "model_minus_market": -0.014775
+    "games": 28,
+    "model_minus_market": -0.01894
    },
    {
-    "abbr": "CHI",
-    "games": 29,
-    "model_minus_market": -0.014022
+    "abbr": "CAR",
+    "games": 27,
+    "model_minus_market": -0.016399
    },
    {
     "abbr": "ANA",
-    "games": 31,
-    "model_minus_market": -0.013382
+    "games": 32,
+    "model_minus_market": -0.015253
+   },
+   {
+    "abbr": "CHI",
+    "games": 30,
+    "model_minus_market": -0.013217
    },
    {
     "abbr": "VAN",
@@ -119,19 +119,19 @@
     "model_minus_market": -0.01201
    },
    {
-    "abbr": "PIT",
-    "games": 29,
-    "model_minus_market": -0.009735
+    "abbr": "NYR",
+    "games": 27,
+    "model_minus_market": -0.007035
    },
    {
-    "abbr": "NYR",
-    "games": 26,
-    "model_minus_market": -0.006487
+    "abbr": "PIT",
+    "games": 30,
+    "model_minus_market": -0.005031
    },
    {
     "abbr": "DET",
-    "games": 27,
-    "model_minus_market": 0.005257
+    "games": 29,
+    "model_minus_market": 0.005854
    },
    {
     "abbr": "DAL",
@@ -140,38 +140,38 @@
    },
    {
     "abbr": "WPG",
-    "games": 31,
-    "model_minus_market": 0.006901
+    "games": 32,
+    "model_minus_market": 0.007392
    },
    {
     "abbr": "EDM",
-    "games": 31,
-    "model_minus_market": 0.008147
+    "games": 32,
+    "model_minus_market": 0.007511
    },
    {
     "abbr": "PHI",
-    "games": 29,
-    "model_minus_market": 0.009992
+    "games": 30,
+    "model_minus_market": 0.00951
    },
    {
     "abbr": "MTL",
-    "games": 30,
-    "model_minus_market": 0.013158
+    "games": 31,
+    "model_minus_market": 0.011613
    },
    {
     "abbr": "MIN",
-    "games": 31,
-    "model_minus_market": 0.013288
+    "games": 32,
+    "model_minus_market": 0.012166
    },
    {
     "abbr": "CGY",
-    "games": 30,
-    "model_minus_market": 0.015771
+    "games": 31,
+    "model_minus_market": 0.015406
    },
    {
     "abbr": "OTT",
-    "games": 31,
-    "model_minus_market": 0.01599
+    "games": 32,
+    "model_minus_market": 0.015871
    },
    {
     "abbr": "NSH",
@@ -185,13 +185,13 @@
    },
    {
     "abbr": "CBJ",
-    "games": 27,
-    "model_minus_market": 0.021623
+    "games": 28,
+    "model_minus_market": 0.022091
    },
    {
-    "abbr": "BUF",
-    "games": 28,
-    "model_minus_market": 0.036557
+    "abbr": "NYI",
+    "games": 29,
+    "model_minus_market": 0.036452
    },
    {
     "abbr": "STL",
@@ -199,9 +199,9 @@
     "model_minus_market": 0.037352
    },
    {
-    "abbr": "NYI",
-    "games": 28,
-    "model_minus_market": 0.038127
+    "abbr": "BUF",
+    "games": 29,
+    "model_minus_market": 0.037822
    },
    {
     "abbr": "COL",
@@ -215,8 +215,8 @@
    },
    {
     "abbr": "BOS",
-    "games": 26,
-    "model_minus_market": 0.076212
+    "games": 27,
+    "model_minus_market": 0.07602
    }
   ]
  },
