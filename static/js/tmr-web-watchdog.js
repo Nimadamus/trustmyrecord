@@ -1,0 +1,241 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const api = 'https://api.trustmyrecord.com/api/pro/watchdog/';
+  const count = n => Number.isSafeInteger(n) && n >= 0;
+  const fmt = n => count(n) ? n.toLocaleString('en-US') : '—';
+  const signed = (n, suffix) => Number.isFinite(n) ? (n > 0 ? '+' : '') + n.toFixed(suffix === '%' ? 1 : 2) + suffix : '—';
+  const tone = n => n < 0 ? 'down' : n > 0 ? 'up' : '';
+  const stamp = t => Number.isFinite(Date.parse(t)) ? new Date(t).toLocaleString('en-US', {
+    month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZone:'America/Los_Angeles', timeZoneName:'short'
+  }) : 'unavailable';
+  function el(tag, value, cls) {
+    const node = document.createElement(tag);
+    if (value != null) node.textContent = value;
+    if (cls) node.className = cls;
+    return node;
+  }
+  async function read(url, html = false) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const r = await fetch(url, {signal:controller.signal, credentials:'omit', cache:'no-cache'});
+      if (!r.ok) throw new Error(String(r.status));
+      return html ? await r.text() : await r.json();
+    } finally { clearTimeout(timer); }
+  }
+  function retry(target, message, action) {
+    const button = el('button', 'Retry');
+    button.onclick = () => { button.disabled = true; action(); };
+    target.replaceChildren(document.createTextNode(message + ' '), button);
+  }
+  function track(action) {
+    if (typeof window.gtag === 'function') window.gtag('event', 'watchdog_landing', {action});
+  }
+  $('wd').addEventListener('click', e => {
+    const link = e.target.closest('a');
+    if (link) track(link.id === 'profile' ? 'profile' : link.pathname);
+  });
+
+  // Only read fields used in the public directory. Never fetch individual pick histories.
+  let examples = [], index = 0;
+  const leagues = h => Object.entries(h.by_sport || {}).filter(([,v]) => v && count(v.graded) && v.graded)
+    .sort((a,b) => b[1].graded - a[1].graded);
+  const formCache = new Map();
+  async function recent(h,table) {
+    const url = '/around-the-web/'+h.slug+'/';
+    const loading = el('small','Loading recent form…');
+    table.replaceWith(loading);
+    try {
+      if (!formCache.has(h.slug)) {
+        // Parse only the free, signed-out summary. Never mount source markup.
+        const doc = new DOMParser().parseFromString(await read(url,true),'text/html');
+        const windows = new Map();
+        for (const tr of doc.querySelectorAll('table tbody tr')) {
+          const [period,picks,record,win,units,roi] = Array.from(tr.cells,c => c.textContent.trim());
+          if (!/^Last (7|30|90) days$/.test(period) || !/^[0-9,]+$/.test(picks)) continue;
+          if (![win,roi].every(v => /^(?:[+−-]?[0-9.]+%|n\/a|—)$/.test(v))) continue;
+          windows.set(period,[period.slice(5),picks,win,roi]);
+        }
+        if (windows.size !== 3) throw new Error('Missing public windows');
+        formCache.set(h.slug,Array.from(windows.values()));
+      }
+      table.setAttribute('aria-label','Recent form by date posted');
+      table.querySelector('th').textContent = 'Window';
+      const body = table.tBodies[0];
+      body.replaceChildren();
+      for (const values of formCache.get(h.slug)) {
+        const tr = body.insertRow();
+        values.forEach((v,i) => tr.append(el('td',v,i===3 ? tone(parseFloat(v.replace('−','-'))) : '')));
+      }
+      loading.replaceWith(table);
+    } catch {
+      const link = el('a','Open public record →');
+      link.href = url;
+      loading.replaceChildren('Recent form unavailable. ',link);
+    }
+  }
+  $('view').onchange = () => { showRecord(); track('view_'+$('view').value); };
+  function showRecord() {
+    const h = examples[index];
+    const sample = $('sample');
+    sample.replaceChildren(el('h3', 'Account #' + h.slug.slice(3)));
+    sample.append(el('small', h.source_label + ' · ' + fmt(h.graded) + ' graded picks · All time'));
+    const line = el('div', null, 'splitstats');
+    for (const [label,value,num] of [['W–L–P',h.record.split('-').length === 2 ? h.record+'-0' : h.record],['Units',signed(h.units,'u'),h.units],['ROI',signed(h.roi,'%'),h.roi]]) {
+      const div = el('div');
+      div.append(el('strong',value,tone(num)),label);
+      line.append(div);
+    }
+    const [wins, losses, pushes = 0] = h.record.split('-').map(Number);
+    const bar = el('div',null,'recordbar');
+    bar.setAttribute('aria-hidden','true');
+    for (const n of [wins,losses,pushes]) {
+      const piece = el('span');
+      piece.style.width = (100*n/h.graded)+'%';
+      bar.append(piece);
+    }
+    const rate = wins+losses ? (100*wins/(wins+losses)).toFixed(1)+'% win rate' : 'No decisions';
+    const legend = el('small',rate+' · Wins, losses and pushes');
+    const table = el('table');
+    table.setAttribute('aria-label','Most graded sports for this account');
+    const head = table.createTHead().insertRow();
+    ['Sport','Picks','Win rate','ROI'].forEach(t => head.append(el('th',t)));
+    const body = table.createTBody();
+    for (const [name,s] of leagues(h).slice(0,3)) {
+      const row = body.insertRow();
+      row.append(el('td',name),el('td',fmt(s.graded)),el('td',Number.isFinite(s.win_rate) ? s.win_rate.toFixed(1)+'%' : '—'),
+        el('td',signed(s.roi,'%'),tone(s.roi)));
+    }
+    sample.append(line,bar,legend,table,el('small','Most graded accounts · '+(index+1)+' of '+examples.length+' · Results vary'));
+    $('profile').href = '/around-the-web/'+h.slug+'/';
+    $('view').disabled = false;
+    if ($('view').value === 'recent') recent(h,table);
+    $('controls').hidden = false;
+  }
+  for (const [id,delta] of [['next',1],['prev',-1]]) $(id).onclick = () => {
+    index = (index+delta+examples.length)%examples.length;
+    showRecord();
+    track('record_'+id);
+  };
+  async function directory() {
+    try {
+      const {handicappers:rows,totals} = await read('/around-the-web/atw-board.json');
+      const graded = rows.reduce((n,h) => n + (count(h.graded) ? h.graded : NaN),0);
+      const records = rows.filter(h => h.graded > 0);
+      if (!records.length || graded !== totals.graded || records.length !== totals.with_record) throw new Error('Totals');
+      $('graded').textContent = fmt(graded);
+      $('records').textContent = fmt(records.length);
+      // Project the same public feed as the directory onto a display-only allowlist.
+      examples = records.map(({slug,source_label,record,graded,units,roi,by_sport}) =>
+        ({slug,source_label,record,graded,units,roi,by_sport})).filter(h => /^th-\d+$/.test(h.slug) && /^\d+-\d+(-\d+)?$/.test(h.record) &&
+          h.record.split('-').reduce((sum,n) => sum+Number(n),0) === h.graded && leagues(h).length)
+        .sort((a,b) => b.graded-a.graded).slice(0,12);
+      if (!examples.length) throw new Error('No preview');
+      showRecord();
+    } catch {
+      retry($('sample'),'Directory preview unavailable. Browse free records or try again.',directory);
+    }
+  }
+  let sources = [];
+  function breakdown() {
+    const key = $('metric').value;
+    const rows = sources.slice().sort((a,b) => b[key]-a[key]);
+    $('sources').replaceChildren();
+    for (const s of rows) {
+      const line = el('div',null,'bar');
+      const bar = el('div',null,'track');
+      const fill = el('i');
+      fill.style.width = (100*s[key]/(rows[0][key] || 1))+'%';
+      bar.append(fill);
+      line.append(el('span',s.label),bar,el('b',fmt(s[key])));
+      $('sources').append(line);
+    }
+  }
+  $('metric').onchange = () => { breakdown(); track('coverage_'+$('metric').value); };
+  async function stats() {
+    try {
+      const d = await read(api+'stats');
+      if (!d.sources?.length || d.sources.length !== d.platforms || !count(d.posts_captured) ||
+          ['graded_picks','pending_picks','accounts_monitored'].some(k =>
+            d.sources.some(s => !count(s[k])) || d.sources.reduce((n,s) => n+s[k],0) !== d[k])) throw new Error('Totals');
+      sources = d.sources;
+      $('metric').disabled = false;
+      $('posts').textContent = fmt(d.posts_captured);
+      $('monitored').textContent = fmt(d.accounts_monitored);
+      $('coverage').textContent = fmt(d.platforms)+' platforms across '+fmt(d.communities)+' communities. Compare source activity by graded picks, monitored accounts or picks still awaiting results.';
+      $('activity').textContent = fmt(d.picks_captured_today)+' picks captured today · '+fmt(d.new_accounts_today)+' new accounts (Pacific time)';
+
+      $('clock').textContent = 'Last capture '+stamp(d.last_capture_at)+' · Last grade '+stamp(d.last_graded_at);
+      breakdown();
+    } catch {
+      $('metric').disabled = true;
+      $('posts').textContent = $('monitored').textContent = '—';
+      $('activity').textContent = $('mix').textContent = $('clock').textContent = '';
+      $('coverage').textContent = 'Monitoring totals are temporarily unavailable.';
+      $('pending').textContent = 'Pro';
+      retry($('sources'),'Source feed unavailable.',stats);
+    }
+  }
+  async function boardSummary() {
+    const box = $('mix');
+    try {
+      const d = await read('https://api.trustmyrecord.com/api/pro/pending-board/summary');
+      if (!count(d.picks) || !count(d.handicappers) || !count(d.graded_25_handicappers) ||
+          d.graded_25_handicappers > d.handicappers || !Array.isArray(d.leagues)) throw new Error('Summary');
+      $('pending').textContent = fmt(d.picks)+' pending picks';
+      box.replaceChildren(el('div',fmt(d.handicappers)+' accounts · '+fmt(d.graded_25_handicappers)+' with 25+ graded picks'));
+      const sports = el('div',null,'sports');
+      for (const league of d.leagues) sports.append(el('span',league));
+      box.append(sports,el('small','Board snapshot '+stamp(d.generated_at)));
+    } catch {
+      $('pending').textContent = 'Pro';
+      retry(box,'Board summary unavailable.',boardSummary);
+    }
+  }
+  let perfTimer;
+  async function performanceReport(attempt = 0) {
+    clearTimeout(perfTimer);
+    const out = $('performance');
+    try {
+      const d = await read(api+'performance');
+      if (!Number.isFinite(Date.parse(d.verified_at))) throw new Error('Unverified');
+      const lines = [el('b','Verified performance · Accounts with 25+ prior graded picks')];
+      for (const [label,p] of [['Last 30 days',d.last_30_days],['Since tracking began',d.since_tracking]]) {
+        if (!count(p?.picks) || ![p.w,p.l,p.p].every(count) || p.w+p.l+p.p !== p.picks) throw new Error('Incomplete');
+        lines.push(el('div',label+' · '+fmt(p.picks)+' picks · '+[p.w,p.l,p.p].join('–')+' W-L-P · '+signed(p.units,'u')+' · '+signed(p.roi_pct,'%')+' ROI · '+(Number.isFinite(p.win_pct) ? p.win_pct.toFixed(1)+'% win rate' : 'win rate unavailable')));
+      }
+      lines.push(el('small',(d.stale ? 'Update delayed. Last verified ' : 'Verified ')+stamp(d.verified_at)+'. Settled picks only. Price checks apply.'));
+      out.replaceChildren(...lines);
+    } catch (err) {
+      const msg = 'Verified performance report temporarily unavailable.';
+      retry(out,msg,() => performanceReport());
+      const link = el('a','Browse public records →');
+      link.href = '/around-the-web/';
+      out.append(' ',link);
+      if (!attempt && err.message === '503') perfTimer = setTimeout(() => performanceReport(1),60000);
+    }
+  }
+  async function member() {
+    const session = window.TMRSession;
+    if (!session?.hasTokens?.() || !session.authFetch) return;
+    try {
+      const r = await session.authFetch('https://api.trustmyrecord.com/api/premium/me');
+      if (!r.ok) return;
+      const sub = (await r.json()).subscription;
+      if (!['pro','elite','ultimate'].includes(sub?.tier)) return;
+      if (sub.expires_at && !(Date.parse(sub.expires_at) > Date.now())) return;
+      document.querySelectorAll('#wd [data-plan]').forEach(link => {
+        link.textContent = 'Open the Pro board';
+        link.href = '/pro/picks/';
+      });
+    } catch { /* The server decides board access. */ }
+  }
+  $('sample').prepend('Loading records… ');
+  directory();
+  stats();
+  boardSummary();
+  performanceReport();
+  member();
+  setInterval(() => { if (!document.hidden) { stats(); boardSummary(); } }, 300000);
+})();
