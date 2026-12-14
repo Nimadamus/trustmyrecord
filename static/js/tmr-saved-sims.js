@@ -222,6 +222,22 @@
         return d.toLocaleString(undefined, opts);
     }
     // Two runs of one matchup can be seconds apart, so cards carry the second and the zone.
+    function snapshotNote(input) {
+        var snap = input && input.snapshot;
+        if (!snap) return 'Original settings may be incomplete. ';
+        var parts = [], custom = snap.custom || {};
+        if (snap.engine) parts.push('Engine ' + snap.engine);
+        if (snap.model && snap.model !== snap.engine) parts.push('Model ' + snap.model);
+        if (typeof snap.built === 'string' && fmtPrecise(snap.built)) parts.push('Data built ' + fmtPrecise(snap.built));
+        if (snap.event && typeof snap.start === 'string' && fmtPrecise(snap.start)) parts.push('Event ' + fmtPrecise(snap.start));
+        var overrides = [];
+        ['home', 'away'].forEach(function (side) {
+            if (custom[side + 'Goalie']) overrides.push(side + ' goalie ' + custom[side + 'Goalie']);
+            if (custom[side + 'Minutes']) overrides.push(side + ' minute limits ' + custom[side + 'Minutes']);
+        });
+        if (overrides.length) parts.push('Reapply before running — ' + overrides.join(', '));
+        return parts.length ? esc(parts.join(' · ')) + '. ' : '';
+    }
     function fmtPrecise(iso) {
         if (!iso) return '';
         var d = new Date(iso);
@@ -270,7 +286,8 @@
             });
             rerunHref = m.meta.path + '?' + q;
             var seed = res.seed == null ? inp.seed : res.seed;
-            viewHref = Number.isSafeInteger(Number(seed)) && Number(seed) > 0
+            var overrides = inp.snapshot && inp.snapshot.custom;
+            viewHref = !(overrides && Object.keys(overrides).length) && Number.isSafeInteger(Number(seed)) && Number(seed) > 0
                 ? rerunHref + '&shared=1&seed=' + Number(seed) + (inp.sims ? '&sims=' + encodeURIComponent(inp.sims) : '') : null;
         }
         var menuId = 'ssCardMenu' + m.id;
@@ -310,9 +327,9 @@
                 ? '<ul class="ss-config" aria-label="Saved settings">' + m.chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') +
                   (m.rerun ? '<li class="is-rerun">Last run again ' + esc(fmtWhen(m.rerun)) + '</li>' : '') + '</ul>'
                 : '') +
-            (m.meta.linked ? '<p class="ss-countline">' + (viewHref ?
-              'Replay opens automatically with the original seed. Current data or model updates can change results.' :
-              'No replay seed was saved. Run again starts a new simulation.') + '</p>' : '') +
+            (m.meta.linked ? '<p class="ss-countline" style="overflow-wrap:anywhere">Saved score stays unchanged. ' + snapshotNote(inp) + (viewHref ?
+              'Seed replay runs automatically with current data and model. Results may differ.' :
+              'Run again opens the matchup for a new simulation.') + '</p>' : '') +
             '<div class="ss-actions">' +
             (viewHref ? '<a class="ss-btn ss-btn-primary" href="' + viewHref + '" data-action="view">' + (m.meta.linked ? 'Replay saved seed' : 'View result') + '</a>' : '') +
             '<a class="ss-btn ss-btn-ghost" href="' + rerunHref + '" data-action="rerun">Run again</a>' +

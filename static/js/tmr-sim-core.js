@@ -733,7 +733,7 @@
    * a reload or a shared link replaying that seed is not saved again. A single
    * game run (one simulation) is not a result worth keeping and is skipped.
    */
-  SimApp.prototype.saveToHistory = function (t, d) {
+  SimApp.prototype.saveToHistory = function (t, d, ran, params) {
     try {
       var F = global.SIM_GATE_FLAGS || {};
       if (F.autoSave === false) return;
@@ -742,11 +742,22 @@
       if (!d || !d.result || !d.result.final || !d.meta || !d.matchup) return;
       if (!(d.meta.simulations >= 100)) return;
       var seed = d.meta.seed;
-      var sig = this.sport + '|' + t.away.abbr + '|' + t.home.abbr + '|' + seed + '|' + d.meta.simulations
-        + '|' + this.scenario.home.join(',') + '|' + this.scenario.away.join(',');
+      var custom = {};
+      ['homeGoalie', 'awayGoalie', 'homeMinutes', 'awayMinutes'].forEach(function (key) {
+        if (params.get(key)) custom[key] = params.get(key);
+      });
+      var market = d.projection && d.projection.betting && d.projection.betting.market;
+      var snapshot = {
+        engine: d.engine_version || null, model: d.model_version || null,
+        built: d.meta.data_built_at || null, event: market && market.game_id || null,
+        start: market && market.commence_time || null, custom: custom
+      };
+      var sig = JSON.stringify([this.sport, t.away.abbr, t.home.abbr, seed, d.meta.simulations,
+        ran.venue, ran.scenario.home, ran.scenario.away, snapshot, d.archive_uid || null]);
       var KEY = 'tmr_sim_saved_sig_' + this.sport;
       try { if (global.sessionStorage.getItem(KEY) === sig) return; } catch (e) { /* no storage: save */ }
       if (this._lastSavedSig === sig) return;
+      var self = this;
       this._lastSavedSig = sig;
       var p = d.projection || {}, wp = p.win_probability || {}, ps = p.projected_score || null;
       var mh = d.matchup.home || {}, ma = d.matchup.away || {};
@@ -768,12 +779,12 @@
         winProbability: one && one.win && one.winner ? one.win[one.winner] + '%' : top ? (top * 100).toFixed(1) + '%' : null,
         simulations: d.meta.simulations, seed: seed,
         dataFreshness: d.meta.data_freshness || null,
-        venue: this.state.venue === 'neutral' ? 'Neutral site' : null,
-        scenario: (this.scenario.home.length || this.scenario.away.length) ? 'Players sat out' : null,
+        venue: ran.venue === 'neutral' ? 'Neutral site' : null,
+        scenario: (ran.scenario.home.length || ran.scenario.away.length) ? 'Players sat out' : null,
       };
       var inputs = {
-        sport: this.sport, away: t.away.abbr, home: t.home.abbr, sims: this.state.sims, seed: seed,
-        venue: this.state.venue || null, homeOut: this.scenario.home.slice(), awayOut: this.scenario.away.slice(),
+        sport: this.sport, away: t.away.abbr, home: t.home.abbr, sims: d.meta.simulations, seed: seed,
+        snapshot: snapshot, venue: ran.venue || null, homeOut: ran.scenario.home.slice(), awayOut: ran.scenario.away.slice(),
         url: global.location.pathname + global.location.search,
       };
       var type = this.sport + '_game';
@@ -783,7 +794,9 @@
       } }).then(function () {
         try { global.sessionStorage.setItem(KEY, sig); } catch (e) { /* fine */ }
         try { if (global.TMRSimGate.track) global.TMRSimGate.track('simulator_result_auto_saved', { simulation_type: type }); } catch (e) { /* fine */ }
-      }).catch(function () { /* the result is on screen either way */ });
+      }).catch(function () {
+        if (self._lastSavedSig === sig) self._lastSavedSig = null;
+      });
     } catch (e) { /* never let a save break a result */ }
   };
 
@@ -985,7 +998,7 @@
       self.render(d);
       self.pushUrl(t, d);
       self.saveResult(t, d);
-      self.saveToHistory(t, d);
+      self.saveToHistory(t, d, ran, params);
       if (global.TMRAnalytics && global.TMRAnalytics.track) {
         global.TMRAnalytics.track('simulator_result_viewed', {
           simulation_type: self.sport + '_game',
