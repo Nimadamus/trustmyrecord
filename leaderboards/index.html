@@ -843,7 +843,8 @@
        ".tmr-site-shell table td{color:#07182A !important}" (tmr-theme-light.css) stripped the
        green/red from Record / ROI / Units / Win%. Scoped to this page's tables only; both
        colours pass WCAG AA (>= 4.5:1) on the light card and stat backgrounds. */
-    html[data-tmr-theme="light"] body.tmr-site-shell table td.pos{color:#06703F !important}
+    html[data-tmr-theme="light"] body.tmr-site-shell table td.pos,
+    html[data-tmr-theme="light"] body #leaderboardWrap #leaderboardBody tr td.pos{color:#005124 !important}
     html[data-tmr-theme="light"] body.tmr-site-shell table td.neg{color:#A8302A !important}
     </style>
 <!--SCHEMA_ORG_BLOCK-->
@@ -1580,6 +1581,8 @@
                 wins: wins, losses: losses, pushes: pushes,
                 totalPicks: totalPicks,
                 roi: roi, units: units, winRate: winRate, streak: streak,
+                risked: entry.total_units_wagered != null && Number.isFinite(Number(entry.total_units_wagered)) && Number(entry.total_units_wagered)>0
+                    ? Number(entry.total_units_wagered) : null,
                 // CANONICAL_RANKING_20260914: the official rank comes from the
                 // API on every row. It is never derived from where the row sits.
                 officialRank: num(entry.official_rank) > 0 ? num(entry.official_rank) : null,
@@ -1784,6 +1787,8 @@
                     +     '<div class="person-meta">'
                     +       '<a class="person-name" href="/u/' + encodeURIComponent(entry.username) + '/" data-action="open-profile" data-username="' + escapeHtml(entry.username) + '" data-source="board">' + escapeHtml(entry.displayName) + '</a>'
                     +       '<span class="person-sub">@' + escapeHtml(entry.username) + ' • ' + escapeHtml(scopeLabel) + ' • streak ' + streakLabel + '</span>'
+                    +       (entry.risked == null ? '' : '<span class="person-sub" style="display:block;white-space:normal">' +
+                        entry.risked.toLocaleString('en-US',{maximumFractionDigits:2}) + ' units risked</span>')
                     +     '</div></div></td>'
                     + '<td class="' + statClass(entry.winRate - 50) + '">' + record + '</td>'
                     + '<td class="' + statClass(entry.roi) + '">' + signed(entry.roi, '%') + '</td>'

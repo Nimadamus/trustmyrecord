@@ -109,8 +109,16 @@ html body main.wrap > .kicker{display:inline-flex !important;align-items:center;
       <article class="step"><span>Step 3</span><strong>Run matchup</strong></article>
       <article class="step"><span>Step 4</span><strong>Review output</strong></article>
     </section>
-    <p>Step 1 starts with real rosters: pick any two MLB teams and the simulator loads their actual lineups. Step 2 sets the pitching matchup - choose each side's starting pitcher, which drives strikeout, walk, and contact rates for every simulated plate appearance. Step 3 runs the game: the engine simulates each half-inning batter by batter, including hits, home runs, walks, hit-by-pitches, sacrifice plays, bullpen changes, and scoring sequences. Step 4 presents the output as a full box score with line score, per-player batting lines, pitching lines, and a scoring log that explains how every run crossed the plate.</p>
-    <p>Keep the park, opponents and lineups fixed. Check the starter’s strikeouts, walks and innings, then look at how much work the bullpen inherits. A single final score can change by chance. Compare the projections before drawing conclusions.</p>
+    <section aria-labelledby="starter-case">
+      <h2 id="starter-case">Atlanta at Philadelphia · controlled example</h2>
+      <p>We ran 20,000 games per starter with the same random seed, 2024 team ratings, neutral weather and no live lineups. This diagnostic held each team’s starting run estimate at 4.5 to isolate how the game engine handles the starter.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+        <article class="step"><strong>Zack Wheeler</strong><p>Philadelphia wins 38.63%<br>Atlanta averages 5.03 runs</p></article>
+        <article class="step"><strong>Taijuan Walker</strong><p>Philadelphia wins 40.42%<br>Atlanta averages 4.75 runs</p></article>
+      </div>
+      <p>Atlanta scored 0.28 fewer runs per game against Walker in this test, even though Wheeler had the higher input rating. This unexpected direction needs investigation. Holding the run estimates fixed removes part of the normal pitcher adjustment, so these figures cannot rank the starters or price a current game.</p>
+      <p>For your own comparison, keep the teams, park, weather and lineups fixed. Check the projected runs, starter innings and relief workload together. Compare several seeds to see how much the result varies.</p>
+    </section>
     <p>Enter your season predictions with the <a href="/mlb-season-simulator/">MLB Season Simulator</a>, or build and backtest your own model in the <a href="/model-builder/">Model Builder</a>.</p>
     <div class="actions">
       <a class="btn primary" href="/mlb-simulator/">Use Simulator</a>

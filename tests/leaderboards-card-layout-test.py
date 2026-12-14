@@ -37,7 +37,7 @@ SPECS = [  # name, wins, losses, pushes, roi, units
 rows = []
 for i, (n, w, l, p, roi, u) in enumerate(SPECS):
     rows.append({'id': i + 1, 'username': n, 'display_name': n, 'wins': w, 'losses': l, 'pushes': p,
-                 'total_picks': w + l + p, 'roi': roi, 'net_units': u, 'win_percentage': 55.0,
+                 'total_picks': w + l + p, 'roi': roi, 'net_units': u, 'total_units_wagered': 10234.56 if i < 2 else None, 'win_percentage': 55.0,
                  'current_streak': 12 if i == 0 else -12, 'official_rank': i + 10, 'qualified_count': 140,
                  'ranking_status': 'Ranked', 'movement': 'down', 'rank_change': -12})
 BOARD = {'success': True, 'leaderboard': rows, 'ranking': {'min_graded_picks': 25, 'qualified_count': 140},
