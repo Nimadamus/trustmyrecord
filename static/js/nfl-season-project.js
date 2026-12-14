@@ -115,6 +115,12 @@
       }
       return '<small style="display:block;color:#bacde6;font-size:12px">' + text + '</small>';
     }
+    function change(t,key) {
+      var b=prior.get(t.id);
+      if (!result.picked || !b || !Number.isFinite(b[key]) || !Number.isFinite(t[key])) return '';
+      var diff=Math.round(1000*(t[key]-b[key]))/10;
+      return '<small style="display:block;font-size:12px;white-space:nowrap" title="Percentage points versus open season">'+(diff>0?'+':'')+diff.toFixed(1)+' pp</small>';
+    }
     var groups = {};
     result.teams.forEach(function (t) { (groups[t.conference + ' ' + t.division] || (groups[t.conference + ' ' + t.division] = [])).push(t); });
     return Object.keys(groups).sort().map(function (k) {
@@ -124,9 +130,9 @@
         + '</tr></thead><tbody>' + list.map(function (t) {
           return '<tr><th scope="row"><a class="lt" href="/nfl-simulator/teams/' + slug(t.name) + '/"><img src="' + esc(t.logo) + '" alt="" width="22" height="22" loading="lazy"><span class="ln">' + esc(t.name) + '</span><span class="ls">' + esc(t.short) + '</span></a>' + progress(t) + '</th>'
             + '<td class="num">' + wins(t.wins_mean) + '</td><td class="rng">' + t.wins_p10 + ' to ' + t.wins_p90 + '</td>'
-            + '<td class="p"' + heat(t.division_title) + '>' + pct(t.division_title) + '</td>'
-            + '<td class="p"' + heat(t.playoffs) + '>' + pct(t.playoffs) + '</td>'
-            + '<td class="p"' + heat(t.top_seed * 3) + '>' + pct(t.top_seed) + '</td></tr>';
+            + '<td class="p"' + heat(t.division_title) + '>' + pct(t.division_title) + change(t,'division_title') + '</td>'
+            + '<td class="p"' + heat(t.playoffs) + '>' + pct(t.playoffs) + change(t,'playoffs') + '</td>'
+            + '<td class="p"' + heat(t.top_seed * 3) + '>' + pct(t.top_seed) + change(t,'top_seed') + '</td></tr>';
         }).join('') + '</tbody></table></div></div>';
     }).join('');
   }

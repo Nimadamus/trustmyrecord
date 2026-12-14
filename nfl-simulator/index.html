@@ -453,6 +453,7 @@
     <div class="setgrid" id="weeklyControls">
       <label class="f"><span>Season</span><select id="season"></select></label>
       <label class="f"><span>Week</span><select id="week"></select></label>
+      <a href="#live-accuracy" style="color:#70e2d6;padding:12px 0">Model vs market</a>
       <span class="dim" id="pickHint" style="align-self:center">Tap any game to simulate it.</span>
     </div>
 
@@ -2600,6 +2601,10 @@ function weatherPanel(d,ctx){
     forecast_unavailable:'The forecast is not available right now, so this run uses no weather. Set your own below.',
     forecast_too_early:'Kickoff is more than two days away. The forecast is shown but does not change the projection yet.'};
   let why=w.indoor?(w.roof_note||'Weather has no effect on this game.'):w.applied?(user?'Effect compared with the same game in calm, dry weather.':'Average over the hours of the game. Effect compared with the same game in calm, dry weather.'):(REASON[w.reason]||'No weather is applied to this run.');
+  if (!user && !w.indoor && w.forecast) {
+    const fetched=Date.parse(w.forecast.fetched_at);
+    why+=' '+(Number.isFinite(fetched)?'Forecast retrieved '+new Date(fetched).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})+'.':'Forecast retrieval time unavailable.');
+  }
   const ma=d.projection&&d.projection.market_anchor,anch=w.applied&&!w.indoor&&w.source==='forecast'&&ma&&ma.market_total!=null;
   if(anch)why+=' The sportsbook total already includes the forecast, so it is not subtracted twice.';
   p.innerHTML=`<div class="top"><div><h3 id="nflWxH">${esc(title)}</h3><div class="sub">${esc(w.stadium||'')}</div></div></div>${facts.length?`<div class="facts">${facts.join('')}</div>`:''}<p class="why">${esc(why)}</p>`;
@@ -2914,6 +2919,21 @@ function renderCompare(){
 }
 
 /* ---------------------------------------------------------------- mount */
+function nflPasserSummary(d,ctx){
+  const panel=el('div','panel');
+  panel.id='nflPassers';
+  panel.appendChild(el('strong','','Projected passers'));
+  for(const [side,abbr] of [['away',ctx.aAbbr],['home',ctx.hAbbr]]){
+    const qbs=propsFromResult(d,side,abbr).filter(x=>x&&x.role==='QB'&&x.name);
+    const text=qbs.map(q=>{
+      const y=q.props&&q.props.pass_yds;
+      return q.name+(y&&Number.isFinite(y.median)?' · '+Math.round(y.median)+' median passing yards':'');
+    }).join(' / ');
+    panel.appendChild(el('div','',abbr+' · '+(text||'Projection unavailable')));
+  }
+  panel.appendChild(el('small','dim','Model assumptions only. Check starters before kickoff.'));
+  return panel;
+}
 function nflUpgradeRender(out,d,ctx){
   // keep the picker in sync with what the API actually applied
   if(d.scenario&&Array.isArray(d.scenario.out))STATE.out=d.scenario.out.map(o=>({ref:o.ref,name:o.name,pos:o.pos,team:o.team,espn_id:o.espn_id}));
@@ -2924,6 +2944,9 @@ function nflUpgradeRender(out,d,ctx){
   const wxp=weatherPanel(d,ctx);
   if(wxp){if(ctx.k&&ctx.k.parentNode===out)out.insertBefore(wxp,ctx.k.nextSibling);else out.appendChild(wxp)}
   if(wxp)wxp.after(wif);else if(ctx.k&&ctx.k.parentNode===out)out.insertBefore(wif,ctx.k.nextSibling);else out.appendChild(wif);
+  const passers=nflPasserSummary(d,ctx);
+  if(ctx.k&&ctx.k.parentNode===out)ctx.k.after(passers);
+  else out.appendChild(passers);
   out.appendChild(sharePanel(d,ctx));
   renderCompare();
 }
