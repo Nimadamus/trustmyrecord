@@ -726,9 +726,14 @@
                                 <div class="grid2">
                                     <label class="field">Find a saved item<input class="inp" id="libSearch" type="search" maxlength="150" placeholder="Team, title or date"></label>
                                     <label class="field">Report type<select class="sel" id="libKind">
-                                        <option value="">All types</option><option>Matchup</option><option>Simulation</option><option>Team trends</option><option>AI report</option>
+                                        <option value="">All types</option><option>Matchup</option><option>Historical matchup</option><option>Simulation</option><option>Team trends</option><option>AI report</option>
                                     </select></label>
                                 </div>
+                                <div class="grid2">
+                                    <label class="field">Saved on or after<input class="inp" type="date" id="libFrom"></label>
+                                    <label class="field">Saved through<input class="inp" type="date" id="libTo"></label>
+                                </div>
+                                <button type="button" class="btn" id="libClear">Clear filters</button>
                                 <p class="sub" id="libCount" role="status"></p>
                             </div>
                             <div id="libList"></div>
@@ -4243,7 +4248,7 @@
     // ========================================================== LIBRARY
     var KIND = {
         report: 'AI report', simulation: 'Simulation', inquiry: 'Team trends',
-        matchup_report: 'Matchup', matchup_historical: 'Matchup'
+        matchup_report: 'Matchup', matchup_historical: 'Historical matchup'
     };
     var libLoading = false, libSequence = 0;
     function filterLibrary() {
@@ -4252,20 +4257,32 @@
         $('libDetail').textContent = '';
         var query = $('libSearch').value.trim().toLowerCase();
         var kind = $('libKind').value;
+        var from = $('libFrom').value, through = $('libTo').value;
+        var invalid = from && through && from > through;
         var rows = $('libList').querySelectorAll('.lib-item');
         var matches = 0;
         rows.forEach(function (row) {
-            var visible = (!kind || row.querySelector('.lib-kind').textContent === kind) &&
-                (!query || row.textContent.toLowerCase().includes(query));
+            var day = row.dataset.day;
+            var visible = (!from || (day && day >= from)) && (!through || (day && day <= through)) &&
+                (!kind || row.querySelector('.lib-kind').textContent === kind) &&
+                (!query || row.textContent.toLowerCase().includes(query) || (day && day.includes(query)));
             row.hidden = !visible;
             row.style.display = visible ? '' : 'none';
             if (visible) matches++;
         });
-        $('libCount').textContent = matches + ' of ' + rows.length + ' loaded items' +
+        $('libCount').textContent = invalid ? 'Start date must be on or before the end date.' :
+            matches + ' of ' + rows.length + ' loaded items · Local save dates' +
+            (rows.length >= 100 ? ' · Only the latest 100 are searched' : '') +
             (matches ? '' : ' · Clear filters to see all loaded items');
     }
     $('libSearch').addEventListener('input', filterLibrary);
     $('libKind').addEventListener('change', filterLibrary);
+    ['libFrom','libTo'].forEach(function (id) { $(id).addEventListener('input', filterLibrary); });
+    $('libClear').addEventListener('click', function () {
+        ['libSearch','libKind','libFrom','libTo'].forEach(function (id) { $(id).value = ''; });
+        filterLibrary();
+        $('libSearch').focus();
+    });
 
     async function loadLibrary() {
         if (libLoading) return;
@@ -4293,7 +4310,10 @@
             }
             list.innerHTML = '<div class="lib">' + items.map(function (it) {
                 var when = Number.isFinite(Date.parse(it.created_at)) ? new Date(it.created_at).toLocaleString() : 'Save date unavailable';
-                return '<div class="lib-item"><span class="lib-kind">' + esc(KIND[it.kind] || it.kind) + '</span>'
+                var date = new Date(it.created_at);
+                var day = Number.isFinite(Date.parse(it.created_at)) ?
+                    [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-') : '';
+                return '<div class="lib-item" data-day="' + day + '"><span class="lib-kind">' + esc(KIND[it.kind] || it.kind) + '</span>'
                     + '<div class="lib-main"><div class="lib-title" title="' + prose(libTitle(it.title, it.kind) || '') + '">'
                     + prose(libTitle(it.title, it.kind) || 'Untitled') + '</div><div class="lib-meta">' + esc(when)
                     + (it.ledger_entry_id ? ' · receipt #' + esc(it.ledger_entry_id) : '')
