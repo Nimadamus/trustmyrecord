@@ -437,6 +437,7 @@ ${NAV_RESERVE}
 <script defer src="/static/js/tmr-sim-share.js?v=${assetV('static/js/tmr-sim-share.js')}"></script>
 <script defer src="/static/js/league-season-engine.js?v=${LS_ENGINE_V}"></script>
 <script defer src="/static/js/league-season-sim.js?v=${LS_SIM_V}"></script>
+<script defer src="/static/js/lsim-live-count.js?v=${assetV('static/js/lsim-live-count.js')}"></script>
 <script defer src="/static/js/sim-run-gate.js" data-sport="${sport}_${mode}"></script>
 ${shell.tail}
 </body>

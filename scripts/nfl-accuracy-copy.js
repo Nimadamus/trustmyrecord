@@ -89,9 +89,9 @@ function servedSection(snap) {
   const row = (l, a, b) => `<tr><th scope="row">${l}</th><td class="n">${a}</td><td class="n">${b}</td></tr>`;
   const games = (s.games || []).slice().reverse().map((g) => {
     const won = g.final.home > g.final.away ? g.home : (g.final.away > g.final.home ? g.away : null);
-    const pick = g.home_win_prob >= 0.5 ? g.home : g.away;
-    const mk = g.market_home_win_prob == null ? 'n/a' : (g.market_home_win_prob >= 0.5 ? g.home : g.away) + ' ' + pc1(Math.max(g.market_home_win_prob, 1 - g.market_home_win_prob));
-    return `<tr><td>${esc(g.week)}</td><td>${esc(g.away)} at ${esc(g.home)}</td><td class="n">${esc(g.final.away)} to ${esc(g.final.home)}</td><td>${esc(pick)} ${pc1(Math.max(g.home_win_prob, 1 - g.home_win_prob))}${won === pick ? ' ✓' : ''}</td><td>${esc(mk)}</td><td class="n">${esc(g.minutes_before_kickoff)} min</td></tr>`;
+    const pick = g.home_win_prob === 0.5 ? null : g.home_win_prob > 0.5 ? g.home : g.away;
+    const mk = g.market_home_win_prob == null ? 'n/a' : g.market_home_win_prob === 0.5 ? 'Even 50%' : (g.market_home_win_prob > 0.5 ? g.home : g.away) + ' ' + pc1(Math.max(g.market_home_win_prob, 1 - g.market_home_win_prob));
+    return `<tr><td>${esc(g.week)}</td><td>${esc(g.away)} at ${esc(g.home)}</td><td class="n">${esc(g.final.away)} to ${esc(g.final.home)}</td><td>${pick ? esc(pick) : 'Even'} ${pc1(Math.max(g.home_win_prob, 1 - g.home_win_prob))}${!won ? ' · Tie' : won === pick ? ' ✓' : ''}</td><td>${esc(mk)}</td><td class="n">${esc(g.minutes_before_kickoff)} min</td></tr>`;
   }).join('');
   return `${head}
   <p class="acc-prov" id="nflServedProv"><b>Live, graded:</b> ${esc(meth.what)} ${esc(meth.when_recorded)}</p>
@@ -102,10 +102,12 @@ function servedSection(snap) {
       ${row('Brier score, win probability (lower is better)', f4(Ms.brier), f4(K.brier))}
       ${row('Log loss, win probability', f4(Ms.log_loss), f4(K.log_loss))}
       ${row('Winner accuracy', pc1(Ms.winner_accuracy), pc1(K.winner_accuracy))}
+      ${row('Winner decisions', Ms.winner_n ?? 'n/a', K.winner_n ?? 'n/a')}
       ${row('Games', Ms.games, K.games)}
       ${M.games !== Ms.games ? row('All graded games (Brier, model only)', f4(M.brier) + ', ' + M.games + ' games', 'n/a') : ''}
     </table>
   </div>
+  <p class="acc-note">Ties count as half a win for probability scoring. Winner accuracy excludes tied games and 50% forecasts for each column.</p>
   <p class="acc-note">${esc(meth.market)}${esc(back)} ${esc(meth.not_included)} ${s.graded_games} games is a small sample, so a gap between the model and the market in either direction is normal variation, not evidence of an edge.</p>
   <details class="acc"><summary style="cursor:pointer;color:var(--ink)">Every graded game</summary><table><caption class="simux-sr">Every graded game</caption><tr><th scope="col">Week</th><th scope="col">Game</th><th scope="col">Final</th><th scope="col">Served pick</th><th scope="col">Market favourite</th><th scope="col" class="n">Recorded before kickoff</th></tr>${games}</table></details>`;
 }

@@ -283,6 +283,7 @@ ${P.data}
 <link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=${assetV('static/css/tmr-sim-share.css')}">
 <script defer src="/static/js/tmr-sim-share.js?v=${assetV('static/js/tmr-sim-share.js')}"></script>
 <script defer src="/static/js/nfl-season-sim.js?v=${assetV('static/js/nfl-season-sim.js')}"></script>
+<script defer src="/static/js/lsim-live-count.js?v=${assetV('static/js/lsim-live-count.js')}"></script>
 <script defer src="/static/js/playoff-bracket.js?v=${assetV('static/js/playoff-bracket.js')}"></script>
 <script defer src="/static/js/sim-run-gate.js?v=${assetV('static/js/sim-run-gate.js')}" data-sport="nfl_season"></script>
 ${shell.tail}
