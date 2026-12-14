@@ -11,7 +11,6 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- TOOLS_APLUS_20261113: styles moved to /static/css/tmr-tools-aplus.css?v=cf8fddf82199 -->
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://trustmyrecord.com/"}, {"@type": "ListItem", "position": 2, "name": "TrustMyRecord tools for public sports records.", "item": "https://trustmyrecord.com/tools/"}]}
@@ -23,11 +22,19 @@
 <script defer src="/static/js/tmr-linkhub.js?v=4d1165a8c06a"></script>
 <!-- The one approved navbar: the shared header component (tmr-ds-nav.js)
      plus the homepage's own navbar rules, so every page renders the same bar. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-tools-aplus.css?v=cf8fddf82199">
 <style>
+body.tta .tta-hero-grid{row-gap:0}
+@media(min-width:1101px){body.tta .tta-direct{grid-column:2;grid-row:1/3}body.tta .tta-tasks{grid-column:1}}
+@media(max-width:1100px){
+ body.tta .tta-hero{padding-top:22px}
+ body.tta .tta-direct{margin-top:16px;max-width:none}
+ body.tta .tta-tasks nav:first-child{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.tta .tta-tasks .ts-btn{font-size:14px;white-space:normal;text-align:center;line-height:1.2;padding:8px 5px!important}
+ body.tta .tta-tasks small{font-size:12px}
+}
 body.tta .tta-direct{transform:none;display:grid;gap:9px;width:100%;box-sizing:border-box;color:#ecf5ff}
 .tta-direct strong{font:800 20px/1.25 Inter,sans-serif;margin-bottom:6px}
 .tta-direct div{display:grid;grid-template-columns:42px 1fr 1.55fr 1.2fr;align-items:center;gap:5px}
@@ -41,6 +48,7 @@ body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px 
 </head>
 <body class="tmr-ds tmr-ds--dark tmr-site-shell tta">
     <main class="tools-shell">
+        <nav class="tmrlh-crumbs" aria-label="Breadcrumb" data-tmr-linkhub="crumbs" data-path="/tools/" data-tone="dark"><a class="tmrlh-home tmrlh-a" href="/" rel="home" aria-label="TrustMyRecord home"><span class="tmrlh-home-mark" aria-hidden="true">TMR</span><span>TrustMyRecord Home</span></a></nav>
 
         <!-- ================= HERO (TOOLS_APLUS_20261113) ================= -->
         <header class="ts-hero tta-hero" aria-labelledby="tools-title">
@@ -49,9 +57,20 @@ body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px 
                 <div class="ts-hero-in">
                     <p class="ts-eyebrow"><i aria-hidden="true"></i>TrustMyRecord Tools Hub</p>
                     <h1 id="tools-title">Sports Tools &amp; <span>Simulators</span></h1>
-                    <p class="ts-lead">Explore matchups and historical games, or check a handicapper’s graded picks. Each tool shows its own data coverage and access requirements.</p>
+                    <p class="ts-lead">Choose a simulator, research a team or review your saved work.</p>
+                </div>
+                <nav class="tta-console tta-direct" aria-label="Open a simulator">
+                    <strong>Choose a league and format</strong>
+                    <div><b>NBA</b><a href="/nba-simulator/" aria-label="NBA Game">Game</a><a href="/nba-season-simulator/" aria-label="NBA Season">Season</a><a href="/nba-playoff-simulator/" aria-label="NBA Playoffs">Playoffs</a></div>
+                    <div><b>NFL</b><a href="/nfl-simulator/" aria-label="NFL Game">Game</a><a href="/nfl-season-simulator/" aria-label="NFL Season">Season</a><a href="/nfl-playoff-simulator/" aria-label="NFL Playoffs">Playoffs</a></div>
+                    <div><b>NHL</b><a href="/nhl-simulator/" aria-label="NHL Game">Game</a><a href="/nhl-season-simulator/" aria-label="NHL Season">Season</a><a href="/nhl-playoff-simulator/" aria-label="NHL Playoffs">Playoffs</a></div>
+                    <div><b>MLB</b><a href="/mlb-simulator/" aria-label="MLB Game">Game</a><a href="/mlb-season-simulator/" aria-label="MLB Predictions">Predictions</a><a href="/mlb-playoff-simulator/" aria-label="MLB Playoffs">Playoffs</a></div>
+                    <a href="/sports-simulators/today/">Today's simulations &rarr;</a>
+                    <small>MLB Predictions is a season contest. The MLB playoff simulator replays 2026.</small>
+                </nav>
+                <div class="ts-hero-in tta-tasks">
                     <nav aria-label="Choose a task" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin-top:18px">
-                        <a class="ts-btn ts-btn-p" href="/sports-simulators/" style="flex-direction:column;height:auto;padding:12px">Simulate a game<small>Free account to run</small></a>
+                        <a class="ts-btn ts-btn-p" href="/sports-simulators/" style="flex-direction:column;height:auto;padding:12px">Simulator guide<small>Methods and results</small></a>
                         <a class="ts-btn ts-btn-s" href="/trendspotter/" style="flex-direction:column;height:auto;padding:12px">Research a team<small>Free and Pro filters</small></a>
                         <a class="ts-btn ts-btn-s" href="/model-builder/" style="flex-direction:column;height:auto;padding:12px">Test a rule<small>Free account to track</small></a>
                         <a class="ts-btn ts-btn-s" href="/handicappers/" style="flex-direction:column;height:auto;padding:12px">Check a record<small>Public directory</small></a>
@@ -64,15 +83,7 @@ body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px 
                         <a href="#research">Research &amp; Handicapping</a>
                     </nav>
                 </div>
-                <nav class="tta-console tta-direct" aria-label="Open a simulator">
-                    <strong>Choose a league and format</strong>
-                    <div><b>NBA</b><a href="/nba-simulator/" aria-label="NBA Game">Game</a><a href="/nba-season-simulator/" aria-label="NBA Season">Season</a><a href="/nba-playoff-simulator/" aria-label="NBA Playoffs">Playoffs</a></div>
-                    <div><b>NFL</b><a href="/nfl-simulator/" aria-label="NFL Game">Game</a><a href="/nfl-season-simulator/" aria-label="NFL Season">Season</a><a href="/nfl-playoff-simulator/" aria-label="NFL Playoffs">Playoffs</a></div>
-                    <div><b>NHL</b><a href="/nhl-simulator/" aria-label="NHL Game">Game</a><a href="/nhl-season-simulator/" aria-label="NHL Season">Season</a><a href="/nhl-playoff-simulator/" aria-label="NHL Playoffs">Playoffs</a></div>
-                    <div><b>MLB</b><a href="/mlb-simulator/" aria-label="MLB Game">Game</a><a href="/mlb-season-simulator/" aria-label="MLB Predictions">Predictions</a><a href="/mlb-playoff-simulator/" aria-label="MLB Playoffs">Playoffs</a></div>
-                    <a href="/sports-simulators/today/">Today's simulations &rarr;</a>
-                    <small>MLB Predictions is a season contest. Playoff replays use historical results.</small>
-                </nav>
+
             </div>
             <div class="tta-wrap">
                 <div class="ts-hero-strip">
