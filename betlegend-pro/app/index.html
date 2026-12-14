@@ -4388,6 +4388,40 @@
         return fields;
     }
 
+    function reportNavigation(box, id) {
+        var buttons = Array.from($('libList').querySelectorAll('.lib-item:not([hidden]) [data-lib-id]'));
+        var index = buttons.findIndex(function (b) { return b.dataset.libId === String(id); });
+        if (index < 0) return;
+        var nav = document.createElement('nav');
+        nav.setAttribute('aria-label','Browse matching saved reports');
+        nav.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;scroll-margin-top:110px';
+        function action(label, run) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn';
+            b.style.minHeight = '44px';
+            b.textContent = label;
+            b.addEventListener('click',run);
+            nav.appendChild(b);
+            return b;
+        }
+        var back = action('Back to list',function () {
+            ++libSequence;
+            box.hidden = true;
+            box.textContent = '';
+            buttons[index].focus({preventScroll:true});
+            buttons[index].scrollIntoView({block:'center'});
+        });
+        if (index > 0) action('Newer',function () { openLibraryItem(buttons[index-1].dataset.libId); });
+        if (index+1 < buttons.length) action('Older',function () { openLibraryItem(buttons[index+1].dataset.libId); });
+        var position = document.createElement('span');
+        position.textContent = 'Report ' + (index+1) + ' of ' + buttons.length;
+        nav.appendChild(position);
+        box.prepend(nav);
+        back.focus({preventScroll:true});
+        nav.scrollIntoView({block:'start'});
+    }
+
     async function openLibraryItem(id) {
         var request = ++libSequence;
         var box = $('libDetail');
@@ -4425,12 +4459,13 @@
                 } else share(out.bust_rate, 'Bust rate');
                 share(out.avg_max_drawdown, 'Avg max drawdown');
                 [[out.bankroll_growth_pct ?? out.expected_roi, 'Bankroll growth'], [out.roi_on_turnover_pct, 'ROI per $ staked']].forEach(function(k) {
-                    if (Number.isFinite(k[0])) tiles.push([(k[0] > 0 ? '+' : '') + k[0].toFixed(1) + '%', k[1]]);
+                    if (Number.isFinite(k[0]) && k[0] >= -100) tiles.push([(k[0] > 0 ? '+' : '') + k[0].toFixed(1) + '%', k[1]]);
                 });
                 body = '<section class="rcard"><h2>' + esc(d.title || 'Simulation') + '</h2>' +
                     (fields ? '<p class="note-s">Starting balance $' + fmtInt(fields.simBank) + ' · ' + fields.simBets +
                         ' bets · ' + fields.simProb + '% assumed wins at ' + (fields.simOdds > 0 ? '+' : '') + esc(fields.simOdds) +
-                        ' · ' + (fields.simStrategy === 'flat' ? fields.simStake + '% of balance' : fields.simStrategy.replace('_',' ')) + '</p>' : '') +
+                        ' · ' + (fields.simStrategy === 'flat' ? fields.simStake + '% of balance' : fields.simStrategy.replace('_',' ')) + '</p>' :
+                        '<p class="note-s">The saved assumptions are incomplete or outside the current calculator limits. The original results are shown below.</p>') +
                     (tiles.length ? '<div class="kpis-lg">' + tiles.map(function (k) {
                         return '<div class="kpi-lg"><div class="kpi-v">' + esc(k[0]) + '</div><div class="kpi-l">' + esc(k[1]) + '</div></div>';
                     }).join('') + '</div>' : '<p>No usable figures were stored.</p>') +
@@ -4466,10 +4501,11 @@
                 syncStakeField(); updateEdgeNote();
                 $('simProb').focus();
             });
-            box.scrollIntoView({block:'start'});
+            reportNavigation(box,id);
         } catch (err) {
             if (request !== libSequence) return;
             box.innerHTML = '<div class="note is-err"><span>Could not open that saved item.</span></div>';
+            reportNavigation(box,id);
         }
     }
 
