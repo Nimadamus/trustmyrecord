@@ -51,6 +51,7 @@
     }
     club('Club',start);
     if (!season && !replay) club('Compare with',start==='TB'?'MIL':'TB');
+    const targets=new Map();
     let target;
     if (season) {
       const label=document.createElement('label');
@@ -78,6 +79,45 @@
         delta.textContent=Number.isInteger(v) && v>=0 && v<=162 ?
           v+'–'+(162-v)+' · '+signed(v-a.w)+' wins vs 2026. This estimate stays separate from your contest entry.' :
           'Enter a whole number from 0 to 162.';
+        if (Number.isInteger(v) && v>=0 && v<=162) {
+          targets.set(k,v);
+          const wins=t=>targets.get(t.espn_abbr) ?? t.w;
+          const rivals=teams.filter(t=>t.division===a.division).sort((x,y)=>wins(y)-wins(x)||x.name.localeCompare(y.name));
+          const title=document.createElement('h3');
+          title.textContent=a.division+' · win targets';
+          const table=document.createElement('table');
+          table.id='divisionTargets';
+          const head=table.createTHead().insertRow();
+          ['Club','2026 W','Target','Behind'].forEach(text=>{
+            const th=document.createElement('th');
+            th.scope='col';th.textContent=text;head.append(th);
+          });
+          const body=table.createTBody();
+          function action(text,run) {
+            const button=document.createElement('button');
+            button.type='button';button.textContent=text;
+            button.style.cssText='min-height:44px;padding:6px 10px;background:#162f48;color:#83e4cf;border:1px solid #477293;border-radius:8px;cursor:pointer';
+            button.onclick=run;
+            return button;
+          }
+          rivals.forEach(t=>{
+            const row=body.insertRow();
+            const edit=action(t.espn_abbr,()=>{
+              controls[0].sel.value=t.espn_abbr;
+              controls[0].sel.dispatchEvent(new Event('change'));
+              target.focus();target.select();
+            });
+            edit.setAttribute('aria-label','Edit '+t.name+' win target');
+            row.insertCell().append(edit);
+            [t.w,wins(t),wins(rivals[0])-wins(t)].forEach(n=>row.insertCell().textContent=n);
+            if (t===a) row.style.cssText='background:#21425b;color:white;font-weight:700';
+          });
+          const caption=document.createElement('p');
+          caption.textContent='Select a club to edit. Other clubs start at 2026 wins. Behind shows wins below the highest target. Ties stand. These independent targets do not account for the schedule or predict playoff odds.';
+          delta.append(title,table,caption,action('Reset all targets',()=>{
+            targets.clear();target.value=a.w;render();target.focus();
+          }));
+        }
       } else if (b) {
         delta.textContent=a===b?'Select two different clubs.':a.name+' vs '+b.name+' · '+signed(a.w-b.w)+' wins · '+signed(a.rs-a.ra-b.rs+b.ra)+' run differential gap';
       } else {
@@ -132,6 +172,25 @@
         limits.textContent='Archived TMR projections from 10,000 simulations per snapshot. The Division Series snapshot included eliminated clubs. The Wild Card archive counted 2,430 regular season games before the final count was revised to 2,429. Values retain the original rounding.';
         sources.append(limits);
         delta.append(title,table,sources);
+        const stages=data.archive.filter(s=>s.title);
+        const prices=document.createElement('details');
+        const priceLabel=document.createElement('summary');
+        priceLabel.textContent='Break-even American odds by round';
+        prices.append(priceLabel);
+        const explainer=document.createElement('p');
+        explainer.textContent='Approximate fair prices from rounded title probabilities. Positive prices show profit per 100 staked. Negative prices show the stake for 100 profit. No live offers. Endpoints and missing values are omitted.';
+        prices.append(explainer);
+        stages.forEach(s=>{
+          const line=document.createElement('p');
+          line.textContent=rounds[s.stage]+' · '+selected.map(t=>{
+            const raw=s.title[t.espn_abbr];
+            const prob=/^\d+(\.\d+)?%$/.test(raw) ? parseFloat(raw)/100 : NaN;
+            const odds=prob>0 && prob<1 ? (prob<=0.5?'+'+Math.round(100*(1-prob)/prob):'−'+Math.round(100*prob/(1-prob))) : '—';
+            return t.espn_abbr+' '+odds;
+          }).join(' · ');
+          prices.append(line);
+        });
+        delta.append(prices);
       }
       const nav=root.querySelector('nav');
       nav.replaceChildren();
@@ -143,7 +202,7 @@
       });
     }
     controls.forEach(({sel})=>sel.addEventListener('change',()=>{
-      if (target) target.value=byCode.get(sel.value).w;
+      if (target) target.value=targets.get(sel.value) ?? byCode.get(sel.value).w;
       render();
     }));
     render();
