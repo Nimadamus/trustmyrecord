@@ -8361,6 +8361,7 @@
         }
         var awayPitcher = awayPitcherPre;
         var homePitcher = homePitcherPre;
+        var beforeStarters = { away: awayRuns, home: homeRuns };
         // STARTER_RESIDUAL_20260827: one formulation or the other, never both.
         if (starterChannelsOff()) {
             // He pitches, he appears in the box score, he prices nothing.
@@ -8373,6 +8374,8 @@
             awayRuns = clamp(awayRuns + starterEraAdjustment(homePitcher), 1.8, 9.2);
             homeRuns = clamp(homeRuns + starterEraAdjustment(awayPitcher), 1.8, 9.2);
         }
+        // Capture what actually reached the run inputs, including any bounds.
+        var starterRunStep = { away: awayRuns - beforeStarters.away, home: homeRuns - beforeStarters.home };
         var parkFactor = parkRunFactor(home);
         if (parkFactor !== 1) {
             awayRuns = clamp(awayRuns * parkFactor, 1.8, 9.2);
@@ -8718,6 +8721,7 @@
             runPreventionEdge: edgeLabel('runPrevention', away, home),
             bullpenEdge: edgeLabel('bullpen', away, home),
             keyExplanation: reasonParts.join(' '),
+            starterRunStep: starterRunStep,
             awayPitcher: awayPitcher,
             homePitcher: homePitcher,
             // POSTSEASON_MODE_20261001 (additive): the series simulator replays
@@ -9684,6 +9688,19 @@
             ['Sportsbook odds', 'Not used / not invented'],
             ['Official records', 'Excluded from picks and records']
         ];
+        if (result && result.starterRunStep && result.awayPitcher && result.homePitcher) {
+            var step = result.starterRunStep;
+            function formatStep(n) {
+                if (Math.abs(n) < 0.005) return '0.00';
+                return (n > 0 ? '+' : '') + n.toFixed(2);
+            }
+            if (Number.isFinite(step.away) && Number.isFinite(step.home)) {
+                rows.splice(4, 0, ['Starter adjustment to opponent runs',
+                    result.homePitcher.name + ' vs ' + result.away.name + ' ' + formatStep(step.away) + ' / ' +
+                    result.awayPitcher.name + ' vs ' + result.home.name + ' ' + formatStep(step.home) +
+                    '. Before park, weather and game total adjustments. This is one input to the final score.']);
+            }
+        }
         container.innerHTML = rows.map(function (row) {
             return '<div><strong>' + escapeHtml(row[0]) + '</strong><span>' + escapeHtml(row[1]) + '</span></div>';
         }).join('');
