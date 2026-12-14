@@ -1361,6 +1361,7 @@
     if (ev) ev.preventDefault();
     if (!el('gameSport').value) { setGameMessage('Pick a sport first.', 'error'); return; }
     setGameMessage('');
+    var seq = gameState.seq = (gameState.seq || 0) + 1;
     el('gameRunBtn').disabled = true;
     el('gameFreshness').textContent = 'Running...';
     var tiles = ''; for (var i = 0; i < 6; i++) tiles += '<div class="metric skeleton" style="height:78px"></div>';
@@ -1371,7 +1372,7 @@
     } catch (e) {
       el('gameFreshness').textContent = '';
       el('gameResultsBody').innerHTML = '<p class="notice error">' + esc((e && e.message) || 'Game backtest failed.') + '</p>';
-    } finally { el('gameRunBtn').disabled = false; }
+    } finally { if (seq === gameState.seq) el('gameRunBtn').disabled = false; }
   }
 
   function gameCompareRow(label, m) {
@@ -1550,6 +1551,8 @@
       if (node) node.addEventListener('change', refreshSuggestedName);
     });
     el('resetBtn').addEventListener('click', function () {
+      state.btSeq = (state.btSeq || 0) + 1;
+      el('runBtn').disabled = false;
       el('modelBuilderForm').reset();
       renderMarketChips();
       setMessage('');
@@ -1616,6 +1619,8 @@
     if (gf) gf.addEventListener('submit', runGameBacktest);
     var grb = el('gameResetBtn');
     if (grb) grb.addEventListener('click', function () {
+      gameState.seq = (gameState.seq || 0) + 1;
+      el('gameRunBtn').disabled = false;
       el('gameForm').reset();
       setGameMessage('');
       if (state.emptyGameResults) {
@@ -1623,6 +1628,19 @@
         el('gameFreshness').textContent = '';
       }
     });
+  }
+
+  function transferableRange(source,league,kind) {
+    if (source.get('sport') !== league || source.get('market') !== kind || source.get('side') === 'against') return null;
+    var prefix = {moneyline:'price',spread:'line',total:'total'}[kind];
+    if (!prefix) return null;
+    var pair = ['Min','Max'].map(function (suffix) { return source.get(prefix+suffix) || ''; });
+    if (!pair.some(Boolean) || !pair.every(function (v) {
+      if (!v) return true;
+      if (!/^[+-]?[0-9]{1,6}(?:[.][05])?$/.test(v)) return false;
+      return kind === 'moneyline' ? Number.isInteger(+v) && Math.abs(+v)>=100 : kind !== 'total' || +v>=0;
+    }) || (pair[0] && pair[1] && +pair[0]>+pair[1])) return null;
+    return pair;
   }
 
   async function importResearch() {
@@ -1665,10 +1683,29 @@
         renderMarketChips();
         Array.from(document.querySelectorAll('#marketChips input')).forEach(function(c){c.checked = !c.disabled && c.value === market;});
         syncMarketState();
-        el('modelHomeAway').value = venue;
-        el('modelSide').value = /^(favorite|underdog)$/.test(q.get('situation')) ? q.get('situation') : 'any';
+        var kind = q.get('market'), against = source.get('side') === 'against';
+        var range = transferableRange(source,league,kind);
+        el('modelHomeAway').value = against || kind==='total' ? 'any' : venue;
+        el('modelSide').value = !against && kind!=='total' && /^(favorite|underdog)$/.test(q.get('situation')) ? q.get('situation') : 'any';
+        ['minOdds','maxOdds','minLine','maxLine','selectionContains'].forEach(function (key) { el(key).value=''; });
+        if (range) {
+          var field = kind === 'moneyline' ? 'Odds' : 'Line';
+          ['min','max'].forEach(function (key,i) {
+            el(key+field).value = range[i] === '' ? '' : String(Number(range[i]));
+          });
+        }
+        state.btSeq = (state.btSeq || 0)+1;
+        state.lastDescribe = '';
+        el('runBtn').disabled = false;
+        el('resultsBody').innerHTML = state.emptyResults || '';
+        el('resultFreshness').textContent = '';
         refreshSuggestedName();
-        notice.textContent = 'Now using posted picks. League, market, venue and supported favorite or underdog conditions transferred. Team, date and other game filters do not carry over. Review before tracking.';
+        notice.textContent = 'Posted picks · '+describeFilters(filtersFromForm())+'. '+
+          (range ? 'Range applies to posted prices or lines. ' : '')+
+          'Team, season window and game history stay in Trend Spotter. '+
+          (against ? 'Opponent-side filters were not transferred. ' : '')+
+          (kind==='total' ? 'Includes both Over and Under picks. ' : '');
+        if (back) notice.appendChild(back);
       });
       notice.appendChild(button);
     }
