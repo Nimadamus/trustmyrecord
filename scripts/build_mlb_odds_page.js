@@ -428,7 +428,7 @@ ${H.NAV_RESERVE}
     <p id="lsimStamp">${done ? `Final ${inp.season} results from MLB, read ${esc(H.ptDate(inp.generated_at, true))}: all ${inp.schedule.length.toLocaleString('en-US')} regular season games and every postseason series.` : UI.stamp(result, inp)}</p>
   </section>
 
-  ${done && Number(inp.season) === 2026 ? '<section id="mlbHistory26" data-mode="results" aria-label="2026 MLB research"></section><script defer src="/static/js/mlb-history26.js?v=c2effdbcadaf"></script>' : ''}
+  ${done && Number(inp.season) === 2026 ? '<section id="mlbHistory26" data-mode="results" aria-label="2026 MLB research"></section><script defer src="/static/js/mlb-history26.js?v=e82983475ffa"></script>' : ''}
   <section class="panel"><h2>${inp.season}${done ? ' postseason outcomes' : ' World Series and playoff odds'}</h2>
   <div id="lsimOdds">${done ? settledOddsHtml(UI.oddsTable(result)) : UI.oddsTable(result)}</div></section>
 

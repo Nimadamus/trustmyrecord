@@ -30,6 +30,16 @@
         series.length !== 11 || teams.reduce((n,t)=>n+t.w,0)!==2429) throw Error();
     const byCode = new Map(teams.map(t=>[t.espn_abbr,t]));
     const rounds = {F:'Wild Card', D:'Division Series', L:'League Championship', W:'World Series'};
+    const snapshots = (Array.isArray(data.archive) ? data.archive : []).map(snap=>{
+      const cutoff=Date.parse(snap.cutoff);
+      const valid=Number.isFinite(cutoff) && Number.isSafeInteger(snap.committed) &&
+        snap.committed>0 && snap.committed*1000<cutoff && snap.stage!=='D';
+      return valid ? snap : {...snap,title:null};
+    });
+    function priceAt(snap,code) {
+      const raw=snap.title && snap.title[code];
+      return typeof raw==='string' && /^\d+(\.\d+)?%$/.test(raw) && parseFloat(raw)<=100 ? raw : null;
+    }
     const query = new URLSearchParams(location.search).get('club26');
     const start = byCode.has(query) ? query : series.find(s=>s.round==='W').a;
     root.innerHTML = '<details' + (replay ? '' : ' open') + '><summary>' +
@@ -82,6 +92,16 @@
         if (Number.isInteger(v) && v>=0 && v<=162) {
           targets.set(k,v);
           const wins=t=>targets.get(t.espn_abbr) ?? t.w;
+          const budget=document.createElement('p');
+          budget.id='winBudget';
+          const games=teams.length*162/2;
+          const sum=teams.reduce((total,t)=>total+wins(t),0);
+          const gap=sum-games;
+          budget.textContent='League check · '+sum.toLocaleString()+' target wins across '+games.toLocaleString()+
+            ' games if every club plays 162. '+(gap===0?'Totals balance. Individual matchups can still conflict.':
+            (gap>0?'Remove ':'Add ')+Math.abs(gap)+' win'+(Math.abs(gap)===1?'':'s')+' across the league to balance the targets.')+
+            ' Unedited clubs use 2026 wins. The 2026 schedule finished one game short of this total.';
+          delta.append(budget);
           const rivals=teams.filter(t=>t.division===a.division).sort((x,y)=>wins(y)-wins(x)||x.name.localeCompare(y.name));
           const title=document.createElement('h3');
           title.textContent=a.division+' · win targets';
@@ -128,10 +148,18 @@
           const other=s.a===k?s.b:s.a;
           const row=document.createElement('div');
           row.textContent=rounds[s.round]+' vs '+byCode.get(other).name+' · '+(s.wins[k]>s.wins[other]?'W ':'L ')+s.wins[k]+'–'+s.wins[other];
+          const archive=snapshots.find(x=>x.stage===s.round);
+          if (archive) {
+            const chance=priceAt(archive,k);
+            const note=document.createElement('p');
+            note.textContent=chance?'Pre-round World Series chance '+chance+' · '+archive.read+
+              '. This was the chance to win the title, not this series.':'Pre-round title estimate unavailable for this field.';
+            row.append(note);
+          }
           delta.append(row);
         });
       }
-      if (mode === 'results' && Array.isArray(data.archive)) {
+      if (mode === 'results' && snapshots.length && a!==b) {
         const title=document.createElement('h3');
         title.textContent='World Series title chance before each round';
         const table=document.createElement('table');
@@ -147,19 +175,23 @@
         const summary=document.createElement('summary');
         summary.textContent='Forecast dates and limitations';
         sources.append(summary);
-        data.archive.forEach(snap=>{
+        snapshots.forEach(snap=>{
           const tr=body.insertRow();
           tr.insertCell().textContent=rounds[snap.stage];
           if (!snap.title) {
             const cell=tr.insertCell();
             cell.colSpan=2;
-            cell.textContent='Stale field excluded';
+            cell.textContent=snap.stage==='D'?'Stale field excluded':'Unverified cutoff excluded';
           } else {
-            selected.forEach(t=>{tr.insertCell().textContent=snap.title[t.espn_abbr] || 'Unavailable';});
+            selected.forEach(t=>{tr.insertCell().textContent=priceAt(snap,t.espn_abbr) || 'Unavailable';});
           }
           const note=document.createElement('p');
           note.textContent=rounds[snap.stage]+' · '+snap.read+'.';
           sources.append(note);
+          if (snap.title && snap.revision && /^[a-f0-9]{40}$/.test(snap.revision)) {
+            note.append(' Source revision '+snap.revision.slice(0,10)+' · recorded '+new Date(snap.committed*1000).toISOString()+
+              ' · round cutoff '+snap.cutoff+'.');
+          }
         });
         const actual=body.insertRow();
         actual.insertCell().textContent='Actual finish';
@@ -172,7 +204,7 @@
         limits.textContent='Archived TMR projections from 10,000 simulations per snapshot. The Division Series snapshot included eliminated clubs. The Wild Card archive counted 2,430 regular season games before the final count was revised to 2,429. Values retain the original rounding.';
         sources.append(limits);
         delta.append(title,table,sources);
-        const stages=data.archive.filter(s=>s.title);
+        const stages=snapshots.filter(s=>s.title);
         const prices=document.createElement('details');
         const priceLabel=document.createElement('summary');
         priceLabel.textContent='Break-even American odds by round';
@@ -183,7 +215,7 @@
         stages.forEach(s=>{
           const line=document.createElement('p');
           line.textContent=rounds[s.stage]+' · '+selected.map(t=>{
-            const raw=s.title[t.espn_abbr];
+            const raw=priceAt(s,t.espn_abbr);
             const prob=/^\d+(\.\d+)?%$/.test(raw) ? parseFloat(raw)/100 : NaN;
             const odds=prob>0 && prob<1 ? (prob<=0.5?'+'+Math.round(100*(1-prob)/prob):'−'+Math.round(100*prob/(1-prob))) : '—';
             return t.espn_abbr+' '+odds;
