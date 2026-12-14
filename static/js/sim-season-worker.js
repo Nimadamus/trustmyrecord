@@ -8,7 +8,7 @@ self.onmessage = function (e) {
   try {
     var result;
     if (m.kind === 'nfl') {
-      if (!self.TMRNflSeason) importScripts('/static/js/nfl-playoff-engine.js?v=25eba966d9fd', '/static/js/nfl-season-project.js?v=2551d1b33240');
+      if (!self.TMRNflSeason) importScripts('/static/js/nfl-playoff-engine.js?v=25eba966d9fd', '/static/js/nfl-season-project.js?v=80df9cda4d25');
       result = self.TMRNflSeason.project(m.inputs, m.n, m.seed, m.opts || {});
     } else {
       if (!self.TMRLeagueSeason) importScripts('/static/js/league-season-engine.js?v=61a061a40ad8');
