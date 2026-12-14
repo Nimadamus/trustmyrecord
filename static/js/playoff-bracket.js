@@ -453,6 +453,21 @@
        reader has a bracket of his own (at least one pick); before that it would
        share the empty projection. */
     var shareBtn = el.querySelector('[data-pb="share"]');
+    var past = [], future = [];
+    function addControl(act,text) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pb-js'; b.textContent = text;
+      b.setAttribute('data-pb',act); b.style.minHeight='44px';
+      if (shareBtn) shareBtn.parentNode.insertBefore(b,shareBtn);
+      return b;
+    }
+    var undo = addControl('undo','Undo'), redo = addControl('redo','Redo');
+    function snapshot() { return clone({state:state,sources:sources,changed:changed}); }
+    function remember() {
+      past.push(snapshot());
+      if (past.length>50) past.shift();
+      future.length=0;
+    }
     function syncShare() {
       if (!shareBtn) return;
       var n = Object.keys(state.picks || {}).length;
@@ -460,6 +475,7 @@
       shareBtn.title = n ? '' : 'Pick at least one winner to share your bracket';
     }
     function paint() {
+      undo.disabled = !past.length; redo.disabled = !future.length;
       syncShare();
       board.innerHTML = render(cfg, state);
       annotate();
@@ -470,6 +486,7 @@
       var t = e.target.closest ? e.target.closest('button.pb-t') : null;
       if (!t) return;
       var id = t.getAttribute('data-m'), team = t.getAttribute('data-t');
+      remember();
       sources[id] = 'personal';
       changed = Object.create(null);
       state.picks[id] = team;
@@ -483,13 +500,30 @@
       var btn = e.target.closest ? e.target.closest('[data-pb]') : null;
       if (!btn) return;
       var act = btn.getAttribute('data-pb');
+      if (act === 'undo' || act === 'redo') {
+        var from = act==='undo'?past:future, to = act==='undo'?future:past;
+        if (!from.length) return;
+        to.push(snapshot());
+        var restored=from.pop();
+        state=restored.state; sources=restored.sources; changed=restored.changed;
+        store(); paint(); say(act==='undo'?'Last change undone.':'Change restored.');
+        return;
+      }
+      if (['clear','reset','sim','fav'].indexOf(act)>=0) remember();
       if (act === 'clear' || act === 'reset') {
         sources = Object.create(null);
         changed = Object.create(null);
       }
-      if ((act === 'sim' || act === 'fav') && Object.keys(state.picks).every(function (id) { return sources[id] === 'initial'; })) {
-        state.picks = {};
-        sources = Object.create(null);
+      if (act === 'sim' || act === 'fav') {
+        // Retain defaults only when a reader's later round depends on them.
+        var fixed = Object.keys(state.picks).filter(function (id) { return sources[id] !== 'initial'; });
+        Object.keys(state.picks).forEach(function (id) {
+          if (sources[id] !== 'initial') return;
+          var candidate = clone(state);
+          delete candidate.picks[id];
+          candidate = prune(cfg,candidate);
+          if (fixed.every(function (k) { return candidate.picks[k] === state.picks[k]; })) state = candidate;
+        });
       }
       var previous = state.picks;
       if (act === 'fav') { state = fill(cfg, state, 'fav'); say('Every open matchup filled with the model favorite.'); }
@@ -546,6 +580,7 @@
         if (!ok) { say('That club plays in another division. Pick it as a wild card instead.'); paint(); return; }
         reorderNhl(cfg, seeds);
       }
+      remember();
       updateSeeds(seeds);
       store(); paint(); say('Seeds updated. Picks that no longer fit were cleared.');
     });
@@ -555,6 +590,7 @@
     el.addEventListener('tmr:bracket-seeds', function (e) {
       var seeds = e.detail && e.detail.seeds;
       if (!validSeeds(cfg, seeds)) return;
+      past.length = future.length = 0;
       updateSeeds(clone(seeds));
       store(); paint(); say(e.detail.message || 'Seeds updated.');
     });
