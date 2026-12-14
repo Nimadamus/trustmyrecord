@@ -7,7 +7,7 @@
   const signed = (n, suffix) => Number.isFinite(n) ? (n > 0 ? '+' : '') + n.toFixed(suffix === '%' ? 1 : 2) + suffix : '—';
   const tone = n => n < 0 ? 'down' : n > 0 ? 'up' : '';
   const stamp = t => Number.isFinite(Date.parse(t)) ? new Date(t).toLocaleString('en-US', {
-    month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZone:'America/Los_Angeles', timeZoneName:'short'
+    year:'numeric', month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZone:'America/Los_Angeles', timeZoneName:'short'
   }) : 'unavailable';
   function el(tag, value, cls) {
     const node = document.createElement(tag);
@@ -183,9 +183,8 @@
     } catch {
       $('metric').disabled = true;
       $('posts').textContent = $('monitored').textContent = '—';
-      $('activity').textContent = $('mix').textContent = $('clock').textContent = '';
+      $('activity').textContent = $('clock').textContent = '';
       $('coverage').textContent = 'Monitoring totals are temporarily unavailable.';
-      $('pending').textContent = 'Pro';
       retry($('sources'),'Source feed unavailable.',stats);
     }
   }
@@ -205,19 +204,46 @@
       retry(box,'Board summary unavailable.',boardSummary);
     }
   }
+  function windowMetrics(p) {
+    if (!count(p?.picks) || ![p.w,p.l,p.p].every(count) || p.w+p.l+p.p!==p.picks) return null;
+    const decisions=p.w+p.l;
+    const priced=[p.risked,p.at_posted_price,p.at_reference_price,p.graded_without_price].every(count) &&
+      p.at_posted_price+p.at_reference_price===p.risked && p.graded_without_price+p.risked===p.picks;
+    const roi=priced && p.risked && Number.isFinite(p.units) && p.units>=-p.risked ? p.units*100/p.risked : null;
+    const valid=roi!==null && Number.isFinite(p.roi_pct) && Math.abs(p.roi_pct-roi)<=0.005001+0.5/p.risked;
+    return {decisions,priced,valid,rate:decisions ? (100*p.w/decisions).toFixed(1)+'%' : 'Unavailable'};
+  }
   let perfTimer;
   async function performanceReport(attempt = 0) {
     clearTimeout(perfTimer);
     const out = $('performance');
     try {
       const d = await read(api+'performance');
-      if (!Number.isFinite(Date.parse(d.verified_at))) throw new Error('Unverified');
-      const lines = [el('b','Verified performance · Accounts with 25+ prior graded picks')];
-      for (const [label,p] of [['Last 30 days',d.last_30_days],['Since tracking began',d.since_tracking]]) {
-        if (!count(p?.picks) || ![p.w,p.l,p.p].every(count) || p.w+p.l+p.p !== p.picks) throw new Error('Incomplete');
-        lines.push(el('div',label+' · '+fmt(p.picks)+' picks · '+[p.w,p.l,p.p].join('–')+' W-L-P · '+signed(p.units,'u')+' · '+signed(p.roi_pct,'%')+' ROI · '+(Number.isFinite(p.win_pct) ? p.win_pct.toFixed(1)+'% win rate' : 'win rate unavailable')));
+      if (!Number.isFinite(Date.parse(d.verified_at)) || Date.parse(d.verified_at)>Date.now()) throw new Error('Unverified');
+      const lines = [el('b',(d.stale?'Last verified performance':'Verified performance')+' · Accounts with 25+ prior graded picks')];
+      for (const [label,key] of [['Last 30 days','last_30_days'],['Since tracking began','since_tracking']]) {
+        const p=d[key], window=d.windows?.[key], m=windowMetrics(p);
+        if (!m) throw new Error('Incomplete');
+        const summary=el('div');
+        summary.style.cssText='margin:12px 0;padding:12px;border:1px solid #64748b;border-radius:10px;overflow-wrap:anywhere';
+        summary.append(el('strong',label+' · '+fmt(p.picks)+' graded'));
+        summary.append(el('div',[p.w,p.l,p.p].join('–')+' W–L–P · '+m.rate+' win rate on '+fmt(m.decisions)+' decisions'));
+        summary.append(el('div',m.valid ? signed(p.units,'u')+' · '+signed(p.roi_pct,'%')+' ROI on '+fmt(p.risked)+' units risked' :
+          'Units and ROI unavailable until price totals reconcile.',m.valid?tone(p.units):''));
+        if (m.priced) {
+          const detail=el('details');
+          detail.append(el('summary','Price coverage · '+fmt(p.risked)+' of '+fmt(p.picks)));
+          detail.append(el('p',fmt(p.at_posted_price)+' at the posted price · '+fmt(p.at_reference_price)+' at a TMR reference price · '+
+            fmt(p.graded_without_price)+' without prices. Unpriced grades count toward the record only. Each priced pick risks one unit.'));
+          if (count(p.excluded_price_check)) detail.append(el('p','Outside this sample · '+fmt(p.excluded_price_check)+' excluded by price checks.'));
+          summary.append(detail);
+        }
+        if (Date.parse(window?.from)<Date.parse(window?.to) && Date.parse(window.to)<=Date.now()) {
+          summary.append(el('small',stamp(window.from)+' through '+stamp(window.to)));
+        }
+        lines.push(summary);
       }
-      lines.push(el('small',(d.stale ? 'Update delayed. Last verified ' : 'Verified ')+stamp(d.verified_at)+'. Settled picks only. Price checks apply.'));
+      lines.push(el('small',(d.stale ? 'Update delayed. Last verified ' : 'Verified ')+stamp(d.verified_at)+'. Settled picks only.'));
       out.replaceChildren(...lines);
     } catch (err) {
       const msg = 'Verified performance report temporarily unavailable.';
