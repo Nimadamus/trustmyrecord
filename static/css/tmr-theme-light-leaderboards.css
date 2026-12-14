@@ -84,5 +84,3 @@ html[data-tmr-theme="light"] body.tmr-ds--dark .tmrlh-home-mark:not(.ds-nav *,.d
 html[data-tmr-theme="light"] #leaderboardWrap tbody tr:not(.ds-nav *,.ds-footer *,.tmrlh-footer *,.hero *){border:1px solid var(--line,#D2DEEA) !important}
 html[data-tmr-theme="light"] #leaderboardWrap tbody td:nth-child(n+3):nth-child(-n+7):not(.ds-nav *,.ds-footer *,.tmrlh-footer *,.hero *){background:var(--lb-card-stat,rgba(7,24,42,0.01)) !important}
 }
-html[data-tmr-theme="light"][data-tmr-theme="light"] body.tmr-site-shell table td.pos:not(.ds-nav *,.ds-footer *,.tmrlh-footer *,.hero *),html[data-tmr-theme="light"][data-tmr-theme="light"] body #leaderboardWrap #leaderboardBody tr td.pos:not(.ds-nav *,.ds-footer *,.tmrlh-footer *,.hero *){color:#0A8B4E !important}
-html[data-tmr-theme="light"][data-tmr-theme="light"] body.tmr-site-shell table td.neg:not(.ds-nav *,.ds-footer *,.tmrlh-footer *,.hero *){color:#BC372E !important}
