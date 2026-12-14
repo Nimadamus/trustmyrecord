@@ -4344,13 +4344,24 @@
         }
         if (!(window.api && window.api.isLoggedIn())) {
             $('authGate').hidden = false;
-            if (!EMBED && (trendPending || location.hash === '#sim')) {
+            var destination = location.hash.slice(1);
+            if (!EMBED && (trendPending || Object.prototype.hasOwnProperty.call(TOOL_PANEL,destination))) {
                 var gate = $('authGate');
                 gate.querySelector('a[href^="/login/"]').href = '/login/?next=' + encodeURIComponent('/betlegend-pro/app/' + location.search + location.hash);
                 gate.querySelector('h3').textContent = trendPending ? 'Sign in to research this matchup' : 'Sign in to use the Bankroll Simulator';
                 gate.querySelector('p').textContent = trendPending
                     ? 'Your league and matching team selections will be carried into the matchup form. Review all other conditions before running a report.'
                     : 'Compare staking strategies and inspect drawdowns. For example, a 20% decline takes a 10,000 balance to 8,000. A 25% gain would restore it. This arithmetic example is independent of any simulation.';
+                var prompts = {
+                    library:['Sign in to open My Reports','Find previous reports and simulations by date, title or type. Opening a saved result uses no report credits.'],
+                    trends:['Sign in to use Team Trends','Choose a team and a supported situation to check its historical sample.'],
+                    ask:['Sign in to Ask BetLegend','Review your question and available allowance before submitting.'],
+                    matchup:['Sign in to research a matchup','Choose both teams and check the historical coverage before submitting.']
+                };
+                if (!trendPending && prompts[destination]) {
+                    gate.querySelector('h3').textContent = prompts[destination][0];
+                    gate.querySelector('p').textContent = prompts[destination][1];
+                }
             }
             $('topbarRight').hidden = true;
             try {
