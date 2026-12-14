@@ -27,6 +27,17 @@
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-tools-aplus.css?v=cf8fddf82199">
+<style>
+body.tta .tta-direct{transform:none;display:grid;gap:9px;width:100%;box-sizing:border-box;color:#ecf5ff}
+.tta-direct strong{font:800 20px/1.25 Inter,sans-serif;margin-bottom:6px}
+.tta-direct div{display:grid;grid-template-columns:42px 1fr 1.55fr 1.2fr;align-items:center;gap:5px}
+.tta-direct b{color:#81d6ff;font-size:14px}
+body.tta .tta-direct a{display:grid;place-items:center;min-height:46px;background:#132849;border:1px solid #396088;border-radius:9px;color:white;font:700 13px/1.3 Inter,sans-serif;text-decoration:none}
+body.tta .tta-direct>a{color:#ffda76}
+body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px solid #73dbff;outline-offset:1px}
+.tta-direct small{font-size:13px;line-height:1.5;color:#b5cbe4}
+@media(max-width:420px){body.tta .tta-direct{padding:10px}.tta-direct div{grid-template-columns:32px 1fr 1.65fr 1.18fr;gap:3px}body.tta .tta-direct a,.tta-direct b{font-size:12px}}
+</style>
 </head>
 <body class="tmr-ds tmr-ds--dark tmr-site-shell tta">
     <main class="tools-shell">
@@ -53,22 +64,15 @@
                         <a href="#research">Research &amp; Handicapping</a>
                     </nav>
                 </div>
-                <div class="tta-console" aria-hidden="true">
-                    <div class="tta-con-top"><b>Game simulation</b><span>Illustrative example</span></div>
-                    <div class="tta-con-score">
-                        <div class="tta-team"><i class="tta-logo a"></i><span>Away</span><strong>4.6</strong></div>
-                        <div class="tta-vs">Projected<br>final</div>
-                        <div class="tta-team r"><strong>5.3</strong><span>Home</span><i class="tta-logo h"></i></div>
-                    </div>
-                    <div class="tta-con-prob"><span>Win probability</span><div class="tta-probbar"><b style="width:44%"></b><em style="width:56%"></em></div><div class="tta-problbl"><span>44%</span><span>56%</span></div></div>
-                    <div class="tta-con-box">
-                        <div class="tta-con-k">Box score</div>
-                        <div class="tta-row"><i></i><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
-                        <div class="tta-row"><i></i><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
-                        <div class="tta-row"><i></i><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
-                    </div>
-                    <div class="tta-con-tags"><span>MLB</span><span>NFL</span><span>NBA</span><span>NHL</span></div>
-                </div>
+                <nav class="tta-console tta-direct" aria-label="Open a simulator">
+                    <strong>Choose a league and format</strong>
+                    <div><b>NBA</b><a href="/nba-simulator/" aria-label="NBA Game">Game</a><a href="/nba-season-simulator/" aria-label="NBA Season">Season</a><a href="/nba-playoff-simulator/" aria-label="NBA Playoffs">Playoffs</a></div>
+                    <div><b>NFL</b><a href="/nfl-simulator/" aria-label="NFL Game">Game</a><a href="/nfl-season-simulator/" aria-label="NFL Season">Season</a><a href="/nfl-playoff-simulator/" aria-label="NFL Playoffs">Playoffs</a></div>
+                    <div><b>NHL</b><a href="/nhl-simulator/" aria-label="NHL Game">Game</a><a href="/nhl-season-simulator/" aria-label="NHL Season">Season</a><a href="/nhl-playoff-simulator/" aria-label="NHL Playoffs">Playoffs</a></div>
+                    <div><b>MLB</b><a href="/mlb-simulator/" aria-label="MLB Game">Game</a><a href="/mlb-season-simulator/" aria-label="MLB Predictions">Predictions</a><a href="/mlb-playoff-simulator/" aria-label="MLB Playoffs">Playoffs</a></div>
+                    <a href="/sports-simulators/today/">Today's simulations &rarr;</a>
+                    <small>MLB Predictions is a season contest. Playoff replays use historical results.</small>
+                </nav>
             </div>
             <div class="tta-wrap">
                 <div class="ts-hero-strip">
@@ -103,7 +107,7 @@
             <div class="ts-sec-head">
                 <span class="ts-kicker">Featured</span>
                 <h2 id="ts-featured-h">Start Here</h2>
-                <p>The three products most people come for. Everything else on this page supports them.</p>
+                <p>Compare game projections, investigate historical results or track a rule going forward.</p>
             </div>
             <div class="ts-featured">
 
@@ -119,7 +123,7 @@
                             <h3>Sports Simulators</h3>
                         </div>
                     </div>
-                    <p>The whole simulation suite in one place: what each engine models and how each one scored out of sample.</p>
+                    <p>Explore the four game engines and their evaluation methods. Historical replays and pregame forecasts are measured separately.</p>
                     <ul class="ts-facts">
                         <li>MLB</li><li>NFL</li><li>NBA</li><li>NHL</li><li>Full box scores</li>
                     </ul>
@@ -143,7 +147,7 @@
                     <ul class="ts-facts">
                         <li>Straight up</li><li>Against the spread</li><li>Over/under</li>
                     </ul>
-                    <p class="ts-price">One free report a day &middot; 5 TMR Coin each after that, or unlimited on a plan</p>
+                    <p class="ts-price" id="blpAccess">One daily free report shared across tools. Check your next report cost before submitting.</p>
                     <p class="ts-balance" id="betlegendProBalance" hidden>Your balance: <strong id="betlegendProBalanceValue">&mdash;</strong> TMR Coin</p>
                     <div class="ts-feat-spacer" aria-hidden="true"></div>
                     <a class="ts-btn ts-btn-p" href="/betlegend-pro/">Open BetLegend Pro</a>
@@ -282,7 +286,7 @@
 <a class="ts-card" href="/nhl-simulator/">
 <span class="ts-chip is-game" aria-hidden="true">Game</span>
 <h3>NHL Simulator</h3>
-<p>Shift by shift with current lines, the starting goaltender, special teams and empty net.</p>
+<p>Review the selected goalie and projected lines before comparing shots, saves and goals.</p>
 <span class="ts-go">Open simulator <i aria-hidden="true">&rarr;</i></span>
 </a>
 
@@ -418,7 +422,22 @@
     if (!el || !valueEl) return;
     if (!window.api || !window.api.isLoggedIn || !window.api.isLoggedIn()) return;
     window.api.getBetLegendProStatus().then(function (status) {
-        if (!status || typeof status.balance !== 'number') return;
+        if (!status) return;
+        var access = document.getElementById('blpAccess');
+        if (status.access && status.access.entitled === true) {
+            access.textContent = 'Reports included with your current access.';
+            return;
+        }
+        if (status.isFrozen || status.eligible === false) {
+            access.textContent = 'Reports unavailable for this account. Open BetLegend Pro for details.';
+            return;
+        }
+        if (status.eligible === true && status.access && status.access.entitled === false) {
+            if (status.freeAvailable === true) access.textContent = 'Your daily free report is available across all report types.';
+            else if (status.freeAvailable === false && Number.isFinite(status.cost) && status.cost > 0)
+                access.textContent = 'Daily free report used. Next report costs ' + status.cost + ' TMR Coin.';
+        }
+        if (typeof status.balance !== 'number' || !Number.isFinite(status.balance)) return;
         valueEl.textContent = status.balance.toLocaleString('en-US');
         el.hidden = false;
     }).catch(function () { /* card still works without a balance preview */ });
