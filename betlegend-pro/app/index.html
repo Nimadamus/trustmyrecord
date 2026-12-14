@@ -3832,18 +3832,22 @@
         // at the mode to avoid underflow with up to 1,000 bets.
         var win = Math.log1p(fraction * profit), loss = Math.log1p(-fraction);
         var needed = Math.floor(-bets * loss / (win - loss) + 1e-12) + 1;
+        var mass = new Float64Array(bets + 1);
         var mode = Math.floor((bets+1)*p), total = 1, ahead = mode >= needed ? 1 : 0;
-        var i, weight = 1;
-        for (i=mode; i>0; i--) {
-            weight *= i/(bets-i+1) * ((1-p)/p);
-            total += weight;
-            if (i-1 >= needed) ahead += weight;
+        mass[mode] = 1;
+        for (var i=mode; i>0; i--) {
+            mass[i-1] = mass[i] * i/(bets-i+1) * ((1-p)/p);
         }
-        weight = 1;
         for (i=mode; i<bets; i++) {
-            weight *= (bets-i)/(i+1) * (p/(1-p));
-            total += weight;
-            if (i+1 >= needed) ahead += weight;
+            mass[i+1] = mass[i] * (bets-i)/(i+1) * (p/(1-p));
+        }
+        var half = 0;
+        for (i=0; i<=bets; i++) {
+            if (i !== mode) {
+                total += mass[i];
+                if (i >= needed) ahead += mass[i];
+            }
+            if (i*win + (bets-i)*loss <= -Math.LN2 + 1e-12) half += mass[i];
         }
         var chance = 100 * ahead / total;
         var label = chance < 0.005 ? '<0.01%' : chance >= 99.995 ? '>99.99%' : chance.toFixed(2)+'%';
@@ -3854,6 +3858,34 @@
         finish.appendChild(document.createTextNode(' · Minimum wins needed are ' + needed + ' of ' + bets +
             '. This binomial calculation assumes independent bets, unchanged odds and the same fraction of your balance each time. It depends on your assumed win rate.'));
         preview.appendChild(finish);
+        var range = document.createElement('div');
+        range.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:6px;margin:10px 0';
+        var cumulative = mass[0], wins = 0;
+        [10,50,90].forEach(function (q) {
+            while (wins < bets && cumulative/total + 1e-14 < q/100) cumulative += mass[++wins];
+            var logBalance = wins*win + (bets-wins)*loss;
+            var value = 100*Math.expm1(logBalance);
+            var cell = document.createElement('div');
+            cell.style.cssText = 'background:rgba(128,150,180,.12);padding:8px;border-radius:8px';
+            cell.textContent = q === 50 ? 'Median' : q + 'th percentile';
+            var result = document.createElement('strong');
+            result.style.display = 'block';
+            result.textContent = value <= -99.995 ? 'Loss >99.99%' :
+                value >= 1e6 ? 'Gain ≥1M%' : (value > 0.005 ? '+' : '') + (Math.abs(value)<0.005 ? 0 : value).toFixed(2) + '%';
+            cell.appendChild(result);
+            range.appendChild(cell);
+        });
+        var risk = document.createElement('span');
+        var pct = 100*half/total;
+        risk.textContent = 'Chance of ending with half your starting balance or less is ' +
+            (bets*loss > -Math.LN2 + 1e-12 ? '0%' : pct < 0.005 ? '<0.01%' : pct >= 99.995 ? '>99.99%' : pct.toFixed(2)+'%') +
+            '. Losses along the way can be larger.';
+        var title = document.createElement('strong');
+        title.textContent = 'Final return after ' + bets + (bets === 1 ? ' bet' : ' bets');
+        preview.appendChild(title);
+        preview.appendChild(range);
+        preview.appendChild(risk);
+
     }
     ['simProb','simOdds','simStrategy','simStake','simBets'].forEach(function (id) {
         $(id).addEventListener(id === 'simStrategy' ? 'change' : 'input', updateEdgeNote);
