@@ -23,7 +23,7 @@
      * a fixture links to its permanent research page ONLY if that page already
        exists. The hrefs are harvested from the baked table, so a fixture the
        bake has not seen yet is plain text rather than a link into a 404.
-     * a failed or slow feed changes nothing. The baked board stays on screen. */
+     * hide unverified prices until the board can be checked again. */
 (function () {
     "use strict";
 
@@ -54,7 +54,8 @@
        the live layer takes over: +150, -180, +3.5, o44.5. */
     function odds(v) {
         if (v == null || v === "") return null;
-        var n = Math.round(Number(v));
+        var n = Number(v);
+        if (!Number.isInteger(n) || Math.abs(n)<100) return null;
         if (!isFinite(n)) return null;
         return n > 0 ? "+" + n : String(n);
     }
@@ -70,7 +71,7 @@
         var d = new Date(iso);
         if (isNaN(d.getTime())) return "TBD";
         try {
-            return d.toLocaleTimeString("en-US", {
+            return d.toLocaleString("en-US", {month:"short",day:"numeric",
                 timeZone: "America/New_York", hour: "numeric", minute: "2-digit"
             });
         } catch (err) {
@@ -95,6 +96,10 @@
         (g.bookmakers || []).forEach(function (b) {
             (b.markets || []).forEach(function (mk) {
                 var outcomes = mk.outcomes || [];
+                if (!Array.isArray(outcomes) || !outcomes.length) return;
+                if ((mk.key==='spreads' || mk.key==='h2h') && outcomes.some(function(o){
+                    return o.name!==g.home_team && o.name!==g.away_team && o.name!=='Draw' && o.name!=='Tie';
+                })) return;
                 if (mk.key === "h2h" && !out.h2h) {
                     out.h2h = {};
                     outcomes.forEach(function (o) { out.h2h[o.name] = o.price; });
@@ -122,12 +127,12 @@
                 + esc(home) + " " + esc(odds(mk.h2h[home]) || "not priced");
         }
         var sp = "not priced";
-        if (mk.spread && mk.spread[home] && mk.spread[home][0] != null) {
+        if (mk.spread && mk.spread[home] && line(mk.spread[home][0]) !== null && odds(mk.spread[home][1])) {
             sp = esc(home) + " " + esc(line(mk.spread[home][0]))
                 + " (" + esc(odds(mk.spread[home][1]) || "not priced") + ")";
         }
         var tot = "not priced";
-        if (mk.total && mk.total.point != null) {
+        if (mk.total && Number(mk.total.point)>0 && Number.isFinite(Number(mk.total.point)) && odds(mk.total.price)) {
             tot = "o" + esc(String(Number(mk.total.point)))
                 + " (" + esc(odds(mk.total.price) || "not priced") + ")";
         }
@@ -136,6 +141,11 @@
 
     var table = null, tbody = null, lede = null, stamp = null, hrefs = {};
 
+    function fixtureKey(g) {
+        var id = String(g.id || '');
+        var suffix = id.match(/(?:^|_)([0-9]+)$/);
+        return suffix ? key(g.away_team,g.home_team)+'#'+suffix[1] : null;
+    }
     function key(away, home) {
         return (String(away) + "@" + String(home)).toLowerCase().replace(/\s+/g, " ").trim();
     }
@@ -148,7 +158,8 @@
             var a = tr.querySelector("td a[href^='/handicapping/']");
             if (!a) return;
             var txt = a.textContent.split(/\s+at\s+/);
-            if (txt.length === 2) hrefs[key(txt[0], txt[1])] = a.getAttribute("href");
+            var id = a.pathname.match(/-([0-9]+)\/?$/);
+            if (txt.length === 2 && id) hrefs[key(txt[0], txt[1])+'#'+id[1]] = a.getAttribute("href");
         });
     }
 
@@ -157,9 +168,9 @@
         var priced = 0;
         var rows = games.map(function (g) {
             var away = g.away_team, home = g.home_team;
-            var c = cells(g);
+            var c = g.lines_pending || g.has_sportsbook_odds===false ? ['not priced','not priced','not priced'] : cells(g);
             if (c[0] !== "not priced" || c[1] !== "not priced" || c[2] !== "not priced") priced += 1;
-            var href = hrefs[key(away, home)];
+            var href = hrefs[fixtureKey(g)];
             var fixture = href
                 ? '<a href="' + esc(href) + '">' + esc(away) + " at " + esc(home) + "</a>"
                 : esc(away) + " at " + esc(home);
@@ -168,9 +179,10 @@
             return "<tr><td>" + fixture + "</td>" + comp + "<td>" + esc(etTime(g.commence_time))
                 + "</td><td>" + c[0] + "</td><td>" + c[1] + "</td><td>" + c[2] + "</td></tr>";
         }).join("");
-        if (!rows) return false;
+        table.hidden = !rows;
+        if (!rows && lede) lede.textContent='No upcoming games listed for this board.';
         tbody.innerHTML = rows;
-        if (lede) {
+        if (lede && rows) {
             lede.textContent = games.length + " game" + (games.length === 1 ? "" : "s")
                 + " listed, " + priced + " priced by the sportsbook feed. Times are Eastern.";
         }
@@ -180,27 +192,48 @@
             stamp.id = "hub-live-stamp";
             table.parentNode.insertBefore(stamp, table.nextSibling);
         }
-        stamp.textContent = "Board read live at " + etClock()
-            + ". This page re-reads the sportsbook feed every 90 seconds while it is open.";
+        stamp.textContent = "Board checked at " + etClock()
+            + ". Prices may be older. Rechecks every 90 seconds while visible.";
         return true;
     }
 
+    var requestId=0;
     function load() {
+        var current=++requestId;
+        var timeout=setTimeout(function(){
+            if (current!==requestId) return;
+            requestId++;
+            table.hidden=true;
+            if (lede) lede.textContent='Board refresh timed out. Retrying automatically.';
+            if (stamp) stamp.textContent='Last refresh unsuccessful.';
+        },15000);
         var url = API + "/games/board/" + BOARDS[sport] + "?limit=80&cb=" + Date.now();
         fetch(url, { headers: { accept: "application/json" } })
-            .then(function (r) { return r.json(); })
+            .then(function (r) { if (!r.ok) throw Error(); return r.json(); })
             .then(function (d) {
-                var games = (d && d.games ? d.games : []).filter(function (g) {
-                    return g && g.home_team && g.away_team && !g.has_placeholder_teams;
+                clearTimeout(timeout);
+                if (current!==requestId) return;
+                if (!d || d.stale || !Array.isArray(d.games) || (d.sport_key && d.sport_key!==BOARDS[sport])) throw Error();
+                var counts=new Map();
+                d.games.forEach(function(g){ if(g && g.id) counts.set(String(g.id),(counts.get(String(g.id))||0)+1); });
+                var games = d.games.filter(function (g) {
+                    return g && g.id && counts.get(String(g.id))===1 && g.home_team && g.away_team && g.home_team!==g.away_team &&
+                        (!g.sport_key || g.sport_key===BOARDS[sport]) && !g.has_placeholder_teams && !g.completed && !g.live &&
+                        !/final|postpon|cancel|in.progress/i.test(g.status||'') && Date.parse(g.commence_time)>Date.now();
                 });
                 games.sort(function (a, b) {
                     var x = String(a.commence_time || ""), y = String(b.commence_time || "");
-                    return x === y ? String(a.away_team).localeCompare(String(b.away_team))
-                        : x.localeCompare(y);
+                    return Date.parse(x)-Date.parse(y) || String(a.away_team).localeCompare(String(b.away_team));
                 });
                 paint(games);
             })
-            .catch(function () { /* the baked board stays exactly as it was */ });
+            .catch(function () {
+                clearTimeout(timeout);
+                if (current!==requestId) return;
+                table.hidden=true;
+                if (lede) lede.textContent='Current prices unavailable. Refreshing the board automatically.';
+                if (stamp) stamp.textContent='Last refresh unsuccessful.';
+            });
     }
 
     function start() {
@@ -211,6 +244,8 @@
         var sec = table.closest("section");
         lede = sec ? sec.querySelector("p.mm-lede") : null;
         harvest();
+        table.hidden = true;
+        if (lede) lede.textContent='Checking upcoming games and prices…';
         load();
         setInterval(function () {
             if (document.visibilityState === "visible") load();

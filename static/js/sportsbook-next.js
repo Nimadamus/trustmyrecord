@@ -754,7 +754,8 @@
             away: g.away_team,
             home: g.home_team,
             when: g.commence_time,
-            started: started(g.commence_time),
+            started: !Number.isFinite(Date.parse(g.commence_time)) || started(g.commence_time) ||
+                g.completed===true || /^(final|postponed|canceled|cancelled|in.progress|live)$/i.test(g.status||''),
             main: readMain(g),
             groups: readGroups(g, sport),
             raw: g
@@ -861,7 +862,11 @@
                         if (!boardRetry(tryIndex)) boardFailed();
                         return;
                     }
-                    var games = d.games || [];
+                    if (d.stale === true || !Array.isArray(d.games)) {
+                        if (!boardRetry(tryIndex)) boardFailed();
+                        return;
+                    }
+                    var games = d.games;
                     state.games = games.map(function (g) { return contestOnly(normalise(g, sportKey), g); })
                         .filter(function (g) { return !g.started && (g.main || Object.keys(g.groups).length); });
                     // A later attempt succeeding must leave no trace of the
@@ -1377,6 +1382,7 @@
             if (Number(to.line) !== Number(want.line)) return { status: 'moved', line: to.line };
             data = pickData(g, to.marketType || 'totals', want.side, want.side + ' ' + fmtLine(to.line), to.line, to.odds, cat && cat.long, m.book);
         }
+        if (started(g.when)) return { status:'game_not_on_board' };
         if (findPick(pickKey(data)) < 0) togglePick(data);
         try { keepInView(g.id); } catch (_) {}
         return { status: 'ok' };
@@ -2803,6 +2809,11 @@
         if (chipBtn) {
             var data = null;
             try { data = JSON.parse(chipBtn.getAttribute('data-pick')); } catch (_) { return; }
+            if (!chipBtn.closest('.is-2h') && findPick(pickKey(data)) < 0 &&
+                (!data.snapshot || !Number.isFinite(Date.parse(data.snapshot.commence_time)) || started(data.snapshot.commence_time))) {
+                toast('Pregame selection closed. Refresh for the latest board.', 'error');
+                return;
+            }
             togglePick(data);
             return;
         }
