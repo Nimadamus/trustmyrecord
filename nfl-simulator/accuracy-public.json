@@ -2783,25 +2783,6 @@
     "engine_version": "tmr-nfl-engine-cfd574f2d1af"
    },
    {
-    "game_id": "espn_401873120",
-    "week": 14,
-    "kickoff_utc": "2026-12-13T21:25:00.000Z",
-    "home": "SF",
-    "away": "LA",
-    "home_win_prob": 0.6824,
-    "final": {
-     "home": 27,
-     "away": 12
-    },
-    "market_home_win_prob": 0.6708,
-    "minutes_before_kickoff": 52,
-    "source": "capture",
-    "model_version": "nfl-sim-drive-v1",
-    "config_hash": "sha256:abcaf39ece3fdc68",
-    "engine_commit": null,
-    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
-   },
-   {
     "game_id": "espn_401873121",
     "week": 14,
     "kickoff_utc": "2026-12-13T21:25:00.000Z",
@@ -2813,6 +2794,25 @@
      "away": 10
     },
     "market_home_win_prob": 0.7883,
+    "minutes_before_kickoff": 52,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
+   },
+   {
+    "game_id": "espn_401873120",
+    "week": 14,
+    "kickoff_utc": "2026-12-13T21:25:00.000Z",
+    "home": "SF",
+    "away": "LA",
+    "home_win_prob": 0.6824,
+    "final": {
+     "home": 27,
+     "away": 12
+    },
+    "market_home_win_prob": 0.6708,
     "minutes_before_kickoff": 52,
     "source": "capture",
     "model_version": "nfl-sim-drive-v1",
