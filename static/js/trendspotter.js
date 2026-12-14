@@ -428,8 +428,8 @@
     }
 
     parts.push(field('Venue', 'f_venue', select('f_venue', [
-      ['any', 'Home or away'], ['home', 'Home only'], ['away', 'Away only']
-    ], state.venue), { hint: 'Neutral sites count as home.' }));
+      ['any', 'Either side'], ['home', 'Designated home'], ['away', 'Designated away']
+    ], state.venue), { hint: 'Uses the listed home and away teams. Neutral venues are not tagged separately.' }));
 
     var situations = c.situations.filter(function (s) {
       return !((s.id === 'vs_lhp' || s.id === 'vs_rhp') && state.sport !== 'MLB');
@@ -1333,7 +1333,7 @@
       rolling: rollPts,
       rollWindow: rollWindow,
       winrate: winPts,
-      breakEven: unitPts.length ? (100 * impliedSum) / unitPts.length : null
+      breakEven: unitPts.length && unitPts.length === summary.decided_games ? (100 * impliedSum) / unitPts.length : null
     };
   }
 
@@ -1521,34 +1521,28 @@
         statTile('Current', fmtUnits(round2(current)), current > 0 ? 'up' : current < 0 ? 'down' : null) +
         statTile('Peak', fmtUnits(round2(peak)), peak > 0 ? 'up' : null) +
         statTile('Low', fmtUnits(round2(low)), low < 0 ? 'down' : null) +
-        (band > 0 ? statTile('Normal luck range', '±' + band.toFixed(2) + 'u') : '') +
-        (band > 0 ? statTile('Luck check', beyond ? 'Beyond luck' : 'Normal luck',
+        (band > 0 ? statTile('Approx. 95% range', '±' + band.toFixed(2) + 'u') : '') +
+        (band > 0 ? statTile('Finish', beyond ? 'Outside range' : 'Inside range',
           beyond ? (current > 0 ? 'up' : 'down') : null) : '') +
-        statTile('Odds-covered games', points.length.toLocaleString() + ' / ' + s.sample.toLocaleString());
+        statTile('Priced decisions', points.length.toLocaleString() + ' / ' + s.decided_games.toLocaleString());
       plot = plotHtml(points, {
         ref: 0, split: true, band: 1.96,
         fmtTick: function (t) { return (t > 0 ? '+' : '') + (Math.round(t) === t ? t : t.toFixed(1)) + 'u'; },
         label: 'Cumulative units from ' + chartDay(points[0].date) + ' to ' + chartDay(points[points.length - 1].date) +
           ', peaking at ' + round2(peak) + ' and finishing at ' + round2(current) + ' units' +
-          (band > 0 ? ', against a normal luck range of plus or minus ' + band.toFixed(2) + ' units' : '')
+          (band > 0 ? ', against an approximate 95% range of plus or minus ' + band.toFixed(2) + ' units' : '')
       });
       key = legend([
         { key: 'line', text: 'Cumulative units' },
-        { key: 'band', text: 'Normal run of luck at these prices (95% of the time you finish inside it)' }
+        { key: 'band', text: 'Approx. 95% range at each point' }
       ]);
-      note = (s.unpriced_games
-        ? 'Unit performance is calculated from ' + points.length.toLocaleString() +
-          ' games with verified closing odds. Record and win-rate statistics above include all ' +
-          s.sample.toLocaleString() + ' qualifying games. '
-        : 'Unit performance is calculated from all ' + points.length.toLocaleString() +
-          ' qualifying games, every one of which carries a verified closing price. ') +
-        (band <= 0 ? '' : 'The grey band is how far ahead or behind you would normally end up at these exact ' +
-          'prices on luck alone: 95% of the time you finish inside it, so a line that stays in the band has ' +
-          'shown nothing the price did not already say. ' +
+      note = 'Units use ' + points.length.toLocaleString() + ' priced decisions. Win rate uses ' +
+        s.decided_games.toLocaleString() + ' decisions. Both exclude pushes. ' +
+        (band <= 0 ? '' : 'The shaded range is a normal approximation at each point, assuming independent results and fair closing prices. ' +
+          'Small samples, extreme odds and testing many filters can make the range misleading. ' +
           (beyond
-            ? 'This line ends ' + past.toFixed(2) + 'u ' + (current > 0 ? 'above the top' : 'below the bottom') +
-              ' of that band, which is more than luck on its own explains.'
-            : 'This line finishes inside the band, so read it as a normal swing, not as an edge.'));
+            ? 'The finish is ' + past.toFixed(2) + 'u ' + (current > 0 ? 'above' : 'below') + ' the range. That alone cannot establish an edge.'
+            : 'The finish is within the range.'));
     } else if (view === 'rolling') {
       var wname = data.rollWindow + ' bets';
       stats =
@@ -1571,8 +1565,8 @@
       var be = data.breakEven;
       stats =
         statTile('Current', current.toFixed(1) + '%', be === null ? null : (current > be ? 'up' : 'down')) +
-        (be === null ? '' : statTile('Break-even', be.toFixed(1) + '%')) +
-        (be === null ? '' : statTile('Edge', (current - be > 0 ? '+' : '') + (current - be).toFixed(1) + ' pts',
+        (be === null ? '' : statTile('Mean implied', be.toFixed(1) + '%')) +
+        (be === null ? '' : statTile('Difference', (current - be > 0 ? '+' : '') + (current - be).toFixed(1) + ' pts',
           current > be ? 'up' : 'down')) +
         statTile('Peak', peak.toFixed(1) + '%') +
         statTile('Decided games', points[points.length - 1].decided.toLocaleString() + ' / ' + s.sample.toLocaleString());
@@ -1582,19 +1576,17 @@
         fmtTick: function (t) { return (Math.round(t) === t ? t : t.toFixed(1)) + '%'; },
         label: 'Running win rate from ' + chartDay(points[0].date) + ' to ' + chartDay(points[points.length - 1].date) +
           ', finishing at ' + current.toFixed(1) + ' percent' +
-          (be === null ? '' : ' against a break-even rate of ' + be.toFixed(1) + ' percent')
+          (be === null ? '' : ' against a mean implied probability of ' + be.toFixed(1) + ' percent')
       });
       key = legend([{ key: 'flat', text: 'Running win rate' }]
-        .concat(be === null ? [] : [{ key: 'ref2', text: 'Break-even at the prices actually paid' }]));
-      note = 'Running win rate across every decided game in this sample, pushes excluded. ' +
-        'The line starts once ' + data.seed + ' games have been decided, so a one-game sample does not read as 100%. ' +
+        .concat(be === null ? [] : [{ key: 'ref2', text: 'Mean implied probability at closing prices' }]));
+      note = 'Win rate uses ' + s.decided_games.toLocaleString() + ' decisions, excluding pushes. ' +
+        'The chart starts after ' + data.seed + (data.seed === 1 ? ' decision. ' : ' decisions. ') +
         (be === null
-          // TS_DESIGN_20261116: a free viewer gets no prices, which is not the same as the games having none.
-          ? (gated ? 'The break-even rate at the prices actually paid is part of TMR Pro.'
-            : 'No closing price is recorded for these games, so there is no break-even rate to measure it against.')
-          : 'Beating 50% is not the bar: at the prices actually paid this side had to win ' + be.toFixed(1) +
-            '% to break even, and it is running at ' + current.toFixed(1) + '%.') +
-        ' This view uses all ' + s.sample.toLocaleString() + ' qualifying games, not only the ones with a recorded price.';
+          ? (gated ? 'The price comparison is part of TMR Pro.'
+            : 'A comparison requires prices for every decision in the sample.')
+          : 'Closing odds imply an average win probability of ' + be.toFixed(1) +
+            '%. This is a reference point. Profit depends on which bets won and their individual payouts.');
     }
 
     return '<div class="ts-chart-head">' + toggle + '<div class="ts-chart-stats">' + stats + '</div></div>' +
@@ -1682,7 +1674,7 @@
       if (chartView === 'units') {
         rows.push('<span data-tone="' + (p.gameUnits >= 0 ? 'up' : 'down') + '">Game units: ' + esc(fmtUnits(p.gameUnits)) + '</span>');
         rows.push('<span data-tone="' + (p.value >= 0 ? 'up' : 'down') + '">Cumulative: ' + esc(fmtUnits(round2(p.value))) + '</span>');
-        rows.push('<span class="ts-tip-band">Normal luck range here: ' + fmtUnits(round2(-1.96 * p.sd)) +
+        rows.push('<span class="ts-tip-band">Approx. 95% range here: ' + fmtUnits(round2(-1.96 * p.sd)) +
           ' to ' + fmtUnits(round2(1.96 * p.sd)) + '</span>');
       } else {
         rows.push('<span>Record: ' + p.wins + '-' + p.losses + '</span>');
@@ -1842,6 +1834,23 @@
       '<thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>' + more;
   }
 
+  function sampleBreakdown(data) {
+    var s = data.summary, ex = data.exclusions;
+    var parts = [];
+    function count(v) { return Number.isInteger(v) && v >= 0; }
+    if (count(data.considered) && ex && count(ex.total) && data.considered === s.sample + ex.total) {
+      parts.push(data.considered.toLocaleString() + ' checked', ex.total.toLocaleString() + ' excluded');
+    }
+    if (count(s.sample)) parts.push(s.sample.toLocaleString() + ' matched');
+    if (count(s.decided_games) && count(s.pushes) && s.decided_games + s.pushes === s.sample) {
+      parts.push(s.decided_games.toLocaleString() + ' decided');
+      if (count(s.priced_games) && count(s.unpriced_games) && s.priced_games + s.unpriced_games === s.decided_games) {
+        parts.push(s.priced_games.toLocaleString() + ' decisions with prices');
+      }
+    }
+    return parts.join(' · ');
+  }
+
   function detailsHtml(data) {
     var p = data.provenance || {};
     var ex = data.exclusions || { total: 0, reasons: [] };
@@ -1852,9 +1861,9 @@
       '<dt>Dataset</dt><dd>' + esc(p.dataset || '—') + '</dd>' +
       (p.last_updated ? '<dt>Last updated</dt><dd>' + esc(p.last_updated) + '</dd>' : '') +
       '<dt>Games included</dt><dd>' + esc(data.summary.sample) + '</dd>' +
-      '<dt>Games considered</dt><dd>' + esc(data.considered || data.summary.sample) + '</dd>' +
-      '<dt>Games excluded</dt><dd>' + esc(ex.total) + '</dd>' +
-      '<dt>Query time</dt><dd>' + esc(data.timing_ms || 0) + ' ms' + (data.cached ? ' (cached)' : '') + '</dd>' +
+      '<dt>Games considered</dt><dd>' + esc(Number.isInteger(data.considered) ? data.considered : 'Unavailable') + '</dd>' +
+      '<dt>Games excluded</dt><dd>' + esc(data.exclusions && Number.isInteger(ex.total) ? ex.total : 'Unavailable') + '</dd>' +
+      '<dt>Query time</dt><dd>' + (Number.isFinite(data.timing_ms) ? esc(data.timing_ms) + ' ms' : 'Unavailable') + (data.cached ? ' (cached)' : '') + '</dd>' +
       '</dl>' +
       (ex.reasons.length ? '<p><strong>Why games were excluded</strong></p><ul>' + ex.reasons.map(function (r) {
         return '<li>' + esc(r.count) + ' — ' + esc(r.label) + '</li>';
@@ -1925,7 +1934,7 @@
       (!pro
         ? proMetric('Units', 'won or lost, and units risked')
         : (thinPrice(s)
-          ? metric('Units', '—', 'only ' + s.priced_games + ' of ' + s.sample + ' games have a recorded price')
+          ? metric('Units', '—', 'only ' + s.priced_games + ' of ' + s.decided_games + ' decisions have a recorded price')
           : s.units === null || s.units === undefined
           ? metric('Units', '—', 'no closing price recorded')
           : metric('Units', (s.units > 0 ? '+' : '') + s.units.toFixed(2) + 'u', s.units_risked.toFixed(2) + 'u risked',
@@ -1953,6 +1962,7 @@
       '<div class="ts-result-top">' +
         '<div class="ts-result-flags">' + flags.join('') + '</div>' +
         '<p class="ts-statement">' + esc(data.statement) + '</p>' +
+        '<p class="ts-chart-note">' + esc(sampleBreakdown(data)) + '</p>' +
         (small ? '<p class="ts-chart-note">' + esc(data.message) + '</p>' : '') +
         '<div class="ts-result-actions">' +
           '<button class="ts-btn ts-btn-ghost ts-btn-sm" type="button" id="copyResult">Copy result</button>' +
@@ -1995,7 +2005,7 @@
     if (!isProResult(lastResult)) {
       /* nothing: the record and the sample above are the shareable facts */
     } else if (thinPrice(s)) {
-      lines.push('Units and ROI not stated: only ' + s.priced_games + ' of ' + s.sample + ' games have a recorded price.');
+      lines.push('Units and ROI not stated: only ' + s.priced_games + ' of ' + s.decided_games + ' decisions have a recorded price.');
     } else if (s.units === null || s.units === undefined) {
       lines.push('Units and ROI unavailable: no closing price is recorded for these games.');
     } else {
