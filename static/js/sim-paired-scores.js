@@ -44,7 +44,7 @@
     }
     if (!Number.isInteger(n) || n <= 0 || typeof date !== 'string' || !Number.isFinite(Date.parse(date)) ||
         ![model,market].every(function (v) { return Number.isFinite(v) && v >= 0 && v <= 1; })) return null;
-    return { label:label, date:date, n:n, model:model, market:market, basis:basis };
+    return { label:label, date:date, n:n, model:model, market:market, basis:basis, skill:market > 0 ? 1 - model / market : null };
   }
   if (typeof module !== 'undefined' && module.exports) { module.exports = paired; return; }
   function load(box) {
@@ -76,6 +76,18 @@
         gap.textContent = Math.abs(diff) < 0.00005 ? 'Gap below 0.00005.' :
           (diff > 0 ? 'Market' : 'Model') + ' lower by ' + format.format(Math.abs(diff)) + ' in this sample.';
         box.replaceChildren(header, values, gap, note);
+        if (Number.isFinite(score.skill)) {
+          var detail = document.createElement('details');
+          var summary = document.createElement('summary');
+          summary.style.cssText = 'cursor:pointer;padding:12px 0;line-height:1.4;white-space:normal';
+          var pct = score.skill * 100;
+          summary.textContent = 'Brier skill vs market · ' + (pct && Math.abs(pct) < 0.005 ?
+            'within 0.005% of zero' : (pct > 0 ? '+' : '') + pct.toFixed(2) + '%');
+          var formula = document.createElement('p');
+          formula.textContent = 'One minus model Brier divided by market Brier, using source values before display rounding. Positive means less squared error than the market on these games. This comparison alone cannot establish future profit.';
+          detail.append(summary,formula);
+          box.appendChild(detail);
+        }
       }).catch(function () {
         box.textContent = 'Matching scores unavailable. ';
         var retry = document.createElement('button');

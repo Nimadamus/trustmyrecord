@@ -39,7 +39,7 @@
 {"@type":"Question","name":"Which sports can I simulate?","acceptedAnswer":{"@type":"Answer","text":"MLB, NFL, NBA and NHL. Each sport has its own engine and its own page, because the things that decide a baseball game are not the things that decide a hockey game. The suite is built so further sports can be added without changing the four that already exist."}},
 {"@type":"Question","name":"Are the sports simulators free?","acceptedAnswer":{"@type":"Answer","text":"Yes, to start. A free account gets one run a day on each simulator, or unlimited runs with TMR Pro."}},
 {"@type":"Question","name":"How accurate are the simulators?","acceptedAnswer":{"@type":"Answer","text":"Each number comes from the page that grades it. NFL: live and graded first: across 142 games from Oct 8 to Dec 13, 2026, recorded before kickoff, the served win probability called 66.0% of winners against 68.6% for the betting market, with a Brier score of 0.2101 against 0.2001 (lower is better). That is a small sample, and the model is behind the market. In the 2025 backtest of 285 games, a research configuration rather than the live predictions, it called 63.38% of winners with a Brier score of 0.2178, against 66.08% and 0.2104 for the closing market. NBA: NBA Forecasting V1 was frozen before 2025-26 and scored once on all 1,231 games of that season: a Brier score of 0.206, where always saying 50% scores 0.250 (lower is better). That is a backtest. The separate pregame ledger grades forecast-based simulations after each final. Market-anchored runs can have different probabilities. NHL: The NHL ledger records pregame forecasts before puck drop and grades them after the final. Interactive runs with sportsbook prices or different goalies can differ. Through December 13, 2026: 475 games, with a Brier score of 0.2336 against 0.2284 for the no-vig market price (lower is better), so the model is behind the market by 0.0052. Its favourite won 60.2% of games. MLB: Replayed through 3,786 games of 2025 and 2026, each game using only what was known before first pitch, the engine called the winner 56.8% of the time (home team alone: 53.9%), with a Brier score of 0.243 against 0.248 for the home team baseline (lower is better). That is a backtest, not a record of live picks. On the same games the closing market scored 0.242. Every number here is research, not a betting edge, and none of it is betting advice."}},
-{"@type":"Question","name":"How many times can I run the same matchup?","acceptedAnswer":{"@type":"Answer","text":"As many as you like. The win probability, the total and the distribution charts come from a whole batch of simulated games rather than from one lucky game. One run shows you a plausible night; many runs show you the shape of the matchup."}}
+{"@type":"Question","name":"How many times can I run the same matchup?","acceptedAnswer":{"@type":"Answer","text":"A free account can run each simulator once a day. TMR Pro includes unlimited runs. One run can simulate a batch of games. Increasing the batch size reduces random sampling noise, but assumptions about teams and players still matter."}}
 ]}
 </script>
 
@@ -379,7 +379,7 @@ html[data-tmr-theme="light"] body .simtile .paired-panel summary{color:#154677!i
 html[data-tmr-theme="light"] body .simtile .paired-score{background:#edf5ff!important;border-color:#a7bbd0!important}
 html[data-tmr-theme="light"] body .simtile .paired-score,html[data-tmr-theme="light"] body .simtile .paired-score *{color:#12345a!important}
 </style>
-<script defer src="/static/js/sim-paired-scores.js?v=7df1ecf13c19"></script>
+<script defer src="/static/js/sim-paired-scores.js?v=d9df2be88a23"></script>
 </head>
 <body class="tmr-ds-shell tmr-ds--dark">
 <!-- CLS: tmr-ds-nav.js injects the shared header at the end of the body, which
@@ -417,8 +417,8 @@ html[data-tmr-theme="light"] body .simtile .paired-score,html[data-tmr-theme="li
       <span class="shx-kicker"><i></i>Four live engines</span>
       <p class="kicker">Sports Simulators</p>
       <h1 id="simhub-title">TMR Sports <em>Simulators</em></h1>
-      <p class="shx-sub">Play the game out instead of guessing at the result. Each engine produces realistic scores, win probabilities and a full box score.</p>
-      <ul class="shx-facts" aria-label="At a glance"><li><b>4</b>sports</li><li><b>Full</b>box scores</li><li><b>Free account</b>one daily run per game simulator</li></ul>
+      <p class="shx-sub">Choose a matchup to compare scores and win probabilities. Open a league’s market comparison to see how its forecasts scored.</p>
+      <ul class="shx-facts" aria-label="At a glance"><li><b>4</b>sports</li><li><b>12</b>simulators</li><li><b>Free account</b>one daily run per game simulator</li></ul>
       <p class="simlead">Advanced sports simulation engines built to produce realistic game outcomes, probabilities, statistics and box scores. Four sports, four engines, one idea: play the game out instead of guessing at the result.</p>
       <ol class="simsteps" aria-label="How it works">
         <li><b>1</b><span>Pick a sport and a matchup</span></li>
@@ -607,28 +607,28 @@ html[data-tmr-theme="light"] body .simtile .paired-score,html[data-tmr-theme="li
     <p>Compare each model with the market on the same games. The leagues cover different periods and use different price snapshots. A smaller Brier score means lower squared probability error. It does not establish a betting profit.</p>
     <div class="simcols">
       <div>
-        <h3>The game is played, not guessed</h3>
-        <p>Each engine resolves the unit its sport is actually made of, whether that is a plate appearance, a drive, a possession or a shot, and the score is the sum of what happened. That is why the box score reconciles: every team number is the sum of the player lines, and the runs, points or goals add up to the final score, because they came out of the same simulated events.</p>
+        <h3>Reading a box score</h3>
+        <p>A single simulated game gives one possible score. A projection averages many outcomes. Player averages and team totals can differ after rounding.</p>
       </div>
       <div>
         <h3>Team strength is solved, not read off a table</h3>
         <p>Points scored and points allowed do not know who a team played, and a soft schedule flatters them. The NBA, NHL and NFL engines solve every team's offence and defence jointly from actual results, so a rating carries the quality of the opposition with it. In hockey that difference is most of the model: raw goals for and against are largely shooting and goaltending luck.</p>
       </div>
       <div>
-        <h3>Current data, where the sport has it</h3>
-        <p>The NFL simulator uses current projected rosters and player usage. The NBA simulator uses current rosters, rotations and minutes. The NHL simulator uses current rosters and real starting goaltenders. The MLB simulator lets you set the starting pitchers yourself and anchors run output to a model that already accounts for park, bullpen and era context.</p>
+        <h3>Check the lineup first</h3>
+        <p>Review projected rotations, starter selections and player availability before using a result. An assumed starter can change before the game.</p>
       </div>
       <div>
-        <h3>One run is a night, many runs are a matchup</h3>
-        <p>The win probability, the total and the distribution charts come from a whole batch of simulated games rather than from one lucky game. One run shows you a plausible evening. Many runs show you the shape of the matchup and how wide the realistic range really is, which is usually wider than people expect.</p>
+        <h3>Sample size and uncertainty</h3>
+        <p>A larger batch reduces random variation in the estimated win probability. It cannot correct missing injuries, stale inputs or inaccurate team ratings.</p>
       </div>
       <div>
-        <h3>Sport specific logic, not one engine in four jerseys</h3>
-        <p>Foul trouble matters in basketball and does not exist in baseball. A goaltender change moves a hockey projection more than almost any single input moves a football one. Each simulator models the things that decide games in its own sport, which is exactly why these stayed four separate products rather than becoming one page with a sport dropdown.</p>
+        <h3>Compare scenarios</h3>
+        <p>Change one assumption, such as a starting pitcher or goalie. Keep the other settings fixed and compare the shift in win probability and projected scoring.</p>
       </div>
       <div>
-        <h3>The accuracy number is published</h3>
-        <p>Every simulator claims to be accurate. These were scored out of sample, each game projected using only results that came before it, and the numbers sit on the page next to the baseline they had to beat. Where the edge is small, it says so. That is the same standard TrustMyRecord holds handicappers to.</p>
+        <h3>Read the benchmark</h3>
+        <p>Each league card compares squared probability error on games with a market price. Lower Brier scores are better. A historical replay cannot establish how a model performed in live use.</p>
       </div>
     </div>
   </section>
@@ -692,7 +692,7 @@ html[data-tmr-theme="light"] body .simtile .paired-score,html[data-tmr-theme="li
       </details>
       <details>
         <summary>How many times can I run the same matchup?</summary>
-        <p>As many as you like. The win probability, the total and the distribution charts come from a whole batch of simulated games rather than from one lucky game. One run shows you a plausible night; many runs show you the shape of the matchup.</p>
+        <p>A free account can run each simulator once a day. TMR Pro includes unlimited runs. One run can simulate a batch of games. Increasing the batch size reduces random sampling noise, but assumptions about teams and players still matter.</p>
       </details>
     </div>
   </section>

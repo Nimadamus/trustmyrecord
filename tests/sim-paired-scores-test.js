@@ -21,3 +21,7 @@ for(const sport of ['nba','nhl','nfl','mlb']) {
  assert.equal(paired(sport,{}),null);
  assert.equal(paired(sport,{...r,stale:true}),null);
 }
+for (const [model,market,skill] of [[.125,.25,.5],[.25,.25,0],[.375,.25,-.5],[0,0,null],[.25,0,null]]) {
+ const x=paired('nba',{...r,sim:{...r.sim,market_brier:market,model_minus_market_brier:model-market}});
+ assert.equal(x.skill,skill);
+}
