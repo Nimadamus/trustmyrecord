@@ -128,7 +128,7 @@
     var left = el('div');
     left.appendChild(el('h3', '', 'The bet'));
     var src = b.market && b.market.book
-      ? 'Book: ' + b.market.book + (b.market.captured_at ? ' · line as of ' + new Date(b.market.captured_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '')
+      ? 'Book: ' + b.market.book + ' · ' + priceTime(b)
       : 'Simulator fair prices';
     left.appendChild(el('div', 'tb-src', src));
     top.appendChild(left);
@@ -343,16 +343,19 @@
   /* ---------- tonight's board: every game's read, from /slate-bets ---------- */
 
   // Today's games show the time; a game on another day leads with the weekday.
+  // Reuse locale formatters across the table, mobile cards and refreshes.
+  var clock = { hour:'numeric', minute:'2-digit', timeZoneName:'short' };
+  var captureFormat = new Intl.DateTimeFormat(undefined, Object.assign({month:'short',day:'numeric'}, clock));
+  var todayFormat = new Intl.DateTimeFormat(undefined, clock);
+  var laterFormat = new Intl.DateTimeFormat(undefined, Object.assign({weekday:'short'}, clock));
   function priceTime(b) {
     var stamp = Date.parse(b.market && b.market.captured_at);
-    return Number.isFinite(stamp) ? 'Prices captured ' + new Date(stamp).toLocaleString([], {
-      month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short'
-    }) : 'Price time unavailable';
+    return Number.isFinite(stamp) ? 'Prices captured ' + captureFormat.format(stamp) : 'Price time unavailable';
   }
   function startText(iso) {
-    var d = new Date(iso); var now = new Date(); if (!isFinite(d.getTime())) return 'time unavailable';
-    var t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
-    return d.toDateString() === now.toDateString() ? t : d.toLocaleDateString([], { weekday: 'short' }) + ' ' + t;
+    var d = new Date(iso);
+    if (!Number.isFinite(d.getTime())) return 'time unavailable';
+    return (d.toDateString() === new Date().toDateString() ? todayFormat : laterFormat).format(d);
   }
   function boardTable(sport, data) {
     var box = el('section', 'tmr-bet tb-board');
@@ -477,11 +480,21 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || data.sport !== sport || !Array.isArray(data.games)) return retryOrExplain(false);
+        var now = Date.now(), expires = Infinity;
+        var ids = new Map();
+        data.games.forEach(function (g) {
+          if (g && g.game_id) ids.set(g.game_id, (ids.get(g.game_id) || 0) + 1);
+        });
         data.games = data.games.filter(function (g) {
+          if (!g || ids.get(g.game_id) !== 1) return false;
           var m = g.betting && g.betting.market;
-          return g.game_id && m && m.game_id === g.game_id && Date.parse(m.commence_time) === Date.parse(g.commence_time)
-            && Date.parse(g.commence_time) > Date.now() + 300000 && g.home && g.away
+          var captured = Date.parse(m && m.captured_at);
+          var end = Math.min(captured + 600000, Date.parse(g.commence_time) - 300000);
+          var valid = captured <= now && end > now && m.game_id === g.game_id && Date.parse(m.commence_time) === Date.parse(g.commence_time)
+            && g.home && g.away && g.home.key && g.away.key
             && g.home.key === g.home.abbr && g.away.key === g.away.abbr && g.home.key !== g.away.key;
+          if (valid) expires = Math.min(expires, end);
+          return valid;
         });
         if (!data.games.length) return retryOrExplain(true);
         app.upcomingBoard = data.games;
@@ -490,11 +503,23 @@
         var board = boardTable(sport, data);
         pane.insertBefore(board, pane.firstChild);
         // Retire expired prices even when this tab stays open.
-        global.setTimeout(function () {
+        function retire() {
+          if (Date.now() < expires) {
+            global.clearTimeout(timer);
+            timer = global.setTimeout(retire, expires - Date.now());
+            return;
+          }
+          global.clearTimeout(timer);
+          document.removeEventListener('visibilitychange', retire);
+          global.removeEventListener('pageshow', retire);
+          app.upcomingBoard = [];
           board.remove();
           boardDone[sport] = false;
           if (pane.isConnected) mountBoard(app);
-        }, Math.min(600000, Math.max(1000, Date.parse(data.games[0].commence_time) - Date.now() - 300000)));
+        }
+        var timer = global.setTimeout(retire, Math.max(0, expires - Date.now()));
+        document.addEventListener('visibilitychange', retire);
+        global.addEventListener('pageshow', retire);
       })
       .catch(function () { retryOrExplain(false); });
   }
