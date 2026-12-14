@@ -66,7 +66,7 @@ body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px 
                     <div><b>NHL</b><a href="/nhl-simulator/" aria-label="NHL Game">Game</a><a href="/nhl-season-simulator/" aria-label="NHL Season">Season</a><a href="/nhl-playoff-simulator/" aria-label="NHL Playoffs">Playoffs</a></div>
                     <div><b>MLB</b><a href="/mlb-simulator/" aria-label="MLB Game">Game</a><a href="/mlb-season-simulator/" aria-label="MLB Predictions">Predictions</a><a href="/mlb-playoff-simulator/" aria-label="MLB Playoffs">Playoffs</a></div>
                     <a href="/sports-simulators/today/">Today's simulations &rarr;</a>
-                    <small>MLB Predictions is a season contest. The MLB playoff simulator replays 2026.</small>
+                    <small><span data-member="">First run free without signing in. </span>Free accounts get one run per simulator daily. Pro runs are unlimited. <span data-member="MLB Predictions is a contest.">Sign in to lock MLB Predictions.</span> MLB Playoffs replays 2026.</small>
                 </nav>
                 <div class="ts-hero-in tta-tasks">
                     <nav aria-label="Choose a task" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin-top:18px">
@@ -74,8 +74,8 @@ body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px 
                         <a class="ts-btn ts-btn-s" href="/trendspotter/" style="flex-direction:column;height:auto;padding:12px">Research a team<small>Free and Pro filters</small></a>
                         <a class="ts-btn ts-btn-s" href="/model-builder/" style="flex-direction:column;height:auto;padding:12px">Test a rule<small>Free account to track</small></a>
                         <a class="ts-btn ts-btn-s" href="/handicappers/" style="flex-direction:column;height:auto;padding:12px">Check a record<small>Public directory</small></a>
-                        <a class="ts-btn ts-btn-s" href="/sports-simulators/saved/" style="flex-direction:column;height:auto;padding:12px">Saved simulations<small>Sign in to review runs</small></a>
-                        <a class="ts-btn ts-btn-s" href="/betlegend-pro/app/#library" style="flex-direction:column;height:auto;padding:12px">My reports<small>Open stored research</small></a>
+                        <a class="ts-btn ts-btn-s" href="/sports-simulators/saved/" style="flex-direction:column;height:auto;padding:12px">Saved simulations<small data-member="Review runs">Sign in to review runs</small></a>
+                        <a class="ts-btn ts-btn-s" href="/betlegend-pro/app/#library" style="flex-direction:column;height:auto;padding:12px">My reports<small data-member="Open stored research">Sign in to review</small></a>
                     </nav>
                     <nav class="ts-jump" aria-label="More research tools">
                         <a href="/betlegend-pro/">BetLegend Pro</a>
@@ -158,7 +158,7 @@ body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px 
                     <ul class="ts-facts">
                         <li>Straight up</li><li>Against the spread</li><li>Over/under</li>
                     </ul>
-                    <p class="ts-price" id="blpAccess">One daily free report shared across tools. Check your next report cost before submitting.</p>
+                    <p class="ts-price" id="blpAccess">Sign in for one daily free report shared across BetLegend tools. Check your next report cost before submitting.</p>
                     <p class="ts-balance" id="betlegendProBalance" hidden>Your balance: <strong id="betlegendProBalanceValue">&mdash;</strong> TMR Coin</p>
                     <div class="ts-feat-spacer" aria-hidden="true"></div>
                     <a class="ts-btn ts-btn-p" href="/betlegend-pro/">Open BetLegend Pro</a>
@@ -184,7 +184,7 @@ body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px 
                             <h3>Model Builder</h3>
                         </div>
                     </div>
-                    <p>Define the conditions you believe in, and TrustMyRecord tracks every future wager that matches them, logged at the posted price and graded on the final score.</p>
+                    <p>Track matching picks from the date you create a model. A free account tracks two models. Pro tracks up to 15.</p>
                     <ul class="ts-facts">
                         <li>Forward tracked</li><li>Record</li><li>Units</li><li>ROI</li>
                     </ul>
@@ -328,7 +328,7 @@ body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px 
             </div>
             <div class="tta-pro-cta">
                 <a class="ts-btn ts-btn-gold" href="/premium/">See TMR Pro</a>
-                <a class="ts-btn ts-btn-s" href="/register/">Create a free account</a>
+                <a class="ts-btn ts-btn-s" id="accountTools" href="/register/">Create a free account</a>
             </div>
         </section>
 
@@ -358,14 +358,14 @@ body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px 
                 <a class="ts-card ts-card--tool" href="/sportsbook/" style="--acc:#2fb4ff">
                     <span class="ts-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.2"></rect><path d="M8 10.5V7.8a4 4 0 018 0v2.7"></path></svg></span>
                     <h3>Make Your Picks</h3>
-                    <p>Lock picks before games start and build a permanent public record on your profile.</p>
+                    <p><span data-member="Lock">Sign in to lock</span> picks before games start and build a permanent public record on your profile.</p>
                     <span class="ts-go">Make picks <i aria-hidden="true">&rarr;</i></span>
                 </a>
 
                 <a class="ts-card ts-card--tool" href="/betlegend-pro/app/#sim" style="--acc:#f5c84c">
                     <span class="ts-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"></path><path d="M6 15l4-4 3 3 5-6"></path></svg></span>
                     <h3>Bankroll Simulator</h3>
-                    <p>Test a bankroll with flat, half-Kelly and full-Kelly staking before you size a bet.</p>
+                    <p><span data-member="Compare">Sign in to compare</span> a fixed percentage of your balance with quarter, half or full Kelly. Preview probabilities free before using a report.</p>
                     <span class="ts-go">Open bankroll simulator <i aria-hidden="true">&rarr;</i></span>
                 </a>
 
@@ -384,7 +384,7 @@ body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px 
             <div class="ts-sec-head">
                 <span class="ts-kicker">Partner</span>
                 <h2 id="ts-partner-h">Partner</h2>
-                <p>A paid partner, not a TrustMyRecord tool.</p>
+                <p>This external service is a paid partner.</p>
             </div>
             <a class="ts-partner" href="https://oddsjam.com/?ref=mjg3ntg" target="_blank" rel="sponsored noopener">
                 <span class="ts-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4l2.5-5 4 10 2.5-5h4"></path></svg></span>
@@ -392,7 +392,7 @@ body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px 
                     <b>OddsJam <em>Partner</em></b>
                     <span>Compare the same bet across sportsbooks and find the best number before you lock a pick, plus positive-EV and arbitrage screens.</span>
                 </span>
-                <span class="ts-go">Try free for 7 days <i aria-hidden="true">&rarr;</i></span>
+                <span class="ts-go">View partner plans <i aria-hidden="true">&rarr;</i></span>
             </a>
         </section>
 
@@ -432,6 +432,13 @@ body.tta .tta-direct a:is(:focus-visible,:hover){background:#214876;outline:2px 
     var valueEl = document.getElementById('betlegendProBalanceValue');
     if (!el || !valueEl) return;
     if (!window.api || !window.api.isLoggedIn || !window.api.isLoggedIn()) return;
+    document.querySelectorAll('main [data-member]').forEach(function (node) {
+        node.textContent = node.getAttribute('data-member');
+    });
+    document.getElementById('blpAccess').textContent = 'Check your report allowance in BetLegend Pro.';
+    var account = document.getElementById('accountTools');
+    account.href = '/sports-simulators/saved/';
+    account.textContent = 'Review saved simulations';
     window.api.getBetLegendProStatus().then(function (status) {
         if (!status) return;
         var access = document.getElementById('blpAccess');
