@@ -124,28 +124,27 @@
     var MLB_DEPTH = { '500': 'Quick depth', '2000': 'Standard depth', '10000': 'Deep depth' };
     var MLB_MARKET = { pure: 'Pure TMR model', market: 'Market-informed' };
 
-    function pctText(v) {
-        var m = /(\d+(?:\.\d+)?)\s*%/.exec(String(v || ''));
-        return m && +m[1] <= 100 && !/[-−]\s*\d/.test(String(v)) ? m[1] + '%' : '';
-    }
     function winProbability(m, r) {
-        var pct = pctText(r.winProbability);
-        if (!pct) return null;
-        var team = '';
-        if (m.sport === 'nfl') {
-            team = r.winner || '';
-        } else {
-            var abbr = String(r.winProbability).replace(/\s*\d+(?:\.\d+)?\s*%.*$/, '').trim().toUpperCase();
-            if (abbr && abbr === m.away.abbr) team = m.away.name;
-            else if (abbr && abbr === m.home.abbr) team = m.home.name;
-            else if (r.winner) team = String(r.winner).replace(/\s*\d+(?:\.\d+)?\s*%.*$/, '').trim();
-            else team = abbr;
-        }
-        return team ? { team: team, pct: pct } : null;
+        // A labelled probability can refer to a different side than the sampled winner.
+        var match = /^(?:(.+?)\s+)?(\d+(?:\.\d+)?)\s*%$/.exec(String(r.winProbability || '').trim());
+        if (!match || Number(match[2]) > 100) return null;
+        var label = String(match[1] || r.winner || '').trim().toUpperCase();
+        if (!label || label === 'TEAM') return null;
+        var sides = [m.away, m.home].filter(function (t) {
+            return label === String(t.abbr).toUpperCase() || label === String(t.name).toUpperCase();
+        });
+        return sides.length === 1 ? { team: sides[0].name, pct: match[2] + '%' } : null;
     }
     function configChips(m, r, inp) {
         var chips = [];
-        if (m.sport === 'nfl') {
+        if (m.sport === 'nba' || m.sport === 'nhl') {
+            if (Number.isSafeInteger(r.simulations) && r.simulations > 0) chips.push(r.simulations.toLocaleString() + ' simulations');
+            if (inp.venue === 'neutral') chips.push('Neutral site');
+            ['away','home'].forEach(function (side) {
+                var out = inp[side + 'Out'];
+                if (Array.isArray(out) && out.length) chips.push(m[side].abbr + ' out · ' + out.length);
+            });
+        } else if (m.sport === 'nfl') {
             if (inp.mode === 'custom') chips.push('Custom matchup');
             else {
                 var wk = /^2:(\d+)$/.exec(String(inp.week || ''));
