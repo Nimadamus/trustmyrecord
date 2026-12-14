@@ -163,14 +163,14 @@
         });
     }
 
-    function paint(games) {
+    function paint(games,stale) {
         var isSoccer = sport === "soccer";
         var priced = 0;
         var rows = games.map(function (g) {
             var away = g.away_team, home = g.home_team;
-            var c = g.lines_pending || g.has_sportsbook_odds===false ? ['not priced','not priced','not priced'] : cells(g);
+            var c = stale || g.lines_pending || g.has_sportsbook_odds===false ? ['not priced','not priced','not priced'] : cells(g);
             if (c[0] !== "not priced" || c[1] !== "not priced" || c[2] !== "not priced") priced += 1;
-            var href = hrefs[fixtureKey(g)];
+            var href = !stale && hrefs[fixtureKey(g)];
             var fixture = href
                 ? '<a href="' + esc(href) + '">' + esc(away) + " at " + esc(home) + "</a>"
                 : esc(away) + " at " + esc(home);
@@ -186,6 +186,9 @@
             lede.textContent = games.length + " game" + (games.length === 1 ? "" : "s")
                 + " listed, " + priced + " priced by the sportsbook feed. Times are Eastern.";
         }
+        if (stale && lede) lede.textContent = rows ?
+            'Cached schedule · Times are Eastern. Prices withheld because the feed is stale. Confirm tipoff before relying on this schedule.' :
+            'The feed is stale. No upcoming schedule could be confirmed.';
         if (!stamp) {
             stamp = document.createElement("p");
             stamp.className = "mm-lede";
@@ -213,7 +216,7 @@
             .then(function (d) {
                 clearTimeout(timeout);
                 if (current!==requestId) return;
-                if (!d || d.stale || !Array.isArray(d.games) || (d.sport_key && d.sport_key!==BOARDS[sport])) throw Error();
+                if (!d || !Array.isArray(d.games) || (d.sport_key && d.sport_key!==BOARDS[sport])) throw Error();
                 var counts=new Map();
                 d.games.forEach(function(g){ if(g && g.id) counts.set(String(g.id),(counts.get(String(g.id))||0)+1); });
                 var games = d.games.filter(function (g) {
@@ -225,7 +228,7 @@
                     var x = String(a.commence_time || ""), y = String(b.commence_time || "");
                     return Date.parse(x)-Date.parse(y) || String(a.away_team).localeCompare(String(b.away_team));
                 });
-                paint(games);
+                paint(games,Boolean(d.stale));
             })
             .catch(function () {
                 clearTimeout(timeout);

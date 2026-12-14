@@ -21,9 +21,14 @@ w.setInterval=f=>{w.poll=f;};
  queue.shift()({games:[game]}); await tick();
  assert.doesNotMatch($('tbody').textContent,/Denver|150/);
  assert.equal($('tbody a'),null);
- for(const response of [{games:[game,game]}, {games:[game],stale:true}, {games:[]}]){
+ for(const response of [{games:[game,game]}, {games:[]}]){
   refresh();queue.shift()(response);await tick();assert($('table').hidden);
  }
+ refresh();queue.shift()({games:[game],stale:true}); await tick();
+ assert(!$('table').hidden);
+ assert.match($('.mm-lede').textContent,/Prices withheld/);
+ assert.match($('tbody').textContent,/Boston at Denver/);
+ assert.doesNotMatch($('tbody').textContent,/150|170/);
  w.close();
  const src=fs.readFileSync('static/js/sportsbook-next.js','utf8');
  const get=(x,y)=>src.slice(src.indexOf(x),src.indexOf(y,src.indexOf(x)));
