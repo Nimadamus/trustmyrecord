@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const app=fs.readFileSync('betlegend-pro/app/index.html','utf8');
+const records=Function('pct','fmtInt',app.slice(app.indexOf('function trendRecords('),app.indexOf('var tLastKey ='))+'return trendRecords;')(x=>(x*100).toFixed(1)+'%',String);
+const r=records({su_record:'4-2-1',ats_record:'0-0-1',ou_record:'1-3-1',over_pct:.9},7);
+assert.match(r[0].h,/66.7%.*6 decisions.*1 tie$/);
+assert.match(r[1].h,/No decisions.*1 push$/);
+assert.match(r[2].h,/25.0%.*5 of 7.*4 decisions/);
+for (const v of ['0-0','1-2-1-0','2.5-5','5-7','-1-0',null])assert.equal(records({su_record:v},7)[0].v,'—');
+console.log('Team Trends rate, coverage, malformed and all-push samples passed');
+const render=Function('fmtInt','esc',app.slice(app.indexOf('function trendGames('),app.indexOf('var tLastKey ='))+'return trendGames')(String,s=>s.replace(/</g,'&lt;'));
+const g={AwayTeam:'A',HomeTeam:'B',AwayScore:0,HomeScore:4,Date:'2025-02-30',ATS_Eligible:false,ATS_Result:'lost',OU_Eligible:true,OU_Result:'<Over>'};
+const text=render({games:[g,{...g,HomeTeam:'X',AwayTeam:'Y'},{...g,AwayScore:null}],total_games:500},'A');
+assert.match(text,/1 of 500/);assert.match(text,/Date unavailable/);assert.match(text,/A 0 at B 4/);assert.match(text,/Spread · Unavailable/);assert.match(text,/&lt;Over>/);
+assert.match(render({games:Array(105).fill(g),total_games:105},'A'),/100 of 105/);
+console.log('Team scope, score, date, grade availability and row cap passed');

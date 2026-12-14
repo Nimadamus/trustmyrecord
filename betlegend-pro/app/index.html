@@ -4278,6 +4278,60 @@
     tTeam.addEventListener('change', syncTrendSubmit);
     $('tSituation').addEventListener('change', syncTrendSubmit);
 
+    function trendRecords(summary,games) {
+        var specs = [
+            ['su_record','Straight up','win rate','result'],
+            ['ats_record','Against the spread','cover rate','spread'],
+            ['ou_record','Over / under','went over','total']
+        ];
+        return specs.map(function (spec) {
+            var raw = summary[spec[0]], label = spec[1];
+            var m = typeof raw === 'string' && /^(\d+)-(\d+)(?:-(\d+))?$/.exec(raw.trim());
+            var unknown = {v:'—',l:label,h:'Record unavailable'};
+            if (!m) return unknown;
+            var decided = Number(m[1])+Number(m[2]), ties = Number(m[3] || 0);
+            var n = decided+ties, known = Number.isSafeInteger(games) && games >= 0;
+            if (!Number.isSafeInteger(n) || (known && n > games)) {
+                return {v:'—',l:label,h:'Record exceeds the reported sample. Rate withheld.'};
+            }
+            if (!n) return unknown;
+            var hint = decided ? pct(Number(m[1])/decided)+' '+spec[2] : 'No decisions';
+            if (known && n < games) hint += ' · '+fmtInt(n)+' of '+fmtInt(games)+
+                (spec[0]==='su_record' ? ' with results' : ' had a closing '+spec[3]);
+            hint += ' · '+fmtInt(decided)+' decisions';
+            if (ties) hint += ' · '+fmtInt(ties)+(spec[0]==='su_record' ? (ties===1?' tie':' ties') : (ties===1?' push':' pushes'));
+            return {v:raw,l:label,h:hint};
+        });
+    }
+
+    function trendGames(result,team) {
+        var games=result && result.games, n=result && result.total_games;
+        if (!Array.isArray(games) || !games.length || !team || !Number.isSafeInteger(n) || n<1) return '';
+        function score(x) {
+            return (typeof x==='number' || (typeof x==='string' && /^\d+$/.test(x))) && Number.isSafeInteger(+x) && +x>=0;
+        }
+        var rows=games.slice(0,100).filter(function(g){
+            return g && typeof g.AwayTeam==='string' && typeof g.HomeTeam==='string' &&
+                g.AwayTeam.trim() && g.HomeTeam.trim() && g.HomeTeam!==g.AwayTeam &&
+                (team===g.AwayTeam || team===g.HomeTeam) && score(g.HomeScore) && score(g.AwayScore);
+        });
+        if (!rows.length || rows.length>n) return '<p class="note-s">Returned game rows could not be reconciled with the selected team and sample.</p>';
+        var body=rows.map(function(g) {
+            var date=typeof g.Date==='string' ? g.Date.slice(0,10) : '';
+            if (!/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+                new Date(date).toISOString().slice(0,10)!==date) date='Date unavailable';
+            var ats=g.ATS_Eligible===true && typeof g.ATS_Result==='string' ? g.ATS_Result : 'Unavailable';
+            var ou=g.OU_Eligible===true && typeof g.OU_Result==='string' ? g.OU_Result : 'Unavailable';
+            return '<li style="border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere"><span class="note-s">'+
+                esc(date)+'</span><br><strong>'+esc(g.AwayTeam)+' '+Number(g.AwayScore)+' at '+esc(g.HomeTeam)+' '+Number(g.HomeScore)+
+                '</strong><br>Spread · '+esc(ats)+' &nbsp; Total · '+esc(ou)+'</li>';
+        }).join('');
+        return '<details class="sec"><summary>Inspect games · '+fmtInt(rows.length)+' of '+fmtInt(n)+'</summary>'+
+            '<p class="note-s">Up to 100 rows returned with this report. Team names must match exactly. Missing scores and unmatched names are excluded. Spread results refer to '+
+            esc(team)+'. Unavailable grades are not losses.</p>'+
+            '<ol tabindex="0" aria-label="Matched game results" style="max-height:26rem;overflow:auto;list-style:none;padding:0 8px">'+body+'</ol></details>';
+    }
+
     var tLastKey = null, tLastSig = null;
     $('trendForm').addEventListener('submit', async function (ev) {
         ev.preventDefault();
@@ -4296,8 +4350,8 @@
             var res = await window.api.submitBetLegendProInquiry({ sport: sport, team: team, situation: situation, idempotency_key: key });
             tLastSig = null; tLastKey = null;
             var r = res.result || {}, s = r.summary || {};
-            if (!Number.isInteger(r.total_games) || r.total_games < 0) {
-                $('tResult').innerHTML = '<section class="rcard">The response did not include a valid sample size. Check My Reports before submitting again.</section>';
+            if (!Number.isSafeInteger(r.total_games) || r.total_games < 0 || (r.sport && r.sport !== sport) || (r.team && r.team !== team)) {
+                $('tResult').innerHTML = '<section class="rcard">The team, league or sample size could not be verified. Check My Reports before submitting again.</section>';
                 $('tResult').hidden = false;
                 await refreshStatus();
                 loadLibrary();
@@ -4308,17 +4362,7 @@
                 $('tResult').innerHTML = '<section class="rcard">' + emptyState('No games match that situation',
                     'The dataset holds no ' + sport + ' games for ' + team + ' in this situation, so there is nothing to report.') + receiptRow(res) + '</section>';
             } else {
-                var tiles = [];
-                /* TREND_COVERAGE_20261113: live, Chiefs home favorites read "360 games matched" with an
-                   over / under record of 114-175-4, which is 293 games. Not every game has a closing
-                   spread or total; say how many did, as the Matchup Report already does. */
-                var covered = function (rec, what) {
-                    var n = String(rec).split('-').reduce(function (a, x) { return a + (parseInt(x, 10) || 0); }, 0);
-                    return n > 0 && n < games ? ' · ' + fmtInt(n) + ' of ' + fmtInt(games) + ' had a closing ' + what : '';
-                };
-                if (s.su_record) tiles.push({ v: s.su_record, l: 'Straight up', h: typeof s.su_win_pct === 'number' ? pct(s.su_win_pct) + ' win rate' : '' });
-                if (s.ats_record) tiles.push({ v: s.ats_record, l: 'Against the spread', h: (typeof s.ats_win_pct === 'number' ? pct(s.ats_win_pct) + ' cover rate' : '') + covered(s.ats_record, 'spread') });
-                if (s.ou_record) tiles.push({ v: s.ou_record, l: 'Over / under', h: (typeof s.over_pct === 'number' ? pct(s.over_pct) + ' went over' : '') + covered(s.ou_record, 'total') });
+                var tiles = trendRecords(s,games);
                 $('tResult').innerHTML = '<section class="rcard"><div class="rcard-head"><h2>' + esc(team) + ': '
                     + esc(r.situation || situation) + '</h2></div>'
                     + '<p class="note-s" style="margin-top:0">' + esc(r.sport || sport) + ' · ' + fmtInt(games)
@@ -4326,7 +4370,7 @@
                     + '<div class="kpis-lg" style="margin-top:11px">' + tiles.map(function (t) {
                         return '<div class="kpi-lg"><div class="kpi-v">' + esc(t.v) + '</div><div class="kpi-l">'
                             + esc(t.l) + '</div>' + (t.h ? '<div class="kpi-h">' + esc(t.h) + '</div>' : '') + '</div>';
-                    }).join('') + '</div>' + receiptRow(res) + '</section>';
+                    }).join('') + '</div>' + trendGames(r,team) + receiptRow(res) + '</section>';
             }
             $('tResult').hidden = false;
             await refreshStatus();
@@ -4547,10 +4591,9 @@
                 body = '<section class="rcard"><div class="rcard-head"><h2>' + prose(named || 'Saved item') + '</h2></div>'
                     + '<p class="note-s">' + (Number.isInteger(d.result && d.result.total_games) && d.result.total_games >= 0 ?
                         fmtInt(d.result.total_games) + ' games matched. Price coverage can differ by market.' : 'Original sample size unavailable.') + '</p>'
-                    + '<div class="kpis-lg">' + [[s.su_record, 'Straight up'], [s.ats_record, 'Against the spread'], [s.ou_record, 'Over / under']]
-                        .filter(function (k) { return k[0]; })
-                        .map(function (k) { return '<div class="kpi-lg"><div class="kpi-v">' + esc(k[0]) + '</div><div class="kpi-l">' + esc(k[1]) + '</div></div>'; }).join('')
-                    + '</div></section>';
+                    + '<div class="kpis-lg">' + trendRecords(s,d.result && d.result.total_games)
+                        .map(function (k) { return '<div class="kpi-lg"><div class="kpi-v">' + esc(k.v) + '</div><div class="kpi-l">' + esc(k.l) + '</div><div class="kpi-h">' + esc(k.h) + '</div></div>'; }).join('')
+                    + '</div>' + trendGames(d.result,inp.team) + '</section>';
             }
             var savedAt = Number.isFinite(Date.parse(d.created_at)) ? new Date(d.created_at).toLocaleString() : 'Date unavailable';
             var version = d.result && d.result.model_version;
