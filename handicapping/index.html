@@ -148,7 +148,7 @@
         <section class="hh-hero" aria-labelledby="hh-title">
             <span class="hh-kicker">Handicapping Hub</span>
             <h1 id="hh-title">Research every matchup before you make a pick.</h1>
-            <p>This is your research desk. Every game on the board gets the current line, both teams' season rates and recent form, the starters, and verified historical trends you can audit down to every game in the sample. See how the TrustMyRecord community is leaning, then head to the sportsbook and lock your pick with a public record behind it.</p>
+            <p>Check the next scheduled start and sportsbook coverage before opening a board. Verify the game date and price time on the matchup page. Available markets, player information and history vary by sport.</p>
             <div class="hh-flow" aria-label="What you get on every matchup">
                 <span><b>1</b> Matchup &amp; lines</span>
                 <span><b>2</b> Team stats &amp; form</span>
@@ -200,33 +200,45 @@
                 '<div class="hh-card__top"><div class="hh-card__icon">' + s.icon + '</div><span class="hh-card__badge badge-off" data-badge>Research hub</span></div>' +
                 '<h3>' + s.name + '</h3>' +
                 '<p class="hh-league">' + s.league + '</p>' +
-                '<div class="hh-card__count" data-count><strong>—</strong><span>checking today’s slate…</span></div>' +
+                '<div class="hh-card__count" data-count><strong>—</strong><span>checking upcoming games…</span></div>' +
                 '<span class="hh-card__cta">Open ' + s.name + ' hub →</span>' +
                 '</a>';
         }
 
         grid.innerHTML = SPORTS.map(cardHtml).join("");
 
-        function setCount(card, n) {
-            var box = card.querySelector("[data-count]");
+        function setCount(card, data) {
+            var box = card.querySelector('[data-count]');
             if (!box) return;
-            if (n === null) { box.classList.add("is-empty"); box.innerHTML = "<strong>–</strong><span>count unavailable</span>"; return; }
-            if (n === 0) { box.classList.add("is-empty"); box.innerHTML = "<strong>0</strong><span>no games today</span>"; return; }
-            box.classList.remove("is-empty");
-            var badge = card.querySelector("[data-badge]");
-            if (badge) { badge.className = "hh-card__badge badge-live"; badge.textContent = "On the board"; }
-            box.innerHTML = "<strong>" + n + "</strong><span>game" + (n === 1 ? "" : "s") + " on the board</span>";
+            if (!data || data.stale || !Array.isArray(data.games)) {
+                box.classList.add('is-empty');
+                box.innerHTML = '<strong>–</strong><span>'+(data && data.stale ? 'stale board · check hub' : 'count unavailable')+'</span>';
+                return;
+            }
+            var now = Date.now(), seen = new Set();
+            var games = data.games.filter(function (g) {
+                if (!g || !g.id || seen.has(g.id) || g.has_placeholder_teams ||
+                    g.completed || g.live || /final|cancel|postpon|in.progress/i.test(g.status || '') ||
+                    !(Date.parse(g.commence_time)>now)) return false;
+                seen.add(g.id); return true;
+            }).sort(function (a,b) { return Date.parse(a.commence_time)-Date.parse(b.commence_time); });
+            if (!games.length) {
+                box.classList.add('is-empty');
+                box.innerHTML='<strong>0</strong><span>upcoming on this board</span>';
+                return;
+            }
+            var next = new Date(games[0].commence_time).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+            var priced = games.filter(function (g) { return g.has_sportsbook_odds === true && !g.lines_pending; }).length;
+            var badge = card.querySelector('[data-badge]');
+            if (badge) { badge.className='hh-card__badge badge-live'; badge.textContent=games.length+' upcoming'; }
+            box.style.flexWrap='wrap';
+            box.innerHTML='<span style="font-size:14px;line-height:1.55">Next '+next+' PT<br>'+priced+' of '+games.length+' with sportsbook odds</span>';
         }
 
         function todayCount(sport) {
             var boardKey = sport.key === "soccer" ? "soccer" : sport.key;
             return fetch(API + "/games/board/" + encodeURIComponent(boardKey) + "?limit=80", { headers: { "Accept": "application/json" } })
                 .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (d) {
-                    if (!d) return null;
-                    var games = (d.games || []);
-                    return games.length;
-                })
                 .catch(function () { return null; });
         }
 

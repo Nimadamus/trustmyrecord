@@ -1618,15 +1618,18 @@
         if (off === -1) return "Yesterday’s Slate";
         return fmtSlateDate(iso);
     }
+    function isWinterBreak(iso) {
+        return iso >= '2026-11-01' && iso < '2027-03-24' && !(STATE.games || []).length;
+    }
     function updateDatebar() {
         var iso = STATE.selDate;
         var idx = STATE.dates.indexOf(iso);
         var count = (STATE.gamesByDate[iso] || []).length;
         dateMain.textContent = slateLabel(iso);
         dateSub.textContent = (count ? count + " game" + (count === 1 ? "" : "s") : "No games") + " · " + fmtSlateDate(iso);
-        if (!(STATE.games || []).length && iso === todayET()) {
+        if (isWinterBreak(iso) && iso === todayET()) {
             dateMain.textContent = "Offseason";
-            dateSub.textContent = "No games. Opening Day is March 24, 2027";
+            dateSub.textContent = "No games listed · regular season opens March 24, 2027";
         }
         prevBtn.disabled = idx <= 0;
         nextBtn.disabled = idx < 0 || idx >= STATE.dates.length - 1;
@@ -1634,7 +1637,7 @@
         todayBtn.disabled = isToday;
         if (isToday) todayBtn.setAttribute("aria-current", "date");
         else todayBtn.removeAttribute("aria-current");
-        if (slateTitle) slateTitle.textContent = ((STATE.games || []).length ? "MLB slate, " : "MLB slate, offseason, ") + fmtSlateDate(iso);
+        if (slateTitle) slateTitle.textContent = (isWinterBreak(iso) ? "MLB slate, offseason, " : "MLB slate, ") + fmtSlateDate(iso);
     }
     function selectDate(iso) {
         if (STATE.dates.indexOf(iso) < 0 || iso === STATE.selDate) return;
@@ -1650,10 +1653,10 @@
             ? '<br><button type="button" class="hh-status__cta" data-gonext data-date="' + esc(nextIso) + '">View ' + esc(slateLabel(nextIso).toLowerCase()) + ' →</button>'
             : "";
         var future = STATE.dates.some(function (d) { return d > todayET() && (STATE.gamesByDate[d] || []).length; });
-        if (!future && (STATE.games || []).length === 0) {
-            return "The 2026 MLB season is complete. No games are scheduled " + esc(when) + ". Opening Day 2027 is March 24. <a href=\"/mlb-playoff-odds/\">Final 2026 results</a>.";
+        if (!future && isWinterBreak(iso)) {
+            return "The 2026 MLB season is complete. No games are listed " + esc(when) + ". Opening Day 2027 is March 24. <a href=\"/mlb-playoff-odds/\">Final 2026 results</a>.";
         }
-        return "No MLB games are scheduled " + esc(when) + "." + jump;
+        return "No MLB games are listed " + esc(when) + "." + jump;
     }
 
     function render(list, emptyHtml) {
