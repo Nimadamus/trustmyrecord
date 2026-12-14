@@ -843,9 +843,10 @@
        ".tmr-site-shell table td{color:#07182A !important}" (tmr-theme-light.css) stripped the
        green/red from Record / ROI / Units / Win%. Scoped to this page's tables only; both
        colours pass WCAG AA (>= 4.5:1) on the light card and stat backgrounds. */
-    html[data-tmr-theme="light"] body.tmr-site-shell table td.pos,
-    html[data-tmr-theme="light"] body #leaderboardWrap #leaderboardBody tr td.pos{color:#005124 !important}
-    html[data-tmr-theme="light"] body.tmr-site-shell table td.neg{color:#A8302A !important}
+    @layer leaderboardContrast {
+        html[data-tmr-theme="light"] #leaderboardBody td.pos { color:#005124 !important }
+        html[data-tmr-theme="light"] #leaderboardBody td.neg { color:#942721 !important }
+    }
     </style>
 <!--SCHEMA_ORG_BLOCK-->
 <script type="application/ld+json">
@@ -1556,16 +1557,14 @@
             // rendered board while the baked rows showed the true value.
             const roi = num(entry.roi);
             const units = num(entry.net_units != null ? entry.net_units : entry.units);
-            let winRate = pct(entry.win_percentage != null ? entry.win_percentage
-                            : entry.winRate != null ? entry.winRate
-                            : entry.win_rate != null ? entry.win_rate
-                            : entry.win_pct != null ? entry.win_pct : 0);
-            // API sometimes omits/zeros win %, which blanked the column to 0.0%.
-            // Fall back to the record when there are decided games.
+            // The canonical API uses percent, even for win rates below 1%.
+            // Counts disambiguate legacy fractional fields and exclude pushes.
             const decidedGames = wins + losses;
-            if ((!Number.isFinite(winRate) || winRate === 0) && decidedGames > 0) {
-                winRate = (wins / decidedGames) * 100;
-            }
+            const haveCounts = entry.wins != null && entry.losses != null &&
+                [wins,losses].every(v=>Number.isSafeInteger(v) && v>=0);
+            const reported = entry.win_rate ?? entry.win_percentage ?? entry.winRate ?? entry.win_pct;
+            const winRate = haveCounts ? (decidedGames ? wins*100/decidedGames : null) :
+                reported != null && Number.isFinite(Number(reported)) && +reported>=0 && +reported<=100 ? +reported : null;
             const streak = num(entry.current_streak != null ? entry.current_streak : entry.currentStreak);
             return {
                 raw: entry,
@@ -1788,12 +1787,15 @@
                     +       '<a class="person-name" href="/u/' + encodeURIComponent(entry.username) + '/" data-action="open-profile" data-username="' + escapeHtml(entry.username) + '" data-source="board">' + escapeHtml(entry.displayName) + '</a>'
                     +       '<span class="person-sub">@' + escapeHtml(entry.username) + ' • ' + escapeHtml(scopeLabel) + ' • streak ' + streakLabel + '</span>'
                     +       (entry.risked == null ? '' : '<span class="person-sub" style="display:block;white-space:normal">' +
-                        entry.risked.toLocaleString('en-US',{maximumFractionDigits:2}) + ' units risked</span>')
+                        entry.risked.toLocaleString('en-US',{maximumFractionDigits:2}) + ' units risked' +
+                        (entry.totalPicks > 0 && entry.wins+entry.losses+entry.pushes===entry.totalPicks ?
+                         ' · ' + (entry.risked/entry.totalPicks < 0.005 ? '&lt;0.01' : (entry.risked/entry.totalPicks).toFixed(2)) + 'u per graded pick' : '') +
+                        '</span>')
                     +     '</div></div></td>'
-                    + '<td class="' + statClass(entry.winRate - 50) + '">' + record + '</td>'
+                    + '<td class="' + statClass(entry.winRate == null ? 0 : entry.winRate - 50) + '">' + record + '</td>'
                     + '<td class="' + statClass(entry.roi) + '">' + signed(entry.roi, '%') + '</td>'
                     + '<td class="' + statClass(entry.units) + '">' + signed(entry.units, 'u') + '</td>'
-                    + '<td class="' + statClass(entry.winRate - 50) + '">' + entry.winRate.toFixed(1) + '%</td>'
+                    + '<td class="' + statClass(entry.winRate == null ? 0 : entry.winRate - 50) + '">' + (entry.winRate == null ? '—' : entry.winRate.toFixed(1)+'%') + '</td>'
                     + '<td>' + entry.totalPicks + '</td>'
                     + '<td><div class="link-actions">'
                     +     '<button type="button" class="mini-link mini-link--picks"' + boardDrillAttrs(entry) + '>View picks</button>'
@@ -1828,7 +1830,7 @@
             rail.innerHTML = entries.map(function(entry) {
                 return '<a class="rail-item" href="/u/' + encodeURIComponent(entry.username) + '/" data-action="open-profile" data-username="' + escapeHtml(entry.username) + '" data-source="streak_rail">'
                     + '<strong>' + escapeHtml(entry.displayName) + '</strong>'
-                    + '<span>@' + escapeHtml(entry.username) + ' • ' + entry.winRate.toFixed(1) + '% win rate • ' + signed(entry.units, 'u') + '</span>'
+                    + '<span>@' + escapeHtml(entry.username) + ' • ' + (entry.winRate == null ? 'No decisions' : entry.winRate.toFixed(1)+'% win rate') + ' • ' + signed(entry.units, 'u') + '</span>'
                     + '<span class="badge">W' + entry.streak + ' current run</span>'
                     + '</a>'
                     + '<button type="button" class="rail-picks"'
@@ -1882,7 +1884,7 @@
             let text = 'An official ' + of + 'rank needs ' + minGraded + ' graded ' + of + 'picks. '
                 + 'Ranked handicappers are ordered by total net units, with ties broken by ROI, then graded picks, then risk adjusted score, then username (A to Z)'
                 + (qualified !== null ? ' (' + qualified + ' qualified in this scope). ' : '. ')
-                + 'Listing records with ' + boardMeta.minPicks + '+ graded picks; unranked records show NR.';
+                + 'Listing records with ' + boardMeta.minPicks + '+ graded picks; unranked records show NR. Win rate excludes pushes. Average stake divides units risked by all graded picks, including pushes. It cannot show what equal stakes would have earned.';
             if (label && boardMeta.lastGradedAt && !boardMeta.inSeason) {
                 text += ' ' + label + ' is between seasons, so these are the records from its last run of play.';
             }

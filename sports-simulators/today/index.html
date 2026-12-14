@@ -132,10 +132,10 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
       facts.push('Total ' + Number((away+home).toFixed(2)));
       facts.push(away===home?'Level':(away>home?aw.abbr:hm.abbr)+' by '+Number(Math.abs(away-home).toFixed(2)));
     }
-    if (r.game_date) facts.push('Game date ' + r.game_date);
+    if (r.game_date) facts.push((r.sport === 'mlb' ? 'Simulation slate date ' : 'Recorded game date ') + r.game_date);
     if (r.venue) facts.push(r.venue);
     if (r.neutral_site) facts.push('Neutral site');
-    if (Number(r.n_sims)>0) facts.push(Number(r.n_sims).toLocaleString() + ' simulations');
+    if (Number(r.n_sims)>0) facts.push(Number(r.n_sims).toLocaleString() + (Number(r.n_sims)===1?' simulation':' simulations'));
     if (r.model_version) facts.push('Model ' + r.model_version);
     if (r.engine_version) facts.push('Engine ' + r.engine_version);
     if (aw.starter) facts.push(aw.abbr + ' starter ' + aw.starter);
