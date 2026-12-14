@@ -37,7 +37,7 @@
       var h = data.live;
       if (!h || !Number.isInteger(h.games)) return null;
       n = h.market_games;
-      if (n > h.games) return null;
+      if (n !== h.games) return null;
       model = h.model_brier; market = h.market_brier;
       date = h.to; label = 'Pregame through';
       basis = 'Pregame goalie and rest assumptions. Your lineup changes are excluded.';
@@ -49,22 +49,41 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = paired; return; }
   function load(box) {
     var sport = box.dataset.paired;
+    box.textContent = 'Loading matched results…';
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, 10000);
-    fetch(sources[sport], {credentials:'omit',signal:controller.signal,priority:'low'})
+    fetch(sources[sport], {cache:'no-cache',credentials:'omit',signal:controller.signal,priority:'low'})
       .then(function (r) { if (!r.ok) throw Error(); return r.json(); })
       .then(function (data) {
         var score = paired(sport, data);
         if (!score) throw Error();
+        var stamp = Date.parse(score.date + ' 00:00:00 UTC');
+        if (!Number.isFinite(stamp)) stamp = Date.parse(score.date);
+        var now = new Date();
+        var day = new Date(stamp);
+        var age = Math.floor((Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()) -
+          Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate()))/86400000);
+        if (age < 0) throw Error();
         var header = document.createElement('strong');
         header.textContent = score.label + (sport === 'mlb' ? ' · Run ' : ' ') + score.date;
+        if (sport !== 'mlb' && age > 1) header.textContent += ' · Cutoff ' + age + ' calendar days ago (UTC)';
         var values = document.createElement('div');
         values.textContent = 'Model ' + format.format(score.model) + ' · Market ' + format.format(score.market);
         var note = document.createElement('span');
         note.textContent = 'Brier score on ' + score.n.toLocaleString('en-US') + ' matched games. Lower is better. ' + score.basis;
-        box.replaceChildren(header, values, note);
+        var diff = score.model - score.market;
+        var gap = document.createElement('p');
+        gap.textContent = Math.abs(diff) < 0.00005 ? 'Gap below 0.00005.' :
+          (diff > 0 ? 'Market' : 'Model') + ' lower by ' + format.format(Math.abs(diff)) + ' in this sample.';
+        box.replaceChildren(header, values, gap, note);
       }).catch(function () {
-        box.textContent = 'Paired scores unavailable. Open the simulator for evaluation details.';
+        box.textContent = 'Matching scores unavailable. ';
+        var retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = 'Retry comparison';
+        retry.style.cssText = 'color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:12px;cursor:pointer';
+        retry.addEventListener('click',function () { load(box); },{once:true});
+        box.appendChild(retry);
       }).finally(function () { clearTimeout(timer); });
   }
   var boxes = document.querySelectorAll('[data-paired]');
