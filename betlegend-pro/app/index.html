@@ -2492,6 +2492,19 @@
                   note.appendChild(document.createTextNode(' '));
                   note.appendChild(back);
                 }
+                if (applied) {
+                    var review = document.createElement('button');
+                    review.type = 'button'; review.id = 'trendReview';
+                    review.className = 'linkbtn';
+                    review.style.cssText = 'display:block;min-height:44px;white-space:normal;text-align:left';
+                    review.textContent = 'Review '+team+' in Team Trends';
+                    review.addEventListener('click',function(){
+                        selectTool('trends',true);
+                        tSport.value = sport;
+                        loadTrendForm(sport,{team:team,venue:trendImport.get('venue'),situation:trendImport.get('situation')});
+                    });
+                    note.appendChild(review);
+                }
                 $('matchupCard').prepend(note);
             }
         } catch (err) {
@@ -4032,27 +4045,57 @@
     }
 
     function syncTrendSubmit() {
-        var missing = !tTeam.value;
+        var missing = trendBusy || $('tSituation').disabled || tTeam.disabled || !tTeam.value || !$('tSituation').value || !$('tSituation').selectedOptions.length || $('tSituation').selectedOptions[0].disabled;
+        tSubmit.toggleAttribute('data-incomplete',missing);
         tSubmit.disabled = missing || SUBMIT_BLOCKED;
         // Never a greyed button without a stated reason.
         if (SUBMIT_BLOCKED) {
             tSubmit.setAttribute('title', "Today's free report is used. A plan (or TMR Coin) is needed to run another one today.");
         } else if (missing) {
-            tSubmit.setAttribute('title', 'Choose a team to search.');
+            tSubmit.setAttribute('title', 'Choose a team and an available situation.');
         } else {
             tSubmit.removeAttribute('title');
         }
     }
-    tSport.addEventListener('change', function () {
-        loadTrendTeams(tSport.value);
-        loadTrendSituations(tSport.value);
-    });
+    var trendRequest = 0, trendBusy = false;
+    async function loadTrendForm(sport, transfer) {
+        var request = ++trendRequest, sel=$('tSituation'), form=$('trendForm');
+        var old=$('trendImportNote');
+        if (old) old.remove();
+        hide($('tResult')); hide($('tError'));
+        sel.disabled=true;
+        tSubmit.setAttribute('data-incomplete','');
+        await Promise.all([loadTrendTeams(sport),loadTrendSituations(sport)]);
+        if (request!==trendRequest || tSport.value!==sport) return;
+        sel.disabled=false;
+        if (transfer) {
+            var venue=transfer.venue, sit=transfer.situation || 'any';
+            var key=sit==='any' ? venue : !venue || venue==='any' ?
+                ({favorite:'as_favorite',underdog:'as_underdog',after_win:'after_win',after_loss:'after_loss'})[sit] :
+                venue==='home' && sit==='favorite' ? 'home_favorite' :
+                venue==='away' && sit==='underdog' ? 'road_underdog' : '';
+            var catalog=situationCache[sport];
+            var supported=catalog && Array.isArray(catalog.situations) &&
+                catalog.situations.some(function(s){return s.id===key && s.supported;});
+            tTeam.value=transfer.team;
+            sel.value=supported ? key : '';
+            var note=document.createElement('p');
+            note.id='trendImportNote'; note.className='note'; note.setAttribute('role','status');
+            note.textContent=(!tTeam.value ? 'No exact team match. Select a team. ' : 'Loaded '+transfer.team+'. ')+
+                (sel.value ? 'Situation loaded. ' : 'Choose a supported situation. ')+
+                'This report uses its own history. Opponent, market, line, price and date filters stay in Trend Spotter. Review before running.';
+            form.prepend(note);
+        }
+        syncTrendSubmit();
+    }
+    tSport.addEventListener('change', function () { loadTrendForm(tSport.value); });
     tTeam.addEventListener('change', syncTrendSubmit);
+    $('tSituation').addEventListener('change', syncTrendSubmit);
 
     var tLastKey = null, tLastSig = null;
     $('trendForm').addEventListener('submit', async function (ev) {
         ev.preventDefault();
-        if (!tTeam.value) return;
+        if (trendBusy || tSubmit.disabled || SUBMIT_BLOCKED || !tTeam.value || $('tSituation').disabled || !$('tSituation').value) return;
         hide($('tError')); hide($('tResult'));
         var sport = tSport.value, team = tTeam.value, situation = $('tSituation').value;
         var sig = sport + '|' + team + '|' + situation;
@@ -4060,14 +4103,21 @@
         tLastSig = sig; tLastKey = key;
         var balanceBefore = Number(($('balanceValue').textContent || '').replace(/,/g, ''));
         if (!isFinite(balanceBefore)) balanceBefore = null;
-        tSubmit.disabled = true;
+        trendBusy = true; syncTrendSubmit();
         $('tLoading').innerHTML = skeleton('kpis', 'Searching the graded-game dataset…');
         $('tLoading').hidden = false;
         try {
             var res = await window.api.submitBetLegendProInquiry({ sport: sport, team: team, situation: situation, idempotency_key: key });
             tLastSig = null; tLastKey = null;
             var r = res.result || {}, s = r.summary || {};
-            var games = typeof r.total_games === 'number' ? r.total_games : 0;
+            if (!Number.isInteger(r.total_games) || r.total_games < 0) {
+                $('tResult').innerHTML = '<section class="rcard">The response did not include a valid sample size. Check My Reports before submitting again.</section>';
+                $('tResult').hidden = false;
+                await refreshStatus();
+                loadLibrary();
+                return;
+            }
+            var games = r.total_games;
             if (!games) {
                 $('tResult').innerHTML = '<section class="rcard">' + emptyState('No games match that situation',
                     'The dataset holds no ' + sport + ' games for ' + team + ' in this situation, so there is nothing to report. You were not charged.') + '</section>';
@@ -4098,6 +4148,7 @@
         } catch (err) {
             await handleInquiryError(err, $('tError'), balanceBefore, 'trend search');
         } finally {
+            trendBusy = false;
             syncTrendSubmit();
             $('tLoading').hidden = true;
         }
