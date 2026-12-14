@@ -83,7 +83,7 @@
    * chance. A pick naming a team that is not in its match is ignored, which is
    * how changing an early pick clears everything that depended on it.
    */
-  function build(cfg, state) {
+  function build(cfg, state, cache) {
     var L = cfg.league, T = cfg.teams, picks = state.picks || {}, seeds = state.seeds;
     var out = { matches: [], byId: {}, confs: {}, final: null, champion: null };
 
@@ -94,7 +94,11 @@
       var m = { id: id, conf: conf, round: round, label: label, hi: hi, lo: lo, len: opts.len || 1,
         neutral: !!opts.neutral, seedOf: opts.seedOf || {}, note: opts.note || '' };
       if (hi && lo) {
-        m.p = m.len > 1 ? seriesP(cfg, hi, lo) : gameP(cfg, hi, lo, m.neutral);
+        if (cache && m.len > 1) {
+          var key = hi + '/' + lo;
+          if (!(key in cache)) cache[key] = seriesP(cfg, hi, lo);
+          m.p = cache[key];
+        } else m.p = m.len > 1 ? seriesP(cfg, hi, lo) : gameP(cfg, hi, lo, m.neutral);
         var pk = picks[id];
         m.winner = pk === hi || pk === lo ? pk : null;
         m.loser = m.winner ? (m.winner === hi ? lo : hi) : null;
@@ -192,6 +196,87 @@
     out.final = fin;
     out.champion = fin.winner;
     return out;
+  }
+
+  // Resolve each conference separately. Only its champion affects the other
+  // conference, so combine the two marginal distributions at the title game.
+  function fieldOdds(cfg, seeds) {
+    var teams = cfg.teams, table = Object.create(null);
+    function check(p) {
+      if (!Number.isFinite(p) || p < 0 || p > 1) throw Error('Missing matchup probability');
+      return p;
+    }
+    function validate(id) {
+      if (cfg.league === 'nfl') {
+        if (!Number.isFinite(cfg.prob.r[id]) || !Number.isFinite(cfg.prob.hfa)) throw Error('Missing rating');
+      } else if (cfg.prob.k.indexOf(id) < 0 || !Number.isFinite(teams[id].r)) throw Error('Missing team');
+    }
+    var sides = cfg.confs.map(function (conf) {
+      var picks = Object.create(null), dist = Object.create(null), cache = Object.create(null);
+      var local = Object.assign({},cfg,{confs:[conf]});
+      function visit(weight) {
+        var matches = build(local,{seeds:seeds,picks:picks},cache).confs[conf];
+        var next = matches.find(function (m) { return !m.winner; });
+        if (!next) {
+          var winner = matches[matches.length-1].winner;
+          dist[winner] = (dist[winner] || 0) + weight;
+          return;
+        }
+        validate(next.hi); validate(next.lo);
+        var p = check(next.p);
+        picks[next.id] = next.hi; visit(weight*p);
+        picks[next.id] = next.lo; visit(weight*(1-p));
+        delete picks[next.id];
+      }
+      visit(1);
+      Object.keys(dist).forEach(function (id) { table[id] = {id:id,final:dist[id],title:0}; });
+      return dist;
+    });
+    Object.keys(sides[0]).forEach(function (a) {
+      Object.keys(sides[1]).forEach(function (b) {
+        var prob = cfg.league === 'nfl' ? gameP(cfg,a,b,true) :
+          teams[a].r >= teams[b].r ? seriesP(cfg,a,b) : 1-seriesP(cfg,b,a);
+        var weight = sides[0][a]*sides[1][b];
+        table[a].title += weight*check(prob);
+        table[b].title += weight*(1-prob);
+      });
+    });
+    return Object.keys(table).map(function (id) { return table[id]; }).sort(function (a,b) { return b.title-a.title; });
+  }
+
+  function fieldPanel(cfg, getState, board) {
+    var panel = document.createElement('details'), content = document.createElement('div');
+    panel.style.cssText = 'margin:12px 0;padding:12px;border:1px solid #7898ac;border-radius:12px;min-width:0';
+    panel.innerHTML = '<summary style="cursor:pointer;font-weight:750;padding:6px">Title chances for every seed</summary>';
+    panel.appendChild(content);
+    board.parentNode.insertBefore(panel,board);
+    var previous;
+    function pct(v) { return v > 0 && v < 0.0005 ? '&lt;0.1%' : v < 1 && v >= 0.9995 ? '&gt;99.9%' : (100*v).toFixed(1)+'%'; }
+    function update() {
+      if (!panel.open) return;
+      var state = getState(), key = JSON.stringify(state.seeds);
+      if (key === previous) return;
+      try {
+        var rows = fieldOdds(cfg,state.seeds);
+        content.innerHTML = '<p>Uses the edited seed field before any picks. We weight every possible path by the bracket model, keeping team strengths fixed. Your picks and individual simulated brackets do not change these chances.</p>' +
+          '<table style="width:100%!important;table-layout:fixed!important;font-size:14px;font-variant-numeric:tabular-nums;text-align:right"><caption style="text-align:left;padding:6px 0">Final and championship probabilities</caption><thead><tr><th scope="col" style="text-align:left;width:50%">Team</th><th scope="col">Reach final</th><th scope="col">Win title</th></tr></thead><tbody>' +
+          rows.map(function (row) {
+            return '<tr><th scope="row" style="text-align:left;overflow-wrap:anywhere;padding:6px 0">' + esc(cfg.teams[row.id].n) +
+              '</th><td>' + pct(row.final) + '</td><td><b>' + pct(row.title) + '</b></td></tr>';
+          }).join('') + '</tbody></table><small>Conditional on this field. Excludes qualification risk. Rounding can change displayed totals.</small>';
+        Array.prototype.forEach.call(content.querySelectorAll('th,td'),function (cell) {
+          cell.style.setProperty('padding','8px 2px','important');
+          cell.style.setProperty('white-space','normal','important');
+          cell.style.setProperty('font-size','13px','important');
+          cell.style.setProperty('letter-spacing','normal','important');
+          cell.style.setProperty('overflow-wrap','anywhere','important');
+          cell.style.setProperty('text-align',cell.cellIndex ? 'right' : 'left','important');
+        });
+        previous = key;
+      } catch (e) { previous = null; content.textContent = 'The matchup data cannot support a full field comparison.'; }
+    }
+    panel.addEventListener('toggle',update);
+    return update;
   }
 
   /** Every pick that still stands, so a stale pick never rides along in a share link. */
@@ -426,7 +511,7 @@
         if (names.length) {
           var tag = document.createElement('div');
           tag.className = 'pb-note';
-          tag.textContent = names.join(' · ');
+          tag.textContent = names.join(' Â· ');
           card.appendChild(tag);
         }
       });
@@ -434,8 +519,8 @@
       note.className = 'pb-source-note';
       note.style.cssText = 'font-size:14px;color:#bcd2eb;line-height:1.5';
       note.textContent = 'Odds assume the seeds shown. ' + Object.keys(counts).map(function (k) {
-        return labels[k] + ' × ' + counts[k];
-      }).join(' · ');
+        return labels[k] + ' Ã— ' + counts[k];
+      }).join(' Â· ');
       board.insertBefore(note,board.firstChild);
     }
     function updateSeeds(seeds) {
@@ -474,7 +559,9 @@
       shareBtn.disabled = n === 0;
       shareBtn.title = n ? '' : 'Pick at least one winner to share your bracket';
     }
+    var updateField = fieldPanel(cfg,function () { return state; },board);
     function paint() {
+      updateField();
       undo.disabled = !past.length; redo.disabled = !future.length;
       syncShare();
       board.innerHTML = render(cfg, state);
@@ -606,5 +693,5 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   }
 
-  return { build: build, fill: fill, prune: prune, render: render, widget: widget,seriesP: seriesP, gameP: gameP, bracketOdds: bracketOdds, reorderNhl: reorderNhl, validSeeds: validSeeds, encode: encode, decode: decode, ROUND: ROUND };
+  return { fieldOdds: fieldOdds, build: build, fill: fill, prune: prune, render: render, widget: widget,seriesP: seriesP, gameP: gameP, bracketOdds: bracketOdds, reorderNhl: reorderNhl, validSeeds: validSeeds, encode: encode, decode: decode, ROUND: ROUND };
 }));
