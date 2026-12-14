@@ -425,13 +425,16 @@
     });
     box.appendChild(cards);
     var notes = 'Book is the sportsbook’s own chance with the vig removed.';
+    if (data.games.some(function (g) { return !g.locked && g.betting.moneyline && g.betting.moneyline.basis === 'market'; })) {
+      notes += ' The simulation starts from the no-vig moneyline for market-based forecasts. Small differences can come from random variation.';
+    }
     if ((data.games || []).some(function (g) { return g.betting && g.betting.total && g.betting.total.basis === 'model'; })) notes += ' * Total is the simulator’s own (not anchored to the book).';
     if (!data.pro && data.free_games) notes += ' The first ' + data.free_games + ' games are open to everyone; TMR Pro opens the full board.';
     box.appendChild(el('p', 'tb-note', notes));
     return box;
   }
   var boardDone = {};
-  function mountBoard(app) {
+  function mountBoard(app, attempt) {
     var sport = app && app.sport;
     if (!BOARD_KEYS[sport] || boardDone[sport]) return;
     var pane = app.nodes && (app.nodes.schedulePane || app.nodes.result);
@@ -440,18 +443,40 @@
     var host = (global.TMRSim && global.TMRSim.API_HOST) || 'https://api.trustmyrecord.com';
     var headers = { Accept: 'application/json' };
     try { if (global.api && global.api.token) headers.Authorization = 'Bearer ' + global.api.token; } catch (e) { /* anonymous */ }
-    fetch(host + '/api/' + sport + '/public/slate-bets', { headers: headers })
+    function retryOrExplain(empty) {
+      app.upcomingBoard = [];
+      if (!pane.isConnected) { boardDone[sport] = false; return; }
+      injectCss();
+      var note = el('section', 'tmr-bet tb-status');
+      note.setAttribute('role', 'status');
+      note.appendChild(el('p', 'tb-note', !attempt ? 'Checking upcoming games again…'
+        : empty ? 'No upcoming games have a verified price comparison yet. You can still choose a matchup.'
+        : 'The price comparison is unavailable. You can still choose a matchup.'));
+      function retry() {
+        note.remove();
+        boardDone[sport] = false;
+        if (pane.isConnected) mountBoard(app, true);
+      }
+      if (!attempt) global.setTimeout(retry, 6500);
+      else {
+        var btn = el('button', 'tb-more', 'Refresh upcoming games');
+        btn.type = 'button';
+        btn.addEventListener('click', retry, { once: true });
+        note.appendChild(btn);
+      }
+      pane.insertBefore(note, pane.firstChild);
+    }
+    fetch(host + '/api/' + sport + '/public/slate-bets', { headers: headers, cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (!data || !data.games || !data.games.length) return;
-        if (data.sport !== sport) return;
+        if (!data || data.sport !== sport || !Array.isArray(data.games)) return retryOrExplain(false);
         data.games = data.games.filter(function (g) {
           var m = g.betting && g.betting.market;
           return g.game_id && m && m.game_id === g.game_id && Date.parse(m.commence_time) === Date.parse(g.commence_time)
             && Date.parse(g.commence_time) > Date.now() + 300000 && g.home && g.away
             && g.home.key === g.home.abbr && g.away.key === g.away.abbr && g.home.key !== g.away.key;
         });
-        if (!data.games.length) return;
+        if (!data.games.length) return retryOrExplain(true);
         app.upcomingBoard = data.games;
         if (app.pickUpcoming) app.pickUpcoming();
         injectCss();
@@ -464,7 +489,7 @@
           if (pane.isConnected) mountBoard(app);
         }, Math.min(600000, Math.max(1000, Date.parse(data.games[0].commence_time) - Date.now() - 300000)));
       })
-      .catch(function () { boardDone[sport] = false; });
+      .catch(function () { retryOrExplain(false); });
   }
 
   /* SIM_BETTOR_NFL_20261121: the NFL page is its own app (no TMRSim). It calls this after
