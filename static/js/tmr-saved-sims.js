@@ -27,6 +27,7 @@
         nba: { type: 'nba_game', label: 'NBA', path: '/nba-simulator/', linked: true },
         nhl: { type: 'nhl_game', label: 'NHL', path: '/nhl-simulator/', linked: true }
     };
+    var supported = Object.keys(SPORTS).map(function (key) { return SPORTS[key].label; }).join(', ');
     var TYPE_TO_SPORT = { nfl_game: 'nfl', game: 'mlb', nba_game: 'nba', nhl_game: 'nhl' };
 
     var NFL_TEAMS = {
@@ -251,13 +252,18 @@
         var rerunHref = m.meta.path + '?savedId=' + encodeURIComponent(m.id) + '&mode=rerun';
         if (m.meta.linked) {
             // The NBA and NHL simulators open a result from its own link: the matchup
-            // and the seed replay the exact run; the matchup alone starts a new one.
+            // and the seed request a replay using the current engine and rosters.
             var inp = (m.raw && m.raw.input_parameters) || {};
             var res = (m.raw && m.raw.summarized_result) || {};
             var q = 'away=' + encodeURIComponent(inp.away || m.away.abbr) + '&home=' + encodeURIComponent(inp.home || m.home.abbr);
             if (inp.venue === 'neutral') q += '&venue=neutral';
+            ['awayOut','homeOut'].forEach(function (key) {
+                if (Array.isArray(inp[key]) && inp[key].length) q += '&' + key + '=' + encodeURIComponent(inp[key].join(','));
+            });
             rerunHref = m.meta.path + '?' + q;
-            viewHref = m.meta.path + '?' + q + (res.seed ? '&seed=' + encodeURIComponent(res.seed) : '') + (inp.sims ? '&sims=' + encodeURIComponent(inp.sims) : '');
+            var seed = res.seed == null ? inp.seed : res.seed;
+            viewHref = Number.isSafeInteger(Number(seed)) && Number(seed) > 0
+                ? rerunHref + '&shared=1&seed=' + Number(seed) + (inp.sims ? '&sims=' + encodeURIComponent(inp.sims) : '') : null;
         }
         var menuId = 'ssCardMenu' + m.id;
         var precise = fmtPrecise(m.created);
@@ -296,8 +302,11 @@
                 ? '<ul class="ss-config" aria-label="Saved settings">' + m.chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') +
                   (m.rerun ? '<li class="is-rerun">Last run again ' + esc(fmtWhen(m.rerun)) + '</li>' : '') + '</ul>'
                 : '') +
+            (m.meta.linked ? '<p class="ss-countline">' + (viewHref ?
+              'Replay opens automatically with the original seed. Current data or model updates can change results.' :
+              'No replay seed was saved. Run again starts a new simulation.') + '</p>' : '') +
             '<div class="ss-actions">' +
-            '<a class="ss-btn ss-btn-primary" href="' + viewHref + '" data-action="view">View result</a>' +
+            (viewHref ? '<a class="ss-btn ss-btn-primary" href="' + viewHref + '" data-action="view">' + (m.meta.linked ? 'Replay saved seed' : 'View result') + '</a>' : '') +
             '<a class="ss-btn ss-btn-ghost" href="' + rerunHref + '" data-action="rerun">Run again</a>' +
             '</div>' +
             '</article>';
@@ -336,7 +345,7 @@
         if (!state.q) {
             byId('ssCountLine').textContent = all
                 ? fmtN(all) + (all === 1 ? ' saved simulation' : ' saved simulations') + ' across ' + Object.keys(c).length + (Object.keys(c).length === 1 ? ' sport' : ' sports')
-                : 'Every simulation you run while signed in is saved here.';
+                : 'Game history for ' + supported + '.';
         }
     }
 
@@ -358,9 +367,11 @@
                     '<button type="button" class="ss-btn ss-btn-ghost" data-action="clear-filters">Clear filters</button></div>';
             } else {
                 list.innerHTML = '<div class="ss-empty"><h2>No saved simulations yet</h2>' +
-                    '<p>Run a matchup while you are signed in and it is saved here automatically, with its score and settings.</p>' +
+                    '<p>Saved game results appear here for ' + esc(supported) + '.</p>' +
                     '<div class="ss-empty-actions"><a class="ss-btn ss-btn-primary" href="/nfl-simulator/">Run an NFL simulation</a>' +
-                    '<a class="ss-btn ss-btn-ghost" href="/mlb-simulator/">Run an MLB simulation</a></div></div>';
+                    '<a class="ss-btn ss-btn-ghost" href="/mlb-simulator/">Run an MLB simulation</a>' +
+                    '<a class="ss-btn ss-btn-ghost" href="/nba-simulator/">Run an NBA simulation</a>' +
+                    '<a class="ss-btn ss-btn-ghost" href="/nhl-simulator/">Run an NHL simulation</a></div></div>';
             }
             return;
         }

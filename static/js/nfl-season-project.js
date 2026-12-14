@@ -89,7 +89,32 @@
   function heat(v) { return ' style="--h:' + (Math.round(Math.max(0, Math.min(1, v || 0)) * 100) / 100) + '"'; }
   function wins(v) { return (Math.round(v * 10) / 10).toFixed(1); }
 
-  function tables(result) {
+  function tables(result, data, baseline) {
+    var records = new Map(), prior = new Map();
+    if (baseline) baseline.teams.forEach(function (t) { prior.set(t.id,t); });
+    if (data) {
+      data.teams.forEach(function (t) { records.set(t.id,{w:0,l:0,t:0}); });
+      data.games.forEach(function (g) {
+        if (!g.completed) return;
+        var h = records.get(g.home), a = records.get(g.away);
+        if (!h || !a || h === a || !Number.isInteger(g.home_score) || !Number.isInteger(g.away_score)) {
+          if (h) h.bad = true;
+          if (a) a.bad = true;
+        } else if (g.home_score === g.away_score) { h.t++; a.t++; }
+        else if (g.home_score > g.away_score) { h.w++; a.l++; }
+        else { h.l++; a.w++; }
+      });
+    }
+    function progress(t) {
+      var r = records.get(t.id), b = prior.get(t.id);
+      if (!r || r.bad || r.w+r.l+r.t !== t.played) return '';
+      var text = [r.w,r.l,r.t].join('–') + ' · ' + wins(t.wins_mean-r.w-r.t/2) + ' more';
+      if (b && result.picked) {
+        var delta = Math.round(10*(t.wins_mean-b.wins_mean))/10;
+        text += '<br>' + (delta>0?'+':'') + wins(delta) + ' vs open';
+      }
+      return '<small style="display:block;color:#bacde6;font-size:12px">' + text + '</small>';
+    }
     var groups = {};
     result.teams.forEach(function (t) { (groups[t.conference + ' ' + t.division] || (groups[t.conference + ' ' + t.division] = [])).push(t); });
     return Object.keys(groups).sort().map(function (k) {
@@ -97,7 +122,7 @@
       return '<div class="lsim-card"><h3>' + esc(k) + '</h3><div class="tscroll"><table class="lsim"><thead><tr>'
         + '<th scope="col">Team</th><th scope="col">Wins</th><th scope="col">80% range</th><th scope="col">Division</th><th scope="col">Playoffs</th><th scope="col">1 seed</th>'
         + '</tr></thead><tbody>' + list.map(function (t) {
-          return '<tr><th scope="row"><a class="lt" href="/nfl-simulator/teams/' + slug(t.name) + '/"><img src="' + esc(t.logo) + '" alt="" width="22" height="22" loading="lazy"><span class="ln">' + esc(t.name) + '</span><span class="ls">' + esc(t.short) + '</span></a></th>'
+          return '<tr><th scope="row"><a class="lt" href="/nfl-simulator/teams/' + slug(t.name) + '/"><img src="' + esc(t.logo) + '" alt="" width="22" height="22" loading="lazy"><span class="ln">' + esc(t.name) + '</span><span class="ls">' + esc(t.short) + '</span></a>' + progress(t) + '</th>'
             + '<td class="num">' + wins(t.wins_mean) + '</td><td class="rng">' + t.wins_p10 + ' to ' + t.wins_p90 + '</td>'
             + '<td class="p"' + heat(t.division_title) + '>' + pct(t.division_title) + '</td>'
             + '<td class="p"' + heat(t.playoffs) + '>' + pct(t.playoffs) + '</td>'
@@ -107,7 +132,8 @@
   }
 
   function stamp(result, data) {
-    var when = new Date(data.generated_at || Date.now()).toLocaleString('en-US', { timeZone: 'America/Los_Angeles',
+    if (!Number.isFinite(Date.parse(data.generated_at))) return 'Schedule update time unavailable.';
+    var when = new Date(data.generated_at).toLocaleString('en-US', { timeZone: 'America/Los_Angeles',
       month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT';
     var played = data.games.length - result.open;
     return 'Simulated ' + data.season + ' seasons, schedule and results read ' + esc(when)

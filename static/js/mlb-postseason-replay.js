@@ -141,6 +141,36 @@
     return { picks: out, detail: detail };
   }
 
+  // Disjoint bracket branches are independent under the existing series model.
+  // Integrate their paths for a stable scenario delta alongside the sampled odds.
+  function titlePaths(field, list, picks) {
+    var locked = settle(field, list, picks).winners, paths = {};
+    list.forEach(function (slot) {
+      function teams(side) {
+        return side.seed ? [{ team: field[slot.lg][side.seed - 1], p: 1 }] : paths[side.from];
+      }
+      var out = {};
+      function add(team, weight) {
+        if (!out[team.abbr]) out[team.abbr] = { team: team, p: 0 };
+        out[team.abbr].p += weight;
+      }
+      if (locked[slot.id]) add(locked[slot.id], 1);
+      else teams(slot.a).forEach(function (a) {
+        teams(slot.b).forEach(function (b) {
+          var pair = order(a.team, b.team, slot.r === 3);
+          var p = seriesP(pair[0], pair[1], slot.n);
+          add(pair[0], a.p * b.p * p);
+          add(pair[1], a.p * b.p * (1 - p));
+        });
+      });
+      paths[slot.id] = Object.keys(out).map(function (k) { return out[k]; });
+    });
+    var title = {};
+    field.all.forEach(function (team) { title[team.abbr] = 0; });
+    paths.ws.forEach(function (x) { title[x.team.abbr] = x.p; });
+    return title;
+  }
+
   /** Title odds from n whole postseasons, with the picks made so far locked in. */
   function odds(field, list, picks, n, seed) {
     var rnd = mulberry32(seed >>> 0), tally = {};
@@ -232,6 +262,13 @@
     + '.mpr-odds{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:.9rem}.mpr-odds th,.mpr-odds td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right}'
     + '.mpr-odds th:first-child,.mpr-odds td:first-child{text-align:left}.mpr-odds th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#a9b6c8}'
     + '.mpr-wrap{overflow-x:auto}.mpr-note{margin:10px 0 0;color:#a9b6c8;font-size:.82rem;line-height:1.45}'
+    + '@media(max-width:680px){#mprOdds .mpr-odds,#mprOdds tbody,#mprOdds caption{display:block;width:100%!important;min-width:0!important}'
+    + '#mprOdds thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}'
+    + '#mprOdds tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #304055;border-radius:12px;margin:8px 0;padding:6px}'
+    + '#mprOdds tbody tr td{display:block;min-width:0!important;width:auto!important;padding:5px 2px!important;text-align:center;position:static;border:none;background:transparent;font-size:14px}'
+    + '#mprOdds tbody tr td:first-child{grid-column:1/-1;font-size:16px;font-weight:bold;text-align:left;color:#fff}'
+    + '#mprOdds tbody tr td:before{display:block;font-size:11px;color:#bccddd}#mprOdds td:nth-child(2):before{content:"Division"}#mprOdds td:nth-child(3):before{content:"LCS"}#mprOdds td:nth-child(4):before{content:"World Series"}'
+    + '#mprOdds td:nth-child(5):before{content:"Title"}#mprOdds td:nth-child(6):before{content:"Change"}#mprOdds td:nth-child(n+5){color:#ffda83;font-weight:bold}}'
     + '@media(max-width:820px){.mpr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.mpr{padding:14px}.mpr-grid{grid-template-columns:minmax(0,1fr)}}';
 
   function boot(root) {
@@ -291,12 +328,20 @@
         if (S.odds) {
           var rows = field.all.slice().sort(function (a, b) { return S.odds.tally[b.abbr].win - S.odds.tally[a.abbr].win; });
           var k = S.odds.locked || 0;
+          var base = titlePaths(field, list, {});
+          var current = k ? titlePaths(field, list, S.picks) : base;
+          html += '<p class="mpr-note" role="status">' + (done ? 'Bracket complete. Odds below reset all picks for an open-field replay.' :
+            k ? 'Title change measures the effect of your locked picks in percentage points versus the open field. It uses all possible paths through the bracket.' :
+            'Open field. Pick a series winner and rerun to see the change in title chances.') +
+            ' Round percentages use 10,000 simulated brackets. These are retrospective estimates.</p>';
           html += '<div class="mpr-wrap" id="mprOdds"><table class="mpr-odds"><caption class="mpr-note" style="caption-side:bottom;text-align:left">'
             + 'Simulated postseasons' + (k ? ', with your ' + k + (k === 1 ? ' pick' : ' picks') + ' locked in' : '') + '.</caption>'
-            + '<thead><tr><th scope="col">Team</th><th scope="col">Reach DS</th><th scope="col">Reach LCS</th><th scope="col">Reach WS</th><th scope="col">Win it all</th></tr></thead><tbody>'
+            + '<thead><tr><th scope="col">Team</th><th scope="col">Reach DS</th><th scope="col">Reach LCS</th><th scope="col">Reach WS</th><th scope="col">Win it all</th>' + (k ? '<th scope="col">Title change</th>' : '') + '</tr></thead><tbody>'
             + rows.map(function (t) {
               var o = S.odds.tally[t.abbr], n = S.odds.n;
-              return '<tr><td>' + esc(t.name) + '</td><td>' + (t.seed <= 2 ? 'bye' : pct(o.ds / n)) + '</td><td>' + pct(o.cs / n) + '</td><td>' + pct(o.ws / n) + '</td><td>' + pct(o.win / n) + '</td></tr>';
+              var diff = Math.round(1000 * (current[t.abbr] - base[t.abbr])) / 10;
+              var change = k ? '<td>' + (diff > 0 ? '+' : '') + diff.toFixed(1) + ' pp</td>' : '';
+              return '<tr><td>' + esc(t.name) + '</td><td>' + (t.seed <= 2 ? 'bye' : pct(o.ds / n)) + '</td><td>' + pct(o.cs / n) + '</td><td>' + pct(o.ws / n) + '</td><td>' + pct(o.win / n) + '</td>' + change + '</tr>';
             }).join('') + '</tbody></table></div>';
         }
         html += '<p class="mpr-note">Strength is each club\'s own season: its record and run differential from the standings table on this page. Home field is 54 percent a game. The Wild Card Series is played entirely at the higher seed, and the World Series opens at the club with the better record.</p>';
@@ -372,5 +417,5 @@
   }
 
   return { strength: strength, gameP: gameP, seriesP: seriesP, playSeries: playSeries, slots: slots, settle: settle,
-    simulateRest: simulateRest, odds: odds, parseTeam: parseTeam, mulberry32: mulberry32, boot: boot };
+    titlePaths: titlePaths, simulateRest: simulateRest, odds: odds, parseTeam: parseTeam, mulberry32: mulberry32, boot: boot };
 }));

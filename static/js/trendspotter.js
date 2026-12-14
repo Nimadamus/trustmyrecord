@@ -1871,6 +1871,13 @@
     var p = new URLSearchParams({ from: 'trend', sport: q.sport, team: q.team,
       venue: q.venue || 'any', market: q.market, situation: q.situation || 'any' });
     if (q.situation === 'head_to_head' && q.opponent_id) p.set('opponent', teamName(q.opponent_id));
+    // Preserve the displayed query even if the form has since changed.
+    var original = new URLSearchParams(resultKey());
+    var source = new URLSearchParams();
+    URL_KEYS.forEach(function (key) {
+      if (original.has(key)) source.set(key,original.get(key));
+    });
+    if (source.get('sport') === q.sport && source.get('team')) p.set('sourceTrend',source.toString());
     var suffix = '?' + esc(p.toString());
     return '<a class="ts-btn ts-btn-ghost ts-btn-sm" href="/betlegend-pro/app/' + suffix + '">Research matchup</a>' +
       '<a class="ts-btn ts-btn-ghost ts-btn-sm" href="/model-builder/' + suffix + '">Validate in Model Builder</a>' +

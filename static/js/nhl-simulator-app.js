@@ -786,6 +786,18 @@
       d.meta.neutral_site ? 'Neutral ice' : home.name + ' at home', rosterFootnote(d));
     board._cols = teamCols(d, one); /* the summary line on the scoreboard */
     box.appendChild(board);
+    var volume = projected && d.matchup.projected_shots;
+    var net = d.matchup.starting_goalies || {};
+    function goalieStatus(side) {
+      var g = net[side];
+      if (!g || !g.name) return 'Starter unavailable';
+      return g.name + ' · ' + (g.status === 'confirmed' ? 'Confirmed' : g.status === 'selected' ? 'Your selection' : 'Projected');
+    }
+    box.appendChild(S.kpis(['away','home'].map(function (side) {
+      var share = volume && Number.isFinite(volume.home) && Number.isFinite(volume.away) &&
+        volume.home > 0 && volume.away > 0 ? (100 * volume[side] / (volume.home + volume.away)).toFixed(1) + '%' : 'Unavailable';
+      return { k:d.matchup[side].abbr + ' projected shot share', v:share, s:goalieStatus(side) };
+    })));
     ensureHeroCss();
     projectionHero(d, one, projected, box);
 
@@ -811,7 +823,7 @@
             : ', ' + starts)));
         if (pair[0].reason) left.appendChild(el('div', 'sub', pair[0].reason + '.'));
         c.appendChild(left);
-        c.appendChild(el('div', 'ln', pair[0].savePct.toFixed(3).replace(/^0/, '') + ' SV%'));
+        c.appendChild(el('div', 'ln', (Number.isFinite(pair[0].savePct) ? pair[0].savePct.toFixed(3) : '—').replace(/^0/, '') + ' SV%'));
         gp.appendChild(c);
       });
       box.appendChild(gp);

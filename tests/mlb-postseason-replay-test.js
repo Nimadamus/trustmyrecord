@@ -15,3 +15,15 @@ const p=R.seriesP(f.NL[0],f.NL[5],5);assert.ok(p>0.5&&p<0.8);
 // exact series chance agrees with simulation
 let w=0;const rnd=R.mulberry32(11);for(let i=0;i<40000;i++){if(R.playSeries(f.NL[0],f.NL[5],5,rnd).w.abbr==='MIL')w++;}assert.ok(Math.abs(w/40000-p)<0.01,'exact vs simulated '+p+' '+w/40000);
 console.log('mlb-postseason-replay: OK');
+const open=R.titlePaths(f,list,{});
+const locked=R.titlePaths(f,list,{'AL-wc-a':'BOS'});
+for(const path of [open,locked]){
+ assert(Math.abs(Object.values(path).reduce((a,b)=>a+b,0)-1)<1e-12);
+ assert(Object.values(path).every(p=>p>=0&&p<=1));
+}
+for(const t of f.all) assert(Math.abs(open[t.abbr]-o.tally[t.abbr].win/20000)<0.015);
+assert.equal(locked.NYY,0);
+assert(locked.BOS>open.BOS);
+assert.equal(R.titlePaths(f,list,s.picks)[s.picks.ws],1);
+assert.deepEqual(R.titlePaths(f,list,{'AL-ds-a':'NYY'}),open);
+console.log('Title path and locked scenario invariants passed');

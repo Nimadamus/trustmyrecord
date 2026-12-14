@@ -729,10 +729,10 @@
                                 </label>
                                 <div>
                                     <div class="two-col">
-                                        <label>Min total <input id="gameMinTotal" type="number" placeholder="optional" step="1"></label>
-                                        <label>Max total <input id="gameMaxTotal" type="number" placeholder="optional" step="1"></label>
+                                        <label>Min final score <input id="gameMinTotal" type="number" placeholder="optional" step="1"></label>
+                                        <label>Max final score <input id="gameMaxTotal" type="number" placeholder="optional" step="1"></label>
                                     </div>
-                                    <span class="hint" style="margin-top:7px">Only include games whose combined final score fell in this range.</span>
+                                    <span class="hint" style="margin-top:7px">These filters use both teams’ combined final score. Leave them blank for pregame testing to avoid selecting games by outcome.</span>
                                 </div>
                                 <details class="adv">
                                     <summary>Advanced conditions</summary>
@@ -828,7 +828,7 @@
   </div>
 </section>
 
-    <script src="/static/js/model-builder-shell.js?v=24c4ee9b674d"></script>
+    <script src="/static/js/model-builder-shell.js?v=cfd326b506da"></script>
     <script>
     /* MB_HERO_STADIUM_20261110: the two hero buttons only scroll to the form or the results panel of whichever mode is showing. */
     (function () {

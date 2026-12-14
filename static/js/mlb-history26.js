@@ -1,0 +1,151 @@
+(function () {
+  'use strict';
+  const root = document.getElementById('mlbHistory26');
+  if (!root) return;
+  const mode = root.dataset.mode;
+  const season = mode === 'season';
+  const replay = mode === 'replay';
+  const page = { season:'mlb-season-simulator', replay:'mlb-playoff-simulator', results:'mlb-playoff-odds' };
+  const labels = { season:'Season predictions', replay:'Replay bracket', results:'Final results' };
+  const style = document.createElement('style');
+  style.textContent = `
+    #mlbHistory26{background:#101e31;color:#eef5ff;border:1px solid #31445c;border-radius:14px;padding:16px;margin:16px auto;font:15px/1.5 system-ui;text-align:left}
+    #mlbHistory26 summary{cursor:pointer;color:#ffda83;font-weight:700;min-height:32px}
+    #mlbHistory26 .compare26{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+    #mlbHistory26 select,#mlbHistory26 input{display:block;width:100%;box-sizing:border-box;min-height:44px;background:#081424;border:1px solid #506783;border-radius:8px;padding:8px;color:white;font:16px system-ui}
+    #mlbHistory26 output{display:block;color:#bcd2eb;margin:10px 0}
+    #mlbHistory26 strong{color:#fff;font-size:18px}
+    #mlbHistory26 a{display:inline-block;color:#83e4cf;margin:8px 18px 0 0;text-decoration:underline}
+    #mlbHistory26 table{table-layout:fixed;overflow-wrap:anywhere;min-width:0;width:100%;color:inherit;font-size:14px}
+    #mlbHistory26 td,#mlbHistory26 th{min-width:0;text-align:left;padding:5px;white-space:normal}
+  `;
+  document.head.appendChild(style);
+  fetch('/data/mlb-final-2026.json?v=115736999c2a').then(r => {
+    if (!r.ok) throw Error();
+    return r.json();
+  }).then(data => {
+    const teams = data.teams.sort((a,b) => b.w-a.w || a.name.localeCompare(b.name));
+    const series = data.series;
+    if (data.year !== 2026 || teams.length !== 30 || new Set(teams.map(t=>t.espn_abbr)).size !== 30 ||
+        series.length !== 11 || teams.reduce((n,t)=>n+t.w,0)!==2429) throw Error();
+    const byCode = new Map(teams.map(t=>[t.espn_abbr,t]));
+    const rounds = {F:'Wild Card', D:'Division Series', L:'League Championship', W:'World Series'};
+    const query = new URLSearchParams(location.search).get('club26');
+    const start = byCode.has(query) ? query : series.find(s=>s.round==='W').a;
+    root.innerHTML = '<details' + (replay ? '' : ' open') + '><summary>' +
+      (replay ? 'Reveal actual 2026 series results' : 'Compare clubs · 2026 final records') +
+      '</summary><div class="compare26"></div><div class="delta26" aria-live="polite"></div><nav aria-label="MLB season tools"></nav></details>';
+    const grid = root.querySelector('.compare26');
+    const controls = [];
+    function club(label,code) {
+      const panel=document.createElement('label');
+      panel.textContent=label;
+      const sel=document.createElement('select');
+      sel.setAttribute('aria-label',label);
+      teams.forEach(t=>sel.add(new Option(t.name,t.espn_abbr)));
+      sel.value=code;
+      const out=document.createElement('output');
+      panel.append(sel,out);
+      grid.append(panel);
+      controls.push({sel,out});
+    }
+    club('Club',start);
+    if (!season && !replay) club('Compare with',start==='TB'?'MIL':'TB');
+    let target;
+    if (season) {
+      const label=document.createElement('label');
+      label.textContent='2027 win target · unsaved';
+      target=document.createElement('input');
+      Object.assign(target,{type:'number',min:'0',max:'162',step:'1',value:byCode.get(start).w});
+      label.append(target);
+      grid.append(label);
+      target.addEventListener('input',render);
+    }
+    const signed=n=>(n>0?'+':'')+n;
+    function render() {
+      const delta=root.querySelector('.delta26');
+      const selected=controls.map(({sel,out})=>{
+        const t=byCode.get(sel.value);
+        const rank=1+teams.filter(o=>o.division===t.division && o.w>t.w).length;
+        const head=document.createElement('strong');
+        head.textContent=t.w+'–'+t.l+' · '+signed(t.rs-t.ra)+' run differential';
+        out.replaceChildren(head,document.createElement('br'),t.division+' · '+(rank-1)+' clubs with more wins · '+t.rs+' scored / '+t.ra+' allowed');
+        return t;
+      });
+      const a=selected[0], b=selected[1], k=a.espn_abbr;
+      if (target) {
+        const v=target.valueAsNumber;
+        delta.textContent=Number.isInteger(v) && v>=0 && v<=162 ?
+          v+'–'+(162-v)+' · '+signed(v-a.w)+' wins vs 2026. This estimate stays separate from your contest entry.' :
+          'Enter a whole number from 0 to 162.';
+      } else if (b) {
+        delta.textContent=a===b?'Select two different clubs.':a.name+' vs '+b.name+' · '+signed(a.w-b.w)+' wins · '+signed(a.rs-a.ra-b.rs+b.ra)+' run differential gap';
+      } else {
+        const games=series.filter(s=>s.a===k || s.b===k).sort((x,y)=>'FDLW'.indexOf(x.round)-'FDLW'.indexOf(y.round));
+        delta.replaceChildren();
+        if (!games.length) delta.textContent='Missed the 2026 postseason.';
+        games.forEach(s=>{
+          const other=s.a===k?s.b:s.a;
+          const row=document.createElement('div');
+          row.textContent=rounds[s.round]+' vs '+byCode.get(other).name+' · '+(s.wins[k]>s.wins[other]?'W ':'L ')+s.wins[k]+'–'+s.wins[other];
+          delta.append(row);
+        });
+      }
+      if (mode === 'results' && Array.isArray(data.archive)) {
+        const title=document.createElement('h3');
+        title.textContent='World Series title chance before each round';
+        const table=document.createElement('table');
+        const header=table.createTHead().insertRow();
+        ['Round',a.short || a.espn_abbr,b.short || b.espn_abbr].forEach(label=>{
+          const th=document.createElement('th');
+          th.scope='col';
+          th.textContent=label;
+          header.append(th);
+        });
+        const body=table.createTBody();
+        const sources=document.createElement('details');
+        const summary=document.createElement('summary');
+        summary.textContent='Forecast dates and limitations';
+        sources.append(summary);
+        data.archive.forEach(snap=>{
+          const tr=body.insertRow();
+          tr.insertCell().textContent=rounds[snap.stage];
+          if (!snap.title) {
+            const cell=tr.insertCell();
+            cell.colSpan=2;
+            cell.textContent='Stale field excluded';
+          } else {
+            selected.forEach(t=>{tr.insertCell().textContent=snap.title[t.espn_abbr] || 'Unavailable';});
+          }
+          const note=document.createElement('p');
+          note.textContent=rounds[snap.stage]+' · '+snap.read+'.';
+          sources.append(note);
+        });
+        const actual=body.insertRow();
+        actual.insertCell().textContent='Actual finish';
+        selected.forEach(t=>{
+          const last=series.filter(s=>Object.hasOwn(s.wins,t.espn_abbr)).sort((x,y)=>'FDLW'.indexOf(y.round)-'FDLW'.indexOf(x.round))[0];
+          const won=last && last.round==='W' && last.wins[t.espn_abbr]===4;
+          actual.insertCell().textContent=won?'Champion':last?'Lost '+rounds[last.round]:'Missed playoffs';
+        });
+        const limits=document.createElement('p');
+        limits.textContent='Archived TMR projections from 10,000 simulations per snapshot. The Division Series snapshot included eliminated clubs. The Wild Card archive counted 2,430 regular season games before the final count was revised to 2,429. Values retain the original rounding.';
+        sources.append(limits);
+        delta.append(title,table,sources);
+      }
+      const nav=root.querySelector('nav');
+      nav.replaceChildren();
+      Object.keys(page).filter(p=>p!==mode).forEach(p=>{
+        const link=document.createElement('a');
+        link.href='/'+page[p]+'/?club26='+encodeURIComponent(k)+'#mlbHistory26';
+        link.textContent=labels[p];
+        nav.append(link);
+      });
+    }
+    controls.forEach(({sel})=>sel.addEventListener('change',()=>{
+      if (target) target.value=byCode.get(sel.value).w;
+      render();
+    }));
+    render();
+  }).catch(()=>{root.textContent='2026 comparisons are unavailable. Refresh to retry.';});
+}());

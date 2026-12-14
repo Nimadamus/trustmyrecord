@@ -2466,6 +2466,14 @@
                 link.href = '/model-builder/?' + trendImport.toString();
                 link.textContent = 'Validate the original trend in Model Builder';
                 note.appendChild(link);
+                var source = new URLSearchParams(trendImport.get('sourceTrend') || '');
+                if (source.get('sport') === trendImport.get('sport') && source.get('team')) {
+                  var back = document.createElement('a');
+                  back.href = '/trendspotter/?' + source.toString();
+                  back.textContent = 'Reopen original filters in Trend Spotter';
+                  note.appendChild(document.createTextNode(' '));
+                  note.appendChild(back);
+                }
                 $('matchupCard').prepend(note);
             }
         } catch (err) {

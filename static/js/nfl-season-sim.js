@@ -8,7 +8,7 @@
   function runOff(kind, payload, fallback) {
     return new Promise(function (resolve, reject) {
       var w;
-      try { w = new Worker('/static/js/sim-season-worker.js?v=5797571e93bf'); } catch (e) { w = null; }
+      try { w = new Worker('/static/js/sim-season-worker.js?v=6db20faec357'); } catch (e) { w = null; }
       if (!w) { try { resolve(fallback()); } catch (err) { reject(err); } return; }
       var done = false;
       w.onmessage = function (e) {
@@ -75,7 +75,7 @@
     var status = document.getElementById('lsimStatus');
     var runs = document.getElementById('lsimRuns');
     if (!btn || !window.TMRNflSeason) return;
-    var cached = null;
+
     keepRestore(status);
     /* SIM_RUN_SETTLE_20261005: the TMR meter charges a run only when it finishes. */
     function settle(ok, why) {
@@ -89,11 +89,11 @@
       status.textContent = 'Reading the latest schedule and results';
       var now = new Date();
       var season = now.getUTCMonth() <= 1 ? now.getUTCFullYear() - 1 : now.getUTCFullYear();
-      (cached ? Promise.resolve(cached) : fetch(API + season, { credentials: 'omit' }).then(function (r) {
+      (fetch(API + season, { credentials: 'omit', cache:'no-store' }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       })).then(function (d) {
-        cached = d;
+        if (!d || Number(d.season) !== season || !Array.isArray(d.games)) throw new Error('Unexpected season');
         var n = Number(runs && runs.value) || 10000;   // SIM_DEFAULT_20261006: matches the published 10,000-season tables
         status.textContent = 'Playing out the season';
         var seed = (Math.random() * 4294967295) >>> 0;
@@ -102,10 +102,21 @@
         /* NFL_SEASON_PICKS_20261030: the visitor's picks, matched to the live games by matchup,
            are locked in for every season of this run. */
         var picks = window.TMRNflSeasonPicks ? window.TMRNflSeasonPicks.current(d.games) : {};
-        return runOff('nfl', { inputs: d, n: n, seed: seed, opts: { picks: picks } }, function () {
-          return window.TMRNflSeason.project(d, n, seed, { picks: picks });
-        }).then(function (result) {
-          document.getElementById('lsimTables').innerHTML = window.TMRNflSeason.tables(result);
+        function play(locks) {
+          return runOff('nfl', { inputs:d, n:n, seed:seed, opts:{picks:locks} }, function () {
+            return window.TMRNflSeason.project(d,n,seed,{picks:locks});
+          });
+        }
+        return play(picks).then(function (result) {
+          if (!result.picked) return [result,null];
+          status.textContent = 'Comparing with the same schedule without picks';
+          return play({}).then(function (base) { return [result,base]; });
+        }).then(function (pair) {
+          var result = pair[0];
+          document.getElementById('lsimTables').innerHTML =
+            '<p style="grid-column:1/-1">Current W–L–T and projected additional wins appear below each team. A tie counts as half a win.' +
+            (pair[1] ? ' Changes compare with an open schedule using the same inputs and run count. Small shifts can reflect simulation noise.' : '') +
+            '</p>' + window.TMRNflSeason.tables(result,d,pair[1]);
           document.getElementById('lsimStamp').innerHTML = window.TMRNflSeason.stamp(result, d);
           status.textContent = 'Done' + (result.picked ? ', with your ' + result.picked + (result.picked === 1 ? ' pick' : ' picks') + ' locked in' : '') + '. Press again for a fresh set of seasons.';
           btn.disabled = false;
@@ -117,7 +128,7 @@
           }
         });
       }).catch(function () {
-        status.textContent = 'The live schedule did not load. The projection above is the latest published one.';
+        status.textContent = 'The run failed. Check the date of the previous projection before using it.';
         btn.disabled = false;
         settle(false, 'schedule or simulation failed');
       });

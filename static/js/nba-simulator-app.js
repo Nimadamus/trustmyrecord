@@ -603,7 +603,7 @@
     var bits = [];
     if (f && f.label) bits.push(f.label);
     if (d.meta && d.meta.data_source) bits.push('Source: ' + d.meta.data_source);
-    if (r && r.starters) bits.push('Starters ' + r.starters);
+    bits.push(r && r.starters ? 'Starters ' + r.starters : 'Starting lineups unverified');
     return bits.join(' · ');
   }
 
@@ -716,6 +716,30 @@
       d.meta.neutral_site ? 'Neutral site' : home.name + ' at home', rosterFootnote(d));
     board._cols = teamCols(d, one); /* the summary line on the scoreboard */
     box.appendChild(board);
+    var distributions = d.result && d.result.player_distributions;
+    // Derive ratios from unrounded player means, never the reconciled display line.
+    function shotProfile(side) {
+      var rows = distributions && distributions[side];
+      var fields = ['points', 'ftm', 'fga', 'tpa', 'fta'];
+      if (!Array.isArray(rows) || !rows.length || !rows.every(function (r) {
+        return fields.every(function (key) {
+          var s = r && r.stats && r.stats[key];
+          return s && Number.isFinite(s.mean) && s.mean >= 0;
+        });
+      })) return null;
+      var sums = fields.map(function (k) { return S.means(rows, k).reduce(function (a,b) { return a+b; }, 0); });
+      var attempts = sums[2], points = sums[0] - sums[1];
+      if (!attempts || sums[3] > attempts || sums[1] > sums[4] || points < 0 || points > 2*attempts+sums[3]) return null;
+      return [points / (2 * attempts), sums[3] / attempts, sums[4] / attempts];
+    }
+    var aProfile = shotProfile('away'), hProfile = shotProfile('home');
+    if (projected && aProfile && hProfile) {
+      box.appendChild(S.kpis(['Effective FG%', '3-point attempt share', 'Free throws per 100 FGA'].map(function (label, i) {
+        function value(v) { return (100*v).toFixed(1) + (i === 2 ? '' : '%'); }
+        return {k:label, v:away.abbr + ' ' + value(aProfile[i]), s:home.abbr + ' ' + value(hProfile[i])};
+      })));
+      box.appendChild(el('p', 'sub', 'Projected from player averages. Effective FG% counts a three as 1.5 makes. Free throws count attempts.'));
+    }
     box.appendChild(S.predictionKpis(d, one,
       '',
       projected ? [{ k: 'Within three points', v: pct(p.close_game_share, 0), s: 'Chance of a one possession finish' }] : []));

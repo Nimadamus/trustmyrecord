@@ -313,8 +313,8 @@
     var c = b.champion ? T[b.champion] : null;
     html += '<div class="pb-final"><div class="pb-round"><h4>' + esc(R[3]) + '</h4>' + matchHtml(cfg, b.final) + '</div>'
       + '<div class="pb-champ" aria-live="polite">' + (c
-        ? (c.l ? '<img src="' + esc(c.l) + '" alt="" width="44" height="44">' : '') + '<div><small>Your ' + esc(cfg.trophy) + ' pick</small><b>' + esc(c.n) + '</b><span>Model odds of this exact bracket: ' + esc(oddsText(bracketOdds(b))) + '</span></div>'
-        : '<div><small>Your ' + esc(cfg.trophy) + ' pick</small><b>Not picked yet</b><span>Pick a winner in every matchup, or press Simulate the rest.</span></div>')
+        ? (c.l ? '<img src="' + esc(c.l) + '" alt="" width="44" height="44">' : '') + '<div><small>' + esc(cfg.trophy) + ' winner</small><b>' + esc(c.n) + '</b><span>Model odds of this exact bracket: ' + esc(oddsText(bracketOdds(b))) + '</span></div>'
+        : '<div><small>' + esc(cfg.trophy) + ' winner</small><b>Not picked yet</b><span>Pick a winner in every matchup, or press Simulate the rest.</span></div>')
       + '</div></div>';
     return html;
   }
@@ -399,8 +399,56 @@
     if (!saved) { try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; } }
     if (saved && validSeeds(cfg, saved.seeds)) state = prune(cfg, { seeds: saved.seeds, picks: saved.picks || {} });
 
+    var sources = Object.create(null);
+    var changed = Object.create(null);
+    var labels = { personal:'Your pick', initial:'Model default', fav:'Model favorite', sim:'Simulated', saved:'Saved selection', shared:'Shared selection' };
+    Object.keys(state.picks).forEach(function (id) {
+      var kind = saved && saved.sources && saved.sources[id];
+      sources[id] = !saved ? 'initial' : fromHash ? 'shared' :
+        Object.prototype.hasOwnProperty.call(labels,kind) ? kind : 'saved';
+    });
+    function annotate() {
+      var b = build(cfg,state), counts = Object.create(null);
+      Object.keys(sources).forEach(function (id) { if (!state.picks[id]) delete sources[id]; });
+      Array.prototype.forEach.call(board.querySelectorAll('.pb-m[data-id]'),function (card) {
+        var id = card.getAttribute('data-id'), match = b.byId[id];
+        if (!match) return;
+        var names = [];
+        if (match.winner) {
+          var kind = sources[id] || 'saved';
+          counts[kind] = (counts[kind] || 0) + 1;
+          names.push(labels[kind]);
+        }
+        if (changed[id]) {
+          names.push('Matchup changed');
+          card.style.outline = '2px solid #ffca66';
+        }
+        if (names.length) {
+          var tag = document.createElement('div');
+          tag.className = 'pb-note';
+          tag.textContent = names.join(' · ');
+          card.appendChild(tag);
+        }
+      });
+      var note = document.createElement('p');
+      note.className = 'pb-source-note';
+      note.style.cssText = 'font-size:14px;color:#bcd2eb;line-height:1.5';
+      note.textContent = 'Odds assume the seeds shown. ' + Object.keys(counts).map(function (k) {
+        return labels[k] + ' × ' + counts[k];
+      }).join(' · ');
+      board.insertBefore(note,board.firstChild);
+    }
+    function updateSeeds(seeds) {
+      var before = build(cfg,state);
+      state = prune(cfg,{seeds:seeds,picks:state.picks});
+      changed = Object.create(null);
+      build(cfg,state).matches.forEach(function (m) {
+        var old = before.byId[m.id];
+        if (!old || old.hi !== m.hi || old.lo !== m.lo) changed[m.id] = true;
+      });
+    }
     function say(msg) { if (status) status.textContent = msg || ''; }
-    function store() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ } }
+    function store() { try { localStorage.setItem(KEY, JSON.stringify({seeds:state.seeds,picks:state.picks,sources:sources})); } catch (e) { /* private mode */ } }
     /* SHARE_AFTER_RESULT_20261030: a bracket link is only offered once the
        reader has a bracket of his own (at least one pick); before that it would
        share the empty projection. */
@@ -414,6 +462,7 @@
     function paint() {
       syncShare();
       board.innerHTML = render(cfg, state);
+      annotate();
       if (editor && !editor.hidden) editor.innerHTML = seedEditor(cfg, state);
     }
 
@@ -421,6 +470,8 @@
       var t = e.target.closest ? e.target.closest('button.pb-t') : null;
       if (!t) return;
       var id = t.getAttribute('data-m'), team = t.getAttribute('data-t');
+      sources[id] = 'personal';
+      changed = Object.create(null);
       state.picks[id] = team;
       state = prune(cfg, state);
       store(); paint(); say('');
@@ -432,8 +483,22 @@
       var btn = e.target.closest ? e.target.closest('[data-pb]') : null;
       if (!btn) return;
       var act = btn.getAttribute('data-pb');
+      if (act === 'clear' || act === 'reset') {
+        sources = Object.create(null);
+        changed = Object.create(null);
+      }
+      if ((act === 'sim' || act === 'fav') && Object.keys(state.picks).every(function (id) { return sources[id] === 'initial'; })) {
+        state.picks = {};
+        sources = Object.create(null);
+      }
+      var previous = state.picks;
       if (act === 'fav') { state = fill(cfg, state, 'fav'); say('Every open matchup filled with the model favorite.'); }
       if (act === 'sim') { state = fill(cfg, state, 'sim'); say('Every open matchup drawn from the model odds. Press again after clearing for a different bracket.'); }
+      if (act === 'fav' || act === 'sim') {
+        Object.keys(state.picks).forEach(function (k) {
+          if (previous[k] !== state.picks[k]) sources[k] = act;
+        });
+      }
       if (act === 'clear') { state = { seeds: state.seeds, picks: {} }; say('Picks cleared. Seeds kept.'); }
       if (act === 'reset') { state = { seeds: clone(cfg.seeds), picks: {} }; say('Seeds back to the projection, picks cleared.'); }
       if (act === 'seeds') {
@@ -481,7 +546,7 @@
         if (!ok) { say('That club plays in another division. Pick it as a wild card instead.'); paint(); return; }
         reorderNhl(cfg, seeds);
       }
-      state = prune(cfg, { seeds: seeds, picks: state.picks });
+      updateSeeds(seeds);
       store(); paint(); say('Seeds updated. Picks that no longer fit were cleared.');
     });
 
@@ -490,7 +555,7 @@
     el.addEventListener('tmr:bracket-seeds', function (e) {
       var seeds = e.detail && e.detail.seeds;
       if (!validSeeds(cfg, seeds)) return;
-      state = prune(cfg, { seeds: clone(seeds), picks: state.picks });
+      updateSeeds(clone(seeds));
       store(); paint(); say(e.detail.message || 'Seeds updated.');
     });
 

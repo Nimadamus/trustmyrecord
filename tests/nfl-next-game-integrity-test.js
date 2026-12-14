@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const page=fs.readFileSync('nfl-simulator/index.html','utf8');
+const ctx={};
+vm.runInNewContext(page.slice(page.indexOf('function isTbdKick(iso)'),page.indexOf('function renderFeatured(o)')),ctx);
+const game=(offset,status='upcoming')=>({kickoff_utc:new Date(Date.parse('2090-12-01T18:00Z')+offset).toISOString(),status});
+const bad=[{},game(0,'live'),game(1,'final'),{status:'upcoming',kickoff_utc:'bad'},{status:'upcoming',kickoff_utc:'2090-12-01T05:00Z'},{status:'upcoming',kickoff_utc:new Date(Date.now()-2000).toISOString()}];
+assert.strictEqual(ctx.nextGameOf(bad),null);
+const target=game(1000);
+assert.strictEqual(ctx.nextGameOf([...bad,game(3000),target]),target);
+console.log('NFL next game timing passed');

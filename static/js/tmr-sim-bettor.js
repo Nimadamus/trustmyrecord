@@ -343,6 +343,12 @@
   /* ---------- tonight's board: every game's read, from /slate-bets ---------- */
 
   // Today's games show the time; a game on another day leads with the weekday.
+  function priceTime(b) {
+    var stamp = Date.parse(b.market && b.market.captured_at);
+    return Number.isFinite(stamp) ? 'Prices captured ' + new Date(stamp).toLocaleString([], {
+      month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short'
+    }) : 'Price time unavailable';
+  }
   function startText(iso) {
     var d = new Date(iso); var now = new Date(); if (!isFinite(d.getTime())) return 'time unavailable';
     var t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
@@ -360,7 +366,7 @@
     var rows = (data.games || []).map(function (g) {
       var b = g.betting || {}; var ml = b.moneyline || {}; var sp = b.spread || {}; var t = b.total || {};
       var H = (g.home && (g.home.abbr || g.home.key)) || ''; var A = (g.away && (g.away.abbr || g.away.key)) || '';
-      var when = startText(g.commence_time);
+      var when = startText(g.commence_time) + ' · ' + priceTime(b);
       if (g.locked) {
         return [A + ' @ ' + H, when, am(ml.book_home_price), sp.home_line != null ? H + ' ' + line(sp.home_line) : '–', t.line != null ? String(t.line) : '–', 'TMR Pro', '', ''];
       }
@@ -400,6 +406,7 @@
       hd.appendChild(a);
       hd.appendChild(el('span', '', startText(g.commence_time)));
       c.appendChild(hd);
+      c.appendChild(el('div', 'tb-note', priceTime(b)));
       function row(label, bookTxt, simTxt) {
         var r = el('div', 'tb-grow');
         r.appendChild(el('span', 'tb-glabel', label));

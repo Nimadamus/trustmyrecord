@@ -1,6 +1,6 @@
 """PREMIUM_SCROLL_20261102 regression test for /premium/: scroll position, hash links, member dashboard, entitlements.
 
-  python tests/premium-dashboard-scroll.py [--live] [--shots DIR]
+  python tests/premium-dashboard-scroll.py [--live | --offline] [--shots DIR]
 
 Default: serves THIS checkout's premium/index.html in place of the live page (same origin, so the real API answers
 everything except /premium/me, which is mocked per membership state). --live tests the deployed page unchanged.
@@ -40,9 +40,14 @@ results = []
 SPOT = """() => { const y = Math.round(innerHeight * 0.4); let e = document.elementFromPoint(innerWidth / 2, y);
   while (e && e.parentElement && !(e.id || (e.textContent || '').trim().length > 20)) e = e.parentElement;
   if (e && e.closest('#pdOnboard')) e = document.getElementById('pdOnboard');
-  const path = []; let n = e; while (n && n !== document.body) { path.unshift(n.tagName + ':' + [...n.parentElement.children].indexOf(n)); n = n.parentElement; }
-  return { path: path.join('/'), top: e ? Math.round(e.getBoundingClientRect().top) : null }; }"""
-AT = """p => { let n = document.body; for (const part of p.split('/')) { const i = +part.split(':')[1]; n = n && n.children[i]; }
+  const path = []; let n = e; while (n && !n.id && n !== document.body) { path.unshift(n.tagName + ':' + [...n.parentElement.children].indexOf(n)); n = n.parentElement; }
+  return { path: [n && n.id || '', ...path].join('/'), top: e ? Math.round(e.getBoundingClientRect().top) : null }; }"""
+AT = """p => { const parts = p.split('/'), id = parts.shift();
+  let n = id ? document.getElementById(id) : document.body;
+  for (const part of parts) {
+    const [tag, i] = part.split(':'); n = n && n.children[+i];
+    if (!n || n.tagName !== tag) return null;
+  }
   return n ? Math.round(n.getBoundingClientRect().top) : null; }"""
 
 
@@ -53,6 +58,22 @@ def check(name, ok, detail=''):
 
 def ctx_for(br, state, vp):
     ctx = br.new_context(viewport=vp, is_mobile=vp['width'] < 500, has_touch=vp['width'] < 500)
+    if '--offline' in sys.argv:
+        if LIVE:
+            raise ValueError('Choose either --offline or --live')
+        from pathlib import Path
+        from urllib.parse import urlsplit
+        def local(route):
+            u = urlsplit(route.request.url)
+            root = Path(HERE).resolve()
+            f = (root / u.path.lstrip('/')).resolve()
+            if f.is_dir():
+                f = f / 'index.html'
+            if (u.hostname == 'trustmyrecord.com' and route.request.method == 'GET'
+                    and f.is_relative_to(root) and f.is_file() and f.suffix in {'.css','.js','.html','.svg','.woff2','.png','.jpg'}):
+                return route.fulfill(path=f)
+            return route.abort()
+        ctx.route('**/*', local)
     if state != 'anon':
         ctx.add_init_script("try{localStorage.setItem('trustmyrecord_token','test.token.value')}catch(e){}")
     ctx.route('**/googletagmanager.com/**', lambda r: r.abort())
@@ -75,7 +96,7 @@ def settle(pg):
 
 def main():
     with sync_playwright() as pw:
-        br = pw.chromium.launch()
+        br = pw.chromium.launch(headless=True, channel='chrome' if '--offline' in sys.argv else None)
         for vp_name, vp in (('desktop', {'width': 1440, 'height': 900}), ('phone', {'width': 390, 'height': 844})):
             for state in STATES:
                 member = bool(STATES[state] and STATES[state]['subscription'])

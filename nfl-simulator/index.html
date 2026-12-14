@@ -347,6 +347,8 @@
   .game:hover .g-sim,.game.sel .g-sim{background:var(--accent);color:#04121f;border-color:var(--accent)}
   .g-meta{justify-content:flex-start;gap:8px;flex-wrap:wrap}
   .g-meta .g-sim{margin-left:auto}
+  html.simbc-game #games .game .g-meta .g-sim{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:40px}
+  html.simbc-game #games .game .g-meta{flex-wrap:wrap;gap:5px}
   #result{scroll-margin-top:84px}
   #result:empty{display:none}
   .prog{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 18px;text-align:center}
@@ -1250,11 +1252,11 @@ async function loadSchedule(pickDefaultWeek){
          fewer of a week's games are final, open on the next week instead and
          keep a one tap way back to the game still to play. */
       const inWeek=w=>d.games.filter(g=>g.week===w.week&&g.is_postseason===(w.season_type_code===3));
-      const open=gs=>gs.filter(g=>g.status==='upcoming'||g.status==='live');
+      const open=gs=>gs.filter(g=>upcomingKick(g)||g.status==='live');
       STATE.leftover=null;
-      for(let i=0;i<d.weeks.length;i++){const w=d.weeks[i];const gs=inWeek(w);const left=open(gs);if(!gs.some(g=>g.status==='upcoming'))continue;
+      for(let i=0;i<d.weeks.length;i++){const w=d.weeks[i];const gs=inWeek(w);const left=open(gs);if(!gs.some(upcomingKick))continue;
         const nx=d.weeks[i+1];
-        if(nx&&left.length<=2&&gs.length-left.length>=left.length*4&&inWeek(nx).some(g=>g.status==='upcoming')){
+        if(nx&&left.length<=2&&gs.length-left.length>=left.length*4&&inWeek(nx).some(upcomingKick)){
           STATE.leftover={key:w.season_type_code+':'+w.week,label:(w.season_type_code===3?'Playoffs ':'Week ')+w.week,games:left};
           target=nx.season_type_code+':'+nx.week;break}
         target=w.season_type_code+':'+w.week;break}
@@ -1264,9 +1266,9 @@ async function loadSchedule(pickDefaultWeek){
     STATE.week=$('#week').value;
     renderGames();
     /* NFL_SIM_UX_20261021: the hero offers the next game until a shared link or the live board names a better one. */
-    if(!STATE.featSrc){const [stc,wk]=(STATE.week||'2:1').split(':').map(Number);
-      const nx=nextGameOf(d.games.filter(g=>g.week===wk&&g.is_postseason===(stc===3)))||nextGameOf(d.games);
-      if(nx)renderFeatured({kind:'game',g:nx,kicker:nx.status==='live'?'Live now':'Next game',src:'next'})}
+    if(!STATE.featSrc || STATE.featSrc==='next'){
+      const nx=nextGameOf(d.games);
+      if(nx)renderFeatured({kind:'game',g:nx,kicker:'Next game',src:'next'});else renderFeatured(null)}
   }catch(e){errNode($('#games'),e);/* SIM_UX_20261030 (#5): a schedule outage offers a retry, not a dead end */const bx=$('#games .err');if(bx){const b=el('button','btn','Try again');b.type='button';b.style.marginLeft='10px';b.onclick=()=>loadSchedule(pickDefaultWeek);bx.appendChild(b)}}
 }
 function selectedGame(){return STATE.games.find(g=>g.ref===STATE.selRef)||null}
@@ -1302,8 +1304,11 @@ function renderGames(){
     if(g.final){away.appendChild(Object.assign(el('span','mono muted'),{textContent:g.final.away}));home.appendChild(Object.assign(el('span','mono muted'),{textContent:g.final.home}))}
     c.appendChild(away);c.appendChild(home);
     const meta=el('div','g-meta');
-    const dt=g.kickoff_utc?new Date(g.kickoff_utc):null;
-    meta.appendChild(Object.assign(el('span'),{textContent:isTbdKick(g.kickoff_utc)?'TBD':dt?dt.toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'}):''}));
+    const validKick=Number.isFinite(Date.parse(g.kickoff_utc))&&!isTbdKick(g.kickoff_utc);
+    const phase=g.status==='live'?'Live':g.final||g.status==='final'?'Final':
+      g.status==='upcoming'?(validKick&&!upcomingKick(g)?'Status pending':''):(g.status||'Status unknown');
+    const clock=validKick?kickoffPT(g.kickoff_utc):'Time TBD';
+    meta.appendChild(Object.assign(el('span'),{textContent:[phase,clock].filter(Boolean).join(' · ')}));
     meta.appendChild(Object.assign(el('span','st '+g.status),{textContent:g.status}));
     /* NFL_SIM_UX_20261021: an explicit Simulate button on every card (the
        whole card stays tappable). The button is the keyboard and screen reader
@@ -1356,7 +1361,7 @@ function simPickBoardTarget(simGames,boardGames,feat){
   const upcoming=(boardGames||[]).filter(b=>b&&b.home_team&&b.away_team&&(!b.commence_time||Date.parse(b.commence_time)>=Date.now()-30*60*1000));
   const lockable=[];
   for(const b of upcoming){
-    const sim=(simGames||[]).find(g=>g&&g.status==='upcoming'&&simGameOnBoard(g,b));
+    const sim=(simGames||[]).find(g=>upcomingKick(g)&&simGameOnBoard(g,b));
     if(sim)lockable.push({sim,board:b});
   }
   if(!lockable.length)return null;
@@ -1647,10 +1652,12 @@ function showGameWeek(g){
   const ws=$('#week');
   if(ws&&ws.value!==v&&Array.from(ws.options).some(o=>o.value===v)){ws.value=v;STATE.week=v;renderGames()}
 }
+function upcomingKick(g){
+  return !!g && g.status==='upcoming' && Date.parse(g.kickoff_utc)>Date.now() && !isTbdKick(g.kickoff_utc);
+}
 function nextGameOf(gs){
-  const now=Date.now()-3*60*60*1000;
-  const up=(gs||[]).filter(g=>(g.status==='upcoming'||g.status==='live')&&(!g.kickoff_utc||Date.parse(g.kickoff_utc)>=now));
-  up.sort((a,b)=>Date.parse(a.kickoff_utc||0)-Date.parse(b.kickoff_utc||0));
+  const up=(gs||[]).filter(upcomingKick);
+  up.sort((a,b)=>Date.parse(a.kickoff_utc)-Date.parse(b.kickoff_utc));
   return up[0]||null;
 }
 function renderFeatured(o){
@@ -2294,8 +2301,8 @@ function simRenderNextGames(out,after){
   const cards=$$('#games .game').filter(c=>c.dataset.ref&&c.dataset.ref!==STATE.selRef);
   const pick=[];
   for(const c of cards){
-    const sb=$('.g-sim',c),st=$('.st',c);
-    if(!sb||(st&&/final|live|in progress/i.test(st.textContent||'')))continue;
+    const sb=$('.g-sim',c);
+    if(!sb || !upcomingKick(STATE.games.find(g=>String(g.ref)===c.dataset.ref)))continue;
     if(/final/i.test(sb.getAttribute('aria-label')||''))continue;
     const nm=$$('.nm',c).map(n=>n.textContent);
     if(nm.length<2)continue;
@@ -2927,7 +2934,7 @@ boot().then(installSimGate,installSimGate);
 </script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=a7f115cf460a"></script><script src="/static/js/tmr-ds-nav.cb336e76f0ad.js"></script>
   <script defer src="/static/js/sim-board-match.js?v=ff17b76659d9"></script>
-  <script defer src="/static/js/tmr-nfl-game.js?v=20529215367b"></script><script defer src="/static/js/tmr-sim-bettor.js?v=e0df9d4cb988"></script>
+  <script defer src="/static/js/tmr-nfl-game.js?v=20529215367b"></script><script defer src="/static/js/tmr-sim-bettor.js?v=978edf915259"></script>
   <script defer src="/static/js/pick-progress-nudge.js?v=d83b51180b6b"></script>
   <script defer src="/static/js/first-pick-onboarding.js?v=73dc762988a9"></script>
     <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>

@@ -331,7 +331,7 @@ function page(sport, mode, inputs, result, shell) {
 
   const body = mode === 'season'
     ? `<section class="panel"><h2>Projected ${season} ${sportName} standings</h2>
-  <div id="lsimTables" class="lsim-grid">${UI.seasonTables(result)}</div>${TEAM_DETAIL}</section>`
+  <div id="lsimTables" class="lsim-grid">${UI.seasonTables(result, inputs)}</div>${TEAM_DETAIL}</section>`
     : `<section class="panel"><h2>${season} ${sportName} playoff odds</h2>
   <div id="lsimOdds">${UI.oddsTable(result)}</div></section>
   <section class="panel"><h2>One simulated ${season} postseason</h2>

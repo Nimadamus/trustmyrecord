@@ -822,6 +822,7 @@
                         <a class="pm-btn pm-btn--ghost" href="/sports-simulators/saved/">Saved simulations</a>
                         <a class="pm-btn pm-btn--ghost" href="/betlegend-pro/app/#library">My reports</a>
                         <a class="pm-btn pm-btn--ghost" href="/model-builder/#savedModelsHost">Tracked models</a>
+                        <a class="pm-btn pm-btn--ghost" href="/sports-simulators/today/">Last 24 hours</a>
                     </nav>
                 </div>
             </div>
@@ -1318,7 +1319,7 @@
             var title = document.getElementById('pmTitle'), tag = document.getElementById('pmTag'), eb = document.getElementById('pmEyebrow');
             var tk = document.getElementById('pmToolsK'), th = document.getElementById('pmToolsH'), tl = document.getElementById('pmToolsLede');
             if (tier === 'ultimate') {
-                if (title) title.innerHTML = 'TMR <em>Pro</em>'; /* ULTIMATE_PAUSED_20261113 */
+                if (title) title.innerHTML = 'TMR <em>Ultimate</em>';
                 if (tag) tag.textContent = 'Your complete sports research and performance intelligence platform.';
             } else if (tier === 'pro') {
                 if (title) title.innerHTML = 'TMR <em>Pro</em>';
@@ -1472,13 +1473,14 @@
             paintUltimate(!!(me && me.ultimate_checkout_open), sub);
             if (sub) {
                 mode = 'subscribed';
-                var tname = 'TMR Pro'; /* ULTIMATE_PAUSED_20261113 */
+                // The sales pause does not change the tier on an existing membership.
+                var tname = sub.tier === 'ultimate' ? 'TMR Ultimate' : 'TMR Pro';
                 memberName = tname;
                 var plan = (sub.billing_period === 'yearly' ? 'Annual plan' : sub.billing_period === 'monthly' ? 'Monthly plan' : tname);
                 var when = fmtDate(sub.current_period_end || sub.expires_at);
                 var line;
                 if (sub.source && sub.source !== 'stripe') {
-                    line = 'Complimentary ' + tname + ' membership. Every tool below is unlocked.';
+                    line = 'Complimentary ' + tname + ' membership. See your available tools below.';
                 } else if (sub.cancel_at_period_end) {
                     line = plan + ' cancelled. You keep ' + tname + ' until ' + (when || 'the end of the paid period') + ' and will not be charged again.';
                 } else if (sub.status === 'past_due') {

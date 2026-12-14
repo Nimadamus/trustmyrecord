@@ -1644,6 +1644,14 @@
     var notice = document.createElement('div');
     notice.className = 'notice';
     notice.textContent = 'Imported ' + league + ' · ' + team + ' · ' + venue + ' venue. This checks completed games using a team name filter. Date, price and situation filters are separate. ';
+    var source = new URLSearchParams(q.get('sourceTrend') || '');
+    if (source.get('sport') === q.get('sport') && source.get('team')) {
+      var back = document.createElement('a');
+      back.href = '/trendspotter/?' + source.toString();
+      back.textContent = 'Reopen original filters in Trend Spotter';
+      notice.appendChild(document.createTextNode(' '));
+      notice.appendChild(back);
+    }
     el('datasetHint').after(notice);
     var market = {moneyline:'h2h',spread:'spreads',total:'totals'}[q.get('market')];
     var available = (state.catalog && state.catalog.sports || []).find(function(s){return s.sport_key === sport && s.researchable;});

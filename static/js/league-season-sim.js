@@ -61,7 +61,33 @@
 
   /* ----------------------------------------------------------- season view */
 
-  function seasonTables(result) {
+  function seasonTables(result, input) {
+    var records = Object.create(null);
+    if (input && input.sport === 'nhl' && Array.isArray(input.schedule)) {
+      result.teams.forEach(function (t) { records[t.abbr] = { gp:0, pts:0 }; });
+      input.schedule.forEach(function (g) {
+        if (!g.final) return;
+        var h = records[g.home], a = records[g.away];
+        if (!h || !a || h === a || !Number.isInteger(g.home_score) || !Number.isInteger(g.away_score) ||
+            g.home_score < 0 || g.away_score < 0 || g.home_score === g.away_score) {
+          if (h) h.invalid = true;
+          if (a) a.invalid = true;
+          return;
+        }
+        h.gp++; a.gp++;
+        var winner = g.home_score > g.away_score ? h : a;
+        winner.pts += 2;
+        if (g.extra_time || g.shootout) (winner === h ? a : h).pts++;
+      });
+    }
+    function detail(t) {
+      var r = records[t.abbr];
+      if (nhl && r && !r.invalid) return r.gp + ' GP · ' + r.pts + ' pts';
+      if (result.sport === 'nba' && Number.isFinite(t.direct) && Number.isFinite(t.playoffs) && t.playoffs >= t.direct) {
+        return pct(t.playoffs - t.direct) + ' via play-in';
+      }
+      return '';
+    }
     SPORT = result.sport;
     var nhl = result.sport === 'nhl', mlb = result.sport === 'mlb';
     var groups = {};
@@ -70,7 +96,8 @@
       (groups[key] || (groups[key] = [])).push(t);
     });
     var keys = Object.keys(groups).sort();
-    var html = '';
+    var html = nhl ? '<p style="grid-column:1/-1">Current standings count two points per win, one per overtime or shootout loss and zero per regulation loss. The points column projects the final total.</p>' :
+      result.sport === 'nba' ? '<p style="grid-column:1/-1">Top six teams qualify directly. Play-in shows who enters the tournament. The chance of qualifying through it appears under each club and is included in Playoffs.</p>' : '';
     keys.forEach(function (k) {
       var conf = k.split('|')[0], div = k.split('|')[1];
       var list = groups[k].slice().sort(function (a, b) {
@@ -86,7 +113,8 @@
           : '<th scope="col">Wins</th><th scope="col">80% range</th><th scope="col">Top 6</th><th scope="col">Play in</th><th scope="col">Playoffs</th><th scope="col">Title</th>')
         + '</tr></thead><tbody>';
       list.forEach(function (t) {
-        html += '<tr><th scope="row">' + team(t) + '</th>'
+        var note = detail(t);
+        html += '<tr><th scope="row">' + team(t) + (note ? '<small style="display:block;font-size:12px;font-weight:500;color:#b9cce5">' + note + '</small>' : '') + '</th>'
           + (mlb
             ? '<td class="num">' + one(t.wins_mean) + '</td><td class="rng">' + t.wins_p10 + ' to ' + t.wins_p90 + '</td>'
               + '<td class="p"' + heat(t.division_title) + '>' + pct(t.division_title) + '</td><td class="p"' + heat(t.direct) + '>' + pct(t.direct) + '</td><td class="p"' + heat(t.playoffs) + '>' + pct(t.playoffs) + '</td><td class="p"' + heat(t.champion * 4) + '>' + pct(t.champion) + '</td>'
@@ -165,9 +193,10 @@
   }
 
   function stamp(result, inputs) {
-    var d = new Date(inputs.generated_at || Date.now());
+    var d = new Date(inputs.generated_at || NaN);
     var when = d.toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'long', day: 'numeric',
       year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT';
+    if (!Number.isFinite(d.getTime())) return 'Schedule update time unavailable. Check the source before using these projections.';
     return 'Simulated ' + esc(inputs.season_label) + ' seasons, schedule and results read '
       + esc(when) + ', ' + inputs.games_final.toLocaleString('en-US') + ' of the ' + inputs.schedule.length.toLocaleString('en-US') + ' scheduled regular season games final.';
   }
@@ -177,7 +206,7 @@
   function runOff(kind, payload, fallback) {
     return new Promise(function (resolve, reject) {
       var w;
-      try { w = new Worker('/static/js/sim-season-worker.js?v=5797571e93bf'); } catch (e) { w = null; }
+      try { w = new Worker('/static/js/sim-season-worker.js?v=6db20faec357'); } catch (e) { w = null; }
       if (!w) { try { resolve(fallback()); } catch (err) { reject(err); } return; }
       var done = false;
       w.onmessage = function (e) {
@@ -208,7 +237,7 @@
       var btn = d.getElementById('runSim');
       var status = d.getElementById('lsimStatus');
       var runsSel = d.getElementById('lsimRuns');
-      var inputs = null;
+
       if (!btn) return;
       /* Picks: game id -> 'home' | 'away', kept on this device per sport. */
       var KEY = 'tmr-lsim-picks-' + sport;
@@ -263,7 +292,7 @@
           this.textContent = 'Loading the schedule';
           fetch(el.getAttribute('data-inputs') || (API + sport + '/public/season-inputs'), { credentials: 'omit' })
             .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-            .then(function (inp) { inputs = inputs || inp; build(inp); })
+            .then(function (inp) { build(inp); })
             .catch(function () { wrap.innerHTML = '<p class="small">The full schedule could not be loaded. Try again later.</p>'; });
         });
         function ptDay(iso) {
@@ -400,14 +429,15 @@
         if (btn.disabled) return;
         btn.disabled = true;
         status.textContent = 'Reading the live schedule';
-        var got = inputs ? Promise.resolve(inputs)
-          : fetch(el.getAttribute('data-inputs') || (API + sport + '/public/season-inputs'), { credentials: 'omit' }).then(function (r) {
+        var got = fetch(el.getAttribute('data-inputs') || (API + sport + '/public/season-inputs'),
+          { credentials:'omit', cache:'no-store' }).then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.json();
           });
         got.then(function (inp) {
+          if (!inp || inp.sport !== sport || !Array.isArray(inp.schedule)) throw new Error('Unexpected schedule');
           (inp.teams || []).forEach(function (t) { t.logo = smallLogo(t.logo); });
-          inputs = inp;
+
           var E = root.TMRLeagueSeason;
           var n = Number(runsSel && runsSel.value) || 2000;
           var seed = (Math.random() * 4294967295) >>> 0;
@@ -420,7 +450,7 @@
             return E.project(inp, n, seed, { forced: forced });
           }).then(function (result) {
             var tb = d.getElementById('lsimTables'), od = d.getElementById('lsimOdds'), br = d.getElementById('lsimBracket');
-            if (tb) tb.innerHTML = seasonTables(result);
+            if (tb) tb.innerHTML = seasonTables(result, inp);
             if (od) od.innerHTML = oddsTable(result);
             if (br) br.innerHTML = bracket(result);
             d.getElementById('lsimStamp').innerHTML = stamp(result, inp);
@@ -436,12 +466,12 @@
               }));
             }
           }).catch(function () {
-            status.textContent = 'The simulation did not finish. The projection above is the latest published one.';
+            status.textContent = 'The simulation did not finish. The previous projection remains visible. Check its schedule date.';
             btn.disabled = false;
             settle(false, 'simulation did not finish');
           });
         }).catch(function () {
-          status.textContent = 'The live schedule did not load. The projection above is the latest published one.';
+          status.textContent = 'The live schedule did not load. The previous projection remains visible. Check its schedule date.';
           btn.disabled = false;
           settle(false, 'schedule did not load');
         });

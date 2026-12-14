@@ -365,7 +365,7 @@ function page(inp, result, shell, state) {
      the real postseason, not a replay of a season that is over. */
   const psLead = status ? `<p>The ${inp.season} regular season is over and ${live} clubs are still alive in the postseason. Every completed series keeps its real result and each series in progress starts from its real score. Across our simulations of the rest of the postseason the ${esc(byTitle[0].name)} win the World Series ${H.pctText(byTitle[0].champion)} of the time, ahead of the ${esc(byTitle[1].name)} at ${H.pctText(byTitle[1].champion)}.${gone.length ? ` Eliminated, at 0%: ${gone.map(esc).join(', ')}.` : ''}</p>` : '';
   const clinched = done && state.world_series.clinched_at ? H.ptDate(state.world_series.clinched_at) : '';
-  const doneLead = done ? `<p class="mlb-season-final"><strong>${inp.season} season complete: the ${esc(state.champion.name)} won the World Series.</strong> They beat the ${esc(state.runner_up.name)} ${state.world_series.games[0]} games to ${state.world_series.games[1]}${clinched ? `, clinching on ${esc(clinched)}` : ''}. Every number below is the real ${inp.season} result, 100% for what a club reached and 0% for what it did not.${state.next_opening_day ? ` The ${state.next_season} season opens on ${esc(SS.ptLongDate(state.next_opening_day))}.` : ''}</p>` : '';
+  const doneLead = done ? `<p class="mlb-season-final"><strong>${inp.season} season complete: the ${esc(state.champion.name)} won the World Series.</strong> They beat the ${esc(state.runner_up.name)} ${state.world_series.games[0]} games to ${state.world_series.games[1]}${clinched ? `, clinching on ${esc(clinched)}` : ''}. The postseason outcomes table records each club’s final result.${state.next_opening_day ? ` The ${state.next_season} season opens on ${esc(SS.ptLongDate(state.next_opening_day))}.` : ''}</p>` : '';
   const lead = doneLead || psLead || `<p>${remaining} regular season games are left, the last on ${esc(ptDay(last.date))}. Across our simulated finishes the ${esc(byTitle[0].name)} win the World Series ${H.pctText(byTitle[0].champion)} of the time, ahead of the ${esc(byTitle[1].name)} at ${H.pctText(byTitle[1].champion)}. ${bubble.length ? `The races still open: ${bubble.slice(0, 6).map((t) => `${esc(t.name)} ${Math.round(t.playoffs * 100)}%`).join(', ')}.` : ''}</p>`;
   const faqs = [
     [`What are the ${inp.season} MLB playoff odds?`, done ? `The ${inp.season} season is over. The ${state.champion.name} won the World Series, beating the ${state.runner_up.name} ${state.world_series.games[0]} games to ${state.world_series.games[1]}, so they are at 100% and every other club is at 0%. The table records what each club actually reached.` : status ? `Each team's chance comes from our simulations of the rest of the ${inp.season} postseason, starting from the real result of every game already played. Eliminated clubs and clubs that missed the postseason are at 0%. The current favourite to win the World Series is the ${byTitle[0].name} at ${H.pctText(byTitle[0].champion)}.` : `Each team's chance comes from our simulations of the rest of the ${inp.season} regular season and the postseason. The current favourite to win the World Series is the ${byTitle[0].name} at ${H.pctText(byTitle[0].champion)}.`],
@@ -418,7 +418,7 @@ ${H.NAV_RESERVE}
     <span aria-current="page" style="font-weight:600;">MLB Playoff Odds</span>
   </nav>
   <section class="hero lsim-hero">
-    <h1>MLB Playoff Odds ${inp.season}</h1>
+    <h1>${done ? 'MLB Playoffs · Final ' + inp.season + ' Results' : 'MLB Playoff Odds ' + inp.season}</h1>
     ${lead}
     ${done ? '' : `<div class="lsim-run">
       <label>Simulation depth <select id="lsimRuns"><option value="2000">Quick</option><option value="5000" selected>Standard</option><option value="10000">Deep</option></select></label>
@@ -428,7 +428,8 @@ ${H.NAV_RESERVE}
     <p id="lsimStamp">${done ? `Final ${inp.season} results from MLB, read ${esc(H.ptDate(inp.generated_at, true))}: all ${inp.schedule.length.toLocaleString('en-US')} regular season games and every postseason series.` : UI.stamp(result, inp)}</p>
   </section>
 
-  <section class="panel"><h2>${inp.season} World Series and playoff odds${done ? ', final' : ''}</h2>
+  ${done && Number(inp.season) === 2026 ? '<section id="mlbHistory26" data-mode="results" aria-label="2026 MLB research"></section><script defer src="/static/js/mlb-history26.js?v=c2effdbcadaf"></script>' : ''}
+  <section class="panel"><h2>${inp.season}${done ? ' postseason outcomes' : ' World Series and playoff odds'}</h2>
   <div id="lsimOdds">${done ? settledOddsHtml(UI.oddsTable(result)) : UI.oddsTable(result)}</div></section>
 
   <section class="panel"><h2>${done ? `Final ${inp.season} standings` : 'Projected final standings'}</h2>
