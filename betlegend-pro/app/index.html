@@ -3826,8 +3826,36 @@
             'At ' + (100*fraction).toFixed(3) + '% of the remaining balance per bet, five consecutive losses reduce the bankroll by ' +
             (100*(1-Math.pow(1-fraction,5))).toFixed(2) + '%.';
         preview.appendChild(stress);
+        var bets = Number($('simBets').value);
+        if (!(fraction > 1e-10) || !Number.isInteger(bets) || bets < 1 || bets > 1000) return;
+        // Only the win count affects the finish. Normalize binomial weights
+        // at the mode to avoid underflow with up to 1,000 bets.
+        var win = Math.log1p(fraction * profit), loss = Math.log1p(-fraction);
+        var needed = Math.floor(-bets * loss / (win - loss) + 1e-12) + 1;
+        var mode = Math.floor((bets+1)*p), total = 1, ahead = mode >= needed ? 1 : 0;
+        var i, weight = 1;
+        for (i=mode; i>0; i--) {
+            weight *= i/(bets-i+1) * ((1-p)/p);
+            total += weight;
+            if (i-1 >= needed) ahead += weight;
+        }
+        weight = 1;
+        for (i=mode; i<bets; i++) {
+            weight *= (bets-i)/(i+1) * (p/(1-p));
+            total += weight;
+            if (i+1 >= needed) ahead += weight;
+        }
+        var chance = 100 * ahead / total;
+        var label = chance < 0.005 ? '<0.01%' : chance >= 99.995 ? '>99.99%' : chance.toFixed(2)+'%';
+        var finish = document.createElement('p');
+        var headline = document.createElement('strong');
+        headline.textContent = label + ' chance of finishing ahead';
+        finish.appendChild(headline);
+        finish.appendChild(document.createTextNode(' · Minimum wins needed are ' + needed + ' of ' + bets +
+            '. This binomial calculation assumes independent bets, unchanged odds and the same fraction of your balance each time. It depends on your assumed win rate.'));
+        preview.appendChild(finish);
     }
-    ['simProb','simOdds','simStrategy','simStake'].forEach(function (id) {
+    ['simProb','simOdds','simStrategy','simStake','simBets'].forEach(function (id) {
         $(id).addEventListener(id === 'simStrategy' ? 'change' : 'input', updateEdgeNote);
     });
 
@@ -3885,7 +3913,7 @@
     var simLastKey = null, simLastSig = null;
     $('simForm').addEventListener('submit', async function (ev) {
         ev.preventDefault();
-        if (!validateSim()) return;
+        if (simSubmit.disabled || !validateSim()) return;
         hide($('simError')); hide($('simResult'));
         var winProb = Number($('simProb').value) / 100;
         var odds = Number($('simOdds').value);
@@ -3897,14 +3925,16 @@
            same fixed share of the roll every bet, so it is sent as that share: Kelly fraction
            (p*b - q) / b, divided by four. With no edge Kelly stakes nothing and there is nothing to run. */
         var shownStrategy = strategy;
-        if (strategy === 'quarter_kelly') {
+        if (strategy !== 'flat') {
             var bNet = odds > 0 ? odds / 100 : 100 / Math.abs(odds);
             var kFull = (winProb * bNet - (1 - winProb)) / bNet;
-            if (!(kFull > 0)) {
-                $('simError').textContent = 'At these inputs Kelly stakes nothing: the win probability is at or below break even for this price.';
+            if (!(kFull > 1e-10) || (strategy === 'quarter_kelly' && Math.round(kFull / 4 * 1e6) === 0)) {
+                $('simError').textContent = 'The Kelly stake is zero at this price and win rate. No simulation was submitted.';
                 $('simError').hidden = false;
                 return;
             }
+        }
+        if (strategy === 'quarter_kelly') {
             strategy = 'flat';
             stakePct = Math.min(0.25, Math.round(kFull / 4 * 1e6) / 1e6);
         }
