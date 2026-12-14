@@ -69,7 +69,7 @@
             font-size: 0.8rem; color: #cfe0f0;
         }
         .hh-flow span b { color: var(--hh-teal); }
-        .hh-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
+        .hh-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
         .hh-section-head h2 { margin: 0; font: 800 1.4rem/1.1 "Barlow Condensed", sans-serif; letter-spacing: 0.02em; }
         .hh-section-head p { margin: 0; color: var(--hh-muted); font-size: 0.85rem; }
         .hh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
@@ -161,7 +161,8 @@
 
         <div class="hh-section-head">
             <h2>Choose a sport</h2>
-            <p id="hh-updated">Games on each board · Dates vary by sport</p>
+            <p id="hh-updated" role="status">Checking boards…</p>
+            <button id="hh-refresh" type="button" style="cursor:pointer;min-height:44px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:8px 14px">Refresh boards</button>
         </div>
         <div class="hh-grid" id="hh-sportGrid"></div>
 
@@ -210,43 +211,94 @@
         function setCount(card, data) {
             var box = card.querySelector('[data-count]');
             if (!box) return;
-            if (!data || data.stale || !Array.isArray(data.games)) {
+            var sport = card.dataset.key, badge = card.querySelector('[data-badge]');
+            if (badge) { badge.className='hh-card__badge badge-off'; badge.textContent='Research hub'; }
+            box.classList.remove('is-empty');
+            if (!data || data.stale || data.sport_key !== sport || !Array.isArray(data.games)) {
                 box.classList.add('is-empty');
                 box.innerHTML = '<strong>–</strong><span>'+(data && data.stale ? 'stale board · check hub' : 'count unavailable')+'</span>';
                 return;
             }
-            var now = Date.now(), seen = new Set();
-            var games = data.games.filter(function (g) {
-                if (!g || !g.id || seen.has(g.id) || g.has_placeholder_teams ||
-                    g.completed || g.live || /final|cancel|postpon|in.progress/i.test(g.status || '') ||
-                    !(Date.parse(g.commence_time)>now)) return false;
-                seen.add(g.id); return true;
+            var now = Date.now(), seen = new Map(), conflicts = new Set();
+            data.games.forEach(function(g) {
+                if (!g || !g.id) return;
+                var id = String(g.id);
+                if (seen.has(id) && JSON.stringify(seen.get(id)) !== JSON.stringify(g)) conflicts.add(id);
+                else seen.set(id,g);
+            });
+            var games = Array.from(seen.values()).filter(function(g) {
+                return !conflicts.has(String(g.id)) && g.sport_key === sport && g.home_team && g.away_team &&
+                    g.home_team !== g.away_team && !g.has_placeholder_teams && !g.completed && !g.live &&
+                    !/final|cancel|postpon|in.progress|suspend|delayed/i.test(g.status || '') &&
+                    Date.parse(g.commence_time)>now;
             }).sort(function (a,b) { return Date.parse(a.commence_time)-Date.parse(b.commence_time); });
             if (!games.length) {
                 box.classList.add('is-empty');
-                box.innerHTML='<strong>0</strong><span>upcoming on this board</span>';
+                box.innerHTML=conflicts.size || (data.games.length && !seen.size) ? '<strong>–</strong><span>unverified events</span>' : '<strong>0</strong><span>upcoming on this board</span>';
                 return;
             }
             var next = new Date(games[0].commence_time).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-            var priced = games.filter(function (g) { return g.has_sportsbook_odds === true && !g.lines_pending; }).length;
-            var badge = card.querySelector('[data-badge]');
+            var priced = games.filter(function(g) {
+                return g.has_sportsbook_odds === true && !g.lines_pending && Array.isArray(g.bookmakers) &&
+                    g.bookmakers.some(function(b) {
+                        return b && Array.isArray(b.markets) && b.markets.some(function(m) {
+                            return m && Array.isArray(m.outcomes) && m.outcomes.some(function(o) {
+                                return o && o.name && Number.isFinite(o.price) && Math.abs(o.price)>=100;
+                            });
+                        });
+                    });
+            }).length;
+            var day = new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',year:'numeric'});
+            var last = day.format(new Date(games[games.length-1].commence_time));
+            var range = last === day.format(new Date(games[0].commence_time)) ? '' : '<br>Through '+last+' PT';
             if (badge) { badge.className='hh-card__badge badge-live'; badge.textContent=games.length+' upcoming'; }
             box.style.flexWrap='wrap';
-            box.innerHTML='<span style="font-size:14px;line-height:1.55">Next '+next+' PT<br>'+priced+' of '+games.length+' with sportsbook odds</span>';
+            box.innerHTML='<span style="font-size:14px;line-height:1.55">Next '+next+' PT'+range+'<br>'+priced+' of '+games.length+' with sportsbook odds</span>';
         }
 
-        function todayCount(sport) {
-            var boardKey = sport.key === "soccer" ? "soccer" : sport.key;
-            return fetch(API + "/games/board/" + encodeURIComponent(boardKey) + "?limit=80", { headers: { "Accept": "application/json" } })
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .catch(function () { return null; });
+        function refresh(s,card) {
+            var controller = new AbortController();
+            var timeout = setTimeout(function(){ controller.abort(); },10000);
+            return fetch(API + '/games/board/' + encodeURIComponent(s.key) + '?limit=80', {signal:controller.signal,headers:{Accept:'application/json'}})
+                .then(function(r){ return r.ok ? r.json() : null; })
+                .catch(function(){ return null; })
+                .then(function(data){
+                    clearTimeout(timeout);
+                    return {card:card,data:data,at:Date.now()};
+                });
         }
-
-        SPORTS.forEach(function (s) {
-            var card = grid.querySelector('.hh-card[data-key="' + s.key + '"]');
-            if (!card) return;
-            todayCount(s).then(function (n) { setCount(card, n); });
-        });
+        var button = document.getElementById('hh-refresh'), status = document.getElementById('hh-updated');
+        var responses = [];
+        function update() {
+            if (document.hidden) return;
+            var expired = false;
+            responses.forEach(function(row) {
+                var old = Date.now()-row.at >= 300000;
+                if (old) expired = true;
+                setCount(row.card,old ? null : row.data);
+            });
+            if (expired) status.textContent='Board check expired. Refresh for current counts.';
+        }
+        function checkBoards() {
+            if (button.disabled) return;
+            button.disabled = true;
+            status.textContent='Checking boards…';
+            responses = [];
+            Promise.all(SPORTS.map(function(s) {
+                var card = grid.querySelector('.hh-card[data-key="' + s.key + '"]');
+                setCount(card,null);
+                return refresh(s,card).then(function(row) {
+                    responses.push(row);
+                    setCount(card,row.data);
+                });
+            })).then(function() {
+                status.textContent='Checked '+new Date().toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'})+' PT · Up to 80 listings per sport';
+            }).finally(function(){ button.disabled = false; });
+        }
+        button.onclick = checkBoards;
+        document.addEventListener('visibilitychange',update);
+        setInterval(update,30000);
+        checkBoards();
     })();
     </script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.cb336e76f0ad.js"></script>
