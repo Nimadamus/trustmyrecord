@@ -283,6 +283,8 @@
       var KEY = 'tmr-mlb-replay:' + field.all.map(function (t) { return t.abbr; }).join('');
       var S = { picks: {}, detail: {}, odds: null };
       try { var raw = root.localStorage.getItem(KEY); if (raw) { var k = JSON.parse(raw); S.picks = k.picks || {}; S.detail = k.detail || {}; } } catch (e) { /* fresh bracket */ }
+      var past = [], future = [];
+      function snapshot() { return JSON.stringify({ picks: S.picks, detail: S.detail }); }
       function save() { try { root.localStorage.setItem(KEY, JSON.stringify({ picks: S.picks, detail: S.detail })); } catch (e) { /* private mode */ } }
 
       var st = doc.createElement('style'); st.textContent = CSS; doc.head.appendChild(st);
@@ -321,6 +323,8 @@
           + '<button type="button" class="mpr-btn gold" data-act="sim"' + (done ? ' disabled' : '') + '>Simulate the rest</button>'
           + '<button type="button" class="mpr-btn" data-act="odds">Run full postseason odds</button>'
           + '<button type="button" class="mpr-btn" data-act="reset"' + (Object.keys(S.picks).length ? '' : ' disabled') + '>Start over</button>'
+          + '<button type="button" class="mpr-btn" data-act="undo"' + (past.length ? '' : ' disabled') + '>Undo</button>'
+          + '<button type="button" class="mpr-btn" data-act="redo"' + (future.length ? '' : ' disabled') + '>Redo</button>'
           + ((champ || S.odds) ? '<button type="button" class="mpr-btn tmr-ss-launch" data-act="share">Share Results</button>' : '')
           + '</div>'
           + (champ ? '<p class="mpr-champ" role="status">Your World Series champion: ' + esc(champ.name) + '.</p>' : '')
@@ -352,6 +356,20 @@
         var t = e.target.closest ? e.target.closest('button') : null;
         if (!t || t.disabled) return;
         var act = t.getAttribute('data-act');
+        if (act === 'undo' || act === 'redo') {
+          var from = act === 'undo' ? past : future, to = act === 'undo' ? future : past;
+          if (!from.length) return;
+          to.push(snapshot());
+          S = JSON.parse(from.pop());
+          S.odds = null;
+          save(); render();
+          return;
+        }
+        if (act === 'sim' || act === 'reset' || t.getAttribute('data-slot')) {
+          past.push(snapshot());
+          if (past.length > 50) past.shift();
+          future.length = 0;
+        }
         if (act === 'sim') {
           var r = simulateRest(field, list, S.picks, mulberry32((Math.random() * 4294967295) >>> 0));
           Object.keys(r.detail).forEach(function (k) { S.detail[k] = r.detail[k]; });
@@ -406,6 +424,7 @@
           delete S.detail[id];
           // A changed result upstream voids the series it fed: those scores no longer describe anything.
           var keep = settle(field, list, S.picks).picks;
+          S.picks = keep;
           Object.keys(S.detail).forEach(function (k) { if (!keep[k]) delete S.detail[k]; });
           S.odds = null; save(); render();
         }
