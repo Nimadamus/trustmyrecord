@@ -23,3 +23,13 @@ assert.match(valid,/&lt;test&gt;/);
 assert.match(valid,/Not charged/);
 for (const score of [0,NaN,101,-1]) assert.doesNotMatch(report({score},[]),/class="meter"/);
 console.log('Report evidence, escaped sources, unavailable scores and billing passed');
+const times=[{source:'report_generated_at',timestamp:'2025-08-11T16:20:00Z'},
+ {source:'historical_games_dataset',timestamp:'2025-02-30T12:00:00Z'},
+ {source:'live_odds_snapshot',timestamp:'2025-08-11T10:00:00-06:00'}];
+const response=rows=>ask({result:{data_timestamps:rows,report:{}}});
+assert.match(response(times),/20 minutes before generation/);
+assert.match(response(times),/Historical file updated · Time unavailable/);
+assert.match(response(times.concat(times[2])),/Stored odds snapshot · Time unavailable/);
+assert.match(response([...times.slice(0,2),{source:'live_odds_snapshot',timestamp:'2025-08-11T17:00:00Z'}]),/after report generation/);
+assert.match(response([]),/no verified data timestamp/);
+console.log('Ask service timestamps, invalid dates, duplicates and ordering passed');

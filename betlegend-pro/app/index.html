@@ -566,7 +566,7 @@
                     <form class="card" id="askForm" novalidate>
                         <div class="card-head">
                             <h2>Ask BetLegend</h2>
-                            <p class="sub">One question, plain English. You get a structured report: form, situational splits with real sample sizes, market read, and a bet-or-pass call. Anything the dataset doesn't hold is labeled as unavailable rather than guessed.</p>
+                            <p class="sub">Ask about a matchup or trend. Review the evidence, reported sources and data limits alongside the recommendation. Check prices and player availability separately.</p>
                         </div>
                         <div class="card-body">
                             <div class="field" id="askField">
@@ -3701,6 +3701,35 @@
         var confPct = Number.isInteger(cr.score) && cr.score >= 0 && cr.score <= 100 ? cr.score : null;
         if (confPct === 0 && (!cr.basis || UNAVAILABLE_RE.test(cr.basis))) confPct = null;
         var reco = rep.best_bet_or_pass || '';
+        // These are service timestamps. Narrative citations are supplied separately.
+        var metadata = Array.isArray(r.data_timestamps) ? r.data_timestamps : [];
+        function source(id) {
+            var hits = metadata.filter(function (x) { return x && x.source === id; });
+            return hits.length === 1 ? hits[0] : {};
+        }
+        function at(id) {
+            var value = source(id).timestamp;
+            if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/.test(value)) return null;
+            var ms = Date.parse(value), day = Date.parse(value.slice(0,10)+'T00:00:00Z');
+            return Number.isFinite(ms) && Number.isFinite(day) && new Date(day).toISOString().slice(0,10)===value.slice(0,10) && ms<=Date.now() ? ms : null;
+        }
+        var generated = at('report_generated_at'), history = at('historical_games_dataset'), oddsAt = at('live_odds_snapshot');
+        function stampText(ms) {
+            if (ms == null) return 'Time unavailable';
+            if (generated != null && ms > generated) return 'Timestamp after report generation · excluded';
+            return new Date(ms).toISOString().slice(0,19).replace('T',' ') + ' UTC';
+        }
+        var coverage = '<section class="rcard" style="overflow-wrap:anywhere"><h3>Report data and timing</h3>' +
+            '<p>Generated · ' + stampText(generated) + '</p>' +
+            '<p>Historical file updated · ' + stampText(history) + '. The file date does not establish the last graded game.</p>' +
+            '<p>Stored odds snapshot · ' + stampText(oddsAt);
+        if (generated != null && oddsAt != null && generated >= oddsAt) {
+            var minutes = Math.floor((generated-oddsAt)/60000);
+            coverage += ' · ' + (minutes < 1 ? 'under a minute' : minutes.toLocaleString() + (minutes===1?' minute':' minutes')) + ' before generation';
+        }
+        coverage += '. A snapshot does not establish that this matchup was priced.</p>';
+        if (!at('player_level_data')) coverage += '<p>Starting pitchers, lineups and injuries have no verified data timestamp in this report.</p>';
+        coverage += '</section>';
         var html = '<section class="verdict">'
             + '<div class="verdict-k">Recommendation</div>'
             + '<h2 class="verdict-label">' + esc(reco || 'No call') + '</h2>'
@@ -3717,7 +3746,7 @@
         var order = Object.keys(REPORT_SECTIONS).filter(function (k) {
             return k !== 'best_bet_or_pass' && k !== 'recommended_line_and_max_price';
         });
-        html += narrativeHtml(Object.assign({}, rep), REPORT_SECTIONS, order);
+        html += coverage + narrativeHtml(Object.assign({}, rep), REPORT_SECTIONS, order);
         var sources = (Array.isArray(rep.sources) ? rep.sources : []).filter(function (s) {
             return s && typeof s.label === 'string' && s.label.trim();
         });
@@ -3725,7 +3754,7 @@
         html += '<section class="rcard"><h3>Reported sources</h3>';
         if (sources.length) {
             html += '<ul>'+sources.map(function (s) {
-                var stamp=String(s.timestamp || '').trim();
+                var stamp=typeof s.timestamp === 'string' ? s.timestamp.trim() : '';
                 return '<li>'+esc(s.label)+' · '+(!stamp || /^(unknown|n[a/]+|unavailable)$/i.test(stamp) ? 'Timestamp unavailable' : esc(stamp))+'</li>';
             }).join('')+'</ul>';
         } else {
