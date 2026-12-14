@@ -61,6 +61,32 @@
 
   /* ----------------------------------------------------------- season view */
 
+  function seasonChange(result, baseline, n) {
+    var unavailable = '<p>Open season comparison unavailable for this run.</p>';
+    if (!baseline || !Array.isArray(baseline.teams)) return unavailable;
+    var prior = Object.create(null), nhl = result.sport === 'nhl';
+    baseline.teams.forEach(function (t) { prior[t.abbr] = t; });
+    var stat = nhl ? 'points_mean' : 'wins_mean';
+    var rows = result.teams.map(function (t) {
+      var b = prior[t.abbr];
+      if (!b || ![b[stat],t[stat],b.playoffs,t.playoffs].every(Number.isFinite)) return null;
+      return { team:t, base:b, change:100*(t.playoffs-b.playoffs), shift:t[stat]-b[stat] };
+    });
+    if (!rows.length || rows.some(function (r) { return !r; })) return unavailable;
+    rows.sort(function (a,b) { return Math.abs(b.change)-Math.abs(a.change) || Math.abs(b.shift)-Math.abs(a.shift); });
+    function delta(x) {
+      var v = Math.round(10*x)/10;
+      return (v>0?'+':'')+v.toFixed(1);
+    }
+    return '<details id="seasonChange" class="lsim-card" style="grid-column:1/-1;min-width:0" open>'
+      + '<summary style="cursor:pointer;padding:12px 0;font-weight:700">How your picks change playoff chances</summary>'
+      + '<p>Open and locked playoff chances across '+esc(String(n))+' seasons each. Changes are percentage points and projected '+(nhl?'standings points':'wins')+'. Same schedule and starting seed. Small differences can reflect simulation noise.</p>'
+      + '<div class="tscroll"><table class="lsim"><thead><tr><th scope="col">Club</th><th scope="col">Open</th><th scope="col">Locked</th><th scope="col">Δ pp</th><th scope="col">Δ '+(nhl?'PTS':'W')+'</th></tr></thead><tbody>'
+      + rows.map(function (r) {
+          return '<tr><th scope="row" title="'+esc(r.team.name)+'">'+esc(r.team.abbr)+'</th><td>'+one(100*r.base.playoffs)+'%</td><td>'+one(100*r.team.playoffs)+'%</td><td>'+delta(r.change)+'</td><td>'+delta(r.shift)+'</td></tr>';
+        }).join('')+'</tbody></table></div></details>';
+  }
+
   function seasonTables(result, input) {
     var records = Object.create(null);
     if (input && input.sport === 'nhl' && Array.isArray(input.schedule)) {
@@ -446,11 +472,17 @@
              since gone final is dropped rather than overriding the score. */
           var forced = {};
           inp.schedule.forEach(function (g) { if (!g.final && picks[g.id]) forced[g.id] = picks[g.id]; });
-          runOff('league', { inputs: inp, n: n, seed: seed, opts: { forced: forced } }, function () {
-            return E.project(inp, n, seed, { forced: forced });
-          }).then(function (result) {
+          function project(locks) {
+            return runOff('league', { inputs: inp, n: n, seed: seed, opts: { forced: locks } }, function () {
+              return E.project(inp, n, seed, { forced: locks });
+            });
+          }
+          var compare = Object.keys(forced).length && (sport === 'nba' || sport === 'nhl');
+          if (compare) status.textContent = 'Comparing your picks with an open season';
+          Promise.all([project(forced), compare ? project({}).catch(function () { return null; }) : null]).then(function (pair) {
+            var result = pair[0], baseline = pair[1];
             var tb = d.getElementById('lsimTables'), od = d.getElementById('lsimOdds'), br = d.getElementById('lsimBracket');
-            if (tb) tb.innerHTML = seasonTables(result, inp);
+            if (tb) tb.innerHTML = (compare ? seasonChange(result, baseline, n) : '') + seasonTables(result, inp);
             if (od) od.innerHTML = oddsTable(result);
             if (br) br.innerHTML = bracket(result);
             d.getElementById('lsimStamp').innerHTML = stamp(result, inp);
