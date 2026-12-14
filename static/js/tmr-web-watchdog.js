@@ -108,6 +108,18 @@
         el('td',signed(s.roi,'%'),tone(s.roi)));
     }
     sample.append(line,bar,legend,table,el('small','Most graded accounts · '+(index+1)+' of '+examples.length+' · Results vary'));
+    const detail = el('details');
+    const summary = el('summary','Check the sample and grading');
+    summary.style.cssText='cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline';
+    detail.append(summary,el('p',fmt(wins+losses)+' decisions · '+fmt(pushes)+' pushes. Win rate excludes pushes.'));
+    if (count(h.unit_picks) && h.unit_picks<=h.graded) {
+      detail.append(el('p',fmt(h.unit_picks)+' of '+fmt(h.graded)+' graded picks have unit results. '+fmt(h.graded-h.unit_picks)+' excluded from units.'));
+    }
+    detail.append(el('p','Last pick time · '+stamp(h.last_pick_at)));
+    const link=el('a','Open the underlying record →');
+    link.href='/around-the-web/'+h.slug+'/';
+    detail.append(link);
+    sample.append(detail);
     $('profile').href = '/around-the-web/'+h.slug+'/';
     $('view').disabled = false;
     if ($('view').value === 'recent') recent(h,table);
@@ -127,8 +139,8 @@
       $('graded').textContent = fmt(graded);
       $('records').textContent = fmt(records.length);
       // Project the same public feed as the directory onto a display-only allowlist.
-      examples = records.map(({slug,source_label,record,graded,units,roi,by_sport}) =>
-        ({slug,source_label,record,graded,units,roi,by_sport})).filter(h => /^th-\d+$/.test(h.slug) && /^\d+-\d+(-\d+)?$/.test(h.record) &&
+      examples = records.map(({slug,source_label,record,graded,units,roi,by_sport,unit_picks,last_pick_at}) =>
+        ({slug,source_label,record,graded,units,roi,by_sport,unit_picks,last_pick_at})).filter(h => /^th-\d+$/.test(h.slug) && /^\d+-\d+(-\d+)?$/.test(h.record) &&
           h.record.split('-').reduce((sum,n) => sum+Number(n),0) === h.graded && leagues(h).length)
         .sort((a,b) => b.graded-a.graded).slice(0,12);
       if (!examples.length) throw new Error('No preview');

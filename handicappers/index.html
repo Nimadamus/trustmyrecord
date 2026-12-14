@@ -719,6 +719,7 @@
         .hm-action-btn--picks { background: rgba(77,163,255,0.08); border-color: rgba(77,163,255,0.4); color: #9fd0ff; cursor: pointer; font-family: inherit; }
         .hm-feat-picks { background: rgba(77,163,255,0.08); border: 1px solid rgba(77,163,255,0.4); color: #9fd0ff; cursor: pointer; font: inherit; font-size: 0.72rem; font-weight: 700; border-radius: var(--radius-sm); padding: 4px 11px; }
         .hm-action-btn--picks:hover { background: rgba(77,163,255,0.18); color: #fff; }
+        .hm-stat.hm-drill:focus-visible { outline: 2px solid #5bcdda; outline-offset: -2px; border-radius: 5px; }
         .hm-stat.hm-drill[data-drill-category], .hm-stat.hm-drill[data-drill-local] { cursor: pointer; }
         .hm-member-row:hover .hm-stat.hm-drill[data-drill-category], .hm-member-row:hover .hm-stat.hm-drill[data-drill-local] { text-decoration: underline dotted rgba(124,192,255,0.55); text-underline-offset: 3px; }
 
@@ -2943,6 +2944,7 @@
             const stats = member.stats || defaultStats();
             const hasPicks = Number(stats.totalPicks || 0) > 0;
             const hasGraded = gradedCount(member) > 0;
+            const drill = hasGraded ? ' role="button" tabindex="0"'+hmDrillAttrs(member, stats) : '';
             const profileHref = '/u/' + encodeURIComponent(member.username) + '/';
             const profileLabel = 'View ' + member.username + ' profile';
             const badge = tierBadge(member);
@@ -2957,10 +2959,10 @@
                     '</a>' +
                     '<div class="hm-name"><a class="hm-profile-name" href="' + profileHref + '" aria-label="' + escapeHtml(profileLabel) + '" title="' + escapeHtml(profileLabel) + '"><strong data-tmr-username="' + escapeHtml(member.username) + '">' + escapeHtml(member.displayName) + '</strong></a><span>@' + escapeHtml(member.username) + '</span>' + badgeHtml + '</div>' +
                 '</div>' +
-                '<div class="hm-stat hm-drill" role="button" tabindex="0"' + (hasGraded ? hmDrillAttrs(member, stats) : '') + ' data-label="Record">' + escapeHtml(formatRecord(stats)) + '</div>' +
-                '<div class="hm-stat hm-drill ' + statClass(stats.units) + '"' + (hasGraded ? hmDrillAttrs(member, stats) : '') + ' data-label="Units">' + escapeHtml(formatUnits(stats.units, hasPicks)) + '</div>' +
-                '<div class="hm-stat hm-drill ' + (hasGraded ? statClass(stats.roi) : 'is-neutral') + '" title="' + (hasGraded ? '' : 'Not enough graded picks yet') + '"' + (hasGraded ? hmDrillAttrs(member, stats) : '') + ' data-label="ROI">' + escapeHtml(formatPercent(stats.roi, hasGraded)) + '</div>' +
-                '<div class="hm-stat hm-drill ' + (hasGraded ? statClass(stats.winRate == null ? null : Number(stats.winRate) - 50) : 'is-neutral') + '" title="' + (hasGraded ? '' : 'Not enough graded picks yet') + '"' + (hasGraded ? hmDrillAttrs(member, stats) : '') + ' data-label="Win %">' + escapeHtml(formatPercent(stats.winRate, hasGraded)) + '</div>' +
+                '<div class="hm-stat hm-drill"' + drill + ' data-label="Record">' + escapeHtml(formatRecord(stats)) + '</div>' +
+                '<div class="hm-stat hm-drill ' + statClass(stats.units) + '"' + drill + ' data-label="Units">' + escapeHtml(formatUnits(stats.units, hasPicks)) + '</div>' +
+                '<div class="hm-stat hm-drill ' + (hasGraded ? statClass(stats.roi) : 'is-neutral') + '" title="' + (hasGraded ? '' : 'Not enough graded picks yet') + '"' + drill + ' data-label="ROI">' + escapeHtml(formatPercent(stats.roi, hasGraded)) + '</div>' +
+                '<div class="hm-stat hm-drill ' + (hasGraded ? statClass(stats.winRate == null ? null : Number(stats.winRate) - 50) : 'is-neutral') + '" title="' + (hasGraded ? '' : 'Not enough graded picks yet') + '"' + drill + ' data-label="Win %">' + escapeHtml(formatPercent(stats.winRate, hasGraded)) + '</div>' +
                 '<div class="hm-stat" data-label="Total picks">' + Number(stats.totalPicks || 0) + '</div>' +
                 '<div class="hm-stat ' + statClass(stats.currentStreak) + '" data-label="Current streak">' + escapeHtml(formatStreak(stats.currentStreak)) + '</div>' +
                 '<div class="hm-stat is-muted" data-label="Last active">' + escapeHtml(formatPickActivity((stats && stats.lastActivity) || '', Number(stats.totalPicks || 0) > 0, !!(member.rawPicks && member.rawPicks.length))) + '</div>' +
