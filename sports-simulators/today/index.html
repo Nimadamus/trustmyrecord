@@ -80,7 +80,7 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
 <main class="std" id="simToday">
   <nav class="std-crumb" aria-label="Breadcrumb"><a href="/">Home</a><i aria-hidden="true">&rsaquo;</i><a href="/sports-simulators/">Sports Simulators</a><i aria-hidden="true">&rsaquo;</i><span aria-current="page">Today's Simulated Games</span></nav>
   <header class="std-hero">
-    <span class="std-kicker"><i aria-hidden="true"></i>Live &middot; Last 24 hours</span>
+    <span class="std-kicker"><i aria-hidden="true"></i>Rolling 24-hour snapshot</span>
     <h1>Simulations from the <em>last 24 hours</em></h1>
     <p class="std-sub">Each score comes from a simulation. Open a matchup to make your own selections. A new run can produce a different score.</p>
     <div class="std-totals" id="stdTotals" hidden></div>
@@ -88,11 +88,15 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
   <div class="std-tabs" role="group" aria-label="Sport" id="stdTabs">
     <button type="button" data-sport="" aria-pressed="true">All</button><button type="button" data-sport="mlb" aria-pressed="false">MLB</button><button type="button" data-sport="nfl" aria-pressed="false">NFL</button><button type="button" data-sport="nba" aria-pressed="false">NBA</button><button type="button" data-sport="nhl" aria-pressed="false">NHL</button>
   </div>
+  <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px">
+    <button type="button" class="std-more" id="stdRefresh" style="margin:0;min-height:44px">Refresh</button>
+    <span id="stdAsOf" role="status"></span>
+  </div>
   <label for="stdFind">Find a team in the latest 200 entries</label>
   <input id="stdFind" type="search" placeholder="Team or abbreviation" style="display:block;width:min(100%,420px);box-sizing:border-box;padding:12px;min-height:44px;border-radius:10px;background:#101e31;color:#fff;border:1px solid #57738a">
   <output id="stdCount" aria-live="polite"></output>
   <label style="display:flex;gap:9px;align-items:center;min-height:44px"><input type="checkbox" id="groupGames" checked> Group by matchup</label>
-  <p class="std-sub">Each entry shows the latest recorded score per participant and team pair. Settings can differ. Baseball games without event IDs stay separate because clubs can play twice in a day. Other undated entries group by team order. Expand for recorded details.</p>
+  <p class="std-sub">Totals cover all runs in the selected league or leagues. Participants are counted by account or guest identifier. The feed keeps the latest score per participant and team pair, so repeated games may already be combined. Groups compare team order and recorded date, not verified event identity. Baseball entries without event IDs stay separate on this page.</p>
   <div class="std-list" id="stdList" aria-live="polite"><div class="std-empty">Loading today's simulations&hellip;</div></div>
   <button type="button" class="std-more" id="stdMore" hidden>Show more</button>
 </main>
@@ -105,7 +109,9 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
   var state = { sport: '', runs: [], shown: 40 };
   var ENT = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ENT[c]; }); }
-  function when(iso) { try { if (!iso || !Number.isFinite(Date.parse(iso))) return 'Time unavailable'; return new Date(iso).toLocaleString('en-US', { month:'short', day:'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT'; } catch (e) { return ''; } }
+  var refresh=document.getElementById('stdRefresh'), stamp=document.getElementById('stdAsOf');
+  var timeFormat=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'});
+  function when(iso) { try { if (!iso || !Number.isFinite(Date.parse(iso))) return 'Time unavailable'; return timeFormat.format(new Date(iso)) + ' PT'; } catch (e) { return ''; } }
   function runHref(r) {
     if (r.sport === 'mlb') return '/mlb-simulator/';
     return '/' + r.sport + '-simulator/?away=' + encodeURIComponent(r.away.abbr) + '&home=' + encodeURIComponent(r.home.abbr);
@@ -119,6 +125,13 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
     var times = r.times > 1 ? '<small>ran it ' + r.times + ' times</small>' : '';
     var aw = r.away || {}, hm = r.home || {};
     var facts = [r.projected ? 'Projected final' : 'Simulation score'];
+    if (r.projected===false && r.shootout) facts.push('Shootout');
+    else if (r.projected===false && r.overtime) facts.push('Overtime');
+    if (aw.score != null && hm.score != null) {
+      var away=Number(aw.score),home=Number(hm.score);
+      facts.push('Total ' + Number((away+home).toFixed(2)));
+      facts.push(away===home?'Level':(away>home?aw.abbr:hm.abbr)+' by '+Number(Math.abs(away-home).toFixed(2)));
+    }
     if (r.game_date) facts.push('Game date ' + r.game_date);
     if (r.venue) facts.push(r.venue);
     if (r.neutral_site) facts.push('Neutral site');
@@ -128,7 +141,7 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
     if (aw.starter) facts.push(aw.abbr + ' starter ' + aw.starter);
     if (hm.starter) facts.push(hm.abbr + ' starter ' + hm.starter);
     return '<div class="std-row"><span class="std-time">' + when(r.recorded_at) + '</span><span class="std-sport">' + esc(String(r.sport || '').toUpperCase()) + '</span>' +
-      '<span class="std-game">' + team(aw, r.winner_abbr && r.winner_abbr === aw.abbr) + '<span class="std-at">at</span>' + team(hm, r.winner_abbr && r.winner_abbr === hm.abbr) + '</span>' +
+      '<span class="std-game">' + team(aw, +aw.score > +hm.score) + '<span class="std-at">at</span>' + team(hm, +hm.score > +aw.score) + '</span>' +
       '<span class="std-by">by ' + by + times + '</span><a class="std-run" href="' + runHref(r) + '">' + (r.sport === 'mlb' ? 'Open MLB' : 'Set up') + '</a></div>' +
       '<details style="padding:0 16px 12px;color:#bcd2eb;overflow-wrap:anywhere"><summary style="cursor:pointer;padding:8px 0">Recorded details</summary>' +
       facts.map(esc).join(' · ') + '</details>';
@@ -136,10 +149,15 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
   var find = document.getElementById('stdFind'), count = document.getElementById('stdCount');
   find.addEventListener('input',function () {
     state.shown=40;
-    if (!list.hasAttribute('aria-busy')) paint();
+    if (!list.hasAttribute('aria-busy') && state.ready) paint();
   });
   function paint() {
     if (!state.runs.length) {
+      if (state.omitted) {
+        list.innerHTML='<div class="std-empty">No complete, current scores available in this response.</div>';
+        more.hidden=true;
+        return;
+      }
       list.innerHTML = '<div class="std-empty">No games simulated in the last 24 hours' + (state.sport ? ' for ' + state.sport.toUpperCase() : '') + '. <a href="/sports-simulators/">Run the first one</a>.</div>';
       more.hidden = true; return;
     }
@@ -175,29 +193,51 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
     }).join('');
     more.hidden = entries.length <= state.shown;
   }
-  var latest = 0;
+  function validScore(v) {
+    return (typeof v==='number' || (typeof v==='string' && /^\d+(\.\d+)?$/.test(v))) && Number.isFinite(+v) && +v>=0;
+  }
+  function usable(r,now) {
+    if (!r || !/^(mlb|nba|nfl|nhl)$/.test(r.sport) || !r.away || !r.home ||
+        !r.away.abbr || !r.home.abbr || r.away.abbr===r.home.abbr || !validScore(r.away.score) || !validScore(r.home.score)) return false;
+    var age=now-Date.parse(r.recorded_at);
+    return age>=0 && age<=86400000;
+  }
+  var latest = 0, active;
+  refresh.addEventListener('click',load);
   function load() {
     count.textContent='';
     more.hidden=true;
-    var request = ++latest; state.runs = [];
+    var request = ++latest; state.runs = []; state.ready=false;
+    if (active) active.abort();
+    var controller=active=new AbortController();
+    var timeout=setTimeout(function(){controller.abort();},12000);
+    refresh.disabled=true; stamp.textContent='Checking recent runs…';
     more.hidden = true;
     totals.hidden = true;
     list.innerHTML = '<div class="std-empty" role="status">Loading simulations…</div>';
     list.setAttribute('aria-busy', 'true');
-    fetch(API + '/sim-archive/today?limit=200' + (state.sport ? '&sport=' + state.sport : ''), { credentials: 'omit' })
+    fetch(API + '/sim-archive/today?limit=200' + (state.sport ? '&sport=' + state.sport : ''), { credentials: 'omit',cache:'no-store',signal:controller.signal })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (d) {
         if (request !== latest) return;
-        state.runs = (d.runs || []).filter(function (r) {
-          return !state.sport || String(r.sport).toLowerCase() === state.sport;
+        if (!d || !Array.isArray(d.runs)) throw Error('Missing feed');
+        var now=Date.now();
+        state.runs = d.runs.filter(function (r) {
+          return usable(r,now) && (!state.sport || r.sport===state.sport);
         });
+        state.omitted=d.runs.length-state.runs.length;
+        state.ready=true;
+        stamp.textContent='Checked '+when(new Date(now).toISOString())+(state.omitted?' · '+state.omitted+' incomplete or out-of-window entries hidden':'');
         state.shown = 40;
         var t = d.totals || {};
-        totals.innerHTML = '<b>' + Number(t.runs || 0).toLocaleString() + ' <span>simulations</span></b><b>' + Number(t.people || 0).toLocaleString() + ' <span>people</span></b>';
-        totals.hidden = false; paint();
+        if (Number.isSafeInteger(t.runs) && Number.isSafeInteger(t.people) && t.runs>=t.people && t.people>=0 && t.runs>=state.runs.length) {
+          totals.innerHTML = '<b>'+t.runs.toLocaleString()+' <span>simulations</span></b><b>'+t.people.toLocaleString()+' <span>participant IDs</span></b>';
+          totals.hidden=false;
+        }
+        paint();
       })
-      .catch(function () { if (request !== latest) return; list.innerHTML = '<div class="std-empty">Could not load the simulations right now. <a href="">Try again</a>.</div>'; })
-      .then(function () { if (request === latest) list.removeAttribute('aria-busy'); });
+      .catch(function () { if (request !== latest) return; state.ready=false; totals.hidden=true; stamp.textContent='Refresh failed'; list.innerHTML = '<div class="std-empty">Could not load the simulations right now. <a href="">Try again</a>.</div>'; })
+      .then(function () { clearTimeout(timeout); if (request === latest) { refresh.disabled=false; list.removeAttribute('aria-busy'); } });
   }
   document.getElementById('stdTabs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-sport]'); if (!b) return;
