@@ -625,7 +625,11 @@
     rows = (rows || []).filter(function (r) { return r && r.stats; });
     var pts = S.scoredColumn(S.means(rows, 'points'), score);
     var reb = S.means(rows, 'rebounds'), ast = S.means(rows, 'assists'), three = S.means(rows, 'threes');
-    var full = rows.length > 0 && rows.every(function (r) { return r.stats.fga && r.stats.fta && r.stats.tpa; });
+    var full = rows.length > 0 && rows.every(function (r) {
+      return ['minutes','fga','fta','tpa','ftm','oreb','steals','blocks','turnovers','fouls'].every(function (k) {
+        return r.stats[k] && Number.isFinite(r.stats[k].mean) && r.stats[k].mean >= 0;
+      });
+    });
     var m = {};
     ['minutes', 'fga', 'tpa', 'ftm', 'fta', 'oreb', 'steals', 'blocks', 'turnovers', 'fouls'].forEach(function (k) { m[k] = S.means(rows, k); });
     return rows.map(function (r, i) {
@@ -670,11 +674,37 @@
   /** The projected box score: both teams' players, pace and efficiency. */
   function projectedBoxPanel(d, one, app) {
     var pd = d.result.player_distributions;
-    var wrap = pd && S.projectedBox(d, one, function (side) {
-      var lines = playerLines(pd[side], one[side]), full = lines.length && lines[0].line.fgm != null;
-      return [{ rows: lines, cols: full ? ESPN_COLS : PROJECTED_COLS, total: full ? ESPN_TOTAL : ['points', 'rebounds', 'assists', 'threes'] }];
-    }, rosters(app));
-    if (!wrap) return null;
+    if (!pd) return null;
+    var lines = {}, full = true;
+    for (var side of ['away', 'home']) {
+      if (!Array.isArray(pd[side]) || !pd[side].length) return null;
+      lines[side] = playerLines(pd[side], one[side]);
+      if (!lines[side].length || lines[side].length !== pd[side].length ||
+          lines[side].reduce(function (sum, r) { return sum + r.line.points; }, 0) !== Number(one[side])) {
+        return el('p', 'note warn', 'Player totals do not reconcile with the projected score. The box score is unavailable for this run.');
+      }
+      full = full && lines[side][0].line.fgm != null;
+    }
+    var wrap = el('div'), host = el('div'), compact = !full || window.matchMedia('(max-width: 640px)').matches;
+    function paint() {
+      var table = S.projectedBox(d, one, function (side) {
+        return [{rows: lines[side], cols: compact ? PROJECTED_COLS : ESPN_COLS,
+          total: compact ? ['points','rebounds','assists','threes'] : ESPN_TOTAL}];
+      }, rosters(app));
+      if (table) host.replaceChildren(table);
+      if (toggle) toggle.textContent = compact ? 'Show full box score' : 'Show key stats';
+    }
+    var toggle;
+    if (full) {
+      toggle = el('button', 'btn');
+      toggle.type = 'button';
+      toggle.id = 'nbaBoxMode';
+      toggle.style.cssText = 'min-height:44px;margin:0 0 12px;cursor:pointer';
+      toggle.addEventListener('click', function () { compact = !compact; paint(); });
+      wrap.appendChild(toggle);
+    }
+    wrap.appendChild(host);
+    paint();
     var rating = d.matchup.projected_offensive_rating;
     if (rating && isFinite(d.matchup.projected_pace)) {
       wrap.appendChild(S.kpis([
@@ -739,6 +769,33 @@
         return {k:label, v:away.abbr + ' ' + value(aProfile[i]), s:home.abbr + ' ' + value(hProfile[i])};
       })));
       box.appendChild(el('p', 'sub', 'Projected from player averages. Effective FG% counts a three as 1.5 makes. Free throws count attempts.'));
+    }
+    if (projected && aProfile && hProfile) {
+      function possessionStats(side) {
+        var rows = distributions[side];
+        var keys = ['fga','fta','turnovers','rebounds','oreb'];
+        if (!rows.every(function (r) {
+          return keys.every(function (k) { var v = r.stats[k]; return v && Number.isFinite(v.mean) && v.mean >= 0; }) &&
+            r.stats.oreb.mean <= r.stats.rebounds.mean;
+        })) return null;
+        function sum(k) { return S.means(rows,k).reduce(function (x,y) { return x+y; },0); }
+        var to = sum('turnovers'), off = sum('oreb');
+        return {to:to/(sum('fga') + 0.44*sum('fta') + to), off:off, def:sum('rebounds')-off};
+      }
+      var a = possessionStats('away'), h = possessionStats('home');
+      if (a && h && a.off+h.def > 0 && h.off+a.def > 0) {
+        var detail = el('details','panel'), heading = el('summary','','Ball security and second chances');
+        heading.style.cssText = 'cursor:pointer;padding:12px 0;font-weight:700';
+        detail.appendChild(heading);
+        detail.id = 'nbaPossessions';
+        var metrics = [['Turnover rate',a.to,h.to],['Offensive rebound share',a.off/(a.off+h.def),h.off/(h.off+a.def)]];
+        function fmt(x) { return (100*x).toFixed(1)+'%'; }
+        detail.appendChild(S.kpis(metrics.map(function (row) {
+          return {k:row[0],v:away.abbr+' '+fmt(row[1]),s:home.abbr+' '+fmt(row[2])};
+        })));
+        detail.appendChild(el('p','sub','Lower turnover rate is better. We divide turnovers by field goal attempts, 0.44 times free throw attempts and turnovers combined. Rebound share compares offensive boards with those plus opposing defensive boards. Both use player averages.'));
+        box.appendChild(detail);
+      }
     }
     box.appendChild(S.predictionKpis(d, one,
       '',
