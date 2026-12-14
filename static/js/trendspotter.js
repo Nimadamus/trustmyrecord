@@ -825,16 +825,30 @@
 
   /* TS_CONFIDENCE_20261116. The luck test from the engine, stated with its method and the fixed
      reminder that a past trend predicts nothing. Free viewers see what the tile is, not the verdict. */
+  function rateInterval(s) {
+    var n = s.decided_games;
+    if (!Number.isSafeInteger(n) || n <= 0 || !Number.isSafeInteger(s.wins) ||
+        !Number.isSafeInteger(s.losses) || s.wins < 0 || s.losses < 0 || s.wins + s.losses !== n) return '';
+    var p = s.wins / n, z = 1.959963984540054, zz = z*z;
+    var center = (s.wins + zz/2) / (n + zz);
+    var margin = z * Math.sqrt(n*p*(1-p) + zz/4) / (n + zz);
+    return '<details class="ts-chart-note ts-rate-range"><summary>Win rate · 95% Wilson interval ' +
+      (100*Math.max(0,center-margin)).toFixed(1) + '% to ' + (100*Math.min(1,center+margin)).toFixed(1) +
+      '%</summary><p>Based on ' + n.toLocaleString() + ' wins and losses combined, including decisions without prices. Pushes are excluded. ' +
+      'This assumes independent games with a common win probability. Related games and selecting a trend after searching many filters can make this range misleading. ' +
+      'It does not estimate future profit or the probability of winning the next game.</p></details>';
+  }
+
   function confidenceHtml(s, pro) {
     if (!pro) {
-      return '<div class="ts-confidence" data-level="locked"><p class="ts-confidence-label">Luck test</p>' +
-        '<p class="ts-confidence-detail">Whether this record is more than normal luck at its prices is part of ' +
+      return '<div class="ts-confidence" data-level="locked"><p class="ts-confidence-label">Price comparison</p>' +
+        '<p class="ts-confidence-detail">Comparing this record with the available prices is part of ' +
         '<a href="' + PRO_LOCK_HREF + '">TMR Pro</a>. Past results never guarantee a future outcome.</p></div>';
     }
     var c = s.confidence;
     if (!c) return '';
     return '<div class="ts-confidence" data-level="' + esc(c.level) + '">' +
-      '<p class="ts-confidence-label"><span class="ts-confidence-dot" aria-hidden="true"></span>Luck test: ' + esc(c.label) + '</p>' +
+      '<p class="ts-confidence-label"><span class="ts-confidence-dot" aria-hidden="true"></span>Price comparison · ' + esc(c.label) + '</p>' +
       '<p class="ts-confidence-detail">' + esc(c.detail) + '</p>' +
       '<p class="ts-confidence-note">' + esc(c.note) + '</p></div>';
   }
@@ -1042,7 +1056,7 @@
       if (!rows.length) return '';
       return '<div class="ts-section"><h3>' + esc(title) + '</h3><div class="ts-table-wrap"><table class="ts-table ts-sheet">' +
         '<thead><tr><th scope="col">Trend</th><th scope="col">Record</th><th scope="col">Win rate</th><th scope="col">Games</th>' +
-        '<th scope="col">Units</th><th scope="col">Luck test</th><th scope="col"></th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></div>';
+        '<th scope="col">Units</th><th scope="col">Price comparison</th><th scope="col"></th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></div>';
     }
     var role = function (t) { return t.role ? ' (' + t.role + ' tonight)' : ''; };
     el.resultsBody.innerHTML = '<article class="ts-result ts-sheet-wrap">' +
@@ -1973,6 +1987,7 @@
         '</div>' +
       '</div>' +
       '<dl class="ts-metrics">' + metrics + '</dl>' +
+      (pro ? rateInterval(s) : '') +
       confidenceHtml(s, pro) +
       (pro ? '' : proNoteHtml()) +
       '<div class="ts-section"><h3>' + (s.priced_games > 0 || s.decided_games > 1 ? 'Performance over time' : 'Record by season') + '</h3>' + chartHtml(s, data.games, q) + '</div>' +
