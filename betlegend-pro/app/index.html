@@ -1552,7 +1552,24 @@
     // top of a fresh one.
     var trailTimer = null, trailSig = null, lastPreview = null;
 
-    function scheduleTrail() { clearTimeout(trailTimer); trailTimer = setTimeout(runTrail, 450); }
+    var trailGeneration = 0;
+    function previewPayload() {
+        if (!trailReady()) return null;
+        var payload = currentPayload();
+        delete payload.team_total;
+        return payload;
+    }
+    function scheduleTrail() {
+        clearTimeout(trailTimer);
+        var current = previewPayload();
+        if (current && trailSig === JSON.stringify(current)) return;
+        ++trailGeneration;
+        trailSig = null;
+        lastPreview = null;
+        var host = $('trail');
+        if (host) { host.hidden = true; host.textContent = ''; }
+        if (current) trailTimer = setTimeout(runTrail, 450);
+    }
 
     /** The period control is a real choice only once the seasons on file
      *  have been read: until then it holds the "__loading" placeholder, which
@@ -1602,18 +1619,27 @@
         var sig = JSON.stringify(payload);
         if (sig === trailSig) return;
         trailSig = sig;
+        lastPreview = null;
+        var generation = ++trailGeneration;
         host.hidden = false;
         host.innerHTML = '<p class="trail-loading">Counting matching games…</p>';
         try {
             var pv = await window.api.previewBetLegendProHistoricalMatchup(payload);
-            if (sig !== trailSig) return;      // a newer selection is in flight
+            if (generation !== trailGeneration || sig !== trailSig || sig !== JSON.stringify(previewPayload())) return;      // a newer selection is in flight
+            if (!pv || !Number.isSafeInteger(pv.total_meetings) || !Number.isSafeInteger(pv.qualifying_games) ||
+                pv.total_meetings < pv.qualifying_games || pv.qualifying_games < 0 ||
+                (pv.sport && pv.sport !== payload.sport) || pv.team_1 !== payload.team_1 || pv.team_2 !== payload.team_2 ||
+                !Array.isArray(pv.games_after_each_filter || [])) throw Error('Invalid preview');
             lastPreview = pv;
             paintTrail(pv);
         } catch (err) {
-            if (sig !== trailSig) return;
+            if (generation !== trailGeneration || sig !== trailSig || sig !== JSON.stringify(previewPayload())) return;
             lastPreview = null;
             // An assist, never a gate: the report itself is still runnable.
-            host.innerHTML = '<p class="trail-loading">Sample preview unavailable right now.</p>';
+            trailSig = null;
+            host.innerHTML = '<p class="trail-loading">Sample preview unavailable. No report was used.</p>' +
+                '<button type="button" class="btn" id="retryTrail">Retry free count</button>';
+            $('retryTrail').addEventListener('click',runTrail);
         }
     }
 
@@ -1640,8 +1666,10 @@
     function paintTrail(pv) {
         var host = $('trail');
         if (!host || !pv) return;
+        var summary = typeof pv.query_summary === 'string' ? pv.query_summary : pv.query_summary && pv.query_summary.text;
+        var zero = pv.qualifying_games === 0 && pv.zero_result && pv.zero_result.narrowest_filter;
         var steps = pv.games_after_each_filter || [];
-        var rows = '<li><span>All ' + esc(pv.team_1) + ' vs ' + esc(pv.team_2) + ' meetings</span>'
+        var rows = '<li><span>' + esc(pv.team_1) + ' vs ' + esc(pv.team_2) + ' in the selected period</span>'
             + '<b>' + fmtInt(pv.total_meetings) + '</b></li>'
             + steps.map(function (st) {
                 return '<li><span>' + esc(trailLabel(st)) + '</span><b>' + fmtInt(st.games_after)
@@ -1655,7 +1683,15 @@
         host.innerHTML = '<div class="trail-head"><span class="trail-lbl">Matching games</span>'
             + '<b class="trail-n">' + fmtInt(pv.qualifying_games)
             + '<i> of ' + fmtInt(pv.total_meetings) + ' meetings</i></b></div>'
+            + (pv.total_meetings > 0 ? '<p class="trail-span">' +
+                (100 * pv.qualifying_games / pv.total_meetings).toFixed(1) + '% retained · ' +
+                fmtInt(pv.total_meetings-pv.qualifying_games) + ' excluded from this sample</p>' : '')
             + '<ol class="trail-list">' + rows + '</ol>' + span + warn
+            + (typeof summary === 'string' && summary.trim() ?
+                '<details class="sec"><summary>Review counted conditions</summary><p style="overflow-wrap:anywhere">' + esc(summary) + '</p></details>' : '')
+            + (zero && Number.isSafeInteger(zero.games_before) && zero.games_after === 0 ?
+                '<p class="trail-warn">' + esc(trailLabel(zero)) + ' reduced the sample from ' + fmtInt(zero.games_before) +
+                ' to zero. Try relaxing that condition before requesting a report.</p>' : '')
             + (notes.length
                 ? '<p class="trail-note">' + notes.map(function (n) {
                     return '<b>' + esc(n.filter) + ':</b> ' + esc(n.reason);
@@ -3561,7 +3597,8 @@
        straight to gtag otherwise. */
     function renderValuePaywall(target) {
             blpTrack('betlegend_paywall_view', { component: 'blp_matchup_paywall' });
-        var pv = lastPreview, steps = (pv && pv.games_after_each_filter) || [];
+        var pv = trailSig && trailSig === JSON.stringify(previewPayload()) ? lastPreview : null;
+        var steps = (pv && pv.games_after_each_filter) || [];
         var insight = steps.filter(function (st) { return st.removed > 0; }).slice(0, 2).map(function (st) {
             return '<li>' + esc(trailLabel(st)) + ' narrows it to <b>' + fmtInt(st.games_after) + '</b> games</li>'; }).join('');
         var locked = '';
