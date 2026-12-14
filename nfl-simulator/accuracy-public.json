@@ -55,10 +55,10 @@
  },
  "served": {
   "season": 2026,
-  "graded_games": 139,
+  "graded_games": 142,
   "period": {
    "first_kickoff": "2026-10-09T00:15:00.000Z",
-   "last_kickoff": "2026-12-13T18:00:00.000Z",
+   "last_kickoff": "2026-12-13T21:25:00.000Z",
    "first_pt": "Oct 8, 2026",
    "last_pt": "Dec 13, 2026",
    "weeks": [
@@ -75,25 +75,25 @@
    ]
   },
   "model": {
-   "games": 139,
-   "brier": 0.2124,
-   "log_loss": 0.6151,
-   "winner_accuracy": 0.6522,
-   "winner_n": 138
+   "games": 142,
+   "brier": 0.2101,
+   "log_loss": 0.6099,
+   "winner_accuracy": 0.6596,
+   "winner_n": 141
   },
   "market_same_games": {
-   "games": 139,
-   "brier": 0.2008,
-   "log_loss": 0.5911,
-   "winner_accuracy": 0.6861,
-   "winner_n": 137
+   "games": 142,
+   "brier": 0.2001,
+   "log_loss": 0.5896,
+   "winner_accuracy": 0.6857,
+   "winner_n": 140
   },
   "model_same_games": {
-   "games": 139,
-   "brier": 0.2124,
-   "log_loss": 0.6151,
-   "winner_accuracy": 0.6522,
-   "winner_n": 138
+   "games": 142,
+   "brier": 0.2101,
+   "log_loss": 0.6099,
+   "winner_accuracy": 0.6596,
+   "winner_n": 141
   },
   "model_versions": [
    "nfl-sim-drive-v1"
@@ -112,7 +112,7 @@
   ],
   "sources": {
    "qb_shadow_arm_a": 57,
-   "capture": 82
+   "capture": 85
   },
   "methodology": {
    "what": "The win probability the public NFL simulator serves for each game by default (projected rosters, no what-if changes, the game's real home team), recorded before kickoff and graded against the final score.",
@@ -2757,6 +2757,63 @@
     },
     "market_home_win_prob": 0.3794,
     "minutes_before_kickoff": 56,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
+   },
+   {
+    "game_id": "espn_401873118",
+    "week": 14,
+    "kickoff_utc": "2026-12-13T21:05:00.000Z",
+    "home": "LV",
+    "away": "LAC",
+    "home_win_prob": 0.4284,
+    "final": {
+     "home": 18,
+     "away": 41
+    },
+    "market_home_win_prob": 0.6012,
+    "minutes_before_kickoff": 62,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
+   },
+   {
+    "game_id": "espn_401873120",
+    "week": 14,
+    "kickoff_utc": "2026-12-13T21:25:00.000Z",
+    "home": "SF",
+    "away": "LA",
+    "home_win_prob": 0.6824,
+    "final": {
+     "home": 27,
+     "away": 12
+    },
+    "market_home_win_prob": 0.6708,
+    "minutes_before_kickoff": 52,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cfd574f2d1af"
+   },
+   {
+    "game_id": "espn_401873121",
+    "week": 14,
+    "kickoff_utc": "2026-12-13T21:25:00.000Z",
+    "home": "SEA",
+    "away": "NYG",
+    "home_win_prob": 0.8505,
+    "final": {
+     "home": 38,
+     "away": 10
+    },
+    "market_home_win_prob": 0.7883,
+    "minutes_before_kickoff": 52,
     "source": "capture",
     "model_version": "nfl-sim-drive-v1",
     "config_hash": "sha256:abcaf39ece3fdc68",
