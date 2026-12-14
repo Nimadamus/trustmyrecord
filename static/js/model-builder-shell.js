@@ -1625,6 +1625,47 @@
     });
   }
 
+  async function importResearch() {
+    var q = new URLSearchParams(location.search);
+    if (q.get('from') !== 'trend') return;
+    var league = q.get('sport'), team = (q.get('team') || '').trim();
+    if (!/^(MLB|NBA|NFL|NHL)$/.test(league) || !team || team.length > 60 || /[%_\\]/.test(team)) return;
+    var sport = { MLB:'baseball_mlb', NBA:'basketball_nba', NFL:'americanfootball_nfl', NHL:'icehockey_nhl' }[league];
+    var venue = /^(home|away)$/.test(q.get('venue')) ? q.get('venue') : 'any';
+    await ensureGameCatalog();
+    if (!gameState.loaded || !Array.from(el('gameSport').options).some(function(o){return o.value === sport && !o.disabled;})) {
+      setMessage('Game coverage unavailable for this import. No conditions applied.', 'error');
+      return;
+    }
+    switchDataset('games');
+    el('gameSport').value = sport;
+    el('gameTeamContains').value = team;
+    el('gameHomeAway').value = venue;
+    var notice = document.createElement('div');
+    notice.className = 'notice';
+    notice.textContent = 'Imported ' + league + ' · ' + team + ' · ' + venue + ' venue. This checks completed games using a team name filter. Date, price and situation filters are separate. ';
+    el('datasetHint').after(notice);
+    var market = {moneyline:'h2h',spread:'spreads',total:'totals'}[q.get('market')];
+    var available = (state.catalog && state.catalog.sports || []).find(function(s){return s.sport_key === sport && s.researchable;});
+    if (available && (available.markets || []).some(function(m){return m.market_type === market && m.graded >= 30;})) {
+      var button = document.createElement('button');
+      button.type = 'button'; button.className = 'ds-btn';
+      button.textContent = 'Review ' + league + ' ' + q.get('market') + ' in Handicapper Picks';
+      button.addEventListener('click', function(){
+        switchDataset('picks');
+        el('modelSport').value = sport;
+        renderMarketChips();
+        Array.from(document.querySelectorAll('#marketChips input')).forEach(function(c){c.checked = !c.disabled && c.value === market;});
+        syncMarketState();
+        el('modelHomeAway').value = venue;
+        el('modelSide').value = /^(favorite|underdog)$/.test(q.get('situation')) ? q.get('situation') : 'any';
+        refreshSuggestedName();
+        notice.textContent = 'Now using posted picks. League, market, venue and supported favorite or underdog conditions transferred. Team, date and other game filters do not carry over. Review before tracking.';
+      });
+      notice.appendChild(button);
+    }
+  }
+
   async function init() {
     if (!window.api) { return; }
     try { if (api().loadTokens) api().loadTokens(); } catch (e) {}
@@ -1638,6 +1679,7 @@
     renderPresets();
     loadModels();
     loadPublicTracked();
+    await importResearch();
   }
 
   window.TMRModelBuilder = { init: init, runBacktest: runBacktest };

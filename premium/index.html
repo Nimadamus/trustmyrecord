@@ -818,6 +818,11 @@
                     <span class="pm-sec-k" id="pmToolsK">What is included</span>
                     <h2 class="pm-h2" id="pmToolsH">Research tools included with Pro</h2>
                     <p class="pm-sec-lede" id="pmToolsLede"></p>
+                    <nav id="pmResume" aria-label="Resume research" hidden>
+                        <a class="pm-btn pm-btn--ghost" href="/sports-simulators/saved/">Saved simulations</a>
+                        <a class="pm-btn pm-btn--ghost" href="/betlegend-pro/app/#library">My reports</a>
+                        <a class="pm-btn pm-btn--ghost" href="/model-builder/#savedModelsHost">Tracked models</a>
+                    </nav>
                 </div>
             </div>
 
@@ -1287,6 +1292,7 @@
         function setTier(tier) {
             document.body.setAttribute('data-tier', tier);
             var paid = tier === 'pro' || tier === 'ultimate';
+            document.getElementById('pmResume').hidden = !paid;
             [].forEach.call(document.querySelectorAll('[data-go]'), function (a) {
                 var href = a.getAttribute(paid ? 'data-pro-href' : 'data-free-href');
                 var label = a.getAttribute(paid ? 'data-pro-label' : 'data-free-label');

@@ -4,7 +4,7 @@
 // Rewritten 2026-08-01 for the workspace redesign. The slate now comes from
 // GET /trendspotter/matchups (already deduped and franchise-resolved) instead
 // of being assembled in the browser, so what this file guards is the loading
-// CONTRACT — the distinction the old build kept getting wrong:
+// CONTRACT â€” the distinction the old build kept getting wrong:
 //
 //   - a successful response with games   -> cards render
 //   - a request failure / cold start     -> retryable error, NEVER "no games"
@@ -86,6 +86,7 @@ async function mount(matchupsResponder) {
   };
   win.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} });
 
+  win.Date.now = () => Date.parse('2026-08-01T12:00:00Z');
   win.eval(js);
   // The slate retries a transient failure once with a backoff, so reaching the
   // failure state legitimately takes longer than a single round trip.
@@ -180,12 +181,14 @@ const list = (doc) => doc.getElementById('matchupList');
       available: true,
       matchups: [
         game(1, { commence_time: 'not-a-date', market: null }),
+        game(4, { commence_time: '2026-08-01T11:00:00Z' }),
+        game(5, { commence_time: '2026-08-05T00:00:00Z' }),
         game(2, { market: { home_ml: null, away_ml: null, total: null } }),
         game(3),
       ],
     }));
     assert.strictEqual(pageErrors.length, 0, pageErrors.join('\n'));
-    assert.strictEqual(doc.querySelectorAll('.ts-matchup').length, 3, 'bad rows still render without prices');
+    assert.strictEqual(doc.querySelectorAll('.ts-matchup').length, 2, 'keep valid rows without prices, exclude invalid, past and out-of-window dates');
     assert(!/NaN|undefined|Invalid Date/.test(list(doc).textContent),
       'no raw NaN/undefined/Invalid Date may leak into a card');
   });

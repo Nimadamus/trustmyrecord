@@ -176,6 +176,7 @@ async function mount(routes, options = {}) {
   win.matchMedia = win.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {} }));
   if (options.prepare) options.prepare(win);
 
+  win.Date.now = () => Date.parse('2026-08-01T12:00:00Z');
   win.eval(js);
   // Let the capabilities -> matchups -> query chain settle.
   const ticks = options.settle || 40;
@@ -469,7 +470,8 @@ const txt = (doc, sel) => ($(doc, sel) || {}).textContent || '';
       return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(key) });
     };
     win.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} });
-    win.eval(js);
+    win.Date.now = () => Date.parse('2026-08-01T12:00:00Z');
+  win.eval(js);
     for (let i = 0; i < 40; i++) await new Promise((r) => win.setTimeout(r, 5));
     const doc = win.document;
     assert.strictEqual($(doc, '.ts-tab[aria-selected="true"]').textContent.trim(), 'Moneyline',

@@ -364,7 +364,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
 <script src="/static/js/tmr-market-labels.js?v=ff3f8e526592"></script>
-</head>
+<style>
+.mb-hero .lede-2 {display:none}
+@media(max-width:899px){.mb-hero .mb2-visual{display:none}.mb-hero .mb2-hero-grid{display:block}.mb-hero .lede{margin-bottom:4px}}
+</style></head>
 <body class="tmr-ds-shell tmr-ds--dark mb2-page">
 
     <main class="model-builder-page">
@@ -391,6 +394,7 @@
             </div>
             </div>
 
+            <details class="mb-guide"><summary style="cursor:pointer;color:#79d5ff;padding:12px 0">How building and tracking work</summary>
             <ol class="how how-4">
                 <li class="how-step">
                     <span class="how-n">1</span>
@@ -418,6 +422,7 @@
                 </li>
             </ol>
 
+            </details>
             <p class="hero-note"><b>It is a paper record, kept to one side.</b> Nothing is bet, nothing is charged, and none of it touches your profile, your pick history or the leaderboards.</p>
 
             <div class="source-badges" id="sourceBadges">
@@ -823,7 +828,7 @@
   </div>
 </section>
 
-    <script src="/static/js/model-builder-shell.js?v=d9ac9e79850f"></script>
+    <script src="/static/js/model-builder-shell.js?v=0e6451bca189"></script>
     <script>
     /* MB_HERO_STADIUM_20261110: the two hero buttons only scroll to the form or the results panel of whichever mode is showing. */
     (function () {

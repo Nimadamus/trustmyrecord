@@ -81,8 +81,8 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
   <nav class="std-crumb" aria-label="Breadcrumb"><a href="/">Home</a><i aria-hidden="true">&rsaquo;</i><a href="/sports-simulators/">Sports Simulators</a><i aria-hidden="true">&rsaquo;</i><span aria-current="page">Today's Simulated Games</span></nav>
   <header class="std-hero">
     <span class="std-kicker"><i aria-hidden="true"></i>Live &middot; Last 24 hours</span>
-    <h1>Today's Simulated <em>Games</em></h1>
-    <p class="std-sub">Every game run on the TrustMyRecord simulators in the last 24 hours: the simulated final score and who ran it.</p>
+    <h1>Simulations from the <em>last 24 hours</em></h1>
+    <p class="std-sub">Each score comes from a simulation. Open a matchup to make your own selections. A new run can produce a different score.</p>
     <div class="std-totals" id="stdTotals" hidden></div>
   </header>
   <div class="std-tabs" role="group" aria-label="Sport" id="stdTabs">
@@ -100,7 +100,7 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
   var state = { sport: '', runs: [], shown: 40 };
   var ENT = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ENT[c]; }); }
-  function when(iso) { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT'; } catch (e) { return ''; } }
+  function when(iso) { try { if (!iso || !Number.isFinite(Date.parse(iso))) return 'Time unavailable'; return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT'; } catch (e) { return ''; } }
   function runHref(r) {
     if (r.sport === 'mlb') return '/mlb-simulator/';
     return '/' + r.sport + '-simulator/?away=' + encodeURIComponent(r.away.abbr) + '&home=' + encodeURIComponent(r.home.abbr);
@@ -115,7 +115,7 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
     var aw = r.away || {}, hm = r.home || {};
     return '<div class="std-row"><span class="std-time">' + when(r.recorded_at) + '</span><span class="std-sport">' + esc(String(r.sport || '').toUpperCase()) + '</span>' +
       '<span class="std-game">' + team(aw, r.winner_abbr && r.winner_abbr === aw.abbr) + '<span class="std-at">at</span>' + team(hm, r.winner_abbr && r.winner_abbr === hm.abbr) + '</span>' +
-      '<span class="std-by">by ' + by + times + '</span><a class="std-run" href="' + runHref(r) + '">Run it</a></div>';
+      '<span class="std-by">by ' + by + times + '</span><a class="std-run" href="' + runHref(r) + '">' + (r.sport === 'mlb' ? 'Open MLB' : 'Set up') + '</a></div>';
   }
   function paint() {
     if (!state.runs.length) {
@@ -125,18 +125,27 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
     list.innerHTML = state.runs.slice(0, state.shown).map(row).join('');
     more.hidden = state.runs.length <= state.shown;
   }
+  var latest = 0;
   function load() {
+    var request = ++latest;
+    more.hidden = true;
+    totals.hidden = true;
+    list.innerHTML = '<div class="std-empty" role="status">Loading simulations…</div>';
     list.setAttribute('aria-busy', 'true');
     fetch(API + '/sim-archive/today?limit=200' + (state.sport ? '&sport=' + state.sport : ''), { credentials: 'omit' })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (d) {
-        state.runs = d.runs || []; state.shown = 40;
+        if (request !== latest) return;
+        state.runs = (d.runs || []).filter(function (r) {
+          return !state.sport || String(r.sport).toLowerCase() === state.sport;
+        });
+        state.shown = 40;
         var t = d.totals || {};
         totals.innerHTML = '<b>' + Number(t.runs || 0).toLocaleString() + ' <span>simulations</span></b><b>' + Number(t.people || 0).toLocaleString() + ' <span>people</span></b>';
         totals.hidden = false; paint();
       })
-      .catch(function () { list.innerHTML = '<div class="std-empty">Could not load the simulations right now. <a href="">Try again</a>.</div>'; })
-      .then(function () { list.removeAttribute('aria-busy'); });
+      .catch(function () { if (request !== latest) return; list.innerHTML = '<div class="std-empty">Could not load the simulations right now. <a href="">Try again</a>.</div>'; })
+      .then(function () { if (request === latest) list.removeAttribute('aria-busy'); });
   }
   document.getElementById('stdTabs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-sport]'); if (!b) return;

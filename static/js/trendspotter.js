@@ -1866,6 +1866,17 @@
       '</ul></div></details>';
   }
 
+  function researchLinks(q) {
+    if (!/^(NBA|NFL|MLB|NHL)$/.test(q.sport) || !q.team || !/^(moneyline|spread|total)$/.test(q.market)) return '';
+    var p = new URLSearchParams({ from: 'trend', sport: q.sport, team: q.team,
+      venue: q.venue || 'any', market: q.market, situation: q.situation || 'any' });
+    if (q.situation === 'head_to_head' && q.opponent_id) p.set('opponent', teamName(q.opponent_id));
+    var suffix = '?' + esc(p.toString());
+    return '<a class="ts-btn ts-btn-ghost ts-btn-sm" href="/betlegend-pro/app/' + suffix + '">Research matchup</a>' +
+      '<a class="ts-btn ts-btn-ghost ts-btn-sm" href="/model-builder/' + suffix + '">Validate in Model Builder</a>' +
+      '<p class="ts-chart-note">Transfers league, team and venue where supported. Review market, date range and other filters in each tool. Samples can differ.</p>';
+  }
+
   function renderResult(data) {
     if (!data) { renderState('error', 'No response', 'The research service returned nothing. Please try again.'); return; }
 
@@ -1941,7 +1952,7 @@
           '<button class="ts-btn ts-btn-ghost ts-btn-sm" type="button" id="shareResult">Share</button>' +
           '<button class="ts-btn ts-btn-ghost ts-btn-sm" type="button" id="jumpGames">View games</button>' +
           '<button class="ts-btn ts-btn-ghost ts-btn-sm" type="button" id="saveTrend">' + (isSaved(resultKey()) ? 'Saved' : 'Save') + '</button>' +
-          otherSideButton(data.query) +
+          otherSideButton(data.query) + researchLinks(q) +
         '</div>' +
       '</div>' +
       '<dl class="ts-metrics">' + metrics + '</dl>' +
@@ -2002,15 +2013,26 @@
   }
 
   // --- data loading --------------------------------------------------------
+  function upcoming(data) {
+    var now = Date.now();
+    return ((data && data.matchups) || []).filter(function (g) {
+      var dt = Date.parse(g.commence_time) - now;
+      return dt > 0 && dt <= 36 * 3600000 && !g.live && !g.completed;
+    });
+  }
+  var slateRequest = 0;
   function loadMatchups() {
+    var request = ++slateRequest;
     matchupStatus = 'loading';
     renderSlate();
     return fetchJson(apiBase() + '/trendspotter/matchups?sport=' + encodeURIComponent(state.sport), { timeout: 15000, retries: 1 })
       .then(function (data) {
-        matchups = (data && data.matchups) || [];
+        if (request !== slateRequest) return;
+        matchups = upcoming(data);
         matchupStatus = (data && data.available) ? 'ok' : 'empty';
         renderSlate();
       }, function () {
+        if (request !== slateRequest) return;
         matchups = [];
         matchupStatus = 'error';
         renderSlate();
@@ -2031,11 +2053,11 @@
       fetchJson(apiBase() + '/trendspotter/matchups?sport=' + encodeURIComponent(id), { timeout: 15000, retries: 0 })
         .then(function (data) {
           if (state.sport !== start || state.team) return;
-          if (!(data && data.available && data.matchups && data.matchups.length)) { next(); return; }
+          if (!(data && data.available && upcoming(data).length)) { next(); return; }
           state.sport = id;
           var c = sportCaps();
           if (c && c.markets.indexOf(state.market) === -1) state.market = c.markets[0];
-          matchups = data.matchups;
+          matchups = upcoming(data);
           matchupStatus = 'ok';
           renderLeagueTabs();
           rerenderControls();

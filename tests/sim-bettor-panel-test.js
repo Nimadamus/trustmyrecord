@@ -66,12 +66,18 @@ const rows = B.propRows('nba', { matchup: { home: { name: 'Home Team' }, away: {
   result: { player_distributions: { home: [{ name: 'A. Player Jr.', stats: { points: { dist: { from: 0, counts: [50, 50], runs: 100 } } } }], away: [] } } },
   { games: [{ home_team: 'Home Team', away_team: 'Away Team', prop_groups: [{ markets: [{ _stat: 'Points', _player: 'A Player',
     outcomes: [{ selection: 'Over', line: 0.5, odds: -110 }, { selection: 'Under', line: 0.5, odds: -110 }, { selection: 'Over', line: 5.5, odds: 900 }] }] }] }] });
+const collision = B.propRows('nba', {
+  matchup: { home: { name: 'Brooklyn Nets', nickname: 'Nets' }, away: { name: 'Toronto Raptors' } },
+  result: { player_distributions: { home: [], away: [] } }
+}, {games:[{home_team:'Charlotte Hornets', away_team:'Toronto Raptors',
+  get prop_groups() { throw new Error('Hornets props reached the Nets'); }}]});
+assert.deepStrictEqual(Array.from(collision), []);
 assert.strictEqual(rows.length, 1, 'main line only, name matched without suffix and punctuation');
 assert.ok(Math.abs(rows[0].sim_over - 0.5) < 1e-9 && Math.abs(rows[0].book_over - 0.5) < 1e-9);
 // tonight's board: open rows carry the sim read, locked rows keep only the book line
 const SB = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/sim-slate-bets-sample.json'), 'utf8'));
 const bt = B.boardTable('nhl', SB).textContent;
-assert.ok(/Tonight/.test(bt) && /first 2 games are open/.test(bt), 'board heading and free note');
+assert.ok(/Upcoming games/.test(bt) && /first 2 games are open/.test(bt), 'board heading and free note');
 assert.strictEqual(SB.games.filter((g) => g.locked).length, SB.games.length - 2);
 assert.ok(SB.games.filter((g) => g.locked).every((g) => g.betting.moneyline.sim_home_win_prob === undefined), 'locked rows carry no sim read');
 // NFL page (its own app): mountNfl puts the panel right after the KPI row, from the live 11/21 body

@@ -720,6 +720,7 @@
 
     function paint() {
       var t = app.currentTeams();
+      runBtn.disabled = !t.away || !t.home || t.away.ref === t.home.ref;
       stage.set('away', view(t.away));
       stage.set('home', view(t.home));
     }
@@ -738,6 +739,7 @@
       games = (d && d.games) || [];
       renderSchedule.apply(app, arguments);
       autoPick();
+      if (app.pickUpcoming) app.pickUpcoming();
     };
     function select(card) {
       var cards = $$('.game', host);
@@ -756,7 +758,7 @@
       app.clearScenario();
       if (app.cfg.onMatchupChanged) app.cfg.onMatchupChanged(app);
       app.renderPrerun();
-      stage.kicker('Next game');
+      stage.kicker(g.state === 'post' ? 'Replay' : g.state === 'in' ? 'In progress' : 'Selected matchup');
       return true;
     }
     function take(e, card) {
@@ -781,10 +783,27 @@
       if (app.state.away || app.state.home) return;
       var cards = $$('.game', host);
       for (var i = 0; i < cards.length; i += 1) {
-        if (games[i] && games[i].state !== 'post') { select(cards[i]); return; }
+        var g = games[i];
+        if (g && g.state === 'pre' && Date.parse(g.startsAt) > Date.now()) { select(cards[i]); return; }
       }
     }
-    stage.kicker('Next game');
+    stage.kicker('Choose a matchup');
+    app.pickUpcoming = function () {
+      if (app.state.away || app.state.home || !app.teams || !app.upcomingBoard) return;
+      if (new URLSearchParams(global.location.search).has('away')) return;
+      var g = app.upcomingBoard.find(function (x) { return Date.parse(x.commence_time) > Date.now() + 300000; });
+      if (!g) return;
+      function team(side) { return app.teams.find(function (t) { return t.abbr === side.abbr; }); }
+      var a = team(g.away), h = team(g.home);
+      if (!a || !h || a.ref === h.ref) return;
+      app.nodes.away.value = app.state.away = a.ref;
+      app.nodes.home.value = app.state.home = h.ref;
+      app.clearScenario();
+      if (app.cfg.onMatchupChanged) app.cfg.onMatchupChanged(app);
+      app.renderPrerun();
+      stage.kicker(new Date(g.commence_time).toLocaleString([], {weekday:'short', hour:'numeric', minute:'2-digit', timeZoneName:'short'}));
+    };
+    app.pickUpcoming();
 
     function dress() {
       var sb = $('.sb', box);
@@ -1337,6 +1356,18 @@
       season: 'Every remaining game played out: projected standings, playoff odds and seeds.',
       playoff: 'The bracket played out from today: each team\u2019s odds to advance and win it all.',
     };
+    if (league === 'MLB') {
+      if (/mlb-season-simulator/.test(path)) {
+        KICK.season = 'Season predictions';
+        SUB.season = 'Pick division winners, wild cards, champions and win totals. Review your entry before locking it.';
+      } else if (/mlb-playoff-odds/.test(path) && /2026/.test(h1.textContent)) {
+        KICK.playoff = 'Final results';
+        SUB.playoff = 'See how far each team advanced in the 2026 postseason.';
+      } else if (/mlb-playoff-simulator/.test(path)) {
+        KICK.playoff = 'Postseason replay';
+        SUB.playoff = 'Replay the bracket. Choose series winners or simulate the remaining rounds.';
+      }
+    }
     var bar = el('header', 'tsb');
     bar.setAttribute('data-tsb', league.toLowerCase() || 'all');
     var stage = el('div', 'tsb-stage');

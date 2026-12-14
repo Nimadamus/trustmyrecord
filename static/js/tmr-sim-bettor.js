@@ -79,7 +79,7 @@
     '.tmr-bet .tb-grow{display:grid;grid-template-columns:78px 1fr auto;gap:6px;font-size:.82rem;padding:3px 0;font-variant-numeric:tabular-nums;border-top:1px solid rgba(255,255,255,.05)}' +
     '.tmr-bet .tb-glabel{opacity:.7}.tmr-bet .tb-gsim{font-weight:700;text-align:right}' +
     '.tmr-bet .tb-glock{grid-template-columns:1fr;text-align:center;padding-top:6px}' +
-    '@media (max-width:640px){.tmr-bet .tb-board-scroll,.tmr-bet.tb-board .tb-scroll{display:none}.tmr-bet .tb-cards{display:block}}' +
+    '@media (max-width:640px){.tmr-bet .tb-board-scroll,.tmr-bet.tb-board .tb-scroll{display:none}.tmr-bet .tb-cards{display:block}body:has(.tmr-bet.tb-board) .tmr-lc:not(.is-open){position:relative;inset:auto;margin:12px 16px 24px auto;width:fit-content}}' +
     '.tmr-bet .tb-more{margin-top:8px;background:transparent;color:inherit;border:1px solid var(--line,#24344d);border-radius:8px;padding:8px 12px;font-size:.82rem;cursor:pointer}' +
     '@media (max-width:760px){.tmr-bet .tb-grid{grid-template-columns:1fr}.tmr-bet{padding:12px}}';
 
@@ -259,9 +259,15 @@
     if (!keys || !pd || !board) return [];
     // Same team when the full names match or the board name ends with the nickname ("Los Angeles Clippers" / "LA Clippers").
     var tk = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
-    var same = function (boardName, t) { var b = tk(boardName); return !!t && (b === tk(t.name) || (!!t.nickname && tk(t.nickname).length >= 4 && b.slice(-tk(t.nickname).length) === tk(t.nickname))); };
-    var g = (board.games || []).filter(function (x) { return same(x.home_team, m.home) && same(x.away_team, m.away); })[0];
-    if (!g) return [];
+    var same = function (boardName, t) { var b = tk(boardName); return !!t && (b === tk(t.name) || (!!t.nickname && tk(t.nickname).length >= 4 && String(boardName || '').trim().split(/\s+/).some(function (_, i, words) {
+      return i > 0 && tk(words.slice(i).join(' ')) === tk(t.nickname);
+    }))); };
+    var matching = (board.games || []).filter(function (x) {
+      return !x.completed && !x.live && (!x.commence_time || Date.parse(x.commence_time) > Date.now())
+        && same(x.home_team, m.home) && same(x.away_team, m.away);
+    });
+    if (matching.length !== 1) return [];
+    var g = matching[0];
     var players = {};
     ['home', 'away'].forEach(function (side) {
       (pd[side] || []).forEach(function (p) { players[nameKey(p.name)] = { p: p, side: side }; });
@@ -338,17 +344,17 @@
 
   // Today's games show the time; a game on another day leads with the weekday.
   function startText(iso) {
-    var d = new Date(iso); var now = new Date();
-    var t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    var d = new Date(iso); var now = new Date(); if (!isFinite(d.getTime())) return 'time unavailable';
+    var t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
     return d.toDateString() === now.toDateString() ? t : d.toLocaleDateString([], { weekday: 'short' }) + ' ' + t;
   }
   function boardTable(sport, data) {
     var box = el('section', 'tmr-bet tb-board');
-    box.setAttribute('aria-label', 'Tonight’s board: simulation against the sportsbook');
+    box.setAttribute('aria-label', 'Upcoming games: simulation against the sportsbook');
     var top = el('div', 'tb-top');
     var left = el('div');
-    left.appendChild(el('h3', '', 'Tonight’s board'));
-    left.appendChild(el('div', 'tb-src', 'Every game with a sportsbook line. Sim and fair prices against the book’s no-vig line.'));
+    left.appendChild(el('h3', '', 'Upcoming games'));
+    left.appendChild(el('div', 'tb-src', 'Sim vs. no-vig market · Updated ' + startText(data.generated_at)));
     top.appendChild(left);
     box.appendChild(top);
     var rows = (data.games || []).map(function (g) {
@@ -438,9 +444,25 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || !data.games || !data.games.length) return;
+        if (data.sport !== sport) return;
+        data.games = data.games.filter(function (g) {
+          var m = g.betting && g.betting.market;
+          return g.game_id && m && m.game_id === g.game_id && Date.parse(m.commence_time) === Date.parse(g.commence_time)
+            && Date.parse(g.commence_time) > Date.now() + 300000 && g.home && g.away
+            && g.home.key === g.home.abbr && g.away.key === g.away.abbr && g.home.key !== g.away.key;
+        });
+        if (!data.games.length) return;
+        app.upcomingBoard = data.games;
+        if (app.pickUpcoming) app.pickUpcoming();
         injectCss();
         var board = boardTable(sport, data);
         pane.insertBefore(board, pane.firstChild);
+        // Retire expired prices even when this tab stays open.
+        global.setTimeout(function () {
+          board.remove();
+          boardDone[sport] = false;
+          if (pane.isConnected) mountBoard(app);
+        }, Math.min(600000, Math.max(1000, Date.parse(data.games[0].commence_time) - Date.now() - 300000)));
       })
       .catch(function () { boardDone[sport] = false; });
   }

@@ -978,7 +978,7 @@
         </header>
 
         <nav class="hm-tabs" id="hmTabs" role="tablist" aria-label="Directory views">
-            <button type="button" class="hm-tab is-active" role="tab" aria-selected="true" data-view="all">All Members <span class="hm-tab-count" data-tab-count="all">–</span></button>
+            <button type="button" class="hm-tab is-active" role="tab" aria-selected="true" data-view="all">Graded records <span class="hm-tab-count" data-tab-count="all">–</span></button>
             <button type="button" class="hm-tab" role="tab" aria-selected="false" data-view="verified">Verified <span class="hm-tab-count" data-tab-count="verified">–</span></button>
             <button type="button" class="hm-tab" role="tab" aria-selected="false" data-view="pickmakers">Pick Makers <span class="hm-tab-count" data-tab-count="pickmakers">–</span></button>
             <button type="button" class="hm-tab" role="tab" aria-selected="false" data-view="active">Recently Active <span class="hm-tab-count" data-tab-count="active">–</span></button>
@@ -2834,7 +2834,7 @@
         const VIEW_HINTS = {
             all: 'Every handicapper with a graded record, grouped by record tier.',
             verified: 'Verified handicappers: 25 or more graded picks and a real public record.',
-            pickmakers: 'Every member who has locked at least one pick.',
+            pickmakers: 'Members with at least one graded pick, shown in a single ranked list.',
             active: 'Members who locked a pick in the last ' + RECENT_ACTIVE_DAYS + ' days.',
             following: 'Members you follow.'
         };
@@ -2994,7 +2994,7 @@
 
             if (!visibleMembers.length) {
                 updatePaginationControls(0, 1, 1, []);
-                els.rows.innerHTML = '<div class="hm-empty"><strong>No members match this view.</strong>Clear your search or filters, or switch to the All Members tab to see the full directory.</div>';
+                els.rows.innerHTML = '<div class="hm-empty"><strong>No members match this view.</strong>Clear your search or filters, or switch to the Graded records tab to see the full directory.</div>';
                 return;
             }
 

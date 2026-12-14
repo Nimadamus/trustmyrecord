@@ -885,7 +885,7 @@
             gate.setAttribute('data-state', 'unauthenticated');
             var next = location.pathname + location.search;
             gate.innerHTML = '<h2>Sign in to see your saved simulations</h2>' +
-                '<p>Every MLB and NFL simulation you run while signed in is kept here, ready to reopen or run again.</p>' +
+                '<p>Sign in to check your simulation history and reopen saved results.</p>' +
                 '<div class="ss-empty-actions"><a class="ss-btn ss-btn-primary" href="/login/?next=' + encodeURIComponent(next) + '">Sign in</a>' +
                 '<a class="ss-btn ss-btn-ghost" href="/signup/?next=' + encodeURIComponent(next) + '">Create a free account</a></div>';
         });
