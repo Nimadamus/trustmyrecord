@@ -114,6 +114,36 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-aplus.css?v=8b894834b70c">
 <script defer src="/static/js/tmr-aplus.js?v=642522ce8b7c"></script>
+<style>
+.pk-replay{border:1px solid #374f67;border-radius:14px;background:#101e30;color:#ecf5ff;text-align:left;margin:12px 0 18px;font:500 14px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pk-replay summary{cursor:pointer;font-weight:750;padding:13px 16px;color:#a5dfcb;list-style:none;min-height:44px}
+.pk-replay summary::after{content:'+';float:right;font-size:18px;line-height:20px}
+.pk-replay[open]>summary::after,.pk-replay details[open] summary::after{content:'−'}
+.pk-replay .mr-body{padding:16px;border-top:1px solid #34506b}
+.pk-replay .mr-label{color:#78e4c6;font:bold 11px/1.5 system-ui;letter-spacing:1.1px}
+.pk-replay .mr-title{font-size:clamp(19px,4vw,24px);font-weight:780;margin:5px 0 2px}
+.pk-replay .mr-score,.pk-replay .mr-hint,.pk-replay .mr-method{color:#becfe3;font-size:13px}
+.pk-replay fieldset{border:0;min-width:0;margin:14px 0;padding:0}
+.pk-replay legend{font-weight:650;padding:0 0 7px;color:#eef5ff}
+.pk-replay .mr-options{display:flex;gap:6px;flex-wrap:wrap}
+.pk-replay label{position:relative;flex:1 0 54px;cursor:pointer;margin:0}
+.pk-replay input{position:absolute;opacity:0;width:1px;height:1px}
+.pk-replay label span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;background:#1d3248;border-radius:9px;border:1px solid #48637c;padding:7px 3px;color:#d8e5f3;font-size:14px;font-weight:700}
+.pk-replay label small{font-size:12px;font-weight:550}
+.pk-replay input:checked+span{background:#95edd2;color:#062637;border-color:#95edd2;box-shadow:inset 0 -4px #39b692}
+.pk-replay input:focus-visible+span,.pk-replay summary:focus-visible{outline:3px solid #ffd171;outline-offset:2px}
+.pk-replay .mr-result{font-size:16px;font-weight:700;margin:4px 0}
+.pk-replay .mr-history{border-top:1px solid #374f67;margin-top:16px;padding-top:14px}
+.pk-replay .mr-count{margin-top:10px}
+.pk-replay .mr-bar{display:flex;background:#f09890;height:7px;border-radius:5px;overflow:hidden;margin:12px 0 6px}
+.pk-replay .mr-bar i{background:#5bdbb3}
+.pk-replay .mr-bar i+i{background:#c4d2df}
+.pk-replay .mr-key{font-size:13px}
+.pk-replay details summary{padding:12px 0 6px;font-size:13px}
+.pk-replay .mr-reset{font:inherit;color:#95edd2;min-height:44px;background:none;border:none;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:0}
+.pk-replay .mr-reset:focus-visible{outline:2px solid #ffd171}
+.pk-replay a{color:#95edd2;text-decoration:underline}
+</style>
 </head>
 <body class="tmr-ds-shell tmr-dark tmr-aplus" data-aplus="picks">
 <main class="pk-wrap">
@@ -146,6 +176,88 @@
   if (ogUrl) ogUrl.setAttribute('content', shareUrl);
 
   var STATUS = { won: 'WON', lost: 'LOST', push: 'PUSH', void: 'VOID', cancelled: 'VOID', pending: 'PENDING' };
+
+  // Historical margin replay. Require typed game metadata from the same locked record.
+  function marginReplay(p, receipt, requested) {
+    const c = receipt.margin_context, final = receipt.final_score;
+    if (!c || !final || !receipt.ok || receipt.verified !== true || receipt.graded !== true ||
+        String(p.id) !== requested || String(receipt.pick_id) !== requested ||
+        !p.game_id || c.event !== p.game_id || c.pick !== p.id || !receipt.fingerprint ||
+        c.revision !== receipt.fingerprint || c.neutral !== false || c.side !== 'away' ||
+        c.period !== 'full_OT' || p.game_completed !== true || p.sport_key !== 'americanfootball_nfl' ||
+        p.market_type !== 'spreads' || !p.selection || receipt.status !== p.status ||
+        p.selected_team !== p.away_team || c.team !== p.selected_team || p.wager_period !== 'full_game' ||
+        c.graded !== Date.parse(receipt.graded_at) || c.graded !== Date.parse(p.graded_at) ||
+        c.home !== final.home || c.away !== final.away || c.status !== p.status ||
+        !(receipt.locked_before_start_seconds > 0) || c.locked !== Date.parse(receipt.locked_at) ||
+        !(c.locked < Date.parse(receipt.game_start)) ||
+        !p.away_team || !p.home_team || p.away_team === p.home_team ||
+        p.away_team !== final.away_team || p.home_team !== final.home_team ||
+        ![final.away,final.home].every(n=>Number.isSafeInteger(n) && n>=0 && n<1000) ||
+        final.away !== p.away_score || final.home !== p.home_score) return;
+    const v = p.line_snapshot;
+    if (!(typeof v === 'number' || (typeof v === 'string' && /^[+]?[1-6](?:\.(?:0+|50*))?$/.test(v)))) return;
+    const h = Number(v)*2, margin = final.away - final.home;
+    if (c.line2 !== h || ![3,4,5,11,12,13].includes(h)) return;
+    const grade = n => margin*2+n > 0 ? 'won' : margin*2+n < 0 ? 'lost' : 'push';
+    if (grade(h) !== p.status) return;
+    const lines = h<10 ? [3,4,5,6,7] : [11,12,13];
+    const text = {won:'Win',lost:'Loss',push:'Push'};
+    const fmt = n => (n>0?'+':'')+String(n).replace('-', '−');
+    const official = fmt(h/2)+' · '+text[p.status];
+    const section = document.createElement('details');
+    section.className='pk-replay';
+    section.innerHTML='<summary>Compare this margin</summary><div class="mr-body">'+
+      '<div class="mr-label">OFFICIAL · '+official+'</div>'+
+      '<div class="mr-title">'+esc(p.away_team)+(margin===0?' tied':margin>0?' won by '+margin:' lost by '+(-margin))+'</div>'+
+      '<div class="mr-score">Final · '+esc(p.away_team)+' '+final.away+' &nbsp; / &nbsp; '+esc(p.home_team)+' '+final.home+'</div>'+
+      '<fieldset><legend>Try a different spread</legend><div class="mr-options">'+lines.map(n=>
+        '<label><input type="radio" name="mr-line" value="'+n+'"><span>'+fmt(n/2)+'<small>'+text[grade(n)]+'</small></span></label>').join('')+'</div></fieldset>'+
+      '<div class="mr-result" aria-live="polite" aria-atomic="true"></div><div class="mr-hint">Hypothetical lines. Prices and availability unknown. Your grade stays fixed.</div><button class="mr-reset" type="button">Reset to posted line</button>'+
+      '<div class="mr-history"><div class="mr-label">NFL · REGULAR SEASONS 2015–2025</div>'+
+      (h<10?'':'<fieldset><legend>Away underdogs at the close</legend><div class="mr-options"><label><input type="radio" name="mr-set" value="exact"><span>+5.5 or +6.5</span></label><label><input type="radio" name="mr-set" value="band"><span>Include +6</span></label></div></fieldset>')+
+      '<div class="mr-count" aria-live="polite"></div><details><summary>How the sample works</summary><div class="mr-method"></div><p>Recalculated by TrustMyRecord from <a href="https://github.com/nflverse/nflverse-data/releases/tag/schedules">Lee Sharpe / nflverse schedules</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></details></div></div>';
+    const get = q=>section.querySelector(q);
+    // Source nflverse games.csv 99edd4a22610, checked offline by tests/statistics.py.
+    const groups = {
+      exact:{total:172, wins:[89,89,98], pushes:[0,9,0]},
+      band:{total:257, wins:[134,134,147], pushes:[0,13,0]},
+      short:{total:246, wins:[124,124,132,132,151], pushes:[0,8,0,19,0]}
+    };
+    function update() {
+      const n=Number(get('[name=mr-line]:checked').value);
+      get('.mr-result').textContent=(n===h?'Posted':'Example')+' · '+fmt(margin)+' + '+n/2+' = '+fmt(margin+n/2)+' → '+text[grade(n)];
+      const k=h<10?'short':get('[name=mr-set]:checked').value, g=groups[k];
+      const idx=lines.indexOf(n), w=g.wins[idx], pushes=g.pushes[idx], loss=g.total-w-pushes;
+      if(!Number.isInteger(g.total)||g.total<=0||g.wins.length!==lines.length||g.pushes.length!==lines.length||
+         g.wins.some((v,i)=>![v,g.pushes[i],g.total-v-g.pushes[i]].every(z=>Number.isInteger(z)&&z>=0))){
+        get('.mr-history').hidden=true;
+        return;
+      }
+      const swing=k==='short'?19:g.pushes[1];
+      const phrase=k==='short'?'lost by exactly 3':'lost by exactly 6';
+      get('.mr-count').innerHTML='<b>'+swing+' of '+g.total+'</b> designated away teams '+phrase+' ('+(100*swing/g.total).toFixed(2)+'%).'+
+        '<div class="mr-bar" aria-hidden="true"><i style="width:'+w/g.total*100+'%"></i><i style="width:'+pushes/g.total*100+'%"></i></div>'+
+        '<div class="mr-key">At '+fmt(n/2)+' &nbsp; <b>'+w+' W</b> · '+pushes+' P · '+loss+' L</div>';
+      get('.mr-method').textContent='2,895 regular-season games, one row per game. Includes designated away teams at neutral sites. Only non-neutral picks qualify here. Closing and posted lines may differ. '+
+        (k==='short'?'Closed +1.5, +2 or +2.5. The extra half-points show what the same scores would do.':
+         k==='band'?'84 closes at +5.5, 85 at +6 and 88 at +6.5.':'84 closes at +5.5 and 88 at +6.5. Excludes 85 at +6.')+
+        ' Apply the selected spread to the same finals. W = win, P = push, L = loss. This is historical context, not a projection or a member record.';
+    }
+    function reset(){
+      get('[name=mr-line][value="'+h+'"]').checked=true;
+      if(h>10)get('[name=mr-set][value="'+(h===12?'band':'exact')+'"]').checked=true;
+      get('details').open=false;
+      update();
+    }
+    get('.mr-reset').addEventListener('click',reset);
+    section.addEventListener('change',update);
+    section.addEventListener('toggle',()=>{if(!section.open)reset();});
+    section.addEventListener('keydown',ev=>{if(ev.key==='Escape'){section.open=false;get('summary').focus();}});
+    reset();
+    const receiptNode=root.querySelector('#pkReceipt');
+    if(receiptNode && !root.querySelector('.pk-replay'))receiptNode.after(section);
+  }
 
   function ctaHtml() {
     return '<section class="pk-cta">' +
@@ -301,6 +413,7 @@
         '</section>';
       var actions = root.querySelector('.pk-actions');
       if (actions) actions.insertAdjacentHTML('beforebegin', block); else root.insertAdjacentHTML('beforeend', block);
+      marginReplay(pick, rc, id);
     });
   });
 }());
