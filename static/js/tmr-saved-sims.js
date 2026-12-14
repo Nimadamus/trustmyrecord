@@ -111,9 +111,9 @@
         return t;
     }
     function num(v) {
-        if (v === null || v === undefined || v === '' || v === '--') return null;
+        if (typeof v !== 'number' && !(typeof v === 'string' && /^\d+(?:[.]\d+)?$/.test(v.trim()))) return null;
         var n = Number(v);
-        return isFinite(n) ? n : null;
+        return isFinite(n) && n >= 0 ? n : null;
     }
 
     /* SAVED_SIMS_POLISH_20260913. Every figure on a card is read from the saved
@@ -126,7 +126,7 @@
 
     function pctText(v) {
         var m = /(\d+(?:\.\d+)?)\s*%/.exec(String(v || ''));
-        return m ? m[1] + '%' : '';
+        return m && +m[1] <= 100 && !/[-−]\s*\d/.test(String(v)) ? m[1] + '%' : '';
     }
     function winProbability(m, r) {
         var pct = pctText(r.winProbability);
@@ -197,6 +197,14 @@
             if (r.expectedRuns) m.stats.push(['Model expected runs', String(r.expectedRuns).replace(/\s*\/\s*/, ' · ')]);
         } else if (num(r.awayScore) !== null) {
             m.score = { away: num(r.awayScore), home: num(r.homeScore), kind: 'unknown' };
+        }
+        // Incomplete legacy records must never declare a winner against a null score.
+        if (m.score && (m.score.home === null || m.score.away === null)) m.score = null;
+        if (m.score) {
+            var margin = Math.round(Math.abs(m.score.home - m.score.away)*100)/100;
+            var lead = m.score.home > m.score.away ? m.home : m.away;
+            m.stats.push(['Score total', String(Math.round((m.score.home+m.score.away)*100)/100)]);
+            m.stats.push(['Margin', margin ? (lead.abbr || lead.name) + ' by ' + margin : 'Level']);
         }
         if (m.winProb) m.stats.push([m.winProb.team + ' win probability', m.winProb.pct]);
         m.chips = configChips(m, r, inp);
