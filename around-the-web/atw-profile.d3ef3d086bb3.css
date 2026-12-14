@@ -673,6 +673,7 @@
         .hm-action-btn--picks { background: rgba(77,163,255,0.08); border-color: rgba(77,163,255,0.4); color: #9fd0ff; cursor: pointer; font-family: inherit; }
         .hm-feat-picks { background: rgba(77,163,255,0.08); border: 1px solid rgba(77,163,255,0.4); color: #9fd0ff; cursor: pointer; font: inherit; font-size: 0.72rem; font-weight: 700; border-radius: var(--radius-sm); padding: 4px 11px; }
         .hm-action-btn--picks:hover { background: rgba(77,163,255,0.18); color: #fff; }
+        .hm-stat.hm-drill:focus-visible { outline: 2px solid #5bcdda; outline-offset: -2px; border-radius: 5px; }
         .hm-stat.hm-drill[data-drill-category], .hm-stat.hm-drill[data-drill-local] { cursor: pointer; }
         .hm-member-row:hover .hm-stat.hm-drill[data-drill-category], .hm-member-row:hover .hm-stat.hm-drill[data-drill-local] { text-decoration: underline dotted rgba(124,192,255,0.55); text-underline-offset: 3px; }
 
