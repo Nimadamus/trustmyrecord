@@ -962,12 +962,12 @@
         if (res.included_in_plan) return '<span class="pill is-plan">Included in your plan</span>';
         if (res.was_free_inquiry) return '<span class="pill is-free">Free report</span>';
         if (res.billed) return '<span class="pill is-charged">Charged ' + esc(res.amount_charged) + ' TMR Coin</span>';
-        return '<span class="pill">Not charged</span>';
+        return res.billed === false ? '<span class="pill">Not charged</span>' : '<span class="pill">Billing status unavailable</span>';
     }
 
     function receiptRow(res) {
         var bits = [billingPill(res)];
-        if (!res.included_in_plan && res.balance_after != null) {
+        if (!res.included_in_plan && res.balance_before != null && res.balance_after != null) {
             bits.push('<span>Balance ' + fmtInt(res.balance_before) + ' → ' + fmtInt(res.balance_after) + '</span>');
         }
         if (res.ledger_entry_id) {
@@ -3622,7 +3622,7 @@
 
     // ---------------------------------------------- shared render helpers
     var UNAVAILABLE_RE = /^(not available|unavailable|no data|not carried|not in this dataset)/i;
-    var CONF_PCT = { high: 80, medium: 55, low: 30 };
+
 
     function narrativeHtml(n, labels, keyOrder) {
         if (!n) return '';
@@ -3678,7 +3678,8 @@
     function renderAsk(res) {
         var r = res.result || {}, rep = r.report || {};
         var cr = rep.confidence_rating || {};
-        var confPct = typeof cr.score === 'number' ? Math.max(0, Math.min(100, cr.score)) : (CONF_PCT[cr.level] || 30);
+        var confPct = Number.isInteger(cr.score) && cr.score >= 0 && cr.score <= 100 ? cr.score : null;
+        if (confPct === 0 && (!cr.basis || UNAVAILABLE_RE.test(cr.basis))) confPct = null;
         var reco = rep.best_bet_or_pass || '';
         var html = '<section class="verdict">'
             + '<div class="verdict-k">Recommendation</div>'
@@ -3686,9 +3687,10 @@
             + '<p class="verdict-sel">' + prose(r.interpreted_as || r.query || '')
             + (r.sport ? ' · ' + esc(r.sport) : '')
             + ((r.teams && r.teams.length) ? ' · ' + esc(r.teams.join(' vs ')) : '') + '</p>'
-            + '<div class="verdict-k" style="margin-top:11px">Confidence · ' + esc(cr.level || '—')
-            + (typeof cr.score === 'number' ? ' · ' + cr.score : '') + '</div>'
-            + '<div class="meter"><i style="width:' + confPct + '%"></i></div>'
+            + '<div class="verdict-k" style="margin-top:11px">Evidence rating · ' + esc(cr.level || 'Unavailable')
+            + (confPct !== null ? ' · ' + confPct + '/100' : '') + '</div>'
+            + (confPct !== null ? '<div class="meter"><i style="width:' + confPct + '%"></i></div>' : '')
+            + '<p class="verdict-sel">The rating summarizes the evidence behind the report. It does not estimate the chance of winning.</p>'
             + (cr.basis ? '<p class="verdict-sel">' + prose(cr.basis) + '</p>' : '')
             + (rep.recommended_line_and_max_price ? '<p class="verdict-sel">' + esc(rep.recommended_line_and_max_price) + '</p>' : '')
             + '</section>';
@@ -3696,17 +3698,23 @@
             return k !== 'best_bet_or_pass' && k !== 'recommended_line_and_max_price';
         });
         html += narrativeHtml(Object.assign({}, rep), REPORT_SECTIONS, order);
-        var sources = Array.isArray(rep.sources) ? rep.sources : [];
+        var sources = (Array.isArray(rep.sources) ? rep.sources : []).filter(function (s) {
+            return s && typeof s.label === 'string' && s.label.trim();
+        });
         var t = r.timing || {}, foot = [];
+        html += '<section class="rcard"><h3>Reported sources</h3>';
         if (sources.length) {
-            foot.push('Sources: ' + sources.map(function (s) {
-                return esc(s.label) + (s.timestamp ? ' (' + esc(s.timestamp) + ')' : '');
-            }).join(' · '));
+            html += '<ul>'+sources.map(function (s) {
+                var stamp=String(s.timestamp || '').trim();
+                return '<li>'+esc(s.label)+' · '+(!stamp || /^(unknown|n[a/]+|unavailable)$/i.test(stamp) ? 'Timestamp unavailable' : esc(stamp))+'</li>';
+            }).join('')+'</ul>';
+        } else {
+            html += '<p>No sources were supplied. The figures in this answer cannot be independently checked here.</p>';
         }
-        if (t.intent_seconds != null) {
-            var total = [t.intent_seconds, t.gather_seconds, t.synthesis_seconds]
-                .filter(function (v) { return v != null; }).reduce(function (x, y) { return x + y; }, 0);
-            foot.push('Generated in ' + total.toFixed(1) + 's');
+        html += '<p>Verify time-sensitive prices and lineups against the original sources before relying on this answer.</p></section>';
+        var parts = [t.intent_seconds,t.gather_seconds,t.synthesis_seconds];
+        if (parts.every(function (v) { return Number.isFinite(v) && v>=0; })) {
+            foot.push('Generated in ' + parts.reduce(function (x,y) { return x+y; },0).toFixed(1) + 's');
         }
         if (foot.length) html += '<p class="unavail">' + foot.join(' · ') + '</p>';
         return html + receiptRow(res);
@@ -4120,7 +4128,7 @@
             var games = r.total_games;
             if (!games) {
                 $('tResult').innerHTML = '<section class="rcard">' + emptyState('No games match that situation',
-                    'The dataset holds no ' + sport + ' games for ' + team + ' in this situation, so there is nothing to report. You were not charged.') + '</section>';
+                    'The dataset holds no ' + sport + ' games for ' + team + ' in this situation, so there is nothing to report.') + receiptRow(res) + '</section>';
             } else {
                 var tiles = [];
                 /* TREND_COVERAGE_20261113: live, Chiefs home favorites read "360 games matched" with an
