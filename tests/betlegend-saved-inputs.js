@@ -1,0 +1,34 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {JSDOM}=require('jsdom');
+const app=fs.readFileSync('betlegend-pro/app/index.html','utf8');
+const w=new JSDOM(app.replace(/<\/?template[^>]*>/g,''),{runScripts:'outside-only'}).window;
+const $=id=>w.document.getElementById(id);
+const part=(start,end)=>{let a=app.indexOf(start),b=app.indexOf(end,a);assert(a>0&&b>a);return app.slice(a,b);};
+const code=part('function esc(v)','/* DISPLAY ONLY')+part('function isValidAmericanOdds','\n    }')+'\n}\n'+
+ part('function simRangeHtml','var simLastKey')+part('var libLoading = false','    // The signed-out first screen.');
+let selected='',reply;
+const open=w.Function('$','skeleton','emptyState','fmtInt','pct','selectTool','syncStakeField','updateEdgeNote','hide',code+'return openLibraryItem;')($,()=>'',()=>'',String,String,t=>{selected=t},()=>{},()=>{},e=>e.hidden=true);
+w.api={getBetLegendProHistoryDetail:async()=>reply};
+const detail=$('libDetail');
+detail.scrollIntoView=()=>{};
+(async()=>{
+ reply={id:1,kind:'matchup_report',result:{line:0,assessment:{label:'No edge',basis:'<svg onload=alert(1)>',sample_size:0}}};
+ await open(1);
+ assert.match(detail.textContent,/No edge.*0 games/);
+ assert.equal(detail.querySelector('svg'),null);
+ reply={id:2,kind:'simulation',result:{parameters:{bankroll:1000,odds:-110,win_probability:.55,num_bets:200,stake_pct:.01375,strategy:'flat'},results:{median_final_bankroll:null,profit_probability:1.2,avg_max_drawdown:0}}};
+ await open(2);
+ assert.doesNotMatch(detail.textContent,/NaN|Median finish|Finished ahead/);
+ assert.match(detail.textContent,/Avg max drawdown/);
+ $('editSavedSim').click();
+ assert.equal(selected,'sim');
+ assert.equal($('simStake').value,'1.375');
+ assert.equal($('simBets').value,'200');
+ reply.result.parameters.stake_pct=null;
+ await open(2);
+ assert.equal($('editSavedSim'),null);
+ $('libSearch').dispatchEvent(new w.Event('input'));
+ assert.ok(detail.hidden&&!detail.textContent);
+ console.log('Archive rendering, null handling, copy, filter and injection checks passed');
+})().catch(e=>{console.error(e);process.exitCode=1});

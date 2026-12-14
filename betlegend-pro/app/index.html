@@ -637,7 +637,7 @@
                                 </div>
                                 <div class="field" id="simStakeField">
                                     <label class="lbl" for="simStake">Stake per bet (% of bankroll)</label>
-                                    <input class="inp" id="simStake" type="number" min="0.25" max="25" step="0.25" value="2">
+                                    <input class="inp" id="simStake" type="number" min="0.25" max="25" step="any" value="2">
                                     <span class="errmsg">Enter a stake between 0.25 and 25.</span>
                                 </div>
                             </div>
@@ -3891,7 +3891,8 @@
     function simRangeHtml(out, params) {
         var p5 = out.percentile_5, p25 = out.percentile_25, p75 = out.percentile_75, p95 = out.percentile_95;
         var med = out.median_final_bankroll, start = params.bankroll;
-        if ([p5, p25, p75, p95, med, start].some(function (v) { return v == null || !isFinite(v); })) return '';
+        if (![p5,p25,med,p75,p95,start].every(Number.isFinite) || start <= 0 ||
+            !(0 <= p5 && p5 <= p25 && p25 <= med && med <= p75 && p75 <= p95)) return '';
         var lo = Math.min(p5, start), hi = Math.max(p95, start);
         if (!(hi - lo > 0)) return '';
         var pad = 0.06 * (hi - lo); lo -= pad; hi += pad; var span = hi - lo;
@@ -4214,6 +4215,9 @@
     };
     var libLoading = false, libSequence = 0;
     function filterLibrary() {
+        ++libSequence;
+        $('libDetail').hidden = true;
+        $('libDetail').textContent = '';
         var query = $('libSearch').value.trim().toLowerCase();
         var kind = $('libKind').value;
         var rows = $('libList').querySelectorAll('.lib-item');
@@ -4234,6 +4238,9 @@
     async function loadLibrary() {
         if (libLoading) return;
         libLoading = true;
+        ++libSequence;
+        $('libDetail').hidden = true;
+        $('libDetail').textContent = '';
         var list = $('libList');
         if (!list.dataset.loadedOnce) {
             list.innerHTML = '<div class="skel">' + new Array(3).fill('<div class="skel-box" style="height:44px"></div>').join('') + '</div>';
@@ -4275,6 +4282,31 @@
         }
     }
 
+    function archivedMatchup(d) {
+        var r = d.result || {}, a = r.assessment || {};
+        if (!a.label) return emptyState('Archived report', 'The saved copy has no assessment.');
+        var terms = [r.sport, r.market, r.selection, Number.isFinite(r.line) ? 'Line ' + r.line : '',
+            Number.isFinite(r.odds) ? 'Odds ' + (r.odds > 0 ? '+' : '') + r.odds : ''].filter(Boolean);
+        return '<section class="rcard" style="overflow-wrap:anywhere"><h2>' + esc(d.title || 'Archived matchup') +
+            '</h2><p>' + esc(terms.join(' · ')) + '</p><strong>' + esc(a.label) + '</strong><p>' +
+            esc(a.basis || 'No explanation stored.') + '</p><p class="note-s">' +
+            (Number.isInteger(a.sample_size) && a.sample_size >= 0 ? a.sample_size + ' games in the assessment' : 'Assessment sample unavailable') +
+            ' · Original analysis. Prices may have changed.</p></section>';
+    }
+
+    function savedScenario(p) {
+        var flat = p.strategy === 'flat', rate = p.win_probability * 100;
+        if (!Number.isFinite(p.win_probability) || Math.abs(rate-Math.round(rate)) > 1e-8 ||
+            rate < 1 || rate > 99 || !isValidAmericanOdds(p.odds) ||
+            !Number.isInteger(p.bankroll) || p.bankroll < 1 ||
+            !Number.isInteger(p.num_bets) || p.num_bets < 1 || p.num_bets > 1000 ||
+            !['flat','kelly','half_kelly'].includes(p.strategy) ||
+            (flat && (!Number.isFinite(p.stake_pct) || p.stake_pct < .0025 || p.stake_pct > .25))) return null;
+        var fields = {simProb:Math.round(rate),simOdds:p.odds,simBank:p.bankroll,simBets:p.num_bets,simStrategy:p.strategy};
+        if (flat) fields.simStake = Number((100*p.stake_pct).toFixed(8));
+        return fields;
+    }
+
     async function openLibraryItem(id) {
         var request = ++libSequence;
         var box = $('libDetail');
@@ -4289,30 +4321,41 @@
             var fake = { result: d.result, included_in_plan: false, billed: false, was_free_inquiry: false, ledger_entry_id: null };
             var body;
             if (d.kind === 'matchup_historical') body = renderReport(fake);
-            else if (d.kind === 'matchup_report') body = emptyState('Archived report',
-                'This was produced by the previous bet-entry Matchup Analyzer, which has been replaced. Its stored figures are kept for your records but are not re-rendered here.');
+            else if (d.kind === 'matchup_report') body = archivedMatchup(d);
             else if (d.kind === 'report') body = renderAsk(fake);
             else if (d.kind === 'simulation') {
                 var out = (d.result && d.result.results) || {};
-                body = '<section class="rcard"><div class="rcard-head"><h2>' + prose(d.title || 'Simulation') + '</h2></div>'
-                    + '<div class="kpis-lg">' + [['$' + fmtInt(Math.round(out.median_final_bankroll)), 'Median finish'],
-                        ['$' + fmtInt(Math.round(out.mean_final_bankroll)), 'Mean finish'],
-                        [pct(out.profit_probability), 'Finished ahead'],
-                        (out.ruin_rate != null
-                            ? [pct(out.ruin_rate), 'Fell below ' + ruinShare((d.result || {}).parameters) + ' of start']
-                            : [pct(out.bust_rate), 'Bust rate']),
-                        [pct(out.avg_max_drawdown), 'Avg max drawdown']]
-                        // BLP_LIBRARY_ROI_LABEL_20261111: a reopened run called bankroll
-                        // growth "Expected ROI". Same two names as the live result.
-                        .concat((function () {
-                            var extra = [];
-                            var growth = out.bankroll_growth_pct != null ? out.bankroll_growth_pct : out.expected_roi;
-                            if (growth != null) extra.push([(growth > 0 ? '+' : '') + Number(growth).toFixed(1) + '%', 'Bankroll growth']);
-                            if (out.roi_on_turnover_pct != null) extra.push([(out.roi_on_turnover_pct > 0 ? '+' : '') + Number(out.roi_on_turnover_pct).toFixed(1) + '%', 'ROI per $ staked']);
-                            return extra;
-                        })())
-                        .map(function (k) { return '<div class="kpi-lg"><div class="kpi-v">' + esc(k[0]) + '</div><div class="kpi-l">' + esc(k[1]) + '</div></div>'; }).join('')
-                    + '</div></section>';
+                var params = Object.assign({}, d.input, d.result && d.result.parameters);
+                var fields = savedScenario(params);
+                var tiles = [];
+                function money(v, name) {
+                    if (Number.isFinite(v) && v >= 0) tiles.push(['$' + fmtInt(Math.round(v)), name]);
+                }
+                function share(v, name) {
+                    if (Number.isFinite(v) && v >= 0 && v <= 1) tiles.push([pct(v), name]);
+                }
+                money(out.median_final_bankroll, 'Median finish');
+                money(out.mean_final_bankroll, 'Mean finish');
+                share(out.profit_probability, 'Finished ahead');
+                if (out.ruin_rate != null) {
+                    var threshold = params.ruin_threshold_pct;
+                    share(out.ruin_rate, Number.isFinite(threshold) && threshold > 0 && threshold < 1 ?
+                        'Fell below ' + ruinShare(params) + ' of start' : 'Fell below threshold (level unavailable)');
+                } else share(out.bust_rate, 'Bust rate');
+                share(out.avg_max_drawdown, 'Avg max drawdown');
+                [[out.bankroll_growth_pct ?? out.expected_roi, 'Bankroll growth'], [out.roi_on_turnover_pct, 'ROI per $ staked']].forEach(function(k) {
+                    if (Number.isFinite(k[0])) tiles.push([(k[0] > 0 ? '+' : '') + k[0].toFixed(1) + '%', k[1]]);
+                });
+                body = '<section class="rcard"><h2>' + esc(d.title || 'Simulation') + '</h2>' +
+                    (fields ? '<p class="note-s">Starting balance $' + fmtInt(fields.simBank) + ' · ' + fields.simBets +
+                        ' bets · ' + fields.simProb + '% assumed wins at ' + (fields.simOdds > 0 ? '+' : '') + esc(fields.simOdds) +
+                        ' · ' + (fields.simStrategy === 'flat' ? fields.simStake + '% of balance' : fields.simStrategy.replace('_',' ')) + '</p>' : '') +
+                    (tiles.length ? '<div class="kpis-lg">' + tiles.map(function (k) {
+                        return '<div class="kpi-lg"><div class="kpi-v">' + esc(k[0]) + '</div><div class="kpi-l">' + esc(k[1]) + '</div></div>';
+                    }).join('') + '</div>' : '<p>No usable figures were stored.</p>') +
+                    simRangeHtml(out, params) +
+                    (fields ? '<button class="btn" type="button" id="editSavedSim">Edit assumptions</button><p class="note-s">Copies these settings into the calculator. Review changes before running a new simulation.</p>' : '') +
+                    '</section>';
             } else {
                 var s = (d.result && d.result.summary) || {};
                 var inp = d.input || {};
@@ -4320,13 +4363,28 @@
                     ? [inp.sport, (inp.team ? inp.team + ': ' : '') + d.result.situation].filter(Boolean).join(' · ')
                     : libTitle(d.title, d.kind);
                 body = '<section class="rcard"><div class="rcard-head"><h2>' + prose(named || 'Saved item') + '</h2></div>'
+                    + '<p class="note-s">' + (Number.isInteger(d.result && d.result.total_games) && d.result.total_games >= 0 ?
+                        fmtInt(d.result.total_games) + ' games matched. Price coverage can differ by market.' : 'Original sample size unavailable.') + '</p>'
                     + '<div class="kpis-lg">' + [[s.su_record, 'Straight up'], [s.ats_record, 'Against the spread'], [s.ou_record, 'Over / under']]
                         .filter(function (k) { return k[0]; })
                         .map(function (k) { return '<div class="kpi-lg"><div class="kpi-v">' + esc(k[0]) + '</div><div class="kpi-l">' + esc(k[1]) + '</div></div>'; }).join('')
                     + '</div></section>';
             }
             var savedAt = Number.isFinite(Date.parse(d.created_at)) ? new Date(d.created_at).toLocaleString() : 'Date unavailable';
-            box.innerHTML = '<div class="note is-ok"><span>Stored result · ' + esc(savedAt) + ' · No new charge</span></div>' + body;
+            var version = d.result && d.result.model_version;
+            box.innerHTML = '<div class="note is-ok" style="overflow-wrap:anywhere"><span>Stored result · ' + esc(savedAt) +
+                (typeof version === 'string' && version ? ' · Model ' + esc(version) : '') + ' · No new charge</span></div>' + body;
+            if (fields) $('editSavedSim').addEventListener('click', function () {
+                if (!$('simLoading').hidden) {
+                    this.textContent = 'A simulation is running. Try again when it finishes.';
+                    return;
+                }
+                Object.keys(fields).forEach(function (id) { $(id).value = fields[id]; });
+                hide($('simResult')); hide($('simError'));
+                selectTool('sim', true);
+                syncStakeField(); updateEdgeNote();
+                $('simProb').focus();
+            });
             box.scrollIntoView({block:'start'});
         } catch (err) {
             if (request !== libSequence) return;
