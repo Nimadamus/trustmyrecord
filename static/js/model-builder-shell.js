@@ -1079,13 +1079,15 @@
   // A tracked model has two live records and they answer different questions:
   // the positions it took off the board by itself, and the human picks that
   // happened to match it. The model's own book leads.
+  var forwardRequest=0;
   async function viewForward(id) {
+    var request=++forwardRequest;
     var panel = el('forwardPanel');
     state.forwardOpenId = id;
     panel.hidden = false;
     panel.innerHTML = '<div class="skeleton" style="height:150px;border-radius:12px;margin-top:16px"></div>';
     var out = await Promise.allSettled([api().getModelAuto(id), api().getModelForward(id)]);
-    if (state.forwardOpenId !== id) return; // another model was opened meanwhile
+    if (state.forwardOpenId !== id || request !== forwardRequest) return; // another model was opened meanwhile
     var autoHtml = out[0].status === 'fulfilled' ? renderAuto(out[0].value)
       : '<p class="notice error">' + esc((out[0].reason && out[0].reason.message) || 'Could not load the model\'s positions.') + '</p>';
     var fwdHtml = out[1].status === 'fulfilled' ? forwardHtml(out[1].value)
@@ -1100,14 +1102,16 @@
   }
 
   function autoPickRow(p, showResult) {
-    var when = p.commence_time ? new Date(p.commence_time) : null;
+    var when = typeof p.commence_time==='string' && Number.isFinite(Date.parse(p.commence_time)) ? new Date(p.commence_time) : null;
+    var risk = Number.isFinite(p.units) && p.units>0 && Number.isFinite(p.odds) && Math.abs(p.odds)>=100
+      ? p.units * (p.odds < 0 ? -p.odds/100 : 1) : null;
     var sel = esc(p.selection) + (p.line != null ? ' ' + signedLine(p.line, p.market) : '');
     return '<tr><td>' + esc(when ? when.toLocaleDateString() + ' ' + when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '-')
       + '</td><td>' + esc(p.game || '-') + '</td><td>' + esc(marketLabel(p.market)) + '</td>'
       + '<td>' + sel + '</td><td>' + fmtOdds(p.odds) + '</td><td>' + esc(p.book || '-') + '</td>'
       + (showResult
           ? '<td>' + statusPill(p.status) + '</td><td>' + (p.result_units == null ? '-' : fmtUnits(p.result_units)) + '</td>'
-          : '<td>' + p.units + 'u</td>')
+          : '<td>' + (risk===null ? 'Unavailable' : Number(risk.toFixed(4)) + 'u') + '</td>')
       + '</tr>';
   }
 
@@ -1147,31 +1151,37 @@
       '</div><p class="model-meta">' + (x.total > 0 && x.withoutBest <= 0 ? 'The sample loses its profit without the best day. ' : '') +
       'Each comparison removes one whole day. Ties use the earliest date. Small samples can swing sharply.</p>';
   }
+  function reportTime(value) {
+    var ms=Date.parse(value);
+    return Number.isFinite(ms) && ms<=Date.now() ? new Date(ms).toLocaleString() : 'unavailable';
+  }
   function renderAuto(data) {
     if (!data || data.tracking === false) {
       return '<p class="notice">' + esc((data && data.message) || 'Not tracking yet.') + '</p>';
     }
-    var s = data.summary || {};
-    var scanned = data.last_scanned_at ? new Date(data.last_scanned_at).toLocaleString() : 'just now';
-    var until = data.track_until ? new Date(data.track_until) : null;
-    var windowTxt = until
-      ? (data.window_open
-          ? ' Capturing until ' + until.toLocaleDateString() + '.'
-          : ' The tracking window closed on ' + until.toLocaleDateString() + ', so nothing new is taken. Open positions still settle.')
-      : ' It runs until you stop it.';
+    var s=data.summary;
+    if (!s || ![s.pending,s.sample_size,s.wins,s.losses,s.pushes].every(function(v){return Number.isSafeInteger(v) && v>=0;}) ||
+        s.wins+s.losses+s.pushes!==s.sample_size || (s.roi!=null && !Number.isFinite(s.roi))) {
+      return '<p class="notice">Forward summary unavailable or inconsistent. No record calculated.</p>';
+    }
+    var scanned = reportTime(data.last_scanned_at);
+    var until = Number.isFinite(Date.parse(data.track_until)) ? new Date(data.track_until) : null;
+    var windowTxt = data.window_open===false || (until && until.getTime()<=Date.now())
+      ? ' The tracking window is closed. Pending positions can still settle.'
+      : until ? ' Tracking ends ' + until.toLocaleString() + '.' : data.track_until ? ' End date unavailable.' : ' No end date set.';
     var found = (s.sample_size || 0) + (s.pending || 0);
     var head = '<div class="results-head" style="margin-top:18px"><div>'
       + '<p class="panel-label">Forward tracking</p>'
-      + '<h2>Every wager that qualified since activation</h2></div>'
+      + '<h2>Recorded positions since activation</h2></div>'
       + '<span class="freshness">Board last checked ' + esc(scanned) + '</span></div>'
-      + '<div class="ds-split"><span class="ds-flag fwd">Live model record</span>'
+      + '<div class="ds-split"><span class="ds-flag fwd">Forward model record</span>'
       + '<span class="model-meta">Out of sample. No backtest result is counted here.</span></div>'
-      + '<p class="panel-sub">Nobody enters these. The model reads the live board on its own, logs every wager that meets its conditions at the price posted, and each one is graded on the final score by the same grader that grades the site. '
-      + (data.units_per_pick || 1) + ' unit' + ((data.units_per_pick || 1) === 1 ? '' : 's') + ' a qualifying wager.'
+      + '<p class="panel-sub">The model captures qualifying prices subject to scan limits. Negative American odds risk more than the base units to win that amount. Positive odds risk the base units. '
+      + 'ROI divides net units by risk on wins and losses. Push stakes are excluded here and may be included in historical tests.'
       + esc(windowTxt) + '</p>';
 
     var tiles = '<div class="count-row">'
-      + countTile(found, 'Qualifying wagers found')
+      + countTile(found, 'Graded and pending')
       + countTile(s.sample_size || 0, 'Graded')
       + countTile(s.pending || 0, 'Pending')
       + '</div>'
@@ -1187,13 +1197,20 @@
       + metricTile('Pending', String(s.pending || 0), 'not graded yet')
       + '</div>';
 
-    var upcoming = (data.upcoming || []);
+    var nowMs=Date.now(), pending=[], seen=new Set();
+    (data.picks || []).concat(data.upcoming || []).forEach(function(p) {
+      if (p.status!=='pending' || (p.id!=null && seen.has(String(p.id)))) return;
+      if (p.id!=null) seen.add(String(p.id));
+      pending.push(p);
+    });
+    var upcoming=pending.filter(function(p){return Date.parse(p.commence_time)>nowMs;})
+      .sort(function(a,b){return Date.parse(a.commence_time)-Date.parse(b.commence_time);});
     var upcomingHtml = upcoming.length
-      ? '<h3 class="section-title">On the board now (' + upcoming.length + ')</h3>'
+      ? '<h3 class="section-title">Scheduled after this view opened (' + upcoming.length + ')</h3>'
         + '<div class="table-scroll"><table class="forward-list"><thead><tr><th>Starts</th><th>Game</th>'
-        + '<th>Market</th><th>Selection</th><th>Price taken</th><th>Book</th><th>Stake</th></tr></thead><tbody>'
+        + '<th>Market</th><th>Selection</th><th>Price taken</th><th>Book</th><th>Risk</th></tr></thead><tbody>'
         + upcoming.map(function (p) { return autoPickRow(p, false); }).join('') + '</tbody></table></div>'
-      : '<p class="model-meta" style="margin-top:14px">Nothing on the current board meets these conditions. That is a normal day for a model, not a fault. The next check runs within 20 minutes and anything that qualifies appears here on its own.</p>';
+      : '<p class="model-meta" style="margin-top:14px">No future starts in the returned positions. This does not establish current market availability.</p>';
 
     // The day is the unit a bettor thinks in, so the day by day table sits
     // between the headline totals and the individual positions.
@@ -1213,31 +1230,32 @@
         + '</tbody></table></div>'
       : '';
 
-    var nowMs = Date.now();
-    var live = (data.picks || []).filter(function (p) {
-      return p.status === 'pending' && p.commence_time && new Date(p.commence_time).getTime() <= nowMs;
-    });
+    var live = pending.filter(function(p){return !(Date.parse(p.commence_time)>nowMs);});
     var liveHtml = live.length
-      ? '<h3 class="section-title">In progress (' + live.length + ')</h3>'
-        + '<div class="table-scroll"><table class="forward-list"><thead><tr><th>Started</th><th>Game</th>'
-        + '<th>Market</th><th>Selection</th><th>Price taken</th><th>Book</th><th>Stake</th></tr></thead><tbody>'
+      ? '<h3 class="section-title">Awaiting settlement or start confirmation (' + live.length + ')</h3>'
+        + '<div class="table-scroll"><table class="forward-list"><thead><tr><th>Scheduled start</th><th>Game</th>'
+        + '<th>Market</th><th>Selection</th><th>Price taken</th><th>Book</th><th>Risk</th></tr></thead><tbody>'
         + live.map(function (p) { return autoPickRow(p, false); }).join('') + '</tbody></table></div>'
       : '';
-    var settled = (data.picks || []).filter(function (p) { return p.status !== 'pending'; }).slice(0, 40);
+    var settled = (data.picks || []).filter(function (p) { return ['won','lost','push'].indexOf(p.status)>=0; }).slice(0, 40);
     var settledHtml = settled.length
-      ? '<h3 class="section-title">Graded wagers</h3>'
+      ? '<h3 class="section-title">Graded wagers · showing ' + settled.length + ' of ' + (s.sample_size || 0) + '</h3>'
         + '<div class="table-scroll"><table class="forward-list"><thead><tr><th>Date</th><th>Game</th>'
         + '<th>Market</th><th>Selection</th><th>Price</th><th>Book</th><th>Result</th><th>Units</th></tr></thead><tbody>'
         + settled.map(function (p) { return autoPickRow(p, true); }).join('') + '</tbody></table></div>'
       : '';
 
+    var details='<p class="model-meta">Showing '+pending.length+' of '+(s.pending || 0)+' pending positions. '+
+      (Number.isSafeInteger(s.voids) ? s.voids+(s.voids===1?' void excluded. ':' voids excluded. ') : '')+
+      'Detail list limited to 100 positions, pending first. Scheduled times do not confirm game status.</p>';
     var caps = data.caps || {};
-    var note = '<p class="model-meta" style="margin-top:14px">Data source: ' + esc(data.data_source || 'live board')
-      + '. Up to ' + (caps.per_scan || 25) + ' new positions a scan and ' + (caps.per_day || 50)
-      + ' a day, from games starting inside ' + (caps.lookahead_hours || 72)
-      + ' hours. These wagers are the model\'s own forward record: they never touch the verified graded ledger, your profile or the leaderboards, and no backtest result is ever added to them.</p>';
+    var limits=[caps.per_scan,caps.per_day,caps.lookahead_hours].every(function(v){return Number.isFinite(v) && v>0;})
+      ? ' Up to '+caps.per_scan+' positions per scan and '+caps.per_day+' per day within '+caps.lookahead_hours+' hours of the scheduled start.'
+      : ' Scan limits unavailable.';
+    var note='<p class="model-meta" style="margin-top:14px">Data source · '+esc(data.data_source || 'Source unavailable')+
+      '.'+limits+' Forward positions stay separate from backtests, profile records and leaderboards.</p>';
 
-    return head + tiles + upcomingHtml + liveHtml + forwardImpact(days) + dayHtml + settledHtml + note;
+    return head + tiles + details + upcomingHtml + liveHtml + forwardImpact(days) + dayHtml + settledHtml + note;
   }
 
   function statusPill(s) {
@@ -1249,10 +1267,10 @@
       return '<p class="notice">' + esc((data && data.message) || 'Not tracking.') + '</p>';
     }
     var s = data.summary || {};
-    var updated = data.last_updated ? new Date(data.last_updated).toLocaleString() : 'just now';
+    var updated = reportTime(data.last_updated);
     var head = '<div class="results-head" style="margin-top:26px;padding-top:22px;border-top:1px solid var(--line)"><div>'
       + '<p class="panel-label">Also matching, for reference</p>'
-      + '<h2>Handicapper picks that fit, since ' + esc(new Date(data.tracked_from).toLocaleDateString()) + '</h2></div>'
+      + '<h2>Handicapper picks that fit, since ' + esc(reportTime(data.tracked_from)) + '</h2></div>'
       + '<span class="freshness">Last updated ' + esc(updated) + '</span></div>';
     var tiles = '<div class="metric-grid">'
       + metricTile('Record', s.record || '0-0', s.sample_size + ' picks' + (s.pending ? ' (' + s.pending + ' pending)' : ''))

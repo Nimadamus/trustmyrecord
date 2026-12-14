@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const w=new (require('jsdom').JSDOM)('<div id="forwardPanel"></div>',{runScripts:'outside-only'}).window;
+const js=fs.readFileSync('static/js/model-builder-shell.js','utf8');
+w.eval(js.slice(0,js.indexOf('  window.TMRModelBuilder ='))+'window.render=renderAuto;})();');
+const future={id:1,status:'pending',commence_time:'2099-06-01T00:00:00Z',units:2,odds:-155,selection:'A',market:'moneyline'};
+const data={tracking:true,summary:{pending:3,wins:0,losses:0,pushes:0,sample_size:0,voids:1},picks:[future,{...future,id:2,commence_time:'bad',odds:130},{...future,id:3,commence_time:'2024-01-01T00:00:00Z'},{...future,id:4,status:'void'}],upcoming:[future]};
+const text=w.render(data);
+assert.match(text,/Board last checked unavailable/);
+assert.match(text,/Scheduled after this view opened \(1\)/);
+assert.match(text,/Awaiting settlement or start confirmation \(2\)/);
+assert.match(text,/3.1u/);assert.match(text,/>2u</);
+assert.match(text,/1 void excluded/);
+assert.doesNotMatch(text,/In progress|just now|Invalid Date|Graded wagers/);
+assert.match(w.render({...data,summary:null}),/inconsistent/);
+console.log('Model timing, risk, duplicate, void and incomplete summary checks passed');
