@@ -979,9 +979,9 @@
         </header>
 
         <nav class="hm-tabs" id="hmTabs" role="tablist" aria-label="Directory views">
-            <button type="button" class="hm-tab is-active" role="tab" aria-selected="true" data-view="all">Graded records <span class="hm-tab-count" data-tab-count="all">–</span></button>
+            <button type="button" class="hm-tab is-active" role="tab" aria-selected="true" data-view="all">By tier <span class="hm-tab-count" data-tab-count="all">–</span></button>
             <button type="button" class="hm-tab" role="tab" aria-selected="false" data-view="verified">Verified <span class="hm-tab-count" data-tab-count="verified">–</span></button>
-            <button type="button" class="hm-tab" role="tab" aria-selected="false" data-view="pickmakers">Pick Makers <span class="hm-tab-count" data-tab-count="pickmakers">–</span></button>
+            <button type="button" class="hm-tab" role="tab" aria-selected="false" data-view="pickmakers">Single list <span class="hm-tab-count" data-tab-count="pickmakers">–</span></button>
             <button type="button" class="hm-tab" role="tab" aria-selected="false" data-view="active">Recently Active <span class="hm-tab-count" data-tab-count="active">–</span></button>
             <button type="button" class="hm-tab" role="tab" aria-selected="false" data-view="following" hidden>Following <span class="hm-tab-count" data-tab-count="following">–</span></button>
         </nav>
@@ -1558,15 +1558,46 @@
             };
         }
 
+        function pickNumber(value) {
+            if (typeof value !== 'number' && !(typeof value === 'string' && /^[+-]?\d+(?:\.\d+)?$/.test(value.trim()))) return null;
+            return Number.isFinite(+value) ? +value : null;
+        }
+
+        function pickPrice(pick) {
+            const price = pickNumber(pick.odds_snapshot ?? pick.odds ?? pick.price);
+            return Math.abs(price) >= 100 ? price : null;
+        }
+
+        function pickRisk(pick) {
+            const saved = pickNumber(pick.risk_units);
+            if (saved > 0) return saved;
+            const base = pickNumber(pick.units ?? pick.stake);
+            const price = pickPrice(pick);
+            if (!(base > 0) || price === null) return null;
+            return price < 0 ? base * -price / 100 : base;
+        }
+
         function pickPL(pick) {
-            if (pick.result_units != null && pick.result_units !== '' && !isNaN(Number(pick.result_units))) {
-                return Number(pick.result_units);
+            const status = String(pick._status || pick.status || '').toLowerCase();
+            if (status === 'push') return 0;
+            if (status !== 'won' && status !== 'lost') return null;
+            const saved = pickNumber(pick.result_units);
+            if (saved !== null) return saved;
+            const risk = pickRisk(pick);
+            if (risk === null) return null;
+            if (status === 'lost') return -risk;
+            const price = pickPrice(pick);
+            return price === null ? null : risk * (price > 0 ? price/100 : -100/price);
+        }
+
+        function completeSum(picks, amount) {
+            let sum = 0;
+            for (const pick of picks) {
+                const value = amount(pick);
+                if (!Number.isFinite(value)) return null;
+                sum += value;
             }
-            const units = Number(pick.units || pick.stake || 1);
-            const odds = Number(pick.odds_snapshot || pick.odds || pick.price || -110);
-            if (String(pick.status || '').toLowerCase() === 'won') return odds > 0 ? units * odds / 100 : units;
-            if (String(pick.status || '').toLowerCase() === 'lost') return odds < 0 ? -(units * Math.abs(odds) / 100) : -units;
-            return 0;
+            return sum;
         }
 
         function statsFromPicks(user, picks) {
@@ -1586,15 +1617,8 @@
             const losses = graded.filter(pick => pick._status === 'lost').length;
             const pushes = graded.filter(pick => pick._status === 'push').length;
             const pending = normalized.filter(pick => !['won', 'lost', 'push'].includes(pick._status)).length;
-            const units = graded.reduce((total, pick) => total + pickPL(pick), 0);
-            const risk = graded.reduce((total, pick) => {
-                // Prefer the backend-recorded risk so ROI matches the profile/metrics exactly.
-                const rk = Number(pick.risk_units);
-                if (Number.isFinite(rk) && rk > 0) return total + rk;
-                const stake = Number(pick.units || pick.stake || 1);
-                const odds = Number(pick.odds_snapshot || pick.odds || pick.price || -110);
-                return total + (odds < 0 ? stake * Math.abs(odds) / 100 : stake);
-            }, 0);
+            const units = completeSum(graded,pickPL);
+            const risk = completeSum(graded,pickRisk);
 
             const sorted = decisions.slice().sort((a, b) =>
                 new Date(a.locked_at || a.created_at || 0).getTime() - new Date(b.locked_at || b.created_at || 0).getTime()
@@ -1649,7 +1673,7 @@
                 pending,
                 totalPicks: normalized.length,
                 units,
-                roi: risk > 0 ? (units / risk) * 100 : null,
+                roi: units != null && risk > 0 ? (units / risk) * 100 : null,
                 winRate: decisions.length > 0 ? (wins / decisions.length) * 100 : null,
                 currentStreak,
                 sports: sports.length ? sports : extractSports(user, {}),
@@ -1960,6 +1984,7 @@
         }
 
         function formatUnits(value, hasPicks) {
+            if (value == null || !Number.isFinite(Number(value))) return 'N/A';
             const num = Number(value || 0);
             if (!hasPicks) return '0.00';
             return (num > 0 ? '+' : '') + num.toFixed(2);
@@ -2265,7 +2290,7 @@
             const stats = member.stats || defaultStats();
             const graded = gradedCount(member) > 0;
             const bits = [formatRecord(stats)];
-            if (Number(stats.totalPicks || 0) > 0) bits.push(formatUnits(stats.units, true) + 'u');
+            if (Number(stats.totalPicks || 0) > 0 && stats.units != null) bits.push(formatUnits(stats.units, true) + 'u');
             if (graded) bits.push(formatPercent(stats.roi, true) + ' ROI');
             return member.username + "'s verified record on TrustMyRecord: " + bits.join(', ') + '.';
         }
@@ -2753,7 +2778,7 @@
             rank: m => { const o = officialRankFor(m); return o.rank ? o.rank : 1e6 + Math.min(o.order, 1e6); },
             username: m => String(m.username || '').toLowerCase(),
             record: m => Number(m.stats.wins || 0),
-            units: m => Number(m.stats.units || 0),
+            units: m => m.stats.units == null ? -Infinity : Number(m.stats.units),
             roi: m => m.stats.roi == null ? -Infinity : Number(m.stats.roi),
             winRate: m => m.stats.winRate == null ? -Infinity : Number(m.stats.winRate),
             totalPicks: m => Number(m.stats.totalPicks || 0),
@@ -2769,6 +2794,10 @@
             return (a, b) => {
                 const ka = getKey(a);
                 const kb = getKey(b);
+                if (ka === -Infinity || kb === -Infinity) {
+                    if (ka !== kb) return ka === -Infinity ? 1 : -1;
+                    return String(a.username || '').localeCompare(String(b.username || ''));
+                }
                 let primary;
                 if (typeof ka === 'string' || typeof kb === 'string') {
                     primary = String(ka).localeCompare(String(kb)) * factor;
@@ -2835,7 +2864,7 @@
         const VIEW_HINTS = {
             all: 'Every handicapper with a graded record, grouped by record tier.',
             verified: 'Verified handicappers: 25 or more graded picks and a real public record.',
-            pickmakers: 'Members with at least one graded pick, shown in a single ranked list.',
+            pickmakers: 'The same graded records in one sortable list. N/A means the data cannot support that metric.',
             active: 'Members who locked a pick in the last ' + RECENT_ACTIVE_DAYS + ' days.',
             following: 'Members you follow.'
         };
@@ -2903,7 +2932,7 @@
             const wager = (els.wager && els.wager.value) || 'all';
             const filtered = sport !== 'all' || wager !== 'all';
             const record = Number(stats.wins || 0) + '-' + Number(stats.losses || 0) + '-' + Number(stats.pushes || 0);
-            const expect = ' data-drill-expect="' + escapeHtml('|' + record + '|' + Number(stats.units || 0).toFixed(2)) + '"';
+            const expect = stats.units == null ? '' : ' data-drill-expect="' + escapeHtml('|' + record + '|' + Number(stats.units || 0).toFixed(2)) + '"';
             const scopeLabel = [sport !== 'all' ? sport : '', wager !== 'all' ? (WAGER_LABELS[wager] || wager) : ''].filter(Boolean).join(' ');
             const label = member.displayName + (scopeLabel ? ' · ' + scopeLabel : '');
             const recounted = Array.isArray(member.rawPicks) && member.rawPicks.length;
@@ -2920,9 +2949,6 @@
                 user: member.username, label: label, context: 'Handicapper directory',
                 rows: function () {
                     return picks.map(function (p) {
-                        const rk = Number(p.risk_units);
-                        const stake = Number(p.units || p.stake || 1);
-                        const odds = Number(p.odds_snapshot || p.odds || p.price || -110);
                         return {
                             id: p.id, date: p.commence_time || p.locked_at || p.created_at,
                             sport_key: p.sport_key || '', league: p._sport || p.sport_key || '',
@@ -2930,8 +2956,8 @@
                             pick_label: p.pick_display || p.selection || '', market_type: p.market_type || '',
                             market_label: WAGER_LABELS[p._wager] || p.market_type || '',
                             line_label: p.line_snapshot == null ? '' : String(p.line_snapshot),
-                            odds: p.odds_snapshot == null ? null : Number(p.odds_snapshot),
-                            risk_units: Number.isFinite(rk) && rk > 0 ? rk : (odds < 0 ? stake * Math.abs(odds) / 100 : stake),
+                            odds: pickPrice(p),
+                            risk_units: pickRisk(p),
                             result_units: pickPL(p), status: p._status, player_name: p.player_name || ''
                         };
                     });
