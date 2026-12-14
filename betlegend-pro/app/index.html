@@ -1212,13 +1212,11 @@
      *  groups, narrowed by that area's search box. */
     function areaGroups(bucket) {
         if (!library) return [];
-        var q = (sitSearch[bucket] || '').toLowerCase();
+        var terms = (sitSearch[bucket] || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
         var matches = function (spec) {
             if (focus && !focus.ids[spec.id]) return false;
-            if (!q) return true;
-            return spec.label.toLowerCase().indexOf(q) !== -1
-                || (spec.help || '').toLowerCase().indexOf(q) !== -1
-                || (spec.options || []).some(function (o) { return o.label.toLowerCase().indexOf(q) !== -1; });
+            var text = [spec.label, spec.help, spec.id.replace(/_/g,' ')].concat((spec.options || []).map(function(o){return o.label;})).join(' ').toLowerCase();
+            return terms.every(function(term){return text.indexOf(term)!==-1;});
         };
         return (library.groups || []).map(function (g) {
             var specs = (g.filters || []).filter(function (f) {
@@ -1374,6 +1372,9 @@
                 return;
             }
             var groups = areaGroups(bucket);
+            var options = groups.reduce(function(list,g){return list.concat(g.specs);},[]);
+            lead.textContent += ' '+options.filter(function(o){return o.available;}).length+' available of '+options.length+' matching situations.';
+
             if (!groups.length) {
                 box.innerHTML = '<p class="empty-note">No situation matches that search. This database supports '
                     + 'only the situations listed here. Nothing is estimated or substituted.</p>';
@@ -2813,13 +2814,23 @@
         }) && games.some(function (g) { return g.rest_days != null || g.opponent_rest_days != null; });
         var restDay = function (v) { return v == null ? DASH : (v + (v === 1 ? ' day' : ' days')); };
         var total = (r.total_qualifying_games != null) ? r.total_qualifying_games : games.length;
+        function scored(g) {
+            return Number.isInteger(g.team_score) && Number.isInteger(g.opponent_score) && g.team_score>=0 && g.opponent_score>=0;
+        }
+        function outcome(g) {
+            if (!scored(g)) return '';
+            var expected = g.team_score === g.opponent_score ? 'T' : g.team_score>g.opponent_score ? 'W' : 'L';
+            return g.result===expected ? expected : '';
+        }
         var rows = games.map(function (g) {
-            var homeSide = g.venue === 'Home';
+            var homeSide = g.venue === 'Home', knownVenue = homeSide || g.venue==='Away';
             var away = homeSide ? g.opponent : g.team;
             var home = homeSide ? g.team : g.opponent;
-            var score = homeSide ? (g.opponent_score + '-' + g.team_score)
+            var decision = outcome(g);
+            var score = !scored(g) ? 'Unavailable' : homeSide ? (g.opponent_score + '-' + g.team_score)
                                  : (g.team_score + '-' + g.opponent_score);
-            var winner = g.result === 'W' ? g.team : (g.result === 'L' ? (g.opponent || '') : 'Tie');
+            var margin = scored(g) ? Math.abs(g.team_score-g.opponent_score) : '';
+            var winner = decision === 'W' ? g.team : decision === 'L' ? g.opponent : decision === 'T' ? 'Tie' : 'Unverified';
             // A venue or nothing. The old fallback printed the home team's
             // name with "(home)" after it, which reads as a stadium called
             // "Boston Red Sox" -- and the Matchup column two cells to the left
@@ -2839,7 +2850,7 @@
             // number. On MLB/NHL the price is also the only informative half:
             // "-1.5" is true of every single row.
             var fav;
-            if (g.role == null) {
+            if (g.role !== 'Favorite' && g.role !== 'Underdog') {
                 fav = DASH;
             } else if (FIXED_LINE_SPORTS[d.sport]) {
                 var favMl = g.role === 'Favorite' ? g.moneyline : g.opponent_moneyline;
@@ -2867,17 +2878,17 @@
             // text in the cell: combined score behind "4-5", the favourite's
             // own number behind "Yankees -148". Sorting the rendered string
             // would order 10 before 9 and put a "—" in the middle of the run.
-            var favKey = g.role == null ? ''
+            var favKey = fav === DASH ? ''
                 : (FIXED_LINE_SPORTS[d.sport]
                     ? (g.role === 'Favorite' ? g.moneyline : g.opponent_moneyline)
                     : (g.role === 'Favorite' ? g.closing_line : -g.closing_line));
             return '<tr><td>' + esc(g.date || '') + '</td>'
-                + '<td>' + esc(away || '') + ' at ' + esc(home || '') + '</td>'
+                + '<td>' + esc(away || '') + (knownVenue ? ' at ' : ' vs ') + esc(home || '') + '</td>'
                 + '<td>' + (where ? esc(where) : '<span class="unk">Venue unavailable</span>') + '</td>'
-                + '<td class="n" data-k="' + ((g.team_score || 0) + (g.opponent_score || 0)) + '">' + esc(score) + '</td>'
-                + '<td><span class="res res-' + (g.result === 'T' ? 't' : (winner === g.team ? 'w' : 'l')) + '">'
+                + '<td class="n" data-k="' + (scored(g) ? g.team_score + g.opponent_score : '') + '">' + esc(score) + '</td>'
+                + '<td><span class="res res-' + (decision ? decision.toLowerCase() : 'unknown') + '">'
                 + esc(winner) + '</span></td>'
-                + '<td class="n" data-k="' + Math.abs(g.margin) + '">' + Math.abs(g.margin) + '</td>'
+                + '<td class="n" data-k="' + margin + '">' + (margin === '' ? DASH : margin) + '</td>'
                 + '<td class="n" data-k="' + (favKey === '' || favKey == null ? '' : favKey) + '">' + fav + '</td>'
                 + '<td class="n" data-k="' + (g.closing_total == null || g.closing_total_available === false ? '' : g.closing_total) + '">' + totalCell + '</td>'
                 + '<td class="n">' + ml + '</td>'
@@ -2912,7 +2923,7 @@
         // PREVIEW_V2: a form strip, oldest to newest, one square per listed
         // meeting from the first team's side. Hidden unless the v2 preview
         // sheet is loaded; it reads the same rows the table prints.
-        var strip = games.length > 1
+        var strip = games.length > 1 && games.every(outcome)
             ? '<div class="formstrip" data-v2 hidden><span class="formstrip-l">' + esc(d.team_1) + ', oldest to newest</span><div class="formstrip-row">'
                 + games.slice().reverse().map(function (g) {
                     var k = g.result === 'W' ? 'w' : (g.result === 'L' ? 'l' : 't');
@@ -2934,7 +2945,11 @@
             + '<div class="rcard-head"><h3>' + ((games.length && games.length < total)
                 ? 'Qualifying meetings, most recent ' + fmtInt(games.length) + ' of ' + fmtInt(total)
                 : 'Every qualifying meeting (' + fmtInt(total) + ')') + '</h3>'
-            + '<span class="range">Away side listed first</span></div>'
+            + '<span class="range">Away side first when known. “vs” means venue unverified.</span></div>'
+            + (games.length ? '<p class="note-s">Displayed sample · '+fmtInt(games.length)+' games. Missing closing total · '+
+                fmtInt(games.filter(function(g){return g.closing_total==null || g.closing_total_available===false;}).length)+
+                '. Missing two-sided moneyline · '+fmtInt(games.filter(function(g){return g.moneyline==null || g.opponent_moneyline==null;}).length)+
+                '.</p>' : '')
             + body + '</section>';
     }
 
