@@ -1,3 +1,4 @@
+const P=require('../static/js/playoff-bracket'),assert=require('node:assert/strict');
 const seriesCfg={league:'nba',prob:{k:['a','b'],p:[[0,.61],[.55,0]]}};
 let independent=0;
 for(let bits=0;bits<128;bits++){
