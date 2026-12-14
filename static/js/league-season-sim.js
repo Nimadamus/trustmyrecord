@@ -25,10 +25,44 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function pct(v) {
-    if (!(v > 0)) return '<span class="lz">0%</span>';
-    if (v >= 0.995) return '&gt;99%';
-    if (v < 0.005) return '&lt;1%';
-    return Math.round(v * 100) + '%';
+    if (!Number.isFinite(v) || v < 0 || v > 1) return '—';
+    if (v === 0) return '<span class="lz">0%</span>';
+    if (v === 1) return '100%';
+    if (v > 0.999) return '&gt;99.9%';
+    if (v < 0.001) return '&lt;0.1%';
+    return Math.round(v * 1000) / 10 + '%';
+  }
+
+  function paths(result) {
+    var n = result.runs, nba = result.sport === 'nba';
+    if ((!nba && result.sport !== 'nhl') || !Number.isSafeInteger(n) || n <= 0) return '';
+    function count(p) {
+      var k = Math.round(p * n);
+      return Number.isFinite(p) && p >= 0 && p <= 1 && Math.abs(p * n - k) < 1e-7 ? k : NaN;
+    }
+    function fmt(k) { return k.toLocaleString('en-US'); }
+    function line(label, wins, base) {
+      return '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:6px 0">'
+        + '<span>' + label + '</span><strong>' + (base ? fmt(wins) + ' / ' + fmt(base) + ' · ' + pct(wins / base) : 'No qualifying runs') + '</strong></div>';
+    }
+    var cards = result.teams.slice().sort(function(a,b){ return a.name.localeCompare(b.name); }).map(function(t) {
+      var d = count(t.direct), p = count(t.play_in), q = count(t.playoffs);
+      var r = count(t.round2), c = count(t.conf_final), f = count(t.final), w = count(t.champion);
+      if (!(d + p <= n && d <= q && q <= d + p && (nba || q === d + p)
+          && q >= r && r >= c && c >= f && f >= w)) return '';
+      return '<details name="club-path" style="border-top:1px solid #48596b;font-variant-numeric:tabular-nums">'
+        + '<summary style="cursor:pointer;padding:12px 0">' + esc(t.name) + ' · ' + pct(q/n) + ' playoffs</summary>'
+        + line(nba ? 'Top six' : 'Division top three', d, n)
+        + line(nba ? 'Enter play-in' : 'Wild card', p, n)
+        + (nba ? line('Advance if in play-in', q-d, p) : '')
+        + line('Win first round if qualified', r, q)
+        + line('Win second round if reached', c, r)
+        + line('Win conference final if reached', f, c)
+        + line('Win title if finalist', w, f) + line('Title across all runs', w, n) + '</details>';
+    }).join('');
+    return cards ? '<details class="lsim-card" style="grid-column:1/-1;min-width:0"><summary style="cursor:pointer;padding:10px 0">Playoff paths by team · '
+      + fmt(n) + ' simulations</summary><p>Choose a club. Each round uses only runs that reached it. Small samples can swing sharply. Zero wins in a simulation sample still allow a real chance.</p>'
+      + cards + '</details>' : '';
   }
   function one(v) { return (Math.round(v * 10) / 10).toFixed(1); }
   /* LOGO_SIZE_20261030: crests are shown at 22 to 24 px, so they are fetched at
@@ -124,6 +158,7 @@
     var keys = Object.keys(groups).sort();
     var html = nhl ? '<p style="grid-column:1/-1">Current standings count two points per win, one per overtime or shootout loss and zero per regulation loss. The points column projects the final total.</p>' :
       result.sport === 'nba' ? '<p style="grid-column:1/-1">Top six teams qualify directly. Play-in shows who enters the tournament. The chance of qualifying through it appears under each club and is included in Playoffs.</p>' : '';
+    html += paths(result);
     keys.forEach(function (k) {
       var conf = k.split('|')[0], div = k.split('|')[1];
       var list = groups[k].slice().sort(function (a, b) {
@@ -164,7 +199,7 @@
     var list = result.teams.slice().sort(function (a, b) {
       return b.champion - a.champion || b.final - a.final || b.playoffs - a.playoffs;
     });
-    var html = '<div class="tscroll"><table class="lsim"><thead><tr><th scope="col">Team</th>'
+    var html = paths(result) + '<div class="tscroll"><table class="lsim"><thead><tr><th scope="col">Team</th>'
       + '<th scope="col">Playoffs</th><th scope="col">' + (mlb ? 'Division Series' : 'Second round') + '</th><th scope="col">' + (mlb ? 'LCS' : 'Conference final') + '</th>'
       + '<th scope="col">' + (mlb ? 'World Series' : nhl ? 'Cup Final' : 'NBA Finals') + '</th><th scope="col">' + (mlb ? 'Win it all' : nhl ? 'Win the Cup' : 'Win the title') + '</th></tr></thead><tbody>';
     list.forEach(function (t) {
