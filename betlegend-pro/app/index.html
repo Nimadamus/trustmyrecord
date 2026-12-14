@@ -3776,10 +3776,31 @@
     });
 
     // ==================================================== BANKROLL SIM
-    /** "5%" from parameters.ruin_threshold_pct (0.05); "5%" when an older server omits it. */
     function ruinShare(p) {
-        var t = p && p.ruin_threshold_pct != null ? Number(p.ruin_threshold_pct) : 0.05;
-        return String(Number((t * 100).toFixed(1))) + '%';
+        var t = p && p.ruin_threshold_pct;
+        return Number.isFinite(t) && t > 0 && t < 1 ? String(Number((t * 100).toPrecision(10))) + '%' : null;
+    }
+    function bankrollKpis(out, params) {
+        var values = [];
+        function amount(v, l, h) {
+            if (Number.isFinite(v) && v >= 0) values.push({ v:'$' + fmtInt(Math.round(v)), l:l, h:h });
+        }
+        function rate(v, l, h, tone) {
+            if (Number.isFinite(v) && v >= 0 && v <= 1) values.push({ v:pct(v), l:l, h:h, tone:tone });
+        }
+        amount(out.median_final_bankroll, 'Median finish', 'The middle outcome across simulated runs.');
+        amount(out.mean_final_bankroll, 'Mean finish', 'Average across every simulated run.');
+        rate(out.profit_probability, 'Finished ahead', 'Share of runs that ended above the starting bankroll.', out.profit_probability >= 0.5 ? 'pos' : '');
+        var level = ruinShare(params);
+        if (out.ruin_rate != null) {
+            rate(out.ruin_rate, level ? 'Fell below ' + level + ' of start' : 'Fell below threshold (level unavailable)',
+                level ? 'Share of runs where the balance dropped under ' + level + ' of the starting bankroll at any point, even if it later recovered.' :
+                'The service did not supply a valid threshold. Compare only runs with known, matching thresholds.', out.ruin_rate > 0.05 ? 'neg' : '');
+        } else {
+            rate(out.bust_rate, 'Bust rate', 'Share of runs that lost the bankroll entirely. A large partial loss is not a bust.', out.bust_rate > 0.05 ? 'neg' : '');
+        }
+        rate(out.avg_max_drawdown, 'Avg max drawdown', 'Mean of each run’s largest peak-to-trough percentage fall.', out.avg_max_drawdown > 0.3 ? 'neg' : '');
+        return values;
     }
     var simSubmit = $('simSubmit');
     submitButtons.push(simSubmit);
@@ -3881,10 +3902,30 @@
             range.appendChild(cell);
         });
         var risk = document.createElement('span');
-        var pct = 100*half/total;
-        risk.textContent = 'Chance of ending with half your starting balance or less is ' +
-            (bets*loss > -Math.LN2 + 1e-12 ? '0%' : pct < 0.005 ? '<0.01%' : pct >= 99.995 ? '>99.99%' : pct.toFixed(2)+'%') +
-            '. Losses along the way can be larger.';
+        // Each surviving state is identified by the number of wins so far.
+        // Absorb its mass the first time the balance reaches half the start.
+        function hitHalf(n, p, win, loss) {
+            if (n*loss > -Math.LN2 + 1e-12) return 0;
+            var alive = new Float64Array(n+1), crossed = 0;
+            alive[0] = 1;
+            for (var t=1; t<=n; t++) {
+                for (var k=t; k>=0; k--) {
+                    var weight = alive[k]*(1-p) + (k ? alive[k-1]*p : 0);
+                    if (k*win + (t-k)*loss <= -Math.LN2 + 1e-12) {
+                        crossed += weight;
+                        alive[k] = 0;
+                    } else alive[k] = weight;
+                }
+            }
+            return crossed;
+        }
+        function riskLabel(prob) {
+            var v = 100*prob;
+            return bets*loss > -Math.LN2 + 1e-12 ? '0%' : v < 0.005 ? '<0.01%' : v >= 99.995 ? '>99.99%' : v.toFixed(2)+'%';
+        }
+        risk.textContent = 'Chance of ending with half your starting balance or less is ' + riskLabel(half/total) +
+            '. Chance of reaching that level at any point is ' + riskLabel(hitHalf(bets,p,win,loss)) +
+            '. Both compare with your starting balance. Drawdown measures a fall from a previous peak.';
         var title = document.createElement('strong');
         title.textContent = 'Final return after ' + bets + (bets === 1 ? ' bet' : ' bets');
         preview.appendChild(title);
@@ -3943,8 +3984,8 @@
             + '<span title="Median" style="position:absolute;top:2px;height:22px;width:3px;margin-left:-1px;background:#0f172a;box-shadow:0 0 0 1px #fff;left:' + x(med) + '%"></span>'
             + '<span title="Starting bankroll" style="position:absolute;top:0;height:26px;width:0;border-left:2px dashed #b45309;left:' + x(start) + '%"></span>'
             + '</div>'
-            + '<p class="note-s" style="margin-top:7px">9 in 10 runs finished between <strong>' + esc(money(p5)) + '</strong> and <strong>' + esc(money(p95))
-            + '</strong>. The middle half finished between <strong>' + esc(money(p25)) + '</strong> and <strong>' + esc(money(p75))
+            + '<p class="note-s" style="margin-top:7px">The 5th and 95th percentile balances were <strong>' + esc(money(p5)) + '</strong> and <strong>' + esc(money(p95))
+            + '</strong>. The 25th and 75th percentile balances were <strong>' + esc(money(p25)) + '</strong> and <strong>' + esc(money(p75))
             + '</strong>. Dark line: median ' + esc(money(med)) + '. Dashed line: your starting ' + esc(money(start)) + '.</p></div>';
     }
 
@@ -3991,20 +4032,7 @@
             });
             simLastSig = null; simLastKey = null;
             var r = res.result || {}, out = r.results || {}, params = r.parameters || {};
-            var kpis = [
-                { v: '$' + fmtInt(Math.round(out.median_final_bankroll)), l: 'Median finish', h: 'The middle outcome, a better guide than the mean, which a few huge runs can drag upward.' },
-                { v: '$' + fmtInt(Math.round(out.mean_final_bankroll)), l: 'Mean finish', h: 'Average across every simulated run.' },
-                { v: pct(out.profit_probability), l: 'Finished ahead', h: 'Share of runs that ended above the starting bankroll.', tone: out.profit_probability >= 0.5 ? 'pos' : '' },
-                // RUIN_RATE_20261113: stakes are a share of the running roll, so the roll never
-                // reaches zero and "Bust rate" could only read 0%. When the server sends ruin_rate
-                // the tile shows the share of runs that fell below the stated share of the start.
-                (out.ruin_rate != null
-                    ? { v: pct(out.ruin_rate), l: 'Fell below ' + ruinShare(params) + ' of start',
-                        h: 'Share of runs where the roll dropped under ' + ruinShare(params) + ' of the starting bankroll at any point, even if it later recovered.',
-                        tone: out.ruin_rate > 0.05 ? 'neg' : '' }
-                    : { v: pct(out.bust_rate), l: 'Bust rate', h: 'Share of runs that lost the bankroll entirely.', tone: out.bust_rate > 0.05 ? 'neg' : '' }),
-                { v: pct(out.avg_max_drawdown), l: 'Avg max drawdown', h: 'Typical worst peak-to-trough fall along the way.', tone: out.avg_max_drawdown > 0.3 ? 'neg' : '' }
-            ];
+            var kpis = bankrollKpis(out, params);
             // ROI and bankroll growth are different numbers and were being
             // shown as one. The tile read "Expected ROI — return on total
             // amount staked" while carrying (final − start) / start, which at
@@ -4012,14 +4040,14 @@
             // +5.0% per unit staked, and the tile said +10.7%. Both are worth
             // knowing, so both are shown, each under its own name.
             var growth = out.bankroll_growth_pct != null ? out.bankroll_growth_pct : out.expected_roi;
-            if (growth != null) {
+            if (Number.isFinite(growth) && growth >= -100) {
                 kpis.push({
                     v: (growth > 0 ? '+' : '') + Number(growth).toFixed(1) + '%',
                     l: 'Bankroll growth', tone: growth > 0 ? 'pos' : 'neg',
                     h: 'How much the roll itself grew, start to finish. Larger than ROI because the same money is staked over and over.'
                 });
             }
-            if (out.roi_on_turnover_pct != null) {
+            if (Number.isFinite(out.roi_on_turnover_pct) && out.roi_on_turnover_pct >= -100) {
                 kpis.push({
                     v: (out.roi_on_turnover_pct > 0 ? '+' : '') + Number(out.roi_on_turnover_pct).toFixed(1) + '%',
                     l: 'ROI per $ staked', tone: out.roi_on_turnover_pct > 0 ? 'pos' : 'neg',
@@ -4036,7 +4064,7 @@
                 // this line printed that, so every Kelly result claimed "2% of the running bankroll".
                 + (function () {
                     var f = params.kelly_fraction != null ? params.kelly_fraction : params.stake_pct;
-                    if (f == null) return ' staking';
+                    if (!Number.isFinite(f) || f < 0 || f > 1) return ' staking';
                     var shown = String(Number((f * 100).toFixed(2)));
                     return ' staking at ' + esc(shown) + '% of the running bankroll';
                 })()
@@ -4047,6 +4075,7 @@
                     return '<div class="kpi-lg"><div class="kpi-v' + (k.tone ? ' is-' + k.tone : '') + '">' + esc(k.v)
                         + '</div><div class="kpi-l">' + esc(k.l) + '</div><div class="kpi-h">' + esc(k.h) + '</div></div>';
                 }).join('') + '</div>'
+                + (!kpis.length ? '<p role="status">No valid result metrics were returned. Check My Reports before submitting again.</p>' : '')
                 + simRangeHtml(out, params)
                 + '<div class="unavail" style="margin-top:11px">These outcomes follow entirely from the win '
                 + 'probability you supplied. BetLegend Pro does not verify that assumption. If it is wrong, '

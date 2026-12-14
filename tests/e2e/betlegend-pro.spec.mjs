@@ -795,8 +795,8 @@ test.describe('bankroll simulator', () => {
     await page.getByRole('tab', { name: 'Bankroll Simulator' }).click();
     await page.locator('#simSubmit').click();
     const range = page.locator('#simResult .simrange');
-    await expect(range).toContainText('9 in 10 runs finished between $7,994 and $14,735');
-    await expect(range).toContainText('middle half finished between $9,678 and $12,172');
+    await expect(range).toContainText('The 5th and 95th percentile balances were $7,994 and $14,735');
+    await expect(range).toContainText('25th and 75th percentile balances were $9,678 and $12,172');
     await expect(range).toContainText('median $10,853');
     await expect(range).toContainText('starting $10,000');
     const box = await range.boundingBox();
