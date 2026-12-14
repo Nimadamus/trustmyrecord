@@ -248,7 +248,7 @@
   .simlive-head h2{font-size:1.45rem; font-weight:800; text-transform:uppercase;}
   .simlive-head p{margin:0; color:var(--sim-muted); font-size:.86rem;}
   .simlive-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px;}
-  .simlive-cell{min-width:0; display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:12px; border:1px solid var(--sim-border); background:rgba(8,15,28,.55); border-top:3px solid var(--accent);}
+  .simlive-cell{min-height:260px;min-width:0; display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:12px; border:1px solid var(--sim-border); background:rgba(8,15,28,.55); border-top:3px solid var(--accent);}
   .simlive-cell .lg{font-size:.7rem; letter-spacing:.16em; font-weight:800; color:var(--accent);}
   .simlive-cell .num{font-family:"Barlow Condensed",sans-serif; font-size:1.9rem; font-weight:800; line-height:1; color:var(--sim-text);}
   .simlive-cell .cap{font-size:.78rem; color:var(--sim-muted);}
@@ -719,22 +719,38 @@ html[data-tmr-theme="light"] body .simtile .paired-score,html[data-tmr-theme="li
 </main>
 <script>
 /* SIM_DS_20261102: live simulation activity from the archive API. Read only;
-   the section stays hidden unless at least one sport answers. */
+   each league loads independently when the archive approaches the viewport. */
 (function () {
   var grid = document.getElementById('simliveGrid'), sec = document.getElementById('simlive');
   if (!grid || !sec || !window.fetch) return;
   var base = (typeof CONFIG !== 'undefined' && CONFIG && CONFIG.api && CONFIG.api.baseUrl) || 'https://api.trustmyrecord.com/api';
   var SPORTS = [['mlb', 'MLB', 'var(--mlb)'], ['nfl', 'NFL', 'var(--nfl)'], ['nba', 'NBA', 'var(--nba)'], ['nhl', 'NHL', 'var(--nhl)']];
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function cell(s, d) {
+  function cell(s, d, pending) {
     var c = el('div', 'simlive-cell'); c.style.setProperty('--accent', s[2]);
     c.appendChild(el('span', 'lg', s[1]));
-    var n = d && d.counters ? d.counters.last_7_days : null;
-    c.appendChild(el('span', 'num', n == null ? '0' : Number(n).toLocaleString('en-US')));
-    c.appendChild(el('span', 'cap', 'simulations in the last 7 days'));
+    var n = d && d.counters && d.counters.last_7_days;
+    var stamp = Date.parse(d && d.generated_at);
+    if (!d || d.sport !== s[0] || d.scope !== 'all' || d.stale === true ||
+        !Number.isSafeInteger(n) || n < 0 || !Number.isFinite(stamp) || stamp > Date.now() + 60000) {
+      n = null;
+      d = null;
+    }
+    c.appendChild(el('span', 'num', n == null ? '—' : Number(n).toLocaleString('en-US')));
+    c.appendChild(el('span', 'cap', pending ? 'Loading activity…' : !d ? 'Activity unavailable' : 'runs over 7 calendar days'));
+    if (d) c.appendChild(el('span', 'cap', new Date(stamp).toLocaleString('en-US', {
+      timeZone:'America/Los_Angeles', month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'
+    }) + ' PT'));
+    if (!pending && !d) {
+      var retry = el('button', '', 'Retry ' + s[1]);
+      retry.type = 'button';
+      retry.style.cssText = 'color:inherit;border:1px solid currentColor;background:transparent;min-height:44px;border-radius:8px;cursor:pointer';
+      retry.onclick = function () { retry.disabled = true; retry.textContent = 'Loading…'; load(s,c,true); };
+      c.appendChild(retry);
+    }
     var mu = d && (d.most_simulated_today || d.most_simulated_all_time);
-    if (mu && mu.teams && mu.teams.length === 2) {
-      c.appendChild(el('span', 'cap', d.most_simulated_today ? 'Most simulated today' : 'Most simulated all time'));
+    if (mu && Array.isArray(mu.teams) && mu.teams.length === 2 && mu.teams.every(function(t){return t && (t.abbr || t.name);}) && (mu.teams[0].abbr || mu.teams[0].name) !== (mu.teams[1].abbr || mu.teams[1].name)) {
+      c.appendChild(el('span', 'cap', d.most_simulated_today ? 'Most simulated on snapshot day' : 'Most simulated all time'));
       var row = el('span', 'mu');
       mu.teams.forEach(function (t, i) {
         if (t.logo && /^https:\/\//.test(t.logo)) { var im = el('img'); im.src = t.logo; im.alt = ''; im.loading = 'lazy'; im.width = 22; im.height = 22; row.appendChild(im); }
@@ -747,17 +763,29 @@ html[data-tmr-theme="light"] body .simtile .paired-score,html[data-tmr-theme="li
     c.appendChild(a);
     return c;
   }
-  var got = 0, cells = [];
-  Promise.all(SPORTS.map(function (s, i) {
-    return fetch(base + '/sim-archive/overview?sport=' + s[0], { credentials: 'omit' })
+  function load(s, slot, retry) {
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 9000);
+    fetch(base + '/sim-archive/overview?sport=' + s[0], { credentials:'omit', signal:controller.signal, priority:'low' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; })
-      .then(function (d) { if (d && d.counters) got++; cells[i] = cell(s, d); });
-  })).then(function () {
-    if (!got) return;
-    cells.forEach(function (c) { grid.appendChild(c); });
-    sec.hidden = false;
-  });
+      .then(function (d) { return cell(s,d); })
+      .catch(function () { return cell(s,null); })
+      .then(function (next) {
+        clearTimeout(timer);
+        var focused = retry && slot.contains(document.activeElement);
+        slot.replaceWith(next);
+        if (focused) next.querySelector('button,a').focus({preventScroll:true});
+      });
+  }
+  var cells = SPORTS.map(function(s) { return grid.appendChild(cell(s,null,true)); });
+  sec.hidden = false;
+  function start() { SPORTS.forEach(function(s,i) { load(s,cells[i]); }); }
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function(entries) {
+      if (entries.some(function(e){return e.isIntersecting;})) { obs.disconnect(); start(); }
+    }, {rootMargin:'500px'});
+    obs.observe(sec);
+  } else start();
 })();
 </script>
 
