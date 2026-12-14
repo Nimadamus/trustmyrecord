@@ -1120,6 +1120,7 @@
     function pickKey(p) { return [p.gameId, p.marketType, p.selection, p.line == null ? '' : p.line].join('|'); }
     function findPick(k) { for (var i = 0; i < state.picks.length; i++) if (state.picks[i].key === k) return i; return -1; }
     function togglePick(p) {
+        if (state.submitting) return;
         // A new selection is the user moving on from whatever the last submit
         // said, so the failure message goes with it.
         state.subError = '';
@@ -1250,9 +1251,65 @@
      * string now survives too: ?simpick=1 is what puts a sim pick back on the
      * slip, and a sim visitor usually has no account yet, so they start at
      * sign up, the same place the MLB Simulator pick panel sends them. */
+    // Persist identities only. Never restore a payload or a price from storage.
+    var draftKey = 'sbn-return-v1:' + location.pathname + ':' + (new URLSearchParams(location.search).get('contest') || '');
+    function identity(p) {
+        var g = p.snapshot || {};
+        return JSON.stringify([p.gameId, p.sportKey, g.away_team, g.home_team, g.commence_time,
+            p.marketType, p.selection, p.line, p.odds, p.book, p.groupLabel, p.label]);
+    }
+    function rememberSlip() {
+        try {
+            window.sessionStorage.setItem(draftKey, JSON.stringify({
+                at: Date.now(), mode: state.stakeMode, sport: state.sport,
+                items: state.picks.map(function (p) { return [identity(p), p.units]; })
+            }));
+        } catch (_) {}
+    }
+    function recoverSlip(board) {
+        if (state.loading || state.error || !loggedIn()) return;
+        var draft;
+        try {
+            var raw = window.sessionStorage.getItem(draftKey);
+            if (!raw) return;
+            window.sessionStorage.removeItem(draftKey);
+            draft = JSON.parse(raw);
+        } catch (_) { return; }
+        if (!draft || state.picks.length || !Array.isArray(draft.items) || draft.items.length > 12) return;
+        var age = Date.now() - draft.at;
+        var found = new Map();
+        if (age >= 0 && age < 900000 && state.sport === draft.sport) {
+            board.querySelectorAll('.sbn-chip[data-pick]:not(:disabled)').forEach(function (chip) {
+                if (chip.closest('.is-2h')) return;
+                try {
+                    var p = JSON.parse(chip.getAttribute('data-pick'));
+                    if (Date.parse(p.snapshot.commence_time) > Date.now()) found.set(identity(p), p);
+                } catch (_) {}
+            });
+        }
+        draft.items.forEach(function (item) {
+            if (!Array.isArray(item)) return;
+            var p = found.get(item[0]), u = item[1];
+            if (!p || !Number.isFinite(u) || u < 0.5 || u > 5 || u % 0.5 || findPick(pickKey(p)) >= 0) return;
+            p.units = u;
+            p.key = pickKey(p);
+            state.picks.push(p);
+        });
+        if (state.picks.length) {
+            state.stakeMode = draft.mode === 'to_win' ? 'to_win' : 'risk';
+            syncChips();
+        }
+        var msg = 'Restored ' + state.picks.length + ' of ' + draft.items.length + ' picks. Review your slip before locking.';
+        if (state.picks.length < draft.items.length) msg += ' Select expired, changed or unavailable markets again from the current board.';
+        toast(msg, state.picks.length < draft.items.length ? 'bad' : 'ok');
+        announce(msg);
+    }
     function sendToAuth() {
+        rememberSlip();
         announce('Log in to lock these picks to your record.');
-        var back = location.pathname + (location.search || '');
+        var params = new URLSearchParams(location.search || '');
+        params.set('sport', state.sport);
+        var back = location.pathname + '?' + params.toString();
         var fromSim = /[?&]simpick=1(&|$)/.test(location.search || '');
         try {
             if (fromSim && window.TMRAnalytics && typeof window.TMRAnalytics.track === 'function') {
@@ -1301,13 +1358,23 @@
                     (failed ? ' ' + state.subError : '') +
                     (state.dupes.length ? ' ' + state.dupes.length + (state.dupes.length === 1
                         ? ' pick is already on your record.' : ' picks are already on your record.') : ''));
+                if (state.picks.some(function (p) { return p.__closed; })) {
+                    state.subError = 'Pregame lock closed or start time unavailable. Remove those selections before retrying.';
+                    announce(state.subError);
+                }
                 if (btn) { btn.disabled = false; btn.textContent = 'Lock picks'; }
                 syncChips();
                 paintSlip();
                 return;
             }
             var p = queue[i];
-            client.createPick(payloadFor(p)).then(function (res) {
+            if (!p.halftime && !(Date.parse(p.snapshot && p.snapshot.commence_time) > Date.now())) {
+                failed++;
+                p.__failed = true;
+                p.__closed = true;
+                return next(i + 1);
+            }
+            Promise.resolve().then(function () { return client.createPick(payloadFor(p)); }).then(function (res) {
                 // The confirmation IS the saved row coming back with an id.
                 // Anything else is a failure, however the call resolved.
                 if (res && res.pick && res.pick.id != null) {
@@ -2669,6 +2736,7 @@
                 }
             }
         }
+        if (board) recoverSlip(board);
         var slip = el('sbnSlip');
         if (slip) {
             var slipNext = slipHtml();
@@ -2802,6 +2870,10 @@
     }
 
     function onClick(ev) {
+        if (state.submitting && ev.target.closest && ev.target.closest('.sbn-chip[data-pick],[data-remove],[data-clear],[data-units],.sbn-modebtn')) {
+            announce('Wait for the current submission to finish.');
+            return;
+        }
         var t = ev.target;
         var railBtn = t.closest && t.closest('.sbn-railbtn');
         if (railBtn) { load(railBtn.getAttribute('data-sport')); return; }
@@ -2814,6 +2886,7 @@
                 toast('Pregame selection closed. Refresh for the latest board.', 'error');
                 return;
             }
+            data.halftime = !!chipBtn.closest('.is-2h');
             togglePick(data);
             return;
         }
@@ -2910,6 +2983,7 @@
             return;
         }
         var inp = ev.target.closest && ev.target.closest('[data-unitsinput]');
+        if (state.submitting && inp) { paintSlip(); return; }
         if (!inp) return;
         var i = parseInt(inp.getAttribute('data-unitsinput'), 10);
         var p = state.picks[i]; if (!p) return;
