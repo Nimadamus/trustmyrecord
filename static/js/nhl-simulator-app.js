@@ -817,11 +817,44 @@
         var starts = pair[0].lastSeasonStarts != null
           ? pair[0].lastSeasonStarts + ' starts last season'
             + (pair[0].currentSeasonStarts != null ? ', ' + pair[0].currentSeasonStarts + ' this season' : '')
-          : pair[0].gamesStarted + ' starts last season';
+          : Number.isFinite(pair[0].gamesStarted) ? pair[0].gamesStarted + ' starts last season' : 'Starts unavailable';
         left.appendChild(el('div', 'sub', pair[1]
           + (pair[0].replacementLevel ? ', no qualifying season, started at replacement level'
             : ', ' + starts)));
         if (pair[0].reason) left.appendChild(el('div', 'sub', pair[0].reason + '.'));
+        var side = pair[0] === sg.home ? 'home' : 'away';
+        var sample = d.result.player_distributions;
+        var goalie = sample && sample.goalies && sample.goalies[side];
+        var saves = goalie && goalie.stats && goalie.stats.saves;
+        if (goalie && goalie.name === pair[0].name && saves &&
+            Number.isInteger(goalie.games) && goalie.games > 0 && goalie.games <= sample.runs &&
+            [saves.p10,saves.median,saves.p90].every(Number.isFinite) &&
+            saves.p10 >= 0 && saves.p10 <= saves.median && saves.median <= saves.p90) {
+          var workload = el('details','goalieWorkload');
+          var summary = el('summary','','Saves · '+saves.median+' median · '+saves.p10+'–'+saves.p90+' range');
+          summary.style.cssText='cursor:pointer;color:inherit;font-weight:600;padding:12px 0;line-height:1.5;white-space:normal';
+          workload.appendChild(summary);
+          workload.appendChild(el('p','sub','10th to 90th percentile across '+goalie.games+' recorded appearances in '+sample.runs+' detailed simulations. The box score uses the opposing team’s projected shots and score.'));
+          var counts = saves.dist && saves.dist.counts;
+          if (Array.isArray(counts) && counts.every(function (n) { return Number.isInteger(n) && n>=0; }) &&
+              Number.isInteger(saves.dist.from) && counts.reduce(function (x,y) { return x+y; },0) === goalie.games) {
+            var label = el('label','sub','Saves line ');
+            var select = document.createElement('select');
+            select.style.cssText='background:#0a1829;color:#fff;min-height:44px;padding:6px;border:1px solid #51718f;border-radius:8px';
+            for (var line=14.5; line<=44.5; line++) select.add(new Option(String(line),String(line)));
+            select.value='24.5';
+            var result=el('output','sub');
+            result.setAttribute('aria-live','polite');
+            function refresh() {
+              var over=counts.reduce(function (sum,n,i) { return sum+(i+saves.dist.from>Number(select.value)?n:0); },0);
+              var tenths=Math.round(1000*over/goalie.games);
+              result.textContent='Over '+(tenths/10).toFixed(1)+'% · Under '+((1000-tenths)/10).toFixed(1)+'%';
+            }
+            label.appendChild(select); workload.appendChild(label);
+            workload.appendChild(result); select.addEventListener('change',refresh); refresh();
+          }
+          left.appendChild(workload);
+        }
         c.appendChild(left);
         c.appendChild(el('div', 'ln', (Number.isFinite(pair[0].savePct) ? pair[0].savePct.toFixed(3) : '—').replace(/^0/, '') + ' SV%'));
         gp.appendChild(c);
