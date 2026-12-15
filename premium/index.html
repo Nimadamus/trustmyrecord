@@ -735,6 +735,35 @@
     html body.pmx .pm .pm-plan--free{grid-column:auto !important}
     @media (max-width:640px){html body.pmx .pm .pm-plans{grid-template-columns:1fr !important}}
 </style>
+<style>
+body.pmx .pm .pm-head-grid > *{min-width:0}
+.cv-renew{font:500 13px/1.5 Inter,sans-serif;color:#ccdbec;margin-top:12px}
+.is-pro-member .cv-renew,.pro-member-hint .cv-renew,.cv-renew[hidden]{display:none}
+body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
+@media(max-width:740px){
+ body.pmx .pm .pm-head-grid{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+ body.pmx .pm .pm-id{display:contents}
+ body.pmx .pm .pm-id > *{margin-block:0!important;max-width:100%;min-width:0}
+ body.pmx .pm .pm-id #pxhPanel{order:2;margin:12px 0!important}
+ body.pmx .pm .pm-id #pmLead{text-wrap:balance}
+ body.pmx .pm #proStatus{width:100%;box-sizing:border-box;padding:20px!important}
+ body.pmx .pm .pm-id .cv-value{font-size:14px}
+ body.pmx .pm .pm-id .pm-eyebrow{justify-self:start;letter-spacing:.1em!important}
+ body.pmx .pm .pm-id #pmTitle{font-size:clamp(38px,11vw,54px)!important}
+}
+.pm .cv-value,.pm .cv-start{border-left:3px solid #efb640;padding:3px 0 3px 14px;margin:15px 0;font:500 15px/1.5 Inter,system-ui,sans-serif;max-width:62ch}
+.pm .cv-start,.is-pro-member .cv-value,.pro-member-hint .cv-value,.is-pro-member .cv-login,.pro-member-hint .cv-login{display:none}
+.is-pro-member .cv-start{display:block}
+.cv-start div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pm .cv-start a{background:#0d3559;color:white!important;padding:12px;border-radius:8px;font:700 14px/1.45 Inter,system-ui,sans-serif}
+.cv-login:not([hidden]){display:block;font:600 14px/1.5 Inter,sans-serif;margin:10px 0 0}
+.cv-login a{color:inherit!important;text-decoration:underline;padding:10px 0}
+.pm .cv-start div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pm .cv-start div a{display:flex;align-items:center;justify-content:center;border:1px solid #467398;text-align:center;text-decoration:none;min-height:46px;padding:9px 5px;background:#0e3052;border-radius:10px}
+.pm .cv-start div a:hover{background:#16446e;border-color:#ffcf67}
+@media(max-width:900px){.pm .cv-start div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cv-start a:focus-visible,.cv-login a:focus-visible{outline:3px solid #eeb434;outline-offset:2px}
+</style>
 </head>
 <body class="tmr-site-shell tmr-ds-shell tmr-light pro-page pmx" data-tier="visitor">
     <!-- Sitewide global nav is injected by tmr-sitewide.js -->
@@ -750,8 +779,13 @@
             <div class="pm-id">
                 <span class="pm-eyebrow"><i aria-hidden="true"></i><span id="pmEyebrow">TrustMyRecord membership</span></span>
                 <h1 class="pm-title" id="pmTitle">TMR <em>Pro</em></h1>
-                <p class="pm-lead" id="pmLead">Simulate every game. Check every record.</p>
-                <p class="pm-tag" id="pmTag">Research tools that show their evidence, not promises of profit.</p>
+                <p class="pm-lead" id="pmLead">Unlimited simulations. Four sports. One membership.</p>
+                <p class="pm-tag" id="pmTag">Project a score, test a matchup against past games and check a handicapper’s full pick history before you decide.</p>
+                <div class="cv-value"><strong>BetLegend Pro is included.</strong> It costs $49/month alone. For 99¢ more each month, get unlimited NBA, NFL, MLB and NHL simulations, Handicapper Watchdog, full pick history, Trend Spotter financials and up to 15 active models in Model Builder.</div>
+                <nav class="cv-start" aria-label="Pro research shortcuts">
+                    <strong>Your Pro tools</strong>
+                    <div><a href="/pro/picks/">Watchdog picks</a><a href="/sports-simulators/">Simulators</a><a href="/betlegend-pro/app/">BetLegend Pro</a><a href="/model-builder/">Model Builder</a><a href="/trendspotter/">Trend Spotter</a><a href="/around-the-web/">Pick history</a></div>
+                </nav>
                 <div class="pm-live" id="pxhPanel" aria-label="Handicapper Watchdog live numbers">
                     <span class="pm-live-k"><i aria-hidden="true"></i>Handicapper Watchdog, live</span>
                     <div><strong data-pxh="accounts">&nbsp;</strong><span>accounts tracked</span></div>
@@ -776,6 +810,8 @@
                     <button type="button" class="pm-btn pm-btn--gold" id="proManage" hidden>Manage membership</button>
                     <button type="button" class="pm-btn pm-btn--onDark" id="proResume" hidden>Resume membership</button>
                 </div>
+                <div class="cv-renew" hidden>Renews at $49.99 monthly. Cancel anytime. Choose annual billing under Compare plans.</div>
+                <span class="cv-login" id="cvLogin" hidden>Already registered? <a href="/login/?next=%2Fpremium%2F">Sign in</a></span>
                 <div class="pm-card-cancel"><button type="button" class="pm-textbtn" id="proCancel" hidden>Cancel subscription</button></div>
             </aside>
         </div>
@@ -817,7 +853,7 @@
                 <div>
                     <span class="pm-sec-k" id="pmToolsK">What is included</span>
                     <h2 class="pm-h2" id="pmToolsH">Research tools included with Pro</h2>
-                    <p class="pm-sec-lede" id="pmToolsLede"></p>
+                    <p class="pm-sec-lede" id="pmToolsLede">Start with a matchup, then check the evidence behind it.</p>
                     <nav id="pmResume" aria-label="Resume research" hidden>
                         <a class="pm-btn pm-btn--ghost" href="/sports-simulators/saved/">Saved simulations</a>
                         <a class="pm-btn pm-btn--ghost" href="/betlegend-pro/app/#library">My reports</a>
@@ -854,7 +890,7 @@
                         <span class="pm-badge is-pro" data-badge>TMR Pro</span>
                     </div>
                     <h3>Handicapper Watchdog</h3>
-                    <p>The board shows unflagged picks from outside sources with a known future start time. The network total also includes picks awaiting results.</p>
+                    <p>Compare each handicapper’s record with their next pick. The board shows unflagged picks from outside sources with a known future start time. The network total also includes picks awaiting results.</p>
                     <div class="pmx-vis" aria-hidden="true">
                         <div class="pmx-vis-row"><i class="pmx-dot"></i><div><div class="pmx-skel"></div><div class="pmx-skel s"></div></div><span class="pmx-pill">Graded record</span></div>
                         <div class="pmx-vis-row"><i class="pmx-dot alt"></i><div><div class="pmx-skel"></div><div class="pmx-skel s"></div></div><span class="pmx-pill wait">Pending</span></div>
@@ -871,7 +907,7 @@
                         <span class="pm-badge" data-badge data-free-badge="Free records" data-pro-badge="Full history">Free records</span>
                     </div>
                     <h3>Handicapper Records</h3>
-                    <p>Graded records, units and ROI. Pro opens every pick.</p>
+                    <p>Compare units and ROI over the same sample. Open the individual graded picks with Pro to check the record yourself.</p>
                     <a class="pm-btn pm-btn--ghost" data-go href="/around-the-web/">Browse records</a>
                 </article>
 
@@ -881,7 +917,7 @@
                         <span class="pm-badge is-pro" data-badge>TMR Pro</span>
                     </div>
                     <h3>Bet Legend Pro</h3>
-                    <p>Historical matchup research. $49 a month alone.</p>
+                    <p>Filter past games by spread and venue. How often did home underdogs cover in that range? Included with Pro.</p>
                     <a class="pm-btn pm-btn--ghost" data-go href="/betlegend-pro/" data-free-href="/betlegend-pro/" data-free-label="See Bet Legend Pro" data-pro-href="/betlegend-pro/app/" data-pro-label="Open Bet Legend Pro">See Bet Legend Pro</a>
                 </article>
 
@@ -891,7 +927,7 @@
                         <span class="pm-badge" data-badge data-free-badge="Free records" data-pro-badge="Units and ROI">Free records</span>
                     </div>
                     <h3>Trend Spotter</h3>
-                    <p>Any trend's record. Pro adds units and ROI.</p>
+                    <p>See whether a winning record held up after accounting for prices. Pro adds units and ROI.</p>
                     <a class="pm-btn pm-btn--ghost" data-go href="/trendspotter/" data-free-label="Try Trend Spotter" data-pro-label="Open Trend Spotter">Try Trend Spotter</a>
                 </article>
 
@@ -901,7 +937,7 @@
                         <span class="pm-badge" data-badge data-free-badge="2 models free" data-pro-badge="15 models">2 models free</span>
                     </div>
                     <h3>Model Builder</h3>
-                    <p>Build and track betting models. 15 with Pro.</p>
+                    <p>Track up to 15 active models with Pro. Compare different rules over time before relying on a pattern.</p>
                     <a class="pm-btn pm-btn--ghost" data-go href="/model-builder/" data-free-label="Try Model Builder" data-pro-label="Open Model Builder">Try Model Builder</a>
                 </article>
 
@@ -1212,12 +1248,20 @@
         var REGISTER = '/register/?return=' + encodeURIComponent('/premium/' + (location.search || ''));
         /* PRO_INTENT_20260929: the plan a signed-out visitor picked opens checkout when they come back signed in. 30 minutes. */
         var INTENT_KEY = 'tmr_pro_intent';
+        // Explicit product referrals supersede stale simulator attribution, including after auth.
+        try {
+            var referral = new URLSearchParams(location.search).get('src');
+            if (referral === 'betlegend_pro' || referral === 'modelbuilder_lock') {
+                localStorage.setItem('tmr_funnel_src', JSON.stringify({src:referral, at:Date.now(),
+                    page:referral === 'betlegend_pro' ? '/betlegend-pro/' : '/model-builder/'}));
+            }
+        } catch (e) {}
         /* PRO_FUNNEL_20261103: which entry point brought this buyer here (fixed list on the server). */
         function proPulse(step, entry, plan) { try { var b = JSON.stringify({ milestone: 'pro_prompt_' + step, simulator: 'unknown', detail: entry, arm: plan || 'pro' }); fetch('https://api.trustmyrecord.com/api/activation/pulse', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: b }).catch(function () { }); } catch (e) { } }
         var PRO_ENTRY = (function () {
             var q = ''; try { q = new URLSearchParams(location.search).get('src') || new URLSearchParams(location.search).get('from') || ''; } catch (e) { }
-            var map = { sim_meter: 'sim_meter', atw_profile: 'handicapper_profile', watchdog_board: 'watchdog_board', modelbuilder_lock: 'model_builder', trendspotter: 'trendspotter', welcome: 'welcome' };
-            var e = map[q] || (/^email/.test(q) ? 'email' : '');
+            var map = { betlegend_pro: 'betlegend_pro', sim_meter: 'sim_meter', atw_profile: 'handicapper_profile', watchdog_board: 'watchdog_board', modelbuilder_lock: 'model_builder', trendspotter: 'trendspotter', welcome: 'welcome' };
+            var e = /^sim_meter_/.test(q) ? 'sim_meter' : /^sim_(controls|postrun)_/.test(q) ? 'simulator' : map[q] || (/^email/.test(q) ? 'email' : '');
             if (!e) { try { e = sessionStorage.getItem('tmr_pro_entry') || ''; } catch (x) { } }
             e = e || 'premium_page';
             try { sessionStorage.setItem('tmr_pro_entry', e); } catch (x) { }
@@ -1255,7 +1299,10 @@
         var FUNNEL_ALIAS = { pro_page_view: 'tmr_pro_impression', pro_checkout_click: 'tmr_pro_checkout_click', purchase: 'tmr_pro_purchase' };
         function ga(name, params) {
             var p = params || {};
-            try { var fs = JSON.parse(localStorage.getItem('tmr_funnel_src') || 'null'); if (fs && Date.now() - fs.at < 7 * 864e5) { p.funnel_source = fs.src; p.funnel_page = fs.page; } } catch (e) { }
+            try { var fs = JSON.parse(localStorage.getItem('tmr_funnel_src') || 'null'); if (fs && Date.now() - fs.at < 7 * 864e5) { p.funnel_source = fs.src; p.funnel_page = fs.page;
+                var origin = /^sim_(controls|postrun|meter)_(nba|nfl|mlb|nhl)$/.exec(fs.src);
+                if (origin) { p.placement = origin[1]; p.sport = origin[2]; if (fs.creative) p.creative = fs.creative; }
+             } } catch (e) { }
             if (name === 'pro_checkout_click' || name === 'purchase') {
                 try { var ft = JSON.parse(localStorage.getItem('tmr_first_touch') || 'null'); if (ft && ft.landing) p.first_landing = String(ft.landing).split('?')[0].slice(0, 100); } catch (e) { }
             }
@@ -1263,7 +1310,13 @@
             if (typeof window.gtag !== 'function') window.gtag = function () { window.dataLayer.push(arguments); };
             try { window.gtag('event', name, p); if (FUNNEL_ALIAS[name]) window.gtag('event', FUNNEL_ALIAS[name], Object.assign({ component: 'pro_page' }, p)); } catch (e) { }
         }
-        ga('pro_page_view', {});
+        ga('pro_page_view', {surface:'premium'});
+        document.addEventListener('click', function (e) {
+            var link = e.target.closest('.cv-start a, [data-go], #pmResume a');
+            if (link && document.body.classList.contains('is-pro-member')) {
+                ga('pro_tool_open', {tool_path: link.pathname});
+            }
+        });
         var mode = 'closed';          // closed | signin | buy | subscribed
         var busy = false;
         var memberName = 'TMR Pro';
@@ -1353,11 +1406,15 @@
                 : (mode === 'buy' ? ' ' : ' ');
             /* PRO_HERO_TRIAL_20261101: the header leads with the offer that is actually live. */
             if (heroCta && (mode === 'buy' || mode === 'signin')) {
-                heroCta.textContent = trialDays > 0 ? 'Start ' + trialDays + ' days free' : 'Get TMR Pro';
+                heroCta.textContent = trialDays > 0 ? 'Start ' + trialDays + ' days free' : 'Unlock TMR Pro';
                 if (heroPrice && trialDays > 0) {
                     heroPrice.innerHTML = '<b>' + trialDays + ' days free</b>, then <b>$49.99 a month</b>. Cancel before the trial ends and pay nothing. Or <b>$500 a year</b> <span class="pm-save">Save $99.88</span>';
                 }
             }
+            var login = document.getElementById('cvLogin');
+            login.hidden = mode !== 'signin';
+            document.querySelector('.cv-renew').hidden = (mode !== 'signin' && mode !== 'buy') || trialDays > 0;
+            login.querySelector('a').href = '/login/?next=' + encodeURIComponent('/premium/' + location.search);
             var signinNote = document.getElementById('proSigninNote');
             if (signinNote) signinNote.hidden = mode !== 'signin';
             var open = mode === 'buy' || mode === 'signin' || mode === 'subscribed';
@@ -1512,12 +1569,12 @@
             mode = me && me.checkout_open ? 'buy' : 'closed';
             trialDays = (me && me.trial && me.trial.days) || 0;
             paintStatus('Free account', mode === 'buy'
-                ? 'You are on the free plan, and everything free stays free. Add TMR Pro to unlock every research tool.'
+                ? 'You are on the free plan, and everything free stays free. Choose monthly or annual access to the Pro research tools.'
                 : 'You are on the free plan, and everything free stays free. Subscriptions are not open right now.',
                 false, !!(me && me.can_manage_billing));
             paintButtons();
             var intent = mode === 'buy' ? takeIntent() : null;
-            if (intent) { ga('pro_intent_resumed', { plan: intent }); startCheckout(intent); }
+            if (intent && !purchase) { ga('pro_intent_resumed', { plan: intent }); startCheckout(intent); }
         }
 
         /* SIM_RECAP_20261103: the member's own simulations next to the final scores. The recap
@@ -1720,7 +1777,7 @@
             history.replaceState(null, '', window.location.pathname + window.location.hash);
         }
         if (purchase === 'canceled') { banner('Checkout was cancelled. You were not charged.', 'warn'); ga('pro_checkout_canceled', {}); }
-        if (purchase === 'success') banner('Payment received. Turning on your membership now.', 'good');
+        if (purchase === 'success') banner('Checking your membership with Stripe…', 'good');
 
         function pollUntilActive(tries) {
             loadMe().then(function (me) {
@@ -1730,7 +1787,14 @@
                     var plan = me.subscription.billing_period === 'yearly' ? 'annual' : 'monthly';
                     var val = me.subscription.amount ? me.subscription.amount / 100 : (me.subscription.tier === 'ultimate' ? 99.99 : PRICE[plan]);
                     var ptier = me.subscription.tier === 'ultimate' ? 'ultimate' : 'pro';
-                    ga('purchase', { transaction_id: sessionId || (ptier + '_' + Date.now()), value: val, currency: 'USD', items: [{ item_id: 'tmr_' + ptier + '_' + plan, item_name: (ptier === 'ultimate' ? 'TMR Ultimate ' : 'TMR Pro ') + plan, price: val, quantity: 1 }] });
+                    // A checkout return can be replayed. Stripe invoices remain the accounting source.
+                    var key = 'tmr_paid_' + sessionId, seen = false;
+                    try { seen = !!localStorage.getItem(key); } catch (e) {}
+                    if (!seen && /^cs_live_[a-zA-Z0-9]+$/.test(sessionId || '') &&
+                        me.subscription.source === 'stripe' && me.subscription.status === 'active' && me.subscription.amount > 0) {
+                        try { localStorage.setItem(key, '1'); } catch (e) {}
+                        ga('purchase', { transaction_id: sessionId, value: val, currency: 'USD', items: [{ item_id: 'tmr_' + ptier + '_' + plan, item_name: (ptier === 'ultimate' ? 'TMR Ultimate ' : 'TMR Pro ') + plan, price: val, quantity: 1 }] });
+                    }
                     window.location.replace('/pro/picks/?from=checkout');   /* BETTING_BOARD_DEFAULT_20261211: new members land on the Betting Board */
                     return;
                 }

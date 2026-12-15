@@ -1960,7 +1960,7 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
             if (typeof window.gtag !== 'function') window.gtag = function () { window.dataLayer.push(arguments); };
             try { window.gtag('event', name, p); if (FUNNEL_ALIAS[name]) window.gtag('event', FUNNEL_ALIAS[name], Object.assign({ component: 'pro_page' }, p)); } catch (e) { }
         }
-        ga('pro_page_view', {});
+        ga('pro_workspace_view', { workspace: 'board' });
         var mode = 'closed';          // closed | signin | buy | subscribed
         var busy = false;
 

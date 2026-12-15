@@ -1537,7 +1537,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 <ol class="pd-onboard" id="pdOnboard" hidden>
                     <li data-k="watchdog"><a href="#board"><b>Open the Watchdog</b></a> to see the pending picks outside handicappers have posted for upcoming games.</li>
                     <li data-k="blp"><a href="/betlegend-pro/app/"><b>Use Bet Legend Pro</b></a> for deep historical matchup and situation research.</li>
-                    <li data-k="sims"><a href="/sports-simulators/"><b>Run the simulators</b></a> as often as you like. There is no daily limit on your account.</li>
+                    <li data-k="sims"><a href="/sports-simulators/"><b>Run the simulators</b></a> across all four sports with unlimited runs. <a href="/sports-simulators/saved/">Review saved simulations</a> or <a href="/premium/#dashboard">open all your tools</a>.</li>
                     <li data-k="trends"><a href="/trendspotter/"><b>Open Trend Spotter</b></a> to see the units, ROI and prices behind any trend.</li>
                     <li data-k="models"><a href="/model-builder/"><b>Build models</b></a> in Model Builder and track up to 15 at once.</li>
                     <li class="pd-onboard-x"><button type="button" id="pdOnboardDone">Got it</button></li>
@@ -2158,7 +2158,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             if (typeof window.gtag !== 'function') window.gtag = function () { window.dataLayer.push(arguments); };
             try { window.gtag('event', name, p); if (FUNNEL_ALIAS[name]) window.gtag('event', FUNNEL_ALIAS[name], Object.assign({ component: 'pro_page' }, p)); } catch (e) { }
         }
-        ga('pro_page_view', {});
+        ga('pro_workspace_view', { workspace: 'picks' });
         var mode = 'closed';          // closed | signin | buy | subscribed
         var busy = false;
 
@@ -3168,6 +3168,18 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             try { seen = localStorage.getItem('tmr_pro_onboarded') === '1'; } catch (e) { }
             if (seen && !force) return;
             var lead = onboardLead();
+            if (lead === 'sims') {
+                try {
+                    var touch = JSON.parse(localStorage.getItem('tmr_funnel_src') || 'null');
+                    var sport = touch && Date.now() - touch.at < 7 * 86400000 && /^sim_(?:controls|postrun|meter)_(nba|nfl|mlb|nhl)$/.exec(touch.src);
+                    if (sport) {
+                        var a = el.querySelector('li[data-k="sims"] a');
+                        a.href = '/' + sport[1] + '-simulator/';
+                        a.firstElementChild.textContent = 'Return to the ' + sport[1].toUpperCase() + ' simulator';
+                        a.nextSibling.textContent = ' for unlimited runs. ';
+                    }
+                } catch (e) {}
+            }
             var first = lead && el.querySelector('li[data-k="' + lead + '"]');
             if (first && first !== el.firstElementChild) el.insertBefore(first, el.firstElementChild);
             if (first) first.classList.add('pd-onboard-lead');

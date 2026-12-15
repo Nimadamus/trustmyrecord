@@ -1,0 +1,33 @@
+/* Shared simulator membership placement. Keep space for the quiet control link. */
+.cv-control{min-height:44px;text-align:center;width:100%}
+.cv-control a,.cv-card a{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font:700 14px/1.4 Inter,system-ui,sans-serif;text-decoration:none}
+.cv-control a{color:inherit;text-decoration:underline;text-decoration-color:#ba9145;text-underline-offset:5px}
+.cv-card[hidden]{display:none}
+.cv-card{box-sizing:border-box;width:100%;container-type:inline-size;background:radial-gradient(ellipse at top right,#184364,transparent 64%),#091b30;color:#fff;border-radius:18px;margin:18px auto;max-width:1100px;border:1px solid #38546f;overflow:hidden;box-shadow:0 8px 26px #041a3314;font:400 15px/1.5 Inter,system-ui,sans-serif;text-align:left}
+.cv-main{padding:clamp(20px,4cqi,36px)}
+.cv-brand{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:1.7px;color:#fff}
+.cv-brand b{background:#ffd071;color:#10243b;border-radius:5px;padding:2px 6px;letter-spacing:1px}
+.cv-card .cv-main h2{color:white;font:800 clamp(25px,4.3cqi,36px)/1.1 Inter,system-ui,sans-serif;text-wrap:balance;letter-spacing:-.035em;margin:16px 0 7px;text-transform:none}
+.cv-card .cv-main p{font:inherit;color:#cedeed;margin:0}
+.cv-card .cv-main ul{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:20px 30px}
+.cv-card .cv-main li{list-style:none;position:relative;padding:0 0 0 24px;margin:0;font:400 14px/1.45 Inter,system-ui,sans-serif;color:#c9d9ea}
+.cv-card li:before{content:'✓';position:absolute;left:0;color:#ffcf70;font-weight:900}
+.cv-card li b{display:block;color:#fff;font-size:16px;margin-bottom:2px}
+.cv-price{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:18px clamp(20px,4cqi,36px);background:#041326a6;border-top:1px solid #34475f;color:#cedeed}
+.cv-price b{font-size:27px;letter-spacing:-1px;color:white}
+.cv-price a{background:#ffcf67;color:#0c1e34!important;border-radius:9px;min-height:48px;padding:0 22px;font-size:16px;margin-left:auto}
+.cv-price a:hover{background:#ffe19c}
+.cv-price small{font-size:13px}
+.cv-price a:focus-visible,.cv-control a:focus-visible{outline:3px solid #3cafff;outline-offset:3px}
+@container(max-width:700px){.cv-price small{width:100%}}
+@container(max-width:530px){.cv-card .cv-main ul{grid-template-columns:1fr;gap:12px;margin-top:16px}.cv-price a{width:100%;margin:0}.cv-price{text-align:center;justify-content:center;gap:7px}}
+
+.cv-card .cv-main li:before{font-size:16px;line-height:1.4}
+.cv-card .cv-main li b{letter-spacing:-.015em}
+@container(min-width:920px){.cv-card .cv-main ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container(max-width:530px){
+ .cv-card .cv-main li{line-height:1.35}
+ .cv-card .cv-main li b{font-size:15px;line-height:1.35}
+ .cv-card .cv-main p{font-size:14px}
+ .cv-card .cv-main h2{margin-top:12px}
+}

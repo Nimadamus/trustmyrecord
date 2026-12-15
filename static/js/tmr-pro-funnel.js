@@ -32,8 +32,8 @@
         try { var v = JSON.parse(localStorage.getItem(SRC_KEY) || 'null'); if (v && Date.now() - v.at < 7 * 864e5) return v; } catch (e) { }
         return null;
     }
-    function setSrc(component) {
-        try { localStorage.setItem(SRC_KEY, JSON.stringify({ src: component, page: location.pathname, at: Date.now() })); } catch (e) { }
+    function setSrc(component, creative) {
+        try { localStorage.setItem(SRC_KEY, JSON.stringify({ src: component, creative: creative, page: location.pathname, at: Date.now() })); } catch (e) { }
     }
     function track(name, params) {
         var p = params || {};
@@ -65,6 +65,7 @@
             : ((name === 'tmr_pro_cta_click' || name === 'watchdog_preview_click') ? 'click' : null);
         if (!step) return;
         var e = name.indexOf('watchdog_') === 0 ? 'watchdog_preview' : proEntry(p && p.component);
+        if (p && p.placement === 'meter') return; // The meter owns its server pulse.
         if (step === 'view') { if (pulsed[e]) return; pulsed[e] = 1; }
         proPulse(step, e, 'pro');
         if (step === 'click') { try { sessionStorage.setItem('tmr_pro_entry', e); } catch (x) { } }
@@ -83,10 +84,10 @@
     }
     /* PAYWALL_20261024 (Nima): which games the proven handicappers are on is TMR Pro only. The API
        answers it to a signed in Pro member only; everyone else gets no game lines at all. */
-    var gamesP = null, proMember = false;
+    var gamesP = null;
     function proGames() {
         if (!signedIn()) return Promise.resolve({ games: [] });
-        if (!gamesP) gamesP = authGet('/pro/watchdog/games').then(function (b) { if (b.__status === 200) { proMember = true; return b; } return { games: [] }; })
+        if (!gamesP) gamesP = authGet('/pro/watchdog/games').then(function (b) { if (b.__status === 200) { return b; } return { games: [] }; })
             .catch(function () { gamesP = null; return { games: [] }; });
         return gamesP;
     }
@@ -467,58 +468,125 @@
         host.parentNode.insertBefore(f, host);
     }
 
-    /* PRO_SPOTLIGHT_20261031 (Nima "go"): names stay anonymous (10/26), so the proof is a record,
-       never a name and never a game. Reads the public Around the Web directory (anonymous ids,
-       refreshed by every Watchdog publish), once per visit and only after a finished run. Picks
-       the best unit result among handicappers with 200+ unit graded picks who posted in the last
-       3 days. Shows the record exactly as graded, with the sample size. Omitted silently on any
-       failure. */
-    var spotP = null;
-    function spotlight() {
-        if (spotP) return spotP;
-        try { var c = JSON.parse(sessionStorage.getItem('tpf_spot') || 'null'); if (c && c.handle) return (spotP = Promise.resolve(c)); } catch (e) { }
-        /* ATW_HUB_WEIGHT_20261130 (W-12): the directory data moved out of the page into
-           /around-the-web/atw-board.json. Read that first; fall back to the old inline
-           __ATW_DATA blob so the spotlight keeps working whichever hub is live. */
-        function fromPage() {
-            return fetch('/around-the-web/', { cache: 'default' }).then(function (r) { if (!r.ok) throw new Error('atw ' + r.status); return r.text(); }).then(function (t) {
-                var i = t.indexOf('__ATW_DATA = '); if (i < 0) return null;
-                var j = t.indexOf('</script>', i);
-                return JSON.parse(t.slice(i + 13, j).trim().replace(/;\s*$/, ''));
-            });
+    // The existing gate reports finished games. Never infer success from a click or a loading state.
+    function mountResearch(cfg) {
+        var sport = cfg.sport, result = document.querySelector(cfg.result);
+        if (!result) return;
+        var control = document.createElement('div');
+        control.className = 'cv-control';
+        function placeControl() {
+            var stage = document.querySelector('.bc-stage');
+            if (stage) { stage.appendChild(control); return true; }
+            return false;
         }
-        spotP = fetch('/around-the-web/atw-board.json', { cache: 'default' }).then(function (r) { if (!r.ok) throw new Error('board ' + r.status); return r.json(); })
-            .then(function (d) { return (d && Array.isArray(d.handicappers)) ? d : fromPage(); }, fromPage).then(function (d) {
-            if (!d) return null;
-            var cut = Date.now() - 3 * 864e5, best = null;
-            (d.handicappers || []).forEach(function (h) {
-                if (!h || (h.unit_picks || 0) < 200 || typeof h.units !== 'number' || h.units <= 0) return;
-                if (!h.last_pick_at || Date.parse(h.last_pick_at) < cut) return;
-                if (!/^Tracked Handicapper #\d+$/.test(h.handle || '')) return;   /* anonymous ids only */
-                if (!best || h.units > best.units) best = h;
+        if (!placeControl()) {
+            result.before(control);
+            var ready = new MutationObserver(function () { if (placeControl()) ready.disconnect(); });
+            ready.observe(document.body, {childList:true, subtree:true});
+            setTimeout(function () { ready.disconnect(); }, 8000);
+        }
+        var card = document.createElement('section');
+        card.className = 'cv-card';
+        card.hidden = true;
+        card.setAttribute('aria-label', 'TMR Pro membership');
+        result.after(card);
+        var audience, finished = !!result.dataset.gameFinished, generation = 0;
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting && entry.intersectionRatio >= .5 && document.visibilityState === 'visible') {
+                    once('tmr_pro_impression', fields(entry.target.dataset.placement));
+                    observer.unobserve(entry.target);
+                }
             });
-            if (!best) return null;
-            var out = { handle: best.handle, record: best.record, units: best.units, roi: best.roi, n: best.unit_picks, src: best.source_label || '' };
-            try { sessionStorage.setItem('tpf_spot', JSON.stringify(out)); } catch (e) { }
-            return out;
-        }).catch(function () { return null; });
-        return spotP;
-    }
-    function spotlightHtml(s) {
-        if (!s) return '';
-        return '<p class="tpf-spot">&#128269; Watchdog record: <b>' + esc(s.handle) + '</b>' + (s.src ? ' (' + esc(s.src) + ')' : '') + ' is <b>' + esc(s.record) + '</b>, <b>+' + esc(s.units.toFixed(1)) + ' units</b> over ' + s.n + ' graded picks. Pro shows their picks before the games start.</p>';
-    }
-    function simOfferHtml(comp, sport, s) {
-        return '<div class="tpf-offer">'
-            + '<div class="tpf-offer-k">TMR Pro &middot; $49.99/month</div>'
-            + '<b class="tpf-offer-h">Run this ' + esc(sport.toUpperCase()) + ' simulator as often as you want</b>'
-            + '<ul><li>Unlimited runs on every simulator, every day</li>'
-            + '<li>The Handicapper Watchdog board: pending picks of graded handicappers outside TMR, before kickoff</li>'
-            + '<li>BetLegend Pro research included</li></ul>'
-            + spotlightHtml(s)
-            + '<a class="tpf-offer-btn" data-tpf-cta="' + comp + '" href="' + proHref(comp, '#pricing') + '">Get TMR Pro</a>'
-            + '<small class="tpf-offer-fine">Cancel any time.</small>'
-            + '</div>';
+        }, { threshold: [.5] });
+        // Off unless a release explicitly opts in. One browser keeps its arm across sports.
+        function resultCreative() {
+            if (document.documentElement.dataset.proExperiment !== 'headline_v1') return 'research_v1';
+            try {
+                var key = 'tmr_pro_headline_v1', arm = localStorage.getItem(key);
+                if (arm !== 'research_v1' && arm !== 'slate_v1') {
+                    arm = Math.random() < .5 ? 'research_v1' : 'slate_v1';
+                    localStorage.setItem(key, arm);
+                }
+                return arm;
+            } catch (e) { return 'research_v1'; }
+        }
+        var creative;
+        function fields(slot) {
+            return {component:'sim_' + slot + '_' + sport, sport:sport, placement:slot, creative:slot === 'postrun' ? creative : 'research_v1'};
+        }
+        function connect(link, slot, surface) {
+            var data = fields(slot);
+            link.href = '/premium/?from=' + data.component + '&src=' + data.component;
+            link.addEventListener('click', function () {
+                setSrc(data.component, data.creative);
+                track('tmr_pro_cta_click', fields(slot));
+            });
+            surface.dataset.placement = slot;
+            observer.observe(surface);
+        }
+        function display() {
+            if (audience !== 'guest' && audience !== 'free') return;
+            if (!finished) {
+                control.innerHTML = '<a>Unlimited runs with TMR Pro <span aria-hidden="true">→</span></a>';
+                connect(control.firstChild, 'controls', control.firstChild);
+                return;
+            }
+            if (!card.hidden) return;
+            control.replaceChildren();
+            card.innerHTML =
+                '<div class="cv-main"><strong class="cv-brand">TRUSTMYRECORD <b>PRO</b></strong>' +
+                '<h2>Unlock the full power of TMR</h2>' +
+                '<p>One membership for NBA, NFL, MLB and NHL research.</p>' +
+                '<ul><li><b>Unlimited simulations</b>Compare projected scores and win probabilities across the slate.</li>' +
+                '<li><b>Handicapper Watchdog</b>Check pending picks against each source’s graded results.</li>' +
+                '<li><b>BetLegend Pro</b>Run unlimited historical reports on similar matchups.</li>' +
+                '<li><b>Model Builder</b>Track up to 15 active models and compare their records.</li>' +
+                '<li><b>Trend Spotter</b>See how units, ROI and average price change the picture.</li>' +
+                '<li><b>Full pick history</b>Inspect individual graded picks behind a handicapper’s record.</li></ul></div>' +
+                '<div class="cv-price"><div><b>$49.99</b> / month</div><a>Unlock TMR Pro <span aria-hidden="true">→</span></a>' +
+                '<small>Renews monthly. Cancel anytime.</small></div>';
+            creative = resultCreative();
+            if (creative === 'slate_v1') card.querySelector('h2').textContent = 'Research every game on the slate';
+            card.hidden = false;
+            connect(card.querySelector('a'), 'postrun', card);
+        }
+        function check() {
+            var id = ++generation;
+            audience = null;
+            card.hidden = true;
+            control.replaceChildren();
+            observer.disconnect();
+            if (!signedIn()) {
+                if (window.api && window.api.isLoggedIn && window.api.isLoggedIn()) return;
+                audience = 'guest';
+                display();
+                return;
+            }
+            authGet('/premium/me').then(function (me) {
+                if (id !== generation || me.__status !== 200) return;
+                if (me.subscription) {
+                    audience = 'paid';
+                    if (!window.__tmrMatchProof) {
+                        window.__tmrMatchProof = true;
+                        mountSimPostRun(cfg);
+                    }
+                } else if (me.checkout_open && me.subscription === null) {
+                    audience = 'free';
+                    display();
+                }
+            }).catch(function () {}); // Unknown membership never gets a sales pitch.
+        }
+        document.addEventListener('tmr:game-finished', function () {
+            finished = true;
+            if (signedIn() !== (audience !== 'guest')) check(); else display();
+        });
+        document.addEventListener('tmr:meter-offer', function (event) {
+            connect(event.detail, 'meter', event.detail);
+        });
+        window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+        window.addEventListener('storage', function (e) { if (/token|pro_member_hint/i.test(e.key || '')) check(); });
+        check();
     }
 
     function mountSimPostRun(cfg) {
@@ -565,20 +633,7 @@
                         + ' on ' + esc(g.away) + ' at ' + esc(g.home) + (g.proven ? ' &middot; <b>' + g.proven + '</b> with 25+ graded picks' : '') + ' &middot; <u>See who and what they picked</u>'
                         + (proof ? '<small class="tpf-proof">' + proof + '</small>' : '') + '</span></button>';
                     wrap.querySelector('button').addEventListener('click', function () { preview({ game: g, component: comp }); });
-                } else if (proMember) {
-                    return;   /* a Pro member with no Watchdog game here: nothing to sell */
-                } else {
-                    /* PRO_SIM_OFFER_20261031 (Nima "go"): all three Pro buyers so far landed on a
-                       simulator. After a finished run, a compact offer card replaces the one line link.
-                       Still never before a run and never on the landing state. */
-                    return spotlight().then(function (s) {
-                        if (shownFor !== sig) return;
-                        wrap.innerHTML = simOfferHtml(comp, cfg.sport, s);
-                        wireCtas(wrap);
-                        res.parentNode.insertBefore(wrap, res.nextSibling);
-                        track('tmr_pro_impression', { component: comp, matched_game: 'no', spotlight: s ? 'yes' : 'no' });
-                    });
-                }
+                } else return;
                 var cap = captureForm('sim_' + cfg.sport);
                 if (cap) wrap.appendChild(cap);
                 res.parentNode.insertBefore(wrap, res.nextSibling);
@@ -751,7 +806,7 @@
         } else if (path === '/around-the-web/' || path === '/around-the-web') mountAtw();
         else if (path.indexOf('/leaderboards') === 0) mountLeaderboards();
         else if (/^\/around-the-web\/[^/]+\/?$/.test(path)) mountAtwProfile();
-        else if (SIMS[path] || SIMS[path + '/']) mountSimPostRun(SIMS[path] || SIMS[path + '/']);
+        else if (SIMS[path] || SIMS[path + '/']) mountResearch(SIMS[path] || SIMS[path + '/']);
         else if (path.indexOf('/trendspotter') === 0 || path.indexOf('/model-builder') === 0) mountLockLines();
         /* NO_SIM_BANNERS_20261007 (Nima): no Watchdog line on the simulator pages.
            It mounted on /sports-simulators and the MLB, NFL, NBA and NHL hubs and

@@ -833,13 +833,6 @@
                         formFillMs: formFillMs,
                         turnstileToken: turnstileToken
                     });
-                    try {
-                        if (window.TMRAnalytics) {
-                            window.TMRAnalytics.signUpCompleted({
-                                source: (signupSource && (signupSource.utm_source || signupSource.referrer)) || 'direct'
-                            });
-                        }
-                    } catch (error) {}
                     if (data && data.user && (data.accessToken || data.access_token || data.tokens)) {
                         await persistBackendLogin(data.user);
                         /* The photo is saved AFTER the account exists, because
@@ -871,7 +864,16 @@
                             window.dataLayer = window.dataLayer || [];
                             window.dataLayer.push(Object.assign({ event: 'account_created' }, acctParams));
                         } catch (error) {}
-                        if (typeof window.TMRAnalytics !== 'undefined') { try { window.TMRAnalytics.signUpCompleted({ method: 'email', button_location: 'register_page' }); } catch (error) {} }
+                        if (window.TMRAnalytics) {
+                            try {
+                                var signup = { method:'email', button_location:'register_page',
+                                    source:(signupSource && (signupSource.utm_source || signupSource.referrer)) || 'direct' };
+                                var touch = JSON.parse(localStorage.getItem('tmr_funnel_src') || 'null');
+                                var sim = touch && Date.now() - touch.at < 7 * 86400000 && /^sim_(controls|postrun|meter)_(nba|nfl|mlb|nhl)$/.exec(touch.src);
+                                if (sim) { signup.placement = sim[1]; signup.sport = sim[2]; if (touch.creative) signup.creative = touch.creative; }
+                            } catch (error) {}
+                            try { window.TMRAnalytics.signUpCompleted(signup); } catch (error) {}
+                        }
                         // A page that sent the visitor here to sign up (e.g. the MLB
                         // Simulator's post-result "Save My Results" panel) can pass
                         // ?return=/path/&pendingToken=... to get them back to exactly

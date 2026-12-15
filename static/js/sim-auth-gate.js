@@ -850,8 +850,8 @@
                    simulators, and TMR credit sales are closed (10/25), so the old primary
                    "Buy TMR" button led to a closed store. TMR Pro is now the primary action;
                    spending TMR the member already holds stays available as the secondary. */
-                '<a class="tsg-btn is-primary" id="tsgMeterPro" href="/premium/?from=sim_meter&src=sim_meter#pricing">See TMR Pro</a>' +
-                '<p class="tsg-note" id="tsgMeterProNote" style="margin-top:6px">Unlimited runs on every simulator, the Handicapper Watchdog board of graded handicappers outside TMR, and BetLegend Pro. $49.99/month.</p>' +
+                '<a class="tsg-btn is-primary" id="tsgMeterPro" href="/premium/?from=sim_meter&src=sim_meter">Explore TMR Pro</a>' +
+                '<p class="tsg-note" id="tsgMeterProNote" style="margin-top:6px">Run the rest of the slate, check pending Watchdog picks and research past matchups with BetLegend Pro. $49.99/month. Cancel anytime.</p>' +
                 (canAfford
                     ? '<div class="tsg-actions"><button type="button" class="tsg-btn is-ghost" id="tsgMeterPay">Or run it for ' + METER_COST + ' TMR from your balance</button></div>'
                     : '') +
@@ -893,9 +893,9 @@
                     if (me && me.subscription) days = 0;
                     trialOk = days > 0 && !!me.checkout_open;
                     if (!trialOk && proBtn) {
-                        proBtn.textContent = 'See TMR Pro';
+                        proBtn.textContent = 'Explore TMR Pro';
                         var note = qs('tsgMeterProNote');
-                        if (note) note.textContent = 'Unlimited runs on every simulator, the Handicapper Watchdog board of graded handicappers outside TMR, and BetLegend Pro. $49.99/month.';
+                        if (note) note.textContent = 'Run the rest of the slate, check pending Watchdog picks and research past matchups with BetLegend Pro. $49.99/month. Cancel anytime.';
                     }
                 }, function () { });
             } catch (e) { }
@@ -912,6 +912,7 @@
             }, 250);
             track('simulator_meter_impression', { simulator: meterKey(), can_afford: canAfford ? 'yes' : 'no' });
             /* PRO_FUNNEL_20261103 */
+            document.dispatchEvent(new CustomEvent('tmr:meter-offer', { detail: qs('tsgMeterPro') }));
             proPulse('view', 'sim_meter', 'pro');
             var proBtn = qs('tsgMeterPro');
             if (proBtn) proBtn.addEventListener('click', function () { proPulse('click', 'sim_meter', 'pro'); try { sessionStorage.setItem('tmr_pro_entry', 'sim_meter'); } catch (e) { } });
@@ -1118,7 +1119,7 @@
         },
 
         /* A metered run's result finished rendering: charge it now (once). */
-        runSucceeded: function () { settleRun(true); },
+        runSucceeded: function () { settleRun(true); finishedGame(); },
 
         /* A metered run failed: it is never charged. */
         runFailed: function (reason) { settleRun(false, reason); },
@@ -1126,7 +1127,7 @@
         /* Fire when a result finishes rendering. */
         markCompleted: function (params) {
             var p = params || {};
-            settleRun(true);
+            settleRun(true); finishedGame();
             track('simulator_simulation_completed', p);
             if (isLoggedIn() && markFirstSimulationIfNeeded()) {
                 track('simulator_first_simulation_completed', p);
@@ -1136,5 +1137,10 @@
         closeModal: function () { closeModal(null); }
     };
 
+    function finishedGame() {
+        var result = qs('result') || qs('resultCard');
+        if (result) result.dataset.gameFinished = '1';
+        document.dispatchEvent(new CustomEvent('tmr:game-finished'));
+    }
     window.TMRSimGate = API;
 })();
