@@ -128,7 +128,7 @@
                 + '<p style="margin:10px 0 4px"><b>TMR Pro unlocks all of it:</b></p><ul class="tpf-ul">'
                 + '<li>Every pending pick on the board, beside each handicapper&#39;s graded record, units, ROI and streak</li>'
                 + '<li>Where the tracked handicappers line up, game by game, before kickoff</li>'
-                + '<li>Bet Legend Pro, unlimited simulators, TrendSpotter money figures and 15 tracked models</li></ul>'
+                + '<li>BetLegend Pro, unlimited simulators, Trend Spotter money figures and 15 tracked models</li></ul>'
                 + '<div class="tpf-row">' + proCta(comp, 'Unlock the full Watchdog board') + '</div></div>';
         }).catch(function () { return '<div class="tpf-row">' + proCta(comp, 'Unlock all picks with TMR Pro') + '</div>'; });
     }
@@ -342,6 +342,10 @@
         if (!host) return false;
         injectStyle();
         mountSportsbookCapture(host);
+        /* SPORTSBOOK_UPSELL_FIX_20261215: mountBoardHeader only reads the public summary endpoint,
+           so mount it unconditionally for guests and free members (previously unreachable when
+           proGames() returned [] under PAYWALL_20261024). */
+        mountBoardHeader(host);
         proGames().then(function (d) {
             var games = d.games || [];
             if (!games.length) return;
@@ -517,9 +521,11 @@
         }
         function connect(link, slot, surface) {
             var data = fields(slot);
-            link.href = '/premium/?from=' + data.component + '&src=' + data.component;
+            var retPath = encodeURIComponent(location.pathname + location.search);
+            link.href = '/premium/?from=' + data.component + '&src=' + data.component + '&return_to=' + retPath;
             link.addEventListener('click', function () {
                 setSrc(data.component, data.creative);
+                try { sessionStorage.setItem('tmr_pro_return_to', location.pathname + location.search); } catch (e) { }
                 track('tmr_pro_cta_click', fields(slot));
             });
             surface.dataset.placement = slot;
@@ -538,6 +544,7 @@
                 '<div class="cv-main"><strong class="cv-brand">TRUSTMYRECORD <b>PRO</b></strong>' +
                 '<h2>Unlock the full power of TMR</h2>' +
                 '<p>One membership for NBA, NFL, MLB and NHL research.</p>' +
+                '<p class="cv-live-proof" id="cvSimLiveProof" hidden style="margin:0 0 10px;font-size:13px;color:#7fb8ff;font-weight:600;"></p>' +
                 '<ul><li><b>Unlimited simulations</b>Compare projected scores and win probabilities across the slate.</li>' +
                 '<li><b>Handicapper Watchdog</b>Check pending picks against each source’s graded results.</li>' +
                 '<li><b>BetLegend Pro</b>Run unlimited historical reports on similar matchups.</li>' +
@@ -545,11 +552,35 @@
                 '<li><b>Trend Spotter</b>See how units, ROI and average price change the picture.</li>' +
                 '<li><b>Full pick history</b>Inspect individual graded picks behind a handicapper’s record.</li></ul></div>' +
                 '<div class="cv-price"><div><b>$49.99</b> / month</div><a>Unlock TMR Pro <span aria-hidden="true">→</span></a>' +
-                '<small>Renews monthly. Cancel anytime.</small></div>';
+                '<small id="cvSimPriceNote">Renews monthly. Cancel anytime.</small></div>';
             creative = resultCreative();
             if (creative === 'slate_v1') card.querySelector('h2').textContent = 'Research every game on the slate';
             card.hidden = false;
             connect(card.querySelector('a'), 'postrun', card);
+            /* SIM_POSTRUN_PROOF_20261215: enrich guest/free post-run card with public Watchdog
+               summary proof + live trial copy + optional consensus email capture (respects PAYWALL_20261024). */
+            getJSON('/pro/pending-board/summary').then(function (sm) {
+                var lp = document.getElementById('cvSimLiveProof');
+                if (lp && sm && sm.picks > 0 && sm.handicappers > 0) {
+                    lp.textContent = 'Watchdog live right now: ' + Number(sm.picks).toLocaleString('en-US') + ' pending picks from ' + Number(sm.handicappers).toLocaleString('en-US') + ' tracked handicappers outside TMR.';
+                    lp.hidden = false;
+                }
+            }).catch(function () { });
+            getJSON('/premium/checkout-status').then(function (st) {
+                var pn = document.getElementById('cvSimPriceNote');
+                var td = st && Number(st.pro_monthly_trial_days) || 0;
+                if (pn && td > 0) pn.textContent = td + '-day free trial on monthly, then $49.99/mo. Cancel anytime.';
+            }).catch(function () { });
+            if (!document.getElementById('cvSimCapWrap')) {
+                var cap = captureForm('sim_' + sport);
+                if (cap) {
+                    var cw = document.createElement('div');
+                    cw.id = 'cvSimCapWrap';
+                    cw.style.marginTop = '10px';
+                    cw.appendChild(cap);
+                    card.parentNode.insertBefore(cw, card.nextSibling);
+                }
+            }
         }
         function check() {
             var id = ++generation;
@@ -628,14 +659,14 @@
                 wrap.id = 'tpfSimLine';
                 wrap.className = 'tpf-simline';
                 if (g) {
+                    /* PAID_SUBSCRIBER_UX_20261215: mountSimPostRun runs for active Pro subscribers —
+                       never show a lock icon or guest email capture to a paying member. */
                     var proof = proofText(g);
-                    wrap.innerHTML = '<button type="button" class="tpf-chip"><span>&#128274; <b>' + g.handicappers + '</b> handicapper' + (g.handicappers === 1 ? ' outside TMR has a pending pick' : 's outside TMR have pending picks')
-                        + ' on ' + esc(g.away) + ' at ' + esc(g.home) + (g.proven ? ' &middot; <b>' + g.proven + '</b> with 25+ graded picks' : '') + ' &middot; <u>See who and what they picked</u>'
+                    wrap.innerHTML = '<button type="button" class="tpf-chip"><span>&#10003; <b>' + g.handicappers + '</b> handicapper' + (g.handicappers === 1 ? ' outside TMR has a pending pick' : 's outside TMR have pending picks')
+                        + ' on ' + esc(g.away) + ' at ' + esc(g.home) + (g.proven ? ' &middot; <b>' + g.proven + '</b> with 25+ graded picks' : '') + ' &middot; <u>Open picks on your Pro Board</u>'
                         + (proof ? '<small class="tpf-proof">' + proof + '</small>' : '') + '</span></button>';
                     wrap.querySelector('button').addEventListener('click', function () { preview({ game: g, component: comp }); });
                 } else return;
-                var cap = captureForm('sim_' + cfg.sport);
-                if (cap) wrap.appendChild(cap);
                 res.parentNode.insertBefore(wrap, res.nextSibling);
                 track('tmr_pro_impression', { component: comp, matched_game: 'yes' });
             });

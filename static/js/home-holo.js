@@ -301,8 +301,9 @@
      by the stylesheet, so nothing moves when the video starts. If it cannot play (blocked autoplay, an old
      browser, a failed fetch) html.hx-novideo switches the stylesheet back to the animated image.
      Skipped for reduced motion and data saver, where the still frame stays. */
-  var PLATE = '/static/media/steph-curry-hero-plate.7a40bd63bf04.mp4', PLATE_STILL = '/static/media/steph-curry-hero-plate.24e4eecb2e12.webp';
+  /* IMAGE_LICENSING_20261215: retired unlicensed active-athlete video plate; institutional gradient backdrop paints immediately with zero video weight. */
   function heroVideo() {
+    return;
     var bg = document.querySelector('.hero.hx .hero-bg');
     if (!bg || bg.querySelector('video') || !window.matchMedia) return;
     if (!window.matchMedia('(min-width:1041px)').matches) return;

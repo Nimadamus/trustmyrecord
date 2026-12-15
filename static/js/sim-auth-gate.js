@@ -850,13 +850,12 @@
                    simulators, and TMR credit sales are closed (10/25), so the old primary
                    "Buy TMR" button led to a closed store. TMR Pro is now the primary action;
                    spending TMR the member already holds stays available as the secondary. */
-                '<a class="tsg-btn is-primary" id="tsgMeterPro" href="/premium/?from=sim_meter&src=sim_meter">Explore TMR Pro</a>' +
-                '<p class="tsg-note" id="tsgMeterProNote" style="margin-top:6px">Run the rest of the slate, check pending Watchdog picks and research past matchups with BetLegend Pro. $49.99/month. Cancel anytime.</p>' +
+                '<a class="tsg-btn is-primary" id="tsgMeterPro" href="/premium/?from=sim_meter&src=sim_meter&return_to=' + encodeURIComponent(location.pathname + location.search) + '">Explore TMR Pro</a>' +
+                '<p class="tsg-note" id="tsgMeterProNote" style="margin-top:6px">Run the rest of the slate, check pending Watchdog picks and research past matchups with BetLegend Pro. $49.99/month or $500/year. Cancel anytime.</p>' +
                 (canAfford
                     ? '<div class="tsg-actions"><button type="button" class="tsg-btn is-ghost" id="tsgMeterPay">Or run it for ' + METER_COST + ' TMR from your balance</button></div>'
                     : '') +
                 '<button type="button" class="tsg-later" id="tsgMeterLater">Not right now</button>' +
-                otherSimsNote() +
                 '</div>';
             document.body.appendChild(overlay);
             modalEl = overlay;
@@ -885,6 +884,9 @@
                opens Stripe checkout straight away (Stripe shows $0 today and the date the
                $49.99 starts). If the account has used its trial, the button no longer
                promises free days and just opens the Pro page. */
+            /* METER_HONEST_CTA_20261215: never silently hijack "Explore TMR Pro" into Stripe Checkout.
+               When the account is eligible for the free trial, update the button label truthfully so the
+               visitor knows clicking opens the trial checkout, and preserve return_to so they return here. */
             var trialOk = false;
             var proBtn = qs('tsgMeterPro');
             try {
@@ -892,16 +894,20 @@
                     var days = me && me.trial ? Number(me.trial.days) || 0 : 0;
                     if (me && me.subscription) days = 0;
                     trialOk = days > 0 && !!me.checkout_open;
-                    if (!trialOk && proBtn) {
-                        proBtn.textContent = 'Explore TMR Pro';
-                        var note = qs('tsgMeterProNote');
-                        if (note) note.textContent = 'Run the rest of the slate, check pending Watchdog picks and research past matchups with BetLegend Pro. $49.99/month. Cancel anytime.';
+                    var note = qs('tsgMeterProNote');
+                    if (trialOk && proBtn) {
+                        proBtn.textContent = 'Start ' + days + '-day free trial';
+                        if (note) note.textContent = days + ' days free on monthly, then $49.99/month. Review everything on Stripe before confirming. Cancel anytime.';
+                    } else if (proBtn) {
+                        proBtn.textContent = 'See TMR Pro plans';
+                        if (note) note.textContent = 'Run the rest of the slate, check pending Watchdog picks and research past matchups with BetLegend Pro. $49.99/month or $500/year. Cancel anytime.';
                     }
                 }, function () { });
             } catch (e) { }
             proBtn.addEventListener('click', function () {
                 track('simulator_pro_clicked', { simulator: meterKey(), direct_trial: trialOk ? 'yes' : 'no' });
-                if (trialOk) { try { localStorage.setItem('tmr_pro_intent', JSON.stringify({ plan: 'monthly', at: Date.now() })); } catch (e) { } }
+                try { sessionStorage.setItem('tmr_pro_return_to', location.pathname + location.search); } catch (e) { }
+                if (trialOk) { try { localStorage.setItem('tmr_pro_intent', JSON.stringify({ plan: 'monthly', return_to: location.pathname + location.search, at: Date.now() })); } catch (e) { } }
                 finish(false, null);
             });
             qs('tsgMeterClose').addEventListener('click', function () { finish(false, 'close_button'); });

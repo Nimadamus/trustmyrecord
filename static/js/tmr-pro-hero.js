@@ -32,6 +32,8 @@
     var src = d.sources || [];
     var vals = {
       accounts: d.accounts != null ? d.accounts : src.reduce(function (a, s) { return a + (s.accounts || 0); }, 0),
+      accounts_monitored: d.accounts_monitored != null ? d.accounts_monitored : src.reduce(function (a, s) { return a + (s.accounts_monitored || 0); }, 0),
+      with_record: d.with_record != null ? d.with_record : src.reduce(function (a, s) { return a + (s.with_record || 0); }, 0),
       graded_picks: d.graded_picks != null ? d.graded_picks : src.reduce(function (a, s) { return a + (s.graded_picks || 0); }, 0),
       pending_picks: d.pending_picks != null ? d.pending_picks : src.reduce(function (a, s) { return a + (s.pending_picks || 0); }, 0),
       platforms: d.platforms != null ? d.platforms : src.length

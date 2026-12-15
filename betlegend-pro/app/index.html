@@ -949,9 +949,9 @@
     var SUBMIT_BLOCKED_REASON = '';
 
     function costLabel() {
-        if (ACCESS.entitled) return '· Included';
-        if (COST.freeAvailable) return "· Today's free report";
-        return '· ' + COST.cost + ' TMR Coin';
+        if (ACCESS.entitled) return 'Included';
+        if (COST.freeAvailable) return "Today's free report";
+        return COST.cost + ' TMR Coin';
     }
     function paintCosts() {
         $$('[data-cost]').forEach(function (el) { el.textContent = costLabel(); });
@@ -5026,7 +5026,7 @@
     var searchKey=function(s){return s.normalize('NFD').replace(/[̀-ͯ.]/g,'').toLowerCase().trim();};
     function logo(name){
         var src=teamMarks[name];
-        return src?'<img alt="" loading="lazy" width="26" height="26" src="'+esc(src)+'">':'';
+        return src?'<img alt="" loading="lazy" width="26" height="26" src="'+esc(src)+'" onerror="this.style.display=\'none\'">':'';
     }
     function showTeam(btn,sel){
         var text=sel.value||(sel.disabled&&sel.options.length?sel.options[0].text:'Search teams…');
@@ -5292,7 +5292,7 @@
     });
 })();
 </script>
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.098e98f16e32.js"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.ffc7b8c6a18d.js"></script>
     <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>
 </body>
 </html>

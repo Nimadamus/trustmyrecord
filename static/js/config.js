@@ -58,16 +58,7 @@ if (typeof module !== 'undefined' && module.exports) {
     module.exports = CONFIG;
 }
 
-// JustBet MLB Contest sitewide promo modal loader (idempotent, defers itself).
-(function () {
-    if (typeof document === 'undefined') return;
-    if (document.querySelector('script[data-contest-promo-modal]')) return;
-    var s = document.createElement('script');
-    s.src = '/static/js/contest-promo-modal.js?v=5f439ce6c10e';
-    s.defer = true;
-    s.setAttribute('data-contest-promo-modal', '1');
-    (document.head || document.documentElement).appendChild(s);
-})();
+// CONTEST_PROMO_RETIRED_20261215: retired JustBet MLB Contest modal loader removed.
 
 // Official community-account badge loader (TMR Polls / TMR Trivia). Idempotent.
 (function () {

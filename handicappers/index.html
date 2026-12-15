@@ -927,12 +927,10 @@
         <header class="hm-header hx-hero" aria-label="Directory header">
             <div class="hx-stage">
                 <div class="hx-cast hx-cast--l" aria-hidden="true">
-                    <img class="hx-p hx-p--front" src="/static/img/players/curry.webp?v=1" alt="" width="600" height="436" decoding="async">
-                    <img class="hx-p hx-p--back" src="/static/img/players/mahomes.webp?v=1" alt="" width="600" height="436" decoding="async">
+                    <svg class="hx-p hx-p--front" viewBox="0 0 360 260" fill="none" aria-hidden="true" style="opacity:.42;filter:none"><defs><linearGradient id="tmrVecL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity=".42"/><stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/></linearGradient></defs><path d="M18 214 L82 172 L142 186 L216 112 L286 126 L346 46" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/><path d="M18 214 L82 172 L142 186 L216 112 L286 126 L346 46 L346 248 L18 248 Z" fill="url(#tmrVecL)"/><g stroke="#64748b" stroke-opacity=".22" stroke-width="1"><line x1="18" y1="68" x2="346" y2="68"/><line x1="18" y1="128" x2="346" y2="128"/><line x1="18" y1="188" x2="346" y2="188"/></g><circle cx="216" cy="112" r="4.5" fill="#f6c23e"/><circle cx="346" cy="46" r="5" fill="#34d399"/></svg>
                 </div>
                 <div class="hx-cast hx-cast--r" aria-hidden="true">
-                    <img class="hx-p hx-p--front" src="/static/img/players/ohtani.webp?v=1" alt="" width="600" height="436" decoding="async">
-                    <img class="hx-p hx-p--back" src="/static/img/players/mcdavid.webp?v=1" alt="" width="600" height="436" decoding="async">
+                    <svg class="hx-p hx-p--front" viewBox="0 0 360 260" fill="none" aria-hidden="true" style="opacity:.42;filter:none"><defs><linearGradient id="tmrVecR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f6c23e" stop-opacity=".35"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></linearGradient></defs><rect x="34" y="148" width="28" height="92" rx="4" fill="url(#tmrVecR)" stroke="#38bdf8" stroke-opacity=".35"/><rect x="82" y="114" width="28" height="126" rx="4" fill="url(#tmrVecR)" stroke="#38bdf8" stroke-opacity=".4"/><rect x="130" y="132" width="28" height="108" rx="4" fill="url(#tmrVecR)" stroke="#38bdf8" stroke-opacity=".35"/><rect x="178" y="84" width="28" height="156" rx="4" fill="url(#tmrVecR)" stroke="#f6c23e" stroke-opacity=".5"/><rect x="226" y="64" width="28" height="176" rx="4" fill="url(#tmrVecR)" stroke="#34d399" stroke-opacity=".55"/><rect x="274" y="102" width="28" height="138" rx="4" fill="url(#tmrVecR)" stroke="#38bdf8" stroke-opacity=".4"/></svg>
                 </div>
                 <div class="hx-title">
                     <img class="hx-laurel hx-laurel--l" src="/static/img/handicappers/laurel.svg?v=1" alt="" width="92" height="136">
@@ -965,10 +963,11 @@
                     <span>Verified</span>
                     <small>25+ graded picks</small>
                 </div>
-                <div class="hm-metric" title="Members who locked a pick in the last 7 days.">
-                    <strong id="hmActiveWeek" class="hm-stat-loading" aria-busy="true">…</strong>
-                    <span>Active This Week</span>
-                    <small>Pick in last 7 days</small>
+                <div class="hm-metric" title="Every pick is timestamped before game start and auto-graded against official final scores.">
+                    <strong>100%</strong>
+                    <span>Pre-Game Locked</span>
+                    <small>No edits or deletions</small>
+                    <strong id="hmActiveWeek" hidden>…</strong>
                 </div>
                 <div class="hm-metric" title="Graded picks (won, lost, or push) across all members. Pending picks are not included until graded.">
                     <strong id="hmTotalPicks" class="hm-stat-loading" aria-busy="true">…</strong>
@@ -2333,7 +2332,7 @@
             return '<div class="hm-feat-card" data-profile-href="' + href + '" data-user-id="' + escapeHtml(String(member.id != null ? member.id : member.username)) + '" role="link" tabindex="0" aria-label="View ' + escapeHtml(member.username) + ' profile">' +
                 '<div class="hm-feat-cat">' + escapeHtml(opts.category) + info + '</div>' +
                 '<div class="hm-feat-user">' +
-                    '<img class="hm-feat-avatar" src="' + escapeHtml(member.avatar) + '" alt="' + escapeHtml(member.displayName) + ' avatar">' +
+                    '<img class="hm-feat-avatar" src="' + escapeHtml(member.avatar) + '" alt="' + escapeHtml(member.displayName) + ' avatar" onerror="this.onerror=null;this.src=&#39;/static/media/TMR-avatar-256.jpg&#39;">' +
                     '<div class="hm-feat-id"><a href="' + href + '">' + escapeHtml(member.displayName) + '</a><span>@' + escapeHtml(member.username) + '</span></div>' +
                     followBtn +
                 '</div>' +
@@ -2981,7 +2980,7 @@
             return '<div class="hm-row hm-member-row" data-username="' + escapeHtml(member.username) + '" data-profile-href="' + profileHref + '" data-official-rank="' + (official.rank ? '#' + official.rank : 'NR') + '" title="' + escapeHtml(official.status) + '" role="link" tabindex="0" aria-label="' + escapeHtml(profileLabel + ', ' + official.status) + '">' +
                 '<div class="hm-user">' +
                     '<a class="hm-avatar-link" href="' + profileHref + '" aria-label="' + escapeHtml(profileLabel) + '" title="' + escapeHtml(profileLabel) + '">' +
-                        '<img class="hm-avatar" src="' + escapeHtml(member.avatar) + '" alt="' + escapeHtml(member.displayName) + ' avatar" onerror="this.onerror=null;this.src=&#39;https://trustmyrecord.com/static/media/TMR-avatar-256.jpg&#39;">' +
+                        '<img class="hm-avatar" src="' + escapeHtml(member.avatar) + '" alt="' + escapeHtml(member.displayName) + ' avatar" onerror="this.onerror=null;this.src=&#39;/static/media/TMR-avatar-256.jpg&#39;">' +
                     '</a>' +
                     '<div class="hm-name"><a class="hm-profile-name" href="' + profileHref + '" aria-label="' + escapeHtml(profileLabel) + '" title="' + escapeHtml(profileLabel) + '"><strong data-tmr-username="' + escapeHtml(member.username) + '">' + escapeHtml(member.displayName) + '</strong></a><span>@' + escapeHtml(member.username) + '</span>' + badgeHtml + '</div>' +
                 '</div>' +
@@ -3524,7 +3523,7 @@
     })();
     </script>
 <script defer src="/static/js/tmr-drill.js?v=7f4a18e59d84"></script>
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.098e98f16e32.js"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.ffc7b8c6a18d.js"></script>
     <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>
 <style id="select-visible-fix-20260913">
 /* SELECT_VISIBLE_20260913: light text on a native dropdown. Safari can paint its own light

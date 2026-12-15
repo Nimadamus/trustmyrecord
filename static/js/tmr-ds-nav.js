@@ -232,6 +232,7 @@
     ['/pending-picks/', 'Pending Picks'],
     /* Added 2026-09-15. Records of handicappers who post picks publicly on
        forums and X, monitored and graded by TMR. */
+    ['/web-watchdog/', 'Handicapper Watchdog'],
     ['/around-the-web/', 'Handicappers Around the Web'],
     ['/leaderboards/', 'Leaderboards'],
     /* ONE marketplace entry, not three. 'Buy Picks' + 'Picks for TMR' as
@@ -318,7 +319,9 @@
        must be reachable from the menu). It left Tools on 2026-08-27 and was
        then only in the footer, so no dropdown led to /tmr-coin/. It sits here
        because the coin is the community's economy. */
-    ['/tmr-coin/', 'TMR Coin']
+    ['/tmr-coin/', 'TMR Coin'],
+    ['@sub', 'Compete & Contests', COMPETE],
+    ['@sub', 'Online Gaming', SPORTS_GAMING]
   ];
   /* TMR Coin was in this list from 2026-08-10 until 2026-08-27, when it was
      removed: Tools is for the analytical products (simulators, Trend Spotter,
@@ -328,28 +331,13 @@
      other entry points (footer Platform column, sitewide nav). */
   var TOOLS = [
     ['/tools/', 'Tools Hub'],
-    /* The four game simulators used to sit here as four separate rows. They were
-       collapsed into one entry on 2026-08-27: the suite keeps growing, and a Tools
-       menu that grows a row per sport stops being a menu. /sports-simulators/ is
-       the hub that carries all four (and whatever comes next) with a card each, so
-       the menu stays one line while every simulator keeps its own indexed page at
-       its own unchanged URL. Nothing left the site - only the dropdown. */
     ['/sports-simulators/', 'Sports Simulators'],
+    ['/web-watchdog/', 'Handicapper Watchdog'],
+    ['/consensus/', 'Consensus Ledger'],
     ['/trendspotter/', 'Trend Spotter'],
     ['/betlegend-pro/', 'BetLegend Pro'],
-    /* TMR Pro joined this menu on 2026-09-29 (Nima: Pro must be discoverable
-       from the menus). It bundles BetLegend Pro, so it sits right after it. */
-    ['/premium/', 'TMR Pro'],
-    /* Model Builder rejoined this menu on 2026-09-08. /model-builder/ has been
-       live throughout, but it was only reachable from the Tools Hub grid and
-       the RESOURCES rail, so it was absent from the Tools dropdown on every
-       page. It is one of the analytical products, so it belongs in the shared
-       TOOLS list every page renders from. Nothing else moved. */
-    ['/model-builder/', 'Model Builder']
-    /* 'MLB Matchups Today' and 'Handicapping Hub' left this menu on 2026-09-02.
-       Both already sit in SPORTSBOOK, and one destination in two dropdowns
-       taught members there were two different things. Tools is the four
-       products above; the handicapping pages are reached from Sportsbook. */
+    ['/model-builder/', 'Model Builder'],
+    ['/premium/', 'TMR Pro']
   ];
 
   /* CACHE NOTE 2026-09-08: the previous build of this file was requested at the
@@ -572,13 +560,12 @@
           '<div class="ds-mainnav">' +
             todayLink() +
             /* 'Picks Board', not 'Sportsbook' (2026-09-13): TrustMyRecord takes no wagers, and the
-               old label implied it did. data-menu keeps the 'sportsbook' key the stylesheets target. */
-            menu('Picks Board', SPORTSBOOK, ['/handicapping/'], true, 'sportsbook') +
+               old label implied it did. Keep visible on /sportsbook/ (NAV_CONSISTENCY_20261215) so
+               Featured Matchups and Handicapping Hub stay reachable from the board itself. */
+            menu('Picks Board', SPORTSBOOK, ['/handicapping/'], false, 'sportsbook') +
             menu('Handicappers', HANDICAPPERS) +
-            menu('Online Gaming', SPORTS_GAMING, SPORTS_GAMING_ALSO) +
-            menu('Compete', COMPETE) +
-            menu('Community', COMMUNITY) +
             menu('Tools', TOOLS, TOOLS_ALSO) +
+            menu('Community', COMMUNITY, SPORTS_GAMING_ALSO) +
             proLink() +
           '</div>' +
           '<div class="ds-nav-right">' + initialNavRight() + '</div>' +
@@ -995,7 +982,7 @@
      is). Live Handicapper Watchdog counts on the Picks Board, homepage, Around the Web
      and leaderboards, the one-a-day free reveal, GA4 on pages that lacked it, and funnel
      source tracking. Adds page elements after load only; no URL or metadata change. */
-  loadChain(['/static/js/tmr-pro-funnel.0b82d8a2775f.js']);
+  loadChain(['/static/js/tmr-pro-funnel.ed69a779ef90.js']);
 
   // ACCOUNT_SETTINGS_20261115: Light appearance contrast guard. A coloured
   // fill (active tab, primary button) keeps its hue in light mode; where a page

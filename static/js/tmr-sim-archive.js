@@ -512,9 +512,10 @@
         sport: sport, limit: limit, before: before,
         matchup: o.matchup, team: o.team, scope: o.scope,
       }).then(function (data) {
+        var runs = (data && Array.isArray(data.runs)) ? data.runs : [];
         if (first) {
           clear(p.body);
-          if (!data.runs.length) {
+          if (!runs.length) {
             empty(p.body, 'No simulations yet',
               'Run the simulator and the result will appear here within a few seconds.',
               sport ? { label: 'Open the simulator', href: simulatorPathFor(sport) } : null);
@@ -522,8 +523,8 @@
           }
           p.body.appendChild(list);
         }
-        draw(data.runs, false);
-        cursor = data.next_cursor;
+        draw(runs, false);
+        cursor = data ? data.next_cursor : null;
         if (first && o.paginate !== false) {
           var more = el('button', 'sa-more', 'Load more simulations');
           more.type = 'button';
@@ -546,7 +547,7 @@
       });
     }
 
-    var out = load(null).catch(function (e) { errorState(p.body); throw e; });
+    var out = load(null).catch(function () { errorState(p.body); return null; });
 
     // Live refresh. Only while the tab is visible, so a backgrounded page costs
     // nothing, and only the newest page - never a re-fetch of everything.
@@ -554,7 +555,7 @@
       var timer = window.setInterval(function () {
         if (document.hidden) return;
         api('/recent', { sport: sport, limit: limit, matchup: o.matchup, team: o.team, scope: o.scope })
-          .then(function (data) { draw(data.runs, true); })
+          .then(function (data) { var runs = (data && Array.isArray(data.runs)) ? data.runs : []; if (runs.length) draw(runs, true); })
           .catch(function () { /* the feed simply does not move this tick */ });
       }, Math.max(15000, o.live));
       window.addEventListener('pagehide', function () { window.clearInterval(timer); });
@@ -588,8 +589,9 @@
       skeleton(p.body, 5);
       return api('/leaders', { sport: sport, window: w, limit: o.limit || 10, team: o.team })
         .then(function (data) {
+          var leaders = (data && Array.isArray(data.leaders)) ? data.leaders : [];
           clear(p.body);
-          if (!data.leaders.length) {
+          if (!leaders.length) {
             empty(p.body, 'Nothing simulated in this window yet',
               w === 'today'
                 ? 'Today’s board fills up as visitors run simulations. Try the all-time tab.'
@@ -597,14 +599,14 @@
             return data;
           }
           var list = el('ul', 'sa-list');
-          data.leaders.forEach(function (item, i) {
+          leaders.forEach(function (item, i) {
             var li = el('li', null);
             li.appendChild(rankRow(item, sport, i));
             list.appendChild(li);
           });
           p.body.appendChild(list);
           return data;
-        }).catch(function (e) { errorState(p.body); throw e; });
+        }).catch(function () { errorState(p.body); return null; });
     }
 
     windows.forEach(function (w) {

@@ -342,6 +342,29 @@
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
     <link rel="stylesheet" href="/static/css/tmr-ds.d4d41a955166.css">
 <link rel="stylesheet" href="/static/css/tmr-ds-header.bc2311f6625e.css">
+<style id="tmrRegPurchaseFlowCss">
+/* PURCHASE_CONTINUITY_20261215: keep selected plan, login shortcut, and first input above the fold on desktop & mobile. */
+body.is-pro-checkout-reg .shell { align-items: start; max-width: 560px; grid-template-columns: 1fr; padding-top: 14px; padding-bottom: 28px; }
+body.is-pro-checkout-reg .side { display: none !important; }
+body.is-pro-checkout-reg .content { padding: 20px 24px; }
+.pro-reg-card { margin: 0 0 14px; padding: 13px 16px; border-radius: 14px; border: 1px solid rgba(245, 200, 76, 0.42); background: linear-gradient(135deg, rgba(16, 30, 56, 0.94), rgba(24, 38, 66, 0.9)); }
+.pro-reg-k { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #f5c84c; margin-bottom: 4px; }
+.pro-reg-plan { font-size: 16.5px; font-weight: 800; color: #ffffff; margin: 0 0 4px; }
+.pro-reg-sub { font-size: 13px; line-height: 1.45; color: #c7d6ea; margin: 0; }
+.pro-reg-login { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: 700; color: #54e6ff; text-decoration: none; }
+.pro-reg-login:hover { text-decoration: underline; }
+.reg-integrity-note { margin-bottom: 16px; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(127, 184, 255, 0.24); background: rgba(15, 29, 52, 0.55); font-size: 12.5px; line-height: 1.5; color: #b8c9de; }
+.reg-integrity-note strong { color: #eef5ff; }
+.reg-integrity-note a { color: #54e6ff; font-weight: 700; }
+body.is-pro-checkout-reg #heardAboutWrap { display: none; }
+body.is-pro-checkout-reg h1 { font-size: clamp(1.45rem, 3vw, 1.85rem); margin-bottom: 6px; }
+body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
+@media (max-width: 760px) {
+  .shell { padding-top: 10px !important; }
+  .side { order: 2; padding: 18px !important; }
+  .content { order: 1; padding: 18px 16px !important; }
+}
+</style>
 </head>
 <body class="tmr-theme-a tmr-ds-shell">
     <div class="shell">
@@ -358,12 +381,14 @@
             </div>
         </aside>
         <div class="content">
-            <div style="margin:0 0 18px;padding:13px 16px;border-radius:14px;border:1px solid rgba(212,167,44,0.45);background:linear-gradient(135deg,rgba(58,46,7,0.55),rgba(92,71,8,0.45));">
-                <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#ffd966;margin-bottom:4px;">&#9733; Founding Member</div>
-                <div style="font-size:13.5px;line-height:1.55;color:#f3e7c0;">Be one of the first fans on TrustMyRecord. Claim your username and lock a permanent profile and Founding Member badge before launch.</div>
+            <div class="pro-reg-card" id="proRegSummary" hidden>
+                <div class="pro-reg-k">Continue to TMR Pro</div>
+                <div class="pro-reg-plan" id="proRegPlanLine">TMR Pro &middot; $49.99/month</div>
+                <p class="pro-reg-sub" id="proRegSubLine">Create your account to save your research. You will review the exact charge on Stripe next.</p>
+                <a class="pro-reg-login" id="proRegLoginTop" href="/login/">Already a member? Sign in &rarr;</a>
             </div>
-            <h1>Create Your <span class="accent">Sports Profile</span></h1>
-            <p class="sub">Username, email and password. That is all it takes. Your teams, headline and photo can wait until after your first pick.</p>
+            <h1 id="regHeading">Create Your <span class="accent">Free Account</span></h1>
+            <p class="sub" id="regSub">Username, email, and password. Build a permanent verified record and unlock daily research tools.</p>
 
             <form id="direct-register-form">
                 <div class="field">
@@ -383,7 +408,7 @@
                     <label for="confirmValue">Confirm Password</label>
                     <input id="confirmValue" type="password" autocomplete="new-password" required>
                 </div>
-                <div class="field">
+                <div class="field" id="heardAboutWrap">
                     <label for="heardAboutValue">How did you hear about us? <span style="text-transform:none;letter-spacing:0;font-weight:600;opacity:.7">(optional)</span></label>
                     <select id="heardAboutValue">
                         <option value="">Choose one</option>
@@ -397,9 +422,8 @@
                     </select>
                 </div>
 
-                <div class="field" style="margin-bottom:18px;padding:13px 15px;border-radius:14px;border:1px solid rgba(255,143,143,0.35);background:rgba(255,107,107,0.08);">
-                    <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#ffd5d5;margin-bottom:5px;">Account Integrity Rule</div>
-                    <div style="font-size:13px;line-height:1.55;color:var(--muted);">TrustMyRecord allows only <strong style="color:var(--text);">one account per person and one account per household</strong>. No exceptions. In order to preserve the integrity of the stats on this site, we have implemented IP blocking protocols to ensure only one account per household. Duplicate accounts will be deleted. Confirmed duplicate or related household accounts are deleted, removed from contests, permanently banned, and voided from leaderboards, prizes, verified records, and contest results. <a href="/rules/" style="color:var(--cyan);font-weight:700;" target="_blank" rel="noopener">Read the Platform Rules</a>.</div>
+                <div class="reg-integrity-note">
+                    <strong>One account per person &amp; household:</strong> To keep verified records and leaderboards fair, TrustMyRecord enforces one account per person and household. Need help for a shared household? Contact <a href="/contact/">support</a> or read the <a href="/rules/" target="_blank" rel="noopener">Platform Rules</a>.
                 </div>
 
                 <!--
@@ -523,9 +547,48 @@
                that page. Same guard as the ?return= redirect below. */
             (function () {
                 try {
-                    var r = new URLSearchParams(location.search).get('return');
-                    if (!r || !/^\/(?!\/)/.test(r) || r.indexOf('://') !== -1 || /[\\\x00-\x1f]/.test(r)) return;
-                    document.getElementById('registerToLogin').setAttribute('href', '/login/?next=' + encodeURIComponent(r.split('#')[0]));
+                    var sp = new URLSearchParams(location.search);
+                    var r = sp.get('return');
+                    var safeRet = (r && /^\/(?!\/)/.test(r) && r.indexOf('://') === -1 && !/[\\\x00-\x1f]/.test(r)) ? r : '';
+                    if (safeRet) {
+                        var loginHref = '/login/?next=' + encodeURIComponent(safeRet.split('#')[0]);
+                        document.getElementById('registerToLogin').setAttribute('href', loginHref);
+                        var topLogin = document.getElementById('proRegLoginTop');
+                        if (topLogin) topLogin.setAttribute('href', loginHref);
+                    }
+                    /* PURCHASE_CONTINUITY_20261215: keep selected Pro plan and first input above the fold. */
+                    var intent = null;
+                    try { intent = JSON.parse(localStorage.getItem('tmr_pro_intent') || 'null'); } catch (e) { }
+                    var planParam = sp.get('plan') || (intent && intent.plan) || '';
+                    var isProFlow = /^\/(premium|pro)\b/i.test(safeRet) || !!planParam;
+                    if (isProFlow) {
+                        document.body.classList.add('is-pro-checkout-reg');
+                        var card = document.getElementById('proRegSummary');
+                        var planLine = document.getElementById('proRegPlanLine');
+                        var subLine = document.getElementById('proRegSubLine');
+                        var h1 = document.getElementById('regHeading');
+                        var sub = document.getElementById('regSub');
+                        var btn = document.getElementById('submitBtn');
+                        if (card) card.hidden = false;
+                        var isAnnual = planParam === 'annual' || planParam === 'yearly';
+                        if (planLine) planLine.textContent = isAnnual
+                            ? 'TMR Pro Annual · $500/year ($41.67/mo · Save $99.88)'
+                            : 'TMR Pro Monthly · $49.99/month · Renews monthly until canceled';
+                        if (h1) h1.innerHTML = 'Create Account to <span class="accent">Continue</span>';
+                        if (sub) sub.textContent = 'Username, email, and password — then confirm your subscription on Stripe.';
+                        if (btn) btn.textContent = 'CONTINUE TO SECURE CHECKOUT';
+                        if (!isAnnual) {
+                            fetch('https://api.trustmyrecord.com/api/premium/checkout-status', { cache: 'no-store' })
+                                .then(function (res) { return res.ok ? res.json() : null; })
+                                .then(function (st) {
+                                    var td = st && Number(st.pro_monthly_trial_days) || 0;
+                                    if (td > 0 && planLine) {
+                                        planLine.textContent = 'TMR Pro Monthly · ' + td + '-day free trial, then $49.99/month';
+                                        if (subLine) subLine.textContent = 'Create your account to start your ' + td + '-day free trial. You will review everything on Stripe before confirming.';
+                                    }
+                                }).catch(function () { });
+                        }
+                    }
                 } catch (e) { }
             })();
             </script>
@@ -968,7 +1031,7 @@
         })();
     </script>
 <script src="/static/js/analytics.js?v=471dc3fea1e5"></script>
-<script src="/static/js/tmr-ds-nav.098e98f16e32.js"></script>
+<script src="/static/js/tmr-ds-nav.ffc7b8c6a18d.js"></script>
     <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>
 </body>
 </html>

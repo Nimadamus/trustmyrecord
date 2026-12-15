@@ -143,6 +143,7 @@
     '.tmr-lc-send { border: 0; border-radius: 10px; padding: 0 16px; background: var(--lc-accent); color: #06210f; font-weight: 700; cursor: pointer; }',
     '.tmr-lc-send[disabled] { opacity: .5; cursor: default; }',
     '.tmr-lc-note { padding: 0 16px 10px; font-size: 12px; color: var(--lc-muted); }',
+    '@media (max-width: 640px) { body { padding-bottom: 72px; } }',
     '@media (max-width: 480px) { .tmr-lc-launcher.is-wide .tmr-lc-label { max-width: 0; opacity: 0; margin: 0; } .tmr-lc { right: 12px; bottom: 12px; } .tmr-lc-panel { height: calc(100vh - 96px); } }',
   ].join('\n');
 

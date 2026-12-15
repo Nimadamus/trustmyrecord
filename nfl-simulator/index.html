@@ -2371,6 +2371,15 @@ function installSimGate(){
     const r=_renderResult(out,d);
     try{
       if(d&&!d.unavailable){
+        /* SIM_MARKET_DISCLOSURE_20261215: disclose market-anchored NFL runs right above the scoreboard. */
+        const ma=d.projection&&d.projection.market_anchor;
+        if(ma&&out&&!out.querySelector('.nfl-market-basis-bar')){
+          const bar=document.createElement('div');
+          bar.className='nfl-market-basis-bar';
+          bar.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(15,34,64,0.85);border:1px solid rgba(90,169,255,0.32);font-size:13px;line-height:1.45;color:#dbe9fa;';
+          bar.innerHTML='<strong style="color:#54e6ff;font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;">Market-based simulation</strong><span>Starting win probability and total are anchored to the sportsbook’s no-vig line. Use injury, weather and venue what-ifs below to explore scenario shifts.</span>';
+          out.insertBefore(bar,out.firstChild);
+        }
         simDone++;
         window.TMRSimGate.markCompleted({simulation_type:'nfl_game',simulations:d.meta&&d.meta.simulations});
         simAutoSave(d);
@@ -2958,7 +2967,7 @@ function nflUpgradeRender(out,d,ctx){
    auto-resume never fires against empty selectors. */
 boot().then(installSimGate,installSimGate);
 </script>
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=a7f115cf460a"></script><script src="/static/js/tmr-ds-nav.098e98f16e32.js"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=a7f115cf460a"></script><script src="/static/js/tmr-ds-nav.ffc7b8c6a18d.js"></script>
   <script defer src="/static/js/sim-board-match.js?v=ff17b76659d9"></script>
   <script defer src="/static/js/tmr-nfl-game.js?v=20529215367b"></script><script defer src="/static/js/tmr-sim-bettor.js?v=57446479f8f2"></script>
   <script defer src="/static/js/pick-progress-nudge.js?v=d83b51180b6b"></script>

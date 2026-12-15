@@ -10489,6 +10489,14 @@
     <link rel="stylesheet" href="/static/css/sportsbook-v2.css?v=22f9fa5241c2">
     <script src="/static/js/sportsbook-v2.js?v=c58bd91331c6"></script>
 <script src="/static/js/tmr-market-labels.js?v=ff3f8e526592"></script>
+<style id="tmrSbCompactFoldCss">
+/* SPORTSBOOK_ABOVE_FOLD_20261215: tighten stacked top chrome so real games are visible immediately on desktop & mobile. */
+.sb-hero-edge, .sbn-hero-banner, .sportsbook-hero-banner { padding-top: 8px !important; padding-bottom: 8px !important; min-height: 0 !important; }
+.sb-guest-banner, .sbn-guest-strip, #guestNoticeBanner { padding-top: 6px !important; padding-bottom: 6px !important; margin-bottom: 6px !important; font-size: 12.5px !important; }
+.tpf-cap-sb { padding: 8px 12px !important; margin: 6px 0 8px !important; }
+.pending-picks-compact-link { margin: 4px 0 !important; }
+body { padding-bottom: 68px; }
+</style>
 </head>
 <body class="tmr-site-shell tmr-ds-shell tmr-ds--dark" data-tmr-route="sportsbook" data-tmr-test-route="sportsbook">
     <script>
@@ -35461,7 +35469,7 @@ document.addEventListener('DOMContentLoaded', function() {
      window.TMR.setSport the visible tab calls. An explicit choice always wins.
      Kill: window.SB_DEFAULT_BOARD_FLAGS = { enabled: false }. -->
 <script defer src="/static/js/sportsbook-default-board.js?v=6e63a58189da"></script>
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.098e98f16e32.js"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.ffc7b8c6a18d.js"></script>
 
 
 <script>

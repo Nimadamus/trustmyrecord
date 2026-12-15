@@ -390,7 +390,8 @@
       a.href = '?away=' + encodeURIComponent((g.away.abbr || g.away.key || '').toLowerCase()) + '&home=' + encodeURIComponent((g.home.abbr || g.home.key || '').toLowerCase());
       tr.firstChild.textContent = ''; tr.firstChild.appendChild(a);
       if (g.locked) {
-        var lk = el('a', 'tb-lock', 'Unlock with TMR Pro'); lk.href = '/premium/?entry=sim_board';
+        var retQ = encodeURIComponent(global.location.pathname + global.location.search);
+        var lk = el('a', 'tb-lock', 'Unlock with TMR Pro'); lk.href = '/premium/?entry=sim_board&return_to=' + retQ;
         var cell = tr.children[5]; cell.textContent = ''; cell.className = 'tb-lockcell'; cell.appendChild(lk);
         cell.setAttribute('colspan', '3'); if (tr.children[7]) tr.removeChild(tr.children[7]); if (tr.children[6]) tr.removeChild(tr.children[6]);
       }
@@ -421,7 +422,8 @@
         row('Moneyline', H + ' ' + am(ml.book_home_price));
         row('Spread', sp.home_line != null ? H + ' ' + line(sp.home_line) : '–');
         row('Total', t.line != null ? String(t.line) : '–');
-        var lk = el('a', 'tb-lock', 'Unlock the sim read with TMR Pro'); lk.href = '/premium/?entry=sim_board';
+        var retQ = encodeURIComponent(global.location.pathname + global.location.search);
+        var lk = el('a', 'tb-lock', 'Unlock the sim read with TMR Pro'); lk.href = '/premium/?entry=sim_board&return_to=' + retQ;
         var lr = el('div', 'tb-grow tb-glock'); lr.appendChild(lk); c.appendChild(lr);
       } else {
         row('Moneyline', H + ' ' + am(ml.book_home_price) + (ml.book_novig_home_prob != null ? ' · ' + pct(ml.book_novig_home_prob) : ''),
@@ -434,12 +436,16 @@
       cards.appendChild(c);
     });
     box.appendChild(cards);
+    var gamesList = (data && data.games) || [];
+    var lockedCount = gamesList.filter(function (g) { return !!g.locked; }).length;
     var notes = 'Book is the sportsbook’s own chance with the vig removed.';
-    if (data.games.some(function (g) { return !g.locked && g.betting.moneyline && g.betting.moneyline.basis === 'market'; })) {
+    if (gamesList.some(function (g) { return !g.locked && g.betting && g.betting.moneyline && g.betting.moneyline.basis === 'market'; })) {
       notes += ' The simulation starts from the no-vig moneyline for market-based forecasts. Small differences can come from random variation.';
     }
-    if ((data.games || []).some(function (g) { return g.betting && g.betting.total && g.betting.total.basis === 'model'; })) notes += ' * Total is the simulator’s own (not anchored to the book).';
-    if (!data.pro && data.free_games) notes += ' The first ' + data.free_games + ' games are open to everyone; TMR Pro opens the full board.';
+    if (gamesList.some(function (g) { return g.betting && g.betting.total && g.betting.total.basis === 'model'; })) notes += ' * Total is the simulator’s own (not anchored to the book).';
+    if (!data.pro && data.free_games && lockedCount > 0) {
+      notes += ' The first ' + data.free_games + ' games are open to everyone; ' + lockedCount + ' more ' + (lockedCount === 1 ? 'game is' : 'games are') + ' unlocked with TMR Pro.';
+    }
     box.appendChild(el('p', 'tb-note', notes));
     return box;
   }

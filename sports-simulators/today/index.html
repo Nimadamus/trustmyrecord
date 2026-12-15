@@ -117,7 +117,7 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
     return '/' + r.sport + '-simulator/?away=' + encodeURIComponent(r.away.abbr) + '&home=' + encodeURIComponent(r.home.abbr);
   }
   function team(t, win) {
-    return '<span class="std-team' + (win ? ' win' : '') + '">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="" loading="lazy">' : '') +
+    return '<span class="std-team' + (win ? ' win' : '') + '">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
       esc(t.abbr || t.name) + ' <span class="std-pts">' + esc(t.score) + '</span></span>';
   }
   function row(r) {
@@ -251,7 +251,7 @@ html body.tmr-ds-shell{background:radial-gradient(1200px 600px at 80% -10%,rgba(
   load();
 })();
 </script>
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.098e98f16e32.js"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.ffc7b8c6a18d.js"></script>
 <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>
 <script src="/static/js/tmr-lc-yield.js?v=83f3225bf6d6"></script>
 </body>

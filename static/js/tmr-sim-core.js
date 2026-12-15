@@ -143,12 +143,12 @@
   SimApp.prototype.loadTeams = function () {
     var self = this;
     this.setState('loading', 'Loading teams');
-    if (this.nodes.games && !this.teams.length) {
+    if (this.nodes.games && !(this.teams && this.teams.length)) {
       this.nodes.games.innerHTML = '';
       this.nodes.games.appendChild(el('div', 'state', 'Loading the schedule'));
     }
     this.api('/teams').then(function (d) {
-      self.teams = d.teams || [];
+      self.teams = (d && Array.isArray(d.teams)) ? d.teams : [];
       self.teams.forEach(function (t) { self.byRef[t.ref] = t; });
       self.fillSelectors();
       self.setState('idle');
@@ -1059,6 +1059,30 @@
       box.appendChild(wrap);
     }
 
+    /* SIM_MARKET_DISCLOSURE_20261215: disclose market-based win probability directly above
+       the scoreboard so visitors never confuse market-anchored odds with an independent edge. */
+    var isMarketAnchored = !!(
+      (d && d.meta && (d.meta.market_anchor || d.meta.anchor_basis === 'market')) ||
+      (d && d.betting && d.betting.moneyline && d.betting.moneyline.basis === 'market')
+    );
+    if (isMarketAnchored) {
+      var mBar = el('div', 'sim-basis-pill');
+      mBar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(15,34,64,0.85);border:1px solid rgba(90,169,255,0.32);font-size:13px;line-height:1.45;color:#dbe9fa;';
+      var tag = el('strong', '', 'Market-based simulation');
+      tag.style.cssText = 'color:#54e6ff;font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;';
+      var rawTs = (d && d.meta && (d.meta.odds_updated_at || d.meta.market_as_of || d.meta.generated_at)) || '';
+      var tsNote = '';
+      if (rawTs && Number.isFinite(Date.parse(rawTs))) {
+        try {
+          tsNote = ' (odds as of ' + new Date(rawTs).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) + ')';
+        } catch (_) {}
+      }
+      var note = el('span', '', 'Starting win probability matches the sportsbook’s no-vig odds' + tsNote + '. Explore score ranges, alternate lines, and lineup what-ifs below — small differences between reruns reflect Monte Carlo sampling.');
+      mBar.appendChild(tag);
+      mBar.appendChild(note);
+      box.appendChild(mBar);
+    }
+
     this.cfg.render(this, d, box);
 
     // THE SAME TWO ACTIONS, ONCE.
@@ -1460,7 +1484,7 @@
     var w = one.winner ? d.matchup[one.winner] : null;
     var items = [{ k: 'Predicted winner', v: w ? (w.common || w.name) : 'Even',
       s: w && one.win ? one.win[one.winner] + '% win probability' : '' }];
-    if (one.spread) items.push({ k: 'Model spread', v: one.spread });
+    if (one.spread) items.push({ k: 'Model spread', v: one.spread, s: 'Mean margin across all simulated runs' });
     if (one.total != null) items.push({ k: 'Projected total', v: one.total, s: rangeText });
     return kpis(items.concat(extra || []));
   }
