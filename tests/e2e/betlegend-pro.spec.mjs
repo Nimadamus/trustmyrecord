@@ -819,7 +819,7 @@ test.describe('bankroll simulator', () => {
     await page.locator('#simProb').fill('50');
     await page.locator('#simStrategy').selectOption('quarter_kelly');
     await page.locator('#simSubmit').click();
-    await expect(page.locator('#simError')).toContainText('Kelly stakes nothing');
+    await expect(page.locator('#simError')).toHaveText('The Kelly stake is zero at this price and win rate. No simulation was submitted.');
     expect(calls.simulation).toHaveLength(0);
   });
 
