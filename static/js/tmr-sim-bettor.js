@@ -84,6 +84,9 @@
     '.tmr-bet .tb-ev-pos{color:#4ade80;font-weight:700}.tmr-bet .tb-ev-neg{color:#94a3b8;font-weight:600}' +
     '.tmr-bet .tb-kelly{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:.74rem;font-weight:700;background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.32)}' +
     '.tmr-bet .tb-kelly.pass{background:rgba(148,163,184,.1);color:#94a3b8;border-color:rgba(148,163,184,.22)}' +
+    '.tmr-bet .tb-qodds{display:inline-flex;gap:5px;align-items:center;margin-left:4px}' +
+    '.tmr-bet .tb-qodds button{padding:4px 8px;border-radius:6px;border:1px solid var(--line,#24344d);background:transparent;color:#94a3b8;font-size:.74rem;font-weight:700;cursor:pointer}' +
+    '.tmr-bet .tb-qodds button:hover,.tmr-bet .tb-qodds button.is-on{border-color:#38bdf8;color:#7dd3fc;background:rgba(56,189,248,.12)}' +
     '@media (max-width:760px){.tmr-bet .tb-grid{grid-template-columns:1fr}.tmr-bet{padding:12px}}';
 
   function injectCss() {
@@ -204,9 +207,47 @@
       if (val != null) i.value = val;
       l.appendChild(i); form.appendChild(l); return i;
     }
-    var spIn = field(H + ' spread', b.spread ? b.spread.home_line : null, '0.5');
-    var ttIn = field('Total', b.total ? b.total.line : null, '0.5');
+    function roundHalf(v) {
+      if (v == null || !isFinite(v)) return null;
+      return Math.round(v * 2) / 2;
+    }
+    /* PHASE5_20261215: if no sportsbook line is posted yet, auto-prefill with the simulator's
+       own projected spread & total (rounded to 0.5) so EV / Quarter-Kelly outputs immediately! */
+    var projHomeLine = null;
+    if (b.spread && b.spread.home_line != null) {
+      projHomeLine = b.spread.home_line;
+    } else if (p && isFinite(Number(p.home_score)) && isFinite(Number(p.away_score))) {
+      projHomeLine = roundHalf(Number(p.away_score) - Number(p.home_score));
+    } else if (p && p.score && isFinite(Number(p.score.home)) && isFinite(Number(p.score.away))) {
+      projHomeLine = roundHalf(Number(p.score.away) - Number(p.score.home));
+    } else if (p && isFinite(Number(p.margin_mean))) {
+      projHomeLine = roundHalf(-Number(p.margin_mean));
+    }
+    var projTotal = null;
+    if (b.total && b.total.line != null) {
+      projTotal = b.total.line;
+    } else if (p && isFinite(Number(p.total))) {
+      projTotal = roundHalf(Number(p.total));
+    } else if (p && isFinite(Number(p.total_mean))) {
+      projTotal = roundHalf(Number(p.total_mean));
+    } else if (p && isFinite(Number(p.home_score)) && isFinite(Number(p.away_score))) {
+      projTotal = roundHalf(Number(p.home_score) + Number(p.away_score));
+    }
+    var spIn = field(H + ' spread', projHomeLine, '0.5');
+    var ttIn = field('Total', projTotal, '0.5');
     var odIn = field('Your book odds', -110, '1');
+    var qWrap = el('span', 'tb-qodds');
+    [-110, -105, 100, 110].forEach(function (val) {
+      var qb = el('button', val === -110 ? 'is-on' : '', am(val));
+      qb.type = 'button';
+      qb.addEventListener('click', function () {
+        odIn.value = String(val);
+        qWrap.querySelectorAll('button').forEach(function (x) { x.classList.toggle('is-on', x === qb); });
+        calc();
+      });
+      qWrap.appendChild(qb);
+    });
+    form.appendChild(qWrap);
     alt.appendChild(form);
     var out = el('div', 'tb-out'); alt.appendChild(out);
     function renderEvRow(prefix, p, pushProb, bookOdds) {

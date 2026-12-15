@@ -174,6 +174,34 @@ html body.ts-page .ts-modal-panel h2{line-height:1.16;margin:0 0 var(--tsp-gap-m
           </div>
         </div>
       </div>
+      <div id="tsInstantBar" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 10px;">
+        <span style="font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#54e6ff;">Instant Check:</span>
+        <button type="button" data-ts-instant="spread" style="padding:5px 11px;border-radius:999px;border:1px solid rgba(84,230,255,.35);background:rgba(84,230,255,.10);color:#7dd3fc;font:700 12px/1 Inter,sans-serif;cursor:pointer;">Test First Matchup Spread &rarr;</button>
+        <button type="button" data-ts-instant="total" style="padding:5px 11px;border-radius:999px;border:1px solid rgba(148,163,184,.28);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">Test First Matchup Total &rarr;</button>
+        <button type="button" data-ts-instant="moneyline" style="padding:5px 11px;border-radius:999px;border:1px solid rgba(148,163,184,.28);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">Test First Matchup Moneyline &rarr;</button>
+      </div>
+      <script>
+      (function(){
+        var bar = document.getElementById('tsInstantBar');
+        if (!bar) return;
+        bar.addEventListener('click', function(e){
+          var btn = e.target.closest('button[data-ts-instant]');
+          if (!btn) return;
+          var mkt = btn.getAttribute('data-ts-instant');
+          var firstGame = document.querySelector('#matchupList button');
+          if (firstGame) firstGame.click();
+          setTimeout(function(){
+            var tab = document.querySelector('#marketTabs button[data-market="' + mkt + '"]') ||
+              Array.prototype.slice.call(document.querySelectorAll('#marketTabs button')).find(function(x){ return new RegExp(mkt, 'i').test(x.textContent); });
+            if (tab) tab.click();
+            setTimeout(function(){
+              var run = document.getElementById('runTrend');
+              if (run && !run.disabled) run.click();
+            }, 120);
+          }, 150);
+        });
+      })();
+      </script>
       <p class="ts-slate-date" id="slateDate">Loading today’s schedule…</p>
       <div class="ts-matchups" id="matchupList" role="radiogroup" aria-label="Today's matchups"><div class="ts-skeleton"><div></div><div></div></div></div>
     </section>

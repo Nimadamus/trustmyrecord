@@ -158,6 +158,11 @@ body.wd-page .tmr-lc-launcher.is-wide:not(:hover):not(:focus-visible) .tmr-lc-la
 #wd #view, #wd #lens {width:auto!important;color:#80eed0!important;background:#10303a!important;border-color:#265755!important;font-size:13px;min-height:44px;padding:0 8px}
 #wd .wd-console-bar {flex-wrap:wrap;gap:8px}
 #wd .wd-console-selects {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#wd #lens {display:none!important}
+#wd .wd-lens-pills {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+#wd .wd-lens-pills button {width:auto!important;min-width:0!important;height:auto!important;min-height:34px!important;padding:6px 12px!important;border-radius:999px!important;font-size:12px!important;font-weight:700!important;line-height:1.1!important;white-space:nowrap!important;cursor:pointer;border:1px solid rgba(148,163,184,.28)!important;background:rgba(255,255,255,.04)!important;color:#cbd5e1!important}
+#wd .wd-lens-pills button.is-on {border-color:#54e6ff!important;background:rgba(84,230,255,.16)!important;color:#fff!important}
+#wd .wd-cons-pulse {margin-top:6px;font-size:12.5px;font-weight:700;color:#6ee7b7}
 #wd .wd-rec-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
 #wd .wd-rec-head h3 {margin:0!important}
 #wd .wd-sg-badge {display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;white-space:nowrap}

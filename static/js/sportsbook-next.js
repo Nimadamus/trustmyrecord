@@ -827,6 +827,12 @@
         }
 
         function boardFailed() {
+            /* PHASE5_20261215: on automatic initial load, if the default sport's odds feed is
+               unavailable/stale, fall back to the next active in-season sport instead of dead-ending. */
+            if (fallback && fallback.length) {
+                load(fallback[0], fallback.slice(1));
+                return;
+            }
             state.loading = false;
             state.error = 'The odds feed is temporarily unavailable. Refresh to try again.';
             render();
@@ -1961,11 +1967,18 @@
         // matchup header that is already there, with the rest of the board still
         // on screen. Nothing here covers the page.
         var open = state.drawer === g.id;
+        var simPath = ({ NBA: '/nba-simulator/', NHL: '/nhl-simulator/', NFL: '/nfl-simulator/', MLB: '/mlb-simulator/' })[state.sport] || '';
+        var researchLinks = simPath
+            ? '<span class="sbn-rowtools" style="display:inline-flex;gap:8px;align-items:center;margin-left:auto;margin-right:8px;font-size:11.5px;font-weight:700;">' +
+                '<a href="' + simPath + '" style="color:#54e6ff;text-decoration:none;white-space:nowrap;" title="Run 10,000-trial simulation">Simulate \u2197</a>' +
+              '</span>'
+            : '';
         return '<article class="sbn-row sbn-row--' + cat.layout + ' sbn-cols' + ncol +
             (open ? ' is-expanded' : '') + '" data-game="' + esc(g.id) + '">' +
             '<div class="sbn-rowtop">' +
             matchHead(g, cat.layout === 'strip') +
             '<span class="sbn-rowtime">' + esc(whenText(g.when)) + '</span>' +
+            researchLinks +
             '<button type="button" class="sbn-deep' + (open ? ' is-on' : '') +
             '" data-drawer="' + esc(g.id) + '" aria-expanded="' + (open ? 'true' : 'false') +
             '" aria-controls="' + expId(g.id) + '">' +
@@ -2449,10 +2462,16 @@
         var n = state.picks.length;
         var rows = state.picks.map(function (p, i) {
             var st = stakeFor(p);
+            var oNum = Number(p.odds);
+            var beTxt = (isFinite(oNum) && (oNum <= -100 || oNum >= 100))
+                ? (' &middot; <span style="color:#54e6ff;font-weight:700;" data-sbn-be="1">BE ' +
+                    (oNum < 0 ? (Math.abs(oNum) / (Math.abs(oNum) + 100)) * 100 : (100 / (oNum + 100)) * 100).toFixed(1) + '%</span>')
+                : '';
             return '<div class="sbn-sliprow">' +
                 '<div class="sbn-slipmain"><div class="sbn-slipsel">' + esc(ouText(p.label)) + '</div>' +
                 '<div class="sbn-slipgame">' + esc(p.game) + '</div>' +
                 '<div class="sbn-slipmeta">' + esc(p.groupLabel || 'Full Game') + ' &middot; <b>' + fmtOdds(p.odds) + '</b>' +
+                beTxt +
                 (p.book ? ' &middot; ' + esc(p.book) : '') + '</div></div>' +
                 '<button type="button" class="sbn-slipx" data-remove="' + i + '" aria-label="Remove ' + esc(ouText(p.label)) + '">&times;</button>' +
                 // A11Y_20260904: the "Units" label was floating free - no `for`,

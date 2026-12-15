@@ -100,8 +100,25 @@
       loading.replaceChildren('Recent form unavailable. ',link);
     }
   }
+  function syncLensPills() {
+    const val = $('lens') ? $('lens').value : 'volume';
+    const box = $('wdLensPills');
+    if (!box) return;
+    for (const b of box.querySelectorAll('button[data-lens]')) {
+      b.disabled = false;
+      b.classList.toggle('is-on', b.getAttribute('data-lens') === val);
+    }
+  }
   $('view').onchange = () => { showRecord(); track('view_'+$('view').value); };
-  if ($('lens')) $('lens').onchange = () => { applyLens(); showRecord(); track('lens_'+$('lens').value); };
+  if ($('lens')) $('lens').onchange = () => { applyLens(); syncLensPills(); showRecord(); track('lens_'+$('lens').value); };
+  if ($('wdLensPills')) {
+    $('wdLensPills').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-lens]');
+      if (!btn || btn.disabled || !$('lens')) return;
+      $('lens').value = btn.getAttribute('data-lens');
+      applyLens(); syncLensPills(); showRecord(); track('lens_'+$('lens').value);
+    });
+  }
   function showRecord() {
     const h = examples[index];
     const sample = $('sample');
@@ -176,6 +193,7 @@
       applyLens();
       if (!examples.length) throw new Error('No preview');
       if ($('lens')) $('lens').disabled = false;
+      syncLensPills();
       showRecord();
     } catch {
       retry($('sample'),'Directory preview unavailable. Browse free records or try again.',directory);
@@ -227,7 +245,12 @@
       if (!count(d.picks) || !count(d.handicappers) || !count(d.graded_25_handicappers) ||
           d.graded_25_handicappers > d.handicappers || !Array.isArray(d.leagues)) throw new Error('Summary');
       $('pending').textContent = fmt(d.picks)+' pending picks';
-      box.replaceChildren(el('div',fmt(d.handicappers)+' accounts · '+fmt(d.graded_25_handicappers)+' with 25+ graded picks'));
+      const strongLine = count(d.strong_consensus_count) && d.strong_consensus_count > 0
+        ? fmt(d.strong_consensus_count)+' high-conviction consensus spots (2+ profitable 25+ aligned)'
+        : null;
+      const nodes = [el('div',fmt(d.handicappers)+' accounts · '+fmt(d.graded_25_handicappers)+' with 25+ graded picks')];
+      if (strongLine) nodes.push(el('div', strongLine, 'wd-cons-pulse'));
+      box.replaceChildren(...nodes);
       const sports = el('div',null,'sports');
       for (const league of d.leagues) sports.append(el('span',league));
       box.append(sports,el('small','Board snapshot '+stamp(d.generated_at)));

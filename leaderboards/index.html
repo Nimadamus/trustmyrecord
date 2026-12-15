@@ -1046,6 +1046,40 @@
                              response, so the numbers here can never drift from
                              the ones the query used. -->
                         <p class="filters-foot" id="filtersFoot">An official TMR rank needs 25 graded public picks. Ranked handicappers are ordered by total net units, with ties broken by ROI, then graded picks, then risk adjusted score, then username (A to Z). Minimum picks only changes which records are listed. Choosing a sport recalculates every record, unit, ROI and streak from that sport's picks only.</p>
+                        <div id="lbQuickViews" role="group" aria-label="Quick leaderboard views" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+                            <button type="button" data-lbq="roi50" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(84,230,255,.32);background:rgba(84,230,255,.08);color:#7dd3fc;font:700 12px/1 Inter,sans-serif;cursor:pointer;">Top ROI (50+ picks)</button>
+                            <button type="button" data-lbq="vol100" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.28);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">High Volume (100+)</button>
+                            <button type="button" data-lbq="streak" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.28);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">Hot Streaks</button>
+                            <button type="button" data-lbq="nba" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.28);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">NBA Leaders</button>
+                            <button type="button" data-lbq="nfl" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.28);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">NFL Leaders</button>
+                            <button type="button" data-lbq="reset" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.22);background:transparent;color:#94a3b8;font:600 12px/1 Inter,sans-serif;cursor:pointer;">Reset</button>
+                        </div>
+                        <script>
+                        (function(){
+                          var bar = document.getElementById('lbQuickViews');
+                          if (!bar) return;
+                          var PRESETS = {
+                            roi50: { sport: 'all', sort: 'roi', sample: '50' },
+                            vol100: { sport: 'all', sort: 'units', sample: '100' },
+                            streak: { sport: 'all', sort: 'streak', sample: '25' },
+                            nba: { sport: 'nba', sort: 'units', sample: '10' },
+                            nfl: { sport: 'nfl', sort: 'units', sample: '5' },
+                            reset: { sport: 'all', sort: 'rank', sample: '25' }
+                          };
+                          bar.addEventListener('click', function(e){
+                            var b = e.target.closest('button[data-lbq]');
+                            if (!b) return;
+                            var p = PRESETS[b.getAttribute('data-lbq')];
+                            if (!p) return;
+                            var sf = document.getElementById('sportFilter');
+                            var so = document.getElementById('sortFilter');
+                            var sa = document.getElementById('sampleFilter');
+                            if (sf && sf.value !== p.sport) { sf.value = p.sport; sf.dispatchEvent(new Event('change', { bubbles: true })); }
+                            if (so && so.value !== p.sort) { so.value = p.sort; so.dispatchEvent(new Event('change', { bubbles: true })); }
+                            if (sa && sa.value !== p.sample) { sa.value = p.sample; sa.dispatchEvent(new Event('change', { bubbles: true })); }
+                          });
+                        })();
+                        </script>
                         <p class="filters-foot" id="boardFreshness" hidden></p>
                     </div>
 
