@@ -36,6 +36,7 @@
      ~1.7-2.1s. fetchpriority="low" lets it download alongside everything else
      without taking bandwidth from it, and the class below flips as soon as the
      critical content has painted. -->
+<link rel="preload" as="image" fetchpriority="low" media="(max-width:1040px)" href="/static/media/steph-curry-hero-anim.9db12326f950.webp">
 <!-- EARLY DATA (2026-08-25). The two requests that fill the first viewport -
      the MLB/NFL slate behind the ticker and the bootstrap behind the stats
      stripe and the competition card - used to be fired from tmr-home-live.js,
@@ -1093,7 +1094,7 @@ html[data-tmr-theme="light"] body.tmr-ds footer:not(.ds-footer):not(#tmr-nofoot)
     linear-gradient(90deg, rgba(3,9,18,.96) 0%, rgba(3,9,18,.78) 37%, rgba(3,9,18,.42) 100%),
     radial-gradient(circle at 16% 42%, rgba(255,255,255,.12), transparent 9rem),
     radial-gradient(circle at 44% 32%, rgba(255,255,255,.09), transparent 11rem),
-    radial-gradient(64% 58% at 62% 24%, rgba(29,127,232,.22), transparent 70%), linear-gradient(135deg, #040d1e 0%, #091a36 52%, #030914 100%);
+    url("/static/media/steph-curry-hero.e58e3f673f5a.webp") center / cover no-repeat;
 }
 /* THE ANIMATION IS NOT REMOVED - IT IS SECOND (Nima, 2026-08-25).
    The motion plate is a 1.21MB WebP and it is a background of an element
@@ -1111,7 +1112,8 @@ html.tmr-heroanim .hero-bg{
     linear-gradient(90deg, rgba(3,9,18,.96) 0%, rgba(3,9,18,.78) 37%, rgba(3,9,18,.42) 100%),
     radial-gradient(circle at 16% 42%, rgba(255,255,255,.12), transparent 9rem),
     radial-gradient(circle at 44% 32%, rgba(255,255,255,.09), transparent 11rem),
-    radial-gradient(64% 58% at 62% 24%, rgba(29,127,232,.22), transparent 70%), linear-gradient(135deg, #040d1e 0%, #091a36 52%, #030914 100%);
+    url("/static/media/steph-curry-hero-anim.9db12326f950.webp") center / cover no-repeat,
+    url("/static/media/steph-curry-hero.e58e3f673f5a.webp") center / cover no-repeat;
 }
 
 /* ---- first-pick reminder strip -------------------------------------------
@@ -2131,7 +2133,7 @@ a.tkact-welcome:hover .tkact-mem b{color:#fff}
 <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@1,600;1,700;1,800;1,900&display=swap">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@1,600;1,700;1,800;1,900&display=swap"></noscript>
 <link rel="stylesheet" href="/static/css/tmr-concept-a.css?v=42d1963500ea">
-<link rel="stylesheet" href="/static/css/home-holo.css?v=e88603b911e3">
+<link rel="stylesheet" href="/static/css/home-holo.css?v=20261215curry">
 <style>
 /* Size the subtitle independently of the rotating text. */
 #tkWdMsg{display:flex;align-items:center;contain:inline-size;width:100%;height:2.4em;
@@ -2706,7 +2708,7 @@ if(av<nat)g.style.setProperty('--hxs',Math.max(0.74,av/nat).toFixed(3));else g.s
 <script defer src="/static/js/tmr-drill.js?v=7f4a18e59d84"></script>
 <script src="/static/js/tmr-market-labels.js?v=ff3f8e526592"></script>
 <script src="/static/js/tmr-home-live.874437a169b4.js"></script>
-<script defer src="/static/js/home-holo.js?v=ac533fdf057b"></script>
+<script defer src="/static/js/home-holo.js?v=20261215curry"></script>
 <!-- HERO ANIMATION, STARTED AFTER THE PAGE IS PAINTED (2026-08-25).
      The still frame is already on screen (see .hero-bg in the critical CSS);
      this decodes the 1.21MB motion plate off the critical path and swaps the
