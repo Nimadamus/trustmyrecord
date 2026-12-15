@@ -155,8 +155,26 @@ body.wd-page .tmr-lc-launcher.is-wide:not(:hover):not(:focus-visible) .tmr-lc-la
  #wd #sample h3+small {margin-top:2px}
 }
 
-#wd #view {width:auto!important;color:#80eed0!important;background:#10303a!important;border-color:#265755!important;font-size:13px;min-height:44px;padding:0 8px}
+#wd #view, #wd #lens {width:auto!important;color:#80eed0!important;background:#10303a!important;border-color:#265755!important;font-size:13px;min-height:44px;padding:0 8px}
+#wd .wd-console-bar {flex-wrap:wrap;gap:8px}
+#wd .wd-console-selects {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#wd .wd-rec-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+#wd .wd-rec-head h3 {margin:0!important}
+#wd .wd-sg-badge {display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+#wd .wd-sg-badge.is-deep {background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.38)}
+#wd .wd-sg-badge.is-qual {background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.38)}
+#wd .wd-sg-badge.is-early {background:rgba(245,197,66,.14);color:#fde68a;border:1px solid rgba(245,197,66,.4)}
+#wd .wd-sample-guide {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+#wd .wd-sg-card {padding:12px 14px;border-radius:10px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.04)}
+#wd .wd-sg-card b {display:block;margin:8px 0 4px;font-size:14px}
+#wd .wd-sg-card p {margin:0;font-size:12.5px;line-height:1.45;opacity:.88}
+html[data-tmr-theme="light"] #wd .wd-sg-badge.is-deep, body.tmr-light #wd .wd-sample-guide .wd-sg-badge.is-deep {background:#e7f7ef;color:#047857;border-color:#9ad9b9}
+html[data-tmr-theme="light"] #wd .wd-sg-badge.is-qual, body.tmr-light #wd .wd-sample-guide .wd-sg-badge.is-qual {background:#ebf4ff;color:#0b5fcc;border-color:#b5d2fa}
+html[data-tmr-theme="light"] #wd .wd-sg-badge.is-early, body.tmr-light #wd .wd-sample-guide .wd-sg-badge.is-early {background:#fff7e6;color:#92400e;border-color:#f3d28a}
+@media(max-width:720px){
+ #wd .wd-sample-guide {grid-template-columns:1fr}
+}
 @media(max-width:380px){
- #wd #view {max-width:116px;font-size:12px}
+ #wd #view, #wd #lens {max-width:132px;font-size:12px}
  #wd #explore .label {letter-spacing:.05em}
 }

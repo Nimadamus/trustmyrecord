@@ -805,3 +805,12 @@ html.simbc .sa-root .sa-notes{color:var(--ink)}
 /* phone box names 1209 */
 html.simbc .bcr .bcr-record{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:6px;font-size:.92rem;font-weight:600;color:inherit;opacity:.8;text-decoration:underline;text-underline-offset:3px}
 html.simbc .bcr .bcr-record:hover,html.simbc .bcr .bcr-record:focus-visible{opacity:1}
+
+/* PHASE3_20261215: transparent market-anchor badge & inline post-run Pro proof card */
+html.simbc .bcr-basis-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:700;letter-spacing:.03em;color:#7ee6ff;background:rgba(47,224,255,.12);border:1px solid rgba(47,224,255,.32);white-space:nowrap}
+html[data-tmr-theme="light"].simbc .bcr-basis-tag{color:#0B5FCC;background:#EBF4FF;border-color:#B5D2FA}
+html.simbc .bcr-basis-note{grid-column:1/-1;margin-top:4px;padding:8px 12px;border-radius:8px;font-size:.82rem;line-height:1.42;color:var(--pm-mut);background:color-mix(in srgb,var(--pm-panel2) 86%,transparent);border:1px solid var(--ln)}
+html.simbc .bcr-basis-note strong{color:#7ee6ff;font-weight:700}
+html[data-tmr-theme="light"].simbc .bcr-basis-note{color:#354C66;background:#F4F8FD;border-color:#D0DFEE}
+html[data-tmr-theme="light"].simbc .bcr-basis-note strong{color:#0B5FCC}
+html.simbc body .bc-proline.bc-proline-inline{width:100%;max-width:none;margin:14px 0 6px}

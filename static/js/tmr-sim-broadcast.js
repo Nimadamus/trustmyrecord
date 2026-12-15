@@ -117,20 +117,49 @@
     if (hit) t.scrollIntoView();
   }
 
-  /* The post run Pro offer lands right under the result. It belongs after the
-     folds, as one line; its full copy stays in the node. */
+  /* PHASE3_20261215: keep the post-run Watchdog proof + Pro CTA visible right under
+     the simulation result instead of exiling it below the collapsed folds. */
   function proBelowFolds() {
     var main = $('main');
     if (!main) return;
-    function move() {
+    function styleInline() {
       var line = $('#tpfSimLine', main);
-      var last = $$('body > .bc-fold').pop();
-      /* Only the sales card goes after the folds. The matched game line (Pro members) stays under the result. */
-      if (!line || !last || !$('.tpf-offer', line)) return;
-      line.classList.add('bc-proline');
-      last.parentNode.insertBefore(line, last.nextSibling);
+      if (!line || !$('.tpf-offer', line)) return;
+      line.classList.add('bc-proline', 'bc-proline-inline');
     }
-    new global.MutationObserver(move).observe(main, { childList: true });
+    styleInline();
+    new global.MutationObserver(styleInline).observe(main, { childList: true, subtree: true });
+  }
+
+  /* PHASE3_20261215: detect market-anchored runs across NBA, NHL, NFL, and MLB so
+     the broadcast scoreboard always discloses no-vig market anchoring transparently. */
+  function basisInfo(d) {
+    var b = (d && (d.betting || (d.projection && d.projection.betting))) || null;
+    var kind = b && b.basis && b.basis.kind;
+    var isMarket = !!(
+      kind === 'market' ||
+      (b && b.moneyline && b.moneyline.basis === 'market') ||
+      (d && d.meta && (d.meta.market_anchor || d.meta.anchor_basis === 'market'))
+    );
+    if (!isMarket) return null;
+    var rawTs = (b && b.market && b.market.captured_at) ||
+      (d && d.meta && (d.meta.odds_updated_at || d.meta.market_as_of || d.meta.generated_at)) || '';
+    var tsNote = '';
+    if (rawTs) {
+      try {
+        var parsed = new Date(rawTs);
+        if (!isNaN(parsed.getTime())) {
+          tsNote = ' (odds as of ' + parsed.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) + ')';
+        }
+      } catch (e) {}
+    }
+    var book = (b && b.market && b.market.book) ? ' · ' + b.market.book : '';
+    return {
+      marketAnchored: true,
+      label: (b && b.basis && b.basis.label) || 'Market-based simulation',
+      note: (b && b.basis && b.basis.note) ||
+        ('Starting win probability matches the sportsbook\u2019s no-vig line' + book + tsNote + '. Explore score ranges, alternate lines, and lineup what-ifs below.')
+    };
   }
 
   /* Season and playoff pages: a table needs its heading, not its essay. Any long
@@ -518,7 +547,15 @@
     title.appendChild(lg);
     title.appendChild(el('span', '', LEAGUE[SPORT] + ' Simulator'));
     head.appendChild(title);
-    head.appendChild(el('div', 'bcr-sub', 'Game simulation'));
+    var sub = el('div', 'bcr-sub');
+    if (o.basis && o.basis.marketAnchored) {
+      var bTag = el('span', 'bcr-basis-tag', o.basis.label || 'Market-based simulation');
+      bTag.setAttribute('title', o.basis.note || '');
+      sub.appendChild(bTag);
+    } else {
+      sub.textContent = 'Game simulation';
+    }
+    head.appendChild(sub);
     root2.appendChild(head);
 
     var frame = el('div', 'bcr-frame');
@@ -572,6 +609,13 @@
       row.appendChild(bar);
       row.appendChild(el('span', 'bcr-pc bcr-home' + (won === 'home' ? ' bcr-win' : ''), win.home + '%'));
       prob.appendChild(row);
+      if (o.basis && o.basis.marketAnchored) {
+        var bNote = el('div', 'bcr-basis-note');
+        bNote.setAttribute('data-sim-basis', 'market');
+        bNote.appendChild(el('strong', '', 'Market-anchored baseline: '));
+        bNote.appendChild(global.document.createTextNode(o.basis.note));
+        prob.appendChild(bNote);
+      }
       body.appendChild(prob);
     }
 
@@ -822,6 +866,7 @@
         away: team(a),
         home: team(h),
         one: S.onePrediction(sport, d),
+        basis: basisInfo(d),
         cols: sb._cols,
         box: function () {
           var tab = $$('.tabs button', box).filter(function (b) { return /box score/i.test(b.textContent); })[0];
@@ -1023,6 +1068,7 @@
         away: { name: g.away, abbr: aAbbr, logo: logo(aAbbr), colors: [col(aAbbr), NFL_ALT[aAbbr]] },
         home: { name: g.home, abbr: hAbbr, logo: logo(hAbbr), colors: [col(hAbbr), NFL_ALT[hAbbr]] },
         one: one,
+        basis: basisInfo(d),
         cols: [
           { h: 'PTS', title: 'Projected points', away: one.away, home: one.home },
           yards('PASS', 'Projected passing yards', 'pass_yards'),
@@ -1210,11 +1256,13 @@
       dress.last = sim;
       stage.busy(false);
       root.classList.remove('bc-idle');
-      var late = ['#simcConversionPanel', '#postseasonPanel', '#tpfSimLine'];
+      var late = ['#simcConversionPanel', '#postseasonPanel'];
       late.forEach(function (s) {
         var p = $(s);
         if (p && !detail.d.contains(p)) detail.body.appendChild(p);
       });
+      var proLine = $('#tpfSimLine');
+      if (proLine && $('.tpf-offer', proLine)) proLine.classList.add('bc-proline', 'bc-proline-inline');
       var one = api.onePrediction(sim);
       var lines = sim.averages ? api.projectedBox(sim, one) : null;
       var team = function (side) {
@@ -1230,6 +1278,7 @@
         away: team('away'),
         home: team('home'),
         one: one,
+        basis: basisInfo(sim),
         /* MLB_ESPN_BOX_20261209: the shown game's line score, inning by inning, then R H E */
         lineScore: !!(lines && lines.away.played),
         cols: (lines && lines.away.played ? lines.away.innings.map(function (v, i) {

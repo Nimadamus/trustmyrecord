@@ -1026,13 +1026,27 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             <style>
                 .pm-ex-card{border-radius:16px;border:1px solid rgba(90,169,255,.28);background:linear-gradient(145deg,#0c172b,#0a1222);padding:20px 22px;color:#dbe8fb}
                 .pm-ex-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
-                .pm-ex-k{font:800 11px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#54e6ff}
-                .pm-ex-h{margin:4px 0 0;font:800 clamp(1.15rem,2.3vw,1.5rem)/1.2 "Barlow Condensed",Inter,sans-serif;color:#fff}
+                .pm-ex-k{font:800 11px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#54e6ff!important}
+                #worked-example .pm-ex-h{margin:4px 0 0;font:800 clamp(1.2rem,2.4vw,1.6rem)/1.2 "Barlow Condensed",Inter,sans-serif;color:#ffffff!important}
                 .pm-ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
-                .pm-ex-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:13px 14px}
-                .pm-ex-box h3{margin:0 0 6px;font:800 12.5px/1.25 Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#f5c542}
-                .pm-ex-box p{margin:0;font:500 13px/1.5 Inter,sans-serif;color:#c2d2e8}
-                .pm-ex-foot{margin:12px 0 0;font:500 12px/1.45 Inter,sans-serif;color:#8aa0bc}
+                .pm-ex-box{background:rgba(255,255,255,.04);border:1px solid rgba(148,184,230,.16);border-radius:12px;padding:14px 15px}
+                #worked-example .pm-ex-box h3{margin:0 0 6px;font:800 12.5px/1.25 Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#f5c542!important}
+                #worked-example .pm-ex-box p{margin:0;font:500 13.5px/1.55 Inter,sans-serif;color:#d6e3f5!important}
+                .pm-ex-pulse{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:10px 14px;border-radius:10px;background:rgba(84,230,255,.08);border:1px solid rgba(84,230,255,.24);font:600 12.5px/1.35 Inter,sans-serif;color:#dbe8fb!important}
+                .pm-ex-pulse[hidden]{display:none!important}
+                .pm-ex-pulse b{color:#54e6ff!important;font-weight:800}
+                .pm-ex-pulse-dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.75);flex:none}
+                .pm-ex-pulse-ts{margin-left:auto;color:#9db2cc!important;font-size:11.5px;font-weight:500}
+                #worked-example .pm-ex-foot{margin:12px 0 0;font:500 12px/1.45 Inter,sans-serif;color:#9db2cc!important}
+                html[data-tmr-theme="light"] .pm-ex-card{background:#ffffff;border-color:#d6e0eb;color:#07182a}
+                html[data-tmr-theme="light"] #worked-example .pm-ex-h{color:#07182a!important}
+                html[data-tmr-theme="light"] .pm-ex-k{color:#0b5fcc!important}
+                html[data-tmr-theme="light"] .pm-ex-box{background:#f8fafc;border-color:#d6e0eb}
+                html[data-tmr-theme="light"] #worked-example .pm-ex-box h3{color:#0b5fcc!important}
+                html[data-tmr-theme="light"] #worked-example .pm-ex-box p{color:#334155!important}
+                html[data-tmr-theme="light"] .pm-ex-pulse{background:#ebf4ff;border-color:#b5d2fa;color:#0f172a!important}
+                html[data-tmr-theme="light"] .pm-ex-pulse b{color:#0b5fcc!important}
+                html[data-tmr-theme="light"] .pm-ex-pulse-ts,html[data-tmr-theme="light"] #worked-example .pm-ex-foot{color:#475569!important}
             </style>
             <div class="pm-ex-card">
                 <div class="pm-ex-top">
@@ -1041,6 +1055,15 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                         <h2 class="pm-ex-h" id="pmExH">One game, three independent checks before tipoff</h2>
                     </div>
                     <a class="pm-link" href="/around-the-web/">Inspect live graded records &rarr;</a>
+                </div>
+                <div class="pm-ex-pulse" id="tmrProBrief" hidden>
+                    <span class="pm-ex-pulse-dot" aria-hidden="true"></span>
+                    <span>Live Watchdog slate right now:</span>
+                    <b data-brief="picks">&mdash;</b>
+                    <span>from</span>
+                    <b data-brief="cappers">&mdash;</b>
+                    <span data-brief="leagues"></span>
+                    <span class="pm-ex-pulse-ts" data-brief="updated"></span>
                 </div>
                 <div class="pm-ex-grid">
                     <div class="pm-ex-box">
@@ -1162,21 +1185,21 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             <p class="pm-plans-foot" id="proSigninNote" hidden>Next you create your free TrustMyRecord account, then go straight to secure checkout by Stripe. Already a member? <a href="/login/?next=%2Fpremium%2F%23pricing">Sign in</a></p>
             <p class="pm-plans-foot" id="proRenewNote" hidden>Secure checkout by Stripe. Plans renew at the same price until you cancel. Cancel any time on this page and keep access to the end of the period you paid for.</p>
 
-            <details class="pm-compare">
-                <summary>Compare every feature</summary>
+            <details class="pm-compare" id="entitlementCompare" open>
+                <summary>Compare every feature across Free vs. TMR Pro</summary>
                 <div class="pm-table-wrap">
                     <table class="pm-table">
-                        <caption class="pm-sr">Free and TMR Pro compared</caption>
-                        <thead><tr><th scope="col"><span class="pm-sr">Feature</span></th><th scope="col">Free</th><th scope="col" class="is-pro">TMR Pro</th><th scope="col" class="is-ult">TMR Ultimate</th></tr></thead>
+                        <caption class="pm-sr">Free account and TMR Pro entitlements compared</caption>
+                        <thead><tr><th scope="col"><span class="pm-sr">Feature</span></th><th scope="col">Free Account</th><th scope="col" class="is-pro">TMR Pro</th><th scope="col" class="is-ult">TMR Ultimate</th></tr></thead>
                         <tbody>
-                            <tr><th scope="row">Public graded record, profile, pick tracking, leaderboards</th><td><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-ult"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
-                            <tr><th scope="row">Sports simulators (MLB, NFL, NBA, NHL)</th><td>1 run a day each</td><td class="is-pro">Unlimited</td><td class="is-ult">Unlimited</td></tr>
-                            <tr><th scope="row">Handicapper records, units, ROI and splits</th><td><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-ult"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
+                            <tr><th scope="row">Public graded record, profile, pick tracking &amp; leaderboards</th><td><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-ult"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
+                            <tr><th scope="row">Sports simulators (NBA, NHL, NFL, MLB — game, season &amp; playoff)</th><td>1 run/day per sport</td><td class="is-pro">Unlimited + full what-ifs</td><td class="is-ult">Unlimited + full what-ifs</td></tr>
+                            <tr><th scope="row">Handicapper Watchdog public records, units, ROI &amp; splits</th><td><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-ult"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
                             <tr><th scope="row">Every graded pick behind each handicapper record</th><td><span class="pm-n" aria-label="Not included">&ndash;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-ult"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
-                            <tr><th scope="row">Handicapper Watchdog pending picks board</th><td><span class="pm-n" aria-label="Not included">&ndash;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-ult"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
-                            <tr><th scope="row">BetLegend Pro historical research</th><td><span class="pm-n" aria-label="Not included">&ndash;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-ult"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
+                            <tr><th scope="row">Handicapper Watchdog live pending picks board</th><td><span class="pm-n" aria-label="Not included">&ndash;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-ult"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
+                            <tr><th scope="row">BetLegend Pro historical research (130,000+ games)</th><td>1 report/day</td><td class="is-pro">Unlimited reports</td><td class="is-ult">Unlimited reports</td></tr>
                             <tr><th scope="row">Trend Spotter</th><td>Records and games</td><td class="is-pro">Plus units, ROI, price</td><td class="is-ult">Plus units, ROI, price</td></tr>
-                            <tr><th scope="row">Model Builder models tracked</th><td>2</td><td class="is-pro">15</td><td class="is-ult">15</td></tr>
+                            <tr><th scope="row">Model Builder forward-tracked models</th><td>2 tracked models</td><td class="is-pro">15 tracked models</td><td class="is-ult">15 tracked models</td></tr>
                             <tr data-ult-paused><th scope="row">Performance Intelligence on your own picks</th><td><span class="pm-n" aria-label="Not included">&ndash;</span></td><td class="is-pro"><span class="pm-n" aria-label="Not included">&ndash;</span></td><td class="is-ult"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
                             <tr><th scope="row">Price</th><td>Free</td><td class="is-pro">$49.99/mo or $500/yr</td><td class="is-ult">$99.99/mo</td></tr>
                         </tbody>
@@ -1972,5 +1995,6 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
+<script defer src="/static/js/tmr-pro-workspace.js?v=20261215p3"></script>
 </body>
 </html>

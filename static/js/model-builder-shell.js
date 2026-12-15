@@ -48,15 +48,15 @@
     { title: 'Periods & alternates', keys: ['f5_h2h', 'f5_spreads', 'f5_totals', 'first_inning_totals', 'first_half_spreads', 'first_half_totals', 'period_1_totals', 'alt_spreads', 'alt_totals'] },
     { title: 'Player props', keys: ['batter_hits', 'batter_rbi', 'batter_total_bases', 'pitcher_strikeouts', 'pitcher_outs', 'pitcher_walks', 'nba_points', 'nba_rebounds', 'nba_assists'] }
   ];
-  // Quick starts are only a shortcut for filling the form: each sets the same
-  // fields a user would set by hand, then the normal run path takes over.
+  // PHASE3_20261215: balanced 4-sport active-season quick starts so winter
+  // visitors land on live NBA/NFL/NHL markets alongside MLB instead of offseason-only MLB.
   var PRESETS = [
-    { label: 'MLB moneyline favorites', sport: 'baseball_mlb', markets: ['h2h'], side: 'favorite' },
-    { label: 'Home underdogs', sport: 'baseball_mlb', markets: ['h2h'], side: 'underdog', home_away: 'home' },
-    { label: 'MLB unders', sport: 'baseball_mlb', markets: ['totals'], contains: 'Under' },
-    { label: 'Run line picks', sport: 'baseball_mlb', markets: ['spreads'] },
-    { label: 'Big favorites', sport: 'baseball_mlb', markets: ['h2h'], side: 'favorite', max_odds: -200 },
-    { label: 'Pitcher strikeouts', sport: 'baseball_mlb', markets: ['pitcher_strikeouts'] }
+    { label: 'NBA home underdogs', sport: 'basketball_nba', markets: ['h2h'], side: 'underdog', home_away: 'home' },
+    { label: 'NFL spread favorites', sport: 'americanfootball_nfl', markets: ['spreads'], side: 'favorite' },
+    { label: 'NHL moneyline favorites', sport: 'icehockey_nhl', markets: ['h2h'], side: 'favorite' },
+    { label: 'NBA game unders', sport: 'basketball_nba', markets: ['totals'], contains: 'Under' },
+    { label: 'NFL underdog moneylines', sport: 'americanfootball_nfl', markets: ['h2h'], side: 'underdog' },
+    { label: 'MLB moneyline favorites', sport: 'baseball_mlb', markets: ['h2h'], side: 'favorite' }
   ];
 
   var state = {
@@ -677,15 +677,22 @@
         + ' percentage points ' + (diff > 0 ? 'above' : 'below')) + ' the sport baseline (' + reference.toFixed(2) + '%)';
     }
     if (insight) insight += '.</p>';
+    var relTier = m.sample_size >= 100
+      ? { cls: 'high', label: 'Meaningful sample (' + m.sample_size + ' picks)', note: 'Large enough to compare ROI & CLV against the sport baseline below.' }
+      : (m.sample_size >= 25
+        ? { cls: 'mid', label: 'Developing sample (' + m.sample_size + ' picks)', note: 'Directional signal only — paper-track forward to separate skill from variance.' }
+        : { cls: 'low', label: 'Early signal (' + m.sample_size + ' picks)', note: 'High variance under 25 picks. Widen date range or track forward before trusting ROI.' });
     var summary = '<div class="ds-split"><span class="ds-flag hist">Historical results</span>'
+      + '<span class="mb-rel mb-rel--' + relTier.cls + '" data-sample-tier="' + relTier.cls + '">' + esc(relTier.label) + '</span>'
       + '<span class="model-meta">Graded TMR picks only · Separate from tracking</span></div>'
+      + '<p class="mb-rel-note">' + esc(relTier.note) + '</p>'
       + (state.lastDescribe
           ? '<p class="result-summary"><b>Conditions tested:</b> ' + esc(state.lastDescribe) + '</p>' : '');
     el('resultsBody').innerHTML = tiles
       ? (summary + hero + insight + unitsChart(res.units_series)
         + '<div class="metric-grid">' + tiles + '</div>'
         + warningsHtml((res.warnings || []).filter(function (w) { return w.code !== 'roi_interval'; }))
-        + '<button class="next-step" type="button" data-next>Track these rules →</button>'
+        + '<button class="next-step" type="button" data-next>Paper-track these rules forward →</button>'
         + historyDays(res.units_series)
         + '<details class="compare-fold"><summary>Compare with the baseline &amp; chance</summary>'
         + verdictHtml(m, c) + warningsHtml((res.warnings || []).filter(function (w) { return w.code === 'roi_interval'; })) + table + '</details>'

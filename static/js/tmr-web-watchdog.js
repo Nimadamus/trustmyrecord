@@ -38,7 +38,32 @@
   });
 
   // Only read fields used in the public directory. Never fetch individual pick histories.
-  let examples = [], index = 0;
+  let pool = [], examples = [], index = 0;
+  const LENS_LABEL = {
+    volume: 'Most graded accounts',
+    top_roi: 'Top ROI (25+ graded)',
+    cold_roi: 'Cold / negative ROI (25+ graded)'
+  };
+  function sampleTier(graded) {
+    if (graded >= 100) return { cls: 'is-deep', text: '100+ graded · Deep track record' };
+    if (graded >= 25) return { cls: 'is-qual', text: '25+ graded · Qualified sample' };
+    return { cls: 'is-early', text: '<25 graded · Early sample' };
+  }
+  function applyLens() {
+    const lens = $('lens') ? $('lens').value : 'volume';
+    let list;
+    if (lens === 'top_roi') {
+      list = pool.filter(h => h.graded >= 25 && Number.isFinite(h.roi) && count(h.unit_picks) && h.unit_picks >= 20)
+        .sort((a, b) => b.roi - a.roi || b.graded - a.graded).slice(0, 12);
+    } else if (lens === 'cold_roi') {
+      list = pool.filter(h => h.graded >= 25 && Number.isFinite(h.roi) && h.roi < 0 && count(h.unit_picks) && h.unit_picks >= 20)
+        .sort((a, b) => a.roi - b.roi || b.graded - a.graded).slice(0, 12);
+    } else {
+      list = pool.slice().sort((a, b) => b.graded - a.graded).slice(0, 12);
+    }
+    examples = list.length ? list : pool.slice().sort((a, b) => b.graded - a.graded).slice(0, 12);
+    index = 0;
+  }
   const leagues = h => Object.entries(h.by_sport || {}).filter(([,v]) => v && count(v.graded) && v.graded)
     .sort((a,b) => b[1].graded - a[1].graded);
   const formCache = new Map();
@@ -76,10 +101,15 @@
     }
   }
   $('view').onchange = () => { showRecord(); track('view_'+$('view').value); };
+  if ($('lens')) $('lens').onchange = () => { applyLens(); showRecord(); track('lens_'+$('lens').value); };
   function showRecord() {
     const h = examples[index];
     const sample = $('sample');
-    sample.replaceChildren(el('h3', 'Account #' + h.slug.slice(3)));
+    const headRow = el('div', null, 'wd-rec-head');
+    headRow.append(el('h3', 'Account #' + h.slug.slice(3)));
+    const tier = sampleTier(h.graded);
+    headRow.append(el('span', tier.text, 'wd-sg-badge ' + tier.cls));
+    sample.replaceChildren(headRow);
     sample.append(el('small', h.source_label + ' · ' + fmt(h.graded) + ' graded picks · All time'));
     const line = el('div', null, 'splitstats');
     for (const [label,value,num] of [['W–L–P',h.record.split('-').length === 2 ? h.record+'-0' : h.record],['Units',signed(h.units,'u'),h.units],['ROI',signed(h.roi,'%'),h.roi]]) {
@@ -107,7 +137,8 @@
       row.append(el('td',name),el('td',fmt(s.graded)),el('td',Number.isFinite(s.win_rate) ? s.win_rate.toFixed(1)+'%' : '—'),
         el('td',signed(s.roi,'%'),tone(s.roi)));
     }
-    sample.append(line,bar,legend,table,el('small','Most graded accounts · '+(index+1)+' of '+examples.length+' · Results vary'));
+    const lensKey = $('lens') ? $('lens').value : 'volume';
+    sample.append(line,bar,legend,table,el('small',(LENS_LABEL[lensKey] || 'Most graded accounts')+' · '+(index+1)+' of '+examples.length+' · Unedited winners & losers'));
     const detail = el('details');
     const summary = el('summary','Check the sample and grading');
     summary.style.cssText='cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline';
@@ -139,11 +170,12 @@
       $('graded').textContent = fmt(graded);
       $('records').textContent = fmt(records.length);
       // Project the same public feed as the directory onto a display-only allowlist.
-      examples = records.map(({slug,source_label,record,graded,units,roi,by_sport,unit_picks,last_pick_at}) =>
+      pool = records.map(({slug,source_label,record,graded,units,roi,by_sport,unit_picks,last_pick_at}) =>
         ({slug,source_label,record,graded,units,roi,by_sport,unit_picks,last_pick_at})).filter(h => /^th-\d+$/.test(h.slug) && /^\d+-\d+(-\d+)?$/.test(h.record) &&
-          h.record.split('-').reduce((sum,n) => sum+Number(n),0) === h.graded && leagues(h).length)
-        .sort((a,b) => b.graded-a.graded).slice(0,12);
+          h.record.split('-').reduce((sum,n) => sum+Number(n),0) === h.graded && leagues(h).length);
+      applyLens();
       if (!examples.length) throw new Error('No preview');
+      if ($('lens')) $('lens').disabled = false;
       showRecord();
     } catch {
       retry($('sample'),'Directory preview unavailable. Browse free records or try again.',directory);

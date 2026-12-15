@@ -1859,7 +1859,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                     </div>
                     <div class="wd-net" id="wdNet" hidden></div>
                 </div>
-                <nav class="tmr-pro-desk" aria-label="TMR Pro Daily Research Workspace" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;margin:0 0 16px;border-radius:12px;background:rgba(12,24,46,.88);border:1px solid rgba(90,169,255,.26);">
+                <nav class="tmr-pro-desk" aria-label="TMR Pro Daily Research Workspace" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;margin:0 0 12px;border-radius:12px;background:rgba(12,24,46,.88);border:1px solid rgba(90,169,255,.26);">
                     <span style="font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f5c542;margin-right:4px;">Pro Workspace</span>
                     <a href="/pro/picks/#board" style="padding:7px 11px;border-radius:8px;background:rgba(84,230,255,.14);border:1px solid rgba(84,230,255,.35);color:#fff;font:700 12.5px/1 Inter,sans-serif;text-decoration:none;">Watchdog Board</a>
                     <a href="/sports-simulators/" style="padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#dbe8fb;font:700 12.5px/1 Inter,sans-serif;text-decoration:none;">4-Sport Simulators</a>
@@ -1868,6 +1868,27 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                     <a href="/trendspotter/" style="padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#dbe8fb;font:700 12.5px/1 Inter,sans-serif;text-decoration:none;">Trend Spotter</a>
                     <a href="/my-sims/" style="padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#dbe8fb;font:700 12.5px/1 Inter,sans-serif;text-decoration:none;">My Saved Sims</a>
                 </nav>
+                <div id="tmrProBrief" hidden style="display:none;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;margin:0 0 12px;border-radius:10px;background:rgba(84,230,255,.08);border:1px solid rgba(84,230,255,.24);font:600 12.5px/1.35 Inter,sans-serif;color:#dbe8fb;">
+                    <span style="width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.75);flex:none;" aria-hidden="true"></span>
+                    <span>Tonight&rsquo;s Slate Pulse:</span>
+                    <strong data-brief="picks" style="color:#54e6ff;">&mdash;</strong>
+                    <span>across</span>
+                    <strong data-brief="cappers" style="color:#54e6ff;">&mdash;</strong>
+                    <span data-brief="leagues" style="color:#a9bbd6;"></span>
+                    <span data-brief="updated" style="margin-left:auto;color:#8aa0bc;font-size:11.5px;font-weight:500;"></span>
+                </div>
+                <section id="tmrProQuickStart" hidden aria-label="New Subscriber 3-Minute Quick Start" style="padding:14px 16px;margin:0 0 16px;border-radius:12px;background:rgba(12,24,46,.78);border:1px solid rgba(245,197,66,.32);color:#dbe8fb;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                        <strong style="font:800 12.5px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f5c542;">3-Minute Daily Research Routine</strong>
+                        <button type="button" data-qs-dismiss style="background:transparent;border:1px solid rgba(148,163,184,.35);border-radius:6px;color:#cbd5e1;font:600 11.5px/1 Inter,sans-serif;padding:5px 9px;cursor:pointer;">Dismiss</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;font:500 12.5px/1.45 Inter,sans-serif;">
+                        <a href="#proBoard" style="padding:10px 12px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);color:#eaf2fa;text-decoration:none;"><b style="display:block;color:#54e6ff;margin-bottom:3px;">1. Filter to 25+ proven records</b>Scan pending picks below and check each account&rsquo;s verified sample size &amp; ROI.</a>
+                        <a href="/sports-simulators/" style="padding:10px 12px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);color:#eaf2fa;text-decoration:none;"><b style="display:block;color:#54e6ff;margin-bottom:3px;">2. Stress-test tonight&rsquo;s game</b>Run 10,000 trials in NBA, NHL, NFL or MLB with injury &amp; lineup what-ifs.</a>
+                        <a href="/betlegend-pro/app/" style="padding:10px 12px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);color:#eaf2fa;text-decoration:none;"><b style="display:block;color:#54e6ff;margin-bottom:3px;">3. Verify historical context</b>Check 130,000+ closing lines, rest splits &amp; exact past matchups in BetLegend Pro.</a>
+                        <a href="/model-builder/" style="padding:10px 12px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);color:#eaf2fa;text-decoration:none;"><b style="display:block;color:#54e6ff;margin-bottom:3px;">4. Paper-track your angle</b>Save a rule set in Model Builder to auto-grade future qualifying picks forward.</a>
+                    </div>
+                </section>
                 <div id="proBoard">
                     <div class="pro-teaser" id="proBoardTeaser">Loading today's board.</div>
                 </div>
@@ -3758,5 +3779,6 @@ html body.pro-board-page main #board .dk-main{margin-top:8px}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
+<script defer src="/static/js/tmr-pro-workspace.js?v=20261215p3"></script>
 </body>
 </html>

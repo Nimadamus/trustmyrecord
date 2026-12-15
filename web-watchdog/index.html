@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="/static/css/tmr-light.css?v=21433b023833">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
-<link rel="stylesheet" href="/static/css/tmr-web-watchdog.css?v=cdd45ab084f9">
+<link rel="stylesheet" href="/static/css/tmr-web-watchdog.css?v=20261215p3">
 </head>
 <body class="tmr-site-shell tmr-ds-shell tmr-light wd-page">
 <main id="wd" class="wd">
@@ -50,7 +50,7 @@
     <small>Public records are free. Pro adds pending picks and full pick history.</small>
   </div>
   <div class="console" id="explore">
-    <div class="row"><span class="label">Record explorer</span><select aria-label="Record breakdown" id="view" disabled><option value="sports">Top sports</option><option value="recent">Recent form</option></select></div>
+    <div class="row wd-console-bar"><span class="label">Record explorer</span><div class="wd-console-selects"><select aria-label="Account sort lens" id="lens" disabled><option value="volume">Most graded</option><option value="top_roi">Top ROI (25+)</option><option value="cold_roi">Cold / negative (25+)</option></select><select aria-label="Record breakdown" id="view" disabled><option value="sports">Top sports</option><option value="recent">Recent form</option></select></div></div>
     <div id="sample" aria-live="polite"><a href="/around-the-web/">Browse the full directory →</a></div>
     <div class="row" id="controls" hidden>
       <a id="profile" href="/around-the-web/">View full record →</a>
@@ -84,6 +84,11 @@
   <div class="label">Verification</div><div class="row title"><h2>From public post to graded record</h2><a href="/methodology/">Full methodology →</a></div>
   <ol><li><b>Capture</b>Record the selection, source and posting time.</li><li><b>Validate</b>Check eligibility, remove duplicates and exclude late picks.</li><li><b>Grade</b>Settle qualifying picks against final results.</li><li><b>Publish</b>Update records, units, ROI and league splits.</li></ol>
   <details><summary>How do odds affect units and ROI?</summary><p>Results use a one-unit risk at the posted price, or a TMR reference price when available. A graded pick with neither price can count toward the record without affecting units or ROI. Win rate excludes pushes.</p></details>
+  <div class="wd-sample-guide" id="wdSampleGuide" aria-label="Sample-size qualification guide">
+    <div class="wd-sg-card"><span class="wd-sg-badge is-early">&lt;25 graded</span><b>Early sample</b><p>Too small to separate skill from short-term variance. Watch for consistency first.</p></div>
+    <div class="wd-sg-card"><span class="wd-sg-badge is-qual">25–99 graded</span><b>Qualified record</b><p>Meets TMR&rsquo;s 25-pick threshold for verified board performance and ROI leaderboards.</p></div>
+    <div class="wd-sg-card"><span class="wd-sg-badge is-deep">100+ graded</span><b>Deep track record</b><p>Meaningful volume across sports &amp; streaks — check 7/30/90-day form and price coverage.</p></div>
+  </div>
   <div id="performance" role="status"><a href="/around-the-web/">Check published performance →</a></div>
 </div></section>
 <section class="frame block split" id="plans">
@@ -115,6 +120,6 @@
 </main>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.6caf32c9b796.js"></script>
 <script src="/static/js/tmr-live-chat.js?v=5829266e5d80"></script>
-<script defer src="/static/js/tmr-web-watchdog.js?v=d851722fe915"></script>
+<script defer src="/static/js/tmr-web-watchdog.js?v=20261215p3"></script>
 </body>
 </html>

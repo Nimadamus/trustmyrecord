@@ -105,6 +105,23 @@
     
 /* SMALL_TEXT_20261113: nothing under 11 px on a phone */
 @media (max-width:640px){html body .blp-lap-tbl .r span,html body .blp-lap-cap{font-size:11px !important}}
+/* PHASE3_20261215: Better Together — BetLegend Pro + TMR Pro integration workflow */
+.blp-tmr-bridge{margin:28px 0 8px;padding:22px 24px;border-radius:16px;border:1px solid rgba(130,175,240,.22);background:linear-gradient(135deg,rgba(12,26,52,.92),rgba(8,18,36,.96));color:#eaf2fa}
+.blp-tmr-bridge-k{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#f6c23e;margin-bottom:6px}
+.blp-tmr-bridge h2{margin:0 0 6px;font-size:clamp(1.25rem,2.4vw,1.6rem);line-height:1.2;color:#fff}
+.blp-tmr-bridge > p{margin:0 0 16px;font-size:14px;line-height:1.5;color:#a9bbd6;max-width:68ch}
+.blp-tmr-bridge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.blp-tmr-bridge-card{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:12px;border:1px solid rgba(130,175,240,.18);background:rgba(16,32,62,.62);text-decoration:none;color:#eaf2fa;transition:border-color .15s,transform .15s}
+.blp-tmr-bridge-card:hover{border-color:#38bdf8;transform:translateY(-1px)}
+.blp-tmr-bridge-card b{font-size:14px;color:#fff}
+.blp-tmr-bridge-card span{font-size:12.5px;line-height:1.45;color:#a9bbd6}
+.blp-tmr-bridge-card em{margin-top:auto;padding-top:4px;font-style:normal;font-size:12px;font-weight:700;color:#7dd3fc}
+@media (max-width:780px){.blp-tmr-bridge{padding:18px 16px}.blp-tmr-bridge-grid{grid-template-columns:1fr}}
+html[data-tmr-theme="light"] .blp-tmr-bridge{background:#ffffff;border-color:#d6e0eb;color:#07182a}
+html[data-tmr-theme="light"] .blp-tmr-bridge h2,html[data-tmr-theme="light"] .blp-tmr-bridge-card b{color:#07182a}
+html[data-tmr-theme="light"] .blp-tmr-bridge > p,html[data-tmr-theme="light"] .blp-tmr-bridge-card span{color:#475569}
+html[data-tmr-theme="light"] .blp-tmr-bridge-card{background:#f8fafc;border-color:#d6e0eb}
+html[data-tmr-theme="light"] .blp-tmr-bridge-card em{color:#0b5fcc}
 </style>
 <link rel="stylesheet" href="/betlegend-pro/research15.css">
 </head>
@@ -129,7 +146,7 @@
                 <span class="bx-status-mark" aria-hidden="true"><svg viewBox="0 0 26 20" fill="#f6c23e"><path d="M2 16 0 4l7 5 6-9 6 9 7-5-2 12zM2 18h22v2H2z"/></svg></span>
                 <span class="bx-status-text">
                     <span class="bx-status-title"><span id="accessTitle">BetLegend Pro</span><svg class="bx-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span>
-                    <span class="bx-status-sub" id="accessSub">MLB, NBA, NFL and NHL. One free report every day.</span>
+                    <span class="bx-status-sub" id="accessSub">MLB, NBA, NFL and NHL. Free account includes 1 report/day; Pro unlocks unlimited reports.</span>
                 </span>
                 <ul class="bx-checks" aria-label="Included">
                     <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.5 4 4 8-9"/></svg>Every tool</li>
@@ -153,13 +170,13 @@
 <a data-mode="matchup" href="/betlegend-pro/app/#matchup"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h7v14H2zM15 5h7v14h-7zM5 9h1m12 6h1"/></svg><b>Head-to-head</b><span>Compare two teams at either venue.</span></a>
 <a data-mode="trends" href="/betlegend-pro/app/#trends"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19V4m0 15h20M5 14l5-5 4 3 7-8m-5 0h5v5"/></svg><b>Team trends</b><span>Track one team in a specific situation.</span></a>
 <a data-mode="situations" href="/betlegend-pro/app/?research=situations#matchup"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0M12 12l9-9"/></svg><b>Betting situations</b><span>Explore rest, odds and game conditions.</span></a>
-<a data-mode="custom" href="/betlegend-pro/app/?research=custom#matchup"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h5m4 0h11M2 18h11m4 0h5M7 3h4v6H7zM13 15h4v6h-4z"/></svg><b>Custom research</b><span>Combine date ranges and team filters.</span></a></div><div id="sample" tabindex="-1"><div class="sample-top"><strong>Explore a matchup</strong><div><button type="button" aria-pressed="true" data-example="MLB">MLB</button><button type="button" aria-pressed="false" data-example="NBA">NBA</button><button type="button" aria-pressed="false" data-example="NFL">NFL</button><button type="button" aria-pressed="false" data-example="NHL">NHL</button></div></div>
-<article id="exMLB" >
+<a data-mode="custom" href="/betlegend-pro/app/?research=custom#matchup"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h5m4 0h11M2 18h11m4 0h5M7 3h4v6H7zM13 15h4v6h-4z"/></svg><b>Custom research</b><span>Combine date ranges and team filters.</span></a></div><div id="sample" tabindex="-1"><div class="sample-top"><strong>Explore a matchup</strong><div><button type="button" aria-pressed="true" data-example="NBA">NBA</button><button type="button" aria-pressed="false" data-example="NFL">NFL</button><button type="button" aria-pressed="false" data-example="NHL">NHL</button><button type="button" aria-pressed="false" data-example="MLB">MLB</button></div></div>
+<article id="exMLB" hidden>
 <div><div class="marks"><img width="32" height="32" alt="" loading="lazy" src="/static/media/mlb/teams/112-chicago-cubs.svg"><img width="32" height="32" alt="" loading="lazy" src="/static/media/matchups/logos/mlb/24-st-louis-cardinals-dark.png"></div><b>Chicago Cubs · St. Louis Cardinals</b><span>450 meetings · both venues · archive snapshot</span></div>
 <div><b>219–231</b><span>Chicago Cubs record</span></div>
 <div><b>4-11</b><span>Final · 2026-08-16 · Chicago Cubs first</span></div>
 <a href="/betlegend-pro/app/?blp_src=example&amp;example=MLB#matchup" data-mode="example">Research this pair →</a></article>
-<article id="exNBA" hidden>
+<article id="exNBA">
 <div><div class="marks"><img width="32" height="32" alt="" loading="lazy" src="/static/media/matchups/logos/nba/2-boston-celtics-dark.png"><img width="32" height="32" alt="" loading="lazy" src="/static/media/matchups/logos/nba/1-atlanta-hawks-dark.png"></div><b>Boston Celtics · Atlanta Hawks</b><span>93 meetings · both venues · archive snapshot</span></div>
 <div><b>54–39</b><span>Boston Celtics record</span></div>
 <div><b>86-87</b><span>Final · 2026-11-27 · Boston Celtics first</span></div>
@@ -258,6 +275,28 @@
                  The application itself, not a picture of it. The frame is
                  the same /betlegend-pro/app/ page in embed mode: one code
                  path, one query engine, sized by the height it posts. -->
+    <section class="blp-tmr-bridge" id="tmrWorkflowBridge" aria-labelledby="tmrBridgeTitle">
+        <span class="blp-tmr-bridge-k">Better Together · One Research Stack</span>
+        <h2 id="tmrBridgeTitle">Pair 130,000+ historical games with live TMR projections &amp; verified picks.</h2>
+        <p>BetLegend Pro answers what happened historically. Use it alongside TrustMyRecord&rsquo;s live simulators, Handicapper Watchdog, and forward Model Builder before locking any play — all included inside one TMR Pro membership.</p>
+        <div class="blp-tmr-bridge-grid">
+            <a class="blp-tmr-bridge-card" href="/sports-simulators/">
+                <b>1. Stress-test tonight&rsquo;s matchup</b>
+                <span>Run 10,000-trial NBA, NHL, NFL &amp; MLB simulations with injury and lineup what-ifs.</span>
+                <em>Open Sports Simulators &rarr;</em>
+            </a>
+            <a class="blp-tmr-bridge-card" href="/web-watchdog/">
+                <b>2. Check verified sharp consensus</b>
+                <span>See where 25+ graded-pick handicappers stand on Handicapper Watchdog before tipoff.</span>
+                <em>Open Handicapper Watchdog &rarr;</em>
+            </a>
+            <a class="blp-tmr-bridge-card" href="/model-builder/">
+                <b>3. Paper-track your angle forward</b>
+                <span>Turn any situational edge into an auto-graded forward model on live TMR picks.</span>
+                <em>Open Model Builder &rarr;</em>
+            </a>
+        </div>
+    </section>
             <!-- ================================================== the database -->
     <div class="blp-sectionhead" id="database">
         <span class="kicker">The dataset</span>

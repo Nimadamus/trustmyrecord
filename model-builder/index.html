@@ -111,6 +111,15 @@
         .ds-flag { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
         .ds-flag.hist { border: 1px solid rgba(148,163,184,0.42); background: rgba(148,163,184,0.12); color: #c3d0e0; }
         .ds-flag.fwd { border: 1px solid rgba(52,211,153,0.5); background: rgba(52,211,153,0.12); color: #86efc3; }
+        .mb-rel { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+        .mb-rel--high { border: 1px solid rgba(52,211,153,0.48); background: rgba(52,211,153,0.12); color: #86efc3; }
+        .mb-rel--mid { border: 1px solid rgba(56,189,248,0.45); background: rgba(56,189,248,0.12); color: #7dd3fc; }
+        .mb-rel--low { border: 1px solid rgba(245,197,66,0.5); background: rgba(245,197,66,0.12); color: #fde68a; }
+        .mb-rel-note { margin: 6px 0 10px; font-size: 12.5px; color: #9db0c8; line-height: 1.45; }
+        html[data-tmr-theme="light"] .mb-rel--high { color: #047857; background: #e8faf2; border-color: #8ed7b6; }
+        html[data-tmr-theme="light"] .mb-rel--mid { color: #0b5fcc; background: #ebf4ff; border-color: #b4d2fa; }
+        html[data-tmr-theme="light"] .mb-rel--low { color: #92400e; background: #fff7e6; border-color: #f3d28a; }
+        html[data-tmr-theme="light"] .mb-rel-note { color: #475569; }
         .model-conditions { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
         .cond { padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 999px; background: rgba(15,23,36,0.55); color: #cfe0f4; font-size: 11.5px; font-weight: 600; }
         .track-bar { margin-top: 12px; }
@@ -707,7 +716,7 @@
   </div>
 </section>
 
-<script src="/static/js/model-builder-shell.js?v=471462e7d069"></script>
+<script src="/static/js/model-builder-shell.js?v=20261215p3"></script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.6caf32c9b796.js"></script>
     <script src="/static/js/tmr-live-chat.js?v=5829266e5d80"></script>
 </body>
