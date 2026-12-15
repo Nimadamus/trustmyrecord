@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>window.BLPResearchVersion=2;</script>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
     <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=d7091a8e155b'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
 
@@ -105,6 +106,7 @@
 /* SMALL_TEXT_20261113: nothing under 11 px on a phone */
 @media (max-width:640px){html body .blp-lap-tbl .r span,html body .blp-lap-cap{font-size:11px !important}}
 </style>
+<link rel="stylesheet" href="/betlegend-pro/research15.css">
 </head>
 <body class="tmr-site-shell tmr-ds-shell tmr-theme-a" data-tmr-route="betlegend-pro">
 <main class="blp blp-shell">
@@ -119,16 +121,11 @@
         <div class="bx-hero-art" aria-hidden="true"><span class="bx-art-l"></span><span class="bx-art-r"></span></div>
         <div class="bx-hero-in">
             <h1 class="bx-title" id="bxTitle"><svg viewBox="0 0 64 48" aria-hidden="true"><defs><linearGradient id="bxCrown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#f6c23e"/><stop offset="1" stop-color="#c98a12"/></linearGradient></defs><path d="M6 38 2 10l16 11L32 2l14 19 16-11-4 28z" fill="url(#bxCrown)"/><rect x="6" y="41" width="52" height="6" rx="2" fill="url(#bxCrown)"/></svg><span class="bx-w">BetLegend</span> <span class="bx-pro">Pro</span></h1>
-            <p class="bx-tag">Professional betting research &amp; analysis tools</p>
-            <ul class="bx-pills">
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2.2" fill="#061428"/><circle cx="16" cy="12" r="2.2" fill="#061428"/><circle cx="10" cy="18" r="2.2" fill="#061428"/></svg><span><b id="bxFilterCount">84</b> situational filters</span></li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span><span id="bxYears">Since 1966</span> database</span></li>
-                <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><span id="heroCount">130,000+</span> graded games</span></li>
-                <li><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg><span>Real closing lines</span></li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7.5 8.5c-2.5 0-4.5 1.6-4.5 3.5s2 3.5 4.5 3.5c3.5 0 5.5-7 9-7 2.5 0 4.5 1.6 4.5 3.5s-2 3.5-4.5 3.5c-3.5 0-5.5-7-9-7z"/></svg><span id="bxQueries">One free report daily</span></li>
-            </ul>
-
-            <div class="bx-status" id="accessBar">
+            <div class="lab-head">Decades of data. <span>Explore every angle.</span></div>
+<p class="lab-sub">Compare matchups and team trends against historical scores and betting lines.</p>
+<div class="lab-stats"><div><b id="heroCount">—</b> final scores</div><div><b data-sport="MLB">—</b> MLB · from 2000</div><div><b data-sport="NBA">—</b> NBA · from 2007</div><div><b data-sport="NFL">—</b> NFL · from 1966</div><div><b data-sport="NHL">—</b> NHL · from 2003</div></div>
+<div hidden><span id="bxFilterCount"></span><span id="bxYears"></span><span id="bxQueries"></span></div>
+<div class="bx-status" id="accessBar">
                 <span class="bx-status-mark" aria-hidden="true"><svg viewBox="0 0 26 20" fill="#f6c23e"><path d="M2 16 0 4l7 5 6-9 6 9 7-5-2 12zM2 18h22v2H2z"/></svg></span>
                 <span class="bx-status-text">
                     <span class="bx-status-title"><span id="accessTitle">BetLegend Pro</span><svg class="bx-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span>
@@ -151,6 +148,38 @@
     <!-- Post-checkout banners. Rendered by script only when Stripe redirects
          back; the redirect itself is never treated as proof of payment. -->
     <div id="purchaseBanner"></div>
+
+    <section id="lab"><h2>What would you like to research?</h2><a class="jumpSample" href="#sample">See a real result ↓</a><div class="lab-grid">
+<a data-mode="matchup" href="/betlegend-pro/app/#matchup"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h7v14H2zM15 5h7v14h-7zM5 9h1m12 6h1"/></svg><b>Head-to-head</b><span>Compare two teams at either venue.</span></a>
+<a data-mode="trends" href="/betlegend-pro/app/#trends"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19V4m0 15h20M5 14l5-5 4 3 7-8m-5 0h5v5"/></svg><b>Team trends</b><span>Track one team in a specific situation.</span></a>
+<a data-mode="situations" href="/betlegend-pro/app/?research=situations#matchup"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0M12 12l9-9"/></svg><b>Betting situations</b><span>Explore rest, odds and game conditions.</span></a>
+<a data-mode="custom" href="/betlegend-pro/app/?research=custom#matchup"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h5m4 0h11M2 18h11m4 0h5M7 3h4v6H7zM13 15h4v6h-4z"/></svg><b>Custom research</b><span>Combine date ranges and team filters.</span></a></div><div id="sample" tabindex="-1"><div class="sample-top"><strong>Explore a matchup</strong><div><button type="button" aria-pressed="true" data-example="MLB">MLB</button><button type="button" aria-pressed="false" data-example="NBA">NBA</button><button type="button" aria-pressed="false" data-example="NFL">NFL</button><button type="button" aria-pressed="false" data-example="NHL">NHL</button></div></div>
+<article id="exMLB" >
+<div><div class="marks"><img width="32" height="32" alt="" loading="lazy" src="/static/media/mlb/teams/112-chicago-cubs.svg"><img width="32" height="32" alt="" loading="lazy" src="/static/media/matchups/logos/mlb/24-st-louis-cardinals-dark.png"></div><b>Chicago Cubs · St. Louis Cardinals</b><span>450 meetings · both venues · archive snapshot</span></div>
+<div><b>219–231</b><span>Chicago Cubs record</span></div>
+<div><b>4-11</b><span>Final · 2026-08-16 · Chicago Cubs first</span></div>
+<a href="/betlegend-pro/app/?blp_src=example&amp;example=MLB#matchup" data-mode="example">Research this pair →</a></article>
+<article id="exNBA" hidden>
+<div><div class="marks"><img width="32" height="32" alt="" loading="lazy" src="/static/media/matchups/logos/nba/2-boston-celtics-dark.png"><img width="32" height="32" alt="" loading="lazy" src="/static/media/matchups/logos/nba/1-atlanta-hawks-dark.png"></div><b>Boston Celtics · Atlanta Hawks</b><span>93 meetings · both venues · archive snapshot</span></div>
+<div><b>54–39</b><span>Boston Celtics record</span></div>
+<div><b>86-87</b><span>Final · 2026-11-27 · Boston Celtics first</span></div>
+<a href="/betlegend-pro/app/?blp_src=example&amp;example=NBA#matchup" data-mode="example">Research this pair →</a></article>
+<article id="exNFL" hidden>
+<div><div class="marks"><img width="32" height="32" alt="" loading="lazy" src="/static/media/matchups/logos/nfl/12-kansas-city-chiefs-dark.png"></div><b>Kansas City Chiefs · Philadelphia Eagles</b><span>13 meetings · both venues · archive snapshot</span></div>
+<div><b>6–7</b><span>Kansas City Chiefs record</span></div>
+<div><b>17-20</b><span>Final · 2025-09-14 · Kansas City Chiefs first</span></div>
+<a href="/betlegend-pro/app/?blp_src=example&amp;example=NFL#matchup" data-mode="example">Research this pair →</a></article>
+<article id="exNHL" hidden>
+<div><div class="marks"><img width="32" height="32" alt="" loading="lazy" src="/static/media/matchups/logos/nhl/1-boston-bruins-dark.png"></div><b>Boston Bruins · Toronto Maple Leafs</b><span>133 meetings · both venues · archive snapshot</span></div>
+<div><b>77–56</b><span>Boston Bruins record</span></div>
+<div><b>1-3</b><span>Final · 2026-11-27 · Boston Bruins first</span></div>
+<a href="/betlegend-pro/app/?blp_src=example&amp;example=NHL#matchup" data-mode="example">Research this pair →</a></article><small>Examples use a fixed archive. Live counts can change. Lines vary by game and season. Past results do not predict future outcomes.</small></div></section><div id="tool"></div><section class="blp-preview blp-live" aria-label="BetLegend Pro">
+                <iframe class="blp-live-frame" id="blpLiveFrame" src="about:blank"
+                        title="BetLegend Pro" loading="eager" scrolling="no"></iframe>
+                <p class="blp-preview-cap blp-live-cap">
+                    Prefer a full screen? <a href="/betlegend-pro/app/">Open BetLegend Pro on its own page</a>.
+                </p>
+            </section>
 
     <section class="bx-dash" id="tools-home" aria-label="BetLegend Pro research tools">
         <aside class="bx-side">
@@ -229,33 +258,13 @@
                  The application itself, not a picture of it. The frame is
                  the same /betlegend-pro/app/ page in embed mode: one code
                  path, one query engine, sized by the height it posts. -->
-            <div class="blp-sectionhead" id="tool">
-                <span class="kicker">The tool</span>
-                <h2>Use BetLegend Pro right here.</h2>
-                <p>
-                    Pick a sport and two teams, choose the years to search, add situations for
-                    either team or for the game itself, and run the report. Every year offered is
-                    measured from the games on file.
-                </p>
-            </div>
-
-            <section class="blp-preview blp-live" aria-label="BetLegend Pro">
-                <div class="blp-preview-bar" aria-hidden="true"><i></i><i></i><i></i><span>BetLegend Pro &middot; Matchup Report</span></div>
-                <iframe class="blp-live-frame" id="blpLiveFrame" src="/betlegend-pro/app/?embed=1"
-                        title="BetLegend Pro" loading="eager" scrolling="no"></iframe>
-                <p class="blp-preview-cap blp-live-cap">
-                    Prefer a full screen? <a href="/betlegend-pro/app/">Open BetLegend Pro on its own page</a>.
-                </p>
-            </section>
-
-    <!-- ================================================== the database -->
+            <!-- ================================================== the database -->
     <div class="blp-sectionhead" id="database">
         <span class="kicker">The dataset</span>
         <h2>A real historical betting database, not a scraped trends widget.</h2>
         <p>
             Every figure BetLegend Pro reports is arithmetic over games that have already been played and
-            been graded. The counts below are read live from the engine at page load. Nothing on this
-            page is a number typed into a file.
+            been graded. The counts below are read live from the engine at page load. Historical examples are separate snapshots.
         </p>
     </div>
     <section class="blp-dataset" aria-label="Database coverage">
@@ -329,7 +338,7 @@
     </section>
 
     <!-- ============================================ how it works, 3 steps -->
-    <div class="blp-sectionhead" id="how">
+    <details id="labGuide"><summary>Research guide, full example and features</summary><div class="blp-sectionhead" id="how">
         <span class="kicker">How it works</span>
         <h2>Three steps, then the evidence.</h2>
     </div>
@@ -816,7 +825,7 @@
     </section>
 
     <!-- =================================================== pricing -->
-    <div class="blp-sectionhead" id="pricing">
+    </details><div id="labOffers"><div class="blp-sectionhead" id="pricing">
         <span class="kicker">Pricing</span>
         <h2>Two ways to go unlimited.</h2>
         <p>Get BetLegend Pro inside TMR Pro with everything else Pro unlocks, or buy BetLegend Pro on its own. Either way: no per-report charges, no credits to manage, nothing metered.</p>
@@ -826,7 +835,7 @@
             <div style="font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#F5C542;font-size:13px">Included with TMR Pro</div>
             <p style="margin:6px 0 0"><strong>TMR Pro, $49.99/month or $500/year,</strong> includes unlimited BetLegend Pro plus the Pending Picks Board, unlimited runs on every simulator, Trend Spotter money figures and 15 Model Builder models. Already a TMR Pro member? BetLegend Pro is already unlocked for you.</p>
         </div>
-        <a class="blp-btn blp-btn--primary blp-btn--lg" href="/premium/">See TMR Pro <span class="arw" aria-hidden="true">&rarr;</span></a>
+        <a class="blp-btn blp-btn--primary blp-btn--lg" href="/premium/?src=betlegend_pro">See TMR Pro <span class="arw" aria-hidden="true">&rarr;</span></a>
     </section>
     <p style="text-align:center;font-weight:700;margin:0 0 14px">BetLegend Pro only</p>
     <section class="blp-plans" style="max-width:680px;margin-left:auto;margin-right:auto">
@@ -901,7 +910,7 @@
         </div>
     </section>
 
-    <p class="blp-legal">
+    </div><p class="blp-legal">
         BetLegend Pro provides historical analysis for research purposes only. It does not guarantee any outcome,
         does not accept wagers, and does not predict results. Nothing here is financial advice. TrustMyRecord is not
         a gambling platform and no real money is wagered on this site. You must be of legal age to bet in your
@@ -947,7 +956,36 @@
         try { var fs = JSON.parse(localStorage.getItem('tmr_funnel_src') || 'null'); if (fs && Date.now() - fs.at < 7 * 864e5) { p.funnel_source = fs.src; p.funnel_page = fs.page; } } catch (e) { }
         try { window.dataLayer = window.dataLayer || []; if (typeof window.gtag !== 'function') window.gtag = function () { window.dataLayer.push(arguments); }; window.gtag('event', name, p); } catch (e) { }
     }
-    blpEv('betlegend_pro_impression', { component: 'blp_landing' });
+    var returning = false;
+    try { returning = !!localStorage.getItem('blpVisited'); localStorage.setItem('blpVisited','1'); } catch (_) {}
+    blpEv('blp_visit', { returning: returning });
+    document.body.classList.toggle('lab-guest', !loggedIn());
+    if(loggedIn()) $('blpLiveFrame').src='/betlegend-pro/app/?embed=1';
+    else if(location.hash==='#tool') $('lab').scrollIntoView();
+    $('lab').addEventListener('click', function(e) {
+        var link=e.target.closest('[data-mode]'), btn=e.target.closest('[data-example]');
+        if(link) blpEv('blp_mode',{mode:link.dataset.mode});
+        if(!btn) return;
+        document.querySelectorAll('[data-example]').forEach(function(el){
+            el.setAttribute('aria-pressed',String(el===btn));
+            $('ex'+el.dataset.example).hidden=el!==btn;
+        });
+        blpEv('blp_example',{sport:btn.dataset.example});
+    });
+    function observeOffer(){
+        var offer=document.querySelector('.blp-tmrpro');
+        if (!offer || !window.IntersectionObserver) return;
+        var observer=new IntersectionObserver(function(entries){
+            if(entries[0].isIntersecting){
+                blpEv('betlegend_pro_impression',{component:'blp_membership'});
+                observer.disconnect();
+            }
+        },{threshold:0.25});
+        observer.observe(offer);
+        offer.querySelector('a').addEventListener('click',function(){
+            try{sessionStorage.setItem('tmr_pro_entry','betlegend_pro');}catch(_){}
+            blpEv('blp_offer_click',{component:'blp_membership'});});
+    }
 
     function banner(kind, html) {
         $('purchaseBanner').innerHTML =
@@ -957,10 +995,11 @@
     // ------------------------------------------------- entitlement state
 
     async function paintAccess() {
-        if (!loggedIn()) return;
+        if (!loggedIn()) return observeOffer();
         var a;
         try { a = await window.api.getBetLegendProAccess(); } catch (err) { return; }
-        if (!a || !a.entitled) return;
+        if (!a || !a.entitled) return observeOffer();
+        document.body.classList.add('lab-member');
 
         // Already a customer: the page becomes an account surface rather than a
         // sales pitch, and the buy buttons stop offering what they already own.
@@ -1218,6 +1257,14 @@
     // ----------------------------------------------------------- boot
 
     (async function boot() {
+        function revealGuide(){
+            if (['#how','#tools'].includes(location.hash)) {
+                $('labGuide').open=true;
+                $(location.hash.slice(1)).scrollIntoView();
+            }
+        }
+        window.addEventListener('hashchange', revealGuide);
+        revealGuide();
         paintDatasetSize();
         // A plan carried through login goes straight back to pricing.
         var wanted = new URLSearchParams(location.search).get('plan');

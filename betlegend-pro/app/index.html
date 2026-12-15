@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>window.BLPResearchVersion=2;</script>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
     <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=d7091a8e155b'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
 
@@ -230,8 +231,20 @@
             </div>
         </section>
 
+        <dialog id="teamPicker" aria-label="Select a team">
+        <button id="closeTeams" type="button">Close</button><strong>Find a team</strong>
+        <input type="search" enterkeyhint="search" id="teamSearch" aria-label="Search by team or city" placeholder="Team or city" autocomplete="off">
+        <p>Use the listed franchise name for earlier seasons.</p><div id="teamChoices"></div>
+        </dialog>
         <div class="layout" id="app" hidden>
 
+            <label class="toolMenu">Research tool
+                <select id="toolMenu" aria-label="Research tool">
+                  <option value="matchup">Matchup report</option><option value="trends">Team trends</option>
+                  <option value="library">My reports</option><option value="ask">Ask BetLegend</option>
+                  <option value="sim">Bankroll simulator</option>
+                </select>
+            </label>
             <nav class="rail" role="tablist" aria-label="BetLegend Pro tools">
                 <div class="rail-label">Tools</div>
                 <button class="navbtn" role="tab" data-tool="matchup" aria-selected="true" type="button">
@@ -285,7 +298,7 @@
                              outright and read back in a full sentence underneath:
                              "at" is the standard notation but must never be the only
                              place the meaning lives. -->
-                        <section class="card is-sport" id="sportCard">
+                        <section class="card is-sport" id="sportCard"><h2 class="quickHeading">Quick research</h2><span class="quickSub">Choose a matchup or start with an example.</span>
                             <div class="card-body">
                                 <h2><span class="step-n" aria-hidden="true">1</span>Sport</h2>
                                 <div class="sportpick" id="sportPick" role="group" aria-label="Sport"></div>
@@ -301,7 +314,19 @@
                             </div>
                         </section>
 
-                        <section class="card" id="matchupCard">
+                        <div id="presets" aria-label="Research templates">
+          <button type="button" data-preset="example" id="examplePair"></button>
+          <select class="compactTemplates" id="compactTemplates" aria-label="Apply a research template">
+            <option value="">Templates</option><option value="ten">List latest 10 · both venues</option>
+            <option value="home">First team at home</option><option value="away">First team away</option>
+            <option value="all">Both venues</option>
+          </select>
+          <button type="button" data-preset="ten">List latest 10 · both venues</button>
+          <button type="button" data-preset="home">First team at home</button>
+          <button type="button" data-preset="away">First team away</button>
+          <button type="button" data-preset="all">Both venues</button>
+        </div>
+        <section class="card" id="matchupCard">
                             <div class="card-head">
                                 <h2><span class="step-n" aria-hidden="true">2</span>Matchup</h2>
                                 <span class="tag is-req">Required</span>
@@ -316,9 +341,9 @@
                                     </div>
                                     <div class="swapcol">
                                         <select class="sel venuesel" id="mVenue" aria-label="Where the games were played">
-                                            <option value="away" selected>at</option>
-                                            <option value="home">vs</option>
-                                            <option value="all">at or vs</option>
+                                            <option value="away" selected>Away</option>
+                                            <option value="home">Home</option>
+                                            <option value="all">Either venue</option>
                                         </select>
                                         <button class="swap" id="mSwap" type="button" aria-label="Swap the away and home teams" title="Swap teams">&#8646;</button>
                                     </div>
@@ -327,7 +352,7 @@
                                         <select class="sel" id="mHome" disabled><option value="">Loading&hellip;</option></select>
                                     </div>
                                 </div>
-                                <p class="orient" id="orientRead" aria-live="polite">Choose an away team and a home team.</p>
+                                <p class="orient" id="orientRead" aria-live="polite">Choose the teams or try the example above.</p>
                                 <p class="err-line" id="setupErr" hidden></p>
                                 <p class="cleared" id="sportNote" role="status" hidden></p>
                                 <div class="note is-err" id="teamsErr" hidden>
@@ -361,9 +386,9 @@
                                         </select>
                                     </div>
                                     <div class="field">
-                                        <label class="lbl" for="mLimit">Result limit (optional)</label>
+                                        <label class="lbl" for="mLimit">Games to display</label>
                                         <select class="sel" id="mLimit">
-                                            <option value="all" selected>Every qualifying meeting in the period</option>
+                                            <option value="all" selected>All available rows (up to 250)</option>
                                             <option value="10">Most recent 10 qualifying meetings</option>
                                             <option value="20">Most recent 20 qualifying meetings</option>
                                             <option value="50">Most recent 50 qualifying meetings</option>
@@ -398,7 +423,8 @@
                      complete query, and the panel reads that way.
 
                      The locked state is STATED, not merely disabled. -->
-                <section class="card" id="sitCard">
+                <div class="advLine"><button type="button" id="advanced" aria-controls="extra"></button><span id="activeCount"></span></div>
+                <div id="extra"><section class="card" id="sitCard">
                     <div class="card-head">
                         <div class="ftools">
                                     <h2><span class="step-n" aria-hidden="true">4</span>Situations</h2>
@@ -533,10 +559,10 @@
                             </div>
                         </section>
 
-                        <div class="runbar">
+                        </div><div class="runbar" id="actionBar">
                             <p class="runsum" id="runSummary">Choose a sport and two different teams to continue.</p>
                             <button class="run" id="mSubmit" type="submit">
-                                Run Matchup Report <span class="cost" data-cost></span>
+                                Run report <span class="cost" data-cost></span>
                             </button>
                         </div>
                         <p class="review" id="review" hidden></p>
@@ -760,6 +786,8 @@
     // its lookups to `root`, never to `document`.
 
     var host = document.getElementById('blpConsole');
+    var entry = new URLSearchParams(location.search);
+    var placement = ['home','example','catalog','matchup','analysis','profile','simulator'].includes(entry.get('blp_src')) ? entry.get('blp_src') : 'catalog';
     var root = host.attachShadow({ mode: 'open' });
 
     // Embedded in the product page. The frame is sized by the parent from
@@ -801,6 +829,9 @@
     skin.rel = 'stylesheet';
     skin.href = '/betlegend-pro/app/electric.20261011a.css';
     root.appendChild(skin);
+    var labStyle=document.createElement('link');
+    labStyle.rel='stylesheet';labStyle.href='/betlegend-pro/app/research15.css';
+    root.appendChild(labStyle);
     // PREVIEW_V2 (2026-10-11): the full redesign loads only with ?preview=v2,
     // so it can be reviewed on the live data before it replaces anything.
     try {
@@ -996,7 +1027,7 @@
             if (ACCESS.entitled) {
                 // 'comp' is an owner grant, not a purchase — label it honestly
                 // rather than showing it as a bought Lifetime plan.
-                var planName = ACCESS.plan === 'comp' ? 'Owner'
+                var planName = ACCESS.plan === 'tmr_pro' ? 'TMR Pro' : ACCESS.plan === 'comp' ? 'Owner'
                     : ACCESS.is_lifetime ? 'Lifetime'
                     : ACCESS.plan === 'annual' ? 'Annual' : ACCESS.plan === 'monthly' ? 'Monthly' : 'Pro';
                 planChip.className = 'chip is-plan';
@@ -1076,6 +1107,8 @@
         Object.keys(TOOL_PANEL).forEach(function (k) {
             $(TOOL_PANEL[k]).classList.toggle('is-active', k === tool);
         });
+        $('toolMenu').value=tool;
+        if (push) researchEvent('switch_tool',{mode:tool});
         if (push && window.history && history.replaceState) history.replaceState(null, '', '#' + tool);
         if (tool === 'library') loadLibrary();
     }
@@ -1102,10 +1135,12 @@
         var pick = $('sportPick');
         if (!pick) return;
         pick.innerHTML = [].slice.call(mSport.options).map(function (o) {
+            var paths={MLB:'M5 5Q15 12 5 19M19 5Q9 12 19 19',NBA:'M2 12H22M12 2V22M5 5Q14 12 5 19M19 5Q10 12 19 19',NFL:'M3 21Q0 1 21 3Q23 23 3 21ZM8 16L16 8M9 11L13 15M12 8L16 12',NHL:'M2 10V16C2 23 22 23 22 16V10M2 10C2 3 22 3 22 10C22 17 2 17 2 10Z'};
+            var icon='<svg viewBox="0 0 24 24" aria-hidden="true">'+(/MLB|NBA/.test(o.value)?'<circle cx="12" cy="12" r="10"/>':'')+'<path d="'+paths[o.value]+'"/></svg>';
             var years = o.textContent.split('\u00b7')[1];
             var on = o.value === mSport.value;
             return '<button type="button" class="sportbtn' + (on ? ' is-on' : '') + '" data-sport="'
-                + esc(o.value) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><b>' + esc(o.value) + '</b>'
+                + esc(o.value) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + icon + '<b>' + esc(o.value) + '</b>'
                 + (years ? '<i>' + esc(years.trim()) + '</i>' : '') + '</button>';
         }).join('');
     }
@@ -1744,6 +1779,11 @@
             // control says so and refuses input, rather than offering two
             // options that look like the whole answer.
             setPeriodLoading(!coverage);
+            if(coverage && customStart){
+                customStart=false;
+                mTimeframe.value='custom';
+                changed(mTimeframe);
+            }
             renderConditions();
         };
         if (libraryFor === sport && library) { apply(); return; }
@@ -1760,6 +1800,7 @@
             libraryCache[sport] = lib;
             library = lib;
         } catch (err) {
+            if(libraryFor!==sport)return;
             library = null;
             libraryError = 'The situation library could not be loaded, so only the unfiltered report is available right now.';
             renderSitAreas();
@@ -2155,6 +2196,7 @@
             focus = Object.keys(ids).length
                 ? { label: String(d.label || 'Selected situations').slice(0, 80), ids: ids, pending: true } : null;
             BUCKETS.forEach(function (b) { sitSearch[b] = ''; var el = $('sitSearch-' + b); if (el) el.value = ''; });
+            if (focus) setAdvanced(true);
             if (focus && pickedBoth()) { focus.pending = false; openFocusAreas(); } else renderSitAreas();
             var target = $(focus && pickedBoth() ? 'sitCard' : 'matchupCard');
             if (target) window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.pageYOffset - 12), behavior: 'smooth' });
@@ -2238,6 +2280,7 @@
         var frag = document.createDocumentFragment();
         keyed.forEach(function (item) { frag.appendChild(item.row); });
         tbody.appendChild(frag);
+        if (table.resetPage) table.resetPage();
 
         [].forEach.call(table.querySelectorAll('th[aria-sort]'), function (other) {
             other.setAttribute('aria-sort', other === th ? next : 'none');
@@ -2305,6 +2348,7 @@
 
     var lastSport = mSport.value;
     mSport.addEventListener('change', function () {
+        pendingPair=false; pendingExample=null;
         var from = lastSport;
         lastSport = mSport.value;
         var dropped = [];
@@ -2454,7 +2498,7 @@
     function paintOrient() {
         var a = mAway.value, h = mHome.value, el = $('orientRead');
         if (!el) return;
-        if (!a || !h) { el.textContent = 'Choose an away team and a home team.'; return; }
+        if (!a || !h) { el.textContent = 'Choose the teams or try the example above.'; return; }
         var v = mVenue.value;
         el.innerHTML = '<strong>' + esc(a) + (v === 'all' ? ' and ' : (v === 'home' ? ' vs ' : ' at '))
             + esc(h) + '</strong>: ' + (v === 'all'
@@ -2509,6 +2553,14 @@
             if (keepAway && teams.indexOf(keepAway) !== -1) mAway.value = keepAway;
             if (keepHome && teams.indexOf(keepHome) !== -1) mHome.value = keepHome;
             mAway.disabled = false; mHome.disabled = false;
+            if (pendingPair && sport===incomingSport) {
+                pendingPair=false;
+                var left=entry.get('away'), right=entry.get('home');
+                if(left!==right && teams.includes(left) && teams.includes(right)){
+                    mAway.value=left; mHome.value=right; mVenue.value='away';
+                    [mAway,mHome,mVenue].forEach(changed);
+                } else showNote($('sportNote'),'This link does not match two different teams on file. Choose the matchup below.');
+            } else if (pendingExample===sport && !trendPending) { pendingExample=null; chooseExample(); }
             if (trendPending && sport === trendImport.get('sport')) {
                 trendPending = false;
                 var team = trendImport.get('team'), opponent = trendImport.get('opponent');
@@ -2605,6 +2657,7 @@
     /** One validator owns the error line, the run button, the summary and the
      *  progress rail, so those four can never disagree. */
     function syncSetup() {
+        syncChoices();
         var away = mAway.value, home = mHome.value;
         var err = '';
         // Conditions attach to NAMED sides, so there is nothing to attach them
@@ -2620,7 +2673,7 @@
         if (!bothPicked && BUCKETS.some(function (b) { return sitOpen[b]; })) toggleArea(null, false);
         paintOrient();
         syncTeamTotal();
-        if (away && home && away === home) err = 'The away team and the home team must be two different teams.';
+        if (away && home && away === home) err = 'Choose the teams or try the example above.';
         // A situation whose number the engine would refuse must not reach it.
         // 9999 days rest can never match and -5 can never narrow; both used to
         // run, quietly, and cost the reader a report.
@@ -2668,7 +2721,7 @@
         // alone does not.
         if (ready) mSubmit.removeAttribute('data-incomplete');
         else mSubmit.setAttribute('data-incomplete', '');
-        mSubmit.disabled = !ready || SUBMIT_BLOCKED;
+        mSubmit.disabled = !ready || SUBMIT_BLOCKED || !$('mLoading').hidden;
         // The reason is on screen next to the button, so a sighted user is
         // told. A screen reader landing on the button was not, and neither was
         // anyone hovering it -- the button just refused. Every other disabled
@@ -3031,32 +3084,31 @@
         var idsN = (m.qualifying_game_ids || []).length;
         var mismatch = (rc && rc.ok === false) || tableN !== m.qualifying_games
             || (m.qualifying_game_ids && idsN !== m.qualifying_games);
+        if (mismatch) {
+            return '<section class="rcard"><p class="market-absent" role="alert"><strong>Figures withheld.</strong> The summary and qualifying sample do not reconcile. Check My Reports before running again.</p></section>';
+        }
         var t1 = m.team_1.team, t2 = m.team_2.team;
         var result = '<section class="rcard is-answer">'
             + '<div class="rcard-head"><h3>Qualifying sample</h3>'
             + '<span class="range">' + fmtInt(m.qualifying_games) + ' qualifying meeting'
             + (m.qualifying_games === 1 ? '' : 's') + ', every condition applied</span></div>'
-            + (mismatch
-                ? '<p class="market-absent"><strong>Figures withheld:</strong> the summary and the '
-                    + 'games list did not reconcile to the same set of games, so these numbers are not '
-                    + 'shown as an answer. Please report this query.</p>' : '')
             + '<div class="kpis">'
             + kpi('Meetings', fmtInt(m.qualifying_games), 'games that met every condition')
             + kpi(t1 + ' record', rec(m.team_1), pct(m.team_1.win_pct), toneWL(m.team_1.wins, m.team_1.losses), m.team_1.win_pct)
             + kpi(t2 + ' record', rec(m.team_2), pct(m.team_2.win_pct), toneWL(m.team_2.wins, m.team_2.losses), m.team_2.win_pct)
             + ((ats && ats.eligible_games > 0)
-                ? kpi(t1 + ' ATS', esc(ats.wins != null ? ats.wins + '-' + ats.losses + '-' + (ats.pushes || 0) : (ats.record || '')),
+                ? kpi(t1 + ' vs spread', esc(ats.wins != null ? ats.wins + '-' + ats.losses + '-' + (ats.pushes || 0) : (ats.record || '')),
                       (ats.cover_pct == null ? '' : ats.cover_pct + '% · ') + ats.eligible_games + ' of '
                       + fmtInt(m.qualifying_games) + ' had a closing spread', toneWL(ats.wins, ats.losses))
-                : kpi(t1 + ' ATS', DASH, 'no closing spread on file'))
+                : kpi(t1 + ' vs spread', DASH, 'no closing spread on file'))
             + ((ou && ou.graded_games > 0)
                 ? kpi('Over / under', esc(ou.overs != null ? ou.overs + '-' + ou.unders + '-' + (ou.pushes || 0) : (ou.record || '')),
                       'over-under-push · ' + ou.graded_games + ' of ' + fmtInt(m.qualifying_games)
                       + ' had a closing total')
                 : kpi('Over / under', DASH, 'no closing total on file'))
             + (sc ? kpi('Avg margin (' + t1 + ')', signed(sc.avg_margin),
-                        t1 + ' points minus ' + t2 + ' points') : '')
-            + (sc ? kpi('Avg total points', num(sc.avg_combined), 'both teams, final score') : '')
+                        t1 + ' minus ' + t2) : '')
+            + (sc ? kpi('Avg total ' + m.scoring_noun, num(sc.avg_combined), 'both teams, final score') : '')
             + ((cl && cl.closing_line_games > 0)
                 ? kpi('Avg closing spread (' + t1 + ')', signed(cl.avg_closing_line),
                       'minus = favored · ' + cl.closing_line_games + ' games') : '')
@@ -3072,7 +3124,7 @@
             + ((st && st.current_label)
                 ? '<p class="note-s">' + esc(st.current_label) + '. ' + esc(st.longest_label) + '.</p>' : '')
             + '<p class="note-s">Every figure here is computed from the ' + fmtInt(m.qualifying_games)
-            + ' qualifying meetings listed below and nothing else. Lifetime figures, with no conditions '
+            + ' qualifying meetings, even when the game list is shorter. Lifetime figures, with no conditions '
             + 'applied, are in a separate card at the bottom of this report.</p></section>';
 
         // Markets are conditional on real data. One with nothing behind it says
@@ -3087,7 +3139,7 @@
         var units = function (u) { return u == null ? DASH : (u > 0 ? '+' : '') + u + 'u'; };
         var markets = '<section class="rcard">'
             + '<div class="rcard-head"><h3>Historical betting markets</h3>'
-            + '<span class="range">Genuine stored lines only</span></div>'
+            + '<span class="range">Stored lines only · returns are hypothetical</span></div>'
             + '<div class="kpis is-market">'
             + (ml
                 ? kpi('Moneyline, ' + ml.team_1.team, esc(ml.team_1.record),
@@ -3114,7 +3166,8 @@
                 + 'against-the-spread record is reported.'))
             + (ouN > 0 ? '' : absent('Totals', 'none of these meetings carry a genuine closing total, so no '
                 + 'over/under record is reported.'))
-            + (ml ? '<p class="note-s">' + prose(ml.note) + '</p>' : '')
+            + (ml ? '<p class="note-s">' + prose(ml.note) + '</p>'
+                + '<p class="note-s">Moneyline returns and favorite or underdog splits use different price checks. A price counted in returns may be excluded from the role split.</p>' : '')
             + ((m.unavailable_readings || []).length
                 ? '<div class="block-note"><strong>Not shown, and why</strong><ul>'
                     + m.unavailable_readings.map(function (u) {
@@ -3122,7 +3175,7 @@
                     }).join('') + '</ul></div>' : '')
             + '</section>';
 
-        return result + markets;
+        return result + resultVisual(d) + markets;
     }
 
     function renderReport(res) {
@@ -3141,8 +3194,8 @@
         var context = [];
         if (d.scope) context.push(SCOPE_TEXT[d.scope] || ('Scope: ' + d.scope));
         context.push(d.sample_size_requested == null
-            ? 'Sample: all qualifying games'
-            : 'Sample: the ' + d.sample_size_requested + ' most recent qualifying games');
+            ? 'Summary: all qualifying games · list capped at 250'
+            : 'List: up to ' + d.sample_size_requested + ' latest games · summary uses all matches');
         var reqf = d.filters || {};
         if (reqf.date_from || reqf.date_to) {
             context.push('Date range: ' + (reqf.date_from || 'earliest on file') + ' to ' + (reqf.date_to || 'latest on file'));
@@ -3550,7 +3603,7 @@
 
     $('matchupForm').addEventListener('submit', async function (ev) {
         ev.preventDefault();
-        if (!syncSetup()) return;
+        if (!$('mLoading').hidden || !syncSetup()) return;
         if (ALLOWANCE_SPENT && !ACCESS.entitled) { hide($('mError')); renderValuePaywall($('mPaywall')); return; }   // never calls the billed endpoint
 
         var payload = currentPayload();
@@ -3576,15 +3629,26 @@
             'Pulling both teams’ histories and applying your situations. About 15 to 30 seconds…');
         $('mLoading').hidden = false;
         try {
+            researchEvent('attempt',{mode:'matchup',sport:payload.sport,filters:activeFilterCount()});
             var res = await window.api.submitBetLegendProHistoricalMatchup(payload);
             mLastSig = null; mLastKey = null;
+            var report=res.result||res;
+            if(!report.team_1_report || !report.team_2_report || !report.matchup_summary){
+                researchEvent('failure',{mode:'matchup',reason:'unverified'});
+                showNote($('mError'),'The report could not be verified. Check My Reports before submitting again.');
+                return;
+            }
             $('mResult').innerHTML = renderReport(res);
             showResults(label, sub);
+            paginate();
+            completed('matchup',report.matchup_summary.qualifying_games,res);
+            window.scrollTo({top:Math.max(0,$('resultsView').getBoundingClientRect().top+window.scrollY-94)});
             if (res && res.was_free_inquiry) blpTrack('betlegend_free_query', { component: 'blp_matchup' });
             blpCrossSell(res, mAway.value, mHome.value);
             await refreshStatus();
             loadLibrary();
         } catch (err) {
+            researchEvent('failure',{mode:'matchup'});
             await handleInquiryError(err, $('mError'), balanceBefore, 'matchup report');
         } finally {
             $('mLoading').hidden = true;
@@ -4197,8 +4261,7 @@
         try {
             var teams = trendCache[sport];
             if (!teams) {
-                var r = await window.api.getBetLegendProTeams(sport);
-                teams = (r && r.teams) || [];
+                teams = await fetchTeams(sport);
                 trendCache[sport] = teams;
             }
             if (tSport.value !== sport) return;
@@ -4291,7 +4354,7 @@
             var catalog=situationCache[sport];
             var supported=catalog && Array.isArray(catalog.situations) &&
                 catalog.situations.some(function(s){return s.id===key && s.supported;});
-            tTeam.value=transfer.team;
+            tTeam.value=transfer.team; changed(tTeam);
             sel.value=supported ? key : '';
             var note=document.createElement('p');
             note.id='trendImportNote'; note.className='note'; note.setAttribute('role','status');
@@ -4375,10 +4438,12 @@
         $('tLoading').innerHTML = skeleton('kpis', 'Searching the graded-game dataset…');
         $('tLoading').hidden = false;
         try {
+            researchEvent('attempt',{mode:'trends',sport:sport});
             var res = await window.api.submitBetLegendProInquiry({ sport: sport, team: team, situation: situation, idempotency_key: key });
             tLastSig = null; tLastKey = null;
             var r = res.result || {}, s = r.summary || {};
             if (!Number.isSafeInteger(r.total_games) || r.total_games < 0 || (r.sport && r.sport !== sport) || (r.team && r.team !== team)) {
+                researchEvent('failure',{mode:'trends',reason:'unverified'});
                 $('tResult').innerHTML = '<section class="rcard">The team, league or sample size could not be verified. Check My Reports before submitting again.</section>';
                 $('tResult').hidden = false;
                 await refreshStatus();
@@ -4401,9 +4466,11 @@
                     }).join('') + '</div>' + trendGames(r,team) + receiptRow(res) + '</section>';
             }
             $('tResult').hidden = false;
+            completed('trends',games,res);
             await refreshStatus();
             loadLibrary();
         } catch (err) {
+            researchEvent('failure',{mode:'trends'});
             await handleInquiryError(err, $('tError'), balanceBefore, 'trend search');
         } finally {
             trendBusy = false;
@@ -4454,7 +4521,7 @@
     async function loadLibrary() {
         if (libLoading) return;
         libLoading = true;
-        ++libSequence;
+        var libraryRequest = ++libSequence;
         $('libDetail').hidden = true;
         $('libDetail').textContent = '';
         var list = $('libList');
@@ -4463,6 +4530,8 @@
         }
         try {
             var res = await window.api.getBetLegendProHistory(100);
+            // A user can open a visible saved report while the list refreshes.
+            if (libraryRequest !== libSequence && !$('libDetail').hidden) return;
             var items = res.items || [];
             $('libTools').hidden = !items.length;
             list.dataset.loadedOnce = '1';
@@ -4627,6 +4696,7 @@
             var version = d.result && d.result.model_version;
             box.innerHTML = '<div class="note is-ok" style="overflow-wrap:anywhere"><span>Stored result · ' + esc(savedAt) +
                 (typeof version === 'string' && version ? ' · Model ' + esc(version) : '') + ' · No new charge</span></div>' + body;
+            if(d.kind==='matchup_historical') paginate(box);
             if (fields) $('editSavedSim').addEventListener('click', function () {
                 if (!$('simLoading').hidden) {
                     this.textContent = 'A simulation is running. Try again when it finishes.';
@@ -4699,9 +4769,18 @@
             });
             $$('#authGate a[href="/betlegend-pro/"]').forEach(function (a) { a.hidden = true; });
         }
+        if(!EMBED) researchEvent('workspace');
+        if (!EMBED && (entry.has('sport') || pendingExample || entry.has('focus'))) {
+            var returnUrl='/betlegend-pro/app/'+location.search+location.hash;
+            var loginAnchor=root.querySelector('#authGate a[href^="/login/"]');
+            if(loginAnchor)loginAnchor.href='/login/?next='+encodeURIComponent(returnUrl);
+        }
+        root.addEventListener('click',function(e){
+            if(e.target.closest('#mResult a[href*="pricing"],#mPaywall a[href*="pricing"]'))researchEvent('offer_click',{component:'workspace'});
+        });
         if (!(window.api && window.api.isLoggedIn())) {
             $('authGate').hidden = false;
-            var destination = location.hash.slice(1);
+            var destination = location.hash.slice(1) || (trendImport.has('focus') || trendImport.has('sport') || pendingExample ? 'matchup' : '');
             if (!EMBED && (trendPending || Object.prototype.hasOwnProperty.call(TOOL_PANEL,destination))) {
                 var gate = $('authGate');
                 gate.querySelector('a[href^="/login/"]').href = '/login/?next=' + encodeURIComponent('/betlegend-pro/app/' + location.search + location.hash);
@@ -4728,6 +4807,8 @@
             return;
         }
         $('app').hidden = false;
+        if (pendingPair || (entry.has('focus') && Object.hasOwn(examples,incomingSport))) mSport.value=incomingSport;
+        else if (pendingExample && !trendPending) mSport.value=pendingExample;
         if (trendPending) mSport.value = trendImport.get('sport');
         selectTool((location.hash || '').replace('#', '') || 'matchup', false);
         // See the comment on #howWrap: the steps stay open on desktop and start
@@ -4767,6 +4848,328 @@
             return true;
         } catch (err) { return false; }
     };
+
+        $('toolMenu').onchange=function(){selectTool(this.value,true);};
+    var teamMarks = {
+        "Atlanta Braves": "/static/media/mlb/teams/144-atlanta-braves.svg",
+        "Baltimore Orioles": "/static/media/mlb/teams/110-baltimore-orioles.svg",
+        "Boston Red Sox": "/static/media/matchups/logos/mlb/2-boston-red-sox-dark.png",
+        "Chicago Cubs": "/static/media/mlb/teams/112-chicago-cubs.svg",
+        "Chicago White Sox": "/static/media/mlb/teams/145-chicago-white-sox.svg",
+        "Cincinnati Reds": "/static/media/mlb/teams/113-cincinnati-reds.svg",
+        "Cleveland Guardians": "/static/media/mlb/teams/114-cleveland-guardians.svg",
+        "Colorado Rockies": "/static/media/mlb/teams/115-colorado-rockies.svg",
+        "Detroit Tigers": "/static/media/mlb/teams/116-detroit-tigers.svg",
+        "Houston Astros": "/static/media/mlb/teams/117-houston-astros.svg",
+        "Kansas City Royals": "/static/media/matchups/logos/mlb/7-kansas-city-royals-dark.png",
+        "Los Angeles Dodgers": "/static/media/mlb/teams/119-los-angeles-dodgers.svg",
+        "Miami Marlins": "/static/media/matchups/logos/mlb/28-miami-marlins-dark.png",
+        "Milwaukee Brewers": "/static/media/mlb/teams/158-milwaukee-brewers.svg",
+        "Minnesota Twins": "/static/media/mlb/teams/142-minnesota-twins.svg",
+        "New York Mets": "/static/media/mlb/teams/121-new-york-mets.svg",
+        "New York Yankees": "/static/media/mlb/teams/147-new-york-yankees.svg",
+        "Philadelphia Phillies": "/static/media/mlb/teams/143-philadelphia-phillies.svg",
+        "Pittsburgh Pirates": "/static/media/mlb/teams/134-pittsburgh-pirates.svg",
+        "San Diego Padres": "/static/media/mlb/teams/135-san-diego-padres.svg",
+        "San Francisco Giants": "/static/media/mlb/teams/137-san-francisco-giants.svg",
+        "Seattle Mariners": "/static/media/mlb/teams/136-seattle-mariners.svg",
+        "St. Louis Cardinals": "/static/media/matchups/logos/mlb/24-st-louis-cardinals-dark.png",
+        "Tampa Bay Rays": "/static/media/mlb/teams/139-tampa-bay-rays.svg",
+        "Texas Rangers": "/static/media/mlb/teams/140-texas-rangers.svg",
+        "Toronto Blue Jays": "/static/media/mlb/teams/141-toronto-blue-jays.svg",
+        "Atlanta Hawks": "/static/media/matchups/logos/nba/1-atlanta-hawks-dark.png",
+        "Boston Celtics": "/static/media/matchups/logos/nba/2-boston-celtics-dark.png",
+        "Charlotte Hornets": "/static/media/matchups/logos/nba/30-charlotte-hornets-dark.png",
+        "Dallas Mavericks": "/static/media/matchups/logos/nba/6-dallas-mavericks-dark.png",
+        "Denver Nuggets": "/static/media/matchups/logos/nba/7-denver-nuggets-dark.png",
+        "Detroit Pistons": "/static/media/matchups/logos/nba/8-detroit-pistons-dark.png",
+        "Golden State Warriors": "/static/media/matchups/logos/nba/9-golden-state-warriors-dark.png",
+        "Houston Rockets": "/static/media/matchups/logos/nba/10-houston-rockets-dark.png",
+        "Los Angeles Lakers": "/static/media/matchups/logos/nba/13-los-angeles-lakers-dark.png",
+        "Memphis Grizzlies": "/static/media/matchups/logos/nba/29-memphis-grizzlies-dark.png",
+        "Miami Heat": "/static/media/matchups/logos/nba/14-miami-heat-dark.png",
+        "Minnesota Timberwolves": "/static/media/matchups/logos/nba/16-minnesota-timberwolves-dark.png",
+        "New York Knicks": "/static/media/matchups/logos/nba/18-new-york-knicks-dark.png",
+        "Oklahoma City Thunder": "/static/media/matchups/logos/nba/25-oklahoma-city-thunder-dark.png",
+        "Orlando Magic": "/static/media/matchups/logos/nba/19-orlando-magic-dark.png",
+        "Philadelphia 76ers": "/static/media/matchups/logos/nba/20-philadelphia-76ers-dark.png",
+        "Portland Trail Blazers": "/static/media/matchups/logos/nba/22-portland-trail-blazers-dark.png",
+        "San Antonio Spurs": "/static/media/matchups/logos/nba/24-san-antonio-spurs-dark.png",
+        "Toronto Raptors": "/static/media/matchups/logos/nba/28-toronto-raptors-dark.png",
+        "Washington Wizards": "/static/media/matchups/logos/nba/27-washington-wizards-dark.png",
+        "Arizona Cardinals": "/static/media/matchups/logos/nfl/22-arizona-cardinals-dark.png",
+        "Atlanta Falcons": "/static/media/matchups/logos/nfl/1-atlanta-falcons-dark.png",
+        "Baltimore Ravens": "/static/media/matchups/logos/nfl/33-baltimore-ravens-dark.png",
+        "Buffalo Bills": "/static/media/matchups/logos/nfl/2-buffalo-bills-dark.png",
+        "Carolina Panthers": "/static/media/matchups/logos/nfl/29-carolina-panthers-dark.png",
+        "Chicago Bears": "/static/media/matchups/logos/nfl/3-chicago-bears-dark.png",
+        "Cincinnati Bengals": "/static/media/matchups/logos/nfl/4-cincinnati-bengals-dark.png",
+        "Cleveland Browns": "/static/media/matchups/logos/nfl/5-cleveland-browns-dark.png",
+        "Dallas Cowboys": "/static/media/matchups/logos/nfl/6-dallas-cowboys-dark.png",
+        "Denver Broncos": "/static/media/matchups/logos/nfl/7-denver-broncos-dark.png",
+        "Detroit Lions": "/static/media/matchups/logos/nfl/8-detroit-lions-dark.png",
+        "Green Bay Packers": "/static/media/matchups/logos/nfl/9-green-bay-packers-dark.png",
+        "Houston Texans": "/static/media/matchups/logos/nfl/34-houston-texans-dark.png",
+        "Indianapolis Colts": "/static/media/matchups/logos/nfl/11-indianapolis-colts-dark.png",
+        "Jacksonville Jaguars": "/static/media/matchups/logos/nfl/30-jacksonville-jaguars-dark.png",
+        "Kansas City Chiefs": "/static/media/matchups/logos/nfl/12-kansas-city-chiefs-dark.png",
+        "Las Vegas Raiders": "/static/media/matchups/logos/nfl/13-las-vegas-raiders-dark.png",
+        "Los Angeles Chargers": "/static/media/matchups/logos/nfl/24-los-angeles-chargers-dark.png",
+        "Los Angeles Rams": "/static/media/matchups/logos/nfl/14-los-angeles-rams-dark.png",
+        "Minnesota Vikings": "/static/media/matchups/logos/nfl/16-minnesota-vikings-dark.png",
+        "New England Patriots": "/static/media/matchups/logos/nfl/17-new-england-patriots-dark.png",
+        "New Orleans Saints": "/static/media/matchups/logos/nfl/18-new-orleans-saints-dark.png",
+        "New York Giants": "/static/media/matchups/logos/nfl/19-new-york-giants-dark.png",
+        "Pittsburgh Steelers": "/static/media/matchups/logos/nfl/23-pittsburgh-steelers-dark.png",
+        "San Francisco 49ers": "/static/media/matchups/logos/nfl/25-san-francisco-49ers-dark.png",
+        "Seattle Seahawks": "/static/media/matchups/logos/nfl/26-seattle-seahawks-dark.png",
+        "Tampa Bay Buccaneers": "/static/media/matchups/logos/nfl/27-tampa-bay-buccaneers-dark.png",
+        "Washington Commanders": "/static/media/matchups/logos/nfl/28-washington-commanders-dark.png",
+        "Anaheim Ducks": "/static/media/matchups/logos/nhl/25-anaheim-ducks-dark.png",
+        "Boston Bruins": "/static/media/matchups/logos/nhl/1-boston-bruins-dark.png",
+        "Buffalo Sabres": "/static/media/matchups/logos/nhl/2-buffalo-sabres-dark.png",
+        "Calgary Flames": "/static/media/matchups/logos/nhl/3-calgary-flames-dark.png",
+        "Carolina Hurricanes": "/static/media/matchups/logos/nhl/7-carolina-hurricanes-dark.png",
+        "Chicago Blackhawks": "/static/media/matchups/logos/nhl/4-chicago-blackhawks-dark.png",
+        "Colorado Avalanche": "/static/media/matchups/logos/nhl/17-colorado-avalanche-dark.png",
+        "Columbus Blue Jackets": "/static/media/matchups/logos/nhl/29-columbus-blue-jackets-dark.png",
+        "Dallas Stars": "/static/media/matchups/logos/nhl/9-dallas-stars-dark.png",
+        "Edmonton Oilers": "/static/media/matchups/logos/nhl/6-edmonton-oilers-dark.png",
+        "Florida Panthers": "/static/media/matchups/logos/nhl/26-florida-panthers-dark.png",
+        "Los Angeles Kings": "/static/media/matchups/logos/nhl/8-los-angeles-kings-dark.png",
+        "Minnesota Wild": "/static/media/matchups/logos/nhl/30-minnesota-wild-dark.png",
+        "Montreal Canadiens": "/static/media/matchups/logos/nhl/10-montreal-canadiens-dark.png",
+        "Nashville Predators": "/static/media/matchups/logos/nhl/27-nashville-predators-dark.png",
+        "New Jersey Devils": "/static/media/matchups/logos/nhl/11-new-jersey-devils-dark.png",
+        "New York Islanders": "/static/media/matchups/logos/nhl/12-new-york-islanders-dark.png",
+        "New York Rangers": "/static/media/matchups/logos/nhl/13-new-york-rangers-dark.png",
+        "Ottawa Senators": "/static/media/matchups/logos/nhl/14-ottawa-senators-dark.png",
+        "Pittsburgh Penguins": "/static/media/matchups/logos/nhl/16-pittsburgh-penguins-dark.png",
+        "San Jose Sharks": "/static/media/matchups/logos/nhl/18-san-jose-sharks-dark.png",
+        "Seattle Kraken": "/static/media/matchups/logos/nhl/124292-seattle-kraken-dark.png",
+        "Tampa Bay Lightning": "/static/media/matchups/logos/nhl/20-tampa-bay-lightning-dark.png",
+        "Utah Mammoth": "/static/media/matchups/logos/nhl/129764-utah-mammoth-dark.png",
+        "Vegas Golden Knights": "/static/media/matchups/logos/nhl/37-vegas-golden-knights-dark.png",
+        "Washington Capitals": "/static/media/matchups/logos/nhl/23-washington-capitals-dark.png",
+        "Winnipeg Jets": "/static/media/matchups/logos/nhl/28-winnipeg-jets-dark.png"
+};
+    var examples = {
+        MLB:['Chicago Cubs','St. Louis Cardinals'], NFL:['Kansas City Chiefs','Philadelphia Eagles'],
+        NBA:['Boston Celtics','Atlanta Hawks'], NHL:['Boston Bruins','Toronto Maple Leafs']
+    };
+    var customStart=new URLSearchParams(location.search).get('research')==='custom';
+    var incomingSport = entry.get('sport');
+    var pendingPair = !trendPending && Object.hasOwn(examples,incomingSport) && entry.has('away') && entry.has('home');
+    var pendingExample = new URLSearchParams(location.search).get('example');
+    if (!Object.prototype.hasOwnProperty.call(examples,pendingExample)) pendingExample=null;
+    var advanced=$('advanced');
+    var phone=window.matchMedia('(max-width: 600px)');
+    function arrangeAction(){
+        var bar=$('actionBar');
+        var quick=phone.matches && !EMBED && pickedBoth() && $('extra').hidden && !activeFilterCount()
+            && !ttTeam.value && mTimeframe.value==='all' && mLimit.value==='all';
+        if(quick && bar.previousElementSibling!==$('matchupCard'))$('matchupCard').after(bar);
+        if(!quick && bar.nextElementSibling!==$('review')) $('review').before(bar);
+        bar.classList.toggle('quickAction',quick);
+    }
+    phone.addEventListener('change',arrangeAction);
+    function setAdvanced(on){
+        $('extra').hidden=!on;
+        arrangeAction();
+        advanced.setAttribute('aria-expanded',String(on));
+        advanced.textContent=(on?'− Hide':'+ Show')+' advanced research';
+    }
+    advanced.onclick=function(){
+        setAdvanced($('extra').hidden);
+        researchEvent('advanced',{expanded:!$('extra').hidden});
+    };
+    setAdvanced(['custom','situations'].includes(new URLSearchParams(location.search).get('research')));
+    function researchEvent(name,params){
+        try {
+            var w=EMBED?parent:window;
+            w.dataLayer=w.dataLayer||[];
+            if(typeof w.gtag!=='function') w.gtag=function(){w.dataLayer.push(arguments);};
+            w.gtag('event','blp_'+name,Object.assign({placement:placement},params));
+        } catch(_){}
+    }
+    var firstResult=false;
+    function completed(mode,count,response){
+        researchEvent('success',{mode:mode,empty:count===0,free:response.was_free_inquiry===true});
+        if(!firstResult){
+            firstResult=true;
+            researchEvent('first_result',{duration_ms:Math.round(performance.now())});
+        }
+    }
+    function chooseExample(){
+        var pair=examples[mSport.value];
+        if(!pair || mAway.disabled || !pair.every(function(n){return teamCache[mSport.value].includes(n);})) return;
+        mAway.value=pair[0];mHome.value=pair[1];mVenue.value='all';
+        [mAway,mHome,mVenue].forEach(changed);
+    }
+    function changed(el){el.dispatchEvent(new Event('change',{bubbles:true}));}
+    $('compactTemplates').onchange=function(){
+        if(this.value) root.querySelector('[data-preset="'+this.value+'"]').click();
+        this.value='';
+    };
+    $('presets').onclick=function(e){
+        var k=e.target.dataset.preset;
+        if(!k)return;
+        if(k==='example') chooseExample();
+        else {
+            mVenue.value=k==='ten'?'all':k;
+            mLimit.value=k==='ten'?'10':'all';
+            changed(mVenue);changed(mLimit);
+        }
+        researchEvent('template',{template:k,sport:mSport.value});
+    };
+    var picker=$('teamPicker'), search=$('teamSearch'), teamTarget;
+    var searchKey=function(s){return s.normalize('NFD').replace(/[̀-ͯ.]/g,'').toLowerCase().trim();};
+    function logo(name){
+        var src=teamMarks[name];
+        return src?'<img alt="" loading="lazy" width="26" height="26" src="'+esc(src)+'">':'';
+    }
+    function showTeam(btn,sel){
+        var text=sel.value||(sel.disabled&&sel.options.length?sel.options[0].text:'Search teams…');
+        if(btn.dataset.label===text)return;
+        btn.dataset.label=text;
+        btn.innerHTML=logo(sel.value)+'<span>'+esc(text)+'</span>';
+        btn.setAttribute('aria-label',text);
+        btn.classList.toggle('chosen',!!sel.value);
+    }
+    function listTeams(){
+        var term=searchKey(search.value);
+        var matches=Array.from(teamTarget.options).filter(function(o){
+            return o.value && searchKey(o.text).includes(term) && (teamTarget===tTeam || o.value!==(teamTarget===mAway?mHome:mAway).value);
+        });
+        $('teamChoices').innerHTML=matches.map(function(o){
+            return '<button type="button" aria-pressed="'+o.selected+'" data-name="'+esc(o.value)+'">'+logo(o.value)+esc(o.text)+'</button>';
+        }).join('')||'<p>No teams found. Try a city or nickname.</p>';
+    }
+    function pick(name){
+        teamTarget.value=name;
+        changed(teamTarget);
+        picker.close();
+    }
+    $('teamChoices').onclick=function(e){if(e.target.dataset.name)pick(e.target.dataset.name);};
+    search.oninput=listTeams;
+    search.onkeydown=function(e){
+        if(e.key==='Enter'){
+            e.preventDefault();
+            var opts=$('teamChoices').querySelectorAll('button');
+            if(opts.length===1)pick(opts[0].dataset.name);
+            else if(opts.length)opts[0].focus();
+        }
+    };
+    $('closeTeams').onclick=function(){picker.close();};
+    [mAway,mHome,tTeam].forEach(function(sel){
+        if(!picker.showModal)return;
+        var btn=document.createElement('button');
+        btn.type='button';btn.className='teamChoice';btn.id=sel.id+'Pick';
+        sel.after(btn);sel.hidden=true;
+        root.querySelector('label[for="'+sel.id+'"]').htmlFor=btn.id;
+        function paint(){
+            btn.disabled=sel.disabled;
+            showTeam(btn,sel);
+        }
+        btn.onclick=function(){
+            teamTarget=sel;search.value='';listTeams();
+            picker.querySelector('strong').textContent=sel===tTeam?'Find a team':root.querySelector('label[for="'+btn.id+'"]').textContent;
+            picker.showModal();
+            if(EMBED){
+                picker.style.top=Math.max(12,btn.getBoundingClientRect().top-75)+'px';
+                picker.style.bottom='auto';
+                picker.style.margin='0 auto';
+                window.scrollTo({top:Math.max(0,btn.getBoundingClientRect().top-165)});
+            }
+            search.focus({preventScroll:true});
+        };
+        new MutationObserver(paint).observe(sel,{attributes:true,childList:true});
+        sel.addEventListener('change',paint);
+        paint();
+    });
+    function syncChoices(){
+        var labels=mVenue.value==='away'?['Away team','Home team']:mVenue.value==='home'?['Home team','Away team']:['First team','Opponent'];
+        [mAway,mHome].forEach(function(sel,i){
+            var btn=$(sel.id+'Pick');
+            root.querySelector('[data-toggle="t'+(i+1)+'"] .sit-kicker').textContent=labels[i];
+            if(!btn)return;
+            showTeam(btn,sel);
+            root.querySelector('label[for="'+btn.id+'"]').textContent=labels[i];
+        });
+        $('examplePair').textContent='Try '+examples[mSport.value].join(' vs ');
+        $('examplePair').disabled=mAway.disabled||!examples[mSport.value].every(function(n){return (teamCache[mSport.value]||[]).includes(n);});
+        $('activeCount').textContent=activeFilterCount()+' active';
+        $('matchupForm').classList.toggle('paired',pickedBoth());
+        if(phone)arrangeAction();
+    }
+    function resultVisual(d){
+        var r=d.team_1_report,m=d.matchup_summary;
+        if(!r||!m||!m.qualifying_games||!r.games||!r.games.length||m.qualifying_games!==r.total_qualifying_games)return '';
+        if((m.reconciliation && m.reconciliation.ok===false)||
+            (m.qualifying_game_ids && m.qualifying_game_ids.length!==m.qualifying_games))return '';
+        var games=(r.games||[]).slice(0,10).reverse();
+        var home=m.home_side_wins,road=m.away_side_wins,total=m.qualifying_games;
+        var split=Number.isInteger(home)&&Number.isInteger(road)&&home+road+(m.ties||0)===total
+            ? '<div class="venueSplit"><b>Home wins · '+home+'</b><b>Away wins · '+road+'</b></div>'
+            + '<div class="venueBar" aria-hidden="true"><i style="width:'+100*home/total+'%"></i><i style="width:'+100*road/total+'%"></i></div>'
+            + (m.ties?'<p>Ties · '+m.ties+'</p>':'') : '';
+        return '<section class="formLine">'+split+'<strong>'+esc(d.team_1)+' · recent form</strong><div>'+
+            games.map(function(g){
+                var v=g.result;
+                return '<span class="'+(v==='W'?'won':v==='L'?'lost':'even')+'" title="'+esc(g.date)+'">'+esc(v)+' '+esc(g.score)+'</span>';
+            }).join('')+'</div><p>'+games.length+' listed games, oldest to newest · '+esc(m.qualifying_games)+' meetings in the summary. Missing lines are excluded from the corresponding market. Returns are hypothetical.</p></section>';
+    }
+    function paginate(container){
+        container=container||$('mResult');
+        var table=container.querySelector('table.is-sortable');
+        if(!table)return;
+        var body=table.tBodies[0], page=0;
+        var nav=document.createElement('div');
+        nav.className='gamePages';
+        nav.innerHTML='<button type="button">Previous</button><span aria-live="polite"></span><button type="button">Next</button>';
+        table.parentNode.before(nav);
+        var jump=document.createElement('button');
+        jump.type='button';jump.className='jumpGames';jump.textContent='View '+body.rows.length+' listed games ↓';
+        container.querySelector('.is-answer')?.append(jump);
+        function go(el){
+            el.tabIndex=-1;el.focus({preventScroll:true});
+            window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-90)});
+        }
+        jump.onclick=function(){go(nav);};
+        var back=document.createElement('button');
+        back.type='button';back.className='jumpGames';back.textContent='↑ Back to summary';
+        back.onclick=function(){go(container);};
+        table.parentNode.after(back);
+        var cols=Array.from(table.tHead.rows[0].cells);
+        var sort=document.createElement('select');
+        sort.className='phoneSort';
+        sort.setAttribute('aria-label','Sort listed games');
+        sort.add(new Option('Sort listed games…',''));
+        cols.forEach(function(c,i){
+            if(c.dataset.sort)sort.add(new Option(c.textContent.trim()+' · toggle order',String(i)));
+        });
+        sort.onchange=function(){
+            if(sort.value==='')return;
+            var col=cols[Number(sort.value)];
+            sortTableBy(col);
+            sort.options[0].textContent=col.textContent.trim()+' · '+col.getAttribute('aria-sort');
+            sort.value='';
+        };
+        nav.after(sort);
+        Array.from(body.rows).forEach(function(row){
+            Array.from(row.cells).forEach(function(c,i){c.dataset.heading=cols[i].textContent.trim();});
+        });
+        function paint(){
+            var start=page*12,n=body.rows.length;
+            Array.from(body.rows).forEach(function(row,i){row.hidden=i<start||i>=start+12;});
+            nav.firstChild.disabled=!page;nav.lastChild.disabled=start+12>=n;
+            nav.children[1].textContent=(start+1)+'–'+Math.min(n,start+12)+' of '+n+' listed';
+        }
+        nav.firstChild.onclick=function(){page--;paint();};
+        nav.lastChild.onclick=function(){page++;paint();};
+        table.resetPage=function(){page=0;paint();};
+        paint();
+    }
 
     if (window.api) boot();
     else window.addEventListener('DOMContentLoaded', boot);
@@ -4891,31 +5294,5 @@
 </script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.098e98f16e32.js"></script>
     <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>
-<script>
-/* FUNNEL_20260929: a "Research this matchup" link from the Watchdog opens the matchup already filled in. */
-(function () {
-    var q = new URLSearchParams(location.search), sport = q.get("sport"), away = q.get("away"), home = q.get("home");
-    function ev(name, p) { try { if (window.TMRFunnel) return window.TMRFunnel.track(name, p); window.dataLayer = window.dataLayer || []; if (typeof window.gtag !== "function") window.gtag = function () { window.dataLayer.push(arguments); }; window.gtag("event", name, p); } catch (e) { } }
-    var n0 = 0, t0 = setInterval(function () { if (window.TMRFunnel || ++n0 > 20) { clearInterval(t0); ev("betlegend_pro_impression", { component: "blp_app" + (sport ? "_from_watchdog" : "") }); } }, 250);
-    if (!sport || !away || !home) return;
-    var hostEl = document.getElementById("blpConsole"), R = (hostEl && hostEl.shadowRoot) || document;   // the app lives in a shadow root
-    var s = R.getElementById("mSport"), a = R.getElementById("mAway"), h = R.getElementById("mHome");
-    if (!s || !a || !h || ![].some.call(s.options, function (o) { return o.value === sport; })) return;
-    // wait for the app to finish its own start (it restores the last sport), then switch sport and pick the teams
-    var n = 0, switched = false, t = setInterval(function () {
-        var has = function (sel, v) { return [].some.call(sel.options, function (o) { return o.value === v; }); };
-        if (!switched) {
-            if (a.disabled || a.options.length < 2) { if (++n > 80) clearInterval(t); return; }
-            switched = true;
-            if (s.value !== sport) { s.value = sport; s.dispatchEvent(new Event("change", { bubbles: true })); return; }
-        }
-        if (s.value === sport && has(a, away) && has(h, home)) {
-            clearInterval(t);
-            a.value = away; a.dispatchEvent(new Event("change", { bubbles: true }));
-            h.value = home; h.dispatchEvent(new Event("change", { bubbles: true }));
-        } else if (++n > 120) clearInterval(t);
-    }, 250);
-})();
-</script>
 </body>
 </html>

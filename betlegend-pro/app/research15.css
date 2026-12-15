@@ -1,0 +1,233 @@
+#panel-matchup .prog,#matchupForm .step-n,#matchupForm .card-head,#matchupForm select[hidden],#trendForm select[hidden],#extra[hidden],:is(#mResult,#libDetail) tr[hidden]{display:none!important}
+#matchupForm{background:#101e34;border-radius:18px;padding:18px 24px;border:1px solid #2c4261}
+#matchupForm>.card{background:none!important;border:0!important;box-shadow:none!important;margin:0!important;overflow:visible}
+#matchupForm>.card>.card-body{padding:10px 0!important}
+#matchupForm .lbl,#matchupForm .note-s,#matchupForm .orient,#activeCount{font-size:14px;line-height:1.45;color:#c2d3ea}
+#matchupForm .sel,#matchupForm input,#trendForm select{font-size:16px;min-height:48px}
+#sportPick{display:grid!important;grid-template-columns:repeat(4,1fr);gap:10px;flex:1}
+#sportPick button{min-height:62px;min-width:0;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:2px 8px;background:#162b48;box-shadow:none;border:1px solid #365173}
+#sportPick button.is-on{background:#145dcc;border-color:#71baff}
+#sportPick b{font-size:18px;text-align:left}
+#sportPick i{font-size:13px}
+#sportPick svg{stroke:currentColor;fill:none;stroke-width:1.6;width:30px;height:30px;grid-row:1/3;align-self:center}
+#presets,.advLine,.gamePages,.formLine div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+#presets button,.advLine button,.gamePages button,#teamPicker button{border:1px solid #395578;background:#192f4d;color:#e3efff;font:600 14px/1.35 Inter,Arial,sans-serif;padding:10px 13px;border-radius:10px;cursor:pointer;min-height:44px}
+#presets #examplePair,.advLine button{color:#8dd2ff;border-color:#386998}
+#presets button:hover,.advLine button:hover,.gamePages button:hover,#teamPicker button:hover,#teamPicker button[aria-pressed=true]{background:#184e92;color:white}
+button:disabled{opacity:.55;cursor:default}
+.teamChoice{display:block;width:100%;border:1px solid #95abc8;background:#f5f9ff;color:#3e5472;font:600 16px/1.3 Inter,Arial,sans-serif;min-height:54px;padding:12px 14px;border-radius:12px;text-align:left;cursor:pointer}
+.teamChoice:after{content:'⌄';float:right}
+.teamChoice.chosen{color:#0b3266;box-shadow:inset 5px 0 #3288ff}
+#teamPicker{position:fixed;inset:0;margin:auto;width:min(420px,92vw);background:#0f2039;color:white;padding:20px;border-radius:16px;border:1px solid #526988;font-size:17px;max-height:88dvh}
+#teamPicker::backdrop{background:#030914be}
+#teamPicker strong{line-height:44px}
+#closeTeams{float:right}
+#teamSearch{width:100%;border-radius:10px;background:white;color:#0b213d;font-size:17px;padding:14px;margin-top:14px}
+#teamPicker p{font-size:14px;color:#b8cbe2;margin:10px 0}
+#teamChoices{display:grid;gap:5px;max-height:49dvh;overflow:auto}
+#teamChoices button{text-align:left;font-size:16px}
+#matchupForm .runbar{position:static!important;margin:10px 0 0;padding:14px 0;background:none;border:none;box-shadow:none}
+#mSubmit:not(:disabled){background:#ffd36b;color:#0d213a;box-shadow:none}
+#mSubmit:not(:disabled) .cost{color:#203955}
+#matchupForm .runsum,:is(#mResult,#libDetail) p,:is(#mResult,#libDetail) td,:is(#mResult,#libDetail) .kpi em{font-size:15px;line-height:1.5}
+.formLine{padding:18px;background:#102440;border-radius:14px;margin:12px 0}
+.formLine span{font-size:14px;font-weight:700;padding:9px;border-radius:6px;background:#33465d}
+.formLine .won{color:#94f5ce;background:#0c473e}
+.formLine .lost{color:#ffd0cf;background:#612d40}
+.formLine p{color:#c2d3ea}
+.gamePages{justify-content:space-between;font-size:14px}
+@media(max-width:760px){
+ #matchupForm{padding:10px}
+ #sportPick{grid-template-columns:1fr 1fr;gap:6px;width:100%}
+ #sportCard .card-body{display:block!important}
+ #sportPick button{padding:5px}
+ #sportPick svg{width:23px}
+ #presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #presets button{padding:7px}
+ #examplePair{grid-column:1/-1}
+ #matchupForm .setup-teams{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+ #mSwap,#mVenue{min-height:44px}
+ :is(#mResult,#libDetail) .games.is-sortable,:is(#mResult,#libDetail) .games.is-sortable :is(thead,tbody){display:block;width:100%;min-width:0}
+ :is(#mResult,#libDetail) .is-sortable thead tr{display:flex;flex-wrap:wrap}
+ :is(#mResult,#libDetail) .is-sortable th{padding:12px 8px;position:static;font-size:13px}
+ :is(#mResult,#libDetail) .is-sortable tbody tr:not([hidden]){display:grid;grid-template-columns:1fr 1fr;border-bottom:3px solid #446081}
+ :is(#mResult,#libDetail) .is-sortable td{display:block;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
+ :is(#mResult,#libDetail) .is-sortable td:before{content:attr(data-heading);display:block;font-size:12px;color:#adc4e2}
+}
+:is(#mResult,#libDetail) .kpis{grid-template-columns:repeat(auto-fit,minmax(min(182px,100%),1fr))!important;gap:12px}
+:is(#mResult,#libDetail) .kpi strong{font-size:clamp(20px,1.9vw,28px);white-space:normal;overflow-wrap:anywhere}
+:is(#mResult,#libDetail) .kpi span{font-size:13px;line-height:1.35}
+:is(#mResult,#libDetail) .kpi em{font-size:14px}
+:is(#mResult,#libDetail) .kpi{padding:15px;min-width:0}
+:is(#mResult,#libDetail) .kpi .kbar{display:block!important;height:5px;border-radius:5px;background:#364762;margin:8px 0}
+:is(#mResult,#libDetail) .kbar i{display:block;height:100%;border-radius:5px;background:#60caff}
+.formLine .venueSplit{justify-content:space-between;margin:0}
+.formLine .venueBar{display:flex;gap:0;height:12px;overflow:hidden;background:#8394ad;border-radius:6px;margin:10px 0 22px}
+.venueBar i{background:#53b9ff;height:100%}
+.venueBar i+i{background:#ffc650}
+.venueSplit b:first-child{color:#74ccff}
+.venueSplit b:last-child{color:#ffce6a}
+#sportCard .quickHeading{font-size:23px;letter-spacing:-.025em;margin:0 0 5px}
+@media(max-width:600px){
+ :is(#mResult,#libDetail) .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px}
+ :is(#mResult,#libDetail) .kpi{padding:9px}
+ :is(#mResult,#libDetail) .kpi strong{font-size:clamp(16px,4.6vw,22px)}
+ :is(#mResult,#libDetail) .kpi span{font-size:12px}
+ :is(#mResult,#libDetail) .kpi em{font-size:13px}
+ #sportPick i{font-size:12px}
+ #sportPick button{gap:2px 4px}
+ #sportPick b{font-size:16px}
+ #sportPick svg{width:20px}
+ #matchupForm .runbar{padding-bottom:65px}
+}
+.phoneSort{display:none}
+@media(max-width:760px){
+ :is(#mResult,#libDetail) .games.is-sortable thead{display:none!important}
+ :is(#mResult,#libDetail) .phoneSort{display:block;width:100%;padding:12px 10px;background:#162b48;color:white;font-size:16px;border-radius:10px;border:1px solid #436392;margin-bottom:8px}
+}
+.teamChoice img,#teamChoices img{vertical-align:middle;object-fit:contain;margin-right:9px}
+.teamChoice img{border-radius:50%;background:#172c48;padding:3px;width:32px;height:32px}
+#teamPicker button img{pointer-events:none}
+#teamPicker #teamChoices button{text-align:left}
+#matchupForm .teamChoice{padding:9px 12px}
+#matchupForm .teamChoice.chosen:after{line-height:32px}
+@media(max-width:600px){
+ #intro:has(+ #authGate[hidden]){display:none}
+ #sportPick button{padding:7px 3px}
+}
+@media(max-width:760px){
+ :host(:not(.is-embed)) #app .rail{display:flex;flex-wrap:wrap;overflow:visible;justify-content:center;gap:4px;border-radius:14px}
+ #app .rail .navbtn{padding:7px 9px;min-height:44px;font-size:13px}
+ #app .rail .navbtn svg{display:none}
+ #app .rail .navbtn[data-tool="trends"]{order:-1}
+ #app .rail .navbtn[data-tool="matchup"]{order:-2}
+ #intro:has(+ #authGate[hidden]){display:block;padding:0;border:0;background:none}
+ #intro:has(+ #authGate[hidden]) :is(.intro-lede,.intro-cover){display:none}
+ #intro:has(+ #authGate[hidden]) .intro-grid{margin:0}
+ #intro:has(+ #authGate[hidden]) .how-summary{min-height:44px}
+}
+/* Keep the research choices close to the report action. */
+.quickSub{display:block;font-size:15px;color:#b4c8e2;margin-bottom:8px}
+#presets .compactTemplates{display:none}
+#matchupForm .teamChoice{display:flex;align-items:center;gap:9px;min-height:58px}
+#matchupForm .teamChoice img{flex:none;margin:0}
+#matchupForm .teamChoice:after{margin-left:auto}
+#matchupForm .teamChoice span{white-space:normal;overflow-wrap:anywhere}
+#matchupForm .teamChoice:focus-visible,#presets :focus-visible,.jumpGames:focus-visible{outline:3px solid #ffcd65;outline-offset:3px}
+#matchupForm .runbar{padding-right:158px}
+#matchupForm .swap{min-width:46px;min-height:46px}
+#matchupForm #mVenue{min-width:138px}
+#matchupForm #mSubmit{min-height:52px;font-size:17px}
+#matchupForm #examplePair{background:#123e66;color:#d5efff}
+#presets button:not(:disabled):hover{background:#165ec1;color:white}
+#teamChoices button{min-height:50px}
+#teamChoices{overscroll-behavior:contain}
+#teamPicker{max-height:90dvh;overscroll-behavior:contain}
+#teamPicker #teamSearch{min-height:48px}
+#teamPicker #teamChoices{max-height:min(47dvh,430px)}
+#app .rail .navbtn{min-height:44px;font-size:15px}
+:is(#mResult,#libDetail) .is-answer h3{font-size:21px}
+:is(#mResult,#libDetail) .jumpGames{margin:12px 0 0;cursor:pointer;padding:11px 16px;background:#15365b;border:1px solid #427eb1;border-radius:10px;color:#d0ebff;font:700 15px/1.4 Inter,Arial,sans-serif}
+:is(#mResult,#libDetail) .jumpGames:hover{background:#1458a9}
+#resultsView .resultbar .btn{min-height:44px}
+#matchupForm [hidden],#teamPicker:not([open]){display:none!important}
+@media(min-width:901px){
+ #intro:has(+ #authGate[hidden]){padding:14px 22px}
+ #sportCard .quickHeading,#sportCard .quickSub{display:inline-block;margin-right:12px;vertical-align:baseline}
+ #matchupForm{padding:14px 24px}
+ #presets{margin:6px 0 10px}
+ #matchupForm .paired .orient{font-size:15px}
+ #matchupForm.paired .runbar{position:sticky!important;bottom:8px;z-index:5;background:#0b1b31;border:1px solid #335479;border-radius:14px;padding:10px 165px 10px 16px;box-shadow:0 5px 20px #08102255}
+}
+@media(max-width:900px){
+ #matchupForm .runbar{padding:12px 0 20px}
+ #matchupForm.paired .runbar{position:sticky!important;bottom:0;z-index:4;background:#101e34;border-top:1px solid #42618a;padding:9px 60px max(10px,env(safe-area-inset-bottom)) 0;margin:0}
+ #matchupForm.paired .runsum{display:none}
+ #matchupForm.paired #mSubmit{margin:0;width:100%;padding:10px;white-space:normal;line-height:1.35}
+ #matchupForm .sel,#matchupForm input,#advanced{scroll-margin-block:100px}
+}
+@media(max-width:600px){
+ #intro:has(+ #authGate[hidden]) .how-summary{min-height:44px;font-size:13px}
+ #app .rail .navbtn{padding:6px 9px;font-size:13px}
+ #matchupForm{padding:12px;border-radius:15px}
+ #sportCard .quickHeading{font-size:21px}
+ #sportCard .quickSub{font-size:14px;margin:0}
+ #sportCard .card-body>h2, #sportCard .card-body>span,#sportCard .step-label{display:none}
+ #sportPick{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #sportPick button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:57px;padding:6px 0}
+ #sportPick b{font-size:15px}
+ #sportPick svg{width:22px;height:22px}
+ #sportPick i{display:none}
+ #presets{grid-template-columns:minmax(0,1fr) 111px;gap:6px;margin:2px 0 4px}
+ #presets button:not(#examplePair){display:none}
+ #presets #examplePair{grid-column:auto;font-size:14px;line-height:1.35}
+ #presets .compactTemplates{display:block;background:#152f50;border:1px solid #4570a5;border-radius:10px;font-size:16px;color:#d4edff;width:100%;min-height:48px}
+ #matchupForm .setup-teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ #matchupForm .setup-teams .field{display:flex;flex-direction:column;align-self:stretch;min-width:0}
+ #matchupForm .setup-teams .swapcol{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0}
+ #matchupForm .setup-teams .swapcol:before{content:'First team';font-size:14px;color:#c2d6ed}
+ #matchupForm #mVenue{min-width:0;flex:1;text-align:center;padding:7px 22px 7px 6px;min-height:44px}
+ #matchupForm .teamChoice{flex-direction:column;justify-content:center;gap:4px;flex:1;min-height:88px;font-size:15px;padding:8px 4px;text-align:center}
+ #matchupForm .teamChoice:after{display:none}
+ #matchupForm .teamChoice:not(.chosen):before{content:'+';font-size:22px}
+ #matchupForm .teamChoice.chosen{box-shadow:inset 0 -4px #4797ee}
+ #matchupForm .lbl{font-size:12px;letter-spacing:.05em}
+ #matchupForm #orientRead{line-height:1.4}
+ #matchupForm .setup-2{display:grid;grid-template-columns:1fr;gap:8px}
+ #matchupForm .advLine{justify-content:space-between;gap:5px}
+ #matchupForm .advLine button{padding:9px;font-size:14px}
+ #matchupForm .advLine span{font-size:13px}
+ #matchupForm .runbar:not(:has(:enabled)){padding-bottom:12px}
+ :is(#mResult,#libDetail) .gamePages{gap:3px}
+ :is(#mResult,#libDetail) .gamePages button{padding:8px}
+ :is(#mResult,#libDetail) .is-sortable tbody td{font-size:15px;line-height:1.5;padding:9px}
+ :is(#mResult,#libDetail) .formLine div{gap:5px}
+ :is(#mResult,#libDetail) .formLine span{font-size:13px;padding:7px}
+ :is(#mResult,#libDetail) .formLine .venueBar{gap:0}
+}
+
+.toolMenu{display:none}
+#matchupForm .teamChoice img[src*="/mlb/teams/"]{background:#e4eefa}
+#teamPicker img[src*="/mlb/teams/"]{background:white;padding:2px;border-radius:50%}
+#matchupForm .runbar,#matchupForm.paired .runbar{position:static!important}
+#matchupForm.paired .runbar{padding:12px 16px}
+#matchupForm .runbar .runsum{display:block}
+#matchupForm #actionBar.quickAction{margin:0 0 6px;padding:0 0 10px;border:0;border-bottom:1px solid #334963}
+#matchupForm #actionBar.quickAction .runsum{display:none}
+#matchupForm #actionBar.quickAction:before{content:'All history · all available rows';font-size:14px;color:#b8daff}
+#matchupForm #mVenue{width:145px}
+#matchupForm .swapcol{align-items:center}
+@media(max-width:600px){
+ :host(:not(.is-embed)) #app .rail{display:none!important}
+ :host(:not(.is-embed)) #app .toolMenu{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:#ccdcf0;margin:0 0 8px}
+ #toolMenu{width:60%;font-size:16px;min-height:44px;color:#fff;background:#152947;border:1px solid #46699a;border-radius:10px;padding:6px}
+ #app .panel{min-width:0}
+ #matchupForm #sportCard .quickSub{display:none}
+ #matchupForm #sportCard .card-body{padding:5px 0!important}
+ #matchupForm #sportCard .card-body>h2{display:none!important}
+ #matchupForm #presets{grid-template-columns:minmax(0,1fr) 126px}
+ #matchupForm #presets .compactTemplates{width:100%;padding:2px}
+ #matchupForm #matchupCard .card-body{padding:4px 0!important}
+ #matchupForm.paired .runbar{padding:12px 0}
+ #matchupForm .runbar .runsum{font-size:14px}
+ #matchupForm #actionBar{gap:8px}
+ #matchupForm .setup-teams .swapcol{margin-top:0}
+ #matchupForm #orientRead{padding:6px 0;font-size:14px}
+ #matchupForm #mVenue{width:auto;min-width:105px;flex:1}
+ #matchupForm .lbl{text-transform:none;font-size:14px;letter-spacing:0}
+ #teamPicker #teamSearch{scroll-margin-bottom:10px}
+ #teamPicker #teamChoices{max-height:min(46dvh,340px)}
+ #mResult .is-answer .jumpGames{display:block;width:100%}
+}
+
+@media(min-width:901px){
+ #intro:has(+ #authGate[hidden]){display:flex;flex-direction:column;gap:0;padding:0;background:none;border:0;box-shadow:none}
+ #intro:has(+ #authGate[hidden]) :is(.intro-lede,.intro-cover){display:none}
+ #intro:has(+ #authGate[hidden]) .intro-grid{display:block;margin:0}
+ #intro:has(+ #authGate[hidden]) #howWrap:not([open]){float:right;min-height:44px;padding:0;margin:0}
+ #intro:has(+ #authGate[hidden]) #howWrap summary{min-height:44px}
+ #matchupForm .quickHeading{font-size:25px;margin-bottom:0}
+ #matchupForm .card-body{padding-block:6px}
+ #matchupForm.paired .runbar{padding-right:130px}
+}
+#matchupForm #mSwap{font-size:20px}
