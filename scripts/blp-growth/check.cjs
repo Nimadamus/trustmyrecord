@@ -40,7 +40,7 @@ function params(w,selector='.blg-link') {
   const login=read('login');
   const registration=read('register');
   const redirect=login.slice(login.indexOf('function safeNextPath(raw)'),login.indexOf("if (redirect === 'picks'"));
-  const afterSignup=registration.slice(registration.indexOf('var returnParams = new URLSearchParams'),registration.lastIndexOf('// WELCOME_20260809:'));
+  const afterSignup=registration.slice(registration.indexOf('var returnParams = new URLSearchParams'),registration.indexOf('// WELCOME_20260809:',registration.indexOf('var returnParams = new URLSearchParams')));
   const origin='https://trustmyrecord.com';
   let dest;
   const context={URL,URLSearchParams,sessionStorage:{getItem:()=> 'picks',removeItem(){}},window:{location:{origin,replace:s=>dest=s}}};
@@ -51,6 +51,9 @@ function params(w,selector='.blg-link') {
   context.location.search='?return='+encodeURIComponent(target);
   vm.runInNewContext('(function(){'+afterSignup+'})();',context);
   assert.equal(dest,target+'&signedUp=1#matchup');
+  context.location.search='?return='+encodeURIComponent(target+'#trends');
+  vm.runInNewContext('(function(){'+afterSignup+'})();',context);
+  assert.equal(dest,target+'&signedUp=1#trends');
   assert.equal(context.safeNextPath('//outside.invalid/'),'');
   assert.equal(context.safeNextPath('/%5Coutside.invalid/'),'');
   const demo=new JSDOM('<nav class="hx-cards"></nav>',{url:origin+'/#blp-nba',runScripts:'outside-only'}).window;
@@ -89,13 +92,14 @@ function params(w,selector='.blg-link') {
   await assert.rejects(api.submitBetLegendProInquiry(),/offline/);
   assert.deepEqual(app.events,['blp_visit','blp_registration_return','blp_attempt','blp_report','blp_free','blp_attempt','blp_failed']);
   app.close();
-  const v2=new JSDOM('',{url:'https://trustmyrecord.com/betlegend-pro/app/?blp_src=home',runScripts:'outside-only'}).window;
+  const v2=new JSDOM('<div id="authGate"><a href="/login/?next=retained">Login</a></div>',{url:'https://trustmyrecord.com/betlegend-pro/app/?sport=NFL&blp_src=home#trends',runScripts:'outside-only'}).window;
   v2.BLPResearchVersion=2;
   const original=async()=>({});
   v2.api={submitBetLegendProReport:original};
   v2.eval(js);
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(v2.api.submitBetLegendProReport,original);
+  assert.equal(v2.document.querySelector('a').getAttribute('href'),'/login/?next=retained');
   v2.close();
   console.log('PASS: 1,288 grades, catalog, two matchup types, four hubs, dynamic picks, successful/free and failed report events.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

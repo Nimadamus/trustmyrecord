@@ -68,6 +68,11 @@
     const topic = [sport,who,q.get('focusLabel')].filter(Boolean).join(' · ').slice(0,130);
     const title = $('.content h1');
     if (!title) return;
+    const panel = new URL(raw,location.origin).hash;
+    if (/^#(matchup|trends|ask|bankroll|reports)$/.test(panel)) {
+      const switchLink = $(signup ? '#registerToLogin' : '#loginToRegister');
+      if (switchLink) switchLink.href = (signup ? '/login/?next=' : '/register/?return=') + encodeURIComponent(raw);
+    }
     title.textContent = signup ? 'Create your account to continue' : 'Continue your research';
     $('.content .sub').textContent = topic + '. Your selections will carry over to BetLegend Pro.';
     $('aside h2').textContent = 'BetLegend Pro';
@@ -84,9 +89,9 @@
     const gate = $('#blpConsole')?.shadowRoot || document;
     const redesigned = window.BLPResearchVersion===2 || !!$('#advanced',gate);
     if (query.get('embed')!=='1') event(redesigned?'growth_arrival':'visit',src,sport);
-    if (sports.includes(sport)) {
+    if (window.BLPResearchVersion!==2 && sports.includes(sport)) {
       const a = $('#authGate a[href^="/login/"]',gate);
-      if (a) a.href = '/login/?next=' + encodeURIComponent(path+location.search);
+      if (a) a.href = '/login/?next=' + encodeURIComponent(path+location.search+location.hash);
     }
     const api = window.api;
     if (!api) return;

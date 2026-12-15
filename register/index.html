@@ -901,9 +901,12 @@
                         }
                         if (returnTo) {
                             var pendingToken = returnParams.get('pendingToken');
+                            var researchHash = returnTo.startsWith('/betlegend-pro/app/?') && returnTo.includes('#') ? returnTo.slice(returnTo.indexOf('#')) : '';
+                            if (researchHash) returnTo = returnTo.split('#')[0];
                             var returnUrl = returnTo + (returnTo.indexOf('?') === -1 ? '?' : '&') + 'signedUp=1' +
                                 (pendingToken ? '&pendingToken=' + encodeURIComponent(pendingToken) : '');
-                            if (returnTo.startsWith('/betlegend-pro/app/?') && /[?&]blp_src=/.test(returnTo) && !returnUrl.includes('#')) returnUrl += '#matchup';
+                            if (researchHash) returnUrl += researchHash;
+                            else if (returnTo.startsWith('/betlegend-pro/app/?') && /[?&]blp_src=/.test(returnTo) && !returnUrl.includes('#')) returnUrl += '#matchup';
                             window.location.replace(returnUrl);
                             return;
                         }
