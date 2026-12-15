@@ -3160,14 +3160,14 @@
                       + ' carried a real closing total')
                 : '')
             + '</div>'
-            + (ml ? '' : absent('Moneyline', 'no genuine closing moneyline is on file for any of these '
+            + (ml ? '' : absent('Moneyline', 'no closing moneyline passed the price checks for these '
                 + 'meetings, so no moneyline record is reported.'))
             + (atsN > 0 ? '' : absent('Spread', 'none of these meetings carry a genuine closing spread, so no '
                 + 'against-the-spread record is reported.'))
             + (ouN > 0 ? '' : absent('Totals', 'none of these meetings carry a genuine closing total, so no '
                 + 'over/under record is reported.'))
             + (ml ? '<p class="note-s">' + prose(ml.note) + '</p>'
-                + '<p class="note-s">Moneyline returns and favorite or underdog splits use different price checks. A price counted in returns may be excluded from the role split.</p>' : '')
+                + '<p class="note-s">Moneyline returns exclude missing, estimated and unverified price pairs. Those games still count in the overall record.</p>' : '')
             + ((m.unavailable_readings || []).length
                 ? '<div class="block-note"><strong>Not shown, and why</strong><ul>'
                     + m.unavailable_readings.map(function (u) {
