@@ -213,6 +213,16 @@
     if (!run) return;
     const holder=node('div',null,'blg-slot');
     (sport==='NFL' ? $('h1') : run.parentElement).after(holder);
+    // The simulator can move the run button into its stage after discovery loads.
+    if (sport!=='NFL' && !run.closest('.bc-stage')) {
+      const initial=run.parentElement;
+      const moved=new MutationObserver(()=>{
+        if (!run.parentElement || run.parentElement===initial) return;
+        moved.disconnect();
+        run.parentElement.after(holder);
+      });
+      moved.observe(initial,{childList:true});
+    }
     let last='';
     const selected = id => {
       const o=$(id)?.selectedOptions[0];
