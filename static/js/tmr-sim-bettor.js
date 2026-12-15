@@ -87,6 +87,9 @@
     '.tmr-bet .tb-qodds{display:inline-flex;gap:5px;align-items:center;margin-left:4px}' +
     '.tmr-bet .tb-qodds button{padding:4px 8px;border-radius:6px;border:1px solid var(--line,#24344d);background:transparent;color:#94a3b8;font-size:.74rem;font-weight:700;cursor:pointer}' +
     '.tmr-bet .tb-qodds button:hover,.tmr-bet .tb-qodds button.is-on{border-color:#38bdf8;color:#7dd3fc;background:rgba(56,189,248,.12)}' +
+    '.tmr-bet .tb-src-pill{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:4px 10px;border-radius:8px;font-size:.76rem;font-weight:700;line-height:1.3}' +
+    '.tmr-bet .tb-src-pill.is-model{background:rgba(245,197,66,.12);color:#fde68a;border:1px solid rgba(245,197,66,.35)}' +
+    '.tmr-bet .tb-src-pill.is-book{background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}' +
     '@media (max-width:760px){.tmr-bet .tb-grid{grid-template-columns:1fr}.tmr-bet{padding:12px}}';
 
   function injectCss() {
@@ -211,10 +214,12 @@
       if (v == null || !isFinite(v)) return null;
       return Math.round(v * 2) / 2;
     }
-    /* PHASE5_20261215: if no sportsbook line is posted yet, auto-prefill with the simulator's
-       own projected spread & total (rounded to 0.5) so EV / Quarter-Kelly outputs immediately! */
+    /* PHASE5_20261215: clearly distinguish actual posted sportsbook lines from
+       simulator-projected lines whenever no sportsbook spread/total is posted yet. */
+    var hasBookSpread = !!(b.spread && b.spread.home_line != null);
+    var hasBookTotal = !!(b.total && b.total.line != null);
     var projHomeLine = null;
-    if (b.spread && b.spread.home_line != null) {
+    if (hasBookSpread) {
       projHomeLine = b.spread.home_line;
     } else if (p && isFinite(Number(p.home_score)) && isFinite(Number(p.away_score))) {
       projHomeLine = roundHalf(Number(p.away_score) - Number(p.home_score));
@@ -224,7 +229,7 @@
       projHomeLine = roundHalf(-Number(p.margin_mean));
     }
     var projTotal = null;
-    if (b.total && b.total.line != null) {
+    if (hasBookTotal) {
       projTotal = b.total.line;
     } else if (p && isFinite(Number(p.total))) {
       projTotal = roundHalf(Number(p.total));
@@ -233,8 +238,16 @@
     } else if (p && isFinite(Number(p.home_score)) && isFinite(Number(p.away_score))) {
       projTotal = roundHalf(Number(p.home_score) + Number(p.away_score));
     }
-    var spIn = field(H + ' spread', projHomeLine, '0.5');
-    var ttIn = field('Total', projTotal, '0.5');
+    var usingModelLine = !hasBookSpread || !hasBookTotal;
+    var srcNote = el('div', 'tb-src-pill ' + (usingModelLine ? 'is-model' : 'is-book'),
+      usingModelLine
+        ? 'No sportsbook line posted \u2014 pre-filled with simulator-projected lines (not actual book odds). Enter your book\u2019s line & price to compare.'
+        : 'Pre-filled with posted sportsbook lines (' + ((b.market && b.market.book) || 'Sportsbook') + ') \u2014 adjust line or price to check alt EV.');
+    srcNote.setAttribute('data-line-source', usingModelLine ? 'model_projected' : 'sportsbook');
+    alt.appendChild(srcNote);
+
+    var spIn = field(H + ' spread ' + (hasBookSpread ? '(Book)' : '(Sim proj.)'), projHomeLine, '0.5');
+    var ttIn = field('Total ' + (hasBookTotal ? '(Book)' : '(Sim proj.)'), projTotal, '0.5');
     var odIn = field('Your book odds', -110, '1');
     var qWrap = el('span', 'tb-qodds');
     [-110, -105, 100, 110].forEach(function (val) {
