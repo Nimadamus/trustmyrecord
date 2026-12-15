@@ -1477,7 +1477,7 @@
     // they fetch in parallel; any already present on the page already ran
     // before this deferred script, so they're skipped.
     [
-        ["/static/js/config.js?v=60a0696a58ba", "config.js"],
+        ["/static/js/config.js?v=1812e2a5d8a4", "config.js"],
         ["/static/js/backend-api.js?v=5195d609c9bb", "backend-api.js"],
         ["/static/js/auth-persistent.js?v=b0b217feaa25", "auth-persistent.js"],
         ["/static/js/notifications.js?v=b94cab13e790", "notifications.js"]
