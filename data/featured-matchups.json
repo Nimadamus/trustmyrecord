@@ -1233,7 +1233,7 @@
           "event_id": "401873123",
           "away": "PIT",
           "home": "JAX",
-          "game_state": "scheduled",
+          "game_state": "final",
           "article": "none"
         },
         {
@@ -1271,6 +1271,25 @@
           "event_id": "401873126",
           "away": "CHI",
           "home": "BUF",
+          "game_state": "scheduled",
+          "article": "none"
+        },
+        {
+          "id": "nfl-event:401873138",
+          "source": "rotation",
+          "status": "active",
+          "href": "/handicapping/nfl/",
+          "headline": "Lions at Vikings",
+          "matchup": "Lions at Vikings",
+          "when": "Sunday, December 20 · Week 15 · 8:20pm ET",
+          "label": "Sunday Night Football",
+          "cta": "NFL Handicapping Hub",
+          "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/det.png&h=96&w=96",
+          "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/min.png&h=96&w=96",
+          "kickoff_utc": "2026-12-21T01:20:00Z",
+          "event_id": "401873138",
+          "away": "DET",
+          "home": "MIN",
           "game_state": "scheduled",
           "article": "none"
         }
