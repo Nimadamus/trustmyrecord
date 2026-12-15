@@ -1,6 +1,8 @@
 /* Contextual research. No automatic submissions or allowance checks. */
 (() => {
   'use strict';
+  // The parent owns both asset references so the versioned scripts never reference each other.
+  const analyticsSrc = document.currentScript?.dataset.analyticsSrc;
   const path = location.pathname.replace(/index\.html$/, '');
   const $ = (selector, root = document) => root.querySelector(selector);
   const query = new URLSearchParams(location.search);
@@ -281,9 +283,9 @@
     css.rel='stylesheet';
     css.href='/static/css/blp-discovery.css?v=68d02c14e31a';
     document.head.append(css);
-    if (!document.querySelector('script[src*="tmr-analytics.js"],script[src*="googletagmanager.com/gtag/js"]')) {
+    if (analyticsSrc && !document.querySelector('script[src*="tmr-analytics.js"],script[src*="googletagmanager.com/gtag/js"]')) {
       const tracker=node('script');
-      tracker.src='/static/js/tmr-analytics.js?v=7395e7b4c53e';
+      tracker.src=analyticsSrc;
       document.head.append(tracker);
       window.dataLayer=window.dataLayer||[];
       window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};

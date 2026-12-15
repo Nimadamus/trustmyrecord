@@ -82,6 +82,7 @@
     if (!new RegExp('^/(?:matchup-of-the-day|matchups)/.+/?$').test(location.pathname.replace(/index\.html$/, ''))) return;
     if (document.querySelector('script[src^="/static/js/blp-discovery.js?v=efbeaaa031cf"]')) return;
     var script = document.createElement('script');
+    script.dataset.analyticsSrc = '/static/js/tmr-analytics.js?v=7395e7b4c53e';
     script.src = '/static/js/blp-discovery.js?v=efbeaaa031cf';
     document.head.appendChild(script);
 })();
