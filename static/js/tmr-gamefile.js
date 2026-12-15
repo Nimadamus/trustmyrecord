@@ -76,3 +76,12 @@
     if (document.readyState === 'complete') idle();
     else window.addEventListener('load', idle);
 })();
+
+/* BetLegend discovery is scoped to research entry points. */
+(function () {
+    if (!new RegExp('^/(?:matchup-of-the-day|matchups)/.+/?$').test(location.pathname.replace(/index\.html$/, ''))) return;
+    if (document.querySelector('script[src^="/static/js/blp-discovery.js"]')) return;
+    var script = document.createElement('script');
+    script.src = '/static/js/blp-discovery.js';
+    document.head.appendChild(script);
+})();

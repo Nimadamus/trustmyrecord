@@ -537,6 +537,9 @@
             // turn this into an open redirect.
             function safeNextPath(raw) {
                 if (!raw) return '';
+                // URLSearchParams already decoded the outer parameter. Preserve
+                // escaped delimiters inside a validated research query.
+                var research = raw.startsWith('/betlegend-pro/app/?') ? raw : '';
                 try { raw = decodeURIComponent(raw); } catch (error) {}
                 if (!/^\/(?!\/)/.test(raw) || raw.indexOf('://') !== -1) return '';
                 // A backslash or control character passes the test above, but the URL
@@ -545,7 +548,7 @@
                 // Reject them and require the resolved URL to be on this origin. 20261118
                 if (/[\\\x00-\x1f]/.test(raw)) return '';
                 try { if (new URL(raw, location.origin).origin !== location.origin) return ''; } catch (error) { return ''; }
-                return raw;
+                return research || raw;
             }
 
             function finishLoginRedirect(user) {
@@ -555,6 +558,11 @@
                     sessionStorage.removeItem('tmr_post_auth_redirect');
                 } catch (error) {}
 
+                var research = new URLSearchParams(location.search).get('next');
+                if (research && research.startsWith('/betlegend-pro/app/?') && safeNextPath(research)) {
+                    window.location.replace(research + (/[?&]blp_src=/.test(research) && !research.includes('#') ? '#matchup' : ''));
+                    return;
+                }
                 if (redirect === 'picks' || redirect === 'sportsbook') {
                     window.location.replace('/sportsbook/');
                     return;

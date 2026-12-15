@@ -1,6 +1,12 @@
 /* TrustMyRecord analytics loader (GA4 G-V5MCVXS2HE)
    Loads gtag once, then wires page-level engagement + simulator events.
    Safe to include on any page: it no-ops if gtag is already present. */
+if (location.pathname.startsWith('/betlegend-pro/nfl/') &&
+    !document.querySelector('script[src^="/static/js/blp-discovery.js"]')) {
+  const discovery = document.createElement('script');
+  discovery.src = '/static/js/blp-discovery.js';
+  document.head.appendChild(discovery);
+}
 (function () {
   var GA_ID = 'G-V5MCVXS2HE';
 

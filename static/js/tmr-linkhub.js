@@ -902,3 +902,14 @@
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();
+
+/* BetLegend discovery is scoped to research entry points. */
+(function () {
+    if (!new RegExp('^/(?:|login|register|profile|(?:nfl|nba|mlb|nhl)-simulator|handicapping/(?:nfl|nba|mlb|nhl))/?$').test(location.pathname.replace(/index\.html$/, ''))) return;
+    if (/^\/(login|register)\//.test(location.pathname) &&
+        !String(new URLSearchParams(location.search).get('next') || new URLSearchParams(location.search).get('return')).startsWith('/betlegend-pro/app/')) return;
+    if (document.querySelector('script[src^="/static/js/blp-discovery.js"]')) return;
+    var script = document.createElement('script');
+    script.src = '/static/js/blp-discovery.js';
+    document.head.appendChild(script);
+})();
