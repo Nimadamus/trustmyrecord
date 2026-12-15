@@ -1,4 +1,4 @@
-#panel-matchup .prog,#matchupForm .step-n,#matchupForm .card-head,#matchupForm select[hidden],#trendForm select[hidden],#extra[hidden],:is(#mResult,#libDetail) tr[hidden]{display:none!important}
+#panel-matchup .prog,#matchupForm .step-n,#matchupForm .card-head:not(#sitCard .card-head:has(#clearAll:not([hidden]))),#matchupForm select[hidden],#trendForm select[hidden],#extra[hidden],:is(#mResult,#libDetail) tr[hidden]{display:none!important}
 #matchupForm{background:#101e34;border-radius:18px;padding:18px 24px;border:1px solid #2c4261}
 #matchupForm>.card{background:none!important;border:0!important;box-shadow:none!important;margin:0!important;overflow:visible}
 #matchupForm>.card>.card-body{padding:10px 0!important}

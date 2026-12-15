@@ -254,14 +254,39 @@ async function open(page, opts = {}) {
     const style = document.createElement('style');
     style.textContent = css;
     document.getElementById('blpConsole').shadowRoot.appendChild(style);
-  }, fs.readFileSync(path.join(APP, consoleStylesheet()), 'utf8'));
+  }, fs.readFileSync(path.join(APP, consoleStylesheet()), 'utf8') +
+     '\n' + fs.readFileSync(path.join(APP, 'research15.css'), 'utf8'));
+
+  if (opts.advanced) {
+    await expect(page.locator('#extra')).toBeHidden();
+    await page.locator('#advanced').click();
+    await expect(page.locator('#extra')).toBeVisible();
+  }
 
   return calls;
 }
 
+async function chooseTeam(page, id, team) {
+  await page.locator('#' + id + 'Pick').click();
+  await page.locator('#teamSearch').fill(team);
+  await page.locator('#teamChoices button').filter({ hasText: team }).first().click();
+}
+
 async function chooseMatchup(page, away = 'New York Yankees', home = 'Boston Red Sox') {
-  await page.locator('#mAway').selectOption(away);
-  await page.locator('#mHome').selectOption(home);
+  await chooseTeam(page, 'mAway', away);
+  if (away === home) {
+    await page.locator('#mHomePick').click();
+    await expect(page.locator('#teamChoices button')).not.toHaveCount(0);
+    await expect(page.locator('#teamChoices button').filter({ hasText: away })).toHaveCount(0);
+    await page.locator('#closeTeams').click();
+    // Also exercise the validation guard if a stale value reaches the backing field.
+    await page.locator('#mHome').evaluate((el, value) => {
+      el.value = value;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }, home);
+  } else {
+    await chooseTeam(page, 'mHome', home);
+  }
 }
 
 // SITUATION_AREAS_20261113: on 2026-09-02 the single "+ Add Situation" popover (#addCond, #condMenu,
@@ -294,7 +319,7 @@ async function addSituation(page, b, label) {
 test.describe('situational filters', () => {
   test('an incomplete matchup states what to do instead of greying out in silence',
     async ({ page }) => {
-      await open(page);
+      await open(page, { advanced: true });
       await expect(page.locator('#addCondHint')).toContainText('Pick both teams above to add situations.');
       for (const b of ['t1', 't2', 'game']) await expect(sitHead(page, b)).toBeDisabled();
 
@@ -305,7 +330,7 @@ test.describe('situational filters', () => {
     });
 
   test('two different teams unlock it immediately, with no reload', async ({ page }) => {
-    await open(page);
+    await open(page, { advanced: true });
     await chooseMatchup(page);
     await expect(page.locator('#addCondHint')).toBeHidden();
     for (const b of ['t1', 't2', 'game']) await expect(sitHead(page, b)).toBeEnabled();
@@ -316,7 +341,7 @@ test.describe('situational filters', () => {
 
   test('the list offers names only — no control exists until a situation is chosen',
     async ({ page }) => {
-      await open(page);
+      await open(page, { advanced: true });
       await chooseMatchup(page);
       await expect(page.locator('#sitAreas .cond')).toHaveCount(0);
       await expect(page.locator('#sitBody-t1')).toBeHidden();
@@ -332,7 +357,7 @@ test.describe('situational filters', () => {
 
   test('choosing one moves it under its team and only then shows its control',
     async ({ page }) => {
-      await open(page);
+      await open(page, { advanced: true });
       await chooseMatchup(page);
 
       // 1. A win/loss pick-one.
@@ -364,7 +389,7 @@ test.describe('situational filters', () => {
 
   test('a situation already added cannot be added again, and returns to the list when removed',
     async ({ page }) => {
-      await open(page);
+      await open(page, { advanced: true });
       await chooseMatchup(page);
       await addSituation(page, 't1', 'Previous game result');
 
@@ -386,7 +411,7 @@ test.describe('situational filters', () => {
     });
 
   test('the list is searchable, and says so when nothing matches', async ({ page }) => {
-    await open(page);
+    await open(page, { advanced: true });
     await chooseMatchup(page);
     await openArea(page, 't1');
 
@@ -400,7 +425,7 @@ test.describe('situational filters', () => {
 
   test('the chosen situations reach the request on the team they were added for',
     async ({ page }) => {
-      const calls = await open(page);
+      const calls = await open(page, { advanced: true });
       await chooseMatchup(page);
 
       await addSituation(page, 't1', 'Previous game result');
@@ -434,17 +459,20 @@ test.describe('situational filters', () => {
  */
 test.describe('initialisation safety', () => {
   test('the page reports itself idle only while the reader has chosen nothing', async ({ page }) => {
-    await open(page);
+    await open(page, { advanced: true });
     const idle = () => page.evaluate(() => window.BLP_IDLE());
 
     // Nothing chosen: a reload would cost nothing, and says so.
     expect(await idle()).toBe(true);
 
     // One team is enough to make a reload destructive.
-    await page.locator('#mAway').selectOption('New York Yankees');
+    await chooseTeam(page, 'mAway', 'New York Yankees');
     expect(await idle()).toBe(false);
 
-    await page.locator('#mAway').selectOption('');
+    await page.locator('#mAway').evaluate(el => {
+      el.value = '';
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     expect(await idle()).toBe(true);
 
     // So is a situation, on its own.
@@ -453,8 +481,14 @@ test.describe('initialisation safety', () => {
     expect(await idle()).toBe(false);
 
     await page.locator('#clearAll').click();
-    await page.locator('#mAway').selectOption('');
-    await page.locator('#mHome').selectOption('');
+    await page.locator('#mAway').evaluate(el => {
+      el.value = '';
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await page.locator('#mHome').evaluate(el => {
+      el.value = '';
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     expect(await idle()).toBe(true);
 
     // And so is a period other than the default.
@@ -464,20 +498,20 @@ test.describe('initialisation safety', () => {
 
   test('rebuilding the team lists keeps the matchup, and never carries it across leagues',
     async ({ page }) => {
-      await open(page);
+      await open(page, { advanced: true });
       await chooseMatchup(page);
       await expect(sitHead(page, 't1')).toBeEnabled();
 
       // A sport change is the one case where the old teams must NOT survive:
       // they are not in the new league's list at all.
-      await page.locator('#mSport').selectOption('NBA');
+      await page.locator('#sportPick [data-sport=NBA]').click();
       await expect(page.locator('#mAway')).toHaveValue('');
       await expect(page.locator('#mHome')).toHaveValue('');
       await expect(sitHead(page, 't1')).toBeDisabled();
 
       // Chosen again in the new league, the selection holds.
-      await page.locator('#mAway').selectOption('Boston Celtics');
-      await page.locator('#mHome').selectOption('Atlanta Hawks');
+      await chooseTeam(page, 'mAway', 'Boston Celtics');
+      await chooseTeam(page, 'mHome', 'Atlanta Hawks');
       await expect(sitHead(page, 't1')).toBeEnabled();
       await expect(page.locator('#mAway')).toHaveValue('Boston Celtics');
     });
@@ -532,13 +566,13 @@ test.describe('access', () => {
 
 test.describe('filters', () => {
   test('a matchup cannot be a team against itself', async ({ page }) => {
-    await open(page);
+    await open(page, { advanced: true });
     await chooseMatchup(page, 'New York Yankees', 'New York Yankees');
     await expect(page.locator('#mSubmit')).toBeDisabled();
   });
 
   test('the condition picker opens only once both teams are chosen', async ({ page }) => {
-    await open(page);
+    await open(page, { advanced: true });
     await expect(sitHead(page, 't1')).toBeDisabled();
     await expect(page.locator('#sitBody-t1')).toBeHidden();
     await chooseMatchup(page);
@@ -548,7 +582,7 @@ test.describe('filters', () => {
   });
 
   test('a condition this sport cannot answer is shown as unavailable, not hidden', async ({ page }) => {
-    await open(page);
+    await open(page, { advanced: true });
     await chooseMatchup(page);
     await openArea(page, 't1');
     const menu = sitOptions(page, 't1');
@@ -557,7 +591,7 @@ test.describe('filters', () => {
   });
 
   test('venue, period and limit all reach the payload', async ({ page }) => {
-    const calls = await open(page);
+    const calls = await open(page, { advanced: true });
     await chooseMatchup(page);
     await page.locator('#mVenue').selectOption('all');
     await page.locator('#mLimit').selectOption('20');
@@ -571,7 +605,7 @@ test.describe('filters', () => {
   });
 
   test('a combination of conditions is sent together, and clearing removes all of them', async ({ page }) => {
-    const calls = await open(page);
+    const calls = await open(page, { advanced: true });
     await chooseMatchup(page);
     // Add the same condition for each team: the two must not collapse into one.
     await addSituation(page, 't1', 'Previous game result');
@@ -589,9 +623,9 @@ test.describe('filters', () => {
 
   // TREND_COVERAGE_20261113
   test('Team Trends says how many matched games had a closing total', async ({ page }) => {
-    await open(page);
+    await open(page, { advanced: true });
     await page.getByRole('tab', { name: 'Team Trends' }).click();
-    await page.locator('#tTeam').selectOption({ index: 1 });
+    await chooseTeam(page, 'tTeam', 'New York Yankees');
     await page.locator('#tSubmit').click();
     const out = page.locator('#tResult');
     await expect(out).toContainText('356 games matched');
@@ -601,7 +635,7 @@ test.describe('filters', () => {
   });
 
   test('Team Trends only offers situations this sport can answer', async ({ page }) => {
-    await open(page);
+    await open(page, { advanced: true });
     await page.getByRole('tab', { name: 'Team Trends' }).click();
     const select = page.locator('#tSituation');
     await expect(select.locator('option[value="large_spread"]')).toBeDisabled();
@@ -931,9 +965,10 @@ test.describe('viewports', () => {
   test('on a phone the tool is on the first screen, not below the instructions', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
+    await expect(page.locator('#toolMenu')).toBeVisible();
     const top = await page.evaluate(() => {
       const host = document.getElementById('blpConsole');
-      const tabs = host.shadowRoot.querySelector('[role=tablist]');
+      const tabs = host.shadowRoot.querySelector('#toolMenu');
       return tabs.getBoundingClientRect().top + window.scrollY;
     });
     expect(top, 'the tabs must sit within one screen of the top').toBeLessThan(844);
