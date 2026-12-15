@@ -279,11 +279,11 @@
   function init() {
     const css=node('link');
     css.rel='stylesheet';
-    css.href='/static/css/blp-discovery.css';
+    css.href='/static/css/blp-discovery.css?v=68d02c14e31a';
     document.head.append(css);
     if (!document.querySelector('script[src*="tmr-analytics.js"],script[src*="googletagmanager.com/gtag/js"]')) {
       const tracker=node('script');
-      tracker.src='/static/js/tmr-analytics.js';
+      tracker.src='/static/js/tmr-analytics.js?v=40e853b3a599';
       document.head.append(tracker);
       window.dataLayer=window.dataLayer||[];
       window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};

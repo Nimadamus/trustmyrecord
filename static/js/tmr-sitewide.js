@@ -1814,8 +1814,8 @@
 /* BetLegend discovery is scoped to research entry points. */
 (function () {
     if (!new RegExp('^/betlegend-pro(?:/app)?/?$').test(location.pathname.replace(/index\.html$/, ''))) return;
-    if (document.querySelector('script[src^="/static/js/blp-discovery.js"]')) return;
+    if (document.querySelector('script[src^="/static/js/blp-discovery.js?v=52bdeb16c033"]')) return;
     var script = document.createElement('script');
-    script.src = '/static/js/blp-discovery.js';
+    script.src = '/static/js/blp-discovery.js?v=52bdeb16c033';
     document.head.appendChild(script);
 })();
