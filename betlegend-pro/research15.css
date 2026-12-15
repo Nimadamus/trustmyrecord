@@ -55,7 +55,7 @@ main.blp .blp-live{border:0;box-shadow:none;background:transparent;margin:0 auto
 #sample .marks img{background:#142946;border-radius:50%;padding:4px;object-fit:contain}
 #sample article[hidden]{display:none!important}
 #lab{scroll-margin-top:94px}
-@media(min-width:1000px){#sample article{padding-right:80px}}
+@media(min-width:1000px){#sample article{padding-right:clamp(80px,calc(850px - 50vw),210px);flex-wrap:wrap}}
 .lab-member #labGuide .blp-finalcta{display:none}
 #lab{position:relative}
 #sample{scroll-margin-top:110px}
