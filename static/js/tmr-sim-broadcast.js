@@ -689,13 +689,20 @@
     acts.appendChild(button('tmr-ss-launch tmr-ss-score', 'share', 'Share Results', o.share));
     acts.appendChild(button('bcr-next', 'plus', 'New Matchup', o.next));
     body.appendChild(acts);
-    /* PHASE4_20261215: 1-click cross-tool research links directly from every simulation result */
+    /* PHASE4_20261215 + PHASE6: 1-click cross-tool research links directly from every simulation result */
     var cross = el('nav', 'bcr-cross');
     cross.setAttribute('aria-label', 'Continue researching this matchup');
+    var tsHref = '/trendspotter/';
+    if (LEAGUE[SPORT]) {
+      tsHref += '?sport=' + encodeURIComponent(LEAGUE[SPORT]);
+      if (o.away && o.home && o.away.name && o.home.name) {
+        tsHref += '&matchup=' + encodeURIComponent(o.away.name + '@' + o.home.name);
+      }
+    }
     [
       ['BetLegend Pro History', '/betlegend-pro/app/#matchup'],
       ['Watchdog Sharp Consensus', '/pro/picks/#board'],
-      ['Trend Spotter', '/trendspotter/'],
+      ['Trend Spotter', tsHref],
       ['Model Builder', '/model-builder/'],
     ].forEach(function (item) {
       var a = el('a', 'bcr-cross-link', item[0] + ' \u2192');
@@ -781,6 +788,12 @@
       runBtn.disabled = !t.away || !t.home || t.away.ref === t.home.ref;
       stage.set('away', view(t.away));
       stage.set('home', view(t.home));
+      if (t.away && t.home) {
+        var kNode = $('.bc-kick', stage.node);
+        if (kNode && (!kNode.textContent || kNode.textContent === 'Choose a matchup')) {
+          stage.kicker('Selected matchup');
+        }
+      }
     }
     var renderPrerun = app.renderPrerun;
     app.renderPrerun = function () {

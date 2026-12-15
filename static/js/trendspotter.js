@@ -35,14 +35,14 @@
   function visibleMatchups() { return isNarrow() ? 4 : 8; }
 
   var EXAMPLES = [
-    { label: 'Dodgers on the road as a favorite', note: 'Moneyline, since 2024',
-      state: { sport: 'MLB', team: 'LAD', market: 'moneyline', venue: 'away', situation: 'favorite', seasonFrom: 2024 } },
-    { label: 'Rockies home games going Over', note: 'Total, since 2023',
-      state: { sport: 'MLB', team: 'COL', market: 'total', side: 'over', venue: 'home', seasonFrom: 2023 } },
-    { label: 'Yankees on the run line at home', note: 'Run line, since 2024',
-      state: { sport: 'MLB', team: 'NYY', market: 'spread', venue: 'home', seasonFrom: 2024 } },
-    { label: 'Guardians as an underdog', note: 'Moneyline, full history since 2010',
-      state: { sport: 'MLB', team: 'CLE', market: 'moneyline', situation: 'underdog', seasonFrom: 2010 } }
+    { label: 'Celtics at home as a favorite', note: 'NBA spread, since 2024',
+      state: { sport: 'NBA', team: 'BOS', market: 'spread', venue: 'home', situation: 'favorite', seasonFrom: 2024 } },
+    { label: 'Chiefs as a favorite', note: 'NFL moneyline, since 2023',
+      state: { sport: 'NFL', team: 'KC', market: 'moneyline', situation: 'favorite', seasonFrom: 2023 } },
+    { label: 'Oilers at home on the moneyline', note: 'NHL moneyline, since 2024',
+      state: { sport: 'NHL', team: 'EDM', market: 'moneyline', venue: 'home', seasonFrom: 2024 } },
+    { label: 'Dodgers on the road as a favorite', note: 'MLB moneyline, since 2024',
+      state: { sport: 'MLB', team: 'LAD', market: 'moneyline', venue: 'away', situation: 'favorite', seasonFrom: 2024 } }
   ];
 
   var caps = null;

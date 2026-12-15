@@ -608,10 +608,26 @@
     var self = this;
     var refFor = function (key) {
       if (!key) return null;
+      var raw = String(key).trim().toLowerCase();
+      var norm = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); };
+      var nk = norm(raw);
+      if (!nk) return null;
       var hit = self.teams.filter(function (t) {
-        return t.abbr.toLowerCase() === String(key).toLowerCase()
-          || t.slug === String(key).toLowerCase();
+        return String(t.abbr || '').toLowerCase() === raw
+          || String(t.slug || '').toLowerCase() === raw
+          || String(t.ref || '').toLowerCase() === raw;
       })[0];
+      if (!hit) {
+        hit = self.teams.filter(function (t) {
+          var full = norm(t.name);
+          var common = norm(t.common || t.nickname || '');
+          var last = norm(String(t.name || '').split(' ').pop());
+          return (full && full === nk)
+            || (common && common === nk)
+            || (last && last === nk)
+            || (full && nk.length >= 4 && full.indexOf(nk) !== -1);
+        })[0];
+      }
       return hit ? hit.ref : null;
     };
     var a = refFor(away);
@@ -623,7 +639,7 @@
       $$('button', this.nodes.venueSeg).forEach(function (x, i) { x.classList.toggle('on', i === 1); });
     }
     var seed = parseInt(q.get('seed'), 10);
-    if (a && h) {
+    if (a && h && a !== h) {
       // A deep link is a request for that specific matchup, so open on the pane
       // that shows it selected rather than on a slate nobody asked for.
       this.setMode('custom');

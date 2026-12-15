@@ -1968,9 +1968,12 @@
         // on screen. Nothing here covers the page.
         var open = state.drawer === g.id;
         var simPath = ({ NBA: '/nba-simulator/', NHL: '/nhl-simulator/', NFL: '/nfl-simulator/', MLB: '/mlb-simulator/' })[state.sport] || '';
-        var researchLinks = simPath
+        var simHref = simPath
+            ? (simPath + (g.away && g.home ? ('?away=' + encodeURIComponent(g.away) + '&home=' + encodeURIComponent(g.home)) : ''))
+            : '';
+        var researchLinks = simHref
             ? '<span class="sbn-rowtools" style="display:inline-flex;gap:8px;align-items:center;margin-left:auto;margin-right:8px;font-size:11.5px;font-weight:700;">' +
-                '<a href="' + simPath + '" style="color:#54e6ff;text-decoration:none;white-space:nowrap;" title="Run 10,000-trial simulation">Simulate \u2197</a>' +
+                '<a href="' + esc(simHref) + '" style="color:#54e6ff;text-decoration:none;white-space:nowrap;" title="Run 10,000-trial simulation for this matchup">Simulate \u2197</a>' +
               '</span>'
             : '';
         return '<article class="sbn-row sbn-row--' + cat.layout + ' sbn-cols' + ncol +
@@ -2495,6 +2498,7 @@
             '<div class="sbn-sliplist">' + (n ? rows : '<div class="sbn-slipempty"><strong>Your slip is empty</strong>Tap any price to add a pick.</div>') + '</div>' +
             (n ? '<div class="sbn-sliptotals"><span>Total risk <b>' + (Math.round(totalRisk * 100) / 100) + 'u</b></span>' +
                 '<span>To win <b>' + (Math.round(totalWin * 100) / 100) + 'u</b></span></div>' +
+                '<div style="margin:6px 0 8px;text-align:center;font-size:11.5px;"><a href="/pro/picks/#board" style="color:#54e6ff;text-decoration:none;font-weight:700;" data-sbn-consensus="1">Compare with Watchdog 25+ Consensus \u2197</a></div>' +
                 '<button type="button" class="sbn-submit" id="sbnSubmit">Lock ' + n + (n === 1 ? ' pick' : ' picks') + '</button>' : '');
     }
 

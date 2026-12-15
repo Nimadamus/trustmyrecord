@@ -111,9 +111,19 @@
         return 'padding:5px 10px;border-radius:7px;font:700 11.5px/1 Inter,sans-serif;cursor:pointer;border:1px solid ' +
           (active ? 'rgba(84,230,255,.55);background:rgba(84,230,255,.16);color:#fff;' : 'rgba(148,163,184,.28);background:rgba(255,255,255,.04);color:#cbd5e1;');
       };
+      function matchupQuery(m) {
+        var s = String(m || '').trim();
+        if (!s) return '';
+        var parts = s.split(/\s+(?:@|at|vs\.?|v)\s+/i);
+        if (parts.length !== 2) return '';
+        var a = parts[0].trim(), h = parts[1].trim();
+        if (!a || !h || a.toLowerCase() === h.toLowerCase()) return '';
+        return '?away=' + encodeURIComponent(a) + '&home=' + encodeURIComponent(h);
+      }
       var rows = list.slice(0, 8).map(function (g) {
         var lg = String(g.league || '').toUpperCase();
-        var simHref = SIM_ROUTES[lg] || '/sports-simulators/';
+        var baseSim = SIM_ROUTES[lg] || '/sports-simulators/';
+        var simHref = SIM_ROUTES[lg] ? (baseSim + matchupQuery(g.matchup)) : baseSim;
         var units = typeof g.proven_units === 'number' ? ((g.proven_units >= 0 ? '+' : '') + g.proven_units.toFixed(1) + 'u') : '\u2014';
         var roi = typeof g.avg_proven_roi === 'number' ? ((g.avg_proven_roi >= 0 ? '+' : '') + g.avg_proven_roi.toFixed(1) + '% avg ROI') : '';
         var splitPill = g.unanimous
