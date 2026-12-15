@@ -271,6 +271,47 @@
       statCard(s.avg_odds != null ? amer(s.avg_odds) : '--', 'Avg Odds')
     ];
     box.innerHTML = cards.join('');
+
+    /* PHASE4_20261215: Break-even vs actual win-rate reality check + 1-click verified record share */
+    var bar = document.getElementById('uVerifiedBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'uVerifiedBar';
+      bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 4px;padding:10px 14px;border-radius:10px;background:rgba(84,230,255,.07);border:1px solid rgba(84,230,255,.24);font-size:12.5px;line-height:1.45;';
+      box.parentNode.insertBefore(bar, box.nextSibling);
+    }
+    var avgO = s.avg_odds != null ? Number(s.avg_odds) : null;
+    var beWin = (avgO != null && isFinite(avgO) && (avgO <= -100 || avgO >= 100))
+      ? (avgO < 0 ? (Math.abs(avgO) / (Math.abs(avgO) + 100)) * 100 : (100 / (avgO + 100)) * 100)
+      : null;
+    var actualWin = s.win_rate != null && isFinite(Number(s.win_rate)) ? Number(s.win_rate) : null;
+    var edgeTxt = '';
+    if (beWin != null && actualWin != null) {
+      var gap = actualWin - beWin;
+      edgeTxt = 'Avg odds ' + amer(avgO) + ' require ' + beWin.toFixed(1) + '% to break even · Actual ' +
+        actualWin.toFixed(1) + '% (' + (gap >= 0 ? '+' : '') + gap.toFixed(1) + 'pp vs price)';
+    } else {
+      edgeTxt = 'Timestamped, auto-graded public record · Cannot be edited or deleted.';
+    }
+    var recLabel = s.record || recStr(s.wins, s.losses, s.pushes);
+    var handleMatch = /\/u\/([^/?#]+)/i.exec(window.location.pathname || '');
+    var handleName = handleMatch ? decodeURIComponent(handleMatch[1]) : 'Verified Member';
+    var shareText = '@' + handleName + ' verified on TrustMyRecord: ' + recLabel +
+      ' (' + signUnits(s.net_units) + ', ' + signPct(s.roi) + ' ROI, ' + pct1(s.win_rate) + ' win rate across ' +
+      n(s.total_picks) + ' graded picks) — ' + window.location.origin + window.location.pathname;
+    bar.innerHTML = '<span>' + esc(edgeTxt) + '</span>' +
+      '<button type="button" id="uCopyVerifiedBtn" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(84,230,255,.42);background:rgba(84,230,255,.14);color:#7dd3fc;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">Copy Verified Record</button>';
+    var copyBtn = document.getElementById('uCopyVerifiedBtn');
+    if (copyBtn) {
+      copyBtn.onclick = function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareText).then(function () {
+            copyBtn.textContent = 'Copied \u2713';
+            setTimeout(function () { copyBtn.textContent = 'Copy Verified Record'; }, 2000);
+          }).catch(function () {});
+        }
+      };
+    }
   }
 
   function tableBlock(title, head, bodyRows, note, extraTopHTML, tableClass) {

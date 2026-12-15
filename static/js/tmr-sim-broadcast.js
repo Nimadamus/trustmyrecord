@@ -689,6 +689,20 @@
     acts.appendChild(button('tmr-ss-launch tmr-ss-score', 'share', 'Share Results', o.share));
     acts.appendChild(button('bcr-next', 'plus', 'New Matchup', o.next));
     body.appendChild(acts);
+    /* PHASE4_20261215: 1-click cross-tool research links directly from every simulation result */
+    var cross = el('nav', 'bcr-cross');
+    cross.setAttribute('aria-label', 'Continue researching this matchup');
+    [
+      ['BetLegend Pro History', '/betlegend-pro/app/#matchup'],
+      ['Watchdog Sharp Consensus', '/pro/picks/#board'],
+      ['Trend Spotter', '/trendspotter/'],
+      ['Model Builder', '/model-builder/'],
+    ].forEach(function (item) {
+      var a = el('a', 'bcr-cross-link', item[0] + ' \u2192');
+      a.href = item[1];
+      cross.appendChild(a);
+    });
+    body.appendChild(cross);
     /* the measured record of this model sits further down the page: one tap from the result */
     var rec = ['modelAccuracy', 'live-accuracy', 'accuracy'].filter(function (id) { return document.getElementById(id); })[0];
     if (rec) {

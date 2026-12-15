@@ -81,6 +81,9 @@
     '.tmr-bet .tb-glock{grid-template-columns:1fr;text-align:center;padding-top:6px}' +
     '@media (max-width:640px){.tmr-bet .tb-board-scroll,.tmr-bet.tb-board .tb-scroll{display:none}.tmr-bet .tb-cards{display:block}body:has(.tmr-bet.tb-board) .tmr-lc:not(.is-open){position:relative;inset:auto;margin:12px 16px 24px auto;width:fit-content}}' +
     '.tmr-bet .tb-more{margin-top:8px;background:transparent;color:inherit;border:1px solid var(--line,#24344d);border-radius:8px;padding:8px 12px;font-size:.82rem;cursor:pointer}' +
+    '.tmr-bet .tb-ev-pos{color:#4ade80;font-weight:700}.tmr-bet .tb-ev-neg{color:#94a3b8;font-weight:600}' +
+    '.tmr-bet .tb-kelly{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:.74rem;font-weight:700;background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.32)}' +
+    '.tmr-bet .tb-kelly.pass{background:rgba(148,163,184,.1);color:#94a3b8;border-color:rgba(148,163,184,.22)}' +
     '@media (max-width:760px){.tmr-bet .tb-grid{grid-template-columns:1fr}.tmr-bet{padding:12px}}';
 
   function injectCss() {
@@ -175,9 +178,24 @@
     if (b.total && b.total.push > 0.0005) pushes.push('total push ' + pct(b.total.push));
     if (pushes.length) box.appendChild(el('p', 'tb-note', 'Pushes are left out of the percentages above (' + pushes.join(', ') + ').'));
 
-    // Alternate lines from the exact simulated distribution.
+    // PHASE4_20261215: Alternate lines + Live EV & Quarter-Kelly calculator from the exact simulated distribution.
+    function amToDec(o) {
+      if (!isFinite(o) || (o > -100 && o < 100) || o === 0) return null;
+      return o > 0 ? (1 + o / 100) : (1 + 100 / Math.abs(o));
+    }
+    function evSummary(p, bookOdds) {
+      var dec = amToDec(bookOdds);
+      if (p == null || !isFinite(p) || p <= 0 || p >= 1 || !dec) return null;
+      var be = 1 / dec;
+      var bNet = dec - 1;
+      var ev = p * bNet - (1 - p);
+      var fullKelly = (p * bNet - (1 - p)) / bNet;
+      var qKellyUnits = fullKelly > 0 ? Math.min(3.0, Math.round(fullKelly * 0.25 * 1000) / 10) : 0;
+      return { be: be, evPct: ev * 100, qKelly: qKellyUnits };
+    }
+
     var alt = el('div', 'tb-alt');
-    alt.appendChild(el('h4', '', 'Price any line'));
+    alt.appendChild(el('h4', '', 'Price any line & check EV / Quarter-Kelly'));
     var form = el('form');
     form.setAttribute('novalidate', '');
     function field(lbl, val, step) {
@@ -188,26 +206,39 @@
     }
     var spIn = field(H + ' spread', b.spread ? b.spread.home_line : null, '0.5');
     var ttIn = field('Total', b.total ? b.total.line : null, '0.5');
+    var odIn = field('Your book odds', -110, '1');
     alt.appendChild(form);
     var out = el('div', 'tb-out'); alt.appendChild(out);
+    function renderEvRow(prefix, p, pushProb, bookOdds) {
+      var row = el('div', '');
+      row.appendChild(document.createTextNode(prefix + ': ' + pct(p) + ' (fair ' + am(fairAmerican(p)) + ')' + (pushProb > 0.0005 ? ', push ' + pct(pushProb) : '')));
+      var m = evSummary(p, bookOdds);
+      if (m) {
+        row.appendChild(document.createTextNode(' \u00b7 at ' + am(bookOdds) + ' (BE ' + pct(m.be) + '): '));
+        row.appendChild(el('span', m.evPct > 0.25 ? 'tb-ev-pos' : 'tb-ev-neg', (m.evPct >= 0 ? '+' : '') + m.evPct.toFixed(1) + '% EV'));
+        row.appendChild(el('span', 'tb-kelly' + (m.qKelly > 0 ? '' : ' pass'), m.qKelly > 0 ? ('\u00bc-Kelly: ' + m.qKelly.toFixed(2) + 'u') : 'Pass'));
+      }
+      return row;
+    }
     function calc() {
-      var parts = [];
+      out.textContent = '';
+      var bo = parseFloat(odIn.value);
       var sv = parseFloat(spIn.value);
       if (isFinite(sv) && b.curves && b.curves.margin) {
         var x = split(b.curves.margin, -sv); var dec = 1 - x.at;
         var hp = dec > 0 ? x.above / dec : null;
-        parts.push(H + ' ' + line(sv) + ': covers ' + pct(hp) + ' (fair ' + am(fairAmerican(hp)) + ')' + (x.at > 0.0005 ? ', push ' + pct(x.at) : ''));
+        out.appendChild(renderEvRow(H + ' ' + line(sv), hp, x.at, bo));
+        if (hp != null) out.appendChild(renderEvRow(A + ' ' + line(-sv), 1 - hp, x.at, bo));
       }
       var tv = parseFloat(ttIn.value);
       if (isFinite(tv) && b.curves && b.curves.total) {
         var y = split(b.curves.total, tv); var dt = 1 - y.at;
         var op = dt > 0 ? y.above / dt : null;
-        parts.push('Over ' + tv + ': ' + pct(op) + ' (fair ' + am(fairAmerican(op)) + '), under ' + pct(op == null ? null : 1 - op) + (y.at > 0.0005 ? ', push ' + pct(y.at) : ''));
+        out.appendChild(renderEvRow('Over ' + tv, op, y.at, bo));
+        if (op != null) out.appendChild(renderEvRow('Under ' + tv, 1 - op, y.at, bo));
       }
-      out.textContent = '';
-      parts.forEach(function (t) { out.appendChild(el('div', '', t)); });
     }
-    spIn.addEventListener('input', calc); ttIn.addEventListener('input', calc);
+    spIn.addEventListener('input', calc); ttIn.addEventListener('input', calc); odIn.addEventListener('input', calc);
     form.addEventListener('submit', function (e) { e.preventDefault(); calc(); });
     calc();
     box.appendChild(alt);

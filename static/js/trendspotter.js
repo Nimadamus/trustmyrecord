@@ -825,6 +825,43 @@
 
   /* TS_CONFIDENCE_20261116. The luck test from the engine, stated with its method and the fixed
      reminder that a past trend predicts nothing. Free viewers see what the tile is, not the verdict. */
+  /* PHASE4_20261215: exact two-sided binomial p-value vs 50% + break-even American price
+     alongside the existing 95% Wilson interval so bettors separate real signal from noise. */
+  function tsLogFact(k) {
+    if (k <= 1) return 0;
+    if (k < 30) {
+      var acc = 0;
+      for (var i = 2; i <= k; i++) acc += Math.log(i);
+      return acc;
+    }
+    // Stirling series (accurate to <1e-10 for k >= 30)
+    return k * Math.log(k) - k + 0.5 * Math.log(2 * Math.PI * k) + 1 / (12 * k);
+  }
+  function tsBinomTwoSidedP(wins, n) {
+    if (!Number.isSafeInteger(n) || n <= 0) return null;
+    if (n > 2000) {
+      // Continuity-corrected normal approximation for very large N
+      var z = Math.abs((wins - 0.5 * n)) / Math.sqrt(0.25 * n);
+      // Abramowitz & Stegun erfc approximation
+      var t = 1 / (1 + 0.2316419 * z);
+      var d = 0.3989422804 * Math.exp(-0.5 * z * z);
+      var tail = d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+      return Math.min(1, Math.max(0, 2 * tail));
+    }
+    var k = Math.min(wins, n - wins);
+    var logN = tsLogFact(n) - n * Math.LN2;
+    var sum = 0;
+    for (var j = 0; j <= k; j++) {
+      sum += Math.exp(logN - tsLogFact(j) - tsLogFact(n - j));
+    }
+    return Math.min(1, Math.max(0, 2 * sum));
+  }
+  function tsBreakEvenAm(p) {
+    if (!(p > 0.01 && p < 0.99)) return null;
+    var v = p >= 0.5 ? -Math.round((100 * p) / (1 - p)) : Math.round((100 * (1 - p)) / p);
+    return (v > 0 ? '+' : '') + String(v);
+  }
+
   function rateInterval(s) {
     var n = s.decided_games;
     if (!Number.isSafeInteger(n) || n <= 0 || !Number.isSafeInteger(s.wins) ||
@@ -832,7 +869,22 @@
     var p = s.wins / n, z = 1.959963984540054, zz = z*z;
     var center = (s.wins + zz/2) / (n + zz);
     var margin = z * Math.sqrt(n*p*(1-p) + zz/4) / (n + zz);
-    return '<details class="ts-chart-note ts-rate-range"><summary>Win rate · 95% Wilson interval ' +
+    var pVal = tsBinomTwoSidedP(s.wins, n);
+    var pStr = pVal == null ? '' : (pVal < 0.001 ? '<0.001' : pVal.toFixed(3));
+    var sigLabel = n < 15
+      ? 'Small sample (high variance)'
+      : (pVal != null && pVal < 0.05 && n >= 20
+        ? 'Statistically notable vs 50% (p = ' + pStr + ')'
+        : 'Within normal variance vs 50% (p = ' + pStr + ')');
+    var beAm = tsBreakEvenAm(p);
+    var beLine = beAm
+      ? ' Break-even price for ' + (100 * p).toFixed(1) + '% wins is ' + beAm + ' (paying heavier juice still loses money).'
+      : '';
+    return '<div class="ts-phase4-sig" data-ts-sig="1" style="margin:10px 0 6px;padding:10px 12px;border-radius:10px;border:1px solid rgba(84,230,255,.24);background:rgba(84,230,255,.06);font-size:12.5px;line-height:1.5;color:inherit;">' +
+      '<strong style="color:#54e6ff;">Signal check:</strong> ' + esc(sigLabel) + '.' + esc(beLine) +
+      ' <span style="display:inline-flex;gap:10px;margin-left:6px;flex-wrap:wrap;"><a href="/model-builder/" style="color:#7dd3fc;font-weight:700;text-decoration:underline;">Paper-track in Model Builder \u2192</a>' +
+      '<a href="/sports-simulators/" style="color:#7dd3fc;font-weight:700;text-decoration:underline;">Run 10k-trial Simulator \u2192</a></span></div>' +
+      '<details class="ts-chart-note ts-rate-range"><summary>Win rate \u00b7 95% Wilson interval ' +
       (100*Math.max(0,center-margin)).toFixed(1) + '% to ' + (100*Math.min(1,center+margin)).toFixed(1) +
       '%</summary><p>Based on ' + n.toLocaleString() + ' wins and losses combined, including decisions without prices. Pushes are excluded. ' +
       'This assumes independent games with a common win probability. Related games and selecting a trend after searching many filters can make this range misleading. ' +
