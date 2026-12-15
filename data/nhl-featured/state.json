@@ -38619,7 +38619,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-15T16:11:48Z",
+     "at": "2026-12-15T16:50:01Z",
      "data": {
       "away": [
        {
@@ -38692,9 +38692,9 @@
         "date": "2026-12-04",
         "name": "Jesper Bratt",
         "pos": "LW",
-        "return": "2026-12-15",
+        "return": null,
         "status": "Injured Reserve",
-        "type": "Face"
+        "type": null
        },
        {
         "date": "2026-12-04",
@@ -38716,7 +38716,7 @@
      }
     },
     "model": {
-     "at": "2026-12-15T15:50:00Z",
+     "at": "2026-12-15T16:50:01Z",
      "data": {
       "drivers": [
        {
@@ -38732,7 +38732,7 @@
         "label": "Goaltending"
        },
        {
-        "detail": "New Jersey Devils run a 22.1% power play against a 81.4% kill; New York Rangers run 24.1% against 75.6%. Roughly 3.1 and 3.1 power plays are expected.",
+        "detail": "New Jersey Devils run a 22.1% power play against a 81.4% kill; New York Rangers run 24.1% against 75.6%. Roughly 3 and 3 power plays are expected.",
         "label": "Special teams"
        },
        {
@@ -38747,30 +38747,30 @@
       "named_goalies": {
        "home": "Connor Hellebuyck"
       },
-      "ot": 0.208,
+      "ot": 0.211,
       "puckline": {
-       "away_minus_1_5": 0.138,
+       "away_minus_1_5": 0.134,
        "home_minus_1_5": 0.497
       },
       "score": {
-       "away": 2.37,
-       "home": 3.75
+       "away": 2.36,
+       "home": 3.74
       },
       "sims": 10000,
-      "so": 0.085,
+      "so": 0.093,
       "stats_season": "2025-26",
       "total": {
        "mean": 6.11,
        "p10": 3,
-       "p25": 4,
+       "p25": 5,
        "p50": 6,
        "p75": 8,
        "p90": 9
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.279,
-       "home": 0.721
+       "away": 0.281,
+       "home": 0.719
       }
      }
     },
@@ -38802,7 +38802,7 @@
    },
    "date": "2026-12-15",
    "et_time": "7:00 PM",
-   "hash": "9c447bd4d66e8384",
+   "hash": "d8c668bb9cb79b9e",
    "headline": "Rangers vs. Devils Preview, Prediction, Stats and Trends",
    "home": "NJD",
    "logos": {
@@ -38945,7 +38945,7 @@
    "state": "FUT",
    "teaser": "The Rangers are 4-5-1 in their last 10 games, with 25 goals for and 39 against.",
    "title": "Rangers vs. Devils Prediction, Odds & Preview (Dec 15, 2026)",
-   "updated": "2026-12-15T16:20:00Z",
+   "updated": "2026-12-15T16:50:01Z",
    "validation": null
   }
  }
