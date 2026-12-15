@@ -2,9 +2,9 @@
    Loads gtag once, then wires page-level engagement + simulator events.
    Safe to include on any page: it no-ops if gtag is already present. */
 if (location.pathname.startsWith('/betlegend-pro/nfl/') &&
-    !document.querySelector('script[src^="/static/js/blp-discovery.js?v=52bdeb16c033"]')) {
+    !document.querySelector('script[src^="/static/js/blp-discovery.js?v=efbeaaa031cf"]')) {
   const discovery = document.createElement('script');
-  discovery.src = '/static/js/blp-discovery.js?v=52bdeb16c033';
+  discovery.src = '/static/js/blp-discovery.js?v=efbeaaa031cf';
   document.head.appendChild(discovery);
 }
 (function () {

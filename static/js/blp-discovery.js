@@ -283,7 +283,7 @@
     document.head.append(css);
     if (!document.querySelector('script[src*="tmr-analytics.js"],script[src*="googletagmanager.com/gtag/js"]')) {
       const tracker=node('script');
-      tracker.src='/static/js/tmr-analytics.js?v=40e853b3a599';
+      tracker.src='/static/js/tmr-analytics.js?v=7395e7b4c53e';
       document.head.append(tracker);
       window.dataLayer=window.dataLayer||[];
       window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
