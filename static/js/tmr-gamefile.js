@@ -80,9 +80,9 @@
 /* BetLegend discovery is scoped to research entry points. */
 (function () {
     if (!new RegExp('^/(?:matchup-of-the-day|matchups)/.+/?$').test(location.pathname.replace(/index\.html$/, ''))) return;
-    if (document.querySelector('script[src^="/static/js/blp-discovery.js?v=efbeaaa031cf"]')) return;
+    if (document.querySelector('script[src^="/static/js/blp-discovery.js?v=50d53e4c4c67"]')) return;
     var script = document.createElement('script');
-    script.dataset.analyticsSrc = '/static/js/tmr-analytics.js?v=7395e7b4c53e';
-    script.src = '/static/js/blp-discovery.js?v=efbeaaa031cf';
+    script.dataset.analyticsSrc = '/static/js/tmr-analytics.js?v=6c49c622446e';
+    script.src = '/static/js/blp-discovery.js?v=50d53e4c4c67';
     document.head.appendChild(script);
 })();

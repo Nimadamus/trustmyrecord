@@ -908,9 +908,9 @@
     if (!new RegExp('^/(?:|login|register|profile|(?:nfl|nba|mlb|nhl)-simulator|handicapping/(?:nfl|nba|mlb|nhl))/?$').test(location.pathname.replace(/index\.html$/, ''))) return;
     if (/^\/(login|register)\//.test(location.pathname) &&
         !String(new URLSearchParams(location.search).get('next') || new URLSearchParams(location.search).get('return')).startsWith('/betlegend-pro/app/')) return;
-    if (document.querySelector('script[src^="/static/js/blp-discovery.js?v=efbeaaa031cf"]')) return;
+    if (document.querySelector('script[src^="/static/js/blp-discovery.js?v=50d53e4c4c67"]')) return;
     var script = document.createElement('script');
-    script.dataset.analyticsSrc = '/static/js/tmr-analytics.js?v=7395e7b4c53e';
-    script.src = '/static/js/blp-discovery.js?v=efbeaaa031cf';
+    script.dataset.analyticsSrc = '/static/js/tmr-analytics.js?v=6c49c622446e';
+    script.src = '/static/js/blp-discovery.js?v=50d53e4c4c67';
     document.head.appendChild(script);
 })();
