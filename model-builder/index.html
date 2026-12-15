@@ -348,7 +348,7 @@
 /* SMALL_TEXT_20261113: nothing under 11 px on a phone */
 @media (max-width:640px){.mb2-scr-foot,.source-badges .badge,.panel-label,.model-builder-page label,.mkt-group-title span,.mkt-n,.ghost .k,.kpi .k{font-size:11.5px !important}}
 </style>
-    <link rel="stylesheet" href="/static/css/mb-hero-stadium.css?v=a39f0f26e48e">
+    <link rel="stylesheet" href="/static/css/model-studio.css?v=e9c2daeb7256">
     <script src="/static/js/config.js?v=60a0696a58ba"></script>
     <script src="/static/js/backend-api.js?v=5195d609c9bb"></script>
 <script type="application/ld+json">
@@ -371,129 +371,46 @@
 <body class="tmr-ds-shell tmr-ds--dark mb2-page">
 
     <main class="model-builder-page">
-        <section class="model-builder-top mb-hero">
-            <div class="mb2-hero-grid">
-            <div class="mb2-copy">
-            <p class="kicker">Research Tools</p>
-            <h1>Model <span class="accent">Builder</span></h1>
-            <p class="lede">Define the conditions you believe in, and TrustMyRecord tracks every future wager that matches them, automatically, for as long as you choose.</p>
-            <p class="lede lede-2">Once tracking begins, TrustMyRecord automatically records and grades every future qualifying wager for the duration you choose. You never have to come back and run it.</p>
-            </div>
-            <div class="mb2-visual" aria-hidden="true">
-                <div class="mb2-laptop">
-                    <div class="mb2-screen">
-                        <div class="mb2-scr-head"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.700-8-6-8-11V5l8-3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Model Builder</span></div>
-                        <div class="mb2-scr-body">
-                            <ul class="mb2-checks"><li>Build your model</li><li>Track automatically</li><li>See graded results</li></ul>
-                            <div class="mb2-chart"><i style="height:22%"></i><i style="height:34%"></i><i style="height:30%"></i><i style="height:48%"></i><i style="height:58%"></i><i style="height:74%"></i><i style="height:92%"></i></div>
-                        </div>
-                        <div class="mb2-scr-foot">Illustration only. Not a real record.</div>
-                    </div>
-                    <div class="mb2-base"></div>
-                </div>
-            </div>
-            </div>
 
-            <details class="mb-guide"><summary style="cursor:pointer;color:#79d5ff;padding:12px 0">How building and tracking work</summary>
-            <ol class="how how-4">
-                <li class="how-step">
-                    <span class="how-n">1</span>
-                    <span class="how-ic gold" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5l9 4.5 9-4.5"/></svg></span>
-                    <h2 class="how-t">Build</h2>
-                    <p class="how-b">Define the conditions you believe in. Sport, market, side, home or away, price range, line range. Something like <b>home favorites -150 to -250</b>.</p>
-                </li>
-                <li class="how-step">
-                    <span class="how-n">2</span>
-                    <span class="how-ic " aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h6"/><path d="M14 3l4 4v3"/><path d="M9 9h5M9 13h3"/><circle cx="16.5" cy="16.5" r="3.5"/><path d="M19 19l2.5 2.5"/></svg></span>
-                    <h2 class="how-t">Check history</h2>
-                    <p class="how-b">Optional. See how those exact conditions did in the verified graded ledger, so you can decide whether the idea is worth tracking. This is history, not your model's record.</p>
-                </li>
-                <li class="how-step">
-                    <span class="how-n">3</span>
-                    <span class="how-ic gold" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="M11 13l8-8M16 4.5l3.5-.5-.5 3.5"/></svg></span>
-                    <h2 class="how-t">Track</h2>
-                    <p class="how-b">Choose how long you want it monitored: 7, 14, 30, 60, 90 days, your own end date, or until you stop it. Then start it. That moment is where the model's own record begins.</p>
-                </li>
-                <li class="how-step">
-                    <span class="how-n">4</span>
-                    <span class="how-ic gold" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21v-6M12 21V9M19 21V3"/></svg></span>
-                    <h2 class="how-t">Measure</h2>
-                    <p class="how-b">From then on every future wager that meets your conditions is logged at the posted price and graded on the final score. Record, win rate, ROI, units, pending and settled, all out of sample.</p>
-                </li>
-            </ol>
-
-            </details>
-            <p class="hero-note"><b>It is a paper record, kept to one side.</b> Nothing is bet, nothing is charged, and none of it touches your profile, your pick history or the leaderboards.</p>
-
-            <div class="source-badges" id="sourceBadges">
-                <span class="badge"><span class="dot"></span>Loading data coverage...</span>
-            </div>
-        </section>
-
-        <div class="mb-toolbar">
-            <div class="tool-block">
-                <p class="tool-label">What are you researching?</p>
+<header class="studio-head">
+  <div><strong>TRUSTMYRECORD &nbsp; / &nbsp; RESEARCH</strong>
+  <h1>Model <span>Builder</span></h1>
+  <p class="lede">Test a strategy on past picks. Track future results without betting.</p></div>
+  <button type="button" id="tryExample" hidden>Try an example</button>
+  <a id="myLink" href="#myModels">My models ↓</a>
+</header>
+<nav class="studio-nav" aria-label="Research mode">
+  <div id="modes"><button type="button" aria-pressed="true">Quick Builder</button><button type="button" aria-pressed="false">Advanced Builder</button></div>
                 <div class="dataset-toggle" id="datasetToggle" role="tablist" aria-label="Dataset">
                     <button type="button" class="ds-btn active" data-ds="picks" role="tab" aria-selected="true">Handicapper Picks</button>
                     <button type="button" class="ds-btn" data-ds="games" role="tab" aria-selected="false">Game Results</button>
                 </div>
-                <p class="tool-hint" id="datasetHint">Define conditions on the bets handicappers post, optionally backtest them, then track every future wager that matches.</p>
-            </div>
-            <div class="tool-block">
-                <p class="tool-label">Or start from an example</p>
-                <div class="preset-row" id="presetRow"></div>
-            </div>
-        </div>
 
-        <div class="mb2-cta-row">
-            <a class="mb2-cta mb2-cta-gold" id="mb2Build" href="#modelBuilderForm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Build Your Model<span aria-hidden="true">&rarr;</span></a>
-            <a class="mb2-cta mb2-cta-blue" id="mb2Past" href="#mbPastResults"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-6M12 21V9M19 21V3"/></svg>View Past Results</a>
-        </div>
-
-        <div class="builder-stack" id="picksMode">
-            <div class="builder-grid">
-            <!-- BUILD -->
-            <section class="builder-panel" aria-label="Model filters">
-                <p class="panel-label">Build</p>
-                <h2 id="formTitle">Define your model</h2>
-                <form id="modelBuilderForm">
-                    <ol class="steps">
-                        <li class="step">
-                            <div class="step-head">
-                                <span class="step-n" aria-hidden="true">1</span>
-                                <div>
-                                    <div class="step-title">Define the model</div>
-                                    <div class="step-sub">The sport and markets your conditions apply to</div>
-                                </div>
-                            </div>
-                            <div class="form-grid">
-                                <label>Sport / league
-                                    <select id="modelSport"></select>
-                                </label>
-                                <div>
-                                    <label style="margin-bottom:9px">Market type
-                                        <span class="hint">Leave all unchecked to include every market for this sport.</span>
-                                    </label>
-                                    <div class="market-chips" id="marketChips"><span class="placeholder">Select a sport first</span></div>
-                                </div>
-                            </div>
-                        </li>
-
-                        <li class="step">
-                            <div class="step-head">
-                                <span class="step-n" aria-hidden="true">2</span>
-                                <div>
-                                    <div class="step-title">Set your conditions</div>
-                                    <div class="step-sub">Every field is optional. These are what a future wager has to meet to qualify.</div>
-                                </div>
-                            </div>
+</nav><p hidden id="datasetHint"></p>
+<div id="picksMode" class="builder-stack">
+<form id="modelBuilderForm" class="studio-grid" novalidate>
+  <section class="builder-panel" id="choices">
+    <h2 id="formTitle"><i>1</i> Choose your sport</h2>
+    <label class="sport-select"><select title="All sports and leagues" id="modelSport" aria-label="Sport or league"></select>
+</label>
+    <div id="sports" class="tiles">Loading sports…</div>
+    <h2><i>2</i> Choose your market</h2>
+    <div id="markets" class="tiles"></div>
+    <p class="rule-note" id="marketMeaning"></p>
+    <div class="advanced"><div class="hint">Select any combination. Leave all unchecked for every market.</div>                                    <div class="market-chips" id="marketChips"><span class="placeholder">Select a sport first</span></div>
+</div>
+    <h2><i>3</i> Choose a strategy</h2>
+    <div id="strategies" class="tiles"></div>
+    <button type="button" id="customize">Customize filters →</button>
+    <div class="advanced">
+    <h3>Fine-tune your conditions</h3><p class="hint">Side uses the line for spreads and price for moneylines. For totals, use More conditions to filter by Over or Under.</p>
                             <div class="form-grid">
                                 <div class="two-col">
                                     <label>Side
                                         <select id="modelSide">
                                             <option value="any">Any</option>
-                                            <option value="favorite">Favorite (laying points, or - odds)</option>
-                                            <option value="underdog">Underdog (getting points, or + odds)</option>
+                                            <option value="favorite">Favorite</option>
+                                            <option value="underdog">Underdog</option>
                                         </select>
                                     </label>
                                     <label>Home / away
@@ -536,28 +453,17 @@
                                     </div>
                                 </details>
                             </div>
-                        </li>
 
-                        <li class="step">
-                            <div class="step-head">
-                                <span class="step-n" aria-hidden="true">3</span>
-                                <div>
-                                    <div class="step-title">Check it against past results (optional)</div>
-                                    <div class="step-sub">A separate population, never part of the forward record</div>
-                                </div>
-                            </div>
-                            <!-- MODEL_BUILDER_POLISH_20260912. These two dates used to sit in
-                                 step 2 under "Set your conditions", which said "these are what a
-                                 future wager has to meet to qualify". They never qualified
-                                 anything: the forward scanner ignores them by design, because
-                                 they window `graded_at` to pick a slice of HISTORY, which says
-                                 nothing about which of tomorrow's games the model should take.
-                                 They are the backtest's window and nothing else, so they live in
-                                 the backtest step now. The tracking window has one control and it
-                                 is "Tracking ends" in step 4. -->
-                            <div class="form-grid" style="margin-bottom:12px">
-                                <div>
-                                    <div class="two-col">
+    <h3>More starting points</h3><div id="presetRow" class="preset-row"></div>
+    </div>
+    <button type="button" id="resetBtn">Reset conditions</button>
+  </section>
+  <div class="review">
+    <section class="builder-panel" id="mbPastResults">
+      <h2><i>4</i> Test against history</h2>
+      <div class="ticket"><strong>YOUR STRATEGY</strong><p id="summary" aria-live="polite"></p><span id="coverage"></span></div>
+      <!-- MODEL_BUILDER_POLISH_20260912: dates are excluded from tracking -->
+      <details id="window"><summary>History range · All dates</summary><p class="hint">This range narrows the backtest only. Game dates use Eastern time. Choose your tracking period in step 5.</p>                                    <div class="two-col">
                                         <label>History from
                                             <input id="dateFrom" type="date">
                                         </label>
@@ -565,22 +471,21 @@
                                             <input id="dateTo" type="date">
                                         </label>
                                     </div>
-                                    <span class="hint" style="margin-top:7px">Optional, and it narrows the BACKTEST only. It does not change which future wagers qualify: the tracking period is set in step 4.</span>
-                                </div>
-                            </div>
-                            <button type="submit" class="cta cta-secondary" id="runBtn">Check these conditions against past results</button>
-                            <p class="run-note">Past results come from the verified graded ledger. They are not your model's record and never count toward it.</p>
-                        </li>
+</details>
+      <button type="submit" class="cta" id="runBtn">Test my strategy</button>
+      <p id="validation" role="alert"></p>
+      <div id="resultsBody" tabindex="-1" aria-live="polite"><p class="intro">See wins, losses and return on investment for public TMR picks that matched these rules. The sample covers graded picks, not every game.</p></div>
+      <span class="freshness" id="resultFreshness"></span>
+    </section>
+    <section class="builder-panel" id="future">
+      <h2><i>5</i> Track future picks</h2>
+      <p class="intro">Past results never count toward your new paper record. TMR logs qualifying board picks and grades them after games. No bets are placed.</p>
+      <details id="tracking"><summary>Set up automatic tracking</summary>
+      <p id="reviewTerms"></p>                            <label for="modelName">Model name
+                                <input id="modelName" type="text" maxlength="120" placeholder="e.g. NFL Home Favorites -250 to -150">
+                            </label>
 
-                        <li class="step">
-                            <div class="step-head">
-                                <span class="step-n" aria-hidden="true">4</span>
-                                <div>
-                                    <div class="step-title">Choose the tracking period</div>
-                                    <div class="step-sub">How long should we monitor these conditions?</div>
-                                </div>
-                            </div>
-                            <div class="period-row" id="periodRow" role="group" aria-label="Tracking period">
+      <h3>Tracking period</h3>                            <div class="period-row" id="periodRow" role="group" aria-label="Tracking period">
                                 <button type="button" class="period" data-days="7">7 days</button>
                                 <button type="button" class="period" data-days="14">14 days</button>
                                 <button type="button" class="period active" data-days="30">30 days</button>
@@ -598,78 +503,16 @@
                                 </label>
                             </div>
                             <p class="period-note" id="periodNote"></p>
-                        </li>
 
-                        <li class="step">
-                            <div class="step-head">
-                                <span class="step-n" aria-hidden="true">5</span>
-                                <div>
-                                    <div class="step-title">Name the model</div>
-                                    <div class="step-sub">We suggest one from your conditions. Change it if you like.</div>
-                                </div>
-                            </div>
-                            <label for="modelName">Model name
-                                <input id="modelName" type="text" maxlength="120" placeholder="e.g. NFL Home Favorites -250 to -150">
-                            </label>
-                        </li>
-
-                        <li class="step step-run">
-                            <div class="step-head">
-                                <span class="step-n" aria-hidden="true">6</span>
-                                <div>
-                                    <div class="step-title">Start tracking</div>
-                                    <div class="step-sub">The model's own record starts the moment you do</div>
-                                </div>
-                            </div>
-                            <button type="button" class="primary cta" id="saveBtn">Start tracking model</button>
-                            <div class="button-row split">
-                                <button type="button" id="resetBtn">Reset conditions</button>
-                            </div>
-                            <p class="run-note">From here it reads the live board on its own, logs every future wager that meets your conditions at the price posted, and grades it on the final score. Nothing is wagered and nothing is charged. Needs a free account.</p>
-                            <p class="notice" id="builderMessage"></p>
-                        </li>
-                    </ol>
-                </form>
-            </section>
-
-            <!-- RESULTS -->
-            <section class="builder-panel panel-sticky" id="mbPastResults" aria-label="Backtest results">
-                <div class="results-head">
-                    <div>
-                        <p class="panel-label">Step 3 &middot; Past results</p>
-                        <h2>Historical results for these conditions</h2>
-                    </div>
-                    <span class="freshness" id="resultFreshness"></span>
-                </div>
-                <div id="resultsBody">
-                    <div class="empty-state">
-                        <h3>Past results will appear here</h3>
-                        <p class="placeholder">Set your conditions and check them against the verified graded ledger to see how wagers like these have actually performed. This is optional: you can start tracking a model without it, and these past results never count toward the model’s own record.</p>
-                        <div class="ghost-grid" aria-hidden="true">
-                            <div class="ghost"><div class="k">Record</div><div class="v"><i class="ghost-bar"></i></div></div>
-                            <div class="ghost"><div class="k">ROI</div><div class="v"><i class="ghost-bar"></i></div></div>
-                            <div class="ghost"><div class="k">Net units</div><div class="v"><i class="ghost-bar"></i></div></div>
-                            <div class="ghost"><div class="k">Win rate</div><div class="v"><i class="ghost-bar"></i></div></div>
-                            <div class="ghost"><div class="k">Avg odds</div><div class="v"><i class="ghost-bar"></i></div></div>
-                            <div class="ghost"><div class="k">Sample</div><div class="v"><i class="ghost-bar"></i></div></div>
-                        </div>
-                        <ul class="empty-points">
-                            <li><span><b>Real graded results only.</b> Every number is an aggregate of picks that were posted, closed and graded on TrustMyRecord.</span></li>
-                            <li><span><b>Measured against a control.</b> Your angle is shown beside the sport baseline and a random control, so you can see whether the edge is real or just the market.</span></li>
-                            <li><span><b>Honest about thin data.</b> Small samples and limited coverage are flagged on the result, not hidden.</span></li>
-                            <li><span><b>Backtest and live record stay apart.</b> Nothing on this panel ever counts toward a model's forward record. That record starts empty at the moment you press Start tracking.</span></li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-            </div>
-
-            <!-- SAVED MODELS -->
-            <section class="builder-panel full" aria-label="Saved models">
-                <p class="panel-label">Your models</p>
-                <h2>Active models</h2>
-                <p class="panel-sub">Your models are private and they run on their own. From the moment you start one it reads the live board every 20 minutes, logs every future wager that meets your conditions at the price posted, and grades it on the final score. This forward record begins empty at activation and is never mixed with the backtest.</p>
+      <button type="button" class="cta" id="saveBtn">Start tracking model</button>
+      </details>
+      <p class="notice" role="status" id="builderMessage"></p>
+    </section>
+  </div>
+</form>
+<section id="myModels" class="builder-panel full" aria-label="Saved models">
+  <a href="#modelBuilderForm" class="back">Build another ↑</a>
+  <h2>My models</h2><p class="intro">Forward records begin when tracking starts. Open a model to see qualifying picks and graded results.</p>
                 <div id="savedModelsHost">
                     <div class="login-hint" id="loginHint" hidden>Log in to build a model and track it forward. <a href="/login/?next=/model-builder/">Log in</a> or <a href="/register/">create a free account</a>.</div>
                     <div class="model-list" id="modelList"></div>
@@ -814,6 +657,42 @@
 
             <p class="detail-close">It answers one question: if you had actually been betting this idea, where would you stand? You can also check the idea against every verified graded pick already in the database before you switch it on, which is what the builder above does when you press Check these conditions against past results. Those past results are a separate population and they never enter a model's forward record.</p>
         </section>
+
+<details class="resources"><summary>Data coverage &amp; how tracking works</summary>
+            <div class="source-badges" id="sourceBadges">
+                <span class="badge"><span class="dot"></span>Loading data coverage...</span>
+            </div>
+
+            <details class="mb-guide"><summary style="cursor:pointer;color:#79d5ff;padding:12px 0">How building and tracking work</summary>
+            <ol class="how how-4">
+                <li class="how-step">
+                    <span class="how-n">1</span>
+                    <span class="how-ic gold" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5l9 4.5 9-4.5"/></svg></span>
+                    <h2 class="how-t">Build</h2>
+                    <p class="how-b">Define the conditions you believe in. Sport, market, side, home or away, price range, line range. Something like <b>home favorites -150 to -250</b>.</p>
+                </li>
+                <li class="how-step">
+                    <span class="how-n">2</span>
+                    <span class="how-ic " aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h6"/><path d="M14 3l4 4v3"/><path d="M9 9h5M9 13h3"/><circle cx="16.5" cy="16.5" r="3.5"/><path d="M19 19l2.5 2.5"/></svg></span>
+                    <h2 class="how-t">Check history</h2>
+                    <p class="how-b">Optional. See how those exact conditions did in the verified graded ledger, so you can decide whether the idea is worth tracking. This is history, not your model's record.</p>
+                </li>
+                <li class="how-step">
+                    <span class="how-n">3</span>
+                    <span class="how-ic gold" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="M11 13l8-8M16 4.5l3.5-.5-.5 3.5"/></svg></span>
+                    <h2 class="how-t">Track</h2>
+                    <p class="how-b">Choose how long you want it monitored: 7, 14, 30, 60, 90 days, your own end date, or until you stop it. Then start it. That moment is where the model's own record begins.</p>
+                </li>
+                <li class="how-step">
+                    <span class="how-n">4</span>
+                    <span class="how-ic gold" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21v-6M12 21V9M19 21V3"/></svg></span>
+                    <h2 class="how-t">Measure</h2>
+                    <p class="how-b">From then on every future wager that meets your conditions is logged at the posted price and graded on the final score. Record, win rate, ROI, units, pending and settled, all out of sample.</p>
+                </li>
+            </ol>
+
+            </details>
+</details>
     </main>
 
 <!-- tmr-internal-cluster : SEO internal linking (insert-only) -->
@@ -828,16 +707,7 @@
   </div>
 </section>
 
-    <script src="/static/js/model-builder-shell.js?v=48caaa64964a"></script>
-    <script>
-    /* MB_HERO_STADIUM_20261110: the two hero buttons only scroll to the form or the results panel of whichever mode is showing. */
-    (function () {
-        function go(a, b) { return function (ev) { var g = document.getElementById('gamesMode'); var t = document.getElementById(g && !g.hidden ? b : a); if (!t) return; ev.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; }
-        var x = document.getElementById('mb2Build'), y = document.getElementById('mb2Past');
-        if (x) x.addEventListener('click', go('modelBuilderForm', 'gameForm'));
-        if (y) y.addEventListener('click', go('mbPastResults', 'mbGamePastResults'));
-    })();
-    </script>
+<script src="/static/js/model-builder-shell.js?v=471462e7d069"></script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.098e98f16e32.js"></script>
     <script src="/static/js/tmr-live-chat.js?v=0ab70d1c4f6c"></script>
 </body>

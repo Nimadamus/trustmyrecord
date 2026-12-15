@@ -42,8 +42,8 @@ ok(/id="dateTo"/.test(html), 'the history-to input still exists');
 /* They must sit AFTER the conditions step and inside the backtest step. A
    string index comparison is crude and it is exactly the thing that regressed,
    so it is worth pinning. */
-const condStep = html.indexOf('Set your conditions');
-const backtestStep = html.indexOf('Check it against past results');
+const condStep = html.indexOf('Choose a strategy');
+const backtestStep = html.indexOf('Test against history');
 const dateInput = html.indexOf('id="dateFrom"');
 const trackUntil = html.indexOf('id="trackUntil"');
 ok(condStep > 0, 'the conditions step is present');
@@ -52,9 +52,9 @@ ok(dateInput > backtestStep, 'the date pair sits inside the past-results step, n
 ok(dateInput < trackUntil, 'and before the tracking-period control, which is the real window');
 
 /* The hint must say so in words, not only by position. */
-ok(/narrows the BACKTEST only/.test(html),
+ok(/narrows the backtest only/.test(html),
   'the date hint states that it narrows the backtest only');
-ok(/tracking period is set in step 4/.test(html),
+ok(/tracking period in step 5/.test(html),
   'and points at the single control that does set the tracking window');
 
 /* Old labels must not come back in the FORWARD builder. The Game Results
@@ -68,7 +68,7 @@ ok(!/<summary>Advanced conditions<\/summary>/.test(picksMode),
   'the forward builder no longer calls its block "Advanced conditions" now the dates left it');
 ok(/<summary>More conditions<\/summary>/.test(picksMode),
   'and it is named for what it holds');
-ok(!/id="dateFrom"/.test(picksMode.slice(0, picksMode.indexOf('Check it against past results'))),
+ok(!/id="dateFrom"/.test(picksMode.slice(0, picksMode.indexOf('Test against history'))),
   'no date input remains above the past-results step');
 ok(/Nothing is tracked forward from here/.test(shell),
   'the Game Results dataset still says plainly that it tracks nothing forward');

@@ -124,7 +124,7 @@
      ceiling, where upgrading would not help. */
   function isModelLimit(e) {
     var lim = e && e.data && Number(e.data.limit);
-    return /model limit reached/i.test(String((e && e.message) || '')) && !(lim >= 15);
+    return /model limit reached/i.test(String((e && e.message) || '')) && lim === 2;
   }
   function showModelLock(e) {
     var m = el('builderMessage');
@@ -137,17 +137,29 @@
       box.className = 'notice';
       m.parentNode.insertBefore(box, m.nextSibling);
     }
+    box.hidden = false;
     box.innerHTML = 'Free members track ' + (lim > 0 ? lim : 2) + ' models at a time. '
-      + '<strong>TMR Pro tracks up to 15 models</strong> and adds the full Handicapper Watchdog board, Bet Legend Pro, '
-      + 'units, ROI and average price in TrendSpotter, and unlimited simulations. '
+      + '<strong>Track up to 15 active models with TMR Pro.</strong> Compare different rules over time alongside the rest of the research suite. '
       + '<a href="/premium/?from=modelbuilder_lock&src=modelbuilder_lock#pricing">See what TMR Pro includes</a>'
       + '<span class="mb-pro-live" data-tpf-live="modelbuilder_lock" hidden></span>';
     /* PRO_FUNNEL_20261103: anonymous Pro prompt counters */
     function proPulse(step) { try { fetch('https://api.trustmyrecord.com/api/activation/pulse', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ milestone: 'pro_prompt_' + step, simulator: 'unknown', detail: 'model_builder', arm: 'pro' }) }).catch(function () {}); } catch (x) {} }
-    if (!box.getAttribute('data-counted')) { box.setAttribute('data-counted', '1'); proPulse('view'); }
+    if (!box.getAttribute('data-counted')) {
+      box.setAttribute('data-counted', '1');
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { proPulse('view'); measure('pro_view'); observer.disconnect(); }
+      });
+      observer.observe(box);
+    }
     var a = box.querySelector('a[href^="/premium/"]');
-    if (a) a.addEventListener('click', function () { proPulse('click'); });
+    if (a) a.addEventListener('click', function () {
+      if (window.TMRFunnel && typeof window.TMRFunnel.setSrc === 'function') {
+        window.TMRFunnel.setSrc('modelbuilder_lock');
+      }
+      proPulse('click');
+      measure('pro_click');
+    });
   }
 
   function setMessage(text, kind) {
@@ -213,6 +225,10 @@
     var sel = el('modelSport');
     var built = sportOptions(cat.sports || [], 'graded wagers');
     sel.innerHTML = built.html;
+    Array.from(sel.options).forEach(function (o) {
+      o.title = o.text;
+      o.text = sportLabel(o.value);
+    });
     // Default to the sport with the most history so the optional backtest has
     // something to say the first time the page opens.
     var richest = (cat.sports || []).slice().sort(function (a, b) { return b.graded - a.graded; })[0];
@@ -333,6 +349,7 @@
   }
 
   function applyPreset(p) {
+    state.quickTemplate = false;
     if (!p) return;
     if (state.dataset !== 'picks') switchDataset('picks');
     el('modelBuilderForm').reset();
@@ -424,6 +441,9 @@
 
   async function runBacktest(ev) {
     if (ev) ev.preventDefault();
+    if (invalidFilters(true)) return;
+    el('tryExample').hidden = true;
+    measure('analysis_request');
     var sport = currentSport();
     if (!sport) { setMessage('Pick a sport first.', 'error'); return; }
     if (!sport.researchable) {
@@ -452,15 +472,23 @@
       if (seq !== state.btSeq) return; // a newer run was started; its answer is the one to show
       state.lastDescribe = describe;
       renderResults(res);
-      if (window.innerWidth <= 1000) {
-        el('resultsBody').parentNode.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (res && res.ok && res.model && res.model.sample_size && !(res.warnings || []).some(function (w) { return w.level === 'blocked'; })) {
+        measure('analysis_success');
       }
+
     } catch (e) {
       if (seq !== state.btSeq) return;
       el('resultFreshness').textContent = '';
       el('resultsBody').innerHTML = '<p class="notice error">' + esc((e && e.message) || 'Backtest failed. Try again.') + '</p>';
     } finally {
-      if (seq === state.btSeq) el('runBtn').disabled = false;
+      if (seq === state.btSeq) {
+        el('runBtn').disabled = false;
+        var results = el('resultsBody');
+        if (!el('picksMode').hidden && (document.activeElement === document.body || document.activeElement === el('runBtn') || document.activeElement === el('tryExample'))) {
+          results.focus({preventScroll:true});
+          results.scrollIntoView({block:'start'});
+        }
+      }
     }
   }
 
@@ -543,7 +571,7 @@
 
   function unitsChart(series) {
     if (!series || series.length < 2) return '';
-    var W = 640, H = 170, pad = 24;
+    var W = 640, H = 205, pad = 18;
     var vals = series.map(function (p) { return p.cumulative_units; });
     var min = Math.min.apply(null, vals.concat([0])), max = Math.max.apply(null, vals.concat([0]));
     var range = (max - min) || 1;
@@ -553,13 +581,52 @@
     var zeroY = y(0);
     var last = vals[vals.length - 1];
     var stroke = last >= 0 ? '#34d399' : '#f87171';
-    return '<div class="chart-wrap"><p class="panel-label">Cumulative units (net) over time</p>'
+    return '<div class="chart-wrap"><p class="panel-label">Cumulative net units</p>'
       + '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cumulative units over time">'
       + '<line x1="' + pad + '" y1="' + zeroY.toFixed(1) + '" x2="' + (W - pad) + '" y2="' + zeroY.toFixed(1) + '" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4 4"/>'
       + '<path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="2.5"/>'
-      + '<text x="' + pad + '" y="14" fill="#9aa8ba" font-size="11">' + max.toFixed(1) + 'u</text>'
-      + '<text x="' + pad + '" y="' + (H - 6) + '" fill="#9aa8ba" font-size="11">' + min.toFixed(1) + 'u</text>'
-      + '</svg></div>';
+      + '<circle cx="' + x(series.length - 1) + '" cy="' + y(last) + '" r="7" fill="' + stroke + '"/>'
+      + '</svg><div class="axis"><span>' + esc(String(series[0].date).slice(0,10)) + '</span><span>'
+      + esc(String(series[series.length - 1].date).slice(0,10)) + '</span></div>'
+      + '<label class="scrub">Inspect a game day<input type="range" min="0" max="' + (series.length-1)
+      + '" value="' + (series.length-1) + '" step="1"></label><output class="reading"></output></div>';
+  }
+
+  function bindChart(series) {
+    var chart = el('resultsBody').querySelector('.chart-wrap');
+    if (!chart || !series || series.length < 2) return;
+    var slider = chart.querySelector('input');
+    var svg = chart.querySelector('svg');
+    var dot = chart.querySelector('circle');
+    // Read the plotted path so the focused day always lands on its actual point.
+    var points = chart.querySelector('path').getAttribute('d').slice(1).split('L');
+    function inspect() {
+      var i = Number(slider.value), day = series[i], pair = points[i].split(' ');
+      dot.setAttribute('cx', pair[0]);
+      dot.setAttribute('cy', pair[1]);
+      var label = String(day.date).slice(0,10) + ' · ' + fmtUnits(day.day_units) + ' that day · ' + fmtUnits(day.cumulative_units) + ' total';
+      slider.setAttribute('aria-valuetext', label);
+      chart.querySelector('output').textContent = label;
+    }
+    slider.oninput = inspect;
+    slider.onkeydown = function (e) { if (e.key === 'Enter') e.preventDefault(); };
+    svg.onclick = function (e) {
+      var rect = svg.getBoundingClientRect();
+      var fraction = ((e.clientX - rect.left) / rect.width * 640 - 18) / 604;
+      slider.value = Math.round(fraction * (series.length - 1));
+      inspect();
+    };
+    inspect();
+  }
+
+  function historyDays(series) {
+    if (!series || !series.length) return '';
+    return '<details><summary>Daily breakdown · ' + series.length + ' days</summary>'
+      + '<div class="day-list"><table><thead><tr><th>Game date</th><th>Picks</th><th>Net</th><th>Total</th></tr></thead><tbody>'
+      + series.slice().reverse().map(function (row) {
+        return '<tr><td>' + esc(String(row.date).slice(0,10)) + '</td><td>' + esc(row.n)
+          + '</td><td>' + fmtUnits(row.day_units) + '</td><td>' + fmtUnits(row.cumulative_units) + '</td></tr>';
+      }).join('') + '</tbody></table></div></details>';
   }
 
   function renderResults(res) {
@@ -573,7 +640,7 @@
     el('resultFreshness').textContent = res.generated_at ? 'Last updated ' + new Date(res.generated_at).toLocaleString() : '';
 
     if (blocked || !m || m.sample_size === 0) {
-      el('resultsBody').innerHTML = warningsHtml(res.warnings)
+      el('resultsBody').innerHTML = '<p class="intro">Too few matching picks. Try a wider date range or fewer conditions.</p>' + warningsHtml(res.warnings)
         + '<p class="notice">Data source: ' + esc(res.data_source) + ' &middot; dataset ' + esc(res.dataset_version) + '</p>';
       return;
     }
@@ -595,26 +662,37 @@
     var table = '<h3 class="section-title">How it compares</h3>'
       + '<div class="table-scroll"><table class="compare"><thead><tr>'
       + '<th>Comparison</th><th>Record</th><th>Win%</th><th>Units</th><th>ROI</th><th>Avg odds</th><th>N</th></tr></thead><tbody>'
-      + comparisonRow('Your model', m)
+      + comparisonRow('Matching picks', m)
       + comparisonRow((c.baseline && c.baseline.label) || 'Baseline', c.baseline)
       + comparisonRow((c.random_control && c.random_control.label) || 'Random control', c.random_control)
       + '</tbody></table></div>'
       + '<p class="model-meta" style="margin-top:8px">Closing line value (CLV): your model ' + clvCell(m)
       + (c.baseline ? ' &middot; baseline ' + clvCell(c.baseline) : '') + '. Positive CLV means picks beat the closing price.</p>';
 
-    var summary = '<div class="ds-split"><span class="ds-flag hist">Historical backtest</span>'
-      + '<span class="model-meta">Past results only. Not this model\'s live record.</span></div>'
+    var reference = c.baseline && c.baseline.roi;
+    var insight = '';
+    if (m.roi != null && reference != null) {
+      var diff = m.roi - reference;
+      insight = '<p class="finding">Return on investment was ' + (Math.abs(diff) < 0.005 ? 'in line with' : Math.abs(diff).toFixed(2)
+        + ' percentage points ' + (diff > 0 ? 'above' : 'below')) + ' the sport baseline (' + reference.toFixed(2) + '%)';
+    }
+    if (insight) insight += '.</p>';
+    var summary = '<div class="ds-split"><span class="ds-flag hist">Historical results</span>'
+      + '<span class="model-meta">Graded TMR picks only · Separate from tracking</span></div>'
       + (state.lastDescribe
           ? '<p class="result-summary"><b>Conditions tested:</b> ' + esc(state.lastDescribe) + '</p>' : '');
     el('resultsBody').innerHTML = tiles
-      ? (summary + hero + '<div class="metric-grid">' + tiles + '</div>' + verdictHtml(m, c) + warningsHtml(res.warnings)
-        + table + unitsChart(res.units_series)
+      ? (summary + hero + insight + unitsChart(res.units_series)
+        + '<div class="metric-grid">' + tiles + '</div>'
+        + warningsHtml((res.warnings || []).filter(function (w) { return w.code !== 'roi_interval'; }))
+        + '<button class="next-step" type="button" data-next>Track these rules →</button>'
+        + historyDays(res.units_series)
+        + '<details class="compare-fold"><summary>Compare with the baseline &amp; chance</summary>'
+        + verdictHtml(m, c) + warningsHtml((res.warnings || []).filter(function (w) { return w.code === 'roi_interval'; })) + table + '</details>'
         + '<p class="model-meta" style="margin-top:14px">Data source: ' + esc(res.data_source) + ' &middot; dataset ' + esc(res.dataset_version)
-        + ' &middot; ' + res.sport_graded_total + ' graded picks in this sport.</p>'
-        + '<p class="model-meta" style="margin-top:10px"><b>This is a backtest.</b> To find out whether the '
-        + 'angle keeps working out of sample, choose a tracking period and start the model. Its forward record '
-        + 'begins empty at that moment and these historical numbers never enter it.</p>')
+        + ' &middot; ' + res.sport_graded_total + ' graded picks in this sport.</p>')
       : warningsHtml(res.warnings);
+    bindChart(res.units_series);
   }
 
   // ---------------- Tracking period ----------------
@@ -701,6 +779,7 @@
   }
 
   function refreshSuggestedName() {
+    updateStudio();
     var input = el('modelName');
     if (!input || state.nameTouched) return;
     input.value = suggestName(filtersFromForm());
@@ -710,8 +789,10 @@
   // One action creates the model AND starts it. A model that exists but is
   // not watching anything is not the product.
   async function startTracking() {
-    if (state.saving) return;
-    if (!hasSession()) { setMessage('Log in to start tracking a model. It is free.', 'error'); el('loginHint').hidden = false; return; }
+    if (state.saving || invalidFilters(false)) return;
+    if (el('mbProLock')) el('mbProLock').hidden = true;
+    measure('creation_attempt');
+    if (!hasSession()) { el('myModels').scrollIntoView({block:'start'}); setMessage('Log in to start tracking a model. It is free.', 'error'); el('loginHint').hidden = false; return; }
     var oddsBad = oddsProblem();
     if (oddsBad) { setMessage(oddsBad, 'error'); return; }
     var input = el('modelName');
@@ -746,6 +827,7 @@
       // user never has to arm anything for the live record to accumulate.
       var created = await api().createModel(payload);
       var newId = created && created.model && created.model.id;
+      if (newId) measure('draft_created');
       var tracking = false;
       var taken = 0;
       var trackError = '';
@@ -756,6 +838,8 @@
           if (stakeEl && stakeEl.value !== '') opts.stake_units = Number(stakeEl.value);
           var tr = await api().trackModel(newId, opts);
           tracking = true;
+          measure('created');
+          measure('tracking_started');
           taken = (tr && tr.board_picks_taken) || 0;
         } catch (e) {
           trackError = (e && e.message) || '';
@@ -764,7 +848,7 @@
           try { await api().deleteModel(newId); newId = null; } catch (_) { /* left as a draft */ }
         }
       }
-      state.nameTouched = false;
+      if (tracking) state.nameTouched = false;
       var stakeTxt = (el('stakeUnits') && el('stakeUnits').value) || '1';
       var untilTxt = (el('trackUntil') && el('trackUntil').value) || '';
       setMessage(tracking
@@ -800,7 +884,12 @@
     try {
       var data = await api().listModels({ include_archived: false });
       state.models = (data && data.models) || [];
+      if (state.models.length && !state.modelsSeen) {
+        if (!state.saving) measure('returning_user');
+        state.modelsSeen = true;
+      }
       renderModels();
+      if (location.hash === '#myModels' && !state.saving) el('myModels').scrollIntoView();
     } catch (e) {
       if (e && e.status === 401) { el('loginHint').hidden = false; el('modelList').innerHTML = ''; return; }
       el('modelList').innerHTML = '<div class="model-card"><p class="notice error">' + esc((e && e.message) || 'Could not load models.') + '</p></div>';
@@ -963,6 +1052,8 @@
   }
 
   function loadModelIntoForm(m) {
+    state.quickTemplate = false;
+    mode(true);
     var f = (m.criteria_json && m.criteria_json.filters) || {};
     el('modelSport').value = m.sport_key;
     renderMarketChips();
@@ -1082,6 +1173,7 @@
   var forwardRequest=0;
   async function viewForward(id) {
     var request=++forwardRequest;
+    var viewed = state.models.find(function (m) { return Number(m.id) === Number(id); });
     var panel = el('forwardPanel');
     state.forwardOpenId = id;
     panel.hidden = false;
@@ -1092,7 +1184,10 @@
       : '<p class="notice error">' + esc((out[0].reason && out[0].reason.message) || 'Could not load the model\'s positions.') + '</p>';
     var fwdHtml = out[1].status === 'fulfilled' ? forwardHtml(out[1].value)
       : '<p class="notice error">' + esc((out[1].reason && out[1].reason.message) || 'Could not load matching picks.') + '</p>';
-    panel.innerHTML = autoHtml + fwdHtml;
+    panel.innerHTML = '<a class="back" href="#myModels">All models ↑</a><h2>'
+      + esc(viewed && viewed.name || 'Model details') + '</h2>' + autoHtml
+      + '<details><summary>Related handicapper picks</summary>' + fwdHtml + '</details>';
+    panel.scrollIntoView({block:'start'});
   }
 
   // A spread of +1.5 read "Rays 1.5": the sign is the bet.
@@ -1176,7 +1271,7 @@
       + '<span class="freshness">Board last checked ' + esc(scanned) + '</span></div>'
       + '<div class="ds-split"><span class="ds-flag fwd">Forward model record</span>'
       + '<span class="model-meta">Out of sample. No backtest result is counted here.</span></div>'
-      + '<p class="panel-sub">The model captures qualifying prices subject to scan limits. Negative American odds risk more than the base units to win that amount. Positive odds risk the base units. '
+      + '<p class="panel-sub">Nobody enters these positions by hand. The model captures qualifying prices subject to scan limits. Negative American odds risk more than the base units to win that amount. Positive odds risk the base units. '
       + 'ROI divides net units by risk on wins and losses. Push stakes are excluded here and may be included in historical tests.'
       + esc(windowTxt) + '</p>';
 
@@ -1339,6 +1434,10 @@
     var sel = el('gameSport');
     var built = sportOptions(cat.sports || [], 'completed games');
     sel.innerHTML = built.html;
+    Array.from(sel.options).forEach(function (o) {
+      o.title = o.text;
+      o.text = sportLabel(o.value);
+    });
     if (built.first) sel.value = built.first;
     // Open on a major league, not whichever key sorts first (that was Argentine soccer).
     ['baseball_mlb', 'basketball_nba', 'americanfootball_nfl', 'icehockey_nhl'].some(function (k) {
@@ -1518,6 +1617,8 @@
 
   function switchDataset(ds) {
     state.dataset = ds;
+    if (ds === 'games') el('tryExample').hidden = true;
+    el('modes').hidden = ds === 'games';
     var isGames = ds === 'games';
     Array.prototype.forEach.call(document.querySelectorAll('.ds-btn'), function (b) {
       var on = b.getAttribute('data-ds') === ds;
@@ -1527,9 +1628,8 @@
     el('gamesMode').hidden = !isGames;
     var hint = el('datasetHint');
     if (hint) {
-      hint.textContent = isGames
-        ? 'Study what actually happened in completed games: win rates, average totals and margins, Over/Under against a line you set, and recent box scores. For MLB, NBA, NFL and NHL it also shows results against the real closing spread, total and moneyline. Nothing is tracked forward from here.'
-        : 'Build a model on the bets handicappers posted, backtest it, then set it running on the live board.';
+      hint.hidden = !isGames;
+      if (isGames) hint.textContent = 'Completed games only. Nothing is tracked forward from here. Switch to Handicapper Picks to build and track a model.';
     }
     if (isGames) {
       if (gameState.catalog) renderGameBadges(gameState.catalog);
@@ -1571,6 +1671,7 @@
     el('resetBtn').addEventListener('click', function () {
       state.btSeq = (state.btSeq || 0) + 1;
       el('runBtn').disabled = false;
+      state.quickTemplate = false;
       el('modelBuilderForm').reset();
       renderMarketChips();
       setMessage('');
@@ -1729,6 +1830,231 @@
     }
   }
 
+  // Quick controls are views over the original form. Both modes submit the same filters.
+  function measure(action, extra) {
+    try {
+      var name = 'mb_' + action;
+      var params = Object.assign({ builder_mode: state.advanced ? 'advanced' : 'quick' }, extra);
+      if (window.tmrTrack) window.tmrTrack(name, params);
+      else if (window.gtag) window.gtag('event', name, params);
+      else if (document.readyState !== 'complete') window.addEventListener('load', function () {
+        if (window.tmrTrack) window.tmrTrack(name, params);
+      }, {once:true});
+    } catch (_) {}
+  }
+
+  var leagues = {
+    basketball_nba: 'M2 12h20M12 2v20M5 5q10 7 0 14M19 5q-10 7 0 14',
+    americanfootball_nfl: 'M3 21Q1 1 21 3Q23 23 3 21ZM8 16l8-8M9 11l4 4M12 8l4 4',
+    baseball_mlb: 'M5 5q10 7 0 14M19 5q-10 7 0 14M6 10l4-1M6 14l4 1M14 9l4 1M14 15l4-1',
+    icehockey_nhl: 'M2 9v6a10 5 0 0 0 20 0V9M2 9a10 5 0 1 0 20 0a10 5 0 1 0 -20 0'
+  };
+  function emblem(key) {
+    return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">'
+      + (key === 'baseball_mlb' || key === 'basketball_nba' ? '<circle cx="12" cy="12" r="10"/>' : '')
+      + '<path d="' + leagues[key] + '"/></svg>';
+  }
+  function tile(value, label, sub, active, icon) {
+    return '<button type="button" data-value="' + esc(value) + '" aria-pressed="' + !!active + '">'
+      + (icon || '') + '<b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
+  }
+  function eligible() {
+    return Array.from(el('marketChips').querySelectorAll('input:enabled'));
+  }
+  function chooseMarket(key) {
+    eligible().forEach(function (c) { c.checked = c.value === key; });
+    syncMarketState();
+  }
+  function defaultMarket() {
+    var options = eligible();
+    var main = options.find(function (c) { return ['h2h','spreads','totals'].includes(c.value); });
+    if (main) chooseMarket(main.value);
+  }
+  function strategies(market) {
+    if (market === 'totals') return [
+      ['over','Overs','Pick text contains “Over”','any','any','Over'],
+      ['under','Unders','Pick text contains “Under”','any','any','Under']
+    ];
+    if (market !== 'h2h' && market !== 'spreads') return [];
+    var spread = market === 'spreads';
+    return [
+      ['hf','Home favorites',spread ? 'Home team gives points' : 'Home team at negative odds','favorite','home'],
+      ['ru','Road underdogs',spread ? 'Visitors get points' : 'Visitors at positive odds','underdog','away'],
+      ['rf','Road favorites',spread ? 'Visitors give points' : 'Visitors at negative odds','favorite','away'],
+      ['hu','Home underdogs',spread ? 'Home team gets points' : 'Home team at positive odds','underdog','home'],
+      ['fav','All favorites',spread ? 'Any negative spread' : 'Any negative price','favorite','any'],
+      ['dog','All underdogs',spread ? 'Any positive spread' : 'Any positive price','underdog','any']
+    ];
+  }
+  function mode(advanced) {
+    var changed = state.advanced !== advanced;
+    state.advanced = advanced;
+    el('modelBuilderForm').classList.toggle('expert', advanced);
+    Array.from(el('modes').children).forEach(function (b,i) { b.setAttribute('aria-pressed', String(!!i === advanced)); });
+    if (advanced) el('tryExample').hidden = true;
+    if (changed) measure('mode');
+  }
+  function updateStudio() {
+    var s = currentSport();
+    if (!s) return;
+    var f = filtersFromForm(), markets = selectedMarkets();
+    var key = markets.length === 1 ? markets[0] : '';
+    var signature = JSON.stringify(backtestFiltersFromForm());
+    if (state.signature && state.signature !== signature) {
+      state.btSeq = (state.btSeq || 0) + 1;
+      el('resultsBody').innerHTML = state.emptyResults;
+      el('resultFreshness').textContent = '';
+      el('validation').textContent = '';
+      el('runBtn').disabled = false;
+    }
+    state.signature = signature;
+    el('runBtn').textContent = s.researchable ? 'Test my strategy' : 'Check history availability';
+    el('summary').textContent = describeFilters(f).replace(/  \|  /g, ' · ');
+    el('reviewTerms').textContent = el('summary').textContent;
+    el('window').querySelector('summary').textContent = 'History range · ' +
+      ((el('dateFrom').value || el('dateTo').value) ? (el('dateFrom').value || 'First pick') + ' – ' + (el('dateTo').value || 'Latest') : 'All dates');
+    var m = (s.markets || []).find(function (x) { return x.market_type === key; });
+    el('coverage').textContent = (m ? m.graded : s.graded || 0).toLocaleString() +
+      (m ? ' graded market picks' : ' graded league picks') + ' before filters';
+    var focus = document.activeElement;
+    var selectedTemplate = strategies(key).find(function (t) {
+      return f.side === t[3] && f.home_away === t[4] && (f.selection_contains || '') === (t[5] || '');
+    });
+    if (selectedTemplate) {
+      var extra = describeFilters(f).split('  |  ').filter(function (s) { return /^(odds |line )/.test(s); });
+      el('summary').textContent = [sportLabel(f.sport_key), marketLabelFor(key, f.sport_key), selectedTemplate[1]].concat(extra).join(' · ');
+    }
+    var meaning = {
+      spreads: 'The team must cover the spread after the handicap is applied.',
+      h2h: 'Pick the winner without a point spread.',
+      totals: 'Pick whether the combined score finishes above or below the line.'
+    };
+    el('marketMeaning').textContent = meaning[key] || (markets.length ? 'Your selected markets carry over from Advanced Builder.' : 'Includes every market in this league.');
+    if (state.initialRules && signature !== state.initialRules) el('tryExample').hidden = true;
+    el('customize').textContent = markets.length > 1 || (key && !['h2h','spreads','totals'].includes(key))
+      ? 'Edit selected markets →' : 'Customize filters →';
+    var group = focus && focus.parentElement;
+    el('sports').innerHTML = Object.keys(leagues).filter(function (k) {
+      return Array.from(el('modelSport').options).some(function (o) { return !o.disabled && o.value === k; });
+    }).map(function (k) { return tile(k, sportLabel(k), '', k === s.sport_key, emblem(k)); }).join('');
+    var popular = eligible().filter(function (c) { return ['spreads','h2h','totals'].includes(c.value); });
+    el('markets').innerHTML = popular.map(function (c) {
+      return tile(c.value, marketLabelFor(c.value, s.sport_key), '', key === c.value);
+    }).join('') + tile('','All markets','',!markets.length);
+    state.templates = strategies(key);
+    el('strategies').innerHTML = state.templates.map(function (t) {
+      var marks = {home:'M3 11L12 3L21 11M6 9V21H18V9M10 21V14H14V21',away:'M4 12H20M13 5L20 12L13 19',
+        any:'M4 8H20M4 16H20M8 4L4 8L8 12M16 12L20 16L16 20'};
+      var path = t[0] === 'over' ? 'M5 16L12 8L19 16' : t[0] === 'under' ? 'M5 8L12 16L19 8' : marks[t[4]];
+      return tile(t[0], t[1], t[2], selectedTemplate && selectedTemplate[0] === t[0],
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>');
+    }).join('') + tile('any','All picks','Clear side, venue & text', f.side === 'any' && f.home_away === 'any' && !f.selection_contains)
+      + tile('custom','Custom strategy','Set your own conditions',false);
+    if (group && group.classList.contains('tiles')) {
+      var next = Array.from(group.children).find(function (b) { return b.dataset.value === focus.dataset.value; });
+      if (next) next.focus({preventScroll:true});
+    }
+  }
+  function studio() {
+    measure('visit');
+    mode(false);
+    var form = el('modelBuilderForm');
+    el('tryExample').onclick = function () {
+      if (!state.example || state.signature !== state.initialRules || state.saving) return;
+      this.hidden = true;
+      switchDataset('picks');
+      mode(false);
+      el('modelSport').value = state.example.sport_key;
+      renderMarketChips();
+      chooseMarket(state.example.market_type);
+      refreshSuggestedName();
+      el('strategies').querySelector('[data-value="hf"]').click();
+      measure('example');
+      runBacktest();
+    };
+    el('resultsBody').addEventListener('click', function (e) {
+      if (!e.target.closest('[data-next]')) return;
+      el('tracking').open = true;
+      el('future').scrollIntoView({block:'start'});
+      el('modelName').focus({preventScroll:true});
+    });
+    el('myLink').onclick = function () { switchDataset('picks'); };
+    el('modes').onclick = function (e) {
+      if (e.target.tagName !== 'BUTTON') return;
+      switchDataset('picks');
+      mode(e.target === this.lastElementChild);
+    };
+    function customize() {
+      mode(true);
+      el('modelSide').scrollIntoView({block:'center'});
+      el('modelSide').focus({preventScroll:true});
+    }
+    el('customize').onclick = customize;
+    el('modelName').addEventListener('input', function () { el('tryExample').hidden = true; });
+    form.addEventListener('click', function (e) {
+      var b = e.target.closest('.tiles button');
+      if (!b || !b.hasAttribute('data-value')) return;
+      var v = b.dataset.value;
+      if (b.parentElement.id === 'sports') {
+        if (el('modelSport').value !== v) {
+          el('modelSport').value = v;
+          el('modelSport').dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        return;
+      }
+      if (b.parentElement.id === 'markets') {
+        if (selectedMarkets().join(',') === v) return;
+        chooseMarket(v);
+        if (state.quickTemplate) clearTemplate();
+      } else {
+        if (v === 'custom') { customize(); return; }
+        var t = state.templates.find(function (x) { return x[0] === v; });
+        clearTemplate();
+        if (t) {
+          el('modelSide').value = t[3];
+          el('modelHomeAway').value = t[4];
+          el('selectionContains').value = t[5] || '';
+          state.quickTemplate = true;
+        }
+        measure('template',{template_id:v});
+      }
+      refreshSuggestedName();
+    });
+    function clearTemplate() {
+      el('modelSide').value = el('modelHomeAway').value = 'any';
+      el('selectionContains').value = '';
+      state.quickTemplate = false;
+    }
+    form.addEventListener('change',function (e) {
+      if (e.target.type === 'range') return;
+      if (e.target.id === 'modelSport') {
+        if (!state.advanced) defaultMarket();
+        if (state.quickTemplate) clearTemplate();
+      }
+      refreshSuggestedName();
+    });
+    form.addEventListener('input',function (e) {
+      if (['modelSide','modelHomeAway','selectionContains'].includes(e.target.id)) state.quickTemplate = false;
+      if (e.target.id && e.target.id !== 'modelName') updateStudio();
+    });
+  }
+
+  function invalidFilters(history) {
+    var bad = oddsProblem();
+    if (el('minOdds').value && el('maxOdds').value && +el('minOdds').value > +el('maxOdds').value) bad = 'Minimum odds must be at or below maximum odds.';
+    if (!currentSport()) bad = 'Choose an available league first.';
+    if (el('minLine').value && el('maxLine').value && +el('minLine').value > +el('maxLine').value) bad = 'Minimum line must be at or below maximum line.';
+    if (history && el('dateTo').value && el('dateFrom').value > el('dateTo').value) bad = 'Choose a start date before the end date.';
+    var input = Array.from(el('modelBuilderForm').querySelectorAll('input')).find(function (i) {
+      return !i.validity.valid && (history ? !['trackUntil','stakeUnits','modelName'].includes(i.id) : !['dateFrom','dateTo'].includes(i.id));
+    });
+    if (input) bad = input.validationMessage;
+    el('validation').textContent = bad || '';
+    if (bad) el('validation').scrollIntoView({block:'center'});
+    return bad;
+  }
+
+
   async function init() {
     if (!window.api) { return; }
     try { if (api().loadTokens) api().loadTokens(); } catch (e) {}
@@ -1736,10 +2062,31 @@
     state.emptyResults = el('resultsBody').innerHTML;
     state.emptyGameResults = el('gameResultsBody') ? el('gameResultsBody').innerHTML : '';
     wire();
+    studio();
     applyPeriod('30');
     await loadCatalog();
+    if (!currentSport()) {
+      el('sports').innerHTML = 'Leagues unavailable. <button type="button">Retry</button>';
+      el('sports').querySelector('button').onclick = function () { location.reload(); };
+      el('saveBtn').disabled = el('runBtn').disabled = true;
+    } else defaultMarket();
     refreshSuggestedName();
     renderPresets();
+    // Offer a real query only when its market is selectable. Never override imported rules.
+    if (currentSport() && !location.search && !location.hash) {
+      state.initialRules = state.signature;
+      ['basketball_nba', 'americanfootball_nfl', 'baseball_mlb','icehockey_nhl'].some(function (key) {
+        var sport = state.catalog.sports.find(function (s) { return s.sport_key === key && s.researchable; });
+        var market = sport && (sport.markets || []).find(function (m) {
+          return m.graded >= 30 && (m.market_type === 'spreads' || m.market_type === 'h2h');
+        });
+        if (!market) return false;
+        state.example = {sport_key:key,market_type:market.market_type};
+        el('tryExample').textContent = 'Try ' + sportLabel(key) + ' home favorites →';
+        el('tryExample').hidden = false;
+        return true;
+      });
+    }
     loadModels();
     loadPublicTracked();
     await importResearch();

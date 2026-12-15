@@ -279,6 +279,12 @@ async function verifyModelBuilder(page) {
   await page.goto(MODEL_URL, { waitUntil: 'domcontentloaded' });
   await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
 
+  // During Pages propagation the previous version may still be served.
+  const guided = await page.locator('#modes').count();
+  if (guided) {
+    await page.locator('.resources > summary').click();
+    await page.getByRole('button', { name: 'Advanced Builder', exact: true }).click();
+  }
   const badges = await page.locator('#sourceBadges').innerText();
   if (!/coverage|verified|graded/i.test(badges)) {
     throw new Error(`Model Builder did not label its data source: ${badges}`);
@@ -306,7 +312,9 @@ async function verifyModelBuilder(page) {
   await page.selectOption('#modelSport', sport);
   const chip = page.locator('#marketChips label, #marketChips button').first();
   await chip.waitFor({ state: 'visible', timeout: 15000 });
-  await chip.click();
+  // Quick Builder can preselect the first market. Keep it selected.
+  if (!guided || !(await chip.locator('input').isChecked())) await chip.click();
+  if (guided && !(await chip.locator('input').isChecked())) throw new Error('Market selection failed.');
   await page.click('#runBtn');
 
   /* A backtest must RESOLVE - into a record, or into the honest statement that
@@ -317,6 +325,8 @@ async function verifyModelBuilder(page) {
     () => /\d+-\d+|no graded wager history|nothing honest to backtest/i
       .test(document.getElementById('resultsBody').textContent),
     null, { timeout: 45000 });
+  const comparison = page.locator('#resultsBody .compare-fold > summary');
+  if (await comparison.count()) await comparison.click();
   const results = await page.locator('#resultsBody').innerText();
   if (!RESOLVED.test(results)) throw new Error('Model Builder never resolved its backtest.');
 
@@ -329,7 +339,9 @@ async function verifyModelBuilder(page) {
       if (!pattern.test(results)) throw new Error(`Model Builder backtest is missing ${label}.`);
     }
     // The comparison rows are what stop a bare record from reading as an edge.
-    if (!/Baseline/i.test(results) || !/Random control/i.test(results)) {
+    const rows = page.locator('#resultsBody .compare tbody tr');
+    if (await rows.count() < 3 || !/Baseline/i.test(await rows.nth(1).innerText())
+        || !/Random control|Chance range.*random samples/i.test(await rows.nth(2).innerText())) {
       throw new Error('Model Builder returned a record with no baseline or control to judge it against.');
     }
   } else if (!/optional|tracking period/i.test(results)) {

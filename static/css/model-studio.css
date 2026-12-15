@@ -1,0 +1,236 @@
+/* Model Builder only */
+.mb2-page .model-builder-page {
+  width:min(1216px,94%);padding-top:28px;font:16px/1.5 "Segoe UI",Arial,sans-serif;
+  --edge:#2a3c53;--paper:#0f1b2c;--copy:#b6c9de;--sky:#76caff;
+}
+.model-builder-page :is(section,form,#forwardPanel,h2){scroll-margin-top:100px}
+.studio-head,.studio-nav,.axis {display:flex;align-items:center;justify-content:space-between;gap:14px}
+.studio-head {padding:22px 30px;border:1px solid #24466c;border-radius:18px;
+  background:linear-gradient(90deg,#0a192e 12%,rgba(7,20,38,.82) 57%,rgba(5,15,30,.25)),url('/static/img/model-builder/stadium-hero.jpg') center 42%/cover}
+.studio-head h1 {font:italic 900 clamp(36px,4vw,56px)/1.1 "Segoe UI",sans-serif;letter-spacing:-2px;margin:4px 0 8px;color:white}
+.studio-head h1 span {color:#ffca47}
+.studio-head p {margin:0;color:#e1eefc}
+.studio-head strong,.ticket strong {font-size:12px;letter-spacing:2px;color:var(--sky)}
+#myLink,.back {color:white;font-weight:700;text-decoration:none}
+#myLink {flex:none;background:#0b1b32;border:1px solid #6082ad;border-radius:10px;padding:11px 18px}
+.back {float:right;color:var(--sky)}
+.studio-nav {margin:20px 0}
+#modes,#datasetToggle {display:flex;gap:4px;padding:4px;background:#091321;border:1px solid var(--edge);border-radius:12px}
+#modes[hidden],#gamesMode[hidden],#picksMode[hidden],#forwardPanel[hidden]{display:none}
+#modes button,#datasetToggle .ds-btn {flex:1 0 auto;padding:0 18px;border:none;border-radius:8px;background:transparent;color:var(--copy);font:600 15px "Segoe UI",sans-serif;min-height:44px;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}
+#modes button[aria-pressed=true]{color:white;background:#175dc2}
+#datasetToggle .ds-btn.active {color:#98d7ff;background:#15314e}
+.studio-grid {display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:20px;align-items:start}
+.review {display:grid;min-width:0;gap:18px;grid-template-columns:minmax(0,1fr)}
+#picksMode .builder-panel {background:var(--paper);padding:24px;border:1px solid var(--edge);border-radius:18px;box-shadow:none}
+#picksMode h2 {display:flex;align-items:center;gap:12px;margin:0 0 16px;color:#f6faff;font:700 22px/1.25 "Segoe UI",sans-serif;letter-spacing:-.45px}
+#picksMode h2 i {font:700 16px/30px "Segoe UI",sans-serif;border-radius:50%;background:#173f67;color:#91d5ff;width:30px;text-align:center;flex:none}
+#choices h2:not(:first-child) {border-top:1px solid var(--edge);padding-top:20px;margin-top:20px}
+#choices h3,#future h3 {font-size:17px;margin:18px 0 12px}
+#modelBuilderForm:not(.expert) .advanced,.expert :is(#markets,#strategies,#customize){display:none}
+.tiles {display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#strategies {grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles button,#tracking .period {position:relative;background:#0a1423;border:1px solid #314760;border-radius:12px;min-height:52px;color:#eff6ff;padding:12px 6px;font:16px/1.3 "Segoe UI",sans-serif;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.tiles button:hover,#tracking .period:hover,#myLink:hover {border-color:var(--sky)}
+.tiles button[aria-pressed=true],#tracking .period.active {background:#10335a;border-color:#50afff;box-shadow:inset 0 0 0 1px #50afff}
+#sports svg {display:block;width:32px;margin:0 auto 7px;color:#ffba67}
+#sports button:nth-child(2) svg {color:#e59b78}
+#sports button:nth-child(n+3) svg {color:#b9d8ff}
+#strategies button {text-align:left;padding:13px 28px 13px 14px}
+#strategies button:after,#sports button[aria-pressed=true]:after {content:'';position:absolute;top:14px;right:10px;border:1px solid #4d6784;width:15px;height:15px;border-radius:100%}
+#strategies button[aria-pressed=true]:after,#sports button[aria-pressed=true]:after {content:'✓';text-align:center;font:bold 12px/15px Arial;color:#061425;background:#6bc6ff}
+.tiles small {display:block;font-size:14px;color:var(--copy);margin-top:4px}
+#modelBuilderForm .sport-select {display:flex;align-items:center;gap:12px;margin-top:10px;white-space:nowrap;flex-direction:row}
+#modelBuilderForm :is(select,input:not([type=checkbox])) {font-size:16px;min-height:46px;min-width:0;max-width:100%;width:100%;text-transform:none;letter-spacing:0}
+#modelBuilderForm :is(label,summary,.period,.preset,.step-sub),#picksMode .model-meta {font:600 15px/1.4 "Segoe UI",sans-serif;letter-spacing:0;text-transform:none;color:#d7e5f6}
+#modelBuilderForm :is(label,.two-col>*,.advanced,.form-grid) {min-width:0}
+#picksMode :is(.hint,.period-note,.mkt-hint,.notice,.result-summary,.model-sub,.warn,.panel-sub,.placeholder,.kpi-sub) {font-size:14px;line-height:1.5}
+#resetBtn,#customize {font:600 15px "Segoe UI",sans-serif;min-height:44px;color:var(--sky);background:none;border:0;margin-top:8px;cursor:pointer;padding:0 8px}
+#resetBtn {float:right;color:var(--copy)}
+.ticket {border-radius:12px;padding:16px;background:#081727;border-left:3px solid #54b9ff}
+.ticket p,#reviewTerms {margin:6px 0;font-size:19px;font-weight:650;line-height:1.5;overflow-wrap:anywhere}
+.ticket span,.axis {color:var(--copy);font-size:14px}
+#modelBuilderForm summary,.resources summary {cursor:pointer;padding:14px 0;min-height:46px;color:var(--sky)}
+#modelBuilderForm .cta {width:100%;border:0;border-radius:11px;background:#ffca47;color:#071426;font:700 17px "Segoe UI",sans-serif;min-height:54px;padding:12px;cursor:pointer;white-space:normal;letter-spacing:0;text-transform:none}
+#modelBuilderForm .cta:hover {filter:brightness(1.09)}
+#modelBuilderForm #saveBtn {background:#226bdb;color:white;margin-top:12px}
+#modelBuilderForm .cta:disabled {opacity:.6;cursor:wait}
+#validation {color:#ffa69c}
+#validation:empty,#builderMessage:empty,#resultFreshness:empty {display:none}
+.intro,.resources {color:var(--copy);font-size:16px;line-height:1.55;margin:14px 0 0}
+#tracking summary {border:1px solid #39618e;background:#112944;border-radius:10px;text-align:center;margin-top:16px}
+#tracking .period {min-height:44px;padding:8px 12px}
+#resultsBody,#forwardPanel,.model-card {overflow-wrap:anywhere;min-width:0}
+#resultsBody .chart-wrap {background:#071425;padding:14px;border-radius:12px}
+.axis b {color:white}
+#picksMode :is(.model-card button,.model-card a,.mkt,.preset) {min-height:44px;font-size:14px}
+.model-builder-page :focus-visible {outline:3px solid #ffda7c;outline-offset:3px}
+@media(max-width:1000px){
+  .studio-grid {grid-template-columns:minmax(0,1fr)}
+  .studio-nav {flex-wrap:wrap;gap:10px}
+  .mb2-page .model-builder-page {width:min(94%,760px)}
+}
+@media(max-width:740px){
+  .mb2-page .model-builder-page {padding-top:10px}
+  .studio-head {display:block;position:relative;padding:18px 14px}
+  .studio-head strong {display:none}
+  .studio-head h1 {font-size:clamp(23px,7.3vw,35px);letter-spacing:-1px;margin:2px 0 12px}
+  .studio-head p,.intro {font-size:15px}
+  #myLink {position:absolute;top:10px;right:8px;padding:12px 8px;font-size:13px}
+  .studio-nav {margin:12px 0}
+  #modes,#datasetToggle {width:100%}
+  #modes button,#datasetToggle .ds-btn {font-size:14px;padding:0 4px;min-width:0}
+  #picksMode .builder-panel {padding:16px 12px}
+  #picksMode h2 {font-size:19px;margin-bottom:12px;gap:8px}
+  .tiles {gap:7px}
+  .tiles button {font-size:15px;padding:9px 3px}
+  #sports svg {width:26px}
+  #sports button[aria-pressed=true]:after {display:none}
+  #markets {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #markets button {min-height:44px}
+  #strategies button {padding:11px 8px}
+  #strategies button:after {display:none}
+  #strategies small {font-size:13px}
+  #modelBuilderForm .sport-select {display:block;font-size:14px}
+  #choices h2:not(:first-child) {padding-top:14px;margin-top:14px}
+  #modelBuilderForm .two-col {grid-template-columns:minmax(0,1fr)}
+  #picksMode .back {font-size:14px}
+  .ticket p {font-size:17px}
+}
+#modelBuilderForm .sport-select {grid-template-columns:auto minmax(0,1fr);display:grid;white-space:normal}
+#modelBuilderForm #modelSport {width:100%;min-width:0}
+#picksMode .kpi-hero {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#picksMode .kpi {padding:12px 8px}
+#picksMode .kpi .v {font-size:clamp(20px,1.8vw,28px)}
+#picksMode .metric-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+#picksMode .kpi .k,#modelBuilderForm label {font-size:14px!important}
+#picksMode .kpi .sub {font-size:13px}
+.studio-head .lede {max-width:none;font-size:16px;margin:0}
+#datasetHint {color:var(--copy)}
+/* Keep the help launcher in document flow while the panel is closed. */
+body.mb2-page .tmr-lc:not(.is-open) {position:relative;inset:auto;margin:20px auto;width:fit-content}
+@media(max-width:520px) {
+  #modelBuilderForm .sport-select {grid-template-columns:minmax(0,1fr);gap:4px}
+  #picksMode .kpi-hero {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #picksMode .kpi:first-child {grid-column:1/-1}
+  #picksMode .kpi .v {font-size:22px}
+  .studio-head .lede {font-size:15px}
+  #modelBuilderForm .sport-select {display:flex;flex-direction:column;align-items:stretch}
+}
+#resultsBody {margin-top:18px}
+#resultsBody .compare,#resultsBody .compare tbody {display:block;width:100%;min-width:0}
+#resultsBody .compare thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#resultsBody .compare tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--edge);border-radius:12px;margin:10px 0;background:#091626}
+#resultsBody .compare td {text-align:left;font-size:15px;white-space:normal;padding:9px;line-height:1.5;color:#ebf5ff;border:none}
+#resultsBody .compare td:first-child {grid-column:1/-1;width:auto;background:#132a44;color:#9ad4ff;font-weight:700}
+#resultsBody .compare td:before {display:block;font-size:13px;color:var(--copy);font-weight:400}
+#resultsBody .compare td:nth-child(2):before {content:"Record"}
+#resultsBody .compare td:nth-child(3):before {content:"Win rate"}
+#resultsBody .compare td:nth-child(4):before {content:"Net units"}
+#resultsBody .compare td:nth-child(5):before {content:"ROI"}
+#resultsBody .compare td:nth-child(6):before {content:"Avg odds"}
+#resultsBody .compare td:nth-child(7):before {content:"Picks"}
+#resultsBody .verdict {font-size:15px}
+.day-list {max-height:305px;overflow:auto}
+.day-list table {width:100%;font-size:14px;border-collapse:collapse}
+.day-list :is(th,td) {padding:8px 2px;border-bottom:1px solid var(--edge);text-align:right}
+.day-list :is(th,td):first-child {text-align:left}
+#forwardPanel {padding-top:20px;border-top:1px solid var(--edge);margin-top:24px}
+#forwardPanel summary {font-size:16px;color:var(--sky);cursor:pointer;padding:18px 0}
+#myModels .model-card h3 {font-size:22px}
+#myModels .model-card {border-left:3px solid #3c92e7}
+#myModels [data-act=forward] {background:#195bbd;color:white}
+#myModels .model-card [data-act=delete] {margin-left:auto}
+@media(max-width:540px){
+ #myModels .model-card {padding:12px}
+ #myModels .model-card button {white-space:normal;max-width:100%}
+ #myModels .model-card .button-row {display:grid;grid-template-columns:1fr}
+ #myModels .model-card button[data-act] {width:100%;margin:0}
+ #myModels .model-body {grid-template-columns:minmax(0,1fr)}
+ #myModels .back {float:none;display:inline-block;padding:10px 0}
+ #resultsBody .compare tr {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Keep the first decision and a working example above the fold. */
+.studio-head {display:grid;grid-template-columns:minmax(0,1fr) auto auto;padding:20px 24px;gap:14px}
+.studio-head h1 {font-size:clamp(34px,3.2vw,48px)}
+.studio-head .lede {line-height:1.48;font-weight:400;max-width:620px}
+#tryExample,.next-step {border-radius:10px;background:#ffca47;color:#051527;padding:13px 16px;border:0;font:700 16px/1.35 "Segoe UI",sans-serif;cursor:pointer;min-height:46px}
+#tryExample[hidden] {display:none}
+#tryExample:hover,.next-step:hover {filter:brightness(1.08)}
+#choices {position:relative}
+#picksMode #formTitle {padding-right:150px;min-height:44px;margin-bottom:12px}
+#modelBuilderForm .sport-select {position:absolute;top:24px;right:24px;display:block;width:144px;margin:0}
+#modelBuilderForm #modelSport {margin:0;min-height:44px;font-size:15px;padding-left:10px}
+#choices .rule-note {font-size:15px;color:#c4d6ea;margin:8px 0;line-height:1.45}
+#choices h2:not(:first-child) {margin-top:16px;padding-top:16px}
+#choices #strategies button {padding:14px 10px 14px 43px;line-height:1.32}
+#strategies button svg {position:absolute;left:12px;top:15px;width:21px;stroke:#8acbff;fill:none;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+#strategies button:after {display:none}
+#strategies button[aria-pressed=true] b {color:#b9e4ff}
+#strategies button[aria-pressed=true] b:after {content:" ✓";color:#89d5ff}
+#choices #strategies button:is([data-value=any],[data-value=custom]) {padding-left:15px;border-style:dashed}
+#strategies small {color:#bdd0e5}
+#choices .tiles b {font-size:17px}
+#choices #markets button {min-height:48px}
+#choices .advanced .hint {color:#b5cce5}
+#choices .tiles button:active {background:#19406a}
+#modelBuilderForm #resultsBody {scroll-margin-top:100px}
+#resultsBody:focus {outline:0}
+#resultsBody .finding {margin:14px 0;color:#d3eaff;font:500 16px/1.52 "Segoe UI",sans-serif}
+#resultsBody .next-step {width:100%;margin:14px 0 8px;background:#1b5fc3;color:white}
+#resultsBody .ds-split {padding-top:14px;border-top:1px solid var(--edge);gap:8px}
+#resultsBody .model-meta {font-weight:400;font-size:15px}
+#resultsBody .result-summary {padding:0;border:0;background:none;color:var(--copy);margin:12px 0 6px}
+#resultsBody .chart-wrap {margin:12px 0 14px}
+#resultsBody .kpi {text-align:left}
+#resultsBody .metric-grid {gap:8px}
+#resultsBody .compare-fold {border-block:1px solid var(--edge)}
+#resultsBody .warn {font-size:15px}
+#resultsBody .compare-fold h3 {display:none}
+#resultsBody .chart-wrap .panel-label {font-size:14px!important}
+#resultsBody .chart-wrap svg {display:block;width:100%;height:auto}
+@media(min-width:1001px) {
+ .review {position:sticky;top:100px}
+ .review:has(.kpi-hero),.review:has(details[open]) {position:static}
+}
+@media(max-width:1000px) {
+ .studio-head {grid-template-columns:1fr auto}
+ .studio-head>div {grid-column:1/-1}
+ #tryExample {justify-self:start}
+ #myLink {justify-self:end}
+}
+@media(max-width:740px) {
+ .studio-head {padding:16px 14px;display:block}
+ .studio-head h1 {font-size:clamp(23px,7.5vw,33px);margin-bottom:10px}
+ #tryExample {width:100%;margin-top:12px;font-size:16px}
+ #picksMode #formTitle {font-size:18px;padding-right:102px;gap:6px}
+ #modelBuilderForm .sport-select {top:16px;right:12px;width:98px}
+ #modelBuilderForm #modelSport {font-size:16px}
+ #choices #strategies button {padding:11px 9px}
+ #choices #strategies button svg {position:static;display:block;margin:0 0 6px;width:19px}
+ #choices .tiles b {font-size:15px}
+ #strategies small {font-size:14px;line-height:1.35}
+ #choices #strategies button:is([data-value=any],[data-value=custom]) {padding-left:9px}
+ #choices #markets button {min-height:44px}
+ #choices .rule-note {font-size:14px}
+ #modelBuilderForm #resultsBody {scroll-margin-top:86px}
+ #resultsBody .metric-grid {gap:6px}
+ #resultsBody .warn,#resultsBody .finding {font-size:15px}
+}
+@media(max-width:370px){
+ #picksMode #formTitle {font-size:16px;padding-right:94px}
+ #modelBuilderForm .sport-select {width:88px}
+ #picksMode h2 i {width:25px;line-height:25px}
+}
+#resultsBody .chart-wrap svg {cursor:crosshair}
+#resultsBody .scrub {display:flex;flex-direction:column;gap:0;color:var(--copy);margin:10px 0 0}
+#modelBuilderForm .scrub input[type=range] {appearance:auto;accent-color:#64bbff;cursor:pointer;padding:0;margin:0;box-shadow:none;border:none;background:none;min-height:44px}
+#resultsBody .reading {display:block;font:600 15px/1.5 "Segoe UI",sans-serif;color:#f2f7ff;font-variant-numeric:tabular-nums}
+#resultsBody .chart-wrap .panel-label {letter-spacing:1px}
+#resultsBody .axis {font-size:13px}
+#resultsBody .chart-wrap {padding:14px}
+#resultsBody .finding {border-left:3px solid #499eec;padding-left:12px}
+#resultsBody .kpi .sub {font-weight:400}
+@media(min-width:1001px){
+ #tryExample {background:#112e50;color:#cfeaff;border:1px solid #438cd2}
+}
