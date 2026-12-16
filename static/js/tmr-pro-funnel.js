@@ -106,6 +106,12 @@
         });
         return best;
     }
+    /* same order, the five biggest, for the rotating line on the homepage */
+    function topGames(games, n) {
+        var now = Date.now();
+        return (games || []).filter(function (g) { return Date.parse(g.start) > now; })
+            .sort(function (a, b) { return b.handicappers - a.handicappers || (b.proven || 0) - (a.proven || 0); }).slice(0, n);
+    }
     function boardFacts() {
         return Promise.all([getJSON('/pro/pending-board/summary').catch(function () { return {}; }),
                             proGames().catch(function () { return { games: [] }; })]).then(function (r) {
@@ -695,7 +701,7 @@
                 + '<h2>What the handicappers around the web are betting right now</h2>'
                 + '<p class="tpf-muted" style="font-size:15px;margin:0">The Watchdog monitors Covers, X, Reddit, TheRX, Sportsbook Review and Predictem around the clock, grades every pick and keeps a full record for every handicapper. Counts are live; the picks are TMR Pro.</p>'
                 + '<div class="tpf-nums">' + nums.map(function (n) { return '<div><b>' + esc(n[0]) + '</b><small>' + esc(n[1]) + '</small></div>'; }).join('') + '</div>'
-                + (topGame(r[1].games) ? '<p style="margin:0 0 12px">&#128274; Biggest consensus right now: ' + consensusText(topGame(r[1].games)) + '.</p>' : '')
+                + (topGame(r[1].games) ? '<div id="tpfConsensus" style="margin:0 0 12px"><p style="margin:0">&#128274; Biggest consensus right now: ' + consensusText(topGame(r[1].games)) + '.</p></div>' : '')
                 + (games.length ? '<div class="tpf-games">' + games.map(function (g, i) {
                     return '<button type="button" class="tpf-game" data-i="' + i + '"><span><b>' + esc(g.away) + ' at ' + esc(g.home) + '</b><br><span class="tpf-muted">' + esc(g.league) + ' &middot; ' + esc(kick(g.start)) + '</span></span>'
                         + '<span class="tpf-pill">&#128274; ' + g.handicappers + ' handicapper' + (g.handicappers === 1 ? '' : 's') + ' outside TMR</span></button>';
@@ -706,6 +712,12 @@
             [].forEach.call(wrap.querySelectorAll('.tpf-game'), function (b) {
                 b.addEventListener('click', function () { preview({ game: games[+b.getAttribute('data-i')], component: 'home_live' }); });
             });
+            var five = topGames(r[1].games, 5), line = wrap.querySelector('#tpfConsensus');
+            if (line && five.length > 1 && window.TMRRotate) {
+                window.TMRRotate.mount(line, five.map(function (g, i) {
+                    return '<p style="margin:0">&#128274; ' + (i ? 'Consensus number ' + (i + 1) : 'Biggest consensus right now') + ': ' + consensusText(g) + '.</p>';
+                }), { label: 'Biggest consensus' });
+            }
             wireCtas(wrap);
             once('tmr_pro_impression', { component: 'home_live' });
         }).catch(function () { });

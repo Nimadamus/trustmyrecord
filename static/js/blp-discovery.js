@@ -480,7 +480,9 @@
       return;
     }
     if (path==='/betlegend-pro/') {
-      if (window.BLPResearchVersion===2 || $('#lab')) return;
+      const lab=$('#lab');
+      if (lab) return feature(lab,'catalog');
+      if (window.BLPResearchVersion===2) return;
       event('visit');
       const hero=$('#bxHero');
       if (hero) feature(hero,'catalog');

@@ -1,0 +1,41 @@
+name: Rotation Samples
+
+# Refreshes data/rotation-samples.json, the real records and results behind the
+# rotating cards on the homepage, TMR Pro and Tools pages. The script keeps the
+# last good rows when a source is down and writes nothing when nothing changed.
+
+on:
+  schedule:
+    - cron: '35 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rotation-samples
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refresh and publish
+        run: |
+          git config user.name "tmr-rotation-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q --depth=1 origin main && git reset -q --hard origin/main
+            python scripts/bake_rotation_samples.py || exit 1
+            git add data/rotation-samples.json
+            if git diff --cached --quiet; then echo "Already current."; exit 0; fi
+            git commit -q -m "chore(rotation): refresh the rotating sample records [skip ci]"
+            if git push -q origin HEAD:main; then exit 0; fi
+            echo "main moved; trying again (attempt $attempt)"
+          done
+          exit 1

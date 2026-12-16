@@ -1,0 +1,341 @@
+{
+ "games": [
+  {
+   "away": "SF",
+   "home": "LAC",
+   "title": "49ers at Chargers",
+   "label": "Thursday Night Football",
+   "when": "Thursday, December 17 · Week 15 · 8:15pm ET",
+   "kickoff": "2026-12-18T01:15:00Z",
+   "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/sf.png&h=96&w=96",
+   "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/lac.png&h=96&w=96",
+   "href": "/handicapping/nfl/"
+  },
+  {
+   "away": "CHI",
+   "home": "BUF",
+   "title": "Bears at Bills",
+   "label": "NFL Featured Matchup",
+   "when": "Saturday, December 19 · Week 15 · 8:20pm ET",
+   "kickoff": "2026-12-20T01:20:00Z",
+   "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/chi.png&h=96&w=96",
+   "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/buf.png&h=96&w=96",
+   "href": "/handicapping/nfl/"
+  },
+  {
+   "away": "DET",
+   "home": "MIN",
+   "title": "Lions at Vikings",
+   "label": "Sunday Night Football",
+   "when": "Sunday, December 20 · Week 15 · 8:20pm ET",
+   "kickoff": "2026-12-21T01:20:00Z",
+   "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/det.png&h=96&w=96",
+   "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/min.png&h=96&w=96",
+   "href": "/handicapping/nfl/"
+  }
+ ],
+ "watchdog": [
+  {
+   "slug": "th-1003",
+   "source": "X",
+   "record": "415-175",
+   "graded": 590,
+   "units": 42.26,
+   "roi": 8.3,
+   "win_rate": 70.3
+  },
+  {
+   "slug": "th-3220",
+   "source": "X",
+   "record": "280-333-9",
+   "graded": 622,
+   "units": -83.22,
+   "roi": -13.4,
+   "win_rate": 45.7
+  },
+  {
+   "slug": "th-0816",
+   "source": "Covers",
+   "record": "174-114-4",
+   "graded": 292,
+   "units": 41.83,
+   "roi": 14.3,
+   "win_rate": 60.4
+  },
+  {
+   "slug": "th-0437",
+   "source": "TheRX",
+   "record": "130-171-7",
+   "graded": 308,
+   "units": -47.65,
+   "roi": -15.5,
+   "win_rate": 43.2
+  },
+  {
+   "slug": "th-2454",
+   "source": "X",
+   "record": "284-222-8",
+   "graded": 514,
+   "units": 33.66,
+   "roi": 6.5,
+   "win_rate": 56.1
+  },
+  {
+   "slug": "th-0545",
+   "source": "X",
+   "record": "164-148",
+   "graded": 312,
+   "units": -29.83,
+   "roi": -9.6,
+   "win_rate": 52.6
+  },
+  {
+   "slug": "th-0115",
+   "source": "Covers",
+   "record": "585-506-14",
+   "graded": 1105,
+   "units": 32.21,
+   "roi": 2.9,
+   "win_rate": 53.6
+  },
+  {
+   "slug": "th-0179",
+   "source": "Covers",
+   "record": "190-201-4",
+   "graded": 395,
+   "units": -27.4,
+   "roi": -6.9,
+   "win_rate": 48.6
+  },
+  {
+   "slug": "th-0324",
+   "source": "Covers",
+   "record": "205-147-1",
+   "graded": 353,
+   "units": 32.09,
+   "roi": 9.1,
+   "win_rate": 58.2
+  },
+  {
+   "slug": "th-0048",
+   "source": "Covers",
+   "record": "167-175-5",
+   "graded": 347,
+   "units": -26.54,
+   "roi": -7.6,
+   "win_rate": 48.8
+  }
+ ],
+ "trends": [
+  {
+   "sport": "NFL",
+   "market": "spread",
+   "text": "Kansas City Chiefs are 72-57-2 against the spread as an underdog since 2006.",
+   "pct": 55.81,
+   "sample": 131,
+   "to": "2026-11-26"
+  },
+  {
+   "sport": "NBA",
+   "market": "total",
+   "text": "Boston Celtics games have gone OVER in 150 of 316 on no rest (back to back) since 2007 (150-160-6).",
+   "pct": 48.39,
+   "sample": 316,
+   "to": "2026-12-14"
+  },
+  {
+   "sport": "NHL",
+   "market": "moneyline",
+   "text": "New York Rangers are 165-136-2 on the moneyline on no rest (back to back) since 2003.",
+   "pct": 54.82,
+   "sample": 303,
+   "to": "2026-12-08"
+  },
+  {
+   "sport": "NFL",
+   "market": "spread",
+   "text": "Dallas Cowboys are 101-118-5 against the spread as a favorite since 2006.",
+   "pct": 46.12,
+   "sample": 224,
+   "to": "2026-11-26"
+  },
+  {
+   "sport": "MLB",
+   "market": "moneyline",
+   "text": "New York Yankees are 295-343 on the moneyline as an underdog since 2010.",
+   "pct": 46.24,
+   "sample": 638,
+   "to": "2026-10-03"
+  },
+  {
+   "sport": "NBA",
+   "market": "spread",
+   "text": "Los Angeles Lakers are 369-380-12 against the spread as an underdog since 2007.",
+   "pct": 49.27,
+   "sample": 761,
+   "to": "2026-12-06"
+  }
+ ],
+ "models": [
+  {
+   "sport": "NFL",
+   "text": "Every NFL home team since 2015",
+   "games": 3242,
+   "record": "1775-1456-11",
+   "units": -165.07,
+   "roi": -5.09,
+   "to": "2026-12-14",
+   "ats": "1549-1618-80"
+  },
+  {
+   "sport": "NBA",
+   "text": "Every NBA road team since 2015",
+   "games": 15224,
+   "record": "6587-8637",
+   "units": -454.54,
+   "roi": -2.99,
+   "to": "2026-12-15",
+   "ats": "7627-7571-183"
+  },
+  {
+   "sport": "NHL",
+   "text": "Every NHL home team since 2015",
+   "games": 15741,
+   "record": "8466-7275",
+   "units": -669.49,
+   "roi": -4.25,
+   "to": "2026-12-15"
+  },
+  {
+   "sport": "MLB",
+   "text": "Every MLB road team since 2015",
+   "games": 27357,
+   "record": "12760-14596-1",
+   "units": -859.88,
+   "roi": -3.14,
+   "to": "2026-10-28"
+  }
+ ],
+ "findings": [
+  {
+   "id": "nfl-bounce",
+   "s": "NFL",
+   "m": "ATS",
+   "q": "Do NFL home teams bounce back after losing by 14 or more?",
+   "pct": 51.5,
+   "rec": [
+    136,
+    128,
+    5
+   ],
+   "n": 269,
+   "from": "2021-01-03",
+   "to": "2026-12-14"
+  },
+  {
+   "id": "nba-tired",
+   "s": "NBA",
+   "m": "ATS",
+   "q": "Should you fade a tired NBA road team?",
+   "pct": 51.2,
+   "rec": [
+    541,
+    516,
+    10
+   ],
+   "n": 1067,
+   "from": "2021-01-01",
+   "to": "2026-12-14"
+  },
+  {
+   "id": "mlb-skid",
+   "s": "MLB",
+   "m": "ML",
+   "q": "Is an MLB team on a 7 game skid due for a win?",
+   "pct": 38.6,
+   "rec": [
+    129,
+    205,
+    0
+   ],
+   "n": 334,
+   "from": "2021-04-26",
+   "to": "2026-09-15"
+  },
+  {
+   "id": "nhl-tired",
+   "s": "NHL",
+   "m": "ML",
+   "q": "How much does a back to back hurt an NHL road team?",
+   "pct": 38.9,
+   "rec": [
+    444,
+    698,
+    0
+   ],
+   "n": 1142,
+   "from": "2021-01-19",
+   "to": "2026-12-15"
+  },
+  {
+   "id": "nfl-wind",
+   "s": "NFL",
+   "m": "OU",
+   "q": "Does 10 mph wind drag NFL games Under?",
+   "pct": 41.3,
+   "rec": [
+    125,
+    178,
+    2
+   ],
+   "n": 305,
+   "from": "2021-01-03",
+   "to": "2026-10-04"
+  },
+  {
+   "id": "nba-hot",
+   "s": "NBA",
+   "m": "ATS",
+   "q": "Do NBA teams on a 5 game win streak keep covering?",
+   "pct": 47.8,
+   "rec": [
+    421,
+    459,
+    3
+   ],
+   "n": 883,
+   "from": "2021-01-07",
+   "to": "2026-12-14"
+  },
+  {
+   "id": "mlb-heavy",
+   "s": "MLB",
+   "m": "ML",
+   "q": "How safe is an MLB favorite of -200 or more?",
+   "pct": 69.0,
+   "rec": [
+    1563,
+    703,
+    0
+   ],
+   "n": 2266,
+   "from": "2021-04-01",
+   "to": "2026-10-04"
+  },
+  {
+   "id": "nhl-total",
+   "s": "NHL",
+   "m": "OU",
+   "q": "Do NHL games with a total of 6.5 or more go Over?",
+   "pct": 47.9,
+   "rec": [
+    1450,
+    1578,
+    22
+   ],
+   "n": 3050,
+   "from": "2021-01-16",
+   "to": "2026-12-15"
+  }
+ ]
+}

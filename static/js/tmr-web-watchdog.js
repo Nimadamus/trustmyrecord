@@ -172,6 +172,42 @@
     $('view').disabled = false;
     if ($('view').value === 'recent') recent(h,table);
     $('controls').hidden = false;
+    // Hold the tallest record seen so the page below never moves when the record changes.
+    if (innerWidth !== heldWidth) { heldWidth = innerWidth; held = 0; sample.style.minHeight = ''; }
+    if (!sample.querySelector('details[open]')) {
+      held = Math.max(held, sample.offsetHeight);
+      sample.style.minHeight = held + 'px';
+    }
+  }
+  let held = 0, heldWidth = 0;
+  // The explorer moves on its own every 9 seconds and waits 20 after a visitor picks something.
+  function rotate() {
+    const box = $('explore'), DWELL = 9000, HOLD = 20000, TICK = 500;
+    const pause = el('button');
+    pause.type = 'button';
+    pause.id = 'pause';
+    pause.style.cssText = 'width:auto;padding:0 12px;margin-right:6px;font-size:14px';
+    let elapsed = 0, hovering = false, visible = true;
+    let paused = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const label = () => { pause.textContent = paused ? 'Play' : 'Pause'; pause.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' rotating records'); };
+    pause.onclick = () => { paused = !paused; elapsed = 0; label(); };
+    label();
+    $('prev').before(pause);
+    box.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') hovering = true; });
+    box.addEventListener('pointerleave', () => { hovering = false; });
+    for (const type of ['click','change']) box.addEventListener(type, e => { if (e.target !== pause) elapsed = DWELL-HOLD; });
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[es.length-1].isIntersecting; }).observe(box);
+    setInterval(() => {
+      if (paused || hovering || !visible || document.hidden || examples.length < 2 || $('view').value === 'recent' ||
+        box.querySelector(':focus-visible') || $('sample').querySelector('details[open]')) return;
+      elapsed += TICK;
+      if (elapsed < DWELL) return;
+      elapsed = 0;
+      index = (index+1)%examples.length;
+      $('sample').setAttribute('aria-live','off');
+      showRecord();
+      setTimeout(() => $('sample').setAttribute('aria-live','polite'), 300);
+    }, TICK);
   }
   for (const [id,delta] of [['next',1],['prev',-1]]) $(id).onclick = () => {
     index = (index+delta+examples.length)%examples.length;
@@ -193,6 +229,7 @@
       if ($('lens')) $('lens').disabled = false;
       syncLensPills();
       showRecord();
+      if (!$('pause')) rotate();
     } catch {
       retry($('sample'),'Directory preview unavailable. Browse free records or try again.',directory);
     }
