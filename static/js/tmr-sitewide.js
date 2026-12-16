@@ -1816,7 +1816,7 @@
     if (!new RegExp('^/betlegend-pro(?:/app)?/?$').test(location.pathname.replace(/index\.html$/, ''))) return;
     if (document.querySelector('script[src^="/static/js/blp-discovery.js?v=225b15d9f639"]')) return;
     var script = document.createElement('script');
-    script.dataset.analyticsSrc = '/static/js/tmr-analytics.js?v=42259915804f';
+    script.dataset.analyticsSrc = '/static/js/tmr-analytics.js?v=f9a0879b50d5';
     script.src = '/static/js/blp-discovery.js?v=225b15d9f639';
     document.head.appendChild(script);
 })();
