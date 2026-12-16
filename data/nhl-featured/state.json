@@ -38164,7 +38164,7 @@
    "away": "NYR",
    "cache": {
     "goalies": {
-     "at": "2026-12-16T02:20:12Z",
+     "at": "2026-12-16T03:07:28Z",
      "data": {
       "away": {
        "name": "Joonas Korpisalo",
@@ -38178,13 +38178,13 @@
         },
         "catches": "L",
         "current": {
-         "ga": 30,
-         "gaa": 3.4351,
-         "gp": 9,
-         "record": "5-3-1",
-         "sa": 277,
+         "ga": 32,
+         "gaa": 3.289,
+         "gp": 10,
+         "record": "6-3-1",
+         "sa": 298,
          "so": 1,
-         "sv": 0.8917
+         "sv": 0.89262
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/NYR/8476914.png",
@@ -38211,6 +38211,15 @@
         },
         "name": "Joonas Korpisalo",
         "recent": [
+         {
+          "date": "2026-12-15",
+          "dec": "W",
+          "ga": 2,
+          "ha": "R",
+          "opp": "NJD",
+          "sa": 21,
+          "sv": 0.904762
+         },
          {
           "date": "2026-12-11",
           "dec": "W",
@@ -38246,35 +38255,26 @@
           "opp": "CAR",
           "sa": 35,
           "sv": 0.857143
-         },
-         {
-          "date": "2026-11-28",
-          "dec": "W",
-          "ga": 0,
-          "ha": "H",
-          "opp": "CGY",
-          "sa": 30,
-          "sv": 1.0
          }
         ],
         "road": {
-         "ga": 13,
-         "gaa": 3.2423,
-         "gp": 4,
-         "record": "3-1-0",
-         "sa": 119,
+         "ga": 15,
+         "gaa": 2.9967,
+         "gp": 5,
+         "record": "4-1-0",
+         "sa": 140,
          "so": 0,
-         "sv": 0.89076
+         "sv": 0.89286
         },
         "split_label": "2026-27",
         "vs": {
-         "ga": 12,
-         "gaa": 5.7955,
-         "gp": 3,
-         "record": "0-1-1",
-         "sa": 70,
+         "ga": 14,
+         "gaa": 4.5652,
+         "gp": 4,
+         "record": "1-1-1",
+         "sa": 91,
          "so": 0,
-         "sv": 0.82857
+         "sv": 0.84615
         },
         "vs_span": "2024-25 through 2026-27"
        },
@@ -38295,24 +38295,24 @@
         },
         "catches": "L",
         "current": {
-         "ga": 37,
-         "gaa": 2.27,
-         "gp": 17,
-         "record": "15-1-0",
-         "sa": 417,
+         "ga": 40,
+         "gaa": 2.3127,
+         "gp": 18,
+         "record": "15-2-0",
+         "sa": 448,
          "so": 1,
-         "sv": 0.91127
+         "sv": 0.91071
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/NJD/8476945.png",
         "home": {
-         "ga": 18,
-         "gaa": 2.2315,
-         "gp": 8,
-         "record": "7-1-0",
-         "sa": 210,
+         "ga": 21,
+         "gaa": 2.3172,
+         "gp": 9,
+         "record": "7-2-0",
+         "sa": 241,
          "so": 0,
-         "sv": 0.91429
+         "sv": 0.91286
         },
         "id": 8476945,
         "last_label": "2025-26",
@@ -38328,6 +38328,15 @@
         },
         "name": "Connor Hellebuyck",
         "recent": [
+         {
+          "date": "2026-12-15",
+          "dec": "L",
+          "ga": 3,
+          "ha": "H",
+          "opp": "NYR",
+          "sa": 31,
+          "sv": 0.903226
+         },
          {
           "date": "2026-12-12",
           "dec": "W",
@@ -38363,15 +38372,6 @@
           "opp": "OTT",
           "sa": 26,
           "sv": 0.961538
-         },
-         {
-          "date": "2026-12-01",
-          "dec": "W",
-          "ga": 2,
-          "ha": "H",
-          "opp": "SJS",
-          "sa": 23,
-          "sv": 0.913043
          }
         ],
         "road": {
@@ -38385,13 +38385,13 @@
         },
         "split_label": "2026-27",
         "vs": {
-         "ga": 11,
-         "gaa": 2.7667,
-         "gp": 4,
-         "record": "3-1-0",
-         "sa": 97,
+         "ga": 14,
+         "gaa": 2.8156,
+         "gp": 5,
+         "record": "3-2-0",
+         "sa": 128,
          "so": 0,
-         "sv": 0.8866
+         "sv": 0.89062
         },
         "vs_span": "2024-25 through 2026-27"
        },
@@ -38403,7 +38403,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-16T02:50:01Z",
+     "at": "2026-12-16T03:07:28Z",
      "data": {
       "away": [
        {
@@ -38445,6 +38445,30 @@
         "return": "2026-12-31",
         "status": "Injured Reserve",
         "type": "Lower Body"
+       },
+       {
+        "date": "2026-10-11",
+        "name": "Igor Shesterkin",
+        "pos": "G",
+        "return": "2027-09-15",
+        "status": "Injured Reserve",
+        "type": "Knee"
+       },
+       {
+        "date": "2026-11-20",
+        "name": "Joe Veleno",
+        "pos": "C",
+        "return": "2026-12-27",
+        "status": "Injured Reserve",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-11-21",
+        "name": "Oliver Bjorkstrand",
+        "pos": "RW",
+        "return": "2027-01-30",
+        "status": "Injured Reserve",
+        "type": "Upper Body"
        },
        {
         "date": "2026-12-05",
@@ -38576,7 +38600,7 @@
     "ended": "REG",
     "home": 2
    },
-   "hash": "1c11f5e27ce52ea9",
+   "hash": "a27dee595ebb1820",
    "headline": "Rangers vs. Devils Preview, Prediction, Stats and Trends",
    "home": "NJD",
    "logos": {
@@ -38695,17 +38719,17 @@
    },
    "slug": "rangers-devils-cuylle-vs-hughes",
    "start": "2026-12-16T00:00:00Z",
-   "state": "FINAL",
+   "state": "OFF",
    "teaser": "The Rangers are 4-5-1 in their last 10 games, with 25 goals for and 39 against.",
    "title": "Rangers vs. Devils Prediction, Odds & Preview (Dec 15, 2026)",
-   "updated": "2026-12-16T02:50:01Z",
+   "updated": "2026-12-16T03:07:28Z",
    "validation": null
   },
   "2026020547": {
    "away": "NYR",
    "cache": {
     "goalies": {
-     "at": "2026-12-16T02:50:01Z",
+     "at": "2026-12-16T03:07:28Z",
      "data": {
       "away": {
        "profile": null,
@@ -38831,13 +38855,13 @@
          },
          "catches": "L",
          "current": {
-          "ga": 30,
-          "gaa": 3.4351,
-          "gp": 9,
-          "record": "5-3-1",
-          "sa": 277,
+          "ga": 32,
+          "gaa": 3.289,
+          "gp": 10,
+          "record": "6-3-1",
+          "sa": 298,
           "so": 1,
-          "sv": 0.8917
+          "sv": 0.89262
          },
          "current_label": "2026-27",
          "headshot": "https://assets.nhle.com/mugs/nhl/20262027/NYR/8476914.png",
@@ -38864,6 +38888,15 @@
          },
          "name": "Joonas Korpisalo",
          "recent": [
+          {
+           "date": "2026-12-15",
+           "dec": "W",
+           "ga": 2,
+           "ha": "R",
+           "opp": "NJD",
+           "sa": 21,
+           "sv": 0.904762
+          },
           {
            "date": "2026-12-11",
            "dec": "W",
@@ -38899,25 +38932,16 @@
            "opp": "CAR",
            "sa": 35,
            "sv": 0.857143
-          },
-          {
-           "date": "2026-11-28",
-           "dec": "W",
-           "ga": 0,
-           "ha": "H",
-           "opp": "CGY",
-           "sa": 30,
-           "sv": 1.0
           }
          ],
          "road": {
-          "ga": 13,
-          "gaa": 3.2423,
-          "gp": 4,
-          "record": "3-1-0",
-          "sa": 119,
+          "ga": 15,
+          "gaa": 2.9967,
+          "gp": 5,
+          "record": "4-1-0",
+          "sa": 140,
           "so": 0,
-          "sv": 0.89076
+          "sv": 0.89286
          },
          "split_label": "2026-27",
          "vs": {
@@ -39369,7 +39393,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-16T02:50:01Z",
+     "at": "2026-12-16T03:07:28Z",
      "data": {
       "away": [
        {
@@ -39413,6 +39437,30 @@
         "type": "Lower Body"
        },
        {
+        "date": "2026-10-11",
+        "name": "Igor Shesterkin",
+        "pos": "G",
+        "return": "2027-09-15",
+        "status": "Injured Reserve",
+        "type": "Knee"
+       },
+       {
+        "date": "2026-11-20",
+        "name": "Joe Veleno",
+        "pos": "C",
+        "return": "2026-12-27",
+        "status": "Injured Reserve",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-11-21",
+        "name": "Oliver Bjorkstrand",
+        "pos": "RW",
+        "return": "2027-01-30",
+        "status": "Injured Reserve",
+        "type": "Upper Body"
+       },
+       {
         "date": "2026-12-05",
         "name": "Pavel Dorofeyev",
         "pos": "RW",
@@ -39429,6 +39477,14 @@
         "return": "2027-01-03",
         "status": "Injured Reserve",
         "type": "Lower Body"
+       },
+       {
+        "date": "2026-10-10",
+        "name": "Nikita Grebenkin",
+        "pos": "RW",
+        "return": "2027-02-13",
+        "status": "Injured Reserve",
+        "type": "Back"
        },
        {
         "date": "2026-12-15",
@@ -39497,11 +39553,36 @@
        "home": 0.579
       }
      }
+    },
+    "odds": {
+     "at": "2026-12-16T03:07:28Z",
+     "data": {
+      "book": "DraftKings",
+      "ml": {
+       "away": 125,
+       "home": -152
+      },
+      "pl": {
+       "away": {
+        "point": 1.5,
+        "price": -200
+       },
+       "home": {
+        "point": -1.5,
+        "price": 163
+       }
+      },
+      "total": {
+       "over": -136,
+       "point": 5.5,
+       "under": 114
+      }
+     }
     }
    },
    "date": "2026-12-16",
    "et_time": "7:30 PM",
-   "hash": "1e739d152de9627f",
+   "hash": "d210e841fb407ee2",
    "headline": "Rangers vs. Flyers Preview, Prediction, Stats and Trends",
    "home": "PHI",
    "logos": {
@@ -39516,7 +39597,28 @@
     "home": "Philadelphia Flyers",
     "home_common": "Flyers"
    },
-   "odds": null,
+   "odds": {
+    "book": "DraftKings",
+    "ml": {
+     "away": 125,
+     "home": -152
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -200
+     },
+     "home": {
+      "point": -1.5,
+      "price": 163
+     }
+    },
+    "total": {
+     "over": -136,
+     "point": 5.5,
+     "under": 114
+    }
+   },
    "pt_time": "4:30 PM",
    "published": "2026-12-16T02:50:01Z",
    "records": {
@@ -39588,7 +39690,7 @@
    "state": "FUT",
    "teaser": "The Rangers are 5-4-1 in their last 10 games, with 27 goals for and 36 against.",
    "title": "Rangers vs. Flyers Prediction, Odds & Preview (Dec 16, 2026)",
-   "updated": "2026-12-16T02:50:01Z",
+   "updated": "2026-12-16T03:07:28Z",
    "validation": null
   }
  }
