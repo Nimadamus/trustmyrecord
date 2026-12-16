@@ -712,8 +712,16 @@ def render_surfaces(reg, now=None, root=ROOT, read=None):
         for door in s.get("doors") or []:
             writes.append((os.path.join(root, door["file"]), door_html(reg, sport, door, feature, root)))
         for index in s.get("indexes") or []:
-            writes.append((os.path.join(root, index["file"]),
-                           section_html(reg, sport, index, feature, root, now)))
+            section = section_html(reg, sport, index, feature, root, now)
+            # Asset pinning regenerates this page after the global theme pass.
+            if index["file"] == "nfl-game-of-the-week/index.html":
+                if __package__:
+                    from .inject_theme_boot import snippet
+                else:
+                    from inject_theme_boot import snippet
+                charset = '<meta charset="UTF-8">'
+                section = section.replace(charset, charset + snippet(index["file"], section).rstrip(), 1)
+            writes.append((os.path.join(root, index["file"]), section))
         # A hub that has no card slot yet (never baked with one) is left alone.
         hub_file = s.get("hub_file")
         if hub_file and os.path.exists(os.path.join(root, hub_file)):
