@@ -774,6 +774,7 @@
         + '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;">'
         + '<button class="next-step" type="button" data-next style="margin-top:0;">Paper-track these rules forward →</button>'
         + '<button type="button" data-mb-copy="1" style="padding:10px 14px;border-radius:10px;border:1px solid rgba(84,230,255,.35);background:rgba(84,230,255,.08);color:#7dd3fc;font:700 13px/1 Inter,sans-serif;cursor:pointer;">Copy Summary</button>'
+        + '<a href="/premium/?src=model_builder&return=%2Fmodel-builder%2F#pricing" data-mb-pro-cta="1" style="font:600 12.5px/1.3 Inter,sans-serif;color:#f5c542;text-decoration:none;margin-left:auto;">Track up to 15 models with TMR Pro &rarr;</a>'
         + '</div>'
         + historyDays(res.units_series)
         + '<details class="compare-fold"' + compareOpen + '><summary>Compare with the baseline &amp; chance</summary>'
@@ -781,6 +782,8 @@
         + '<p class="model-meta" style="margin-top:14px">Data source: ' + esc(res.data_source) + ' &middot; dataset ' + esc(res.dataset_version)
         + ' &middot; ' + res.sport_graded_total + ' graded picks in this sport.</p>')
       : warningsHtml(res.warnings);
+    var mbProCta = el('resultsBody').querySelector('[data-mb-pro-cta="1"]');
+    if (mbProCta) { mbProCta.addEventListener('click', function () { try { fetch('https://api.trustmyrecord.com/api/activation/pulse', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ milestone: 'pro_prompt_click', simulator: 'unknown', detail: 'model_builder', arm: 'pro' }) }).catch(function () {}); } catch (_) {} }); }
     var copyBtn = el('resultsBody').querySelector('[data-mb-copy="1"]');
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
