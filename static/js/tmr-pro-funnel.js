@@ -24,7 +24,7 @@
     function ensureGA() {
         if (typeof window.gtag === 'function' || document.querySelector('script[src*="tmr-analytics"]')) return;
         var s = document.createElement('script');
-        s.src = '/static/js/tmr-analytics.js?v=f9a0879b50d5';
+        s.src = '/static/js/tmr-analytics.js?v=08f6854371d5';
         s.async = true;
         document.head.appendChild(s);
     }
