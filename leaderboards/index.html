@@ -1054,6 +1054,11 @@
                             <button type="button" data-lbq="nfl" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.28);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">NFL Leaders</button>
                             <button type="button" data-lbq="reset" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.22);background:transparent;color:#94a3b8;font:600 12px/1 Inter,sans-serif;cursor:pointer;">Reset</button>
                         </div>
+                        <div id="lbProBridge" hidden style="display:none;margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(84,230,255,.07);border:1px solid rgba(84,230,255,.24);font:600 12.5px/1.4 Inter,sans-serif;color:#dbe8fb;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                            <span id="lbProBridgeText"></span>
+                            <a href="/pro/picks/#board" style="color:#54e6ff;font-weight:800;text-decoration:none;white-space:nowrap;">Open Live Watchdog Board &rarr;</a>
+                        </div>
+                        <script>(function(){try{fetch("https://api.trustmyrecord.com/api/pro/pending-board/summary",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d||!(d.picks>0))return;var box=document.getElementById("lbProBridge"),txt=document.getElementById("lbProBridgeText");if(!box||!txt)return;var c=d.graded_25_handicappers||d.proven_handicappers||0;txt.textContent="Live before tipoff: "+Number(d.picks).toLocaleString("en-US")+" pending picks across "+(c?Number(c).toLocaleString("en-US")+" proven (25+) ":"")+"handicappers tracked on TMR Pro.";box.hidden=false;box.style.display="flex";}).catch(function(){});}catch(e){}})();</script>
                         <script>
                         (function(){
                           var bar = document.getElementById('lbQuickViews');

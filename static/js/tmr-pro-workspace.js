@@ -261,23 +261,118 @@
   function initQuickStart() {
     var box = document.getElementById('tmrProQuickStart');
     if (!box) return;
-    var dismissed = false;
-    try { dismissed = localStorage.getItem(QS_KEY) === '1'; } catch (_) {}
-    if (dismissed) {
-      box.hidden = true;
-      box.style.display = 'none';
-      return;
+    var DAILY_KEY = 'tmr_pro_daily_v1';
+    function etToday() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      } catch (_) {
+        return new Date().toISOString().slice(0, 10);
+      }
     }
-    box.hidden = false;
-    box.style.display = 'block';
+    function dayDiff(a, b) {
+      if (!a || !b) return 999;
+      return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+    }
+    function loadDaily() {
+      var today = etToday();
+      var st = { date: today, steps: {}, streak: 0, lastActiveDate: null };
+      try {
+        var raw = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null');
+        if (raw && typeof raw === 'object') {
+          st.streak = Number(raw.streak) || 0;
+          st.lastActiveDate = raw.lastActiveDate || null;
+          if (raw.date === today && raw.steps && typeof raw.steps === 'object') {
+            st.steps = raw.steps;
+          } else if (st.lastActiveDate && dayDiff(st.lastActiveDate, today) > 1) {
+            st.streak = 0;
+          }
+        }
+      } catch (_) {}
+      return st;
+    }
+    function saveDaily(st) {
+      try { localStorage.setItem(DAILY_KEY, JSON.stringify(st)); } catch (_) {}
+    }
+
+    var collapsed = false;
+    try { collapsed = localStorage.getItem(QS_KEY) === '1'; } catch (_) {}
+
+    var headerRow = box.firstElementChild;
+    var grid = headerRow ? headerRow.nextElementSibling : null;
+    var links = grid ? Array.prototype.slice.call(grid.querySelectorAll('a')) : [];
+    var daily = loadDaily();
+
+    // Add live progress & streak badge beside heading
+    var badge = box.querySelector('[data-qs-progress]');
+    if (!badge && headerRow) {
+      badge = document.createElement('span');
+      badge.setAttribute('data-qs-progress', '1');
+      badge.style.cssText = 'font:700 11.5px/1 Inter,sans-serif;color:#6ee7b7;margin-left:8px;';
+      var titleEl = headerRow.querySelector('strong');
+      if (titleEl && titleEl.parentNode) {
+        var wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;';
+        titleEl.parentNode.insertBefore(wrap, titleEl);
+        wrap.appendChild(titleEl);
+        wrap.appendChild(badge);
+      }
+    }
+
+    function paintSteps() {
+      var doneCount = 0;
+      links.forEach(function (a, idx) {
+        var key = 's' + (idx + 1);
+        var done = !!daily.steps[key];
+        if (done) doneCount += 1;
+        a.setAttribute('data-qs-step', key);
+        a.style.borderColor = done ? 'rgba(52,211,153,.45)' : 'rgba(255,255,255,.09)';
+        a.style.background = done ? 'rgba(52,211,153,.09)' : 'rgba(255,255,255,.04)';
+        var b = a.querySelector('b');
+        if (b) {
+          var baseText = b.getAttribute('data-base-label') || b.textContent;
+          if (!b.getAttribute('data-base-label')) b.setAttribute('data-base-label', baseText);
+          b.textContent = (done ? '\u2713 ' : '') + baseText;
+          b.style.color = done ? '#6ee7b7' : '#54e6ff';
+        }
+      });
+      if (badge) {
+        badge.textContent = 'Optional \u00b7 ' + doneCount + '/' + links.length + ' research checks today';
+      }
+      if (grid) grid.style.display = collapsed ? 'none' : 'grid';
+      var toggleBtn = box.querySelector('[data-qs-dismiss]');
+      if (toggleBtn) toggleBtn.textContent = collapsed ? 'Show routine' : 'Hide';
+    }
+
+    function markStep(key) {
+      var today = etToday();
+      if (daily.date !== today) {
+        daily.date = today;
+        daily.steps = {};
+      }
+      if (!daily.steps[key]) {
+        daily.steps[key] = true;
+        saveDaily(daily);
+        paintSteps();
+      }
+    }
+
+    links.forEach(function (a, idx) {
+      var key = 's' + (idx + 1);
+      a.addEventListener('click', function () { markStep(key); });
+    });
+
     var btn = box.querySelector('[data-qs-dismiss]');
     if (btn) {
       btn.addEventListener('click', function () {
-        box.hidden = true;
-        box.style.display = 'none';
-        try { localStorage.setItem(QS_KEY, '1'); } catch (_) {}
+        collapsed = !collapsed;
+        try { localStorage.setItem(QS_KEY, collapsed ? '1' : '0'); } catch (_) {}
+        paintSteps();
       });
     }
+
+    box.hidden = false;
+    box.style.display = 'block';
+    paintSteps();
   }
 
   function init() {

@@ -1119,6 +1119,29 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             </div>
             <script>(function(){try{fetch('https://api.trustmyrecord.com/api/pro/watchdog/stats').then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.graded_picks)return;var s=document.getElementById('pmProofStats');if(!s)return;var c=document.getElementById('pmProofCappers'),p=document.getElementById('pmProofPicks'),pl=document.getElementById('pmProofPlatforms');if(c&&d.with_record)c.textContent=Number(d.with_record).toLocaleString('en-US')+'+';if(p)p.textContent=Number(d.graded_picks).toLocaleString('en-US')+'+';if(pl&&d.platforms)pl.textContent=String(d.platforms);s.hidden=false;}).catch(function(){});}catch(e){}})();</script>
 
+            <!-- PHASE8_VALUE_CALC_20261215: transparent unit-size reality check (no pricing or tier changes, no profit guarantees) -->
+            <div id="pmValueCalc" aria-label="Unit-size cost check" style="padding:16px 20px;margin:0 0 22px;border-radius:14px;background:rgba(12,23,43,.92);border:1px solid rgba(245,197,66,.26);color:#e2ecfa;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+                    <div>
+                        <div style="font:800 11px/1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#f5c542;">Honest Unit-Size Reality Check</div>
+                        <div style="font:600 14px/1.4 Inter,sans-serif;color:#fff;margin-top:4px;">What does TMR Pro ($49.99/mo or $500/yr) cost in units at your typical stake?</div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;" role="group" aria-label="Typical unit size">
+                        <button type="button" data-unit-btn="10" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$10</button>
+                        <button type="button" data-unit-btn="25" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$25</button>
+                        <button type="button" data-unit-btn="50" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(84,230,255,.55);background:rgba(84,230,255,.16);color:#fff;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$50</button>
+                        <button type="button" data-unit-btn="100" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$100</button>
+                        <button type="button" data-unit-btn="250" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$250</button>
+                        <label style="display:inline-flex;align-items:center;gap:4px;font:600 12px/1 Inter,sans-serif;color:#94a3b8;margin-left:4px;">$ <input id="pmUnitInput" type="number" min="5" max="10000" step="5" value="50" aria-label="Custom unit size in dollars" style="width:72px;padding:5px 7px;border-radius:7px;border:1px solid rgba(148,163,184,.35);background:#071122 !important;color:#fff !important;font:700 12.5px/1 Inter,sans-serif;"></label>
+                    </div>
+                </div>
+                <div id="pmValueOut" style="display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;font:600 13px/1.45 Inter,sans-serif;color:#dbe8fb;">
+                    <span>Monthly cost: <strong id="pmUnitMo" style="color:#54e6ff;">1.00 units/mo</strong></span>
+                    <span>Annual plan ($500/yr): <strong id="pmUnitYr" style="color:#34d399;">0.83 units/mo</strong></span>
+                    <span id="pmUnitNote" style="color:#b8c7dc;font-weight:500;">At your existing stake, evaluate TMR Pro strictly on whether the 5-tool research desk fits your budget. Never raise bet sizes to justify a subscription; research tools never guarantee profit.</span>
+                </div>
+            </div>
+            <script>(function(){var box=document.getElementById("pmValueCalc");if(!box)return;var inp=document.getElementById("pmUnitInput"),mo=document.getElementById("pmUnitMo"),yr=document.getElementById("pmUnitYr"),note=document.getElementById("pmUnitNote");function paint(u){var v=Math.max(1,Number(u)||50);var mCost=49.99/v,yCost=(500/12)/v;if(mo)mo.textContent=mCost.toFixed(2)+" units/mo";if(yr)yr.textContent=yCost.toFixed(2)+" units/mo";if(note){if(v<20)note.textContent="Honest note: at this stake size, a $49.99/mo subscription is a high cost in units. Start on Free (public record, Watchdog records, daily simulator run, 2 models) — never increase your bet size to justify a subscription.";else if(v<50)note.textContent="Moderate cost relative to your existing stake — Pro makes the most sense if you actively use the simulators, BetLegend Pro, and Watchdog research tools each week. Never increase your bet size to justify a subscription.";else note.textContent="At your existing stake, evaluate TMR Pro strictly on whether the 5-tool research desk fits your budget. Never raise bet sizes to justify a subscription; research tools never guarantee profit.";}box.querySelectorAll("[data-unit-btn]").forEach(function(b){var on=Number(b.getAttribute("data-unit-btn"))===v;b.style.borderColor=on?"rgba(84,230,255,.55)":"rgba(148,163,184,.3)";b.style.background=on?"rgba(84,230,255,.16)":"rgba(255,255,255,.04)";b.style.color=on?"#fff":"#cbd5e1";});}box.addEventListener("click",function(e){var b=e.target.closest("[data-unit-btn]");if(!b)return;var v=Number(b.getAttribute("data-unit-btn"));if(inp)inp.value=String(v);paint(v);});if(inp)inp.addEventListener("input",function(){paint(inp.value);});paint(50);})();</script>
             <div class="pm-plans">
                 <div class="pm-plan pm-plan--free" id="free">
                     <span class="pm-flag is-mine" data-mine="free" hidden>Your plan</span>
@@ -1995,7 +2018,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
-<script defer src="/static/js/tmr-pro-workspace.js?v=f54e495244d5"></script>
+<script defer src="/static/js/tmr-pro-workspace.js?v=20261215p8"></script>
 
 </body>
 </html>
