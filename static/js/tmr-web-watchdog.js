@@ -184,8 +184,6 @@
       const graded = rows.reduce((n,h) => n + (count(h.graded) ? h.graded : NaN),0);
       const records = rows.filter(h => h.graded > 0);
       if (!records.length || graded !== totals.graded || records.length !== totals.with_record) throw new Error('Totals');
-      $('graded').textContent = fmt(graded);
-      $('records').textContent = fmt(records.length);
       // Project the same public feed as the directory onto a display-only allowlist.
       pool = records.map(({slug,source_label,record,graded,units,roi,by_sport,unit_picks,last_pick_at}) =>
         ({slug,source_label,record,graded,units,roi,by_sport,unit_picks,last_pick_at})).filter(h => /^th-\d+$/.test(h.slug) && /^\d+-\d+(-\d+)?$/.test(h.record) &&
@@ -221,14 +219,17 @@
       if (!d.sources?.length || d.sources.length !== d.platforms || !count(d.posts_captured) ||
           ['graded_picks','pending_picks','accounts_monitored'].some(k =>
             d.sources.some(s => !count(s[k])) || d.sources.reduce((n,s) => n+s[k],0) !== d[k])) throw new Error('Totals');
+      if (!['with_record','accounts_discovered','accounts_with_verified_pick'].every(k=>count(d[k]))) throw Error('Missing totals');
+      $('graded').textContent = fmt(d.graded_picks);
+      $('records').textContent = fmt(d.with_record);
       sources = d.sources;
       $('metric').disabled = false;
       $('posts').textContent = fmt(d.posts_captured);
       $('monitored').textContent = fmt(d.accounts_monitored);
-      $('coverage').textContent = fmt(d.platforms)+' platforms across '+fmt(d.communities)+' communities. Compare source activity by graded picks, monitored accounts or picks still awaiting results.';
+      $('coverage').textContent = fmt(d.accounts_discovered)+' external accounts discovered, '+fmt(d.accounts_with_verified_pick)+' with a verified pick. These are separate from TMR members. '+fmt(d.platforms)+' platforms across '+fmt(d.communities)+' communities. Compare source activity by graded picks, monitored accounts or picks still awaiting results.';
       $('activity').textContent = fmt(d.picks_captured_today)+' picks captured today · '+fmt(d.new_accounts_today)+' new accounts (Pacific time)';
 
-      $('clock').textContent = 'Last capture '+stamp(d.last_capture_at)+' · Last grade '+stamp(d.last_graded_at);
+      $('clock').textContent = 'Snapshot '+stamp(d.generated_at)+' | Last capture '+stamp(d.last_capture_at)+' · Last grade '+stamp(d.last_graded_at);
       breakdown();
     } catch {
       $('metric').disabled = true;

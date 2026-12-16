@@ -2276,6 +2276,14 @@
             var grp = g.groups[on.key];
             secs = drawerGroup(g, on.key, grp.label || on.key, grp.book, grp.items, true);
         }
+        var league = { NBA:'basketball_nba', NFL:'americanfootball_nfl', MLB:'baseball_mlb', NHL:'icehockey_nhl' }[state.sport];
+        if (league && g.away && g.home && !CONTEST_MODE && on && on.key === 'game_lines') {
+            secs += '<div style="padding:12px;display:flex;gap:12px;flex-wrap:wrap">Backtest moneyline picks ' +
+                [g.away,g.home].map(function (name) {
+                    return '<a style="text-decoration:underline;color:inherit" href="/model-builder/?from=sportsbook&amp;league='
+                        + league + '&amp;team=' + encodeURIComponent(name) + '">' + esc(name) + '</a>';
+                }).join('') + '</div>';
+        }
         var nav = cats.map(function (c) {
             var isOn = !!(on && c.key === on.key);
             return '<button type="button" role="tab" id="' + expTabId(g.id, c.key) +

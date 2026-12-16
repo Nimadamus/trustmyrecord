@@ -64,7 +64,14 @@
   try {
     window.__tmrEarly = {
       slate: early('/nav/mlb-slate', 12000),
-      bootstrap: early('/users/home-bootstrap', 6000)
+      bootstrap: early('/users/home-bootstrap', 6000).then(function (data) {
+        function stamp() {
+          var node = document.getElementById('memberSnapshot');
+          if (node && data && data.metrics && Number.isFinite(Date.parse(data.generated_at))) node.textContent = 'Public members as of '+new Date(data.generated_at).toLocaleString('en-US',{dateStyle:'short',timeStyle:'short',timeZone:'America/Los_Angeles'})+' PT';
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',stamp); else stamp();
+        return data;
+      })
     };
   } catch (e) { window.__tmrEarly = null; }
 })();
@@ -2459,11 +2466,11 @@ a.tkact-welcome:hover .tkact-mem b{color:#fff}
 
   <!-- BRIDGE (stats strip - lives INSIDE the dark hero) -->
   <div class="bridge"><!--MK:homeStats--><div class="bridge-in">
-    <div class="s"><b class="num t" id="tmrStatPicks"><i class="sk" style="width:86px"></i></b><span>Picks Tracked</span></div>
+    <div class="s"><b class="num t" id="tmrStatPicks"><i class="sk" style="width:86px"></i></b><span>Graded Picks</span></div>
     <div class="s"><b class="num" id="tmrStatCappers"><i class="sk" style="width:42px"></i></b><span>Pick Makers</span></div>
     <div class="s"><b class="num" id="tmrStatMembers"><i class="sk" style="width:42px"></i></b><span>Members</span></div>
     <div class="s"><b class="num">Free</b><span>To Start a Record</span></div>
-    <div class="cta-cell"><p>Every figure is auto-graded from final scores.</p><a class="tlink" href="/rules/">Grading rules →</a></div>
+    <div class="cta-cell"><p>Pick makers have locked a public pick.<br><small id="memberSnapshot"></small></p><a class="tlink" href="/rules/">Grading rules →</a></div>
   </div><!--/MK:homeStats--></div>
 </section>
 <script>/* CLS_HOME_20261116: the same first-screen fit home-holo.js applies (stretch the top row so the
@@ -2516,12 +2523,12 @@ if(av<nat)g.style.setProperty('--hxs',Math.max(0.74,av/nat).toFixed(3));else g.s
       <div class="cbody">
         <p>Anyone can claim they hit 70%. We check. The Watchdog tracks public handicappers across Reddit, Covers, X and the betting forums, grades every qualifying pick on the final score, and keeps the whole record, wins and losses. No deleted posts, no cherry picked screenshots.</p>
         <div class="kv" id="homeWdKv">
-          <span class="k"><b class="num g" data-hwd="accounts">&nbsp;</b><span>Tracked</span></span>
+          <span class="k"><b class="num g" data-hwd="accounts">&nbsp;</b><span>Discovered</span></span>
           <span class="k"><b class="num" data-hwd="platforms">&nbsp;</b><span>Sources</span></span>
           <span class="k"><b class="num" data-hwd="graded_picks">&nbsp;</b><span>Graded Picks</span></span>
         </div>
         <div class="grow">
-          <div class="crow"><i>&#10003;</i>Every qualifying pick graded on the final score</div>
+          <div class="crow"><i>&#10003;</i><span id="wdSnapshot">External accounts are separate from TMR members.</span></div>
           <div class="crow"><i>&#10003;</i>Full records, losses included, every pick graded</div>
           <div class="crow"><i>&#10003;</i>Pending picks before the game with TMR Pro</div>
         </div>
@@ -2533,11 +2540,13 @@ if(av<nat)g.style.setProperty('--hxs',Math.max(0.74,av/nat).toFixed(3));else g.s
             if (!d || d.accounts == null) return;
             var f = function (v) { return Number(v).toLocaleString('en-US'); };
             document.querySelectorAll('[data-hwd]').forEach(function (el) { var v = d[el.getAttribute('data-hwd')]; if (v != null) el.textContent = f(v); });
-            // Same ledger totals as the Web Watchdog header.
+            if (Number.isInteger(d.accounts_monitored) && Number.isFinite(Date.parse(d.generated_at))) {
+              document.getElementById('wdSnapshot').textContent = f(d.accounts_monitored)+' monitored outside TMR. Snapshot '+new Date(d.generated_at).toLocaleString('en-US',{dateStyle:'short',timeStyle:'short',timeZone:'America/Los_Angeles'})+' PT';
+            }
             var m = document.getElementById('tkWdMsg');
             if (!m || !Number.isInteger(d.pending_picks) || !Number.isInteger(d.accounts)) return;
             var messages = [f(d.pending_picks) + ' picks pending right now',
-                            f(d.accounts) + ' handicappers currently tracked'];
+                            f(d.accounts) + ' external accounts discovered'];
             var current = 0;
             m.textContent = messages[current];
             setInterval(function () {

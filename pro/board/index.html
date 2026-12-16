@@ -1286,7 +1286,7 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
                 </div>
                 <aside class="pxh-panel" id="pxhPanel" aria-label="Handicapper Watchdog live numbers">
                     <div class="pxh-panel-k"><span class="pxh-dot" aria-hidden="true"></span>Handicapper Watchdog &middot; live</div>
-                    <div class="pxh-stat pxh-stat-big"><strong data-pxh="accounts">&nbsp;</strong><span>handicapper accounts tracked</span></div>
+                    <div class="pxh-stat pxh-stat-big"><strong data-pxh="accounts">&nbsp;</strong><span>handicapper accounts discovered</span></div>
                     <div class="pxh-stat-row">
                         <div class="pxh-stat"><strong data-pxh="graded_picks">&nbsp;</strong><span>picks graded</span></div>
                         <div class="pxh-stat"><strong data-pxh="pending_picks">&nbsp;</strong><span>pending picks right now</span></div>
@@ -1295,7 +1295,7 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
                         <div class="pxh-stat"><strong>24/7</strong><span>monitored in the cloud</span></div>
                         <div class="pxh-stat"><strong data-pxh="platforms">&nbsp;</strong><span>sources watched</span></div>
                     </div>
-                    <p class="pxh-panel-foot">Updated <b data-pxh-ago="last_capture_at">&hellip;</b> Every number is read live from the Watchdog database.</p>
+                    <p class="pxh-panel-foot">Last capture <b data-pxh-ago="last_capture_at">&hellip;</b> Pending picks are separate from graded records.</p>
                 </aside>
             </div>
 
@@ -1447,14 +1447,14 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
                     </header>
 
                     <div class="wdx-stats" role="list">
-                        <div class="wdx-stat is-hero" role="listitem"><strong data-wdx="accounts">&nbsp;</strong><span>Tracked handicapper accounts</span><small data-wdx-sub="with_record"></small></div>
+                        <div class="wdx-stat is-hero" role="listitem"><strong data-wdx="accounts">&nbsp;</strong><span>Discovered handicapper accounts</span><small data-wdx-sub="with_record"></small></div>
                         <div class="wdx-stat" role="listitem"><strong data-wdx="platforms">&nbsp;</strong><span>Sources</span><small data-wdx-sub="communities"></small></div>
                         <div class="wdx-stat" role="listitem"><strong>24/7</strong><span>Automated monitoring</span><small>Cloud harvester, no manual entry</small></div>
                         <div class="wdx-stat" role="listitem"><strong data-wdx="graded_picks">&nbsp;</strong><span>Graded picks tracked</span><small data-wdx-sub="posts_captured"></small></div>
                     </div>
 
                     <div class="wdx-pulse" id="wdxPulse" hidden>
-                        <span>Last database update <b data-wdx-ago="last_capture_at"></b></span>
+                        <span>Last capture <b data-wdx-ago="last_capture_at"></b></span>
                         <span>Handicappers discovered today <b data-wdx="new_accounts_today"></b></span>
                         <span>New picks captured today <b data-wdx="picks_captured_today"></b></span>
                         <span>Pending picks right now <b data-wdx="pending_picks"></b></span>
@@ -1696,6 +1696,13 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
                     </div>
                 </section>
                 <section id="tmrSharpConsensus" hidden aria-label="Sharp Consensus Radar" style="display:none;padding:14px 16px;margin:0 0 16px;border-radius:12px;background:rgba(10,22,42,.86);border:1px solid rgba(84,230,255,.28);color:#dbe8fb;"></section>
+                <style>.is-pro-member #researchEvidence{display:none!important}</style>
+                <section id="researchEvidence" style="box-sizing:border-box;width:94%;max-width:1100px;margin:24px auto;padding:18px;border-radius:16px;background:#09172a;color:#e5effa;overflow-wrap:anywhere;line-height:1.55">
+      <h2 style="color:#fff;font-size:1.35rem">Inside the Watchdog record</h2>
+      <p data-status>Checking settled picks...</p>
+      <a style="color:#93ceff" href="/around-the-web/">Browse full records &rarr;</a>
+    </section>
+    <script src="/static/js/research-evidence.js?v=bc3c74860b9c"></script>
                 <div id="proBoard">
                     <div class="pro-teaser" id="proBoardTeaser">Loading today's board.</div>
                 </div>
@@ -2505,7 +2512,7 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
             /* WDB_V2_20261102: four tiles plus one freshness line (was seven loose chips). */
             var out = [], d = n.directory || {}, src = n.sources || [];
             var fmt = function (v) { return Number(v).toLocaleString('en-US'); };
-            if (d.accounts) out.push('<span class="wdb-tile"><b>' + fmt(d.accounts) + '</b><em>accounts tracked</em></span>');
+            if (d.accounts) out.push('<span class="wdb-tile"><b>' + fmt(d.accounts) + '</b><em>accounts discovered</em></span>');
             if (d.with_record) out.push('<span class="wdb-tile"><b>' + fmt(d.with_record) + '</b><em>graded handicappers</em></span>');
             if (d.graded) out.push('<span class="wdb-tile"><b>' + fmt(d.graded) + '</b><em>picks graded</em></span>');
             if (n.picks_harvested_24h != null) out.push('<span class="wdb-tile"><b>' + fmt(n.picks_harvested_24h) + '</b><em>new picks, 24h</em></span>');
@@ -2555,7 +2562,7 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
             var root = document.getElementById('watchdog');
             if (!root || !d || !d.accounts) return;
             var h = document.getElementById('wdxTitle');
-            if (h) h.innerHTML = 'Research <span class="wdx-hl">' + wdxFmt(d.accounts) + '</span> tracked handicapper accounts from across the betting web';
+            if (h) h.innerHTML = 'Research <span class="wdx-hl">' + wdxFmt(d.accounts) + '</span> handicapper accounts discovered across the betting web';
             root.querySelectorAll('[data-wdx]').forEach(function (el) {
                 var v = d[el.getAttribute('data-wdx')];
                 if (v == null) return;
@@ -2570,7 +2577,7 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
             var ago = agoText(d.last_capture_at);
             root.querySelectorAll('[data-wdx-ago]').forEach(function (el) { el.textContent = ago; });
             var up = document.getElementById('wdxUpdated');
-            if (up && ago) { up.textContent = 'updated ' + ago; document.getElementById('wdxLive').hidden = false; }
+            if (up && ago) { up.textContent = 'last capture ' + ago; document.getElementById('wdxLive').hidden = false; }
             if (ago) document.getElementById('wdxPulse').hidden = false;
             var src = (d.sources || []).slice().sort(function (a, b) { return b.accounts - a.accounts; });
             var box = document.getElementById('wdxSources');

@@ -1244,7 +1244,7 @@ function nhlEvidence(inputs) {
   // NHL_EVALUATION_20261030: NHL live numbers and the market gaps come from
   // data/nhl-evaluation.json (scripts/stamp-nhl-evaluation.js), never typed here.
   const ev = nhlEvaluation();
-  const nhlLive = ev ? `<p>Live, 2026-27: every NHL game since ${ptDate(ev.live.from + 'T12:00:00Z')} has been frozen before puck drop and graded after the final. Through ${ptDate(ev.live.to + 'T12:00:00Z')}, ${count(ev.live.games)} games, the model's Brier score was ${Number(ev.live.model_brier).toFixed(4)} against ${Number(ev.live.market_brier).toFixed(4)} for the no-vig betting market on the same games. The market has been the better forecaster so far, and these season and Cup odds come from the same ratings.</p>` : '';
+  const nhlLive = ev ? `<p>Live, 2026-27: NHL forecasts since ${ptDate(ev.live.from + 'T12:00:00Z')} have been frozen before puck drop and graded after the final. Through ${ptDate(ev.live.to + 'T12:00:00Z')}, ${count(ev.live.games)} games graded. On the ${count(ev.live.market_games)} with market prices, the model's Brier score was ${Number(ev.live.model_brier).toFixed(4)} against ${Number(ev.live.market_brier).toFixed(4)} for the no-vig betting market on the same games. Lower scores are better. These season and Cup odds come from the same ratings.</p>` : '';
   const gaps = ev ? (ev.live.team_vs_market || []).filter((t) => t.games >= 5 && Math.abs(t.model_minus_market) >= 0.05).sort((a, b) => Math.abs(b.model_minus_market) - Math.abs(a.model_minus_market)) : [];
   const teamName = (abbr) => { const t = inputs.teams.find((x) => x.espn_abbr === abbr || x.espn_abbr === ({ TBL: 'TB', NJD: 'NJ', SJS: 'SJ', LAK: 'LA', UTA: 'UTAH' })[abbr]); return t ? t.name : abbr; };
   const gapLine = (t) => `${esc(teamName(t.abbr))} ${Math.abs(t.model_minus_market * 100).toFixed(0)} points ${t.model_minus_market < 0 ? 'lower' : 'higher'} over ${t.games} games`;
@@ -1270,7 +1270,7 @@ function inputsProblem(inputs, now) {
   return null;
 }
 
-module.exports = { nextStepPanel, NAV_RESERVE, inputsProblem, MAX_INPUT_AGE_H, shellAssets, CSS, faqBlock, ptDate, pctText, count, slugOf, esc, UI_one, pickPanel, seasonState, seasonStateLine };
+module.exports = { nhlEvidence, nextStepPanel, NAV_RESERVE, inputsProblem, MAX_INPUT_AGE_H, shellAssets, CSS, faqBlock, ptDate, pctText, count, slugOf, esc, UI_one, pickPanel, seasonState, seasonStateLine };
 
 if (require.main === module) (async () => {
   const shell = shellAssets();

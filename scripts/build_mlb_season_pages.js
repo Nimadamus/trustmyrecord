@@ -69,6 +69,12 @@ const ENTRY_CONTROLS = ['ss-actions', 'ss-auth-cta'];
 function entriesOpenOn(page) { return !!ENTRIES_OPEN_SEASON && page === 'mlb-season-simulator'; }
 const KICKER_RE = /(<span class="ss-kicker">)[\s\S]*?(<\/span>)/;
 function kicker(html, state, page) {
+  if (page === 'mlb-season-simulator') {
+    const year = ENTRIES_OPEN_SEASON || state.season;
+    html = html.replace(/MLB Season Simulator \d{4}/g, 'MLB Season Simulator ' + year)
+      .replace(/\d{4} entries are open/g, year + ' entries are open')
+      .replace(/data-season-label>\d{4}/g, 'data-season-label>' + year);
+  }
   if (!SS.isComplete(state) || page !== 'mlb-season-simulator') return html;
   const inner = ENTRIES_OPEN_SEASON
     ? `<i class="fas fa-unlock"></i> ${ENTRIES_OPEN_SEASON} Season &middot; Entries open`

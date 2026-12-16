@@ -21,11 +21,17 @@ function node(tag) {
   return n;
 }
 const head = node('head');
-const document = { createElement: node, head, getElementById: () => null, addEventListener: () => {} };
-const window = { document };
+const document = { createTextNode: text => ({textContent:text}), createElement: node, head, getElementById: () => null, addEventListener: () => {} };
+const window = { document, location:{pathname:'/nba-simulator/',search:''} };
 const ctx = vm.createContext({ window, document, isFinite, Math, Number, String, Date, parseFloat });
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../static/js/tmr-sim-bettor.js'), 'utf8'), ctx);
 const B = window.TMRSimBettor;
+// 45% win, 30% loss, 25% push at even money: +15% per unit initially risked.
+assert.ok(Math.abs(B.evSummary(.6,100,.25).evPct - 15) < 1e-8);
+assert.ok(Math.abs(B.evSummary(.6,100,0).evPct - 20) < 1e-8);
+assert.equal(B.evSummary(.55,-110,.2).qKelly,B.evSummary(.55,-110,0).qKelly);
+assert.equal(B.evSummary(.55,-110,1),null);
+assert.equal(B.evSummary(.55,99,.2),null);
 assert.ok(typeof B.mountNfl === 'function', 'NFL mount exported');
 assert.ok(B && B.build, 'module exposes build');
 const S = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/sim-bettor-sample.json'), 'utf8'));

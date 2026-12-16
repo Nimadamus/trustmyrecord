@@ -3,11 +3,10 @@
   'use strict';
 
   var API = (window.TMR_API_BASE || window.API_BASE_URL || 'https://api.trustmyrecord.com').replace(/\/$/, '');
-  var SEASON = 2026;
-  /* SEASON_LOCK_CUTOFF_20261005: entries close at first pitch of the final day
-     of the regular season (2026-09-27, 10:05 AM PT). The server enforces it; the
-     page reads the server's window from /teams and falls back to this date. */
-  var CLOSES_AT = '2026-09-27T17:05:00Z';
+  var label = document.querySelector('[data-season-label]');
+  var SEASON = Number(label && label.textContent);
+  var CLOSES_AT = null;
+
   /* The baked page follows the last known open window. Closed is set only when
      /teams says this season's window is closed, so a date guess cannot paint
      "entries closed" beside "entries open". */
@@ -251,8 +250,9 @@
   }
 
   function closedNote() {
+    if (!CLOSES_AT) return 'The ' + SEASON + ' entry window is closed.';
     var when = new Date(CLOSES_AT).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT';
-    return 'The ' + SEASON + ' entry window closed at first pitch on the final day of the regular season, ' + esc(when) + '.';
+    return 'The ' + SEASON + ' entry window closed on ' + esc(when) + '.';
   }
   function rememberOpenClaims() {
     document.querySelectorAll('[data-entry-claim="open"]').forEach(function (n) {
@@ -261,7 +261,7 @@
   }
   function restoreOpenClaims() {
     document.querySelectorAll('[data-entry-open-text]').forEach(function (n) {
-      n.textContent = n.getAttribute('data-entry-open-text');
+      n.textContent = n.getAttribute('data-entry-open-text').replace(/\d{4} entries are open until first pitch of the season/g, SEASON + ' entries are open' + (CLOSES_AT ? ' until ' + new Date(CLOSES_AT).toLocaleString('en-US',{timeZone:'America/Los_Angeles',dateStyle:'medium',timeStyle:'short'}) + ' PT' : ''));
       n.setAttribute('data-entry-claim', 'open');
     });
   }
@@ -342,7 +342,7 @@
     var t = TEAM_BY_ABBR[abbr] || {};
     var modal = el('ss-roster-modal');
     el('ss-roster-title').textContent = (t.name || abbr) + ' Roster';
-    el('ss-roster-sub').innerHTML = esc((t.ballpark || '') + (t.city ? ' (' + t.city + ')' : '')) + ' &middot; Mgr: ' + esc(t.manager || '') + ' &middot; <span class="ss-muted">Live active roster, 2026</span>';
+    el('ss-roster-sub').innerHTML = esc((t.ballpark || '') + (t.city ? ' (' + t.city + ')' : '')) + ' &middot; Mgr: ' + esc(t.manager || '') + ' &middot; <span class="ss-muted">Live active roster</span>';
     el('ss-roster-body').innerHTML = '<p class="ss-muted" style="padding:24px;text-align:center;"><i class="fas fa-spinner fa-spin"></i> Loading live roster...</p>';
     modal.style.display = 'flex';
     fetch('https://statsapi.mlb.com/api/v1/teams/' + encodeURIComponent(mlbId) + '/roster?rosterType=active&season=' + SEASON)
@@ -505,20 +505,16 @@
         TEAMS = d.teams; DIVISIONS = d.divisions || [];
         TEAM_BY_ABBR = {}; TEAMS.forEach(function (t) { TEAM_BY_ABBR[t.abbr] = t; });
         var pw = d.prediction_window;
-        /* SEASON_2027_ENTRIES_20261105: the server names the season open for entries. The
-           page only moves forward, and only for an open window, so it stays on the final
-           2026 board until the backend announces 2027. */
-        var windowKnown = false;
-        if (pw && pw.open && pw.season_year > SEASON) {
-          SEASON = pw.season_year;
-          document.querySelectorAll('[data-season-label]').forEach(function (n) { n.textContent = String(SEASON); });
+        var year = Number(pw && pw.season_year);
+        var windowKnown = Number.isInteger(year) && year >= 2000 && year < 2100 && typeof pw.open === 'boolean';
+        if (windowKnown) {
+          SEASON = year;
+          closed = !pw.open;
+          CLOSES_AT = Number.isFinite(Date.parse(pw.closes_at)) ? pw.closes_at : null;
+          document.title = document.title.replace(/MLB Season Simulator \d{4}/, 'MLB Season Simulator ' + year);
+          document.querySelectorAll('[data-season-label]').forEach(function (n) { n.textContent = String(year); });
           var kick0 = document.querySelector('.ss-kicker');
-          if (kick0) kick0.innerHTML = '<i class="fas fa-unlock"></i> ' + SEASON + ' Season &middot; Entries open';
-        }
-        if (pw && Number(pw.season_year) === Number(SEASON) && typeof pw.open === 'boolean') {
-          windowKnown = true;
-          if (pw.closes_at) CLOSES_AT = pw.closes_at;
-          closed = pw.open === false;
+          if (kick0) kick0.innerHTML = closed ? year + ' Season &middot; Entries closed' : '<i class="fas fa-unlock"></i> ' + year + ' Season &middot; Entries open';
         }
         if (!windowKnown) {
           closed = false;

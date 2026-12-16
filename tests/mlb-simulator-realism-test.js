@@ -36,7 +36,15 @@ if (SHARD >= SHARDS) {
 
 const root = path.resolve(__dirname, '..');
 const scriptPath = path.join(root, 'static', 'js', 'mlb-simulator.js');
-const script = fs.readFileSync(scriptPath, 'utf8');
+const distribution = process.env.TMR_MLB_DISTRIBUTION === '1';
+let script = fs.readFileSync(scriptPath, 'utf8');
+// Capture the exact inputs at the boundary of the production box engine.
+// Reuse each expensive forecast for 20 draws, keeping the matchup as a cluster.
+if (distribution) {
+  const call = 'var boxScore = buildBoxScore(';
+  assert.equal(script.split(call).length, 2);
+  script = script.replace(call, 'var boxScore = window.captureBox(buildBoxScore, ');
+}
 
 const elementIds = [
   'awayTeamSelect','homeTeamSelect','awayPoolSelect','homePoolSelect','runSimulationButton','refreshTeamsButton',
@@ -95,28 +103,28 @@ function createSimulator() {
     CONFIG: { api: { baseUrl: 'https://api.trustmyrecord.com/api' } },
   };
   context.window.document = context.document;
-  /**
-   * RELEASE_CANDIDATE_FLAGS_20260827: the suite must exercise the build that is
-   * actually going out, not the shipped defaults. TMR_MLB_RC=1 turns on exactly
-   * what the release candidate turns on and nothing else -- the batted-ball
-   * table from the season before the one being played, the workload and bullpen
-   * layers, and the frozen residual starter weight. Without it the suite runs
-   * the current production engine, which is what the historical baselines were
-   * measured against.
-   */
-  if (process.env.TMR_MLB_RC) {
-    context.window.TMR_MLB_WORKLOAD_V2 = true;
-    context.window.TMR_MLB_STARTER_RESIDUAL = 0.08;
-    // 2026-11-02: with no explicit path, use the exact batted-ball table the live
-    // page fetches (mlb-simulator/index.html), so TMR_MLB_RC=1 alone measures
-    // what visitors run.
-    let bb = process.env.TMR_MLB_BB_TABLE_PATH;
-    if (!bb) {
-      const pageHtml = fs.readFileSync(path.join(root, 'mlb-simulator', 'index.html'), 'utf8');
-      const m = pageHtml.match(/fetch\('\/(static\/data\/mlb-battedball-[^']+\.json)'/);
-      if (m) bb = path.join(root, m[1]);
-    }
-    if (bb && fs.existsSync(bb)) context.window.TMR_MLB_BB_TABLE = JSON.parse(fs.readFileSync(bb, 'utf8'));
+  if (distribution) context.window.captureBox = (engine, ...args) => {
+    context.window.TMRMlbSimulator.redraw = seed => {
+      const next = args.slice();
+      next[8] = seed;
+      return engine(...next);
+    };
+    return engine(...args);
+  };
+  // Mirror the shipped page. Keep the old no-settings case explicitly selectable
+  // to reproduce pre-Phase 11 diagnostics, never as a proxy for production.
+  if (process.env.TMR_MLB_LEGACY_FIXTURE !== '1') {
+    const page = fs.readFileSync(path.join(root, 'mlb-simulator', 'index.html'), 'utf8');
+    const workload = page.match(/window\.TMR_MLB_WORKLOAD_V2\s*=\s*(true|false);/);
+    const residual = page.match(/window\.TMR_MLB_STARTER_RESIDUAL\s*=\s*([\d.]+);/);
+    const table = page.match(/fetch\('\/(static\/data\/mlb-battedball-[^']+\.json)'/);
+    assert(workload && residual && table, 'MLB page settings unavailable');
+    context.window.TMR_MLB_WORKLOAD_V2 = workload[1] === 'true';
+    context.window.TMR_MLB_STARTER_RESIDUAL = Number(residual[1]);
+    const bb = process.env.TMR_MLB_BB_TABLE_PATH || path.join(root,table[1]);
+    context.window.TMR_MLB_BB_TABLE = JSON.parse(fs.readFileSync(bb,'utf8'));
+    assert(context.window.TMR_MLB_BB_TABLE.batters, 'missing MLB batter data');
+    console.log('MLB settings',workload[1],residual[1],path.basename(bb));
   }
   // SPEED_20261102: same script, same context, same Math.random. Inside a vm
   // context every bare global (Math, window, Object ...) is resolved through the
@@ -125,6 +133,17 @@ function createSimulator() {
   // the context to function locals first makes those lookups ordinary variable
   // reads. Names absent from the context are not declared, so a bare reference
   // to one still throws exactly as before. Nothing the engine computes changes.
+  // Optional repeatable random stream for local diagnostics. Default gates are unchanged.
+  if (process.env.TMR_MLB_TEST_SEED) {
+    const seed = Number(process.env.TMR_MLB_TEST_SEED);
+    assert(Number.isSafeInteger(seed) && seed > 0 && seed <= 0xffffffff, 'invalid simulation test seed');
+    let state = (seed + SHARD) >>> 0 || 1;
+    context.Math = Object.create(Math);
+    context.Math.random = () => {
+      state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+      return (state >>> 0) / 4294967296;
+    };
+  }
   vm.createContext(context);
   const GLOBAL_NAMES = ['window', 'document', 'console', 'Math', 'Number', 'Date', 'Promise', 'Blob',
     'navigator', 'fetch', 'CONFIG', 'Object', 'Array', 'JSON', 'String', 'Boolean', 'parseInt',
@@ -400,7 +419,7 @@ const historicalWeak = historicalStrong.slice().reverse();
 
 // The historical coverage cases are per-club assertions, not samples, so they
 // run once rather than once per shard.
-if (SHARDS === 1 || SHARD === 0) historical.forEach((team, index) => {
+if (!distribution && (SHARDS === 1 || SHARD === 0)) historical.forEach((team, index) => {
   const opponent = historical[(index + 1) % historical.length];
   const { result, label } = runCase(simulator, 'historical', team, opponent, index, index + 1, 'coverage-' + index);
   const group = result.boxScore.players.away;
@@ -468,6 +487,16 @@ let expectedHomeRunTotal = 0;
 let expectedAwayRunTotal = 0;
 const extremeKeys = new Set();
 
+// Show sampling variation separately for each fixture mix. This does not establish
+// forecast accuracy on real games or alter any release threshold.
+const distributionFile = path.join(__dirname,'..','artifacts','mlb-distribution-'+SHARD+'.jsonl');
+if (distribution) {
+  assert(SHARDS === 4 && totalSimulations === 1200 && process.env.TMR_MLB_TEST_SEED === '6112026'
+    && process.env.TMR_MLB_LEGACY_FIXTURE !== '1', 'Use the fixed distribution protocol');
+  fs.mkdirSync(path.dirname(distributionFile),{recursive:true});
+  fs.writeFileSync(distributionFile,'',{flag:'wx'});
+}
+const samples = {};
 let ranInThisShard = 0;
 for (let i = 0; i < totalSimulations; i += 1) {
   if (SHARDS > 1 && (i % SHARDS) !== SHARD) continue;
@@ -490,7 +519,30 @@ for (let i = 0; i < totalSimulations; i += 1) {
     home = pattern === 8 ? pickTeam(historicalStrong, i + 1) : (pattern === 9 ? pickTeam(historicalWeak, i + 1) : pickTeam(historical, i * 3 + 2));
   }
   if (away.id === home.id) home = pickTeam(all.filter((team) => team.id !== away.id), i + 1);
-  const { result, label } = runCase(simulator, mode, away, home, i, i * 2 + 1, i);
+  let ap = i, hp = i * 2 + 1;
+  if (distribution && i >= totalSimulations / 2) {
+    // Separate modern control. Avoid coupling team IDs and starter slots to i % 12.
+    mode = 'balanced';
+    const j = i - totalSimulations / 2;
+    away = pickTeam(current,j);
+    home = pickTeam(current,j + 1 + (Math.floor(j/current.length) * 13) % (current.length-1));
+    ap = (j * 73 + Math.floor(j/current.length)) % 1009;
+    hp = (j * 257 + Math.floor(j/current.length)) % 1013;
+  }
+  const { result, label } = runCase(simulator, mode, away, home, ap, hp, i);
+  if (distribution) {
+    assert.deepStrictEqual(validateResult(result,label), []);
+    const scores = [];
+    for (let k=0;k<20;k++) {
+      const box = k ? simulator.redraw([process.env.TMR_MLB_TEST_SEED,i,k].join('|')) : result.boxScore;
+      const a = box.away.runs, h = box.home.runs;
+      assert([a,h].every(x=>Number.isSafeInteger(x) && x>=0) && a!==h);
+      scores.push([a,h]);
+    }
+    fs.appendFileSync(distributionFile,JSON.stringify({i,mode,away:away.id,home:home.id,
+      p:result.homeWin,expected:result.awayRuns+result.homeRuns,scores})+'\n');
+    continue;
+  }
   summary.modeCounts[mode] += 1;
   const invalid = validateResult(result, label);
   if (invalid.length) {
@@ -500,6 +552,11 @@ for (let i = 0; i < totalSimulations; i += 1) {
   const awayScore = result.boxScore.away.runs;
   const homeScore = result.boxScore.home.runs;
   const combined = awayScore + homeScore;
+  const bucket = samples[mode] ||= {n:0, sum:0, squares:0, expected:0};
+  bucket.n++;
+  bucket.sum += awayScore;
+  bucket.squares += awayScore ** 2;
+  bucket.expected += Number(result.awayRuns);
   expectedAwayRunTotal += Number(result.awayRuns);
   expectedHomeRunTotal += Number(result.homeRuns);
   awayRunTotal += awayScore;
@@ -525,6 +582,11 @@ for (let i = 0; i < totalSimulations; i += 1) {
   }
 }
 
+if (distribution) {
+  assert.equal(ranInThisShard,300);
+  console.log('Distribution draws collected. Run tests/mlb-distribution.py after all four shards to evaluate.');
+  process.exit(0);
+}
 if (SHARDS > 1) {
   // Raw totals only. Averages and rates are computed by the aggregator over the
   // full twelve thousand, so a shard never divides by its own partial count.
@@ -563,6 +625,13 @@ if (SHARDS > 1) {
   process.exit(0);
 }
 
+console.log('Relief outings',reliefAppearances,'five or more hits',reliefFiveHit,'invalidOutputs',summary.invalidOutputs);
+for (const [mode, row] of Object.entries(samples)) {
+  const n = row.n, mean = row.sum/n;
+  const se = n > 1 ? Math.sqrt(Math.max(0,row.squares - row.sum ** 2 / n)/(n-1)/n) : null;
+  console.log('Away scoring',mode,'n',n,'mean',mean.toFixed(3),'expected',(row.expected/n).toFixed(3),
+    'sample standard error', se == null ? 'unavailable' : se.toFixed(3));
+}
 summary.averageHomeRunsScored = Number((homeRunTotal / totalSimulations).toFixed(2));
 summary.averageAwayRunsScored = Number((awayRunTotal / totalSimulations).toFixed(2));
 summary.averageTotalRunsScored = Number((summary.averageHomeRunsScored + summary.averageAwayRunsScored).toFixed(2));
@@ -658,6 +727,7 @@ assert(summary.averageExpectedTotalRuns >= 8.0 && summary.averageExpectedTotalRu
 //   2024       7.61%       1.15%
 //   2025       8.59%       1.89%
 // A realistic engine failed them by construction. Bounds now bracket the record.
+console.log('High totals 16+ and 21+ (%)', summary.percentageGamesAbove15TotalRuns, summary.percentageGamesAbove20TotalRuns);
 assert(summary.percentageGamesAbove15TotalRuns >= 5 && summary.percentageGamesAbove15TotalRuns <= 11, 'high-total game rate stays in the real 2023-2025 range');
 assert(summary.percentageGamesAbove20TotalRuns <= 2.5, '21+ run games stay as rare as real ones');
 

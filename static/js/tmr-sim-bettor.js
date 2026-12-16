@@ -35,11 +35,19 @@
   // Exact split of a curve [[x, share], ...] around a line.
   function split(curve, at) {
     var o = { above: 0, at: 0, below: 0 };
-    (curve || []).forEach(function (q) {
-      if (Math.abs(q[0] - at) < 0.05) o.at += q[1];
+    if (!Array.isArray(curve) || !curve.every(function(q) {
+      return Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1]) && q[1] >= 0;
+    })) return o;
+    curve.forEach(function (q) {
+      if (Math.abs(q[0] - at) < 1e-8) o.at += q[1];
       else if (q[0] > at) o.above += q[1];
       else o.below += q[1];
     });
+    // Curves are serialized with rounded shares. Normalize all three outcomes together.
+    var mass = o.above + o.at + o.below;
+    if (mass > 0 && Number.isFinite(mass)) {
+      o.above /= mass; o.at /= mass; o.below /= mass;
+    }
     return o;
   }
 
@@ -123,6 +131,22 @@
     return c;
   }
 
+  function amToDec(o) {
+    if (!isFinite(o) || (o > -100 && o < 100) || o === 0) return null;
+    return o > 0 ? (1 + o / 100) : (1 + 100 / Math.abs(o));
+  }
+  function evSummary(p, bookOdds, pushProb) {
+    var dec = amToDec(bookOdds);
+    if (p == null || !isFinite(p) || p <= 0 || p >= 1 || !dec || !Number.isFinite(pushProb) || pushProb < 0 || pushProb >= 1) return null;
+    var be = 1 / dec;
+    var bNet = dec - 1;
+    // A push returns the stake. Kelly uses conditional odds, EV uses all trials.
+    var ev = (1 - pushProb) * (p * bNet - (1 - p));
+    var fullKelly = (p * bNet - (1 - p)) / bNet;
+    var qKellyUnits = fullKelly > 0 ? Math.min(3.0, Math.round(fullKelly * 0.25 * 1000) / 10) : 0;
+    return { be: be, evPct: ev * 100, qKelly: qKellyUnits };
+  }
+
   function build(d) {
     var p = d && d.projection; var b = p && p.betting;
     if (!b || !b.moneyline) return null;
@@ -185,21 +209,6 @@
     if (pushes.length) box.appendChild(el('p', 'tb-note', 'Pushes are left out of the percentages above (' + pushes.join(', ') + ').'));
 
     // PHASE4_20261215: Alternate lines + Live EV & Quarter-Kelly calculator from the exact simulated distribution.
-    function amToDec(o) {
-      if (!isFinite(o) || (o > -100 && o < 100) || o === 0) return null;
-      return o > 0 ? (1 + o / 100) : (1 + 100 / Math.abs(o));
-    }
-    function evSummary(p, bookOdds) {
-      var dec = amToDec(bookOdds);
-      if (p == null || !isFinite(p) || p <= 0 || p >= 1 || !dec) return null;
-      var be = 1 / dec;
-      var bNet = dec - 1;
-      var ev = p * bNet - (1 - p);
-      var fullKelly = (p * bNet - (1 - p)) / bNet;
-      var qKellyUnits = fullKelly > 0 ? Math.min(3.0, Math.round(fullKelly * 0.25 * 1000) / 10) : 0;
-      return { be: be, evPct: ev * 100, qKelly: qKellyUnits };
-    }
-
     var alt = el('div', 'tb-alt');
     alt.appendChild(el('h4', '', 'Price any line & check EV / Quarter-Kelly'));
     var form = el('form');
@@ -265,12 +274,13 @@
     var out = el('div', 'tb-out'); alt.appendChild(out);
     function renderEvRow(prefix, p, pushProb, bookOdds) {
       var row = el('div', '');
-      row.appendChild(document.createTextNode(prefix + ': ' + pct(p) + ' (fair ' + am(fairAmerican(p)) + ')' + (pushProb > 0.0005 ? ', push ' + pct(pushProb) : '')));
-      var m = evSummary(p, bookOdds);
+      if (p == null) { row.textContent = prefix + ' · No decided outcomes'; return row; }
+      row.appendChild(document.createTextNode(prefix + ': ' + pct(p) + ' (fair ' + am(fairAmerican(p)) + ')' + (pushProb > 0.0005 ? ' of decisions, push ' + pct(pushProb) : '')));
+      var m = evSummary(p, bookOdds, pushProb);
       if (m) {
         row.appendChild(document.createTextNode(' \u00b7 at ' + am(bookOdds) + ' (BE ' + pct(m.be) + '): '));
-        row.appendChild(el('span', m.evPct > 0.25 ? 'tb-ev-pos' : 'tb-ev-neg', (m.evPct >= 0 ? '+' : '') + m.evPct.toFixed(1) + '% EV'));
-        row.appendChild(el('span', 'tb-kelly' + (m.qKelly > 0 ? '' : ' pass'), m.qKelly > 0 ? ('\u00bc-Kelly: ' + m.qKelly.toFixed(2) + 'u') : 'Pass'));
+        row.appendChild(el('span', m.evPct > 0 ? 'tb-ev-pos' : 'tb-ev-neg', (m.evPct >= 0 ? '+' : '') + m.evPct.toFixed(1) + '% EV'));
+        row.appendChild(el('span', 'tb-kelly' + (m.qKelly > 0 ? '' : ' pass'), m.qKelly > 0 ? ('\u00bc-Kelly: ' + m.qKelly.toFixed(2) + '% of bankroll (3% cap)') : 'Pass'));
       }
       return row;
     }
@@ -279,14 +289,14 @@
       var bo = parseFloat(odIn.value);
       var sv = parseFloat(spIn.value);
       if (isFinite(sv) && b.curves && b.curves.margin) {
-        var x = split(b.curves.margin, -sv); var dec = 1 - x.at;
+        var x = split(b.curves.margin, -sv); var dec = x.above + x.below;
         var hp = dec > 0 ? x.above / dec : null;
         out.appendChild(renderEvRow(H + ' ' + line(sv), hp, x.at, bo));
         if (hp != null) out.appendChild(renderEvRow(A + ' ' + line(-sv), 1 - hp, x.at, bo));
       }
       var tv = parseFloat(ttIn.value);
       if (isFinite(tv) && b.curves && b.curves.total) {
-        var y = split(b.curves.total, tv); var dt = 1 - y.at;
+        var y = split(b.curves.total, tv); var dt = y.above + y.below;
         var op = dt > 0 ? y.above / dt : null;
         out.appendChild(renderEvRow('Over ' + tv, op, y.at, bo));
         if (op != null) out.appendChild(renderEvRow('Under ' + tv, 1 - op, y.at, bo));
@@ -663,6 +673,6 @@
     }());
     return true;
   }
-  global.TMRSimBettor = { build: build, mount: mount, mountNfl: mountNfl, split: split, fairAmerican: fairAmerican, propRows: propRows, propsSection: propsSection, overOf: overOf, boardTable: boardTable };
+  global.TMRSimBettor = { build: build, evSummary: evSummary, mount: mount, mountNfl: mountNfl, split: split, fairAmerican: fairAmerican, propRows: propRows, propsSection: propsSection, overOf: overOf, boardTable: boardTable };
   if (!hook()) document.addEventListener('DOMContentLoaded', hook);
 }());

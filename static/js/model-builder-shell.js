@@ -629,6 +629,32 @@
       }).join('') + '</tbody></table></div></details>';
   }
 
+  // End-of-day equity, including an initial zero. Intraday losses are not observable.
+  function dailyRisk(series) {
+    if (!Array.isArray(series) || series.length < 2) return null;
+    var prior = 0, peak = 0, drawdown = 0, best = -Infinity, worst = Infinity, last = '';
+    for (var point of series) {
+      if (!point) return null;
+      var date = String(point.date || '').slice(0,10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date <= last || point.cumulative_units == null ||
+          !Number.isFinite(Number(point.cumulative_units))) return null;
+      var total = Number(point.cumulative_units), change = total - prior;
+      // Each cumulative value is rounded separately by the API. Use its direct
+      // day result when available, allowing up to one cent of rounding drift.
+      if (point.day_units != null) {
+        var daily = Number(point.day_units);
+        if (!Number.isFinite(daily) || Math.abs(change - daily) > 0.010001) return null;
+        change = daily;
+      }
+      best = Math.max(best,change);
+      worst = Math.min(worst,change);
+      peak = Math.max(peak,total);
+      drawdown = Math.max(drawdown,peak-total);
+      prior = total; last = date;
+    }
+    return { drawdown:drawdown, worst:worst, withoutBest:prior-best };
+  }
+
   function renderResults(res) {
     if (!res || res.ok === false) {
       el('resultFreshness').textContent = '';
@@ -649,13 +675,13 @@
     var hero = '<div class="kpi-hero">'
       + kpiTile('Record', m.record, m.sample_size + ' graded picks')
       + kpiTile('ROI', m.roi == null ? '-' : m.roi.toFixed(2) + '%', roiSub(m), signClass(m.roi))
-      + kpiTile('Net units', fmtUnits(m.net_units), 'on ' + m.staked_units + 'u staked', signClass(m.net_units))
+      + kpiTile('Net units', fmtUnits(m.net_units), m.staked_units == null ? 'Stake unavailable' : 'on ' + m.staked_units + 'u staked', signClass(m.net_units))
       + '</div>';
     var tiles = [
       metricTile('Win rate', fmtPct(m.win_rate), m.wins + 'W / ' + m.losses + 'L' + (m.pushes ? ' / ' + m.pushes + 'P' : '')),
       metricTile('Avg odds', fmtOdds(m.avg_odds), 'American'),
       metricTile('Sample', String(m.sample_size), 'matching picks'),
-      metricTile('Avg CLV', m.clv.available ? ((m.clv.avg_clv > 0 ? '+' : '') + m.clv.avg_clv) : 'n/a', m.clv.available ? m.clv.coverage_pct + '% coverage' : 'not available', signClass(m.clv.avg_clv))
+      metricTile('Avg CLV', m.clv && m.clv.available ? ((m.clv.avg_clv > 0 ? '+' : '') + m.clv.avg_clv) : 'n/a', m.clv && m.clv.available ? m.clv.coverage_pct + '% coverage' : 'not available', signClass(m.clv && m.clv.avg_clv))
     ].join('');
 
     var c = res.comparisons || {};
@@ -727,7 +753,7 @@
         var outsideRc = rc && rc.roi_high != null && Number(m.roi) > Number(rc.roi_high);
         var sigLabel = m.sample_size < 30 ? 'Too few picks to judge (n=' + m.sample_size + ')'
           : (pVal < 0.05 && Number(m.roi) > 0 ? 'Above 0% on single test \u2014 not proof of edge'
-          : (outsideRc ? 'Above sport baseline, crosses 0% ROI' : 'Consistent with random variance'));
+          : (m.roi_high < 0 ? 'Estimated range is below zero' : (outsideRc ? 'Above chance range. ROI uncertainty remains.' : 'Range includes zero')));
         var sigColor = (m.sample_size >= 30 && pVal < 0.05 && Number(m.roi) > 0) ? '#f5c542' : '#cbd5e1';
         cards.push('<div style="flex:1 1 180px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.18);">'
           + '<div style="font:700 10.5px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">ROI Chance Check (Varying Odds)</div>'
@@ -736,6 +762,15 @@
         copyTextLines.push('ROI chance check (varying-odds SE, vs 0% ROI): ' + pTxt + ' (' + sigLabel + ')');
       }
       var series = Array.isArray(res.units_series) ? res.units_series : [];
+      var risk = dailyRisk(series);
+      if (risk) {
+        var riskText = 'Max drawdown ' + fmtUnits(-risk.drawdown) + ' · Worst day ' + fmtUnits(risk.worst)
+          + ' · Net without the best day ' + fmtUnits(risk.withoutBest);
+        cards.push('<div style="flex:1 1 100%;padding:12px;border:1px solid rgba(148,163,184,.3);border-radius:10px">'
+          + '<strong>Daily downside · ' + series.length + ' active days</strong><p>' + riskText + '</p>'
+          + '<small>Measured at day end from a starting balance of zero. Intraday losses can be larger.</small></div>');
+        copyTextLines.push('Daily downside: ' + riskText);
+      }
       if (series.length >= 6) {
         var mid = Math.floor(series.length / 2);
         var earlyU = Number(series[mid - 1].cumulative_units) || 0;
@@ -2195,6 +2230,25 @@
     loadModels();
     loadPublicTracked();
     await importResearch();
+    var params = new URLSearchParams(location.search);
+    if (params.get('from') === 'sportsbook') {
+      var league = params.get('league');
+      var team = (params.get('team') || '').trim();
+      var option = Array.from(el('modelSport').options).find(function (o) { return !o.disabled && o.value === league; });
+      if (option && team && team.length <= 60 && !/[%_<>\x00-\x1f]/.test(team)) {
+        mode(true);
+        el('modelSport').value = league;
+        renderMarketChips();
+        if (eligible().some(function (c) { return c.value === 'h2h'; })) {
+          chooseMarket('h2h');
+          el('selectionContains').value = team;
+          var panel = el('selectionContains').closest('details');
+          if (panel) panel.open = true;
+          updateStudio(); refreshSuggestedName();
+          setMessage('Sportsbook import: review the team text and moneyline filters before testing.', 'ok');
+        } else setMessage('Moneyline history unavailable for this league. Choose a market to continue.', 'error');
+      } else setMessage('Could not import this matchup. Choose a league and team manually.', 'error');
+    }
   }
 
   window.TMRModelBuilder = { init: init, runBacktest: runBacktest };
