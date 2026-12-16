@@ -67,9 +67,12 @@ let runtime = null;
 try { runtime = m && vm.runInNewContext('(' + m[1] + ')'); } catch (e) { runtime = null; }
 ok('4. the runtime gate reads the policy price', runtime && runtime.extraRunCostTmr === P.POLICY.extraRunCostTmr);
 ok('4. the gate meter uses the policy price', /var METER_COST = SIM_RUN_POLICY\.extraRunCostTmr/.test(gate));
-const beCandidates = [path.join(ROOT, '..', 'trustmyrecord-backend', 'services', 'tmrCoin.js'),
+const beCandidates = process.env.TMR_BACKEND_ROOT
+    ? [path.resolve(process.env.TMR_BACKEND_ROOT, 'services', 'tmrCoin.js')]
+    : [path.join(ROOT, '..', 'trustmyrecord-backend', 'services', 'tmrCoin.js'),
     path.join(ROOT, '..', 'be-gate', 'services', 'tmrCoin.js')];
 const be = beCandidates.find((p) => fs.existsSync(p));
+if (process.env.TMR_BACKEND_ROOT && !be) throw new Error('Missing backend services/tmrCoin.js');
 if (be) {
     const bm = fs.readFileSync(be, 'utf8').match(/const SIMULATOR_RUN_COST = (\d+);/);
     ok('4. the backend price equals the policy price', bm && Number(bm[1]) === P.POLICY.extraRunCostTmr, bm && bm[1]);

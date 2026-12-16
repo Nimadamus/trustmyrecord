@@ -44,7 +44,7 @@ function slug(v) {
     .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 function decode(v) {
-  return String(v || '').replace(/&amp;/g, '&').replace(/&#39;/g, "'")
+  return String(v || '').replace(/&amp;/g, '&').replace(/&#(?:39|x27);/gi, "'")
     .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 }
 
@@ -192,7 +192,7 @@ for (const dir of dirs) {
       bad(dir + ': the card says ' + JSON.stringify(name) +
           ' and the mark is ' + base);
     }
-    if (decode(alt).toLowerCase() !== (name + ' logo').toLowerCase() &&
+    if (!(club && flat(altName) === flat(city) && flat(altName) === flat(club.display)) && decode(alt).toLowerCase() !== (name + ' logo').toLowerCase() &&
         decode(alt).toLowerCase().indexOf(slug(nick).replace(/-/g, ' ')) === -1) {
       bad(dir + ' / ' + name + ': alt text is ' + JSON.stringify(alt));
     }

@@ -171,7 +171,7 @@ for (const page of SIM_PAGES) {
     ok('NBA/NHL adapter loads after tmr-sim-core and before the app',
         ['nba', 'nhl'].every(sp => {
             const html = read(sp + '-simulator/index.html');
-            const core = html.search(/tmr-sim-core\.[0-9a-f]+\.js/), ad = html.indexOf('sim-run-gate.js'), app = html.indexOf(sp + '-simulator-app.js');
+            const core = html.search(/tmr-sim-core(?:\.[0-9a-f]+\.js|\.js\?v=[0-9a-f]+)/), ad = html.indexOf('sim-run-gate.js'), app = html.indexOf(sp + '-simulator-app.js');
             return core > -1 && core < ad && ad < app;
         }));
     ok('adapter meters a new draw and lets a same-seed re-run through', /opts && opts\.seed/.test(adapter) && /authorizeRun\(/.test(adapter));

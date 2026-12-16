@@ -326,7 +326,10 @@ async function verifyModelBuilder(page) {
       .test(document.getElementById('resultsBody').textContent),
     null, { timeout: 45000 });
   const comparison = page.locator('#resultsBody .compare-fold > summary');
-  if (await comparison.count()) await comparison.click();
+  // Large samples open automatically. Closing the fold makes innerText empty.
+  if (await comparison.count() && !await comparison.evaluate(summary => summary.parentElement.open)) {
+    await comparison.click();
+  }
   const results = await page.locator('#resultsBody').innerText();
   if (!RESOLVED.test(results)) throw new Error('Model Builder never resolved its backtest.');
 

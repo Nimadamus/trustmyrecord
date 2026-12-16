@@ -560,6 +560,13 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
                     var intent = null;
                     try { intent = JSON.parse(localStorage.getItem('tmr_pro_intent') || 'null'); } catch (e) { }
                     var planParam = sp.get('plan') || (intent && intent.plan) || '';
+                    var resumeSim = safeRet && new URL(safeRet, location.origin).searchParams.get('simResume') === '1';
+                    if (resumeSim) {
+                        document.getElementById('regHeading').textContent = 'Continue your simulation';
+                        document.getElementById('regSub').textContent = 'Create a free account to return to your matchup. No payment details needed.';
+                        document.getElementById('submitBtn').textContent = 'Create free account and return';
+                        return;
+                    }
                     var isProFlow = /^\/(premium|pro)\b/i.test(safeRet) || !!planParam;
                     if (isProFlow) {
                         document.body.classList.add('is-pro-checkout-reg');
@@ -572,7 +579,7 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
                         if (card) card.hidden = false;
                         var isAnnual = planParam === 'annual' || planParam === 'yearly';
                         if (planLine) planLine.textContent = isAnnual
-                            ? 'TMR Pro Annual · $500/year ($41.67/mo · Save $99.88)'
+                            ? 'TMR Pro Annual · $500 billed yearly · Renews annually until canceled'
                             : 'TMR Pro Monthly · $49.99/month · Renews monthly until canceled';
                         if (h1) h1.innerHTML = 'Create Account to <span class="accent">Continue</span>';
                         if (sub) sub.textContent = 'Username, email, and password — then confirm your subscription on Stripe.';

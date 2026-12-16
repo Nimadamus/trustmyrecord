@@ -2145,7 +2145,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
         /* PRO_FUNNEL_FIX_20261002: a signed out visitor who picks a plan creates an account first. Send them to
            /register/ with ?return= so they come straight back here, where the saved plan opens checkout. Before
            this they went to /login/, and a new visitor who then registered landed on /welcome/ instead. */
-        var REGISTER = '/register/?return=' + encodeURIComponent('/premium/' + (location.search || ''));
+        var REGISTER = '/register/?return=' + encodeURIComponent('/premium/?src=watchdog_board&return_to=%2Fpro%2Fpicks%2F');
         /* PRO_INTENT_20260929: a signed-out visitor who picks a plan is sent to
            log in or sign up. The plan they picked is kept here, and when they
            land back on this page signed in, checkout for that plan opens
@@ -3437,7 +3437,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             S.authFetch(API + '/premium/upgrade', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ tier: 'pro', billing_period: kind === 'annual' ? 'yearly' : 'monthly' })
+                body: JSON.stringify({ tier: 'pro', billing_period: kind === 'annual' ? 'yearly' : 'monthly', entry: 'watchdog_board' })
             }).then(function (r) {
                 return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; });
             }).then(function (x) {
@@ -3781,7 +3781,7 @@ html body.pro-board-page main #board .dk-main{margin-top:8px}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
-<script defer src="/static/js/tmr-pro-workspace.js?v=6b275a5d2f41"></script>
+<script defer src="/static/js/tmr-pro-workspace.js?v=b2ff539d8b05"></script>
 
 </body>
 </html>

@@ -68,7 +68,7 @@ LEAGUES = {
         "title": "NBA Trivia: Free Basketball Trivia Questions & Quiz | TrustMyRecord",
         "description": (
             "Free NBA trivia. Timed basketball trivia questions on Finals history, scoring records, "
-            "MVPs and draft classes. Score points, build streaks and climb the leaderboard."),
+            "MVPs and draft classes."),
         "og_title": "NBA Trivia | Free Basketball Trivia Questions",
         "intro": (
             "Timed NBA trivia questions on Finals history, scoring records, MVPs and draft classes. "
@@ -93,7 +93,7 @@ LEAGUES = {
         "title": "MLB Trivia: Free Baseball Trivia Questions & Quiz | TrustMyRecord",
         "description": (
             "Free MLB trivia. Timed baseball trivia questions on World Series history, career records "
-            "and Hall of Famers. Score points, build streaks and climb the leaderboard."),
+            "and Hall of Famers."),
         "og_title": "MLB Trivia | Free Baseball Trivia Questions",
         "intro": (
             "Timed MLB trivia questions on World Series history, career records, Hall of Famers and "

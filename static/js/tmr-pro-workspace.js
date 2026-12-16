@@ -318,7 +318,42 @@
       }
     }
 
+    var recap = document.createElement('div');
+    recap.style.cssText = 'margin-top:12px;line-height:1.6;font-size:14px';
+    recap.setAttribute('aria-live', 'polite');
+    box.appendChild(recap);
+    var names = ['Verified records', 'Simulator', 'BetLegend Pro', 'Model Builder'];
+    function paintRecap() {
+      recap.replaceChildren();
+      if (!document.body.classList.contains('is-pro-member')) return;
+      var visited = [], next = -1;
+      links.forEach(function (_, i) {
+        if (daily.steps['s' + (i + 1)]) visited.push(names[i]);
+        else if (next < 0) next = i;
+      });
+      var heading = document.createElement('strong');
+      heading.textContent = 'Pro Research Recap · Today (ET)';
+      var summary = document.createElement('div');
+      summary.textContent = visited.length ? 'Opened from this routine on this browser: ' + visited.join(', ') + '.' :
+        'Start with a pending pick. Check the sample size and ROI before comparing the matchup.';
+      var action = document.createElement('a');
+      action.style.cssText = 'color:#54e6ff;font-weight:700';
+      action.href = next < 0 ? '#proBoard' : links[next].href;
+      action.textContent = next < 0 ? 'Return to the board' : 'Next: ' + names[next] + ' →';
+      if (next >= 0) action.addEventListener('click', function () { markStep('s' + (next + 1)); });
+      var scope = document.createElement('small');
+      scope.style.display = 'block';
+      scope.textContent = 'Routine links are saved only in this browser. They do not sync across devices.';
+      recap.append(heading, summary, action, scope);
+    }
+    new MutationObserver(paintRecap).observe(document.body, { attributes:true, attributeFilter:['class'] });
+    window.addEventListener('pageshow', function () { daily = loadDaily(); paintSteps(); });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { daily = loadDaily(); paintSteps(); }
+    });
+
     function paintSteps() {
+      paintRecap();
       var doneCount = 0;
       links.forEach(function (a, idx) {
         var key = 's' + (idx + 1);
@@ -336,7 +371,7 @@
         }
       });
       if (badge) {
-        badge.textContent = 'Optional \u00b7 ' + doneCount + '/' + links.length + ' research checks today';
+        badge.textContent = 'Optional \u00b7 ' + doneCount + '/' + links.length + ' routine links opened today';
       }
       if (grid) grid.style.display = collapsed ? 'none' : 'grid';
       var toggleBtn = box.querySelector('[data-qs-dismiss]');

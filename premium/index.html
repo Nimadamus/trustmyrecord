@@ -807,7 +807,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                     <span class="pm-chip" id="proStatusChip">Checking</span>
                 </div>
                 <dl class="pm-facts" id="pdxFacts" aria-label="Membership details" hidden></dl>
-                <p class="pm-card-price" id="proHeroPrice"><span class="pm-card-big">$49.99</span><span class="pm-card-per">a month</span><span class="pm-card-or">or <b>$500 a year</b> <span class="pm-save">Save $99.88</span></span></p>
+                <p class="pm-card-price" id="proHeroPrice"><span class="pm-card-big">$49.99</span><span class="pm-card-per">a month</span><span class="pm-card-or">or <b>$500 billed yearly (about $41.67/month)</b> <span class="pm-save">Save $99.88 vs 12 monthly payments</span></span></p>
                 <p class="pm-card-text" id="proStatusText">Checking your account.</p>
                 <div class="pm-card-actions">
                     <a class="pm-btn pm-btn--gold" id="proHeroCta" href="#pricing">Get TMR Pro</a>
@@ -1180,7 +1180,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                     <h3>TMR Pro</h3>
                     <p class="pm-plan-for">The full research desk for every game.</p>
                     <div class="pm-price">$49.99<small>/month</small></div>
-                    <p class="pm-price-alt">or $500 a year <span class="pm-save">Save $99.88</span></p>
+                    <p class="pm-price-alt">or $500 billed yearly (about $41.67/month) <span class="pm-save">Save $99.88 vs 12 monthly payments</span></p>
                     <ul>
                         <li class="is-head">Everything in Free, plus</li>
                         <li>Unlimited MLB, NFL, NBA and NHL simulations</li>
@@ -1238,7 +1238,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                             <tr><th scope="row">Trend Spotter</th><td>Records and games</td><td class="is-pro">Plus units, ROI, price</td><td class="is-ult">Plus units, ROI, price</td></tr>
                             <tr><th scope="row">Model Builder forward-tracked models</th><td>2 tracked models</td><td class="is-pro">15 tracked models</td><td class="is-ult">15 tracked models</td></tr>
                             <tr data-ult-paused><th scope="row">Performance Intelligence on your own picks</th><td><span class="pm-n" aria-label="Not included">&ndash;</span></td><td class="is-pro"><span class="pm-n" aria-label="Not included">&ndash;</span></td><td class="is-ult"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
-                            <tr><th scope="row">Price</th><td>Free</td><td class="is-pro">$49.99/mo or $500/yr</td><td class="is-ult">$99.99/mo</td></tr>
+                            <tr><th scope="row">Price</th><td>Free</td><td class="is-pro">$49.99/mo or $500 billed yearly (about $41.67/month)</td><td class="is-ult">$99.99/mo</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1288,7 +1288,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                 <div class="pm-faq-group">
                     <h3>Membership and billing</h3>
                     <div class="pm-acc">
-                        <details><summary>How much does it cost?</summary><p>TMR Pro is $49.99 a month or $500 a year. Prices are in US dollars, before any applicable tax.</p></details>
+                        <details><summary>How much does it cost?</summary><p>TMR Pro is $49.99 a month or $500 billed yearly (about $41.67/month). Prices are in US dollars, before any applicable tax.</p></details>
                         <details><summary>Is there a free trial?</summary><p id="proTrialFaqAnswer">New eligible accounts on TMR Pro Monthly receive a 3-day free trial (card required on Stripe; cancel any time before the trial ends and pay nothing). Annual plans ($500/year) bill immediately with $99.88 annual savings.</p></details>
                         <details><summary>How is billing handled?</summary><p>Payments run through Stripe. You enter your card on Stripe's secure checkout, never on TrustMyRecord. Manage membership opens Stripe's billing page for your card and invoices.</p></details>
                         <details><summary>Can I cancel? What happens next?</summary><p>Yes, any time, with Cancel subscription on this page. No contract and no fee. You keep access until the end of the period you already paid for, then your account returns to the free version of each tool. Your record and picks stay exactly as they are.</p></details>
@@ -1366,14 +1366,14 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
         function proPulse(step, entry, plan) { try { var b = JSON.stringify({ milestone: 'pro_prompt_' + step, simulator: 'unknown', detail: entry, arm: plan || 'pro' }); fetch('https://api.trustmyrecord.com/api/activation/pulse', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: b }).catch(function () { }); } catch (e) { } }
         var PRO_ENTRY = (function () {
             var q = ''; try { q = new URLSearchParams(location.search).get('src') || new URLSearchParams(location.search).get('from') || ''; } catch (e) { }
-            var map = { betlegend_pro: 'betlegend_pro', sim_meter: 'sim_meter', atw_profile: 'handicapper_profile', watchdog_board: 'watchdog_board', modelbuilder_lock: 'model_builder', trendspotter: 'trendspotter', welcome: 'welcome' };
-            var e = /^sim_meter_/.test(q) ? 'sim_meter' : /^sim_(controls|postrun)_/.test(q) ? 'simulator' : map[q] || (/^email/.test(q) ? 'email' : '');
-            if (!e) { try { e = sessionStorage.getItem('tmr_pro_entry') || ''; } catch (x) { } }
+            var map = { watchdog_preview: 'watchdog_preview', leaderboards: 'leaderboards', betlegend_pro: 'betlegend_pro', sim_meter: 'sim_meter', atw_profile: 'handicapper_profile', watchdog_board: 'watchdog_board', modelbuilder_lock: 'model_builder', trendspotter: 'trendspotter', welcome: 'welcome' };
+            var e = /^sim_meter_/.test(q) ? 'sim_meter' : /^sim_(controls|postrun)_/.test(q) ? 'simulator' : (Object.prototype.hasOwnProperty.call(map, q) && map[q]) || (/^email/.test(q) ? 'email' : '');
+            if (!e && !q) { try { e = sessionStorage.getItem('tmr_pro_entry') || ''; } catch (x) { } }
             e = e || 'premium_page';
             try { sessionStorage.setItem('tmr_pro_entry', e); } catch (x) { }
             return e;
         })();
-        setTimeout(function () { if (!document.body.classList.contains('is-pro-member')) proPulse('view', 'premium_page', 'pro'); }, 3000);
+        setTimeout(function () { if (!document.body.classList.contains('is-pro-member')) proPulse('view', PRO_ENTRY, 'pro'); }, 3000);
         function saveIntent(kind) { try { localStorage.setItem(INTENT_KEY, JSON.stringify({ plan: kind, at: Date.now() })); } catch (e) { } }
         function takeIntent() {
             try {
@@ -1514,7 +1514,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             if (heroCta && (mode === 'buy' || mode === 'signin')) {
                 heroCta.textContent = trialDays > 0 ? 'Start ' + trialDays + ' days free' : 'Unlock TMR Pro';
                 if (heroPrice && trialDays > 0) {
-                    heroPrice.innerHTML = '<div style="margin-bottom:4px"><b>' + trialDays + ' days free</b>, then <b>$49.99/mo</b></div><div style="font-size:13px;color:#b8c8df;line-height:1.45">Cancel before it ends and pay nothing &middot; Or <b>$500/yr</b> <span class="pm-save">Save $99.88</span></div>';
+                    heroPrice.innerHTML = '<div style="margin-bottom:4px"><b>' + trialDays + ' days free</b>, then <b>$49.99/mo</b></div><div style="font-size:13px;color:#b8c8df;line-height:1.45">Cancel before it ends and pay nothing &middot; Or <b>$500 billed yearly (about $41.67/month)</b> <span class="pm-save">Save $99.88 vs 12 monthly payments</span></div>';
                 }
             }
             var login = document.getElementById('cvLogin');
@@ -1531,7 +1531,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             if (trialFaq) {
                 trialFaq.textContent = trialDays > 0
                     ? 'Yes. Eligible accounts on TMR Pro Monthly receive a ' + trialDays + '-day free trial (card required on Stripe; cancel any time before it ends and pay nothing). Annual plans ($500/year) bill immediately and save $99.88 versus monthly.'
-                    : 'TMR Pro is $49.99 a month or $500 a year, with no free trial currently active for this account. You can cancel any time from this page.';
+                    : 'TMR Pro is $49.99 a month or $500 billed yearly (about $41.67/month), with no free trial currently active for this account. You can cancel any time from this page.';
             }
         }
         function paintStatus(chip, text, isPro, canManage) {
@@ -1773,7 +1773,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             if (mode !== 'buy') return;
             busy = true;
             ga('pro_checkout_click', { plan: kind, value: PRICE[kind], currency: 'USD' });
-            proPulse('click', 'premium_page', 'pro');
+            proPulse('click', PRO_ENTRY, 'pro');
             var btn = document.querySelector('[data-pro-buy="' + kind + '"]');
             if (btn) { btn.classList.add('is-busy'); btn.textContent = 'Opening checkout'; }
             banner('');

@@ -145,9 +145,15 @@ function loadAdapter(w, sport) {
         fake.applyUrl();
         ok('5. a deep link selects the matchup', fake.state.away === 'bos' && fake.state.home === 'ny');
         ok('5. a deep link does NOT run on page load', runs.length === 0, JSON.stringify(runs));
-        ok('5. the linked seed is used by the first Run press on that matchup', fake.takePendingSeed() === 987);
-        ok('5. ...once', fake.takePendingSeed() === null);
-        fake.applyUrl(); fake.state.home = 'other';
+        await new Promise(resolve => w.setTimeout(resolve, 0));
+        ok('5. a reload never replays an ordinary seed', !runs.length && fake.takePendingSeed() === null);
+        w.history.replaceState({}, '', w.location.href + '&shared=1');
+        fake.applyUrl();
+        await new Promise(resolve => w.setTimeout(resolve, 0));
+        ok('5. a Share link replays the exact seed once', runs.length === 1 &&
+            runs[0].seed === 987 && runs[0].replay === true && fake.takePendingSeed() === null);
+        fake.pendingSeed = { seed: 987, away: 'bos', home: 'ny' };
+        fake.state.home = 'other';
         ok('5. a changed matchup drops the linked seed', fake.takePendingSeed() === null);
     }
 
