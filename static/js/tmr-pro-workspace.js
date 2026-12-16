@@ -97,33 +97,67 @@
   function renderConsensusLive(host, items) {
     if (!host || !Array.isArray(items) || !items.length) return;
     var mode = 'profitable';
+    var leagueFilter = 'ALL';
+    var TREND_LEAGUES = { NBA: 1, NHL: 1, NFL: 1, MLB: 1 };
+
+    function parseSides(m) {
+      var s = String(m || '').trim();
+      if (!s) return null;
+      var parts = s.split(/\s+(?:@|at|vs\.?|v)\s+/i);
+      if (parts.length !== 2) return null;
+      var a = parts[0].trim(), h = parts[1].trim();
+      if (!a || !h || a.toLowerCase() === h.toLowerCase()) return null;
+      return { away: a, home: h };
+    }
+    function matchupQuery(m) {
+      var p = parseSides(m);
+      return p ? ('?away=' + encodeURIComponent(p.away) + '&home=' + encodeURIComponent(p.home)) : '';
+    }
+
     function draw() {
-      var list = items.filter(function (g) {
+      var byMode = items.filter(function (g) {
         if (mode === 'profitable') return (g.profitable_proven || 0) >= 2;
         if (mode === 'unanimous') return g.unanimous === true;
         return (g.proven || 0) >= 2 || (g.cappers || 0) >= 2;
       });
-      if (!list.length && mode === 'profitable') {
+      if (!byMode.length && mode === 'profitable') {
         mode = 'all';
-        list = items;
+        byMode = items;
       }
+      var leagueCounts = {};
+      byMode.forEach(function (g) {
+        var lg = String(g.league || '').toUpperCase();
+        if (lg) leagueCounts[lg] = (leagueCounts[lg] || 0) + 1;
+      });
+      var leagues = Object.keys(leagueCounts).sort();
+      if (leagueFilter !== 'ALL' && !leagueCounts[leagueFilter]) leagueFilter = 'ALL';
+      var list = leagueFilter === 'ALL'
+        ? byMode
+        : byMode.filter(function (g) { return String(g.league || '').toUpperCase() === leagueFilter; });
+
       var btnStyle = function (active) {
         return 'padding:5px 10px;border-radius:7px;font:700 11.5px/1 Inter,sans-serif;cursor:pointer;border:1px solid ' +
           (active ? 'rgba(84,230,255,.55);background:rgba(84,230,255,.16);color:#fff;' : 'rgba(148,163,184,.28);background:rgba(255,255,255,.04);color:#cbd5e1;');
       };
-      function matchupQuery(m) {
-        var s = String(m || '').trim();
-        if (!s) return '';
-        var parts = s.split(/\s+(?:@|at|vs\.?|v)\s+/i);
-        if (parts.length !== 2) return '';
-        var a = parts[0].trim(), h = parts[1].trim();
-        if (!a || !h || a.toLowerCase() === h.toLowerCase()) return '';
-        return '?away=' + encodeURIComponent(a) + '&home=' + encodeURIComponent(h);
-      }
-      var rows = list.slice(0, 8).map(function (g) {
+      var leagueBar = leagues.length > 1
+        ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;" role="group" aria-label="Filter consensus by league">' +
+            '<span style="font:700 10.5px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:#8fa6c4;margin-right:2px;">League:</span>' +
+            '<button type="button" data-radar-league="ALL" style="' + btnStyle(leagueFilter === 'ALL') + '">All (' + byMode.length + ')</button>' +
+            leagues.map(function (lg) {
+              return '<button type="button" data-radar-league="' + esc(lg) + '" style="' + btnStyle(leagueFilter === lg) + '">' + esc(lg) + ' (' + leagueCounts[lg] + ')</button>';
+            }).join('') +
+          '</div>'
+        : '';
+
+      var shown = list.slice(0, 8);
+      var rows = shown.map(function (g) {
         var lg = String(g.league || '').toUpperCase();
         var baseSim = SIM_ROUTES[lg] || '/sports-simulators/';
         var simHref = SIM_ROUTES[lg] ? (baseSim + matchupQuery(g.matchup)) : baseSim;
+        var sides = parseSides(g.matchup);
+        var trendBtn = TREND_LEAGUES[lg]
+          ? '<a href="/trendspotter/?sport=' + encodeURIComponent(lg) + (sides ? '&team=' + encodeURIComponent(sides.home) : '') + '" data-radar-trend="1" style="padding:5px 9px;border-radius:7px;border:1px solid rgba(148,163,184,.3);color:#cbd5e1;text-decoration:none;font-weight:700;">Trends \u2197</a>'
+          : '';
         var units = typeof g.proven_units === 'number' ? ((g.proven_units >= 0 ? '+' : '') + g.proven_units.toFixed(1) + 'u') : '\u2014';
         var roi = typeof g.avg_proven_roi === 'number' ? ((g.avg_proven_roi >= 0 ? '+' : '') + g.avg_proven_roi.toFixed(1) + '% avg ROI') : '';
         var splitPill = g.unanimous
@@ -140,9 +174,10 @@
             '</div>' +
             '<div style="font:500 12px/1.35 Inter,sans-serif;color:#9db2cc;">' + esc(g.matchup || '') + (g.bet_type ? ' \u00b7 ' + esc(g.bet_type) : '') + '</div>' +
           '</div>' +
-          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:600 12px/1.2 Inter,sans-serif;">' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:600 12px/1.2 Inter,sans-serif;">' +
             '<span style="color:' + ((g.profitable_proven || 0) >= 2 ? '#6ee7b7' : '#9db2cc') + ';">' + esc(g.profitable_proven || 0) + ' profitable 25+</span>' +
             '<span style="color:#dbe8fb;">' + esc(g.proven || 0) + ' total 25+ (' + esc(units) + (roi ? ', ' + esc(roi) : '') + ')</span>' +
+            trendBtn +
             '<a href="' + simHref + '" style="padding:5px 9px;border-radius:7px;border:1px solid rgba(84,230,255,.35);color:#7dd3fc;text-decoration:none;font-weight:700;">Simulate \u2197</a>' +
           '</div>' +
         '</div>';
@@ -154,12 +189,14 @@
             '<span style="font:800 11px/1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#54e6ff;">Sharp Consensus Radar</span>' +
             '<span style="font:500 12px/1 Inter,sans-serif;color:#9db2cc;margin-left:8px;">Ranked by 25+ profitable handicapper alignment</span>' +
           '</div>' +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;" role="group" aria-label="Consensus filter">' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;" role="group" aria-label="Consensus filter">' +
             '<button type="button" data-radar-mode="profitable" style="' + btnStyle(mode === 'profitable') + '">Profitable 25+</button>' +
             '<button type="button" data-radar-mode="unanimous" style="' + btnStyle(mode === 'unanimous') + '">Unanimous</button>' +
             '<button type="button" data-radar-mode="all" style="' + btnStyle(mode === 'all') + '">All Consensus</button>' +
+            (shown.length ? '<button type="button" data-radar-copy="1" style="padding:5px 10px;border-radius:7px;font:700 11.5px/1 Inter,sans-serif;cursor:pointer;border:1px solid rgba(245,197,66,.45);background:rgba(245,197,66,.12);color:#fde68a;">Copy Daily Card</button>' : '') +
           '</div>' +
         '</div>' +
+        leagueBar +
         '<div style="display:grid;gap:8px;">' + (rows || '<p style="margin:4px 0;font-size:12.5px;color:#9db2cc;">No consensus spots match that filter right now.</p>') + '</div>';
 
       host.querySelectorAll('[data-radar-mode]').forEach(function (b) {
@@ -168,6 +205,31 @@
           draw();
         });
       });
+      host.querySelectorAll('[data-radar-league]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          leagueFilter = b.getAttribute('data-radar-league') || 'ALL';
+          draw();
+        });
+      });
+      var copyBtn = host.querySelector('[data-radar-copy="1"]');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var lines = ['TMR Pro Sharp Consensus Card (' + (leagueFilter === 'ALL' ? 'All Leagues' : leagueFilter) + ' · ' + mode + ')'];
+          shown.forEach(function (g, i) {
+            var u = typeof g.proven_units === 'number' ? ((g.proven_units >= 0 ? '+' : '') + g.proven_units.toFixed(1) + 'u') : '-';
+            var r = typeof g.avg_proven_roi === 'number' ? ((g.avg_proven_roi >= 0 ? '+' : '') + g.avg_proven_roi.toFixed(1) + '% ROI') : '';
+            var tag = g.unanimous ? 'Unanimous' : ((g.opposing_proven || 0) > 0 ? ('Split ' + g.opposing_proven + ' opp') : '');
+            lines.push((i + 1) + '. [' + String(g.league || 'PRO').toUpperCase() + '] ' + (g.selection || g.matchup) + ' (' + (g.matchup || '') + ') — ' + (g.profitable_proven || 0) + ' profitable 25+ / ' + (g.proven || 0) + ' total (' + u + (r ? ', ' + r : '') + ')' + (tag ? ' · ' + tag : ''));
+          });
+          var done = function () {
+            copyBtn.textContent = 'Copied \u2713';
+            setTimeout(function () { copyBtn.textContent = 'Copy Daily Card'; }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lines.join('\n')).then(done, done);
+          } else { done(); }
+        });
+      }
       host.hidden = false;
       host.style.display = 'block';
     }

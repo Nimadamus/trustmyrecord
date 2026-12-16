@@ -682,23 +682,118 @@
       : (m.sample_size >= 25
         ? { cls: 'mid', label: 'Developing sample (' + m.sample_size + ' picks)', note: 'Directional signal only — paper-track forward to separate skill from variance.' }
         : { cls: 'low', label: 'Early signal (' + m.sample_size + ' picks)', note: 'High variance under 25 picks. Widen date range or track forward before trusting ROI.' });
+    // PHASE7_20261215: Varying-odds ROI ratio-estimator check, chronological stability split, explicit limitations disclosure, and Copy Summary
+    var rigorHtml = '';
+    var copyTextLines = [
+      'TMR Model Builder Backtest (Historical Only - Not Proof of Edge)',
+      'Conditions: ' + (state.lastDescribe || 'Custom rules'),
+      'Record: ' + m.record + ' (' + m.sample_size + ' graded) | ROI: ' + (m.roi != null ? m.roi.toFixed(2) + '%' : '-') + ' | Net: ' + fmtUnits(m.net_units)
+    ];
+    (function buildRigor() {
+      var cards = [];
+      var oNum = Number(m.avg_odds);
+      var beProb = (isFinite(oNum) && (oNum <= -100 || oNum >= 100))
+        ? (oNum < 0 ? Math.abs(oNum) / (Math.abs(oNum) + 100) : 100 / (oNum + 100))
+        : null;
+      var decided = (Number(m.wins) || 0) + (Number(m.losses) || 0);
+      if (m.roi != null && m.roi_low != null && m.roi_high != null) {
+        var roiColor = m.roi_low > 0 ? '#34d399' : (m.roi_high < 0 ? '#f87171' : '#e2e8f0');
+        var rangeTxt = m.roi_low.toFixed(1) + '% to ' + m.roi_high.toFixed(1) + '%';
+        var beRef = (beProb != null && m.win_rate != null)
+          ? ('Win% ' + Number(m.win_rate).toFixed(1) + '% vs avg-price BE ' + (beProb * 100).toFixed(1) + '%')
+          : ('Accounts for varying odds & stakes');
+        cards.push('<div style="flex:1 1 180px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.18);">'
+          + '<div style="font:700 10.5px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">95% ROI Range (Varying Odds)</div>'
+          + '<div style="font:800 15px/1.3 Inter,sans-serif;margin-top:4px;color:' + roiColor + ';">' + rangeTxt + '</div>'
+          + '<div style="font:500 11.5px/1.35 Inter,sans-serif;color:#94a3b8;margin-top:2px;">' + beRef + '</div></div>');
+        copyTextLines.push('95% ROI range (varying-odds SE): ' + rangeTxt + ' (' + beRef + ')');
+      } else if (beProb != null && m.win_rate != null) {
+        var bePct = beProb * 100;
+        var edgePts = Number(m.win_rate) - bePct;
+        cards.push('<div style="flex:1 1 180px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.18);">'
+          + '<div style="font:700 10.5px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Avg-Price Break-Even (' + bePct.toFixed(1) + '%)</div>'
+          + '<div style="font:800 15px/1.3 Inter,sans-serif;margin-top:4px;color:#e2e8f0;">' + (edgePts >= 0 ? '+' : '') + edgePts.toFixed(1) + ' pts</div>'
+          + '<div style="font:500 11.5px/1.35 Inter,sans-serif;color:#94a3b8;margin-top:2px;">Directional only when odds vary</div></div>');
+      }
+      if (m.roi != null && m.roi_low != null && m.roi_high != null && decided >= 10) {
+        // Ratio-estimator standard error already reflects per-pick varying odds and stake sizes.
+        var seRoi = (m.roi_high - m.roi_low) / (2 * 1.96);
+        var z = seRoi > 0 ? Math.abs(Number(m.roi)) / seRoi : 0;
+        var t = 1 / (1 + 0.3275911 * (z / Math.SQRT2));
+        var erfc = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-(z * z) / 2);
+        var pVal = Math.max(0.0001, Math.min(1, erfc));
+        var pTxt = pVal < 0.001 ? 'p < 0.001' : ('p = ' + pVal.toFixed(3));
+        var rc = c && c.random_control;
+        var outsideRc = rc && rc.roi_high != null && Number(m.roi) > Number(rc.roi_high);
+        var sigLabel = m.sample_size < 30 ? 'Too few picks to judge (n=' + m.sample_size + ')'
+          : (pVal < 0.05 && Number(m.roi) > 0 ? 'Above 0% on single test \u2014 not proof of edge'
+          : (outsideRc ? 'Above sport baseline, crosses 0% ROI' : 'Consistent with random variance'));
+        var sigColor = (m.sample_size >= 30 && pVal < 0.05 && Number(m.roi) > 0) ? '#f5c542' : '#cbd5e1';
+        cards.push('<div style="flex:1 1 180px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.18);">'
+          + '<div style="font:700 10.5px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">ROI Chance Check (Varying Odds)</div>'
+          + '<div style="font:800 15px/1.3 Inter,sans-serif;margin-top:4px;color:' + sigColor + ';">' + pTxt + ' <span style="font-size:11.5px;font-weight:600;color:#94a3b8;">(vs 0% ROI)</span></div>'
+          + '<div style="font:500 11.5px/1.35 Inter,sans-serif;color:#94a3b8;margin-top:2px;">' + sigLabel + '</div></div>');
+        copyTextLines.push('ROI chance check (varying-odds SE, vs 0% ROI): ' + pTxt + ' (' + sigLabel + ')');
+      }
+      var series = Array.isArray(res.units_series) ? res.units_series : [];
+      if (series.length >= 6) {
+        var mid = Math.floor(series.length / 2);
+        var earlyU = Number(series[mid - 1].cumulative_units) || 0;
+        var totalU = Number(series[series.length - 1].cumulative_units) || 0;
+        var recentU = totalU - earlyU;
+        var splitNote = (earlyU > 0 && recentU > 0) ? 'Positive in both halves (descriptive only)'
+          : (earlyU > 0 && recentU <= 0) ? 'Faded in recent half \u2014 possible decay'
+          : (earlyU <= 0 && recentU > 0) ? 'Improved in recent half'
+          : 'Negative in both halves';
+        var splitColor = (earlyU > 0 && recentU > 0) ? '#34d399' : (recentU <= 0 && earlyU > 0 ? '#f5c542' : '#cbd5e1');
+        cards.push('<div style="flex:1 1 190px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.18);">'
+          + '<div style="font:700 10.5px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Early vs Recent Split</div>'
+          + '<div style="font:800 15px/1.3 Inter,sans-serif;margin-top:4px;color:' + splitColor + ';">' + fmtUnits(earlyU) + ' &rarr; ' + fmtUnits(recentU) + '</div>'
+          + '<div style="font:500 11.5px/1.35 Inter,sans-serif;color:#94a3b8;margin-top:2px;">' + splitNote + '</div></div>');
+        copyTextLines.push('Chronological split: Early ' + fmtUnits(earlyU) + ' -> Recent ' + fmtUnits(recentU) + ' (' + splitNote + ')');
+      }
+      if (cards.length) {
+        var caveat = '<p data-mb-caveat="1" style="margin:8px 0 0;font:500 11.5px/1.45 Inter,sans-serif;color:#94a3b8;">'
+          + '<strong style="color:#cbd5e1;">Statistical limits:</strong> Historical significance is not proof of a profitable betting strategy. '
+          + 'Intervals reflect varying odds and stakes but assume independent picks \u2014 they do not adjust for small-sample noise, correlated games on the same slate, or testing multiple rule combinations (multiple-testing bias). Paper-track forward to evaluate real edge.</p>';
+        rigorHtml = '<div data-mb-rigor="1" style="margin:14px 0 16px;"><div style="display:flex;flex-wrap:wrap;gap:10px;">' + cards.join('') + '</div>' + caveat + '</div>';
+        copyTextLines.push('Note: Backtests are descriptive only and do not adjust for correlated picks or multiple-testing bias.');
+      }
+    })();
     var summary = '<div class="ds-split"><span class="ds-flag hist">Historical results</span>'
       + '<span class="mb-rel mb-rel--' + relTier.cls + '" data-sample-tier="' + relTier.cls + '">' + esc(relTier.label) + '</span>'
       + '<span class="model-meta">Graded TMR picks only · Separate from tracking</span></div>'
       + '<p class="mb-rel-note">' + esc(relTier.note) + '</p>'
       + (state.lastDescribe
           ? '<p class="result-summary"><b>Conditions tested:</b> ' + esc(state.lastDescribe) + '</p>' : '');
+    var compareOpen = m.sample_size >= 30 ? ' open' : '';
     el('resultsBody').innerHTML = tiles
-      ? (summary + hero + insight + unitsChart(res.units_series)
+      ? (summary + hero + rigorHtml + insight + unitsChart(res.units_series)
         + '<div class="metric-grid">' + tiles + '</div>'
         + warningsHtml((res.warnings || []).filter(function (w) { return w.code !== 'roi_interval'; }))
-        + '<button class="next-step" type="button" data-next>Paper-track these rules forward →</button>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;">'
+        + '<button class="next-step" type="button" data-next style="margin-top:0;">Paper-track these rules forward →</button>'
+        + '<button type="button" data-mb-copy="1" style="padding:10px 14px;border-radius:10px;border:1px solid rgba(84,230,255,.35);background:rgba(84,230,255,.08);color:#7dd3fc;font:700 13px/1 Inter,sans-serif;cursor:pointer;">Copy Summary</button>'
+        + '</div>'
         + historyDays(res.units_series)
-        + '<details class="compare-fold"><summary>Compare with the baseline &amp; chance</summary>'
+        + '<details class="compare-fold"' + compareOpen + '><summary>Compare with the baseline &amp; chance</summary>'
         + verdictHtml(m, c) + warningsHtml((res.warnings || []).filter(function (w) { return w.code === 'roi_interval'; })) + table + '</details>'
         + '<p class="model-meta" style="margin-top:14px">Data source: ' + esc(res.data_source) + ' &middot; dataset ' + esc(res.dataset_version)
         + ' &middot; ' + res.sport_graded_total + ' graded picks in this sport.</p>')
       : warningsHtml(res.warnings);
+    var copyBtn = el('resultsBody').querySelector('[data-mb-copy="1"]');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var txt = copyTextLines.join('\n');
+        var done = function () {
+          copyBtn.textContent = 'Copied \u2713';
+          setTimeout(function () { copyBtn.textContent = 'Copy Summary'; }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(done, done);
+        } else { done(); }
+      });
+    }
     bindChart(res.units_series);
   }
 
