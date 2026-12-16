@@ -3,20 +3,46 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 const js=fs.readFileSync('static/js/blp-discovery.js','utf8');
-const data=JSON.parse(fs.readFileSync('static/blp-cohorts.json'));
 const catalog=JSON.parse(fs.readFileSync('static/js/blp-catalog.js','utf8').split('window.BLP_CATALOG=')[1].trim().replace(/;$/,''));
 assert.equal(Object.keys(catalog.filters).length,84);
-for (const [league,counts] of Object.entries({NFL:[119,113,5],NBA:[537,505,9]})) {
-  const {rows}=data[league];
-  assert.deepEqual([0,1,2].map(i=>rows.filter(r=>r[6]===i).length),counts);
-  assert.equal(new Set(rows.map(r=>r.slice(0,3).join('|'))).size,rows.length);
-  for (const [date,a,h,away,home,line,result,margin,gap] of rows) {
-    assert(date>='2021-01-01' && date<'2026-01-01');
-    assert(league==='NFL'?margin<=-14 && gap>0 && gap<=21:gap===1);
-    const diff=league==='NFL'?home-away+line:home+away-line;
+// Every showcased number is recomputed here from the published game rows.
+const findings=JSON.parse('['+js.split('const findings = [')[1].split('];')[0]+']');
+const logs=Object.fromEntries(findings.map(f=>[f.id,JSON.parse(fs.readFileSync('static/blp-findings/'+f.id+'.json','utf8'))]));
+assert.equal(fs.readdirSync('static/blp-findings').length,findings.length);
+assert.equal(new Set(findings.map(f=>f.id)).size,findings.length);
+const implied=o=>o<0?-o/(100-o):100/(o+100);
+const near=(a,b)=>assert(Math.abs(a-b)<=.0501,a+' vs '+b);
+const leagues=['NFL','NBA','MLB','NHL'];
+let graded=0;
+for (const s of leagues) assert(findings.filter(f=>f.s===s).length>=5);
+findings.forEach((f,i)=>{
+  assert.equal(f.s,leagues[i%4]);
+  const {rows,base}=logs[f.id];
+  graded+=rows.length;
+  const c=[0,0,0];
+  let need=0,fair=0;
+  for (const [date,a,h,as,hs,home,num,other,,result] of rows) {
+    assert(date>='2021-01-01' && date<='2026-12-15' && a && h);
+    const margin=home?hs-as:as-hs;
+    const diff=f.m==='OU'?as+hs-num:f.m==='ATS'?margin+num:margin;
     assert.equal(result,diff>0?0:diff<0?1:2);
+    c[result]++;
+    if (f.m==='ML') { need+=implied(num); fair+=implied(num)/(implied(num)+implied(other)); }
   }
-}
+  assert.equal(new Set(rows.map(r=>r.slice(0,6).join('|'))).size,rows.length);
+  assert.deepEqual(c,f.rec);
+  assert.equal(rows.length,f.n);
+  assert.deepEqual([rows[0][0],rows.at(-1)[0]],[f.from,f.to]);
+  const n=c[0]+c[1],p=c[0]/n,z=1.96,k=1+z*z/n,mid=(p+z*z/2/n)/k,half=z*Math.sqrt(p*(1-p)/n+z*z/4/n/n)/k;
+  near(100*p,f.pct); near(100*(mid-half),f.lo); near(100*(mid+half),f.hi);
+  const bench=f.m==='ML'?100*fair/f.n:base?100*base[0]/(base[0]+base[1]):50;
+  near(bench,f.bench);
+  near(f.m==='ML'?100*need/f.n:52.4,f.be);
+  assert.equal(f.out,bench<100*(mid-half)||bench>100*(mid+half)?1:0);
+  for (const key of f.focus.split(',')) assert(catalog.filters[key] && catalog.sports[f.s].on.includes(key),f.id+' '+key);
+  assert(f.label.length<=80);
+  assert(!/[–—]/.test(f.q+f.take+f.rule+f.label));
+});
 async function mount(path,html,api) {
   const w=new JSDOM(html,{url:'https://trustmyrecord.com'+path,runScripts:'outside-only',pretendToBeVisual:true}).window;
   w.api=api;
@@ -56,13 +82,55 @@ function params(w,selector='.blg-link') {
   assert.equal(dest,target+'&signedUp=1#trends');
   assert.equal(context.safeNextPath('//outside.invalid/'),'');
   assert.equal(context.safeNextPath('/%5Coutside.invalid/'),'');
-  const demo=new JSDOM('<nav class="hx-cards"></nav>',{url:origin+'/#blp-nba',runScripts:'outside-only'}).window;
-  demo.HTMLElement.prototype.scrollIntoView=()=>{};
-  demo.fetch=async()=>({ok:true,json:async()=>data});
-  demo.eval(js);
-  await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(demo.document.querySelectorAll('.blg-grid tbody tr').length,1051);
+  const home=async(hash='')=>{
+    const w=new JSDOM('<nav class="hx-cards"></nav>',{url:origin+'/'+hash,runScripts:'outside-only',pretendToBeVisual:true}).window;
+    w.HTMLElement.prototype.scrollIntoView=()=>{};
+    w.fetch=async url=>({ok:true,json:async()=>logs[url.match(/blp-findings\/(.+)\.json/)[1]]});
+    w.setInterval=fn=>{w.tick=fn;};
+    w.eval(js);
+    await new Promise(resolve=>setImmediate(resolve));
+    w.focusQuery=()=>params(w,'.blg-foot .blg-link');
+    w.matches=f=>{
+      assert.equal(w.document.querySelectorAll('.blg-slide.on').length,1);
+      assert.equal(w.document.querySelector('.blg-slide.on h3').textContent,f.q);
+      const q=w.focusQuery();
+      assert.deepEqual([q.get('sport'),q.get('focus'),q.get('focusLabel')],[f.s,f.focus,f.label]);
+      assert(w.document.querySelector('.blg-foot .blg-link').textContent.includes(f.s));
+    };
+    return w;
+  };
+  const turn=(w,n)=>{for(let i=0;i<n;i++) w.tick();};
+  const demo=await home();
+  const doc=demo.document, box=doc.querySelector('.blg'), inspect=doc.querySelector('.blg-inspect');
+  // 18 half second ticks make one nine second turn; a full cycle visits every finding.
+  for (const f of findings) { demo.matches(f); assert(inspect.textContent.includes(f.n.toLocaleString('en-US'))); turn(demo,17); demo.matches(f); turn(demo,1); }
+  demo.matches(findings[0]);
+  const hover=type=>box.dispatchEvent(new demo.Event(type));
+  hover('pointerenter'); turn(demo,60); demo.matches(findings[0]);
+  hover('pointerleave'); turn(demo,18); demo.matches(findings[1]);
+  doc.querySelector('.blg-pause').click(); turn(demo,60); demo.matches(findings[1]);
+  doc.querySelector('.blg-pause').click(); turn(demo,18); demo.matches(findings[2]);
+  doc.querySelectorAll('.blg-sports button')[3].click(); demo.matches(findings[3]);
+  doc.querySelectorAll('.blg-dots button')[4].click(); demo.matches(findings[19]);
+  turn(demo,39); demo.matches(findings[19]); turn(demo,1); demo.matches(findings[20]);
+  inspect.click(); await new Promise(resolve=>setImmediate(resolve));
+  turn(demo,60); demo.matches(findings[20]);
+  assert.equal(doc.querySelector('#blg-data h3').textContent,findings[20].q);
+  const panelLink=params(demo,'#blg-data .blg-link');
+  assert.equal(panelLink.get('focus'),findings[20].focus);
+  doc.querySelectorAll('.blg-dots button')[0].click(); await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(doc.querySelector('#blg-data h3').textContent,findings[0].q);
   demo.close();
+  for (const [hash,id] of [['#blp-nfl','nfl-bounce'],['#blp-nba','nba-b2b'],...findings.map(f=>['#blp-'+f.id,f.id])]) {
+    const w=await home(hash), f=findings.find(x=>x.id===id);
+    w.matches(f);
+    const body=w.document.querySelector('.blg-grid tbody'), more=w.document.querySelector('.blg-grid + button');
+    while (!more.hidden) more.click();
+    assert.equal(body.rows.length,f.n);
+    assert.equal(body.rows[0].cells.length,w.document.querySelectorAll('.blg-grid th').length);
+    assert(!/undefined|null|NaN/.test(w.document.querySelector('#blg-data').textContent));
+    w.close();
+  }
   for (const [path,file,selector] of [
     ['/matchup-of-the-day/yankees-rays-schlittler-is-missing-bats/','matchup-of-the-day/yankees-rays-schlittler-is-missing-bats','.blg-link'],
     ['/betlegend-pro/nfl/colts-vs-texans/','betlegend-pro/nfl/colts-vs-texans','.cta-actions .btn']
@@ -101,5 +169,5 @@ function params(w,selector='.blg-link') {
   assert.equal(v2.api.submitBetLegendProReport,original);
   assert.equal(v2.document.querySelector('a').getAttribute('href'),'/login/?next=retained');
   v2.close();
-  console.log('PASS: 1,288 grades, catalog, two matchup types, four hubs, dynamic picks, successful/free and failed report events.');
+  console.log('PASS: '+graded.toLocaleString('en-US')+' grades, '+findings.length+' findings, rotation, links, catalog, two matchup types, four hubs, dynamic picks, successful/free and failed report events.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
