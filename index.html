@@ -2142,19 +2142,37 @@ a.tkact-welcome:hover .tkact-mem b{color:#fff}
 <link rel="stylesheet" href="/static/css/tmr-concept-a.css?v=42d1963500ea">
 <link rel="stylesheet" href="/static/css/home-holo.css?v=d25a6d3aa818">
 <style>
-/* Size the subtitle independently of the rotating text. */
-#tkWdMsg{display:flex;align-items:center;contain:inline-size;width:100%;height:2.4em;
-  white-space:normal;text-wrap:balance;transition:opacity .2s ease}
-@media(min-width:1620px) and (max-width:1699px){#tkWdMsg{width:14.35em}}
-@media(min-width:1180px) and (max-width:1619px){
-  #tkWdMsg{font-size:12px}
-}
+/* WATCHDOG_BANNER_TYPE_20261217: Barlow Condensed lockup, both lines centred in the area beside the logo.
+   The card width is pinned per breakpoint so a rotating message can never resize the banner or move a line.
+   Sizes are px on purpose: the desktop strip uses zoom, and Safari resolves cqw against the unzoomed box. */
+body.tmr-ds .ticker .tkcontest{--wd-h:22px;--wd-s:12.4px;--wd-g:8px}
+body.tmr-ds .ticker .tkcontest .tkc-msg{display:flex;flex:1 1 0;min-width:0;flex-direction:column;
+  align-items:center;justify-content:center;gap:var(--wd-g);overflow:visible;text-align:center;white-space:nowrap}
+body.tmr-ds .ticker .tkcontest .tkc-msg b,
+body.tmr-ds .ticker .tkcontest .tkc-msg #tkWdMsg{display:block;width:100%;margin:0;overflow:visible;
+  font-family:"Barlow Condensed","Arial Narrow",Inter,system-ui,sans-serif;font-style:normal;line-height:1;
+  text-align:center;text-transform:uppercase;white-space:nowrap;text-box:trim-both cap alphabetic}
+body.tmr-ds .ticker .tkcontest .tkc-msg b{font-size:var(--wd-h);font-weight:900;letter-spacing:.022em;text-indent:.022em}
+body.tmr-ds .ticker .tkcontest .tkc-msg #tkWdMsg{font-size:var(--wd-s);font-weight:700;letter-spacing:.045em;text-indent:.045em;
+  font-variant-numeric:lining-nums tabular-nums;transition:opacity .2s ease}
+/* Without text-box trimming the line boxes already carry their own space. */
+@supports not (text-box:trim-both cap alphabetic){body.tmr-ds .ticker .tkcontest .tkc-msg{gap:calc(var(--wd-g) - 5px);padding-bottom:2px}}
 @media(max-width:1179px){
   .ticker .ticker-in{position:relative;padding-bottom:122px}
   .ticker .tkcenter{display:flex;position:absolute;bottom:0;left:10px;right:10px;padding:0}
-  .ticker .tkc-msg{display:flex}
-  #tkWdMsg{font-size:13px;contain:none;width:190px;max-width:100%}
+  body.tmr-ds .ticker .tkcontest .tkc-msg{flex:0 1 218px}
 }
+@media(max-width:339px){body.tmr-ds .ticker .tkcontest{--wd-h:21.2px;--wd-s:12px}}
+@media(min-width:600px) and (max-width:1179px){
+  body.tmr-ds .ticker .tkcontest{--wd-h:33.3px;--wd-s:17.2px;--wd-g:9px}
+  body.tmr-ds .ticker .tkcontest .tkc-msg{flex-basis:330px}
+}
+@media(min-width:1180px){body.tmr-ds .ticker .tkcontest{width:321.2px;padding:0 14px 0 10px;gap:14px;--wd-h:22.7px}}
+@media(min-width:1300px){body.tmr-ds .ticker .tkcontest{width:328.2px;padding:0 14px 0 12px;--wd-h:23.2px}}
+@media(min-width:1500px){body.tmr-ds .ticker .tkcontest{width:365.3px;--wd-h:26.1px;--wd-s:13.5px}}
+@media(min-width:1620px){body.tmr-ds .ticker .tkcontest{width:471.1px;padding-right:18px;gap:18px;--wd-h:34px;--wd-s:17.5px;--wd-g:9px}}
+@media(min-width:1700px){body.tmr-ds .ticker .tkcontest{width:506.6px;--wd-h:38.6px;--wd-s:19.9px;--wd-g:10px}}
+@media(min-width:1840px){body.tmr-ds .ticker .tkcontest{width:566px;padding:0 22px 0 17.2px;gap:22px;--wd-h:43.1px;--wd-s:22.2px;--wd-g:12px}}
 </style>
 </head>
 <body class="tmr-ds">
