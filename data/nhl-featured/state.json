@@ -38735,17 +38735,17 @@
    "away": "NYR",
    "cache": {
     "goalies": {
-     "at": "2026-12-17T03:50:01Z",
+     "at": "2026-12-17T04:20:02Z",
      "data": {
       "away": {
        "name": "Dylan Garand",
        "profile": {
         "career": {
-         "gaa": 2.517703,
-         "gp": 24,
-         "record": "11-10-2",
+         "gaa": 2.542867,
+         "gp": 25,
+         "record": "11-11-2",
          "so": 1,
-         "sv": 0.910299
+         "sv": 0.909667
         },
         "catches": "L",
         "current": {
@@ -38858,11 +38858,11 @@
        "name": "Joseph Woll",
        "profile": {
         "career": {
-         "gaa": 2.949145,
-         "gp": 137,
-         "record": "70-54-11",
+         "gaa": 2.942075,
+         "gp": 138,
+         "record": "71-54-11",
          "so": 5,
-         "sv": 0.904623
+         "sv": 0.904762
         },
         "catches": "L",
         "current": {
@@ -38974,7 +38974,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-17T02:20:00Z",
+     "at": "2026-12-17T04:20:02Z",
      "data": {
       "away": [
        {
@@ -39071,11 +39071,11 @@
      }
     },
     "model": {
-     "at": "2026-12-17T03:20:02Z",
+     "at": "2026-12-17T04:20:02Z",
      "data": {
       "drivers": [
        {
-        "detail": "New York Rangers scored 0.12 more goals a game.",
+        "detail": "Both teams scored at a similar rate, so the projection leans on defence and goaltending.",
         "label": "Scoring"
        },
        {
@@ -39087,11 +39087,11 @@
         "label": "Goaltending"
        },
        {
-        "detail": "Philadelphia Flyers run a 17.6% power play against a 81.6% kill; New York Rangers run 23.7% against 77.7%. Roughly 3 and 2.6 power plays are expected.",
+        "detail": "Philadelphia Flyers run a 17.6% power play against a 81.6% kill; New York Rangers run 24% against 77.3%. Roughly 3.1 and 2.7 power plays are expected.",
         "label": "Special teams"
        },
        {
-        "detail": "Projected shots on goal of 26.4 for Philadelphia Flyers and 26.1 for New York Rangers, against a league average of 27.5.",
+        "detail": "Projected shots on goal of 26.5 for Philadelphia Flyers and 26.1 for New York Rangers, against a league average of 27.5.",
         "label": "Shot volume"
        }
       ],
@@ -39103,20 +39103,20 @@
        "away": "Dylan Garand",
        "home": "Joseph Woll"
       },
-      "ot": 0.248,
+      "ot": 0.235,
       "puckline": {
-       "away_minus_1_5": 0.235,
-       "home_minus_1_5": 0.346
+       "away_minus_1_5": 0.228,
+       "home_minus_1_5": 0.364
       },
       "score": {
-       "away": 2.67,
-       "home": 3.08
+       "away": 2.64,
+       "home": 3.12
       },
       "sims": 10000,
-      "so": 0.105,
+      "so": 0.099,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.75,
+       "mean": 5.76,
        "p10": 3,
        "p25": 4,
        "p50": 5,
@@ -39125,8 +39125,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.432,
-       "home": 0.568
+       "away": 0.416,
+       "home": 0.584
       }
      }
     },
@@ -39163,7 +39163,8 @@
     "ended": "REG",
     "home": 4
    },
-   "hash": "46426e49a4abb4e5",
+   "frozen": true,
+   "hash": "bd28407a0b394df0",
    "headline": "Rangers vs. Flyers Preview, Prediction, Stats and Trends",
    "home": "PHI",
    "logos": {
@@ -39250,7 +39251,7 @@
    "state": "OFF",
    "teaser": "The Rangers are 5-4-1 in their last 10 games, with 27 goals for and 36 against.",
    "title": "Rangers vs. Flyers Prediction, Odds & Preview (Dec 16, 2026)",
-   "updated": "2026-12-17T03:50:01Z",
+   "updated": "2026-12-17T04:20:02Z",
    "validation": null
   },
   "2026020557": {
@@ -39877,7 +39878,7 @@
      }
     },
     "model": {
-     "at": "2026-12-17T03:20:02Z",
+     "at": "2026-12-17T04:20:02Z",
      "data": {
       "drivers": [
        {
@@ -39906,20 +39907,20 @@
        "home": "Devon Levi"
       },
       "named_goalies": {},
-      "ot": 0.233,
+      "ot": 0.243,
       "puckline": {
-       "away_minus_1_5": 0.299,
-       "home_minus_1_5": 0.292
+       "away_minus_1_5": 0.296,
+       "home_minus_1_5": 0.287
       },
       "score": {
        "away": 3.02,
-       "home": 2.98
+       "home": 2.99
       },
       "sims": 10000,
-      "so": 0.103,
+      "so": 0.106,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6,
+       "mean": 6.01,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -39928,13 +39929,13 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.505,
-       "home": 0.495
+       "away": 0.507,
+       "home": 0.493
       }
      }
     },
     "odds": {
-     "at": "2026-12-17T03:20:02Z",
+     "at": "2026-12-17T04:20:02Z",
      "data": {
       "book": "DraftKings",
       "ml": {
@@ -39948,20 +39949,20 @@
        },
        "home": {
         "point": -1.5,
-        "price": 230
+        "price": 235
        }
       },
       "total": {
        "over": -110,
        "point": 5.5,
-       "under": -111
+       "under": -110
       }
      }
     }
    },
    "date": "2026-12-17",
    "et_time": "8:00 PM",
-   "hash": "3721c1121c563a1e",
+   "hash": "ab2089e4a3541bd1",
    "headline": "Stars vs. Oilers Preview, Prediction, Stats and Trends",
    "home": "EDM",
    "logos": {
@@ -39989,13 +39990,13 @@
      },
      "home": {
       "point": -1.5,
-      "price": 230
+      "price": 235
      }
     },
     "total": {
      "over": -110,
      "point": 5.5,
-     "under": -111
+     "under": -110
     }
    },
    "pt_time": "5:00 PM",
@@ -40089,7 +40090,7 @@
    "state": "FUT",
    "teaser": "The Stars are 6-4-0 in their last 10 games, with 36 goals for and 27 against.",
    "title": "Stars vs. Oilers Prediction, Odds & Preview (Dec 17, 2026)",
-   "updated": "2026-12-17T03:20:02Z",
+   "updated": "2026-12-17T04:20:02Z",
    "validation": null
   }
  }
