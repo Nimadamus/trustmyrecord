@@ -826,7 +826,10 @@ function renderThread() {
         // Self-tip is also excluded client-side as a UX nicety; the server
         // re-checks this authoritatively regardless (SelfTipError).
         var canTip = isLoggedIn && postId && /^\d+$/.test(postId) && !!postAuthorId && postAuthorId !== myUserId;
-        var actions = '<div class="fpost-actions">'
+        var actions = '<div class="fpost-actions" style="flex-wrap:wrap">'
+            + (isLoggedIn && !isOwner && postAuthorId !== myUserId && /^[1-9][0-9]*$/.test(postAuthorId)
+                ? '<button type="button" class="fpost-btn" style="min-height:44px" data-forum-safety="' + postAuthorId
+                  + '" data-reply="' + (!shareIsThread && /^[1-9][0-9]*$/.test(postId) ? postId : '') + '">Report or block</button>' : '')
             + (likeTarget ? '<button type="button" class="fpost-btn is-like' + (p.liked_by_me ? ' is-liked' : '') + '" onclick="forumLikePost(\'' + escHtml(String(likeTarget)) + '\',' + (p.is_thread_starter ? 'true' : 'false') + ',this)">Like <span class="fpost-like-count">(' + likeCount + ')</span></button>' : '')
             + (isLoggedIn && postId ? '<button type="button" class="fpost-btn" onclick="forumQuotePost(\'' + escHtml(postId) + '\')">Quote</button>' : '')
             + '<button type="button" class="fpost-btn" onclick="forumFocusReply()">Reply</button>'
@@ -873,6 +876,9 @@ function renderThread() {
             +   tipsLine
             + '</div></div>';
     }).join('');
+    if (isLoggedIn && (canModerate || ['moderator','admin'].includes(sessionUser.account_type))) {
+        c.insertAdjacentHTML('afterbegin','<button type="button" class="fpost-btn" style="min-height:44px" data-forum-safety="queue">Review reports</button>');
+    }
 }
 
 // Render post body: HTML-escape first (XSS-safe), then turn URLs into clickable
@@ -2953,3 +2959,158 @@ document.addEventListener('DOMContentLoaded', async function() {
     loadForumStatistics();
 });
 
+
+// Keep case details in memory only while the review dialog is open.
+(function () {
+    const valid = id => /^[1-9][0-9]*$/.test(String(id));
+    function token() {
+        return localStorage.getItem('trustmyrecord_token') || window.api?.token;
+    }
+    document.addEventListener('click', function (event) {
+        const trigger = event.target.closest('[data-forum-safety]');
+        if (!trigger || document.getElementById('forum-safety')) return;
+        const member = trigger.dataset.forumSafety, post = trigger.dataset.reply;
+        const staff = member === 'queue';
+        if (!staff && !valid(member)) return;
+        const actor = getForumSessionUser()?.id, key = token();
+        const dialog = document.createElement('dialog');
+        dialog.id = 'forum-safety';
+        dialog.setAttribute('aria-labelledby','safety-title');
+        dialog.style.cssText = 'margin:auto;padding:20px;width:min(420px,94vw);max-height:85vh;overflow:auto;box-sizing:border-box;border:1px solid #45556c;border-radius:18px;background:#101b2d;color:#f1f5ff;font:16px/1.5 system-ui;overflow-wrap:anywhere;color-scheme:dark';
+        function add(tag, text, parent = dialog) {
+            const el = document.createElement(tag);
+            el.textContent = text;
+            parent.append(el);
+            return el;
+        }
+        let busy = false, timer;
+        function button(label, fn, parent) {
+            const el = add('button', label, parent);
+            el.type = 'button';
+            el.style.cssText = 'min-height:46px;padding:10px 14px;margin:5px 6px 5px 0;color:#fff;background:#244974;border:1px solid #648bb9;border-radius:10px;font:600 15px system-ui;cursor:pointer';
+            el.onclick = () => { if (!busy) fn(); };
+            return el;
+        }
+        const close = button('Close', () => dialog.close());
+        close.style.float = 'right';
+        add('h2',staff ? 'Review reports' : 'Report or block').id = 'safety-title';
+        const status = add('p','');
+        status.setAttribute('role','status');
+        const body = add('div','');
+        const current = () => key && key === token() && actor === getForumSessionUser()?.id;
+        const check = () => { if (!current()) dialog.close(); };
+        dialog.onclose = () => {
+            clearInterval(timer);
+            window.removeEventListener('storage',check);
+            window.removeEventListener('pagehide',leave);
+            dialog.remove();
+        };
+        function leave() { dialog.close(); }
+        document.body.append(dialog);
+        dialog.showModal();
+        if (!key || !actor) { status.textContent = 'Sign in again to continue.'; return; }
+        window.addEventListener('storage',check);
+        window.addEventListener('pagehide',leave);
+        timer = setInterval(check, 500);
+        async function send(path, method, payload, success) {
+            if (busy || !dialog.open) return;
+            if (!current()) return leave();
+            busy = true;
+            body.inert = true;
+            status.textContent = method === 'GET' ? 'Loading reports...' : 'Submitting...';
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(),15000);
+            try {
+                const response = await fetch('https://api.trustmyrecord.com/api/' + path, {
+                    method, cache:'no-store', redirect:'error', signal:controller.signal,
+                    headers:{Authorization:'Bearer ' + key,'Content-Type':'application/json'},
+                    body:payload ? JSON.stringify(payload) : undefined
+                });
+                if (!current() || !dialog.open) return leave();
+                if (!response.ok) {
+                    status.textContent = ({
+                        401:'Your session expired. Sign in again.',
+                        403:'Access denied. Administrators must sign in with two-step verification.',
+                        409:'Already submitted or no longer available. Refresh to check.',
+                        429:'Too many requests. Wait before trying again.'
+                    })[response.status] || 'Action could not be confirmed. Refresh to check.';
+                    return;
+                }
+                const rows = method === 'GET' ? await response.json() : null;
+                if (!current() || !dialog.open) return leave();
+                status.textContent = '';
+                success(rows);
+            } catch {
+                status.textContent = 'Could not confirm the result. Check your connection and refresh before retrying.';
+            } finally {
+                clearTimeout(timeout);
+                busy = false;
+                body.inert = false;
+            }
+        }
+        function confirmAction(message, label, submit, back) {
+            body.replaceChildren();
+            add('p', message, body);
+            button('Cancel',back,body).focus();
+            button(label,submit,body);
+        }
+        function queue(after = 0) {
+            body.replaceChildren();
+            button('Refresh',() => queue(),body);
+            send('moderation/queue?after=' + after,'GET',null, rows => {
+                if (!Array.isArray(rows)) throw Error();
+                if (!rows.length) status.textContent = 'No more reports to review.';
+                for (const row of rows) {
+                    if (!valid(row.id)) continue;
+                    const section = add('section','',body);
+                    section.style.cssText = 'border-top:1px solid #45556c;padding:12px 0';
+                    add('strong','#' + row.id + ' / ' + row.reason,section);
+                    add('p', row.subject_id ? 'Member #' + row.subject_id :
+                        row.post_removed ? 'Reply removed' : 'Reply #' + row.post_id + ': ' + (row.excerpt || ''),section);
+                    function action(label, route, reason) {
+                        button(label,() => confirmAction(label + ' for case #' + row.id + '?', 'Confirm',
+                            () => send('moderation/' + route + '/' + row.id,'POST',{reason},() => {
+                                body.replaceChildren();
+                                status.textContent = 'Case updated.';
+                                button('Review next report',() => queue(),body).focus();
+                            }), () => queue(after)),section);
+                    }
+                    if (row.state === 'open') action('Escalate','escalate');
+                    if (row.state === 'escalated') {
+                        if (row.post_id && !row.post_removed) action('Hide reply','resolve','hide');
+                        if (row.subject_id) action('Hide all current and future forum replies by member #' + row.subject_id,'resolve','hide');
+                        action('Dismiss','resolve','dismiss');
+                    }
+                }
+                if (rows.length === 50 && valid(rows[49].id)) button('More reports',() => queue(rows[49].id),body);
+            });
+        }
+        function menu() {
+            body.replaceChildren();
+            const reason = add('select','',body);
+            reason.setAttribute('aria-label','Reason for report');
+            reason.style.cssText = 'display:block;width:100%;min-height:46px;background:#172d48;color:white;font:inherit;margin:12px 0';
+            for (const label of ['Harassment','Spam','Abuse']) add('option',label,reason).value = label.toLowerCase();
+            function report(label,path) {
+                button(label,() => send('moderation/' + path,'POST',{reason:reason.value},() => {
+                    status.textContent = 'Report received for review.';
+                    reason.remove();
+                    reports.remove();
+                }),reports);
+            }
+            const reports = add('div','',body);
+            if (valid(post)) report('Report reply','report/' + post);
+            report('Report member','member/' + member);
+            add('p','Blocking removes follow connections. Unblocking does not restore them.',body);
+            for (const block of [true,false]) {
+                const label = block ? 'Block member' : 'Unblock member';
+                button(label,() => confirmAction(label + ' #' + member + '?', label,
+                    () => send('social/block/' + member,block ? 'POST':'DELETE',null,() => {
+                        body.replaceChildren();
+                        status.textContent = block ? 'Member blocked.' : 'Member unblocked.';
+                    }),menu),body);
+            }
+        }
+        if (staff) queue(); else menu();
+    });
+})();
