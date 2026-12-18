@@ -5,4 +5,4 @@
 #tmr-hwd-research button{cursor:pointer;padding:10px 14px;background:none;color:inherit;border:1px solid currentColor;border-radius:8px;margin:8px;font:inherit}
 
 #tmr-hwd-research a{display:inline-block;margin-right:8px}
-#tmr-hwd-research button{margin:8px 0}
+#tmr-hwd-research button{margin:8px 0;width:auto!important;min-width:90px;max-width:none!important;white-space:nowrap;overflow-wrap:normal;word-break:normal;height:auto}
