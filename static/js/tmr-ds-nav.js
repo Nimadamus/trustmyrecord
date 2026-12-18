@@ -732,7 +732,7 @@
     '/static/js/config.js?v=1812e2a5d8a4',
     '/static/js/backend-api.js?v=5195d609c9bb',
     '/static/js/auth-persistent.js?v=b0b217feaa25',
-    '/static/js/notifications.js?v=b94cab13e790'
+    '/static/js/notifications.js?v=3eaa68ca3b77'
   ];
 
   /* REALM-LEVEL LOAD REGISTRY (2026-08-06)
