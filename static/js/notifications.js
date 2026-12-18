@@ -800,7 +800,7 @@ function getLegacyFilterType(type) {
     if (normalized.indexOf('follow_new_pick') !== -1 || normalized === 'follow_grade' || normalized === 'follow_public_pick') return 'picks';
     if (normalized.indexOf('follow_new_thread') !== -1 || normalized.indexOf('follow_new_post') !== -1) return 'alerts';
     if (normalized.indexOf('forum') !== -1) return 'alerts';
-    if (['friend_request', 'friend_accept', 'follow', 'mention', 'like', 'comment', 'milestone_congrats', 'award_received'].includes(normalized)) return 'social';
+    if (['friend_request', 'friend_accept', 'follow', 'profile_view', 'mention', 'like', 'comment', 'milestone_congrats', 'award_received'].includes(normalized)) return 'social';
     if (['challenge_invite', 'challenge_result', 'challenge', 'system'].includes(normalized)) return 'alerts';
     if (['pick_won', 'pick_lost', 'bet_won', 'bet_lost', 'pick_graded'].includes(normalized)) return 'picks';
     return 'all';
@@ -808,7 +808,7 @@ function getLegacyFilterType(type) {
 
 function getNotifIconClass(type) {
     const map = {
-        friend_request: 'friend', friend_accept: 'friend',
+        friend_request: 'friend', friend_accept: 'friend', profile_view: 'friend',
         new_message: 'message', message: 'message',
         forum_thread_reply: 'message', forum_post_reply: 'message',
         forum_mention: 'message', forum_post_like: 'friend',
@@ -828,7 +828,7 @@ function getNotifTone(type) {
     if (/pick_won|bet_won/.test(t) || (t.indexOf('graded') !== -1 && /win|won/.test(t))) return 'win';
     if (/pick_lost|bet_lost/.test(t) || (t.indexOf('graded') !== -1 && /lost|loss/.test(t))) return 'loss';
     if (t.indexOf('like') !== -1) return 'like';
-    if (t === 'friend_request' || t === 'friend_accept' || t === 'follow' || t === 'forum_thread_follow' || t === 'follow_grade' || t === 'follow_public_pick' || t.indexOf('follow_new') !== -1) return 'follow';
+    if (t === 'friend_request' || t === 'friend_accept' || t === 'follow' || t === 'profile_view' || t === 'forum_thread_follow' || t === 'follow_grade' || t === 'follow_public_pick' || t.indexOf('follow_new') !== -1) return 'follow';
     if (t.indexOf('mention') !== -1) return 'mention';
     if (t === 'forum_mod_action') return 'mod';
     if (t.indexOf('reply') !== -1 || t.indexOf('subscription') !== -1 || t.indexOf('quote') !== -1) return 'reply';
@@ -962,7 +962,7 @@ function getNotificationDestination(notification) {
         const un = notification?.username || notification?.actor_username || notification?.from_username;
         return un ? '/profile/?user=' + encodeURIComponent(un) + '&view=picks' : '/mypicks/';
     }
-    if (type === 'follow' && (notification?.username)) {
+    if ((type === 'follow' || type === 'profile_view') && (notification?.username)) {
         return '/profile/?user=' + encodeURIComponent(notification.username);
     }
     // Older feed alerts were stored without the post: open the feed, never a dead row.
