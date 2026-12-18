@@ -118,7 +118,7 @@
             : 'Off. Members with TMR Pro can see that you viewed their profile.';
     }
 
-    var done = false, cached = '', tries = 0;
+    var done = false, cached = '', tries = 0, gen = 0;
     // The profile re-renders its stats block after data loads, which drops
     // anything inserted into it; put the card back from the last good answer.
     function place() {
@@ -136,7 +136,9 @@
         if (String(name).toLowerCase() !== String(me).toLowerCase()) return;   // somebody else's profile: nothing
         done = true;
         tries++;
+        var asked = gen;
         c.request('/users/profile-views/mine').then(function (d) {
+            if (asked !== gen) return;   // signed out or switched account while this was loading
             cached = sectionHtml(d) || '';
             if (cached) cached += visitorsHtml(d);
             unmountNode();
@@ -144,7 +146,7 @@
         }).catch(function () {
             // Not offered by this API, or the sign-in was not ready yet: no
             // section. Try again a couple of times, then leave it alone.
-            if (tries < 3) setTimeout(function () { done = false; mount(); }, 4000);
+            if (asked === gen && tries < 3) setTimeout(function () { if (asked === gen) { done = false; mount(); } }, 4000);
         });
     }
     function unmountNode() {
@@ -154,7 +156,7 @@
         });
     }
     function unmount() {
-        cached = ''; tries = 0;
+        cached = ''; tries = 0; gen++;
         unmountNode();
     }
 
