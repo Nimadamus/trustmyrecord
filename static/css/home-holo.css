@@ -875,3 +875,14 @@ body.tmr-ds .ticker { border-bottom: 1px solid rgba(124, 198, 255, .14); }
     body.tmr-ds .hero.hx .hero-in::before { content: none; }
     body.tmr-ds .hero.hx .hero-in { background: radial-gradient(60% 90% at 26% 100%, rgba(29, 127, 232, .34), transparent 70%) left bottom / 100% 36% no-repeat, radial-gradient(50% 80% at 78% 100%, rgba(29, 127, 232, .22), transparent 70%) left bottom / 100% 36% no-repeat, url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 152'%3E%3Cpath d='M70 3 137 23v15l-9 7 9 7v33c0 33-26 58-67 69C29 143 3 118 3 85V52l9-7-9-7V23z' fill='%234DA3FF' fill-opacity='.05'/%3E%3C/svg%3E") right -70px center / 520px 566px no-repeat; }
 }
+
+/* RECENT_PICKS_20261217: two line rows. Line 1 is the full pick (player, side, line, stat), line 2 is the matchup and the member who made it. */
+.hero.hx .hb-pick { grid-template-columns: max(4.6cqw, calc(var(--hb-min, 10.5px) * 3.9)) minmax(0, 1fr) 5.9cqw 6.6cqw; grid-template-rows: auto auto; height: auto; padding: .35cqw 0 .5cqw; row-gap: .1cqw; line-height: 1.2; }
+.hero.hx .hb-pick .hb-sp { grid-column: 1; grid-row: 1 / 3; }
+.hero.hx .hb-pick .hb-pk { grid-column: 2; grid-row: 1; }
+.hero.hx .hb-pick .hb-gm { grid-column: 2; grid-row: 2; font-size: max(1.5cqw, var(--hb-min, 10.5px)); }
+.hero.hx .hb-pick .hb-gm .hb-by { color: #a9c3e2; font-style: normal; text-transform: none; letter-spacing: 0; }
+.hero.hx .hb-pick .hb-st { grid-column: 3; grid-row: 1 / 3; }
+.hero.hx .hb-pick .hb-un { grid-column: 4; grid-row: 1 / 3; }
+@media (max-width: 640px) { .hero.hx .hb-pick { grid-template-columns: max(4.6cqw, calc(var(--hb-min, 10.5px) * 3.9)) minmax(0, 1fr) 5.9cqw 6.6cqw; } }
+@media (max-width: 640px) { .hero.hx .hb-pick .hb-pk, .hero.hx .hb-pick .hb-gm { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; } }

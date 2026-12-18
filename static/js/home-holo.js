@@ -187,7 +187,7 @@
   var SPORTS = { basketball_nba: 'NBA', americanfootball_nfl: 'NFL', baseball_mlb: 'MLB', icehockey_nhl: 'NHL', americanfootball_ncaaf: 'NCAAF', basketball_ncaab: 'NCAAB' };
   var COLORS = ['#35a8ff', '#3dff86', '#ffc61f', '#a779ff', '#22d3ee', '#8fa6c4'];
   function sportOf(k) { k = String(k || ''); return SPORTS[k] || (/^soccer/.test(k) ? 'Soccer' : /^tennis/.test(k) ? 'Tennis' : 'Other'); }
-  function nick(t) { t = String(t || '').trim(); var w = t.split(/\s+/); return w.length > 1 ? w[w.length - 1] : t; }
+  function nick(t) { t = String(t || '').trim(); var w = t.split(/\s+/); if (w.length > 2 && /^(golden knights|trail blazers|red sox|white sox|blue jays|maple leafs|red wings|blue jackets)$/i.test(w.slice(-2).join(' '))) return w.slice(-2).join(' '); return w.length > 1 ? w[w.length - 1] : t; }
   /* PERIOD_LABELS_20261210: period wagers carry their period ("2H Vikings -1.5"),
      never painted like a full game pick. Fallback covers the module not loading. */
   function pickTxt(p, t) {
@@ -196,25 +196,76 @@
     var m = String(p.market_type || '').toLowerCase(), seg = /^second_half/.test(m) ? '2H' : /^first_half/.test(m) ? '1H' : /^f5_|^first_five/.test(m) ? 'F5' : /^period_([1-4])_/.test(m) ? (/football|basketball_(nba|wnba)/.test(String(p.sport_key)) ? 'Q' : 'P') + m.charAt(7) : '';
     return seg ? seg + ' ' + t : t;
   }
-  var PICK_KEYS = ['status', 'result_units', 'graded_at', 'sport_key', 'away_team', 'home_team', 'selection', 'line_snapshot', 'market_type'];
+  /* RECENT_PICKS_20261217: a player prop used to be painted as "Over 4.5" (the last word of
+     "Quentin Grimes Over" plus the line), with no player and no stat, and the box took the first
+     three rows of the feed, so one member's props on one game filled it. pickLabel() now writes
+     the wager in full from the pick's own fields, and recentMix() takes the most recently graded
+     picks one per member and one per game, whatever the result. Nothing is filtered by outcome
+     and nothing is invented: a field the pick does not carry is left out. */
+  var PICK_KEYS = ['id', 'user_id', 'username', 'game_id', 'status', 'result_units', 'graded_at', 'sport_key', 'away_team', 'home_team', 'selection', 'line_snapshot', 'market_type', 'wager_family', 'player_name'];
+  function lineNum(p) { var v = p.line_snapshot; return v != null && v !== '' && isFinite(Number(v)) ? Number(v) : null; }
+  function statOf(p) {
+    var L = window.TMR_MARKET_LABELS, m = String(p.market_type || '');
+    var t = L && L.label ? String(L.label(m, p.sport_key) || '') : m.replace(/^(nba|wnba|nfl|mlb|nhl|ncaaf|ncaab|player|batter|pitcher|goalie)_/, '').replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    t = t.replace(/\s+Prop$/i, '').replace(/^Player\s+/i, '');
+    return /^(player\s+)?props?$/i.test(t) ? '' : t;
+  }
+  function pickLabel(p) {
+    var m = String(p.market_type || '').toLowerCase(), fam = String(p.wager_family || '').toLowerCase();
+    var sel = String(p.selection || '').trim(), ln = lineNum(p), side = /^(.*?)\s+(over|under|yes|no)$/i.exec(sel);
+    var cap = function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); };
+    var game = /^(h2h|moneyline|spread|total|team_total)/.test(fam) || /(^|_)(h2h|moneyline|spreads?|totals?)$/.test(m);
+    if (fam === 'prop' || (!fam && !game && (side || p.player_name))) {
+      var who = String(p.player_name || (side ? side[1] : sel)).trim(), stat = statOf(p);
+      return [who, side && !/^yes$/i.test(side[2]) ? cap(side[2]) : '', ln != null ? String(ln) : '', stat].filter(Boolean).join(' ');
+    }
+    if (fam === 'team_total' || /team_totals?$/.test(m)) {
+      return pickTxt(p, [side ? nick(side[1]) : nick(sel), 'Team Total', side ? cap(side[2]) : '', ln != null ? String(ln) : ''].filter(Boolean).join(' '));
+    }
+    if (fam === 'total' || /(^|_)totals?$/.test(m)) return pickTxt(p, (sel || 'Total') + (ln != null ? ' ' + ln : ''));
+    if (fam === 'spread' || /spreads?$/.test(m)) return pickTxt(p, nick(sel) + (ln != null ? ' ' + (ln > 0 ? '+' : '') + ln : ''));
+    if (fam === 'moneyline' || /(^|_)(h2h|moneyline)$/.test(m)) return pickTxt(p, nick(sel) + ' ML');
+    return pickTxt(p, sel + (ln != null ? ' ' + ln : ''));
+  }
+  function byGraded(list) {
+    return list.slice().sort(function (x, y) { var a = String(x.graded_at || ''), b = String(y.graded_at || ''); return a === b ? Number(y.id || 0) - Number(x.id || 0) : a < b ? 1 : -1; });
+  }
+  /* Newest graded first. Pass 1: a member and a game not shown yet. Pass 2: a game not shown yet.
+     Pass 3: any wager not already shown. The same wager never appears twice. */
+  function recentMix(graded, n) {
+    var out = [], users = {}, games = {}, wagers = {};
+    var uk = function (p) { return String(p.user_id != null ? p.user_id : p.username || ''); };
+    var gk = function (p) { return String(p.game_id != null ? p.game_id : (p.away_team || '') + '@' + (p.home_team || '')); };
+    var wk = function (p) { return [uk(p), gk(p), p.market_type, String(p.selection || '').toLowerCase(), p.line_snapshot].join('|'); };
+    for (var pass = 1; pass <= 3 && out.length < n; pass++) {
+      for (var i = 0; i < graded.length && out.length < n; i++) {
+        var p = graded[i], u = uk(p), g = gk(p), w = wk(p);
+        if (wagers[w]) continue;
+        if (pass === 1 && (users[u] || games[g])) continue;
+        if (pass === 2 && games[g]) continue;
+        out.push(p); users[u] = 1; games[g] = 1; wagers[w] = 1;
+      }
+    }
+    return byGraded(out);
+  }
   function paintPicks(list) {
     var host = document.getElementById('hbPicks'), dn = document.getElementById('hbDonut');
     var all = Array.isArray(list) ? list : [];
-    var graded = all.filter(function (p) { return p && (p.status === 'won' || p.status === 'lost' || p.status === 'push') && isFinite(Number(p.result_units)); });
+    var graded = byGraded(all.filter(function (p) { return p && (p.status === 'won' || p.status === 'lost' || p.status === 'push') && isFinite(Number(p.result_units)); }));
     if (host && graded.length) {
-      host.innerHTML = graded.slice(0, 3).map(function (p) {
+      host.innerHTML = recentMix(graded, 3).map(function (p) {
         var u = Number(p.result_units), st = p.status === 'won' ? 'Win' : p.status === 'lost' ? 'Loss' : 'Push';
-        var line = p.line_snapshot != null && p.line_snapshot !== '' ? ' ' + (/spread/.test(String(p.market_type)) && Number(p.line_snapshot) > 0 ? '+' : '') + Number(p.line_snapshot) : '';
-        return '<div class="hb-pick"><span class="hb-sp">' + esc(sportOf(p.sport_key)) + '</span><span class="hb-gm">' + esc(nick(p.away_team)) + ' @ ' + esc(nick(p.home_team)) + '</span>'
-          + '<span class="hb-pk">' + esc(pickTxt(p, nick(p.selection) + line)) + '</span><span class="hb-st ' + esc(p.status) + '">' + st + '</span>'
+        var txt = pickLabel(p), who = String(p.username || '').trim();
+        return '<div class="hb-pick"><span class="hb-sp">' + esc(sportOf(p.sport_key)) + '</span><span class="hb-gm">' + esc(nick(p.away_team)) + ' @ ' + esc(nick(p.home_team)) + (who ? '<i class="hb-by"> \u00b7 ' + esc(who) + '</i>' : '') + '</span>'
+          + '<span class="hb-pk" title="' + esc(txt) + '">' + esc(txt) + '</span><span class="hb-st ' + esc(p.status) + '">' + st + '</span>'
           + '<span class="hb-un' + (u < 0 ? ' neg' : '') + '">' + (u > 0 ? '+' : u < 0 ? '\u2212' : '') + Math.abs(u).toFixed(2) + 'u</span></div>';
       }).join('');
     }
     var tk = document.getElementById('hbTicker');
     if (tk && graded.length >= 4) {
-      var items = graded.slice(0, 14).map(function (p) {
-        var u = Number(p.result_units), ln = p.line_snapshot != null && p.line_snapshot !== '' ? ' ' + (/spread/.test(String(p.market_type)) && Number(p.line_snapshot) > 0 ? '+' : '') + Number(p.line_snapshot) : '';
-        return '<span><b>' + esc(sportOf(p.sport_key)) + '</b> ' + esc(nick(p.away_team)) + ' @ ' + esc(nick(p.home_team)) + ' <i>' + esc(pickTxt(p, nick(p.selection) + ln)) + '</i> <em class="' + esc(p.status) + '">'
+      var items = recentMix(graded, 14).map(function (p) {
+        var u = Number(p.result_units);
+        return '<span><b>' + esc(sportOf(p.sport_key)) + '</b> ' + esc(nick(p.away_team)) + ' @ ' + esc(nick(p.home_team)) + ' <i>' + esc(pickLabel(p)) + '</i> <em class="' + esc(p.status) + '">'
           + (p.status === 'won' ? 'WIN' : p.status === 'lost' ? 'LOSS' : 'PUSH') + ' ' + (u > 0 ? '+' : u < 0 ? '\u2212' : '') + Math.abs(u).toFixed(2) + 'u</em></span>';
       }).join('');
       tk.innerHTML = items + items;
@@ -248,11 +299,11 @@
   }
   function picks() {
     if (!document.getElementById('hbPicks') && !document.getElementById('hbDonut')) return;
-    var old = cacheGet('picks'); if (old) paintPicks(old);
+    var old = cacheGet('picks2'); if (old) paintPicks(old);
     retry(function () { return getJSON(ORIGIN + '/api/picks?limit=50'); }, function (d) {
       if (!d || !Array.isArray(d.picks) || !d.picks.length) return false;
       var slim = d.picks.map(function (p) { var o = {}; PICK_KEYS.forEach(function (k) { o[k] = p ? p[k] : null; }); return o; });
-      paintPicks(slim); cacheSet('picks', slim); return true;
+      paintPicks(slim); cacheSet('picks2', slim); return true;
     });
   }
 
