@@ -248,16 +248,16 @@
      ten deep team colours, no pinks or limes, so two members side by side differ
      at a glance. Same shapes, same motifs, same seed: still flat, still a crest. */
   var EM_PALETTES = [
-    { ground: '#0A1430', panel: '#1D4ED8', ink: '#8DB8FF', mark: '#FFFFFF' },
-    { ground: '#2A0A0D', panel: '#B91C1C', ink: '#FF9C92', mark: '#FFFFFF' },
-    { ground: '#07230F', panel: '#15803D', ink: '#6BE39A', mark: '#FFFFFF' },
-    { ground: '#2B1C05', panel: '#D99A1B', ink: '#FFD877', mark: '#1B1204' },
-    { ground: '#190B36', panel: '#6D28D9', ink: '#BBA3FF', mark: '#FFFFFF' },
-    { ground: '#2C1206', panel: '#D2500F', ink: '#FFB27A', mark: '#FFFFFF' },
-    { ground: '#04211F', panel: '#0E8177', ink: '#5FE6D6', mark: '#FFFFFF' },
-    { ground: '#10161F', panel: '#51627A', ink: '#CBD8EA', mark: '#FFFFFF' },
-    { ground: '#080E1E', panel: '#16264F', ink: '#FFC61F', mark: '#FFC61F' },
-    { ground: '#111111', panel: '#E8EDF4', ink: '#9FB4CF', mark: '#0F1B33' },
+    { ground: '#163A9E', panel: '#1D4ED8', ink: '#8DB8FF', mark: '#FFFFFF' },
+    { ground: '#8A1515', panel: '#B91C1C', ink: '#FF9C92', mark: '#FFFFFF' },
+    { ground: '#0F5F2D', panel: '#15803D', ink: '#6BE39A', mark: '#FFFFFF' },
+    { ground: '#A87412', panel: '#D99A1B', ink: '#FFD877', mark: '#1B1204' },
+    { ground: '#5120A8', panel: '#6D28D9', ink: '#BBA3FF', mark: '#FFFFFF' },
+    { ground: '#A33C0B', panel: '#D2500F', ink: '#FFB27A', mark: '#FFFFFF' },
+    { ground: '#0A615A', panel: '#0E8177', ink: '#5FE6D6', mark: '#FFFFFF' },
+    { ground: '#3A4759', panel: '#51627A', ink: '#CBD8EA', mark: '#FFFFFF' },
+    { ground: '#0F1B3A', panel: '#16264F', ink: '#FFC61F', mark: '#FFC61F' },
+    { ground: '#1A1D24', panel: '#E8EDF4', ink: '#9FB4CF', mark: '#0F1B33' },
   ];
   
   var EM_SHAPES = [
