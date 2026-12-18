@@ -85,6 +85,33 @@
             '<span id="tmrPvPrivateNote">' + privateNote(priv) + '</span></span></label>' +
         '</div>';
     }
+    // PROFILE_VISITOR_IP_20261218: signed out visitors, their address and
+    // approximate place. The API sends this list to site staff only; for
+    // everyone else it is absent and this card is left out.
+    function visitorRow(v) {
+        var ip = String(v.ip || '');
+        if (!ip) return '';
+        var n = num(v.views);
+        return '<li><div class="tmr-pv-row">' +
+            '<span class="tmr-pv-who"><span class="tmr-pv-name">' + esc(v.location || 'Location not known') + '</span>' +
+            '<span class="tmr-pv-ip">' + esc(ip) + '</span></span>' +
+            '<span class="tmr-pv-meta">' + (n > 1 ? '<span class="tmr-pv-n">' + n + ' views</span>' : '') +
+            '<span class="tmr-pv-time">' + esc(ago(v.last_viewed_at)) + '</span></span></div></li>';
+    }
+    function visitorsHtml(d) {
+        if (!d || typeof d !== 'object' || !Array.isArray(d.offsite)) return '';
+        var days = num(d.days) || 7;
+        var rows = d.offsite.map(visitorRow).join('');
+        return '<div class="tmrx-section" id="tmrxVisitors">' +
+            '<div class="tmrx-section-head"><div>' +
+            '<div class="tmrx-section-title">Signed Out Visitors</div>' +
+            '<div class="tmrx-section-sub">Only you can see this. People who viewed your profile without signing in, last ' + days + ' days.</div></div></div>' +
+            (rows
+                ? '<ul class="tmr-pv-list">' + rows + '</ul>'
+                : '<p class="tmr-pv-note">No signed out visitors to show yet.</p>') +
+            '<p class="tmr-pv-credit">Locations are approximate. <a href="https://db-ip.com" target="_blank" rel="noopener nofollow">IP Geolocation by DB-IP</a></p>' +
+        '</div>';
+    }
     function privateNote(on) {
         return on
             ? 'On. Your name is not shown when you view other profiles.'
@@ -111,6 +138,7 @@
         tries++;
         c.request('/users/profile-views/mine').then(function (d) {
             cached = sectionHtml(d) || '';
+            if (cached) cached += visitorsHtml(d);
             unmountNode();
             place();
         }).catch(function () {
@@ -120,13 +148,14 @@
         });
     }
     function unmountNode() {
-        var old = document.getElementById('tmrxViewers');
-        if (old && old.parentNode) old.parentNode.removeChild(old);
+        ['tmrxViewers', 'tmrxVisitors'].forEach(function (id) {
+            var old = document.getElementById(id);
+            if (old && old.parentNode) old.parentNode.removeChild(old);
+        });
     }
     function unmount() {
         cached = ''; tries = 0;
-        var old = document.getElementById('tmrxViewers');
-        if (old && old.parentNode) old.parentNode.removeChild(old);
+        unmountNode();
     }
 
     document.addEventListener('change', function (e) {
@@ -148,7 +177,8 @@
         }).then(function () {
             box.disabled = false;
             var live = document.getElementById('tmrxViewers');
-            if (saved && live) cached = live.outerHTML;
+            var extra = document.getElementById('tmrxVisitors');
+            if (saved && live) cached = live.outerHTML + (extra ? extra.outerHTML : '');
         });
     });
 
@@ -166,5 +196,5 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-    window.TMRProfileViewers = { _sectionHtml: sectionHtml, _ago: ago };
+    window.TMRProfileViewers = { _sectionHtml: sectionHtml, _visitorsHtml: visitorsHtml, _ago: ago };
 })();
