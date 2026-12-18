@@ -243,7 +243,7 @@
         }
 
         @media (max-width: 900px) {
-            .shell { grid-template-columns: 1fr; }
+            .shell { grid-template-columns: minmax(0, 1fr); }
             .side {
                 border-right: 0;
                 border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -253,6 +253,17 @@
     /* Standalone mobile hardening pass - 2026-05-14 */
         @media (max-width: 640px) {
             html, body { overflow-x: hidden; }
+            /* Let the shared navigation shrink inside the login page's flex layout. */
+            body.tmr-ds-shell > .ds-nav {
+                flex: 0 1 100%;
+                min-width: 0;
+                max-width: 100%;
+            }
+            body.tmr-ds-shell > .ds-nav .ds-nav-in {
+                padding-inline: clamp(8px, 3vw, 16px) !important;
+                gap: 10px;
+                justify-content: space-between;
+            }
             body {
                 align-items: flex-start;
                 padding: 12px 10px 22px;
@@ -266,7 +277,7 @@
                 padding: 22px 18px;
             }
             .brand a {
-                font-size: 30px;
+                font-size: min(30px, 7.5vw);
                 letter-spacing: -0.02em;
             }
             .side h2 {
