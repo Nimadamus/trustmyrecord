@@ -124,7 +124,7 @@
       var c = r.competitor || {}, u = String(c.username || '');
       if (!/^[A-Za-z0-9_.-]{1,40}$/.test(u) || roiOf[u] != null) return;
       roiOf[u] = '';
-      getJSON(ORIGIN + '/api/users/' + encodeURIComponent(u)).then(function (d) {
+      getJSON(ORIGIN + '/api/users/' + encodeURIComponent(u) + '?lookup=1').then(function (d) {   /* lookup=1: a figure for the home page, not a profile visit */
         var p = d && d.user; if (!p || p.id !== c.id || p.roi == null || !isFinite(Number(p.roi))) return;
         var n = Number(p.roi); roiOf[u] = (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n).toFixed(2) + '%';
         Array.prototype.forEach.call(document.querySelectorAll('.hb-c[data-roi="' + u + '"]'), function (el) { el.textContent = roiOf[u]; el.classList.toggle('neg', n < 0); });

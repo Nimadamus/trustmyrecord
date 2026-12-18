@@ -192,7 +192,8 @@
             // canonical case already matches (case 2, page just not baked yet) or
             // no such member -> stays a genuine 404, same as any other real gap.
             (function (typedName) {
-                fetch('https://api.trustmyrecord.com/api/users/' + encodeURIComponent(decodeURIComponent(typedName)))
+                // lookup=1: a name check, not a profile visit, so it is not logged as one.
+                fetch('https://api.trustmyrecord.com/api/users/' + encodeURIComponent(decodeURIComponent(typedName)) + '?lookup=1')
                     .then(function (r) { return r.ok ? r.json() : null; })
                     .then(function (d) {
                         var canonical = d && d.user && d.user.username;

@@ -180,8 +180,17 @@
     return MO[t.getUTCMonth() + 1] + ' ' + t.getUTCDate();
   }
 
-  function getJSON(url) {
-    return fetch(url, { headers: { Accept: 'application/json' } })
+  // A signed-in member sends their sign-in with the profile lookup, so it is
+  // never logged as a signed-out visit.
+  function signIn() {
+    try {
+      var k = ['trustmyrecord_token', 'accessToken', 'access_token', 'token', 'tmr_token'], t = '';
+      for (var i = 0; i < k.length && !t; i++) t = localStorage.getItem(k[i]) || '';
+      return t ? { Accept: 'application/json', Authorization: 'Bearer ' + t } : { Accept: 'application/json' };
+    } catch (e) { return { Accept: 'application/json' }; }
+  }
+  function getJSON(url, headers) {
+    return fetch(url, { headers: headers || { Accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
   }
@@ -549,7 +558,7 @@
       return;
     }
     // Fallback: metrics unavailable -> at least refresh headline from the user aggregate.
-    getJSON(API + '/users/' + encodeURIComponent(un)).then(function (j) {
+    getJSON(API + '/users/' + encodeURIComponent(un), signIn()).then(function (j) {
       if (!j) return;
       var d = j.user || j;
       renderHeadline({
