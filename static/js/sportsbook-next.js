@@ -868,13 +868,26 @@
                         if (!boardRetry(tryIndex)) boardFailed();
                         return;
                     }
-                    if (d.stale === true || !Array.isArray(d.games)) {
+                    if (!Array.isArray(d.games)) {
                         if (!boardRetry(tryIndex)) boardFailed();
                         return;
                     }
                     var games = d.games;
-                    state.games = games.map(function (g) { return contestOnly(normalise(g, sportKey), g); })
+                    var built = games.map(function (g) { return contestOnly(normalise(g, sportKey), g); })
                         .filter(function (g) { return !g.started && (g.main || Object.keys(g.groups).length); });
+                    /* BOARD_STALE_SHOWN_20261218 (Nima: "odds feed is down, happening
+                     * too much"). stale: true only means the API answered from its
+                     * provider cache while a refresh runs behind it; the board is
+                     * complete and at most a few minutes old. Refusing it (added
+                     * 2026-12-15) sent about 29% of NFL board answers into the retry
+                     * chain and, when all three landed stale, to "The odds feed is
+                     * temporarily unavailable" with the feed healthy (measured
+                     * 2026-12-18: 270 stale of 933 NFL board builds in 13 h, zero 5xx).
+                     * A stale board WITH games is now shown. Display only: a pick
+                     * is priced server side at submission, never from this board.
+                     * A stale board with no games still retries while tries remain. */
+                    if (d.stale === true && !built.length && boardRetry(tryIndex)) return;
+                    state.games = built;
                     // A later attempt succeeding must leave no trace of the
                     // earlier failures: no stale error, no stuck spinner, and
                     // the lazy props path works from here exactly as it does on
@@ -3035,7 +3048,17 @@
         var q = new URLSearchParams(location.search || '');
         var s = q.get('sport');
         if (s && sportMeta(s).key === s) load(s);
-        else load('MLB', ['NFL', 'NBA', 'NHL', 'NCAAF', 'NCAAB', 'Soccer', 'UFC', 'WNBA', 'NPB']);
+        else {
+            /* DEFAULT_SPORT_SEASON_20261218: from November to March there is
+             * no MLB slate, so starting on MLB spent the first request (and,
+             * on a slow load, its retries) on a board known to be empty before
+             * any odds could show. Same list, same fallback walk; only the
+             * starting point follows the calendar. */
+            var order = ['MLB', 'NFL', 'NBA', 'NHL', 'NCAAF', 'NCAAB', 'Soccer', 'UFC', 'WNBA', 'NPB'];
+            var mo = new Date().getMonth();
+            if (mo >= 10 || mo <= 2) order = ['NFL', 'NBA', 'NHL', 'NCAAF', 'NCAAB', 'Soccer', 'UFC', 'MLB', 'WNBA', 'NPB'];
+            load(order[0], order.slice(1));
+        }
         window.__sbNext = { state: state, load: load, validOdds: validOdds, singleBook: singleBook,
             monotonic: monotonic, categories: categories, render: render,
             loadLive: loadLive, normaliseLive: normaliseLive, liveHtml: liveHtml, validLiveOdds: validLiveOdds,

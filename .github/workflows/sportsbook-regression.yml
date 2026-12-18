@@ -117,6 +117,9 @@ jobs:
       - name: Sportsbook no-game-drop guard
         run: node tests/sportsbook-no-game-drop-regression-test.js
 
+      - name: Sportsbook stale board shown guard
+        run: node tests/sportsbook-stale-board-shown-test.js
+
       - name: Sportsbook reliability guard
         run: node tests/sportsbook-reliability-guard-test.js
 
