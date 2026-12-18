@@ -242,18 +242,22 @@
   
   function emPick(seed, salt, arr) { return arr[emDraw(seed, salt, arr.length)]; }
   
-  /* Every palette is a navy ground with one cool accent. Deliberately narrow in
-     hue - the variety comes from shape and motif, not from colour, because a row
-     of pink and lime discs is exactly the "childish" read being removed here. */
+  /* EMBLEMS_20261217: every crest was navy on navy with a faint blue line, so at
+     20px beside a name they all read as the same dark dot (Nima: "too generic ...
+     they look really bad"). Each crest is now a solid club colour with a bold mark,
+     ten deep team colours, no pinks or limes, so two members side by side differ
+     at a glance. Same shapes, same motifs, same seed: still flat, still a crest. */
   var EM_PALETTES = [
-    { ground: '#0B1220', panel: '#141E33', ink: '#4E8CFF' },
-    { ground: '#0A121C', panel: '#12202E', ink: '#35E0CB' },
-    { ground: '#0D1424', panel: '#182338', ink: '#6EA8FF' },
-    { ground: '#091019', panel: '#111C2B', ink: '#8FB3D9' },
-    { ground: '#0C1522', panel: '#16233A', ink: '#3B82F6' },
-    { ground: '#0A0F1A', panel: '#131D2E', ink: '#5FD3E4' },
-    { ground: '#0E1526', panel: '#1A2540', ink: '#7C9CE0' },
-    { ground: '#080D16', panel: '#101927', ink: '#4ADEC4' },
+    { ground: '#0A1430', panel: '#1D4ED8', ink: '#8DB8FF', mark: '#FFFFFF' },
+    { ground: '#2A0A0D', panel: '#B91C1C', ink: '#FF9C92', mark: '#FFFFFF' },
+    { ground: '#07230F', panel: '#15803D', ink: '#6BE39A', mark: '#FFFFFF' },
+    { ground: '#2B1C05', panel: '#D99A1B', ink: '#FFD877', mark: '#1B1204' },
+    { ground: '#190B36', panel: '#6D28D9', ink: '#BBA3FF', mark: '#FFFFFF' },
+    { ground: '#2C1206', panel: '#D2500F', ink: '#FFB27A', mark: '#FFFFFF' },
+    { ground: '#04211F', panel: '#0E8177', ink: '#5FE6D6', mark: '#FFFFFF' },
+    { ground: '#10161F', panel: '#51627A', ink: '#CBD8EA', mark: '#FFFFFF' },
+    { ground: '#080E1E', panel: '#16264F', ink: '#FFC61F', mark: '#FFC61F' },
+    { ground: '#111111', panel: '#E8EDF4', ink: '#9FB4CF', mark: '#0F1B33' },
   ];
   
   var EM_SHAPES = [
@@ -345,17 +349,17 @@
     /* The division is what stops two crests that share a shape from reading as the
        same crest. Kept low-contrast: it is structure, not decoration. */
     var div = '<g clip-path="url(#' + id + ')">';
-    if (division === 1) div += '<rect x="50" y="0" width="50" height="100" fill="#FFFFFF" opacity=".05"/>';
+    if (division === 1) div += '<rect x="50" y="0" width="50" height="100" fill="#FFFFFF" opacity=".13"/>';
     if (division === 2) div += '<rect x="0" y="50" width="100" height="50" fill="#000000" opacity=".22"/>';
-    if (division === 3) div += '<path d="M50 6 96 52 50 98 4 52z" fill="' + pal.ink + '" opacity=".07"/>';
-    if (division === 4) div += '<path d="M0 74h100v40H0z" fill="' + pal.ink + '" opacity=".10"/>';
-    if (division === 5) div += '<path d="M0 0h100v22H0z" fill="' + pal.ink + '" opacity=".10"/>';
+    if (division === 3) div += '<path d="M50 6 96 52 50 98 4 52z" fill="#FFFFFF" opacity=".12"/>';
+    if (division === 4) div += '<path d="M0 74h100v40H0z" fill="#000000" opacity=".2"/>';
+    if (division === 5) div += '<path d="M0 0h100v22H0z" fill="#000000" opacity=".2"/>';
     div += '</g>';
     g += div;
   
-    g += '<path d="' + shape + '" fill="none" stroke="' + pal.ink + '" stroke-opacity=".55" stroke-width="2.4"/>';
-    g += emMotif(motif, pal.ink);
-    g += '<circle cx="50" cy="50" r="48.4" fill="none" stroke="' + pal.ink + '" stroke-opacity=".3" stroke-width="3.2"/>';
+    g += '<path d="' + shape + '" fill="none" stroke="' + pal.ink + '" stroke-opacity=".95" stroke-width="3"/>';
+    g += '<g transform="translate(50 50) scale(1.34) translate(-50 -49.5)">' + emMotif(motif, pal.mark) + '</g>';
+    g += '<circle cx="50" cy="50" r="48.4" fill="none" stroke="' + pal.ink + '" stroke-opacity=".7" stroke-width="3.2"/>';
   
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="' + px + '" height="' + px
       + '" role="img" aria-label="' + label + '">' + g + '</svg>';
