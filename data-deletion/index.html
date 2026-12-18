@@ -6,7 +6,7 @@
     <link rel="canonical" href="https://trustmyrecord.com/data-deletion/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Delete Your Account and Data | TrustMyRecord</title>
-    <meta name="description" content="How to request deletion of your TrustMyRecord account and personal data, what is removed, what is kept in anonymized form, and how long it takes.">
+    <meta name="description" content="How to request deletion of your TrustMyRecord account and personal data, what is removed, what is retained, and how long it takes.">
     <meta name="robots" content="index, follow">
     <meta property="og:title" content="Delete Your Account and Data | TrustMyRecord">
     <meta property="og:description" content="Request deletion of your TrustMyRecord or BetLegend Pro account. What gets deleted, what is retained anonymized, and how long it takes.">
@@ -28,7 +28,7 @@
           "@id": "https://trustmyrecord.com/data-deletion/",
           "url": "https://trustmyrecord.com/data-deletion/",
           "name": "Delete Your Account and Data | TrustMyRecord",
-          "description": "How to request deletion of your TrustMyRecord account and personal data, what is removed, what is kept in anonymized form, and how long it takes.",
+          "description": "How to request deletion of your TrustMyRecord account and personal data, what is removed, what is retained, and how long it takes.",
           "isPartOf": {"@id": "https://trustmyrecord.com/#website"}
         },
         {
@@ -47,7 +47,7 @@
               "name": "What data is deleted?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Your email address, password, display name, avatar, profile details, notification settings, saved BetLegend Pro reports and your TMR Coin wallet balance are permanently removed."
+                "text": "TrustMyRecord in-app deletion deactivates your account, replaces your email and public names, clears profile details, invalidates the password and removes sessions and push registrations."
               }
             },
             {
@@ -55,7 +55,7 @@
               "name": "What is kept after deletion?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Graded pick records are retained in anonymized form, with no link to you, because leaderboards, contest results and other members' verified records are computed from them. Payment records are retained by Stripe as required by financial and tax law."
+                "text": "An internal account ID and verified picks remain. Forum content, messages, moderation cases, wallet data, reports, payment records and backups may remain."
               }
             }
           ]
@@ -117,16 +117,16 @@
 <main class="tmr-shell">
     <header class="tmr-page-header">
         <h1 class="tmr-h1">Delete Your Account and Data</h1>
-        <p class="tmr-page-sub">This page covers TrustMyRecord and the BetLegend Pro app (<code>com.betlegend.pro</code>), which share one account. It explains exactly what is deleted, what is kept, and how to ask.</p>
+        <p class="tmr-page-sub">This page covers TrustMyRecord and BetLegend Pro. Check the subscription instructions below before deleting your account.</p>
     </header>
 
     <section class="tmr-glass">
         <h2 class="tmr-h2">How to request deletion</h2>
-        <p>Deletion is handled by a person, not a button. That is deliberate: pick records are permanent by design, and removing an account rewrites what other members' leaderboards and contest results are computed from, so each request is checked before it is carried out.</p>
+        <p>In TrustMyRecord for Android (<code>com.trustmyrecord.app</code>), open <strong>Account and security</strong>, select <strong>Delete account</strong>, enter your current password and confirm. Cancel any subscription separately first. You can also request deletion by email without the app.</p>
         <ol class="dd-steps">
             <li>Email <strong>support@trustmyrecord.com</strong> <strong>from the email address on the account</strong>. Sending from that address is how we confirm the request is yours.</li>
             <li>Use the subject line <strong>Delete my account</strong>, and include your username.</li>
-            <li>We reply to confirm, then complete the deletion. Personal data is removed within <strong>30 days</strong> of the confirmed request.</li>
+            <li>Support confirms your request and processes deletion within <strong>30 days</strong>. Specify any additional content you want removed. Never send your password.</li>
         </ol>
         <a class="dd-mail" href="mailto:support@trustmyrecord.com?subject=Delete%20my%20account&amp;body=Please%20delete%20my%20TrustMyRecord%20account.%0A%0AUsername:%20%0A%0AI%20am%20sending%20this%20from%20the%20email%20address%20on%20the%20account.">Email a deletion request</a>
         <p class="dd-note">If you can no longer send mail from the address on the account, write to us anyway and say so. We will ask for something else that shows the account is yours.</p>
@@ -136,20 +136,20 @@
         <h2 class="tmr-h2">What is deleted, and what is kept</h2>
         <div class="dd-two">
             <div>
-                <h3 class="tmr-h3">Permanently deleted</h3>
+                <h3 class="tmr-h3">TrustMyRecord in-app deletion</h3>
                 <ul>
-                    <li>Email address and password</li>
-                    <li>Username, display name, avatar and profile details</li>
-                    <li>Notification and communication settings</li>
-                    <li>Saved BetLegend Pro reports and your report library</li>
-                    <li>Your TMR Coin wallet balance</li>
-                    <li>Forum posts and messages, on request</li>
+                    <li>Deactivates your account and invalidates the password</li>
+                    <li>Replaces email, username and display name with deleted-account values</li>
+                    <li>Clears your bio, profile image reference and location</li>
+                    <li>Removes login sessions and push registrations</li>
+                    <li>Removes some notification and social settings</li>
+                    
                 </ul>
             </div>
             <div>
-                <h3 class="tmr-h3">Kept, with no link to you</h3>
+                <h3 class="tmr-h3">What can remain</h3>
                 <ul>
-                    <li><strong>Graded pick records, anonymized.</strong> Leaderboards, contest results and other members' verified records are computed from these; erasing them would silently change other people's published history.</li>
+                    <li><strong>Verified picks and results</strong> remain linked to an internal account ID to preserve rankings and historical records.</li><li>Forum posts, messages and moderation cases may remain and can contain identifying details. Contact support about removal.</li><li>In-app deletion does not automatically clear saved reports or wallet data. Earlier account information may remain in backups.</li>
                     <li><strong>Payment records held by Stripe.</strong> Stripe is our payment processor and retains transaction records as financial and tax law requires. Card details never reach TrustMyRecord.</li>
                     <li><strong>Server logs</strong>, for up to 26 months, as stated in the <a href="/privacy/">privacy policy</a>.</li>
                 </ul>
@@ -170,7 +170,7 @@
 
     <section class="tmr-glass">
         <h2 class="tmr-h2">Deleting the app is not deleting your account</h2>
-        <p>Uninstalling the BetLegend Pro app removes it and its local session from your device. Your account, your record and your data stay on TrustMyRecord until you request deletion above.</p>
+        <p>Uninstalling either app does not delete your account or cancel billing.</p>
     </section>
 
     <section class="tmr-glass" style="margin-top:24px;">
