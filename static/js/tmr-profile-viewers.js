@@ -1,0 +1,147 @@
+/* PROFILE_VIEWERS_PRO_20261218: "Who viewed your profile" on a member's own
+   profile. Owner only (the API needs their sign in). Every member sees the
+   counts; TMR Pro members also see which members looked. Each member has a
+   "browse privately" switch. If the API does not offer this yet the section
+   is simply left out. */
+(function () {
+    'use strict';
+    if (window.TMRProfileViewers) return;
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function profileName() {
+        try {
+            var q = new URLSearchParams(location.search);
+            var u = q.get('user') || q.get('username');
+            if (u) return u;
+            var m = location.pathname.match(/^\/u\/([^\/]+)\/?/);
+            if (m) return decodeURIComponent(m[1]);
+            if (/^\/profile\/?$/.test(location.pathname) && window.auth && window.auth.currentUser) return window.auth.currentUser.username;
+        } catch (e) {}
+        return null;
+    }
+    function ago(iso) {
+        var t = Date.parse(iso); if (!isFinite(t)) return '';
+        var s = Math.max(0, Math.round((Date.now() - t) / 1000));
+        if (s < 60) return 'just now';
+        if (s < 3600) return Math.floor(s / 60) + 'm ago';
+        if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+        if (s < 86400 * 30) return Math.floor(s / 86400) + 'd ago';
+        return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+    function num(v) { v = Number(v); return isFinite(v) && v > 0 ? Math.floor(v) : 0; }
+    function safeImg(u) { return typeof u === 'string' && /^(https:\/\/|\/(?!\/))/.test(u) ? u : ''; }
+
+    function viewerRow(v) {
+        var name = String(v.username || '');
+        if (!name) return '';
+        var shown = v.display_name || name;
+        var img = safeImg(v.avatar_url);
+        var avatar = img
+            ? '<img class="tmr-pv-av" src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="36" height="36">'
+            : '<span class="tmr-pv-av tmr-pv-av-i" aria-hidden="true">' + esc(shown.charAt(0).toUpperCase()) + '</span>';
+        var n = num(v.views);
+        return '<li><a class="tmr-pv-row" href="/profile/?user=' + encodeURIComponent(name) + '">' + avatar +
+            '<span class="tmr-pv-who"><span class="tmr-pv-name">' + esc(shown) + '</span>' +
+            '<span class="tmr-pv-handle">@' + esc(name) + '</span></span>' +
+            '<span class="tmr-pv-meta">' + (n > 1 ? '<span class="tmr-pv-n">' + n + ' views</span>' : '') +
+            '<span class="tmr-pv-time">' + esc(ago(v.last_viewed_at)) + '</span></span></a></li>';
+    }
+
+    function sectionHtml(d) {
+        if (!d || typeof d !== 'object' || d.views == null) return '';
+        var views = num(d.views), members = num(d.members), visitors = num(d.visitors), days = num(d.days) || 7;
+        var span = days === 7 ? 'this week' : 'in the last ' + days + ' days';
+        var chip = function (n, one, many) { return '<span class="tmr-pa-stat"><b>' + n + '</b> ' + (n === 1 ? one : many) + '</span>'; };
+        var body;
+        if (d.pro) {
+            var rows = (Array.isArray(d.viewers) ? d.viewers : []).map(viewerRow).join('');
+            body = rows
+                ? '<ul class="tmr-pv-list">' + rows + '</ul>'
+                : '<p class="tmr-pv-note">No member names to show yet. Members who view your profile while signed in will appear here.</p>';
+        } else {
+            var tease = members > 0
+                ? (members === 1 ? '1 member' : members + ' members') + ' viewed your profile ' + span + '.'
+                : 'See which members view your profile.';
+            body = '<div class="tmr-pv-lock">' +
+                '<i class="fas fa-lock" aria-hidden="true"></i>' +
+                '<div class="tmr-pv-lock-text"><b>' + esc(tease) + '</b>' +
+                '<span>Names and times are included with TMR Pro.</span></div>' +
+                '<a class="tmr-pv-cta" href="/premium/">See who viewed you</a>' +
+            '</div>';
+        }
+        var priv = !!d.browse_privately;
+        return '<div class="tmrx-section" id="tmrxViewers">' +
+            '<div class="tmrx-section-head"><div>' +
+            '<div class="tmrx-section-title">Who Viewed Your Profile</div>' +
+            '<div class="tmrx-section-sub">Only you can see this. Counts cover ' + (days === 7 ? 'the last 7 days' : 'the last ' + days + ' days') + '.</div></div></div>' +
+            '<div class="tmr-pa-stats">' + chip(views, 'profile view', 'profile views') + chip(members, 'member', 'members') + chip(visitors, 'signed out visitor', 'signed out visitors') + '</div>' +
+            body +
+            '<label class="tmr-pv-private"><input type="checkbox" id="tmrPvPrivate"' + (priv ? ' checked' : '') + '>' +
+            '<span class="tmr-pv-private-text"><b>Browse privately</b>' +
+            '<span id="tmrPvPrivateNote">' + privateNote(priv) + '</span></span></label>' +
+        '</div>';
+    }
+    function privateNote(on) {
+        return on
+            ? 'On. Your name is not shown when you view other profiles.'
+            : 'Off. Members with TMR Pro can see that you viewed their profile.';
+    }
+
+    var done = false;
+    function mount() {
+        if (done) return;
+        var anchor = document.getElementById('tmrxPublicLedger');
+        var name = profileName();
+        var me = window.auth && window.auth.currentUser && window.auth.currentUser.username;
+        var c = window.api;
+        if (!anchor || !name || !me || !c || typeof c.request !== 'function') return;
+        if (String(name).toLowerCase() !== String(me).toLowerCase()) return;   // somebody else's profile: nothing
+        done = true;
+        c.request('/users/profile-views/mine').then(function (d) {
+            var html = sectionHtml(d);
+            var old = document.getElementById('tmrxViewers');
+            if (old && old.parentNode) old.parentNode.removeChild(old);
+            if (html) anchor.insertAdjacentHTML('beforebegin', html);
+        }).catch(function () { /* not offered by this API: no section */ });
+    }
+    function unmount() {
+        var old = document.getElementById('tmrxViewers');
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+    }
+
+    document.addEventListener('change', function (e) {
+        var box = e.target;
+        if (!box || box.id !== 'tmrPvPrivate') return;
+        var c = window.api, want = !!box.checked, note = document.getElementById('tmrPvPrivateNote');
+        if (!c || typeof c.request !== 'function') { box.checked = !want; return; }
+        box.disabled = true;
+        c.request('/users/profile-views/privacy', { method: 'PUT', body: { browse_privately: want } }).then(function (r) {
+            var on = !!(r && r.browse_privately);
+            box.checked = on;
+            if (note) note.textContent = privateNote(on);
+        }).catch(function () {
+            box.checked = !want;
+            if (note) note.textContent = 'That did not save. Please try again.';
+        }).then(function () { box.disabled = false; });
+    });
+
+    function boot() {
+        mount();
+        try {
+            var pending = false;
+            new MutationObserver(function () {
+                if (done || pending) return;
+                pending = true;
+                setTimeout(function () { pending = false; mount(); }, 300);
+            }).observe(document.documentElement, { childList: true, subtree: true });
+        } catch (e) {}
+        window.addEventListener('tmr-auth-changed', function () { done = false; unmount(); mount(); });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+    window.TMRProfileViewers = { _sectionHtml: sectionHtml, _ago: ago };
+})();

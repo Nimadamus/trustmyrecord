@@ -1,0 +1,64 @@
+/* PROFILE_VIEWERS_PRO_20261218: Who Viewed Your Profile (owner only) */
+#tmrxViewers .tmr-pa-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 22px 12px; }
+#tmrxViewers .tmr-pa-stat { padding: 6px 12px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; background: rgba(255, 255, 255, .04); color: #b9c6d8; font-size: 13px; font-weight: 600; white-space: nowrap; }
+#tmrxViewers .tmr-pa-stat b { color: #f2f7ff; font-weight: 800; }
+#tmrxViewers .tmr-pv-list { list-style: none; margin: 0 22px; padding: 0; }
+#tmrxViewers .tmr-pv-list li { border-top: 1px solid rgba(255, 255, 255, .08); }
+#tmrxViewers .tmr-pv-list li:first-child { border-top: 0; }
+#tmrxViewers .tmr-pv-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 0; color: #dbe4f0; text-decoration: none; }
+#tmrxViewers a.tmr-pv-row:hover .tmr-pv-name { color: #8ff0ff; }
+#tmrxViewers .tmr-pv-av { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: rgba(255, 255, 255, .08); }
+#tmrxViewers .tmr-pv-av-i { display: flex; align-items: center; justify-content: center; color: #e8f1ff; font-size: 15px; font-weight: 800; }
+#tmrxViewers .tmr-pv-who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+#tmrxViewers .tmr-pv-name { color: #f2f7ff; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tmrxViewers .tmr-pv-handle { color: #8b97a8; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tmrxViewers .tmr-pv-meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.3; }
+#tmrxViewers .tmr-pv-n { color: #b9c6d8; font-size: 12px; font-weight: 700; white-space: nowrap; }
+#tmrxViewers .tmr-pv-time { color: #8b97a8; font-size: 12px; white-space: nowrap; }
+#tmrxViewers .tmr-pv-note { margin: 0 22px; color: #8b97a8; font-size: 13px; line-height: 1.45; }
+#tmrxViewers .tmr-pv-lock { display: flex; align-items: center; gap: 14px; margin: 0 22px; padding: 14px 16px; border: 1px solid rgba(34, 211, 238, .35); border-radius: 12px; background: rgba(34, 211, 238, .06); }
+#tmrxViewers .tmr-pv-lock > i { flex: none; color: #8ff0ff; font-size: 18px; }
+#tmrxViewers .tmr-pv-lock-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
+#tmrxViewers .tmr-pv-lock-text b { color: #f2f7ff; font-size: 15px; font-weight: 800; }
+#tmrxViewers .tmr-pv-lock-text span { color: #b9c6d8; font-size: 13px; }
+#tmrxViewers .tmr-pv-cta { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border: 1px solid rgba(34, 211, 238, .55); border-radius: 10px; background: rgba(34, 211, 238, .14); color: #8ff0ff; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+#tmrxViewers .tmr-pv-cta:hover { background: rgba(34, 211, 238, .24); }
+#tmrxViewers .tmr-pv-private { display: flex; align-items: flex-start; gap: 10px; margin: 14px 22px 0; padding: 12px 0 20px; border-top: 1px solid rgba(255, 255, 255, .08); cursor: pointer; }
+#tmrxViewers .tmr-pv-private input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: #22d3ee; cursor: pointer; }
+#tmrxViewers .tmr-pv-private-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.4; }
+#tmrxViewers .tmr-pv-private-text b { color: #e8f1ff; font-size: 14px; font-weight: 700; }
+#tmrxViewers .tmr-pv-private-text span { color: #8b97a8; font-size: 13px; }
+@media (max-width: 720px) {
+    #tmrxViewers .tmr-pa-stats { margin: 0 16px 12px; }
+    #tmrxViewers .tmr-pv-list, #tmrxViewers .tmr-pv-note, #tmrxViewers .tmr-pv-lock { margin: 0 16px; }
+    #tmrxViewers .tmr-pv-private { margin: 14px 16px 0; padding-bottom: 16px; }
+}
+@media (max-width: 520px) {
+    #tmrxViewers .tmr-pv-lock { flex-direction: column; align-items: stretch; text-align: left; }
+    #tmrxViewers .tmr-pv-lock > i { display: none; }
+    #tmrxViewers .tmr-pv-cta { width: 100%; box-sizing: border-box; }
+}
+
+/* light theme */
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pa-stat { border: 1px solid #D2DEEA !important; background: rgba(7, 24, 42, .02) !important; color: #07182A !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pa-stat b { color: #07182A !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-list li { border-top: 1px solid #D2DEEA !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-list li:first-child { border-top: 0 !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-row { color: #07182A !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-name { color: #07182A !important; }
+html[data-tmr-theme="light"] #tmrxViewers a.tmr-pv-row:hover .tmr-pv-name { color: #07736D !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-av { background: rgba(7, 24, 42, .08) !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-av-i { color: #07182A !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-handle,
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-time,
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-n,
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-note,
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-private-text span,
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-lock-text span { color: #2E4459 !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-lock { border: 1px solid rgba(12, 148, 140, .28) !important; background: rgba(12, 148, 140, .06) !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-lock > i { color: #07736D !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-lock-text b,
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-private-text b { color: #07182A !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-cta { border: 1px solid rgba(12, 148, 140, .4) !important; background: rgba(12, 148, 140, .12) !important; color: #07736D !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-private { border-top: 1px solid #D2DEEA !important; }
+html[data-tmr-theme="light"] #tmrxViewers .tmr-pv-private input { accent-color: #0C948C !important; }
