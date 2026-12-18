@@ -91,9 +91,16 @@
             : 'Off. Members with TMR Pro can see that you viewed their profile.';
     }
 
-    var done = false;
+    var done = false, cached = '', tries = 0;
+    // The profile re-renders its stats block after data loads, which drops
+    // anything inserted into it; put the card back from the last good answer.
+    function place() {
+        var anchor = document.getElementById('tmrxPublicLedger');
+        if (!cached || !anchor || document.getElementById('tmrxViewers')) return;
+        anchor.insertAdjacentHTML('beforebegin', cached);
+    }
     function mount() {
-        if (done) return;
+        if (done) { place(); return; }
         var anchor = document.getElementById('tmrxPublicLedger');
         var name = profileName();
         var me = window.auth && window.auth.currentUser && window.auth.currentUser.username;
@@ -101,14 +108,23 @@
         if (!anchor || !name || !me || !c || typeof c.request !== 'function') return;
         if (String(name).toLowerCase() !== String(me).toLowerCase()) return;   // somebody else's profile: nothing
         done = true;
+        tries++;
         c.request('/users/profile-views/mine').then(function (d) {
-            var html = sectionHtml(d);
-            var old = document.getElementById('tmrxViewers');
-            if (old && old.parentNode) old.parentNode.removeChild(old);
-            if (html) anchor.insertAdjacentHTML('beforebegin', html);
-        }).catch(function () { /* not offered by this API: no section */ });
+            cached = sectionHtml(d) || '';
+            unmountNode();
+            place();
+        }).catch(function () {
+            // Not offered by this API, or the sign-in was not ready yet: no
+            // section. Try again a couple of times, then leave it alone.
+            if (tries < 3) setTimeout(function () { done = false; mount(); }, 4000);
+        });
+    }
+    function unmountNode() {
+        var old = document.getElementById('tmrxViewers');
+        if (old && old.parentNode) old.parentNode.removeChild(old);
     }
     function unmount() {
+        cached = ''; tries = 0;
         var old = document.getElementById('tmrxViewers');
         if (old && old.parentNode) old.parentNode.removeChild(old);
     }
@@ -119,14 +135,21 @@
         var c = window.api, want = !!box.checked, note = document.getElementById('tmrPvPrivateNote');
         if (!c || typeof c.request !== 'function') { box.checked = !want; return; }
         box.disabled = true;
+        var saved = false;
         c.request('/users/profile-views/privacy', { method: 'PUT', body: { browse_privately: want } }).then(function (r) {
             var on = !!(r && r.browse_privately);
             box.checked = on;
             if (note) note.textContent = privateNote(on);
+            saved = true;
+            if (on) box.setAttribute('checked', ''); else box.removeAttribute('checked');
         }).catch(function () {
             box.checked = !want;
             if (note) note.textContent = 'That did not save. Please try again.';
-        }).then(function () { box.disabled = false; });
+        }).then(function () {
+            box.disabled = false;
+            var live = document.getElementById('tmrxViewers');
+            if (saved && live) cached = live.outerHTML;
+        });
     });
 
     function boot() {
@@ -134,7 +157,7 @@
         try {
             var pending = false;
             new MutationObserver(function () {
-                if (done || pending) return;
+                if (pending || (done && (!cached || document.getElementById('tmrxViewers')))) return;
                 pending = true;
                 setTimeout(function () { pending = false; mount(); }, 300);
             }).observe(document.documentElement, { childList: true, subtree: true });
