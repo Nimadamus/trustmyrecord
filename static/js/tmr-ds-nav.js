@@ -970,7 +970,7 @@
      anywhere on the site. This nav is the only file 684 pages already load, so
      it is the carrier; the module itself is independent of the nav and guards
      against being loaded twice. */
-  loadChain(['/static/js/tmr-ds-avatar.8e8de8b74277.js']);
+  loadChain(['/static/js/tmr-ds-avatar.1e6d2cc8193f.js']);
 
   /* FEATURED MATCHUPS DIRECT (2026-09-15). Every Featured Matchups menu entry
      (MLB, NCAAF, NFL, tennis, soccer, desktop and mobile) opens today's article
