@@ -1624,7 +1624,7 @@
     function fetchOne(username) {
         if (cache[username] !== undefined) return Promise.resolve(cache[username]);
         if (inflight[username]) return inflight[username];
-        inflight[username] = fetch(apiBase() + '/users/' + encodeURIComponent(username), { headers: { Accept: 'application/json' } })
+        inflight[username] = fetch(apiBase() + '/users/' + encodeURIComponent(username) + '?lookup=1', { headers: { Accept: 'application/json' } })
             .then(function(r) { return r.ok ? r.json() : null; })
             .then(function(data) {
                 if (!data) { cache[username] = null; return null; }

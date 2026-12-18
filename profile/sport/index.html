@@ -657,7 +657,9 @@
       if (window.api && typeof window.api.request === 'function') {
         return window.api.request(path);
       }
-      const res = await fetch('https://api.trustmyrecord.com/api' + path, { cache: 'no-store' });
+      let tok = '';
+      try { ['trustmyrecord_token', 'accessToken', 'access_token', 'token', 'tmr_token'].some(function (k) { tok = localStorage.getItem(k) || ''; return !!tok; }); } catch (_) {}
+      const res = await fetch('https://api.trustmyrecord.com/api' + path, tok ? { cache: 'no-store', headers: { Authorization: 'Bearer ' + tok } } : { cache: 'no-store' });
       if (!res.ok) throw new Error('API ' + res.status);
       return res.json();
     }
