@@ -1,0 +1,152 @@
+/* Dashboard layout. No member content is created by CSS. */
+body[data-studio].pro-board-page #board{background:#030d1c!important;--edge:#29435e;--muted:#afc4dd;padding:0 0 24px!important;font:500 15px/1.4 Inter,Arial,sans-serif;color:#f4f9ff}
+body[data-studio] #board>.pro-wrap{display:block!important;width:96%!important;max-width:1500px!important;padding:0!important}
+#board .wx-brand{text-align:center;background:linear-gradient(#020b19a6,#04162bdd 82%,#030d1c),url(/static/img/home/hero-stadium.jpg) center 38%/cover;padding:30px 0 24px}
+body[data-studio] #board .wx-brand h1{font:900 clamp(36px,4.5vw,66px)/1 "Barlow Condensed",Inter,sans-serif!important;letter-spacing:-.02em!important;text-transform:uppercase;margin:0!important;color:#fff!important;text-shadow:0 4px 14px #000}
+body[data-studio] #board .wx-brand h1 span{color:#24a6ff!important;-webkit-text-fill-color:#24a6ff}
+body[data-studio] #board .wx-brand p{font-size:clamp(14px,1.6vw,21px)!important;color:#edf5ff!important;margin:7px 0 0!important}
+#wxStamp{font-size:13px;color:#c8d9ee;padding:7px 6px 20px}
+#wxStamp:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#31e1ab;margin-right:8px}
+#board .wx-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.wx-kpis>div,.wx-work{border:1px solid #365778;border-radius:12px;background:linear-gradient(115deg,#0b1a2b,#11233a)}
+.wx-kpis>div{display:flex;justify-content:center;align-items:center;gap:18px;padding:22px 6px}
+.wx-kpis svg{color:#62caff;width:clamp(28px,3.5vw,48px)}
+.wx-kpis>div:last-child svg{color:#ffda52}
+#board .wx-kpis b{font:850 clamp(25px,3vw,42px)/1.1 Inter,sans-serif;color:white;letter-spacing:-.045em}
+.wx-kpis small,#dkDetail small{display:block;font-size:13px;letter-spacing:.055em;text-transform:uppercase;color:#c8daed;margin-top:4px}
+#board .wx-tabs,.wx-tools,.wx-options,.wx-pages,.wx-flex,.wx-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#board .wx-tabs{border-bottom:1px solid #506883;gap:0}
+#board :is(.wx-tabs,.wx-tools,.wx-options,.wx-layout) :is(button,select,input){font:600 14px Inter,sans-serif;color:white;background:#0c1c31;border:1px solid #405875;border-radius:8px;min-height:38px;padding:8px 12px;cursor:pointer;min-width:0;box-shadow:none;letter-spacing:0;text-transform:none}
+#board .wx-tools>*{flex:1;min-height:44px!important}
+#board .wx-tools{margin:18px 0 8px}
+#board .wx-tools input{flex:1.7;cursor:text}
+#board .wx-tools #wxSort{border-color:#25b3ff}
+#board .wx-options{font-size:13px;color:var(--muted);margin-bottom:12px}
+#board .wx-options span,#wxViews{margin-left:auto}
+#board .wx-options :is(button,select),#board .wx-tabs :is(select,#wdRefresh){font-size:13px;min-height:34px;padding:5px 9px;background:transparent;color:#c3ddff;border-color:var(--edge)}
+#board .wx-tabs select option{background:#0c1c31}
+#board .wx-tabs button[data-view]{font-size:16px;background:none;border:none;border-radius:8px 8px 0 0;padding:14px 26px}
+#board .wx-tabs button[aria-pressed=true],#board .wx-layout button.wx-primary{background:linear-gradient(#099bff,#0056dc)!important;color:white!important;border-color:#2da5ff}
+#board .wx-tabs button[aria-pressed=true]{box-shadow:inset 0 -3px #5ae4ff}
+#board :is(.wx-tools,.wx-tabs,.wx-layout,.wx-options) :is(button,select,tr[data-key]):hover{background:#163957}
+.wx-layout{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(330px,1fr);align-items:start;gap:14px;font-variant-numeric:tabular-nums}
+.wx-left{min-width:0}
+.wx-ranks,#board #dkDetail,#board #tmrSharpConsensus{background:linear-gradient(130deg,#0a192a,#06101f)!important;border:1px solid var(--edge)!important;border-radius:14px!important;padding:12px}
+.wx-scroll{overflow:auto;position:relative}
+#board .wx-ranks table{width:100%;border-collapse:collapse;font-size:clamp(13px,1vw,15px);color:#eef6ff;background:transparent}
+#board .wx-ranks :is(td,th){text-align:center;padding:12px 6px;white-space:nowrap;border:0;border-bottom:1px solid #23384e;background:transparent}
+#board .wx-ranks td:nth-child(2),#board .wx-ranks th:nth-child(2){text-align:left;font-weight:750;white-space:normal;overflow-wrap:anywhere;min-width:116px}
+#board .wx-ranks tr[data-key]{cursor:pointer}
+#board .wx-ranks tr[aria-selected=true]{background:#132d50;box-shadow:inset 3px 0 #23baff}
+#board .wx-ranks th{padding:0 2px}
+#board .wx-ranks th button{background:transparent;border:0;white-space:nowrap;font-size:12px;text-transform:uppercase;color:#d9e7f9;padding:8px 4px;min-height:44px}
+#board .wx-ranks .wx-active{background:#0d87e820}
+#board .wx-ranks th.wx-active{background:#0a416e;border-radius:7px}
+#board .wx-ranks tbody tr:nth-child(-n+3) td:first-child{color:#ffdb69;font-weight:800}
+.wx-count,.wx-source,.wx-league{display:inline-block;border-radius:6px;padding:3px 7px;font-size:12px;font-weight:700}
+.wx-source{border:1px solid #4e6b8a}
+.wx-count,.wx-league{background:#103557;color:#74deff}
+.wx-star{color:#a6d3ff}
+#board .wx-win{color:#36edb9!important;font-weight:750}
+#board .wx-loss{color:#ff8179!important;font-weight:750}
+.wx-pages,.wx-flex{justify-content:space-between}
+.wx-pages{font-size:13px;color:var(--muted);margin-top:12px}
+.wx-pages button:disabled{opacity:.45}
+#board #dkDetail{padding:clamp(14px,1.6vw,24px);scroll-margin-top:82px;overflow-wrap:anywhere}
+#board #dkDetail h3{font:850 clamp(24px,2.3vw,36px)/1.15 Inter,sans-serif!important;letter-spacing:-.045em!important;color:white!important;margin:7px 0 12px!important}
+#dkDetail a{color:#5dd6ff;font-size:14px}
+.wx-performance{display:grid;grid-template-columns:1fr 1.1fr 1fr;text-align:center;border-top:1px solid #476078;padding:16px 0 10px;margin-top:15px;font-size:clamp(15px,1.45vw,22px)}
+.wx-performance>div+div{border-left:1px solid #405673}
+#dkDetail .wx-performance small{font-size:11px}
+.wx-rate{text-align:center;font-size:14px}
+#board #dkDetail h4{font:750 20px Inter,sans-serif;color:white;border-block:1px solid #405673;padding:14px 0;margin:16px 0 0}
+#dkDetail article{padding:15px 0;border-bottom:1px solid #314961}
+#dkDetail article strong{font-size:19px;display:block;color:#fff;text-transform:uppercase}
+#dkDetail article .wx-flex,.wx-price{color:var(--muted);font-size:13px;margin:5px 0}
+#wxExpand{width:100%;margin:14px auto}
+.wx-foot{font-size:13px;margin-top:14px}
+.wx-note,.wx-work{font-size:14px;color:#c2d3ed;margin:16px 0;line-height:1.6}
+.wx-note summary,.wx-work summary{cursor:pointer;padding:12px 4px}
+.wx-work summary{padding:18px;font-size:17px;font-weight:750;color:white}
+.wx-work summary span{float:right;color:#75d7ff;font-size:14px}
+#board #tmrSharpConsensus{margin:16px 0!important;padding:18px!important;overflow-wrap:anywhere}
+#board #tmrSharpConsensus button{min-height:34px}
+#board .wx-back{display:none}
+body[data-studio] #board .wdv-stage{padding:30px!important;min-height:0!important}
+.wx-lock{font:800 clamp(24px,3vw,38px)/1.2 Inter,sans-serif;margin:12px 0}
+@media(max-width:1100px){#board .wx-tabs button[data-view]{padding:14px}.wx-kpis>div{gap:8px}.wx-kpis small{font-size:11px}}
+@media(max-width:979px){
+.wx-layout{display:flex;flex-direction:column}.wx-left{display:contents}.wx-ranks,#dkDetail,#wxRadar{width:100%;box-sizing:border-box}#wxRadar{order:3}#board .wx-back{display:inline-block}
+#board .wx-tabs button[data-view]{font-size:14px;padding:14px 8px}
+#board .wx-tools{display:grid;grid-template-columns:1fr 1fr}.wx-tools input{grid-column:1/-1}
+.wx-ranks tr{scroll-margin-top:90px}
+}
+@media(max-width:720px){
+#board .wx-kpis{grid-template-columns:1fr 1fr;gap:8px}.wx-kpis>div{padding:12px 2px}.wx-kpis svg{width:24px}
+#board .wx-brand{padding:18px 0}#board .wx-brand h1{font-size:8.6vw!important}
+#wxStamp{font-size:12px;padding:0 0 12px}
+#board .wx-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#board .wx-tabs button[data-view],#board .wx-tabs #wxViews,#board .wx-tabs #wdRefresh{width:100%;min-height:40px;padding:8px;border-radius:7px}
+#board .wx-tools{margin-top:10px;gap:6px}
+#board .wx-tools select{width:100%;padding:6px}
+#board .wx-options span{order:5;margin-left:0}
+#board .wx-ranks{padding:6px}
+#board .wx-ranks :is(th,td){padding:9px 3px}
+#board .wx-ranks th button{font-size:11px;min-height:34px}
+#board .wx-ranks :is(td,th):nth-child(2){min-width:90px}
+#board .wx-ranks:not(.wx-wide) :is(td,th):nth-child(n+3):not(:nth-child(5)):not(:nth-child(9)):not(.wx-active){display:none}
+#board .wx-ranks:not(.wx-wide):has(.wx-active:not(:nth-child(5))) :is(td,th):nth-child(5){display:none}
+#board .wx-ranks:not(.wx-wide) table{table-layout:auto}
+.wx-work summary span{display:none}
+}
+html body[data-studio] #board .wx-ranks table{min-width:0!important;max-width:100%!important}
+html body[data-studio] #board :is(.wx-tabs,.wx-options) select{width:auto!important;max-width:40%;background:#0b192e!important}
+html body[data-studio] #board .wx-tabs button[data-view]{border-radius:7px 7px 0 0!important;padding:12px 20px!important}
+html body[data-studio] #board .wx-tabs button[aria-pressed=true]{box-shadow:inset 0 -3px #5ae4ff!important}
+#board .wx-layout #tmrSharpConsensus>div:first-child>div:first-child>span:first-child{font-size:18px!important;letter-spacing:.01em!important;color:white!important}
+body[data-studio] #board .wx-tools select{background:#0c1e33!important;color:#fff!important;border:1px solid #35577c!important;border-radius:8px!important}
+body[data-studio] #board .wx-tools #wxSort{border-color:#32bcff!important}
+@media(max-width:720px){
+html body[data-studio] #board .wx-tabs select{max-width:100%;width:100%!important}
+html body[data-studio] #board .wx-tabs button[data-view]{padding:8px 4px!important}
+html body[data-studio] #board .wx-ranks:not(.wx-wide) table{table-layout:fixed;width:100%!important}
+html body[data-studio] #board .wx-ranks:not(.wx-wide) th:first-child{width:32px}
+html body[data-studio] #board .wx-ranks:not(.wx-wide) th:nth-child(2){width:36%}
+html body[data-studio] #board .wx-ranks:not(.wx-wide) th:last-child{width:64px}
+html body[data-studio] #board .wx-ranks:not(.wx-wide) :is(td,th,button){white-space:normal!important;overflow-wrap:anywhere;min-width:0!important}
+}
+
+.wx-short{display:none}
+body[data-studio] .tmr-lc .tmr-lc-launcher.is-wide:not(:hover):not(:focus-visible) .tmr-lc-label{max-width:0;opacity:0;margin:0}
+@media(max-width:720px){
+.wx-pending{display:none}.wx-short{display:inline}
+body[data-studio] .tmr-lc{bottom:6px;right:6px}
+#board .wx-options{padding-right:12px}
+}
+
+body[data-studio].pro-board-page #board>.pro-wrap{width:100%!important}
+body[data-studio].pro-board-page #board .wx-brand{background:linear-gradient(90deg,#00132a45,#020c1cd9 46%,#04102677),linear-gradient(0deg,#030d1c,transparent),url(/static/img/home/hero-stadium.jpg) center 55%/cover;padding:22px 0 16px}
+html body[data-studio] #board .wx-brand h1{font-family:"Barlow Condensed",Arial,sans-serif!important;letter-spacing:.005em!important;font-weight:800!important}
+#board .wx-brand small{color:#a9ccee;font-size:12px}
+#board #wxStamp{padding:5px 0 12px}
+#board .wx-tools input::placeholder{color:#c1cfe0}
+#board .wx-kpis>div{padding-block:18px}
+#board #dkDetail article{padding:10px 0}
+#board .wx-options{margin-bottom:9px}
+#board #tmrSharpConsensus>div:last-child>div{gap:4px 8px!important}
+#board #tmrSharpConsensus>div:last-child>div>div:last-child{gap:7px!important}
+#board #tmrSharpConsensus>div:last-child>div>div:last-child>span:nth-child(2){font-size:11px!important}
+#board #tmrSharpConsensus>div:last-child>div>div:first-child{flex-basis:175px!important}
+body[data-studio].pro-board-page .tmr-lc:not(.is-open){position:relative;inset:auto;display:flex;justify-content:flex-end;margin:12px 20px}
+@media(min-width:980px){
+body[data-studio] #board #proBoard{margin:18px 0!important}
+#board .wx-ranks td{padding-block:9px}
+#board .wx-tabs #wdRefresh{margin-left:8px}
+#board .wx-brand h1{font-size:clamp(48px,5vw,68px)!important}
+#board #tmrSharpConsensus{padding:14px!important}
+}
+@media(max-width:380px){
+.wx-star{display:none}
+#board .wx-ranks:not(.wx-wide) th:nth-child(2){width:31%!important}
+#board .wx-kpis small{font-size:10px}
+}

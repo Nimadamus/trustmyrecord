@@ -769,8 +769,9 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
 #pxhPanel > div > strong { font-size: clamp(20px, 2.05vw, 27px) !important; white-space: nowrap; letter-spacing: -0.02em; }
 #pxhPanel > div { min-width: 0; overflow: hidden; }
 </style>
+<link rel="stylesheet" href="/static/css/studio.css?v=4661168a114b">
 </head>
-<body class="tmr-site-shell tmr-ds-shell tmr-light pro-page pmx" data-tier="visitor">
+<body data-studio="premium" class="tmr-site-shell tmr-ds-shell tmr-light pro-page pmx" data-tier="visitor">
     <!-- Sitewide global nav is injected by tmr-sitewide.js -->
 
     <!-- PREMIUM_REDESIGN_20261102. A div, not a header: tmr-ds-nav hides every legacy <header>. -->
@@ -782,11 +783,11 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
         <div class="pmx-stage" aria-hidden="true"><i class="pmx-photo"></i><i class="pmx-shade"></i><i class="pmx-glow"></i><i class="pmx-glow2"></i><i class="pmx-floor"></i><i class="pmx-beam b1"></i><i class="pmx-beam b2"></i><i class="pmx-fade"></i></div>
         <div class="pm-wrap pm-head-grid">
             <div class="pm-id">
-                <span class="pm-eyebrow"><i aria-hidden="true"></i><span id="pmEyebrow">TrustMyRecord membership</span></span>
+                <span class="pm-eyebrow"><i aria-hidden="true"></i><span id="pmEyebrow">Sports research membership</span></span>
                 <h1 class="pm-title" id="pmTitle">TMR <em>Pro</em></h1>
-                <p class="pm-lead" id="pmLead">Unlimited simulations. Four sports. One membership.</p>
-                <p class="pm-tag" id="pmTag">Project a score, test a matchup against past games and check a handicapper’s full pick history before you decide.</p>
-                <div class="cv-value"><strong>BetLegend Pro is included.</strong> It costs $49/month alone. For 99¢ more each month, get unlimited NBA, NFL, MLB and NHL simulations, Handicapper Watchdog, full pick history, Trend Spotter financials and up to 15 active models in Model Builder.</div>
+                <p class="pm-lead" id="pmLead">Run the game. Check the record.</p>
+                <p class="pm-tag" id="pmTag">Simulate any matchup, test it against past games and see who’s backing it before the game starts.</p>
+                <div class="cv-value"><strong>BetLegend Pro included</strong> · $49/month on its own</div>
                 <nav class="cv-start" aria-label="Pro research shortcuts">
                     <strong>Your Pro tools</strong>
                     <div><a href="/pro/picks/">Watchdog picks</a><a href="/sports-simulators/">Simulators</a><a href="/betlegend-pro/app/">BetLegend Pro</a><a href="/model-builder/">Model Builder</a><a href="/trendspotter/">Trend Spotter</a><a href="/around-the-web/">Pick history</a></div>
@@ -857,8 +858,8 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             <div class="pm-sec-head">
                 <div>
                     <span class="pm-sec-k" id="pmToolsK">What is included</span>
-                    <h2 class="pm-h2" id="pmToolsH">Research tools included with Pro</h2>
-                    <p class="pm-sec-lede" id="pmToolsLede">Start with a matchup, then check the evidence behind it.</p>
+                    <h2 class="pm-h2" id="pmToolsH">Inside the membership</h2>
+                    <p class="pm-sec-lede" id="pmToolsLede">Explore a graded pick, a simulation result and a historical trend.</p>
                     <nav id="pmResume" aria-label="Resume research" hidden>
                         <a class="pm-btn pm-btn--ghost" href="/sports-simulators/saved/">Saved simulations</a>
                         <a class="pm-btn pm-btn--ghost" href="/betlegend-pro/app/#library">My reports</a>
@@ -869,44 +870,47 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             </div>
 
             <div class="pm-tools">
-                <article class="pm-tool pm-tool--lead" data-tool="sims">
-                    <div class="pm-tool-top">
-                        <span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
-                        <span class="pm-badge" data-badge data-free-badge="1 free run a day" data-pro-badge="Unlimited">1 free run a day</span>
-                    </div>
-                    <h3>Sports Simulators</h3>
-                    <p>Game, season and playoff sims for MLB, NFL, NBA and NHL. A free account gets one run a day on each simulator, or unlimited runs with TMR Pro.</p>
-                    <ul class="pm-simout" aria-label="Each run returns">
-                        <li>Projected final score</li>
-                        <li>Win probability</li>
-                        <li>Full box score</li>
-                    </ul>
-                    <div class="pmx-vis" aria-hidden="true">
-                        <div class="pmx-vis-row"><i class="pmx-dot"></i><div class="pmx-bar"><b style="width:64%"></b></div><span class="pmx-cap">Win prob.</span></div>
-                        <div class="pmx-vis-row"><i class="pmx-dot alt"></i><div class="pmx-bar alt"><b style="width:36%"></b></div><span class="pmx-cap">Win prob.</span></div>
-                    </div>
-                    <a class="pm-btn pm-btn--gold" data-go href="/sports-simulators/" data-free-label="Run a free simulation" data-pro-label="Run a simulation">Run a free simulation</a>
-                </article>
-
-                <article class="pm-tool pm-tool--lead" id="watchdog" data-tool="watchdog">
+<article class="pm-tool pm-tool--lead" id="watchdog" data-tool="watchdog">
                     <span id="board" class="pm-anchor"></span>
                     <div class="pm-tool-top">
                         <span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
                         <span class="pm-badge is-pro" data-badge>TMR Pro</span>
                     </div>
                     <h3>Handicapper Watchdog</h3>
-                    <p>Compare each handicapper’s record with their next pick. The board shows unflagged picks from outside sources with a known future start time. The network total also includes picks awaiting results.</p>
-                    <div class="pmx-vis" aria-hidden="true">
-                        <div class="pmx-vis-row"><i class="pmx-dot"></i><div><div class="pmx-skel"></div><div class="pmx-skel s"></div></div><span class="pmx-pill">Graded record</span></div>
-                        <div class="pmx-vis-row"><i class="pmx-dot alt"></i><div><div class="pmx-skel"></div><div class="pmx-skel s"></div></div><span class="pmx-pill wait">Pending</span></div>
-                        <div class="pmx-vis-row"><i class="pmx-dot"></i><div><div class="pmx-skel"></div><div class="pmx-skel s"></div></div><span class="pmx-pill wait">Pending</span></div>
-                    </div>
+                    <p>See pregame picks alongside each handicapper’s graded history, net units and return on investment.</p>
+                    <div class="pmx-vis"><a href="/around-the-web/">Explore public records →</a></div>
                     <div class="pm-wdlive" id="pdxWdLive" hidden><i aria-hidden="true"></i><span id="pmWdLiveText"></span></div>
                     <a class="pm-btn pm-btn--gold" data-go href="#pricing" data-free-href="#pricing" data-free-label="Unlock the board with Pro" data-pro-href="/pro/picks/" data-pro-label="Open today's board">Unlock the board with Pro</a>
-                    <a class="pm-btn pm-btn--ghost" href="/web-watchdog/">What is Web Watchdog?</a>
+                    <a class="pm-btn pm-btn--ghost" href="/web-watchdog/">How grading works</a>
                 </article>
-
-                <article class="pm-tool" data-tool="records">
+<article class="pm-tool pm-tool--lead" data-tool="sims">
+                    <div class="pm-tool-top">
+                        <span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+                        <span class="pm-badge" data-badge data-free-badge="1 free run a day" data-pro-badge="Unlimited">1 free run a day</span>
+                    </div>
+                    <h3>Sports Simulators</h3>
+                    <p>Run unlimited game, season and playoff simulations across MLB, NFL, NBA and NHL.</p>
+                    <div class="pmx-vis"><a href="/sports-simulators/">Explore the four simulators →</a></div>
+                    <a class="pm-btn pm-btn--gold" data-go href="/sports-simulators/" data-free-label="Run a free simulation" data-pro-label="Run a simulation">Run a free simulation</a>
+                </article>
+<article class="pm-tool" data-tool="blp">
+                    <div class="pm-tool-top">
+                        <span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></span>
+                        <span class="pm-badge is-pro" data-badge>TMR Pro</span>
+                    </div>
+                    <h3>BetLegend Pro</h3>
+                    <p>Filter historical results by spread, venue and rest. See every game behind the trend.</p>
+                    <div class="angle">
+                      <small>NFL · Jan 2021 – Dec 2026</small>
+                      <b>Home teams after a loss by 14+</b>
+                      <strong>51.5% <small>covered</small></strong>
+                      <div class="track"><i></i></div>
+                      <span>136 wins · 128 losses · 5 pushes</span>
+                      <span>Break-even at −110 &nbsp; 52.4%</span>
+                    </div>
+                    <a class="pm-btn pm-btn--gold" data-go href="/betlegend-pro/" data-free-href="/betlegend-pro/" data-free-label="See BetLegend Pro" data-pro-href="/betlegend-pro/app/" data-pro-label="Open BetLegend Pro">See BetLegend Pro</a>
+                </article>
+<article class="pm-tool" data-tool="records">
                     <div class="pm-tool-top">
                         <span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span>
                         <span class="pm-badge" data-badge data-free-badge="Free records" data-pro-badge="Full history">Free records</span>
@@ -916,15 +920,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                     <a class="pm-btn pm-btn--ghost" data-go href="/around-the-web/">Browse records</a>
                 </article>
 
-                <article class="pm-tool" data-tool="blp">
-                    <div class="pm-tool-top">
-                        <span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></span>
-                        <span class="pm-badge is-pro" data-badge>TMR Pro</span>
-                    </div>
-                    <h3>Bet Legend Pro</h3>
-                    <p>Filter past games by spread and venue. How often did home underdogs cover in that range? Included with Pro.</p>
-                    <a class="pm-btn pm-btn--ghost" data-go href="/betlegend-pro/" data-free-href="/betlegend-pro/" data-free-label="See Bet Legend Pro" data-pro-href="/betlegend-pro/app/" data-pro-label="Open Bet Legend Pro">See Bet Legend Pro</a>
-                </article>
+
 
                 <article class="pm-tool" data-tool="trends">
                     <div class="pm-tool-top">
@@ -1049,40 +1045,18 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                 html[data-tmr-theme="light"] .pm-ex-pulse-ts,html[data-tmr-theme="light"] #worked-example .pm-ex-foot{color:#475569!important}
             </style>
             <div class="pm-ex-card">
-                <div class="pm-ex-top">
-                    <div>
-                        <span class="pm-ex-k">How serious bettors use TMR Pro in 90 seconds</span>
-                        <h2 class="pm-ex-h" id="pmExH">One game, three independent checks before tipoff</h2>
-                    </div>
-                    <a class="pm-link" href="/around-the-web/">Inspect live graded records &rarr;</a>
-                </div>
-                <div class="pm-ex-pulse" id="tmrProBrief" hidden>
+                <h2 id="pmExH" class="pm-ex-h">Pregame board</h2>
+<div class="pm-ex-pulse" id="tmrProBrief" hidden>
                     <span class="pm-ex-pulse-dot" aria-hidden="true"></span>
-                    <span>Live Watchdog slate right now:</span>
+                    <span>On the board</span>
                     <b data-brief="picks">&mdash;</b>
                     <span>from</span>
                     <b data-brief="cappers">&mdash;</b>
                     <span data-brief="leagues"></span>
                     <span class="pm-ex-pulse-ts" data-brief="updated"></span>
                 </div>
-                <div class="pm-ex-grid">
-                    <div class="pm-ex-box">
-                        <h3>1. Simulate lineups &amp; alt lines</h3>
-                        <p>Start from the sportsbook's no-vig odds, then test what happens if a starter sits or minutes drop — and inspect fair alt spreads and score ranges across 10,000 runs.</p>
-                    </div>
-                    <div class="pm-ex-box">
-                        <h3>2. Check 130,000+ historical games</h3>
-                        <p>Open the exact matchup inside BetLegend Pro (included) to inspect closing spreads, totals, rest splits, and every qualifying past game back to 1966 (NFL) and 2000 (MLB).</p>
-                    </div>
-                    <div class="pm-ex-box">
-                        <h3>3. Audit the record behind the pick</h3>
-                        <p>Open Handicapper Watchdog to see pending pregame picks beside each source's verified sample size, net units, ROI, last-10 form, and full graded pick log — winning and losing stretches alike.</p>
-                    </div>
-                </div>
-                <p class="pm-ex-foot">Research tools show verified historical data and simulation distributions — never guarantees or promises of profit.</p>
-            </div>
-        </div>
-    </section>
+                </div></div>
+</section>
 
     <!-- ===================================================== D: plans and benefits -->
     <style>
@@ -1097,40 +1071,18 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
       <p data-status>Checking settled picks...</p>
       <a style="color:#93ceff" href="/around-the-web/">Browse full records &rarr;</a>
     </section>
-    <script src="/static/js/research-evidence.js?v=bc3c74860b9c"></script>
+    <script src="/static/js/studio-research-evidence.js?v=563a237f9792"></script>
     <section class="pm-sec" id="pricing" aria-labelledby="pmPlansH">
         <span id="compare" class="pm-anchor"></span>
         <div class="pm-wrap">
             <div class="pm-sec-head">
                 <div>
                     <span class="pm-sec-k">Membership</span>
-                    <h2 class="pm-h2" id="pmPlansH">Choose your level</h2>
+                    <h2 class="pm-h2" id="pmPlansH">Choose your plan</h2>
                 </div>
             </div>
 
-            <!-- PRO_CLARITY_PROOF_20261213: live Watchdog coverage metrics + clear product distinction
-                 (no changes to pricing, tiers, billing, or entitlements). -->
-            <style id="pmProofStripCss">
-                .pm-proof{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;margin:0 0 22px;border-radius:14px;background:#0c172b;border:1px solid rgba(90,169,255,.28);color:#e2ecfa}
-                .pm-proof-copy{flex:1 1 320px;font:500 14px/1.5 Inter,sans-serif;color:#b8c7dc;margin:0}
-                .pm-proof-copy strong{color:#fff}
-                .pm-proof-copy a{color:#7fb8ff;font-weight:700;text-decoration:none}
-                .pm-proof-copy a:hover{text-decoration:underline}
-                .pm-proof-stats{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
-                .pm-proof-stat{display:flex;flex-direction:column;min-width:92px}
-                .pm-proof-stat b{font:800 20px/1.05 "Barlow Condensed",Inter,sans-serif;color:#f5c542;font-variant-numeric:tabular-nums}
-                .pm-proof-stat span{font:700 11px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8aa0bc;margin-top:3px}
-                @media (max-width:640px){.pm-proof{padding:14px 16px}.pm-proof-stats{gap:12px}}
-            </style>
-            <div class="pm-proof" id="pmProofStrip" aria-label="Live Watchdog coverage and product guide">
-                <p class="pm-proof-copy"><strong>How our products fit together:</strong> Browse graded external capper records free on <a href="/around-the-web/">Handicapper Watchdog</a>. Unlock live Watchdog pending picks, full graded pick history, unlimited simulators, BetLegend Pro, Trend Spotter, and Model Builder with <strong>TMR Pro</strong>.</p>
-                <div class="pm-proof-stats" id="pmProofStats" hidden>
-                    <div class="pm-proof-stat"><b id="pmProofCappers"></b><span>Accounts with graded records</span></div>
-                    <div class="pm-proof-stat"><b id="pmProofPicks"></b><span>Graded picks</span></div>
-                    <div class="pm-proof-stat"><b id="pmProofPlatforms"></b><span>Sources watched</span></div>
-                </div>
-            </div>
-            <script>(function(){try{fetch('https://api.trustmyrecord.com/api/pro/watchdog/stats').then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.graded_picks)return;var s=document.getElementById('pmProofStats');if(!s)return;var c=document.getElementById('pmProofCappers'),p=document.getElementById('pmProofPicks'),pl=document.getElementById('pmProofPlatforms');if(c&&d.with_record)c.textContent=Number(d.with_record).toLocaleString('en-US')+'+';if(p)p.textContent=Number(d.graded_picks).toLocaleString('en-US')+'+';if(pl&&d.platforms)pl.textContent=String(d.platforms);s.hidden=false;}).catch(function(){});}catch(e){}})();</script>
+
 
             <!-- PHASE8_VALUE_CALC_20261215: transparent unit-size reality check (no pricing or tier changes, no profit guarantees) -->
             <!-- PHASE9_CHECKOUT_RECOVERY_20261215: Stripe-verified checkout return bar (never asserts payment status without checking account state) -->
@@ -1147,28 +1099,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                 </div>
             </div>
             <script>(function(){try{var q=new URLSearchParams(location.search||"");var canceled=q.get("canceled")==="1"||q.get("checkout")==="canceled"||q.get("status")==="canceled";if(!canceled)return;var box=document.getElementById("pmAbandonRecovery"),ttl=document.getElementById("pmAbandonTitle"),msg=document.getElementById("pmAbandonMsg");if(!box)return;var intent=null;try{intent=JSON.parse(sessionStorage.getItem("tmr_pro_intent")||localStorage.getItem("tmr_pro_intent")||"null");}catch(_){}function pulse(m,d){try{var body=JSON.stringify({milestone:m,simulator:"unknown",detail:d||"premium_page",arm:"pro"});if(navigator.sendBeacon){navigator.sendBeacon("https://api.trustmyrecord.com/api/activation/pulse",new Blob([body],{type:"application/json"}));return;}fetch("https://api.trustmyrecord.com/api/activation/pulse",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:body}).catch(function(){});}catch(_){}}function showBar(verifiedUnpaid){if(verifiedUnpaid){if(ttl)ttl.textContent="Checkout Paused \u00b7 No Active Subscription Started";if(msg)msg.textContent="Verified with your account: no active TMR Pro subscription was started. Your selection is ready whenever you want to continue — billing is hosted by Stripe and you can cancel in 2 clicks any time from this page.";}box.hidden=false;box.style.display="block";if(!sessionStorage.getItem("tmr_p9_aband_sent")){sessionStorage.setItem("tmr_p9_aband_sent","1");pulse("checkout_abandoned","premium_page");}var plan=(intent&&intent.period==="yearly")?"annual":"monthly";var btn=document.getElementById("pmAbandonResume");if(btn&&!btn.dataset.p9){btn.dataset.p9="1";btn.addEventListener("click",function(){pulse("checkout_resumed","premium_page");var target=document.querySelector("[data-pro-buy=\""+plan+"\"]")||document.querySelector("[data-pro-buy=\"monthly\"]");if(target&&!target.disabled){setTimeout(function(){target.click();},40);}else{var pSec=document.getElementById("pricing");if(pSec)pSec.scrollIntoView({behavior:"smooth"});}});}var dis=document.getElementById("pmAbandonDismiss");if(dis&&!dis.dataset.p9){dis.dataset.p9="1";dis.addEventListener("click",function(){box.hidden=true;box.style.display="none";});}}var tok="";try{var ks=["trustmyrecord_token","accessToken","access_token","token","tmr_token"];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v){tok=v;break;}}}catch(_){}if(tok){fetch("https://api.trustmyrecord.com/api/premium/me",{headers:{Authorization:"Bearer "+tok},cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&((d.subscription&&d.subscription.active)||(d.tier&&d.tier!=="free"&&d.active))){return;}showBar(!!d);}).catch(function(){showBar(false);});}else{showBar(false);}}catch(_){}})();</script>
-            <div id="pmValueCalc" aria-label="Unit-size cost check" style="padding:16px 20px;margin:0 0 22px;border-radius:14px;background:rgba(12,23,43,.92);border:1px solid rgba(245,197,66,.26);color:#e2ecfa;">
-                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
-                    <div>
-                        <div style="font:800 11px/1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#f5c542;">Honest Unit-Size Reality Check</div>
-                        <div style="font:600 14px/1.4 Inter,sans-serif;color:#fff;margin-top:4px;">What does TMR Pro ($49.99/mo or $500/yr) cost in units at your typical stake?</div>
-                    </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;" role="group" aria-label="Typical unit size">
-                        <button type="button" data-unit-btn="10" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$10</button>
-                        <button type="button" data-unit-btn="25" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$25</button>
-                        <button type="button" data-unit-btn="50" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(84,230,255,.55);background:rgba(84,230,255,.16);color:#fff;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$50</button>
-                        <button type="button" data-unit-btn="100" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$100</button>
-                        <button type="button" data-unit-btn="250" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$250</button>
-                        <label style="display:inline-flex;align-items:center;gap:4px;font:600 12px/1 Inter,sans-serif;color:#94a3b8;margin-left:4px;">$ <input id="pmUnitInput" type="number" min="5" max="10000" step="5" value="50" aria-label="Custom unit size in dollars" style="width:72px;padding:5px 7px;border-radius:7px;border:1px solid rgba(148,163,184,.35);background:#071122 !important;color:#fff !important;font:700 12.5px/1 Inter,sans-serif;"></label>
-                    </div>
-                </div>
-                <div id="pmValueOut" style="display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;font:600 13px/1.45 Inter,sans-serif;color:#dbe8fb;">
-                    <span>Monthly cost: <strong id="pmUnitMo" style="color:#54e6ff;">1.00 units/mo</strong></span>
-                    <span>Annual plan ($500/yr): <strong id="pmUnitYr" style="color:#34d399;">0.83 units/mo</strong></span>
-                    <span id="pmUnitNote" style="color:#b8c7dc;font-weight:500;">At your existing stake, evaluate TMR Pro strictly on whether the 5-tool research desk fits your budget. Never raise bet sizes to justify a subscription; research tools never guarantee profit.</span>
-                </div>
-            </div>
-            <script>(function(){var box=document.getElementById("pmValueCalc");if(!box)return;var inp=document.getElementById("pmUnitInput"),mo=document.getElementById("pmUnitMo"),yr=document.getElementById("pmUnitYr"),note=document.getElementById("pmUnitNote");function paint(u){var v=Math.max(1,Number(u)||50);var mCost=49.99/v,yCost=(500/12)/v;if(mo)mo.textContent=mCost.toFixed(2)+" units/mo";if(yr)yr.textContent=yCost.toFixed(2)+" units/mo";if(note){if(v<20)note.textContent="Honest note: at this stake size, a $49.99/mo subscription is a high cost in units. Start on Free (public record, Watchdog records, daily simulator run, 2 models) — never increase your bet size to justify a subscription.";else if(v<50)note.textContent="Moderate cost relative to your existing stake — Pro makes the most sense if you actively use the simulators, BetLegend Pro, and Watchdog research tools each week. Never increase your bet size to justify a subscription.";else note.textContent="At your existing stake, evaluate TMR Pro strictly on whether the 5-tool research desk fits your budget. Never raise bet sizes to justify a subscription; research tools never guarantee profit.";}box.querySelectorAll("[data-unit-btn]").forEach(function(b){var on=Number(b.getAttribute("data-unit-btn"))===v;b.style.borderColor=on?"rgba(84,230,255,.55)":"rgba(148,163,184,.3)";b.style.background=on?"rgba(84,230,255,.16)":"rgba(255,255,255,.04)";b.style.color=on?"#fff":"#cbd5e1";});}box.addEventListener("click",function(e){var b=e.target.closest("[data-unit-btn]");if(!b)return;var v=Number(b.getAttribute("data-unit-btn"));if(inp)inp.value=String(v);paint(v);});if(inp)inp.addEventListener("input",function(){paint(inp.value);});paint(50);})();</script>
+
             <div class="pm-plans">
                 <div class="pm-plan pm-plan--free" id="free">
                     <span class="pm-flag is-mine" data-mine="free" hidden>Your plan</span>
@@ -1236,7 +1167,29 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             <p class="pm-plans-foot" id="proSigninNote" hidden>Next you create your free TrustMyRecord account, then go straight to secure checkout by Stripe. Already a member? <a href="/login/?next=%2Fpremium%2F%23pricing">Sign in</a></p>
             <p class="pm-plans-foot" id="proRenewNote" hidden>Secure checkout by Stripe. Plans renew at the same price until you cancel. Cancel any time on this page and keep access to the end of the period you paid for.</p>
 
-            <details class="pm-compare" id="entitlementCompare" open>
+            <details class="cost-check"><summary>What does Pro cost in your betting units?</summary><div id="pmValueCalc" aria-label="Unit-size cost check" style="padding:16px 20px;margin:0 0 22px;border-radius:14px;background:rgba(12,23,43,.92);border:1px solid rgba(245,197,66,.26);color:#e2ecfa;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+                    <div>
+                        <div style="font:800 11px/1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#f5c542;">Honest Unit-Size Reality Check</div>
+                        <div style="font:600 14px/1.4 Inter,sans-serif;color:#fff;margin-top:4px;">What does TMR Pro ($49.99/mo or $500/yr) cost in units at your typical stake?</div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;" role="group" aria-label="Typical unit size">
+                        <button type="button" data-unit-btn="10" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$10</button>
+                        <button type="button" data-unit-btn="25" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$25</button>
+                        <button type="button" data-unit-btn="50" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(84,230,255,.55);background:rgba(84,230,255,.16);color:#fff;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$50</button>
+                        <button type="button" data-unit-btn="100" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$100</button>
+                        <button type="button" data-unit-btn="250" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$250</button>
+                        <label style="display:inline-flex;align-items:center;gap:4px;font:600 12px/1 Inter,sans-serif;color:#94a3b8;margin-left:4px;">$ <input id="pmUnitInput" type="number" min="5" max="10000" step="5" value="50" aria-label="Custom unit size in dollars" style="width:72px;padding:5px 7px;border-radius:7px;border:1px solid rgba(148,163,184,.35);background:#071122 !important;color:#fff !important;font:700 12.5px/1 Inter,sans-serif;"></label>
+                    </div>
+                </div>
+                <div id="pmValueOut" style="display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;font:600 13px/1.45 Inter,sans-serif;color:#dbe8fb;">
+                    <span>Monthly cost: <strong id="pmUnitMo" style="color:#54e6ff;">1.00 units/mo</strong></span>
+                    <span>Annual plan ($500/yr): <strong id="pmUnitYr" style="color:#34d399;">0.83 units/mo</strong></span>
+                    <span id="pmUnitNote" style="color:#b8c7dc;font-weight:500;">At your existing stake, evaluate TMR Pro strictly on whether the 5-tool research desk fits your budget. Never raise bet sizes to justify a subscription; research tools never guarantee profit.</span>
+                </div>
+            </div>
+            <script>(function(){var box=document.getElementById("pmValueCalc");if(!box)return;var inp=document.getElementById("pmUnitInput"),mo=document.getElementById("pmUnitMo"),yr=document.getElementById("pmUnitYr"),note=document.getElementById("pmUnitNote");function paint(u){var v=Math.max(1,Number(u)||50);var mCost=49.99/v,yCost=(500/12)/v;if(mo)mo.textContent=mCost.toFixed(2)+" units/mo";if(yr)yr.textContent=yCost.toFixed(2)+" units/mo";if(note){if(v<20)note.textContent="Honest note: at this stake size, a $49.99/mo subscription is a high cost in units. Start on Free (public record, Watchdog records, daily simulator run, 2 models) — never increase your bet size to justify a subscription.";else if(v<50)note.textContent="Moderate cost relative to your existing stake — Pro makes the most sense if you actively use the simulators, BetLegend Pro, and Watchdog research tools each week. Never increase your bet size to justify a subscription.";else note.textContent="At your existing stake, evaluate TMR Pro strictly on whether the 5-tool research desk fits your budget. Never raise bet sizes to justify a subscription; research tools never guarantee profit.";}box.querySelectorAll("[data-unit-btn]").forEach(function(b){var on=Number(b.getAttribute("data-unit-btn"))===v;b.style.borderColor=on?"rgba(84,230,255,.55)":"rgba(148,163,184,.3)";b.style.background=on?"rgba(84,230,255,.16)":"rgba(255,255,255,.04)";b.style.color=on?"#fff":"#cbd5e1";});}box.addEventListener("click",function(e){var b=e.target.closest("[data-unit-btn]");if(!b)return;var v=Number(b.getAttribute("data-unit-btn"));if(inp)inp.value=String(v);paint(v);});if(inp)inp.addEventListener("input",function(){paint(inp.value);});paint(50);})();</script></details>
+<details class="pm-compare" id="entitlementCompare" open>
                 <summary>Compare every feature across Free vs. TMR Pro</summary>
                 <div class="pm-table-wrap">
                     <table class="pm-table">
@@ -2046,7 +1999,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
-<script defer src="/static/js/tmr-pro-workspace.js?v=b2ff539d8b05"></script>
+<script defer src="/static/js/studio-tmr-pro-workspace.js?v=baa83d1cd0b1"></script>
 
 <script defer src="/static/js/tmr-rotator.js?v=4037eadbaab5"></script>
 </body>
