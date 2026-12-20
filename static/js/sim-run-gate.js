@@ -1,3 +1,4 @@
+// Release 76. Report completed NBA and NHL simulations without creating another milestone.
 /* =============================================================================
    SIM RUN GATE ADAPTER (sim-run-gate.js)                 SIM_RUN_METER_20260914
    -----------------------------------------------------------------------------

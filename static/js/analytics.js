@@ -1,3 +1,4 @@
+// Release 76. Keep account usernames out of analytics and count only pick creation.
 /**
  * Trust My Record - Analytics Module
  * Google Analytics 4 + Google Tag Manager Integration
