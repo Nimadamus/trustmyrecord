@@ -25,6 +25,19 @@
     var G = window.TMRSimGate;
     if (!G || !sport) return;
 
+    function reportCompleted() {
+        try {
+            var p = {
+                simulation_type: sport + '_game', simulator: sport,
+                logged_in: G.isLoggedIn && G.isLoggedIn() ? 'yes' : 'no',
+                page_path: window.location.pathname
+            };
+            if (window.TMRAnalytics && typeof window.TMRAnalytics.track === 'function') window.TMRAnalytics.track('simulator_simulation_completed', p);
+            else if (typeof window.tmrTrack === 'function') window.tmrTrack('simulator_simulation_completed', p);
+            else if (typeof window.gtag === 'function') window.gtag('event', 'simulator_simulation_completed', p);
+        } catch (e) { /* analytics must never break a simulator */ }
+    }
+
     var PAGES = {
         nba: { label: 'NBA matchup', path: '/nba-simulator/', global: 'TMRNbaSim' },
         nhl: { label: 'NHL matchup', path: '/nhl-simulator/', global: 'TMRNhlSim' },
@@ -102,7 +115,11 @@
             var before = self.lastResult;
             run.apply(self, args);
             waitFor(function () { return !self.running; }, function () {
-                if (self.lastResult && self.lastResult !== before) { if (G.runSucceeded) G.runSucceeded(); }
+                /* SIM_COMPLETED_NBA_NHL_20261220: settlement is unchanged (runSucceeded).
+                   One simulator_simulation_completed per new result goes to analytics
+                   only: no /activation/milestone request and no first-completion event,
+                   so it does not go through G.track or G.markCompleted. */
+                if (self.lastResult && self.lastResult !== before) { if (G.runSucceeded) G.runSucceeded(); reportCompleted(); }
                 else if (G.runFailed) G.runFailed('no result');
             }, 180000);
         });
