@@ -1,4 +1,9 @@
 const { test, expect } = require('@playwright/test');
+const { isolateAnalytics } = require('./analytics-guard.cjs');
+
+test.beforeEach(async ({ context }) => {
+  await isolateAnalytics(context);
+});
 
 const ROUTES = [
   { name: 'homepage', path: '/', visual: false },

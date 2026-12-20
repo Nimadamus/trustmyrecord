@@ -32,6 +32,7 @@ const pnum = (s) => parseInt(String(s).replace(/[^\d-]/g, ''), 10);
 
 async function newPage(browser, viewport) {
   const ctx = await browser.newContext({ viewport });
+  await require('../analytics-guard.cjs').isolateAnalytics(ctx);
   await installOverlay(ctx);
   const me = await (await fetch(API + '/auth/me', { headers: { Authorization: `Bearer ${TOKEN}` } })).json();
   await ctx.addInitScript(({ user, token }) => { const s = JSON.stringify({ user }); localStorage.setItem('trustmyrecord_session', s); localStorage.setItem('currentUser', s); localStorage.setItem('trustmyrecord_token', token); localStorage.setItem('token', token); localStorage.setItem('tmr_token', token); localStorage.setItem('tmr_is_logged_in', 'true'); localStorage.setItem('tmr_multislip', '0'); }, { user: me.user, token: TOKEN });

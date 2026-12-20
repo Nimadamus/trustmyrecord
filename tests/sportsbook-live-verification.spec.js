@@ -1,4 +1,9 @@
 const { test, expect } = require('@playwright/test');
+const { isolateAnalytics } = require('./analytics-guard.cjs');
+
+test.beforeEach(async ({ context }) => {
+  await isolateAnalytics(context);
+});
 const path = require('path');
 
 const LIVE_URL = process.env.TMR_SPORTSBOOK_URL || 'https://trustmyrecord.com/sportsbook/';

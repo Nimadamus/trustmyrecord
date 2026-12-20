@@ -153,6 +153,7 @@ const PAGE_JS = async (background) => {
 (async () => {
   const browser = await chromium.launch({ headless:true });
   const page = await browser.newPage({ serviceWorkers:'block', viewport: { width: 1440, height: 1000 } });
+  await require('./analytics-guard.cjs').isolateAnalytics(page.context());
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 160)); });

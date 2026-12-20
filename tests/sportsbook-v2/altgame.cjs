@@ -22,6 +22,7 @@ function check(n, ok, d) { if (!ok) failures++; log.push({ n, ok, d }); let dd =
 
 async function open(browser, vp) {
   const ctx = await browser.newContext({ viewport: vp });
+  await require('../analytics-guard.cjs').isolateAnalytics(ctx);
   await installOverlay(ctx);
   const me = await (await fetch(API + '/auth/me', { headers: { Authorization: `Bearer ${TOKEN}` } })).json();
   await ctx.addInitScript(({ user, token }) => {
