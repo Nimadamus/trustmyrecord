@@ -199,6 +199,7 @@ async function verifyClick(page, clicked, boards, label) {
   for (let run = 1; run <= RUNS; run++) {
     for (const seq of SEQUENCES) {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await require('../analytics-guard.cjs').isolateAnalytics(context);
       await installOverlay(context);
       await sessionInit(context);
       await context.route(/\/api\/picks(\?.*)?$/, (route) => {

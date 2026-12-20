@@ -222,6 +222,7 @@ async function submitPick(page, expectation, label) {
 async function runFlow(browser, viewport, opts) {
   const { name, full } = opts;
   const context = await browser.newContext({ viewport });
+  await require('../analytics-guard.cjs').isolateAnalytics(context);
   await installOverlay(context);
   const user = await sessionInit(context, TOKEN);
   if (DRY) {
@@ -457,7 +458,9 @@ async function runFlow(browser, viewport, opts) {
 async function multiUser(browser) {
   // Two isolated browsers: the member (A) and an anonymous visitor (B) picking different lines at once.
   const ctxA = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await require('../analytics-guard.cjs').isolateAnalytics(ctxA);
   const ctxB = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await require('../analytics-guard.cjs').isolateAnalytics(ctxB);
   await installOverlay(ctxA); await installOverlay(ctxB);
   await sessionInit(ctxA, TOKEN);
   const pA = await ctxA.newPage(); const pB = await ctxB.newPage();
