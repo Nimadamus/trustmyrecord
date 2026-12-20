@@ -8,9 +8,8 @@
      1. any listed page's FAQ answer (visible or JSON-LD) or the runtime block in
         sim-auth-gate.js differs from the policy (run the stamp script);
      2. any simulator page or builder still carries a contradicting phrase;
-     3. a listed page does not disclose the 5 TMR price;
-     4. the policy price disagrees with the gate or, when the backend checkout
-        sits next to this one, with services/tmrCoin.js SIMULATOR_RUN_COST;
+     3. a listed page omits the Pro upgrade or advertises coin purchases;
+     4. coin purchases are enabled or declared prices disagree;
      5. the season / playoff builders stop taking their answer from the policy.
    Run: node tests/sim-run-policy-test.js   (also a bake gate)
    ============================================================================= */
@@ -60,7 +59,7 @@ for (const [file, q, a] of P.PAGES) {
 }
 ok('3. published copy uses no dashes', !/[–—]| - /.test(P.BODY + P.SHORT + P.PAGES.map((p) => p[2]).join(' ')));
 
-// 4. One price everywhere.
+// 4. Coin purchases are disabled. If enabled, require matching backend pricing.
 const gate = read('static/js/sim-auth-gate.js');
 const m = gate.match(/var SIM_RUN_POLICY = (\{[^\n]*\});/);
 let runtime = null;
@@ -73,10 +72,15 @@ const beCandidates = process.env.TMR_BACKEND_ROOT
     path.join(ROOT, '..', 'be-gate', 'services', 'tmrCoin.js')];
 const be = beCandidates.find((p) => fs.existsSync(p));
 if (process.env.TMR_BACKEND_ROOT && !be) throw new Error('Missing backend services/tmrCoin.js');
+ok('4. the runtime and policy both disable coin purchases',
+    runtime && runtime.tmrRuns === false && P.POLICY.tmrRuns === false);
 if (be) {
-    const bm = fs.readFileSync(be, 'utf8').match(/const SIMULATOR_RUN_COST = (\d+);/);
-    ok('4. the backend price equals the policy price', bm && Number(bm[1]) === P.POLICY.extraRunCostTmr, bm && bm[1]);
-} else {
+    const source = fs.readFileSync(be, 'utf8');
+    if (P.POLICY.tmrRuns !== false || /\bSIMULATOR_RUN_COST\b/.test(source)) {
+        const bm = source.match(/const SIMULATOR_RUN_COST = (\d+);/);
+        ok('4. the backend price equals the policy price', bm && Number(bm[1]) === P.POLICY.extraRunCostTmr, bm && bm[1]);
+    }
+} else if (!be) {
     console.log('  skip backend price check (no backend checkout beside this one)');
 }
 

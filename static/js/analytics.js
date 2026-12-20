@@ -143,6 +143,8 @@
     function sanitizeParams(params) {
         const clean = {};
         Object.keys(params || {}).forEach(function (key) {
+            // Only authenticated account context may supply an analytics ID.
+            if (/^user_?(name|id)$/i.test(key)) return;
             const value = params[key];
             if (value === undefined || value === null || typeof value === 'function') return;
             clean[key] = value;
@@ -175,10 +177,8 @@
 
         // Add user context if logged in
         const user = getCurrentUser();
-        if (user) {
-            eventParams.user_id = user.id || user.username;
-            eventParams.username = user.username;
-        }
+        const id = analyticsUserId(user);
+        if (id !== null) eventParams.user_id = id;
 
         // Send to GA4
         if (typeof window.gtag === 'function') {
@@ -315,6 +315,11 @@
     // HELPER: GET CURRENT USER
     // =========================================================================
 
+    function analyticsUserId(user) {
+        if (!user || !user.id || user.id === user.username) return null;
+        return user.id;
+    }
+
     function getCurrentUser() {
         try {
             if (typeof auth !== 'undefined' && auth.currentUser) {
@@ -373,10 +378,10 @@
 
         setUserContext: function () {
             const user = getCurrentUser();
+            if (typeof window.gtag === 'function') {
+                window.gtag('set', { user_id: analyticsUserId(user) });
+            }
             if (user) {
-                if (typeof window.gtag === 'function') {
-                    window.gtag('set', { user_id: user.id || user.username });
-                }
                 setUserProperties({
                     account_type: user.isPremium ? 'premium' : 'free',
                     has_picks: (user.stats?.totalPicks || 0) > 0 ? 'yes' : 'no',
@@ -553,7 +558,6 @@
         pickHistoryViewed: function (params) {
             trackEvent('pick_history_viewed', {
                 view_type: params?.view_type || 'own',
-                username: params?.username,
                 ...params
             });
         },
@@ -1015,7 +1019,8 @@
                 return originalFetch.apply(this, arguments).then(function (response) {
                     try {
                         if (response && response.ok && info.method === 'POST') {
-                            if (/\/picks(?:\?|$|\/)/.test(info.url)) {
+                            // Only pick creation. Follow-ups such as /picks/{id}/sim-source are not a new pick.
+                            if (/\/picks\/?(?:\?|#|$)/.test(info.url)) {
                                 var pickParams = {
                                     sport: body.sport_key || body.sport || body.league,
                                     league: body.league,

@@ -21,12 +21,14 @@ function node(tag) {
 }
 function mk(tag) { const n = node(tag); n.classList._n = n; return n; }
 
-for (const sport of ['nhl', 'nba']) {
+async function testSport(sport) {
   const store = {}; const events = [];
   function SimApp() {}
   SimApp.prototype.run = function () {};
   SimApp.prototype.render = function (d) { const h = mk('div'); h.className = 'mh'; this.nodes.result.appendChild(mk('div')); this.nodes.result.appendChild(h); this.nodes.result.appendChild(mk('div')); };
   const ctx = {
+    // Exercise the fallback when the board has no matching game.
+    fetch: async () => ({ ok: true, json: async () => [] }),
     document: { currentScript: { getAttribute: () => sport }, createElement: mk, getElementById: () => null },
     localStorage: { setItem: (k, v) => { store[k] = v; } },
     setTimeout, Date, JSON, String, Math, Promise,
@@ -50,6 +52,8 @@ for (const sport of ['nhl', 'nba']) {
   assert.strictEqual(app.nodes.result.children.filter((c) => c.id === 'simConvertPanel').length, 1, sport + ': one panel per result box');
 
   btns[1].onclick();
+  // The board lookup resolves before the gate saves the pick intent.
+  await new Promise(setImmediate);
   const intent = JSON.parse(store.tmr_sim_pick_intent);
   assert.strictEqual(intent.pick_team, 'Boston Bruins');
   assert.strictEqual(intent.away_team_name, 'Anaheim Ducks');
@@ -64,4 +68,11 @@ for (const sport of ['nhl', 'nba']) {
   assert.ok(!app2.nodes.result.children.some((c) => c.id === 'simConvertPanel'), sport + ': no panel without a projection');
 }
 assert.ok(!/method:\s*['"]POST/.test(src), 'take path never POSTs');
-console.log('sim-take-sides-nba-nhl-test: ok');
+async function main() {
+  for (const sport of ['nhl', 'nba']) await testSport(sport);
+  console.log('sim-take-sides-nba-nhl-test: ok');
+}
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
