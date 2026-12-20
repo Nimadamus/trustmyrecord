@@ -21,17 +21,28 @@
    "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/ne.png&h=96&w=96",
    "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/kc.png&h=96&w=96",
    "href": "/handicapping/nfl/"
+  },
+  {
+   "away": "HOU",
+   "home": "PHI",
+   "title": "Texans at Eagles",
+   "label": "Thursday Night Football",
+   "when": "Thursday, December 24 · Week 16 · 8:15pm ET",
+   "kickoff": "2026-12-25T01:15:00Z",
+   "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/hou.png&h=96&w=96",
+   "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/phi.png&h=96&w=96",
+   "href": "/handicapping/nfl/"
   }
  ],
  "watchdog": [
   {
    "slug": "th-0816",
    "source": "Covers",
-   "record": "184-119-4",
-   "graded": 307,
-   "units": 45.87,
-   "roi": 14.9,
-   "win_rate": 60.7
+   "record": "184-121-5",
+   "graded": 310,
+   "units": 43.87,
+   "roi": 14.2,
+   "win_rate": 60.3
   },
   {
    "slug": "th-3220",
@@ -63,11 +74,11 @@
   {
    "slug": "th-2454",
    "source": "X",
-   "record": "291-228-9",
-   "graded": 528,
-   "units": 33.92,
-   "roi": 6.4,
-   "win_rate": 56.1
+   "record": "291-227-9",
+   "graded": 527,
+   "units": 34.92,
+   "roi": 6.6,
+   "win_rate": 56.2
   },
   {
    "slug": "th-0545",
@@ -81,11 +92,11 @@
   {
    "slug": "th-0324",
    "source": "Covers",
-   "record": "215-154-1",
-   "graded": 370,
-   "units": 33.75,
-   "roi": 9.2,
-   "win_rate": 58.3
+   "record": "215-155-1",
+   "graded": 371,
+   "units": 32.75,
+   "roi": 8.9,
+   "win_rate": 58.1
   },
   {
    "slug": "th-0179",
@@ -97,13 +108,13 @@
    "win_rate": 49.0
   },
   {
-   "slug": "th-0115",
+   "slug": "th-1021",
    "source": "Covers",
-   "record": "606-531-15",
-   "graded": 1152,
-   "units": 27.39,
-   "roi": 2.4,
-   "win_rate": 53.3
+   "record": "588-506-1",
+   "graded": 1095,
+   "units": 29.02,
+   "roi": 2.7,
+   "win_rate": 53.7
   },
   {
    "slug": "th-0796",
@@ -169,29 +180,29 @@
   {
    "sport": "NFL",
    "text": "Every NFL home team since 2015",
-   "games": 3243,
-   "record": "1775-1457-11",
-   "units": -166.07,
-   "roi": -5.12,
-   "to": "2026-12-17",
-   "ats": "1549-1619-80"
+   "games": 3245,
+   "record": "1776-1458-11",
+   "units": -166.52,
+   "roi": -5.13,
+   "to": "2026-12-19",
+   "ats": "1551-1619-80"
   },
   {
    "sport": "NBA",
    "text": "Every NBA road team since 2015",
-   "games": 15252,
-   "record": "6601-8651",
-   "units": -451.73,
+   "games": 15256,
+   "record": "6603-8653",
+   "units": -451.08,
    "roi": -2.96,
-   "to": "2026-12-18",
-   "ats": "7643-7583-183"
+   "to": "2026-12-19",
+   "ats": "7645-7585-183"
   },
   {
    "sport": "NHL",
    "text": "Every NHL home team since 2015",
-   "games": 15763,
-   "record": "8480-7283",
-   "units": -668.47,
+   "games": 15770,
+   "record": "8483-7287",
+   "units": -669.41,
    "roi": -4.24,
    "to": "2026-12-19"
   },
