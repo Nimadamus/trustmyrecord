@@ -227,6 +227,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
+        # This guard verifies the deployable branch. The PR checkout is a detached merge ref.
+        # Candidate source guards and the browser regression run on that merge ref separately.
+        with:
+          ref: ${{ github.event_name == 'pull_request' && 'main' || github.ref }}
 
       - name: Set up Node
         uses: actions/setup-node@v5
