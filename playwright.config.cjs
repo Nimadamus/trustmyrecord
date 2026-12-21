@@ -2,7 +2,9 @@ const { defineConfig, devices } = require('@playwright/test');
 
 module.exports = defineConfig({
   testDir: './tests',
-  testMatch: /sportsbook-live-verification\.spec\.js/,
+  testMatch: process.env.GITHUB_EVENT_NAME === 'pull_request'
+    ? /sportsbook-pr-candidate\.cjs$/
+    : /sportsbook-live-verification\.spec\.js/,
   timeout: 90000,
   // CI_RETRIES_20260902: a live proof against production retries transient
   // failures; a real regression fails every attempt and still fails the run.
