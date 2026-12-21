@@ -542,6 +542,22 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
 
             <div class="switch">Already have an account? <a href="/login/" id="registerToLogin">Log in here</a></div>
             <script>
+            function trackProRegistration(name) {
+                var card = document.getElementById('proRegSummary');
+                if (!card || card.hidden || !card.dataset.plan) return;
+                try {
+                    if (typeof CONFIG !== 'undefined' && CONFIG.analytics?.enabled === false) return;
+                    if (typeof window.gtag === 'function') window.gtag('event', name, { plan: card.dataset.plan });
+                } catch (e) { /* Telemetry must never block registration or navigation. */ }
+            }
+            document.addEventListener('DOMContentLoaded', function () {
+                // analytics.js registers its DOMContentLoaded listener after this one.
+                setTimeout(function () { trackProRegistration('pro_registration_view'); }, 0);
+                ['proRegLoginTop', 'registerToLogin'].forEach(function (id) {
+                    var link = document.getElementById(id);
+                    if (link) link.addEventListener('click', function () { trackProRegistration('pro_login_selected'); });
+                });
+            }, { once: true });
             /* SIM_HANDOFF_NEXT_20261105: the mirror of the login page's link. A visitor
                sent here with ?return= who already has an account still comes back to
                that page. Same guard as the ?return= redirect below. */
@@ -559,7 +575,12 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
                     /* PURCHASE_CONTINUITY_20261215: keep selected Pro plan and first input above the fold. */
                     var intent = null;
                     try { intent = JSON.parse(localStorage.getItem('tmr_pro_intent') || 'null'); } catch (e) { }
-                    var planParam = sp.get('plan') || (intent && intent.plan) || '';
+                    var proReturn = /^\/(premium|pro)(?:[/?#]|$)/i.test(safeRet);
+                    var explicitPlan = sp.get('plan') || '';
+                    var age = intent && Date.now() - intent.at;
+                    var fresh = intent && Number.isFinite(intent.at) && Number.isFinite(age) && age >= 0 && age < 1800000;
+                    var planParam = /^(monthly|annual|yearly)$/.test(explicitPlan) ? explicitPlan :
+                        (proReturn && fresh && /^(monthly|annual)$/.test(intent.plan) ? intent.plan : '');
                     var resumeSim = safeRet && new URL(safeRet, location.origin).searchParams.get('simResume') === '1';
                     if (resumeSim) {
                         document.getElementById('regHeading').textContent = 'Continue your simulation';
@@ -567,7 +588,7 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
                         document.getElementById('submitBtn').textContent = 'Create free account and return';
                         return;
                     }
-                    var isProFlow = /^\/(premium|pro)\b/i.test(safeRet) || !!planParam;
+                    var isProFlow = proReturn || !!planParam;
                     if (isProFlow) {
                         document.body.classList.add('is-pro-checkout-reg');
                         var card = document.getElementById('proRegSummary');
@@ -576,8 +597,11 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
                         var h1 = document.getElementById('regHeading');
                         var sub = document.getElementById('regSub');
                         var btn = document.getElementById('submitBtn');
-                        if (card) card.hidden = false;
                         var isAnnual = planParam === 'annual' || planParam === 'yearly';
+                        if (card) {
+                            card.dataset.plan = isAnnual ? 'annual' : 'monthly';
+                            card.hidden = false;
+                        }
                         if (planLine) planLine.textContent = isAnnual
                             ? 'TMR Pro Annual · $500 billed yearly · Renews annually until canceled'
                             : 'TMR Pro Monthly · $49.99/month · Renews monthly until canceled';
@@ -943,6 +967,7 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
                                 if (sim) { signup.placement = sim[1]; signup.sport = sim[2]; if (touch.creative) signup.creative = touch.creative; }
                             } catch (error) {}
                             try { window.TMRAnalytics.signUpCompleted(signup); } catch (error) {}
+                            trackProRegistration('pro_registration_success');
                         }
                         // A page that sent the visitor here to sign up (e.g. the MLB
                         // Simulator's post-result "Save My Results" panel) can pass

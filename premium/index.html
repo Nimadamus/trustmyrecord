@@ -1391,6 +1391,19 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             }
         });
         var mode = 'closed';          // closed | signin | buy | subscribed
+        // Keep diagnostics separate from the legacy attribution payload.
+        function proDiagnostic(name, fields) {
+            try {
+                if (typeof CONFIG !== 'undefined' && CONFIG.analytics?.enabled === false) return;
+                if (typeof window.gtag === 'function') window.gtag('event', name, fields);
+            } catch (e) { /* Analytics must not affect checkout. */ }
+        }
+        var offerReported = false;
+        function reportOffer(state) {
+            if (offerReported) return;
+            offerReported = true;
+            proDiagnostic('pro_offer_ready', { mode: state });
+        }
         var busy = false;
         var memberName = 'TMR Pro';
 
@@ -1609,6 +1622,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             paintUltimate(!!(me && me.ultimate_checkout_open), sub);
             if (sub) {
                 mode = 'subscribed';
+                reportOffer(mode);
                 // The sales pause does not change the tier on an existing membership.
                 var tname = sub.tier === 'ultimate' ? 'TMR Ultimate' : 'TMR Pro';
                 memberName = tname;
@@ -1646,6 +1660,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             document.documentElement.classList.remove('pro-member-hint');
             setTier('free');
             mode = me && me.checkout_open ? 'buy' : 'closed';
+            reportOffer(mode);
             trialDays = (me && me.trial && me.trial.days) || 0;
             paintStatus('Free account', mode === 'buy'
                 ? 'You are on the free plan, and everything free stays free. Choose monthly or annual access to the Pro research tools.'
@@ -1653,7 +1668,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                 false, !!(me && me.can_manage_billing));
             paintButtons();
             var intent = mode === 'buy' ? takeIntent() : null;
-            if (intent && !purchase) { ga('pro_intent_resumed', { plan: intent }); startCheckout(intent); }
+            if (intent && !purchase) { ga('pro_intent_resumed', { plan: intent }); startCheckout(intent, 'resume'); }
         }
 
         /* SIM_RECAP_20261103: the member's own simulations next to the final scores. The recap
@@ -1727,8 +1742,11 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             try { RETURN_TO = safeReturnTo(sessionStorage.getItem('tmr_pro_return_to') || ''); } catch (e) { }
         }
 
-        function startCheckout(kind) {
+        function startCheckout(kind, origin) {
             if (busy) return;
+            if (origin !== 'resume' && (mode === 'signin' || mode === 'buy')) {
+                proDiagnostic('pro_plan_selected', { plan: kind, origin: origin, mode: mode });
+            }
             if (mode === 'signin') {
                 ga('pro_signin_click', { plan: kind });
                 saveIntent(kind);
@@ -1751,28 +1769,34 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             }).then(function (r) {
                 return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; });
             }).then(function (x) {
-                if (x.r.ok && x.b.url) {
+                if (x.r.ok && x.b && x.b.url) {
                     ga('begin_checkout', { plan: kind, value: PRICE[kind], currency: 'USD', items: [{ item_id: 'tmr_pro_' + kind, item_name: 'TMR Pro ' + kind, price: PRICE[kind], quantity: 1 }] });
                     try { sessionStorage.setItem('tmr_pro_plan', kind); } catch (e) { }
                     setTimeout(function () { window.location.href = x.b.url; }, 150);
                     return;
                 }
+                var reason = x.r.status === 401 ? 'unauthorized' : (x.r.ok ? 'invalid_response' : 'rejected');
+                proDiagnostic('pro_checkout_error', { plan: kind, status: x.r.status, reason: reason });
                 if (x.r.status === 401) { window.location.href = LOGIN; return; }
-                ga('pro_checkout_error', { plan: kind, status: x.r.status });
-                banner(x.b.error || 'Checkout could not open. Nothing was charged. Please try again in a minute.', 'warn');
-                throw new Error('upgrade ' + x.r.status);
-            }).catch(function () {
+                banner((x.b && x.b.error) || 'Checkout could not open. Nothing was charged. Please try again in a minute.', 'warn');
+                resetCheckout();
+            }, function () {
+                proDiagnostic('pro_checkout_error', { plan: kind, reason: 'network' });
+                resetCheckout();
+            });
+
+            function resetCheckout() {
                 busy = false;
                 if (btn) btn.classList.remove('is-busy');
                 loadMe().then(drawAccount).catch(function () { });
-            });
+            }
         }
 
         Array.prototype.forEach.call(buttons, function (btn) {
             btn.addEventListener('click', function (ev) {
                 ev.preventDefault();
                 if (btn.disabled) return;
-                startCheckout(btn.getAttribute('data-pro-buy'));
+                startCheckout(btn.getAttribute('data-pro-buy'), 'pricing');
             });
         });
         /* The header's trial button starts the same monthly checkout the pricing card does. */
@@ -1780,7 +1804,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             if (mode !== 'buy' && mode !== 'signin') return;
             ev.preventDefault();
             ga('pro_hero_cta_click', { mode: mode });
-            startCheckout('monthly');
+            startCheckout('monthly', 'hero');
         });
 
         if (manageEl) {
@@ -1924,7 +1948,10 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             if (S && S.api) API = S.api;
             if (!S || !S.hasTokens || !S.hasTokens()) {
                 visitor();
-                fetch(API + '/premium/checkout-status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (b) {
+                fetch(API + '/premium/checkout-status', { cache: 'no-store' }).then(function (r) {
+                    if (!r.ok) reportOffer('unresolved');
+                    return r.json();
+                }).then(function (b) {
                     if (b && b.open_to_public) {
                         mode = 'signin';
                         trialDays = Number(b.pro_monthly_trial_days) || 0;
@@ -1932,13 +1959,15 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                     } else {
                         paintStatus('Not signed in', 'Create a free account to track your record. Subscriptions are not open right now.', false, false);
                     }
+                    reportOffer(b && typeof b.open_to_public === 'boolean' ? mode : 'unresolved');
                     paintUltimate(!!(b && b.ultimate_open_to_public), null);
-                }).catch(function () { });
+                }).catch(function () { reportOffer('unresolved'); });
                 if (document.readyState === 'complete') settleScroll(); else window.addEventListener('load', function () { setTimeout(settleScroll, 0); });
                 return;
             }
             if (purchase === 'success') { pollUntilActive(15); return; }
             loadMe().then(function (me) { drawAccount(me); settleScroll(); }).catch(function () {
+                reportOffer('unresolved');
                 /* Cold start or a network blip: show the public layout, buttons stay inert. */
                 document.documentElement.classList.remove('pro-member-hint');
                 paintStatus('Account', 'Your membership could not be loaded right now. Refresh in a minute.', false, false);
