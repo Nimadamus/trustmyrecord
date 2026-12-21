@@ -14,7 +14,7 @@
  *     blends FanDuel + Bovada items into one group while the primary markets are
  *     DraftKings, which is what made alt prices fail a sanity check against the
  *     moneyline. We keep the single best-covered book per ladder and name it.
- *   - prices worse than -500, |price| > 20000, or inside (-100, 100) are dropped
+ *   - alternate ladder prices worse than -500, |price| > 20000, or inside (-100, 100) are dropped
  *     (ALT_LINE_INTEGRITY_20260530 thresholds), as are non-numeric line/price.
  *   - a ladder must be monotonic: a harder line may never pay less than an
  *     easier one. Offending rungs are dropped, never rewritten.
@@ -1460,7 +1460,7 @@
             data = pickData(g, sp.marketType || 'spreads', want.team, want.team + ' ' + fmtLine(sp.line, true), sp.line, sp.odds, cat && cat.long, m.book);
         } else if (want.team) {
             var ml = findSel(m.h2h, want.team);
-            if (!ml || !oddsOk(cat, ml.odds)) return { status: 'no_price' };
+            if (!teamMoneylineOk(g, cat, ml)) return { status: 'no_price' };
             data = pickData(g, ml.marketType || 'h2h', want.team, want.team + ' ML', null, ml.odds, cat && cat.long, m.book);
         } else {
             var to = findSide(m.total, want.side === 'Over');
@@ -1686,6 +1686,20 @@
     function oddsOk(cat, odds) {
         return (cat && cat.live) ? validLiveOdds(odds) : validOdds(odds);
     }
+    // The -500 ladder floor must not hide a primary two-team favourite.
+    // Require both named sides from readMain's single book. Never create a price.
+    function teamMoneylineOk(g, cat, ml) {
+        if (!ml) return false;
+        if (oddsOk(cat, ml.odds)) return true;
+        if (!cat || cat.key !== 'game_lines' || cat.live || !g.main || !g.main.book) return false;
+        var pair = g.main.h2h;
+        if (!pair || pair.length !== 2 || pair.indexOf(ml) < 0 || ml.line != null) return false;
+        var other = pair[0] === ml ? pair[1] : pair[0];
+        return ((ml.selection === g.home && other.selection === g.away) ||
+                (ml.selection === g.away && other.selection === g.home)) &&
+            ml.odds < -500 && validLiveOdds(ml.odds) &&
+            other.line == null && other.odds >= 100 && validOdds(other.odds);
+    }
     function linesCells(g, cat, team, isAway, cols) {
         var m = catLines(g, cat.key);
         var blank = cols.map(function () { return chip({ disabled: true }); }).join('');
@@ -1706,7 +1720,7 @@
                 sel: isSel(g, to.marketType || 'totals', isAway ? 'Over' : 'Under', to.line),
                 data: pickData(g, to.marketType || 'totals', isAway ? 'Over' : 'Under', own && to.label ? to.label : (isAway ? 'Over ' : 'Under ') + fmtLine(to.line), to.line, to.odds, gl, own && to.book ? to.book : bk) })
             : chip({ disabled: true });
-        cell.h2h = ml && oddsOk(cat, ml.odds)
+        cell.h2h = teamMoneylineOk(g, cat, ml)
             ? chip({ top: fmtOdds(ml.odds), single: true,
                 sel: isSel(g, ml.marketType || 'h2h', team, null),
                 data: pickData(g, ml.marketType || 'h2h', team, own && ml.label ? ml.label : team + ' ML', null, ml.odds, gl, own && ml.book ? ml.book : bk) })
