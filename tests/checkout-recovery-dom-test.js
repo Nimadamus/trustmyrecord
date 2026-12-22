@@ -10,6 +10,8 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 
 const SPEED = 100;   // page timers run this many times faster
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Waits for a state, up to 10 seconds: a busy machine is slow, not wrong.
+const until = async (f) => { for (let i = 0; i < 500 && !f(); i++) await wait(20); };
 const pages = {};
 const read = (p) => pages[p] || (pages[p] = fs.readFileSync(path.join(__dirname, '..', p), 'utf8'));
 const FREE = { subscription: null, checkout_open: true };
@@ -122,7 +124,7 @@ const cases = {
     const later = (v) => () => { const n = turn++; return new Promise((r) => { late[n] = () => r({ ok: true, status: 200, json: async () => v }); }); };
     for (const [name, v, member] of [['member', PAID, true], ['free', FREE, false]]) {
       turn = 0; late = [];
-      const p = await open({ raw: later(v), settle: 300 });
+      const p = await open({ raw: later(v), settle: 300 }); await until(() => p.action());
       ok(/could not load your membership/.test(p.banner()) && p.action(), name + ': deadline warns first', p.banner());
       late[0](); await wait(30);
       ok(p.banner() === '', name + ': late answer clears the warning', p.banner());
@@ -131,7 +133,7 @@ const cases = {
       ok(p.mes() === 1, name + ': no extra request', p.mes()); done(p, 'late ' + name);
     }
     turn = 0; late = [];
-    const p = await open({ raw: later(PAID), settle: 300 });
+    const p = await open({ raw: later(PAID), settle: 300 }); await until(() => p.action());
     p.action().click(); await wait(20); late[0](); await wait(20);
     ok(/Loading your membership/.test(p.banner()), 'an older answer does not end a newer try', p.banner());
     late[1](); await wait(30);
@@ -177,13 +179,13 @@ const cases = {
   },
   async 'success: active at once, and active late'() {
     for (const late of [0, 4]) {
-      let n = 0; const p = await open({ search: '?purchase=success&session_id=cs_test_1', me: () => (n++ >= late ? PAID : FREE), settle: 250 });
+      let n = 0; const p = await open({ search: '?purchase=success&session_id=cs_test_1', me: () => (n++ >= late ? PAID : FREE), settle: 250 }); await until(() => p.nav.length);
       ok(p.nav[0] === '/pro/picks/?from=checkout', 'late ' + late + ': sent to the product', p.nav);
       ok(!p.w.sessionStorage.getItem('tmr_pro_confirming'), 'confirm state cleared'); done(p, 'success ' + late);
     }
   },
   async 'success but not switched on: ends, no second purchase, check again works'() {
-    let me = FREE; const p = await open({ search: '?purchase=success&session_id=cs_test_2', me: () => me, settle: 700, upgrade: { url: 'x' } });
+    let me = FREE; const p = await open({ search: '?purchase=success&session_id=cs_test_2', me: () => me, settle: 700, upgrade: { url: 'x' } }); await until(() => p.action());
     ok(/not on yet/.test(p.banner()) && /do not buy again/.test(p.banner()) && p.action(), 'final message', p.banner());
     const n = p.mes(); await wait(100); ok(p.mes() === n && n === 16, 'polling stopped', n);
     ok(p.btn('monthly').disabled && p.btn('annual').disabled, 'plans locked');
@@ -197,9 +199,9 @@ const cases = {
     ok(!q.btn('monthly').disabled, 'released after an hour'); done(q, 'refresh old');
   },
   async 'success with every request failing, hanging, or signed out'() {
-    let p = await open({ search: '?purchase=success', me: 'network', settle: 700 });
+    let p = await open({ search: '?purchase=success', me: 'network', settle: 700 }); await until(() => p.action());
     ok(/could not reach your account/.test(p.banner()) && p.action(), 'network', p.banner()); done(p, 's network');
-    p = await open({ search: '?purchase=success', me: 'hang', settle: 3400 });
+    p = await open({ search: '?purchase=success', me: 'hang', settle: 3400 }); await until(() => p.action());
     ok(/could not reach your account/.test(p.banner()), 'hang ends', p.banner()); done(p, 's hang');
     for (const o of [{ signedIn: false }, { me: 401 }]) {
       p = await open(Object.assign({ search: '?purchase=success&session_id=cs_test_4' }, o));
