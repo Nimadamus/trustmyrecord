@@ -398,6 +398,8 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 async function start(){
  icons();
  try{
+  // Guests can sign in while the API health probe is still pending.
+  if(!api.isLoggedIn())return guest();
   await window.api.ready;
   if(!api.isLoggedIn())return guest();
   const data=await api.getCurrentUser(),user=data.user||data;
