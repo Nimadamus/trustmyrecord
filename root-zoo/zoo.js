@@ -21,7 +21,11 @@ function dialog(title,html){
  popup.querySelector('[data-a=close]').setAttribute('aria-label','Close');
  icons();if(!popup.open)popup.showModal();
 }
-const cleanViewer=()=>{viewer=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();for(const n of ['#side','#right','#compose','#stream','#dock'])$(n).replaceChildren()};
+function resetSearch(){
+ query='';team='';$('#search input').value='';
+ clearTimeout(timer);$('#toast').replaceChildren();
+}
+const cleanViewer=()=>{resetSearch();viewer=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();for(const n of ['#side','#right','#compose','#stream','#dock'])$(n).replaceChildren()};
 const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 const loginUrl=()=>'/login/?next='+encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:''));
@@ -141,8 +145,19 @@ async function load(more=false){
   stream.innerHTML='<div class="card pad">Unable to load this view. '+btn('retry','Try again')+'</div>';
  }
 }
-function navigate(next='all',selected='',q=''){
- if(shared){shared='';history.replaceState(null,'','/root-zoo/')}
+// Remember public feed tabs only. Never store searches, drafts or account data.
+function currentTab(){
+ const tab=history.state?.zooTab;
+ return !shared&&typeof tab==='string'&&Object.hasOwn(tabs,tab)?tab:'all';
+}
+function navigate(next='all',selected='',q='',restore=false){
+ const tab=Object.hasOwn(tabs,next)&&!selected&&!q?next:'all';
+ if(shared){
+  shared='';
+  history.replaceState({zooTab:tab},'','/root-zoo/');
+ }else if(!restore&&tab!==currentTab()){
+  history.pushState({zooTab:tab},'','/root-zoo/');
+ }
  popup.close();view=next;team=selected;query=q;$('#search input').value=q;chrome();load();scrollTo(0,0)
 }
 function write(mode,draft){
@@ -375,6 +390,10 @@ window.addEventListener('storage',event=>{
  if(String(nextId)===String(viewer.id))return;
  guest('Your TMR session changed in another tab. Refresh to continue.');
 });
+window.addEventListener('popstate',()=>{
+ if(viewer)navigate(currentTab(),'','',true);
+ else resetSearch();
+});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 async function start(){
  icons();
@@ -386,7 +405,7 @@ async function start(){
   viewer=user;$('#start').hidden=true;
   try{await loadGroups()}catch{notify('Fan groups unavailable. Open Fan groups to retry.')}
   if(viewer!==user)return;
-  chrome();await load()
+  view=currentTab();chrome();await load()
  }catch{guest('We could not verify your session. Please sign in again.')}
 }
 start();
