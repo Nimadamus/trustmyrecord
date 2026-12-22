@@ -1,0 +1,414 @@
+(() => {
+'use strict';
+if(!window.CONFIG && typeof CONFIG!=='undefined')window.CONFIG=CONFIG;
+const $=s=>document.querySelector(s), stream=$('#stream'), popup=$('dialog');
+const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=name=>name?`<i data-lucide="${name}"></i>`:'';
+const icons=()=>window.lucide?.createIcons();
+const btn=(a,label,i='',v='',cls='')=>`<button type="button" data-a="${a}" ${a==='close'?'aria-label="Close dialog"':''} data-v="${safe(v)}" class="${cls}">${icon(i)}${safe(label)}</button>`;
+const profile=u=>'/profile/?user='+encodeURIComponent(u);
+const apiCall=(path,method='GET',body)=>window.api.request(path,{method,...(body?{body}:{})});
+const tabs={all:'For You',following:'Following',teams:'My Teams',trending:'Trending'};
+const names={...tabs,saved:'Saved posts',blogs:'Member blogs',drafts:'Private drafts'};
+let videoUploads=false;
+let clubs=[],viewer=null,view='all',team='',query='',generation=0,offset=0,items=[],drafts=[],timer;
+function notify(message){
+ clearTimeout(timer);$('#toast').textContent=message;
+ timer=setTimeout(()=>$('#toast').textContent='',4000);
+}
+function dialog(title,html){
+ popup.innerHTML=`<div class="stack"><div class="spread"><h2 id="dialogTitle">${safe(title)}</h2>${btn('close','','x','','circle')}</div>${html}<p class="error" role="alert"></p></div>`;
+ popup.querySelector('[data-a=close]').setAttribute('aria-label','Close');
+ icons();if(!popup.open)popup.showModal();
+}
+function resetSearch(){
+ query='';team='';$('#search input').value='';
+ clearTimeout(timer);$('#toast').replaceChildren();
+}
+const cleanViewer=()=>{resetSearch();viewer=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();for(const n of ['#side','#right','#compose','#stream','#dock'])$(n).replaceChildren()};
+const postParam=new URLSearchParams(location.search).get('post');
+let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
+const loginUrl=()=>'/login/?next='+encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:''));
+function guest(message='Sign in with your existing TMR account to join the conversation.'){
+ cleanViewer();$('#start').hidden=false;$('#start').innerHTML=`<h2>Welcome to The Root Zoo</h2><p>${safe(message)}</p><a class="gold" href="${loginUrl()}">Sign in</a> <a href="/feed/">Visit TMR feed</a>`;
+}
+function avatar(username){
+ return `<img class="av" alt="" src="${safe(window.api.baseUrl)}/users/${encodeURIComponent(username)}/avatar?s=96">`;
+}
+function chrome(){
+ const nav=btn('view','Feed','house','all','menu '+(tabs[view]?'on':''))+btn('clubs','Fan groups','users-round','','menu')+btn('view','Blogs','notebook-pen','blogs','menu')+btn('view','Saved','bookmark','saved','menu')+btn('view','My drafts','file-pen','drafts','menu')+`<a class="menu" href="${profile(viewer.username)}">${icon('user-round')}My profile</a><a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
+ const favorites=Array.isArray(viewer.favorite_teams)?viewer.favorite_teams.filter(t=>typeof t==='string'&&t.length<=80):[];
+ $('#side').innerHTML=nav+`<div class="title">My teams</div>`+[...new Set([...favorites,...clubs.filter(t=>t.joined).map(t=>t.team)])].slice(0,6).map(t=>btn('team',t,'shield',t,'team')).join('')+`<a class="team" href="${profile(viewer.username)}">Edit favorites</a>`+btn('write','Create post','plus','text','gold create');
+ $('#dock').innerHTML=btn('home','Feed','house')+btn('view','Blogs','notebook','blogs')+btn('write','Post','plus','text','gold')+btn('view','Saved','bookmark','saved')+btn('more','More','menu');
+ $('#account').innerHTML=avatar(viewer.username);
+ $('#account').title=viewer.username;
+ $('#compose').innerHTML=`<div class="card"><div class="views">${Object.entries(tabs).map(([id,label],i)=>btn('view',label,['sparkles','users','shield','trending-up'][i],id,id===view&&!team?'on':'')).join('')}</div>
+ <div class="start">${avatar(viewer.username)}${btn('write','What’s your take?','','text','prompt')}</div>
+ <div class="links">${btn('write','Photo','image','photo')}${btn('write','Article','newspaper','link')}${btn('write','Poll','chart-column','poll')}${btn('write','Blog','notebook-pen','blog')}${btn('write','Video','video','video')}<a href="/sportsbook/">${icon('ticket-check')}Pick</a></div></div>
+ ${!tabs[view]||team||query?`<div class="spread filter"><h2>${safe(team||query||names[view])}</h2>${team?btn('join',clubs.find(t=>t.team===team)?.joined?'Leave group':'Join group','users',team,'sub'):''}${btn('home','Clear','x')}</div>`:''}`;
+ icons();
+}
+async function loadGroups(){
+ const current=viewer;
+ const data=await apiCall('/root-zoo/teams');
+ if(current!==viewer)return;
+ clubs=data.teams;
+ videoUploads=data.videoUploads===true;
+}
+function sidebar(){
+ const hot=items.slice().sort((a,b)=>b.comments_count-a.comments_count).filter(p=>p.comments_count>0).slice(0,4);
+ $('#right').innerHTML=`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map((p,i)=>btn('comments',p.title||p.content.slice(0,70),'',p.id,'trend')).join('')||'<p class="muted">Start the conversation with a question for other fans.</p>'}</section>
+ <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan groups</h2></div>${clubs.slice(0,4).map(t=>btn('team',t.team,'shield',t.team,'team')).join('')}${btn('clubs','Browse groups →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="/polls/">${icon('chart-column')}Community polls</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}All TMR activity</a></section>`;
+}
+const streamUrl=url=>url.origin==='https://iframe.cloudflarestream.com'&&/^\/[0-9a-f]{32}$/i.test(url.pathname)&&!url.search&&!url.hash&&!url.username&&!url.password;
+const clipUrl=url=>streamUrl(url)||url.protocol==='https:'&&!url.username&&!url.password&&/\.(mp4|webm)$/i.test(url.pathname);
+function articleText(p){
+ if(p.post_type!=='link')return safe(p.content);
+ const parts=p.content.split('\n');
+ try{
+  const url=new URL(parts.pop());
+  if(clipUrl(url))return safe(parts.join('\n'))+'<section class="clip"><div class="clipstage">'+btn('play','Play video','circle-play',url.href,'playclip')+'</div><a rel="noopener noreferrer" target="_blank" href="'+safe(url.href)+'">Open on '+safe(url.host)+' ↗</a></section>';
+  if(url.protocol==='https:'&&!url.username&&!url.password)return safe(parts.join('\n'))+'<a class="external" target="_blank" rel="noopener noreferrer" href="'+safe(url.href)+'">'+safe(url.hostname)+' ↗</a>';
+ }catch{}
+ return safe(p.content)
+}
+function followButton(p){
+ if(Number(p.user_id)===Number(viewer.id))return '';
+ return btn('follow',p.is_following?'Following':'Follow','',p.id,'follow'+(p.is_following?' joined':''));
+}
+function card(p){
+ const id=Number(p.id),author=profile(p.username),stamp=new Date(p.created_at);
+ return `<article class="card conversation" id="post-${id}"><div class="head"><a class="by" href="${author}">${avatar(p.username)}<div><b>${safe(p.display_name||p.username)}</b><small>@${safe(p.username)} · ${safe(stamp.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small></div></a>
+ ${followButton(p)}${btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'')}</div>
+ ${p.context_team?btn('team',p.context_team,'shield',p.context_team,'tag teamlink'):''}
+ ${p.title?`<div class="story"><small>MEMBER BLOG · ${Math.ceil(p.body.split(/\s+/).length/210)} MIN READ</small><h2>${safe(p.title)}</h2><p>${safe(p.body.slice(0,185))}</p>${btn('read','Read story','book-open',id)}</div>`:`<div class="postbody">${articleText(p)}</div>`}
+ ${p.media_url&&/^\/api\/forum\/images\/[\da-f-]+\.(jpg|jpeg|png|gif|webp)$/i.test(p.media_url)?`<img class="photo" alt="Post attachment" src="${safe(new URL(p.media_url,api.baseUrl).href)}">`:''}
+ ${p.poll_id?`<div id="poll-${id}" class="poll"><a href="/polls/#poll-${Number(p.poll_id)}">View poll</a></div>`:''}
+ <div class="actions">${btn('like',p.likes_count+(Number(p.likes_count)===1?' like':' likes'),'heart',id,p.liked?'active':'')}${btn('comments',p.comments_count+(p.comments_count===1?' reply':' replies'),'message-circle',id)}${btn('share','Share','send',id)}${Number(p.user_id)===Number(viewer.id)?btn('remove','Remove','trash-2',id):btn('options','More','ellipsis',id)}</div>
+ <div class="comments-section" id="cs-fp-${id}"></div></article>`;
+}
+async function load(more=false){
+ const ticket=++generation;
+ if(!viewer)return;
+ if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren()}
+ try{
+  if(view==='drafts'){
+   const response=await apiCall('/root-zoo/drafts');
+   if(ticket!==generation)return;
+   drafts=response.drafts;
+   stream.innerHTML=drafts.map(d=>btn('draft',d.title,'pen-line',d.id,'card menu')).join('')||'<div class="card pad">Your private drafts will appear here.</div>';
+  }else{
+   const params=new URLSearchParams({view,team,q:query,offset});
+   if(shared)params.set('post',shared);
+   const data=shared==='invalid'?{items:[]}:await apiCall('/root-zoo?'+params);
+   if(ticket!==generation)return;
+   const rows=data.items.filter(p=>!items.some(x=>x.id===p.id));
+   offset+=data.items.length;items.push(...rows);
+   if(!more)stream.replaceChildren();
+   stream.querySelector('[data-a=next]')?.remove();
+   stream.insertAdjacentHTML('beforeend',rows.map(card).join('')+(data.more?btn('next','Load more','chevron-down','','sub'):''));
+   if(!items.length)stream.innerHTML='<div class="card blank"><h2>No posts here yet</h2><p>Start a conversation or explore the main feed.</p>'+btn('home','Back to feed','house','','sub')+'</div>';
+   // Refresh the shared widget when another member has changed the thread.
+   for(const post of rows){
+    const cache=window.TMRInlineComments._state;
+    const key='fp:'+post.id;
+    if(cache?.[key] && cache[key].total!==post.comments_count)delete cache[key];
+   }
+   if(!items.length&&view==='following')stream.innerHTML='<div class="card blank"><h2>No posts from followed fans yet</h2><p>Choose Follow on a post in For You to see more from that fan here.</p>'+btn('home','Explore For You','users','','sub')+'</div>';
+   if(shared){
+    if(!items.length)stream.innerHTML='<div class="card blank"><h2>Post unavailable</h2><p>This post may have been removed or may no longer be visible to you.</p></div>';
+    stream.insertAdjacentHTML('afterbegin',btn('home','Back to feed','arrow-left','','sub'));
+   }
+   window.TMRInlineComments.scan();
+   for(const p of rows){
+    const el=$('#cs-fp-'+p.id);
+    const observer=new MutationObserver(()=>{
+     const state=window.TMRInlineComments._state['fp:'+p.id];
+     const b=$('#post-'+p.id+' [data-a=comments]');
+     if(!state||!b||!el.isConnected)return;
+     p.comments_count=state.total;
+     b.lastChild.textContent=state.total+(state.total===1?' reply':' replies');
+    });
+    observer.observe(el,{childList:true});
+   }
+   for(const p of rows.filter(x=>x.poll_id)){
+    apiCall('/polls/'+p.poll_id).then(d=>{
+      const host=$('#poll-'+p.id);
+      if(host&&viewer&&items.includes(p))host.innerHTML=TMRPoll.optionsHTML({...d.poll,options:d.options,user_vote:d.user_vote,total_votes:d.total_votes});
+    }).catch(()=>{});
+   }
+  }
+  sidebar();icons()
+ }catch(e){
+  if(ticket!==generation)return;
+  if(e.status===401||e.status===403)return guest('Your session or access changed. Sign in again.');
+  stream.innerHTML='<div class="card pad">Unable to load this view. '+btn('retry','Try again')+'</div>';
+ }
+}
+// Remember public feed tabs only. Never store searches, drafts or account data.
+function currentTab(){
+ const tab=history.state?.zooTab;
+ return !shared&&typeof tab==='string'&&Object.hasOwn(tabs,tab)?tab:'all';
+}
+function navigate(next='all',selected='',q='',restore=false){
+ const tab=Object.hasOwn(tabs,next)&&!selected&&!q?next:'all';
+ if(shared){
+  shared='';
+  history.replaceState({zooTab:tab},'','/root-zoo/');
+ }else if(!restore&&tab!==currentTab()){
+  history.pushState({zooTab:tab},'','/root-zoo/');
+ }
+ popup.close();view=next;team=selected;query=q;$('#search input').value=q;chrome();load();scrollTo(0,0)
+}
+function write(mode,draft){
+ const label={text:'Create post',photo:'Share a photo',video:'Share a video',link:'Share an article',blog:'Write a blog',poll:'Ask the community'}[mode];
+ dialog(label,`<form id="writer" class="fields" data-mode="${mode}" data-key="${draft?.id||crypto.randomUUID()}" data-revision="${draft?.revision||0}">
+ ${mode==='blog'?`<input name="title" required maxlength="140" placeholder="Headline" aria-label="Headline" value="${safe(draft?.title)}">`:''}
+ ${mode==='photo'?'<input required type="file" aria-label="Photo" name="image" accept="image/jpeg,image/png,image/webp,image/gif">':''}
+ ${mode==='video'?'<label>Direct video link<input required type="url" name="url" placeholder="https://…/highlights.mp4" maxlength="700"></label><small>Use a public MP4 or WebM you have permission to share. Playback connects to the host only when a fan presses play.</small>':''}
+ ${mode==='video'&&videoUploads?'<label>Or choose your own video<input type="file" name="clip" accept="video/mp4,video/webm,video/quicktime"></label><small>Up to 200 MB and 30 minutes. Publish sends the file to TMR’s video provider. Upload only material you have permission to share.</small><p role="status" class="upload-progress"></p>':''}
+ ${mode==='link'?'<input required type="url" aria-label="Article URL" name="url" placeholder="https://…" maxlength="700">':''}
+ <textarea required name="content" aria-label="Content" maxlength="${mode==='blog'?30000:mode==='poll'?500:2000}" placeholder="${mode==='poll'?'Your question':'Share your perspective…'}">${safe(draft?.body)}</textarea>
+ ${mode==='poll'?[1,2,3,4].map(n=>`<input name="option" placeholder="Option ${n}" aria-label="Option ${n}" ${n<=2?'required':''} maxlength="140">`).join('')+'<small>Opinion poll · Voting closes in 24 hours</small>':''}
+ ${mode==='text'?`<input name="team" aria-label="Team" placeholder="Team (optional)" maxlength="80" value="${safe(team)}">`:''}
+ <small>Published posts are public on TrustMyRecord.</small>
+ ${mode==='blog'?'<button value="draft" class="sub">Save private draft</button>':''}<button value="publish" class="gold">Publish</button></form>`)
+}
+document.addEventListener('change',event=>{
+ const input=event.target;
+ if(!input.matches('#writer [name=clip]'))return;
+ const form=input.form,link=form.elements.url;
+ link.required=!input.files.length;link.disabled=!!input.files.length;
+ delete form.dataset.uploadId;
+ form.querySelector('.upload-progress').textContent='';
+});
+async function uploadClip(form,file){
+ if(!videoUploads||!file.size||!['video/mp4','video/webm','video/quicktime'].includes(file.type)||file.size>200*1024*1024)
+  throw Error('Choose an MP4, WebM or MOV file up to 200 MB.');
+ const owner=viewer,progress=form.querySelector('.upload-progress');
+ const current=()=>{if(!popup.open||!form.isConnected||owner!==viewer||!videoUploads)throw Error('Upload canceled.')};
+ let uid=form.dataset.uploadId;
+ if(!uid){
+  progress.textContent='Preparing your clip…';
+  const ticket=await apiCall('/forum/video-upload-url','POST');
+  current();
+  const target=new URL(ticket.uploadURL);
+  if(!/^[0-9a-f]{32}$/i.test(ticket.uid)||target.origin!=='https://upload.videodelivery.net'||target.username||target.password)throw Error('Video upload unavailable.');
+  const body=new FormData();body.append('file',file);
+  progress.textContent='Uploading your clip…';
+  const response=await fetch(target.href,{method:'POST',body,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:form.cancelUpload.signal});
+  current();
+  if(!response.ok)throw Error('Video upload failed. Please try again.');
+  uid=ticket.uid;form.dataset.uploadId=uid;
+ }
+ progress.textContent='Processing your clip…';
+ for(let i=0;i<100;i++){
+  current();
+  const state=await apiCall('/forum/video-status/'+uid);
+  current();
+  if(state.error||state.state==='error'){delete form.dataset.uploadId;throw Error('Processing failed. Choose another video.')}
+  if(state.ready&&state.uid===uid&&state.playbackUrl==='https://iframe.cloudflarestream.com/'+uid)return state.playbackUrl;
+  await new Promise(done=>setTimeout(done,3000));
+ }
+ throw Error('Still processing. Try Publish again to check this upload.');
+}
+popup.addEventListener('close',()=>popup.querySelector('#writer')?.cancelUpload?.abort());
+async function publish(form,action){
+ if(form.dataset.busy)return;
+ const f=new FormData(form),content=f.get('content').trim(),mode=form.dataset.mode;
+ if(!content)throw Error('Add some text.');
+ form.dataset.busy='1';
+ try{
+  if(mode==='blog'){
+   const path='/root-zoo/drafts/'+form.dataset.key;
+   const draft=await apiCall(path,'PUT',{revision:+form.dataset.revision,title:f.get('title'),body:content});
+   form.dataset.revision=draft.revision;
+   if(action==='draft'){navigate('drafts');return}
+   await apiCall(path+'/publish','POST',{revision:draft.revision})
+  }else if(mode==='poll'){
+   const answers=f.getAll('option').map(x=>x.trim()).filter(Boolean);
+   if(answers.length<2||new Set(answers.map(x=>x.toLowerCase())).size!==answers.length)throw Error('Enter at least two distinct answers.');
+   await apiCall('/polls','POST',{title:content,options:answers.map(text=>({text})),sport:'Other',poll_type:'opinion',expiresIn:86400,root_zoo:true})
+   }else{
+   const payload={content,context_team:String(f.get('team')||team).trim(),context_source:'feed'};
+   if(mode==='photo'){
+    const image=await window.TMRForumImages.upload(f.get('image'));
+    payload.image_id=image.id;
+   }
+   if(mode==='link'||mode==='video'){
+    let target=f.get('url');
+    if(mode==='video'&&f.get('clip')?.name){
+     if(content.length+69>2000)throw Error('Shorten your caption before uploading.');
+     form.cancelUpload=new AbortController();
+     const fields=[...form.querySelectorAll('[name=clip],textarea,button')];
+     fields.forEach(el=>el.disabled=true);
+     try{target=await uploadClip(form,f.get('clip'))}
+     finally{fields.forEach(el=>el.disabled=false);form.querySelector('.upload-progress').textContent=''}
+    }
+    const link=new URL(target);
+    if(mode==='video'&&!clipUrl(link))throw Error('Use a direct HTTPS link ending in .mp4 or .webm.');
+    if(link.protocol!=='https:'||link.username||link.password)throw Error('Choose a public HTTPS article.');
+    payload.post_type='link';payload.content+='\n'+link.href;
+    if(payload.content.length>2000)throw Error('Shorten your caption to include the link.');
+   }
+   await apiCall('/feed','POST',payload)
+  }
+  navigate();notify('Published')
+ }finally{delete form.dataset.busy}
+}
+function fail(error){
+ const msg=error.message?.length<180?error.message:'Unable to finish. Please try again.';
+ if(popup.open)popup.querySelector('.error').textContent=msg;else notify(msg)
+}
+document.addEventListener('submit',e=>{
+ if(e.target.id==='search'){e.preventDefault();if(viewer)navigate('all','',$('#search input').value.trim())}
+ if(e.target.id==='writer'){e.preventDefault();publish(e.target,e.submitter?.value).catch(fail)}
+});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
+ const {a,v}=b.dataset,id=+v,p=items.find(x=>x.id===id);
+ if(a==='close')return popup.close();
+ if(!viewer){location.href=loginUrl();return}
+ b.disabled=true;
+ try{
+  switch(a){
+   case 'account':return dialog(viewer.username,`<div class="record"><small>Your TMR record · Includes private picks</small><strong>${Number(viewer.wins||0)}–${Number(viewer.losses||0)}–${Number(viewer.pushes||0)}</strong></div><a class="menu" href="${profile(viewer.username)}">My TMR profile</a>${btn('blocked','Blocked members','ban','','menu')}${btn('logout','Sign out','log-out','','menu')}`);
+   case 'options':
+    dialog('@'+p.username,btn('reportPost','Report post','flag',id,'menu')+btn('report','Report member','flag',id,'menu')+btn('block','Block member','ban',id,'menu')+(p.can_remove?btn('remove','Remove post','trash-2',id,'menu'):''));
+    break;
+   case 'reportPost':
+   case 'report':{
+    const single=a==='reportPost';
+    dialog(single?'Report this post':'Report @'+p.username,'<p>'+(single?'Moderators will review this post by @'+safe(p.username)+'.':'This report concerns the member. It does not include the post.')+' Choose a reason, then submit for review.</p><label>Reason <select required id="reason"><option value="">Select a reason</option><option value="harassment">Harassment</option><option value="spam">Spam</option><option value="abuse">Abuse</option></select></label>'+btn(single?'submitPostReport':'submitReport','Submit report','flag',id,'gold')+btn('close','Cancel'));
+    break;
+   }
+   case 'submitPostReport':
+   case 'submitReport':{
+    const single=a==='submitPostReport';
+    const reason=$('#reason');
+    if(!reason.reportValidity())break;
+    try{await apiCall(single?'/root-zoo/reports/'+id:'/moderation/member/'+Number(p.user_id),'POST',{reason:reason.value})}
+    catch(err){if(err.status===409)throw Error('A report already exists or this item is unavailable.');throw err}
+    if(popup.contains(b)){popup.close();notify(single?'Post report sent for review':'Member report sent for review')}
+    break;
+   }
+   case 'block':
+    dialog('Block @'+p.username+'?','<p>Their posts will disappear from your Root Zoo feeds. Blocking removes follows in both directions across TMR. Unblocking will not restore them.</p>'+btn('confirmBlock','Block member','ban',id,'gold')+btn('close','Cancel'));
+    break;
+   case 'blocked':{
+    const data=await apiCall('/social/manage/blocked');
+    if(popup.contains(b))dialog('Blocked members','<p>Unblocking makes posts visible again. Previous follows stay removed.</p>'+(data.blocked.map(u=>btn('unblock','Unblock @'+u.username,'user-check',u.id,'menu')).join('')||'<p>No blocked members.</p>'));
+    break;
+   }
+   case 'confirmBlock':
+   case 'unblock':{
+    const actor=viewer,blocking=a==='confirmBlock';
+    await apiCall('/social/block/'+Number(blocking?p.user_id:id),blocking?'POST':'DELETE');
+    if(actor!==viewer)return;
+    if(popup.contains(b))popup.close();
+    await load();
+    notify(blocking?'Member blocked':'Member unblocked');
+    break;
+   }
+   case 'logout':cleanViewer();await auth.logout();location.reload();break;
+   case 'more':dialog('The Root Zoo',$('#side').innerHTML+`<a class="menu" href="/feed/">${icon('activity')}All TMR activity</a>`);break;
+   case 'home':navigate();break;
+   case 'view':navigate(v);break;
+   case 'clubs':await loadGroups();dialog('Fan groups','<p class="muted">Public discussions by team. Join to add a group to My Teams.</p>'+([...new Set([...(viewer.favorite_teams||[]),...clubs.map(t=>t.team)])].map(t=>btn('team',t,clubs.find(x=>x.team===t)?.joined?'check':'shield',t,'menu')).join('')||'<p>Tag a team in a post to start a discussion.</p>'));break;
+   case 'join':await apiCall('/root-zoo/teams','PUT',{team:v,joined:!clubs.find(t=>t.team===v)?.joined});await loadGroups();chrome();sidebar();break;
+   case 'team':navigate('all',v);break;
+   case 'retry':await load();break;
+   case 'next':await load(true);break;
+   case 'write':write(v);break;
+   case 'draft':write('blog',drafts.find(x=>x.id===v));break;
+   case 'read':dialog(p.title,`<p class="article">${safe(p.body)}</p>${btn('comments','Discuss','message-circle',id,'dark')}`);break;
+   case 'follow':{
+    if(!p)return;
+    const text=p.is_following?'This removes the follow and its alerts across TMR.':'Their posts will appear in Following. TMR enables pick alerts by default for new follows. This member may receive a notification.';
+    dialog((p.is_following?'Unfollow @':'Follow @')+p.username+'?', '<p>'+text+'</p>'+btn(p.is_following?'unfollowMember':'followMember',p.is_following?'Unfollow':'Follow','',''+id,'gold')+btn('close','Cancel'));
+    break;
+   }
+   case 'followMember':
+   case 'unfollowMember':{
+    if(!p)return;
+    const active=a==='followMember',current=viewer;
+    await apiCall('/social/follow/'+Number(p.user_id),active?'POST':'DELETE');
+    if(current!==viewer)return;
+    if(popup.contains(b))popup.close();
+    if(view==='following'&&!active){await load();break}
+    for(const post of items.filter(x=>x.user_id===p.user_id)){
+     post.is_following=active;
+     const control=$('#post-'+post.id+' [data-a=follow]');
+     if(control)control.outerHTML=followButton(post);
+    }
+    notify((active?'Following @':'Unfollowed @')+p.username);
+    break;
+   }
+   case 'bookmark':await apiCall('/root-zoo/bookmarks/'+id,p.saved?'DELETE':'PUT');p.saved=!p.saved;
+    if(view==='saved'&&!p.saved){$('#post-'+id).remove();items=items.filter(x=>x!==p);offset--;if(!items.length)await load();else sidebar()}
+    else b.outerHTML=btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'');
+    icons();break;
+   case 'like':await apiCall('/feed/'+id+'/like',p.liked?'DELETE':'POST');p.liked=!p.liked;p.likes_count+=p.liked?1:-1;b.outerHTML=btn('like',p.likes_count+(p.likes_count===1?' like':' likes'),'heart',id,p.liked?'active':'');icons();break;
+   case 'comments':popup.close();$('#post-'+id).scrollIntoView({block:'center'});window.toggleComments(id,'feed_post');break;
+   case 'play':{
+    const url=new URL(v);
+    if(!clipUrl(url))return;
+    const host=b.parentElement;
+    if(streamUrl(url)){
+     const frame=document.createElement('iframe');
+     frame.title='Member video';frame.referrerPolicy='no-referrer';
+     frame.allow='fullscreen; picture-in-picture';
+     frame.src=url.href;host.replaceChildren(frame);break;
+    }
+    const video=document.createElement('video');
+    video.controls=true;video.playsInline=true;video.crossOrigin='anonymous';
+    video.setAttribute('aria-label','Video from '+url.host);
+    video.addEventListener('error',()=>{
+     if(host.isConnected)host.innerHTML='<p role="status">Video unavailable here. Try the source link below.</p>';
+    },{once:true});
+    for(const other of stream.querySelectorAll('video'))other.pause();
+    host.replaceChildren(video);video.src=url.href;
+    try{await video.play()}catch{ /* Native controls remain available if the browser blocks autoplay. */ }
+    break;
+   }
+   case 'share':{
+    const link=location.origin+'/root-zoo/?post='+id;
+    try{await navigator.clipboard.writeText(link);notify('Post link copied')}
+    catch{if(viewer){dialog('Share this conversation','<input readonly aria-label="Post link" value="'+safe(link)+'">');popup.querySelector('input').select()}}
+    break;
+   }
+   case 'remove':dialog('Remove this post?',btn('confirm','Remove from TMR','trash-2',id,'dark')+btn('close','Cancel'));break;
+   case 'confirm':await apiCall('/feed/'+id,'DELETE');popup.close();await load();break;
+  }
+ }catch(err){fail(err)}finally{b.disabled=false}
+});
+window.addEventListener('tmr-auth-changed',e=>{if(viewer&&(e.detail?.loggedIn===false||String(e.detail?.user?.id)!==String(viewer.id))){cleanViewer();location.reload()}});
+window.addEventListener('storage',event=>{
+ if(!viewer || (event.key!==null && event.key!==window.auth?.sessionKey))return;
+ let nextId;
+ try{nextId=JSON.parse(event.newValue)?.user?.id}catch{}
+ if(String(nextId)===String(viewer.id))return;
+ guest('Your TMR session changed in another tab. Refresh to continue.');
+});
+window.addEventListener('popstate',()=>{
+ if(viewer)navigate(currentTab(),'','',true);
+ else resetSearch();
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+async function start(){
+ icons();
+ try{
+  // Guests can sign in while the API health probe is still pending.
+  if(!api.isLoggedIn())return guest();
+  await window.api.ready;
+  if(!api.isLoggedIn())return guest();
+  const data=await api.getCurrentUser(),user=data.user||data;
+  if(!user.id||!user.username||String(auth.currentUser?.id)!==String(user.id))return guest();
+  viewer=user;$('#start').hidden=true;
+  try{await loadGroups()}catch{notify('Fan groups unavailable. Open Fan groups to retry.')}
+  if(viewer!==user)return;
+  view=currentTab();chrome();await load()
+ }catch{guest('We could not verify your session. Please sign in again.')}
+}
+start();
+})();
