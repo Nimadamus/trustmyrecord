@@ -19,7 +19,7 @@ const ok = (c, m, got) => { if (c) pass++; else { fail++; console.log('FAIL', m,
 
 /** o: page, search, signedIn, me (value, function, or 'network'/'hang'/status number), upgrade, session, local */
 async function open(o) {
-  const calls = [], nav = [], errors = [];
+  const calls = [], nav = [], errors = [], shown = [];
   const vc = new VirtualConsole();
   vc.on('jsdomError', (e) => { if (!/Not implemented|Could not (load|parse)/.test(e.message)) errors.push(e.message + (e.detail ? ' ' + e.detail : '')); });
   const answer = (v) => {
@@ -44,7 +44,8 @@ async function open(o) {
       w.__nav = { set href(v) { nav.push(v); }, replace: (v) => nav.push(v) };
       w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
       w.scrollTo = () => {};
-      w.Element.prototype.scrollIntoView = () => {};
+      w.Element.prototype.scrollIntoView = function () { shown.push(this.id); };
+      if (o.below) w.Element.prototype.getBoundingClientRect = () => ({ top: 1100, bottom: 1250, left: 0, right: 0, width: 300, height: 150 });
       w.IntersectionObserver = class { observe() {} disconnect() {} unobserve() {} };
       for (const [k, v] of Object.entries(o.session || {})) w.sessionStorage.setItem(k, v);
       for (const [k, v] of Object.entries(o.local || {})) w.localStorage.setItem(k, v);
@@ -63,7 +64,7 @@ async function open(o) {
   await wait(o.settle || 80);
   const d = dom.window.document;
   const p = {
-    w: dom.window, d, calls, nav, errors,
+    w: dom.window, d, calls, nav, errors, shown,
     btn: (k) => d.querySelector(`[data-pro-buy="${k}"]`),
     banner: () => { const b = d.getElementById('proBanner'); return b.hidden ? '' : b.textContent; },
     action: () => d.getElementById('proBannerAction'),
@@ -93,7 +94,13 @@ const cases = {
     for (const s of ['?canceled=1', '?checkout=canceled', '?status=canceled']) { const p = await open({ search: s }); ok(/not charged/.test(p.box()), s, p.box()); done(p, s); }
   },
   async 'cancel return: unknown plan, dismiss, Ultimate'() {
-    let p = await open({ search: '?purchase=canceled' });
+    let p = await open({ search: '?purchase=canceled', below: true });
+    ok(p.shown.includes('pmAbandonRecovery'), 'a box below the fold is brought into view', p.shown); done(p, 'canceled below fold');
+    p = await open({ search: '?purchase=success&session_id=cs_x', signedIn: false, below: true });
+    ok(p.shown.includes('proBanner'), 'a payment message below the fold is brought into view', p.shown); done(p, 'success below fold');
+    p = await open({ me: 'network', below: true });
+    ok(!p.shown.includes('proBanner'), 'an ordinary visit is not scrolled', p.shown); done(p, 'plain visit');
+    p = await open({ search: '?purchase=canceled' });
     ok(p.d.getElementById('pmAbandonResume').textContent === 'See plans', 'no plan: See plans');
     p.d.getElementById('pmAbandonResume').click(); await wait(20); ok(p.upgrades().length === 0, 'no plan: never guesses');
     p.d.getElementById('pmAbandonDismiss').click(); ok(p.box() === '', 'dismiss closes it'); done(p, 'no plan');

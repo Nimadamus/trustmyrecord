@@ -1416,6 +1416,20 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             if (isNaN(d.getTime())) return '';
             return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
         }
+        /* These messages sit under the hero, two phone screens down. Bring one into view when it answers
+           something the visitor just did: a button press, or the trip back from checkout. */
+        var lastPress = 0;
+        document.addEventListener('click', function () { lastPress = Date.now(); }, true);
+        function reveal(el) {
+            function go() {
+                if (el.hidden || !el.scrollIntoView) return;
+                if (!(Date.now() - lastPress < 60000) && !(purchase && !userMoved)) return;
+                var b = el.getBoundingClientRect();
+                if (b.top < 80 || b.bottom > window.innerHeight) el.scrollIntoView({ block: 'center' });
+            }
+            go();
+            if (document.readyState !== 'complete') window.addEventListener('load', function () { setTimeout(go, 50); });
+        }
         function banner(msg, kind, actionLabel, action) {
             if (!bannerEl) return;
             if (!msg) { bannerEl.hidden = true; return; }
@@ -1431,6 +1445,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             }
             bannerEl.className = 'pm-banner' + (kind ? ' is-' + kind : '');
             bannerEl.hidden = false;
+            reveal(bannerEl);
         }
         function setButton(btn, live, label) {
             btn.disabled = !live;
@@ -1775,6 +1790,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             };
             document.getElementById('pmAbandonDismiss').onclick = hideRecovery;
             recoveryEl.hidden = false;
+            reveal(recoveryEl);
             try { if (sessionStorage.getItem('tmr_p9_aband_sent')) return; sessionStorage.setItem('tmr_p9_aband_sent', '1'); } catch (e) { }
             recoveryPulse('checkout_abandoned');
         }
