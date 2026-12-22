@@ -1760,12 +1760,13 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                 promise.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
             });
         }
-        function loadMe() {
-            return withDeadline(S.authFetch(API + '/premium/me', { cache: 'no-store' }).then(function (r) {
+        function askMe() {
+            return S.authFetch(API + '/premium/me', { cache: 'no-store' }).then(function (r) {
                 if (!r.ok) { var e = new Error('me ' + r.status); e.status = r.status; throw e; }
                 return r.json();
-            }), 15000);
+            });
         }
+        function loadMe() { return withDeadline(askMe(), 15000); }
 
         /* The buyer came back from Stripe without paying. The plan is the one that opened that
            checkout (tmr_pro_plan, set by every page that starts one), so annual stays annual. */
@@ -2083,8 +2084,10 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             if (purchase === 'success') { pollUntilActive(15); return; }
             openAccount(true);
         }
+        var accountAsk = 0;
         function openAccount(first) {
-            loadMe().then(function (me) { if (!first) banner(''); drawAccount(me); if (purchase === 'canceled') showRecovery(); if (first) settleScroll(); }).catch(function (e) {
+            var turn = ++accountAsk, ask = askMe();
+            withDeadline(ask, 15000).then(function (me) { if (!first) banner(''); drawAccount(me); if (purchase === 'canceled') showRecovery(); if (first) settleScroll(); }).catch(function (e) {
                 reportOffer('unresolved');
                 /* Cold start or a network blip: show the public layout, buttons stay inert. */
                 document.documentElement.classList.remove('pro-member-hint');
@@ -2093,6 +2096,8 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                 if (e && e.status === 401) banner('Your sign-in has expired. Sign in again to see your membership.', 'warn', 'Sign in', function () { window.location.href = LOGIN; });
                 else banner('We could not load your membership. Check your internet connection and try again.', 'warn', 'Try again', function () { banner('Loading your membership…'); openAccount(false); });
                 if (first) settleScroll();
+                /* A slow answer still counts: it replaces the warning, unless a newer try is running. */
+                if (e && e.message === 'timeout') ask.then(function (me) { if (turn === accountAsk) { banner(''); drawAccount(me); } }).catch(function () { });
             });
         }
 

@@ -52,6 +52,7 @@ async function open(o) {
       const api = (url, opts) => {
         const u = String(url).replace(/^.*\/api/, '');
         calls.push({ u, body: opts && opts.body ? String(opts.body) : '' });
+        if (u === '/premium/me' && o.raw) return o.raw();
         if (u === '/premium/me') return answer(o.me === undefined ? FREE : o.me);
         if (u === '/premium/upgrade') return answer(o.upgrade);
         if (u === '/premium/checkout-status') return answer({ open_to_public: true });
@@ -115,6 +116,26 @@ const cases = {
     ok(/plan=annual/.test(p.nav[0] || ''), 'signed out keeps annual', p.nav); done(p, 'signed out');
     p = await open({ search: '?purchase=canceled', me: 'network' });
     ok(p.box() !== '' && /could not load/.test(p.banner()) && p.action(), 'API down: box and try again', p.banner()); done(p, 'down');
+  },
+  async 'account answers after the deadline: the warning gives way to the membership'() {
+    let turn = 0, late = [];
+    const later = (v) => () => { const n = turn++; return new Promise((r) => { late[n] = () => r({ ok: true, status: 200, json: async () => v }); }); };
+    for (const [name, v, member] of [['member', PAID, true], ['free', FREE, false]]) {
+      turn = 0; late = [];
+      const p = await open({ raw: later(v), settle: 300 });
+      ok(/could not load your membership/.test(p.banner()) && p.action(), name + ': deadline warns first', p.banner());
+      late[0](); await wait(30);
+      ok(p.banner() === '', name + ': late answer clears the warning', p.banner());
+      ok(p.d.body.classList.contains('is-pro-member') === member, name + ': late answer draws the account');
+      if (!member) ok(!p.btn('monthly').disabled && !p.btn('annual').disabled, 'free: plans can be bought');
+      ok(p.mes() === 1, name + ': no extra request', p.mes()); done(p, 'late ' + name);
+    }
+    turn = 0; late = [];
+    const p = await open({ raw: later(PAID), settle: 300 });
+    p.action().click(); await wait(20); late[0](); await wait(20);
+    ok(/Loading your membership/.test(p.banner()), 'an older answer does not end a newer try', p.banner());
+    late[1](); await wait(30);
+    ok(p.banner() === '' && p.d.body.classList.contains('is-pro-member'), 'the newer try finishes', p.banner()); done(p, 'late retry');
   },
   async 'network failure opening checkout'() {
     let mode = 'network';
