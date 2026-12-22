@@ -822,6 +822,21 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             </aside>
         </div>
         <div class="pm-wrap"><div class="pm-banner" id="proBanner" role="status" hidden></div></div>
+        <!-- CHECKOUT_RECOVERY_20261222: shown when a buyer comes back from Stripe without paying. The checkout script below fills and opens it. -->
+        <div class="pm-wrap">
+            <div id="pmAbandonRecovery" hidden role="status" aria-live="polite" style="padding:14px 18px;margin:16px 0 0;border-radius:12px;background:rgba(16,32,58,.95);border:1px solid rgba(84,230,255,.38);color:#e2ecfa;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                    <div style="flex:1 1 260px;">
+                        <div id="pmAbandonTitle" style="font:800 12px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#54e6ff;margin-bottom:4px;">Checkout not finished</div>
+                        <div id="pmAbandonMsg" style="font:500 14px/1.45 Inter,sans-serif;color:#dbe8fb;">Checkout was cancelled. You were not charged.</div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <button type="button" id="pmAbandonResume" style="min-height:44px;padding:9px 16px;border-radius:9px;border:none;background:#f5c542;color:#081427;font:800 14px/1 Inter,sans-serif;cursor:pointer;">Resume checkout</button>
+                        <button type="button" id="pmAbandonDismiss" style="min-height:44px;padding:9px 14px;border-radius:9px;border:1px solid rgba(148,163,184,.35);background:transparent;color:#cbd5e1;font:600 13px/1 Inter,sans-serif;cursor:pointer;">Keep using Free</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="pm-proof" id="pmProof">
@@ -1085,20 +1100,6 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
 
 
             <!-- PHASE8_VALUE_CALC_20261215: transparent unit-size reality check (no pricing or tier changes, no profit guarantees) -->
-            <!-- PHASE9_CHECKOUT_RECOVERY_20261215: Stripe-verified checkout return bar (never asserts payment status without checking account state) -->
-            <div id="pmAbandonRecovery" hidden role="status" aria-live="polite" style="display:none;padding:14px 18px;margin:0 0 18px;border-radius:12px;background:rgba(16,32,58,.95);border:1px solid rgba(84,230,255,.38);color:#e2ecfa;">
-                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-                    <div style="flex:1 1 320px;">
-                        <div id="pmAbandonTitle" style="font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#54e6ff;margin-bottom:4px;">Returned From Checkout</div>
-                        <div id="pmAbandonMsg" style="font:500 13.5px/1.45 Inter,sans-serif;color:#dbe8fb;">If you left Stripe before completing checkout, your plan selection is ready whenever you want to continue. Sign in or check your Stripe receipt to confirm billing status.</div>
-                    </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                        <button type="button" id="pmAbandonResume" style="padding:9px 14px;border-radius:9px;border:none;background:#f5c542;color:#081427;font:800 13px/1 Inter,sans-serif;cursor:pointer;">Resume Checkout &rarr;</button>
-                        <button type="button" id="pmAbandonDismiss" style="padding:9px 12px;border-radius:9px;border:1px solid rgba(148,163,184,.35);background:transparent;color:#cbd5e1;font:600 12.5px/1 Inter,sans-serif;cursor:pointer;">Keep using Free</button>
-                    </div>
-                </div>
-            </div>
-            <script>(function(){try{var q=new URLSearchParams(location.search||"");var canceled=q.get("canceled")==="1"||q.get("checkout")==="canceled"||q.get("status")==="canceled";if(!canceled)return;var box=document.getElementById("pmAbandonRecovery"),ttl=document.getElementById("pmAbandonTitle"),msg=document.getElementById("pmAbandonMsg");if(!box)return;var intent=null;try{intent=JSON.parse(sessionStorage.getItem("tmr_pro_intent")||localStorage.getItem("tmr_pro_intent")||"null");}catch(_){}function pulse(m,d){try{var body=JSON.stringify({milestone:m,simulator:"unknown",detail:d||"premium_page",arm:"pro"});if(navigator.sendBeacon){navigator.sendBeacon("https://api.trustmyrecord.com/api/activation/pulse",new Blob([body],{type:"application/json"}));return;}fetch("https://api.trustmyrecord.com/api/activation/pulse",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:body}).catch(function(){});}catch(_){}}function showBar(verifiedUnpaid){if(verifiedUnpaid){if(ttl)ttl.textContent="Checkout Paused \u00b7 No Active Subscription Started";if(msg)msg.textContent="Verified with your account: no active TMR Pro subscription was started. Your selection is ready whenever you want to continue — billing is hosted by Stripe and you can cancel in 2 clicks any time from this page.";}box.hidden=false;box.style.display="block";if(!sessionStorage.getItem("tmr_p9_aband_sent")){sessionStorage.setItem("tmr_p9_aband_sent","1");pulse("checkout_abandoned","premium_page");}var plan=(intent&&intent.period==="yearly")?"annual":"monthly";var btn=document.getElementById("pmAbandonResume");if(btn&&!btn.dataset.p9){btn.dataset.p9="1";btn.addEventListener("click",function(){pulse("checkout_resumed","premium_page");var target=document.querySelector("[data-pro-buy=\""+plan+"\"]")||document.querySelector("[data-pro-buy=\"monthly\"]");if(target&&!target.disabled){setTimeout(function(){target.click();},40);}else{var pSec=document.getElementById("pricing");if(pSec)pSec.scrollIntoView({behavior:"smooth"});}});}var dis=document.getElementById("pmAbandonDismiss");if(dis&&!dis.dataset.p9){dis.dataset.p9="1";dis.addEventListener("click",function(){box.hidden=true;box.style.display="none";});}}var tok="";try{var ks=["trustmyrecord_token","accessToken","access_token","token","tmr_token"];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v){tok=v;break;}}}catch(_){}if(tok){fetch("https://api.trustmyrecord.com/api/premium/me",{headers:{Authorization:"Bearer "+tok},cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&((d.subscription&&d.subscription.active)||(d.tier&&d.tier!=="free"&&d.active))){return;}showBar(!!d);}).catch(function(){showBar(false);});}else{showBar(false);}}catch(_){}})();</script>
 
             <div class="pm-plans">
                 <div class="pm-plan pm-plan--free" id="free">
@@ -1405,6 +1406,8 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             proDiagnostic('pro_offer_ready', { mode: state });
         }
         var busy = false;
+        var busyKind = '';           // the plan whose checkout is opening
+        var confirming = false;      // back from Stripe, waiting for the membership to switch on
         var memberName = 'TMR Pro';
 
         function fmtDate(iso) {
@@ -1413,10 +1416,19 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             if (isNaN(d.getTime())) return '';
             return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
         }
-        function banner(msg, kind) {
+        function banner(msg, kind, actionLabel, action) {
             if (!bannerEl) return;
             if (!msg) { bannerEl.hidden = true; return; }
             bannerEl.textContent = msg;
+            if (actionLabel) {
+                var act = document.createElement('button');
+                act.type = 'button';
+                act.id = 'proBannerAction';
+                act.textContent = actionLabel;
+                act.style.cssText = 'display:block;min-height:44px;margin-top:10px;padding:9px 16px;border:0;border-radius:9px;background:#f5c542;color:#081427;font:800 14px/1 Inter,sans-serif;cursor:pointer';
+                act.addEventListener('click', action);
+                bannerEl.appendChild(act);
+            }
             bannerEl.className = 'pm-banner' + (kind ? ' is-' + kind : '');
             bannerEl.hidden = false;
         }
@@ -1482,7 +1494,10 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             Array.prototype.forEach.call(buttons, function (btn) {
                 var kind = btn.getAttribute('data-pro-buy');
                 var trialLabel = kind === 'monthly' && trialDays > 0 ? 'Start ' + trialDays + ' days free' : null;
-                if (mode === 'buy' || mode === 'signin') setButton(btn, true, trialLabel || LABEL[kind]);
+                btn.classList.toggle('is-busy', busy && busyKind === kind);
+                if (mode !== 'subscribed' && confirming) setButton(btn, false, 'Confirming your membership');
+                else if (busy) setButton(btn, false, busyKind === kind ? 'Opening checkout' : (trialLabel || LABEL[kind]));
+                else if (mode === 'buy' || mode === 'signin') setButton(btn, true, trialLabel || LABEL[kind]);
                 else if (mode === 'subscribed') setButton(btn, false, 'Included in your membership');
                 else setButton(btn, false, 'Coming soon');
                 btn.hidden = mode === 'subscribed' && kind === 'annual';
@@ -1651,6 +1666,8 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                 setTier(sub.tier === 'ultimate' ? 'ultimate' : 'pro');
                 try { localStorage.setItem('tmr_pro_member_hint', sub.tier || 'pro'); } catch (e) { }
                 document.documentElement.classList.remove('pro-member-hint');
+                hideRecovery();
+                if (purchase === 'canceled') banner('Your ' + tname + ' membership is active. Every tool below is unlocked.', 'good');
                 if (purchase === 'success') banner('Welcome to ' + tname + '. Your membership is active and every tool below is unlocked.', 'good');
                 loadRecap();
                 return;
@@ -1668,7 +1685,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                 false, !!(me && me.can_manage_billing));
             paintButtons();
             var intent = mode === 'buy' ? takeIntent() : null;
-            if (intent && !purchase) { ga('pro_intent_resumed', { plan: intent }); startCheckout(intent, 'resume'); }
+            if (intent && !purchase && !confirming) { ga('pro_intent_resumed', { plan: intent }); startCheckout(intent, 'resume'); }
         }
 
         /* SIM_RECAP_20261103: the member's own simulations next to the final scores. The recap
@@ -1721,11 +1738,45 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             }).catch(function () { });
         }
 
-        function loadMe() {
-            return S.authFetch(API + '/premium/me').then(function (r) {
-                if (!r.ok) throw new Error('me ' + r.status);
-                return r.json();
+        /* CHECKOUT_RECOVERY_20261222: a request that never answers must end in a message, not a frozen button. */
+        function withDeadline(promise, ms) {
+            return new Promise(function (resolve, reject) {
+                var t = setTimeout(function () { reject(new Error('timeout')); }, ms);
+                promise.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
             });
+        }
+        function loadMe() {
+            return withDeadline(S.authFetch(API + '/premium/me', { cache: 'no-store' }).then(function (r) {
+                if (!r.ok) { var e = new Error('me ' + r.status); e.status = r.status; throw e; }
+                return r.json();
+            }), 15000);
+        }
+
+        /* The buyer came back from Stripe without paying. The plan is the one that opened that
+           checkout (tmr_pro_plan, set by every page that starts one), so annual stays annual. */
+        var recoveryEl = document.getElementById('pmAbandonRecovery');
+        function hideRecovery() { if (recoveryEl) recoveryEl.hidden = true; }
+        function recoveryPulse(m) { try { fetch('https://api.trustmyrecord.com/api/activation/pulse', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ milestone: m, simulator: 'unknown', detail: 'premium_page', arm: 'pro' }) }).catch(function () { }); } catch (e) { } }
+        function showRecovery() {
+            if (!recoveryEl || mode === 'subscribed') return;
+            var plan = '';
+            try { plan = sessionStorage.getItem('tmr_pro_plan') || ''; } catch (e) { }
+            if (plan !== 'monthly' && plan !== 'annual' && plan !== 'ultimate') plan = '';
+            var name = plan === 'annual' ? 'TMR Pro annual' : plan === 'monthly' ? 'TMR Pro monthly' : plan === 'ultimate' ? 'TMR Ultimate' : '';
+            document.getElementById('pmAbandonMsg').textContent = 'Checkout was cancelled. You were not charged.' + (name ? ' Your choice, ' + name + ', is saved.' : ' Pick a plan whenever you are ready.');
+            var go = document.getElementById('pmAbandonResume');
+            go.textContent = name ? 'Resume ' + name : 'See plans';
+            go.onclick = function () {
+                recoveryPulse('checkout_resumed');
+                if (plan === 'ultimate') { window.location.href = '/ultimate/?buy=1'; return; }
+                if (plan && (mode === 'buy' || mode === 'signin')) { startCheckout(plan, 'recovery'); return; }
+                var pricing = document.getElementById('pricing');
+                if (pricing) pricing.scrollIntoView({ behavior: 'smooth' });
+            };
+            document.getElementById('pmAbandonDismiss').onclick = hideRecovery;
+            recoveryEl.hidden = false;
+            try { if (sessionStorage.getItem('tmr_p9_aband_sent')) return; sessionStorage.setItem('tmr_p9_aband_sent', '1'); } catch (e) { }
+            recoveryPulse('checkout_abandoned');
         }
 
         function safeReturnTo(raw) {
@@ -1743,7 +1794,7 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
         }
 
         function startCheckout(kind, origin) {
-            if (busy) return;
+            if (busy || confirming) return;
             if (origin !== 'resume' && (mode === 'signin' || mode === 'buy')) {
                 proDiagnostic('pro_plan_selected', { plan: kind, origin: origin, mode: mode });
             }
@@ -1757,18 +1808,18 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
             }
             if (mode !== 'buy') return;
             busy = true;
+            busyKind = kind;
             ga('pro_checkout_click', { plan: kind, value: PRICE[kind], currency: 'USD' });
             proPulse('click', PRO_ENTRY, 'pro');
-            var btn = document.querySelector('[data-pro-buy="' + kind + '"]');
-            if (btn) { btn.classList.add('is-busy'); btn.textContent = 'Opening checkout'; }
+            paintButtons();
             banner('');
-            S.authFetch(API + '/premium/upgrade', {
+            withDeadline(S.authFetch(API + '/premium/upgrade', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ tier: 'pro', billing_period: kind === 'annual' ? 'yearly' : 'monthly', entry: PRO_ENTRY, return_to: RETURN_TO || undefined })
             }).then(function (r) {
                 return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; });
-            }).then(function (x) {
+            }), 30000).then(function (x) {
                 if (x.r.ok && x.b && x.b.url) {
                     ga('begin_checkout', { plan: kind, value: PRICE[kind], currency: 'USD', items: [{ item_id: 'tmr_pro_' + kind, item_name: 'TMR Pro ' + kind, price: PRICE[kind], quantity: 1 }] });
                     try { sessionStorage.setItem('tmr_pro_plan', kind); } catch (e) { }
@@ -1777,20 +1828,33 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                 }
                 var reason = x.r.status === 401 ? 'unauthorized' : (x.r.ok ? 'invalid_response' : 'rejected');
                 proDiagnostic('pro_checkout_error', { plan: kind, status: x.r.status, reason: reason });
-                if (x.r.status === 401) { window.location.href = LOGIN; return; }
+                if (x.r.status === 401) { if (origin !== 'resume') saveIntent(kind); window.location.href = LOGIN; return; }
                 banner((x.b && x.b.error) || 'Checkout could not open. Nothing was charged. Please try again in a minute.', 'warn');
                 resetCheckout();
-            }, function () {
+            }, function (e) {
                 proDiagnostic('pro_checkout_error', { plan: kind, reason: 'network' });
+                banner(e && e.message === 'timeout'
+                    ? 'Checkout is taking too long to open. Nothing was charged. Please try again.'
+                    : 'We could not reach checkout. Nothing was charged. Check your internet connection and try again.', 'warn', 'Try again', function () { startCheckout(kind, 'retry'); });
                 resetCheckout();
             });
 
             function resetCheckout() {
                 busy = false;
-                if (btn) btn.classList.remove('is-busy');
+                busyKind = '';
+                paintButtons();
                 loadMe().then(drawAccount).catch(function () { });
             }
         }
+
+        /* Browser Back from Stripe can restore this page exactly as it was left, with the button still busy. */
+        window.addEventListener('pageshow', function (ev) {
+            if (!ev.persisted || !busy) return;
+            busy = false;
+            busyKind = '';
+            paintButtons();
+            loadMe().then(function (me) { drawAccount(me); showRecovery(); }).catch(showRecovery);
+        });
 
         Array.prototype.forEach.call(buttons, function (btn) {
             btn.addEventListener('click', function (ev) {
@@ -1897,14 +1961,45 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
         var params = new URLSearchParams(window.location.search);
         var purchase = params.get('purchase');
         var sessionId = params.get('session_id');
-        if (purchase && window.history && history.replaceState) {
+        if (params.get('canceled') === '1' || params.get('checkout') === 'canceled' || params.get('status') === 'canceled') purchase = 'canceled';
+        /* The success link is remembered for an hour in this tab, so a refresh or a sign-in while the
+           membership is still switching on keeps checking instead of offering the plans again. */
+        var CONFIRM_KEY = 'tmr_pro_confirming';
+        function clearConfirm() { confirming = false; try { sessionStorage.removeItem(CONFIRM_KEY); } catch (e) { } }
+        if (purchase === 'success') {
+            confirming = true;
+            try { sessionStorage.setItem(CONFIRM_KEY, JSON.stringify({ sid: sessionId || '', at: Date.now() })); } catch (e) { }
+        } else if (purchase === 'canceled') {
+            clearConfirm();
+        } else {
+            try {
+                var pending = JSON.parse(sessionStorage.getItem(CONFIRM_KEY) || 'null');
+                if (pending && Date.now() - pending.at < 36e5) { purchase = 'success'; sessionId = pending.sid; confirming = true; }
+            } catch (e) { }
+        }
+        if ((params.get('purchase') || purchase === 'canceled') && window.history && history.replaceState) {
             history.replaceState(null, '', window.location.pathname + window.location.hash);
         }
-        if (purchase === 'canceled') { banner('Checkout was cancelled. You were not charged.', 'warn'); ga('pro_checkout_canceled', {}); }
+        if (purchase === 'canceled') { ga('pro_checkout_canceled', {}); }
         if (purchase === 'success') banner('Checking your membership with Stripe…', 'good');
 
+        /* How a wait for the membership ends when it did not switch on. Always says what to do next. */
+        function confirmStalled(why) {
+            if (why === 'signin') {
+                banner('Sign in with the account you used at checkout and we will finish turning on your membership.', 'warn', 'Sign in', function () { window.location.href = LOGIN; });
+                return;
+            }
+            banner((why === 'network'
+                ? 'We could not reach your account to confirm your membership. Check your internet connection, then check again.'
+                : 'Your membership is not on yet. This can take a few minutes after checkout.')
+                + ' Please do not buy again. If it is still not on in 10 minutes, email support@trustmyrecord.com and we will fix it.', 'warn', 'Check again', function () {
+                    banner('Checking your membership with Stripe…', 'good');
+                    pollUntilActive(5);
+                });
+        }
         function pollUntilActive(tries) {
             loadMe().then(function (me) {
+                if (me.subscription) clearConfirm();
                 drawAccount(me);
                 if (me.subscription) {
                     banner('');
@@ -1927,9 +2022,11 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                     return;
                 }
                 if (tries > 0) setTimeout(function () { pollUntilActive(tries - 1); }, 2000);
-                else banner('Payment received. Activation is taking longer than usual; refresh in a minute. If your membership is not on within a few minutes, email support@trustmyrecord.com.', 'warn');
-            }).catch(function () {
+                else confirmStalled('pending');
+            }).catch(function (e) {
+                if (e && e.status === 401) { confirmStalled('signin'); return; }
                 if (tries > 0) setTimeout(function () { pollUntilActive(tries - 1); }, 2000);
+                else confirmStalled('network');
             });
         }
 
@@ -1962,16 +2059,24 @@ body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
                     reportOffer(b && typeof b.open_to_public === 'boolean' ? mode : 'unresolved');
                     paintUltimate(!!(b && b.ultimate_open_to_public), null);
                 }).catch(function () { reportOffer('unresolved'); });
+                if (purchase === 'success') confirmStalled('signin');
+                if (purchase === 'canceled') showRecovery();
                 if (document.readyState === 'complete') settleScroll(); else window.addEventListener('load', function () { setTimeout(settleScroll, 0); });
                 return;
             }
             if (purchase === 'success') { pollUntilActive(15); return; }
-            loadMe().then(function (me) { drawAccount(me); settleScroll(); }).catch(function () {
+            openAccount(true);
+        }
+        function openAccount(first) {
+            loadMe().then(function (me) { if (!first) banner(''); drawAccount(me); if (purchase === 'canceled') showRecovery(); if (first) settleScroll(); }).catch(function (e) {
                 reportOffer('unresolved');
                 /* Cold start or a network blip: show the public layout, buttons stay inert. */
                 document.documentElement.classList.remove('pro-member-hint');
-                paintStatus('Account', 'Your membership could not be loaded right now. Refresh in a minute.', false, false);
-                settleScroll();
+                paintStatus('Account', 'Your membership could not be loaded right now.', false, false);
+                if (purchase === 'canceled') showRecovery();
+                if (e && e.status === 401) banner('Your sign-in has expired. Sign in again to see your membership.', 'warn', 'Sign in', function () { window.location.href = LOGIN; });
+                else banner('We could not load your membership. Check your internet connection and try again.', 'warn', 'Try again', function () { banner('Loading your membership…'); openAccount(false); });
+                if (first) settleScroll();
             });
         }
 

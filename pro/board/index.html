@@ -2706,10 +2706,12 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
                 if (x.r.status === 401) { window.location.href = LOGIN; return; }
                 ga('pro_checkout_error', { plan: kind, status: x.r.status });
                 banner(x.b.error || 'Checkout could not open. Nothing was charged. Please try again in a minute.', 'warn');
-                throw new Error('upgrade ' + x.r.status);
-            }).catch(function () {
+                var shown = new Error('upgrade ' + x.r.status); shown.shown = true; throw shown;
+            }).catch(function (e) {
+                if (!e || !e.shown) banner('We could not reach checkout. Nothing was charged. Check your internet connection and try again.', 'warn');
                 busy = false;
                 if (btn) btn.classList.remove('is-busy');
+                paintButtons();
                 loadMe().then(drawAccount).catch(function () {});
             });
         }

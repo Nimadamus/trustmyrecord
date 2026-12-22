@@ -305,7 +305,7 @@
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b, change: onCard }; }); });
     }).then(function (x) {
       if (!x) return;
-      if (x.r.ok && x.b.url) { ev('begin_checkout', { items: [{ item_id: 'tmr_ultimate_' + period, item_name: 'TMR Ultimate ' + period, quantity: 1 }] }); window.location.href = x.b.url; return; }
+      if (x.r.ok && x.b.url) { ev('begin_checkout', { items: [{ item_id: 'tmr_ultimate_' + period, item_name: 'TMR Ultimate ' + period, quantity: 1 }] }); try { sessionStorage.setItem('tmr_pro_plan', 'ultimate'); } catch (e) { } window.location.href = x.b.url; return; }
       if (x.r.ok && x.change) {
         notice(x.b.pending_payment ? '<b>Upgrade started.</b> Ultimate switches on as soon as the payment for the difference goes through. This usually takes a few seconds.' : '<b>You are on TMR Ultimate.</b> <a href="/ultimate/report/">Open your report</a>.');
         busy = false; return;
