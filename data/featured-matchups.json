@@ -1309,7 +1309,7 @@
           "event_id": "401873139",
           "away": "NE",
           "home": "KC",
-          "game_state": "in_progress",
+          "game_state": "final",
           "article": "none"
         },
         {
@@ -1347,6 +1347,25 @@
           "event_id": "401873143",
           "away": "LAR",
           "home": "SEA",
+          "game_state": "scheduled",
+          "article": "none"
+        },
+        {
+          "id": "nfl-event:401873147",
+          "source": "rotation",
+          "status": "active",
+          "href": "/handicapping/nfl/",
+          "headline": "Commanders at Vikings",
+          "matchup": "Commanders at Vikings",
+          "when": "Saturday, December 26 · Week 16 · 8:00pm ET",
+          "label": "NFL Featured Matchup",
+          "cta": "NFL Handicapping Hub",
+          "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/wsh.png&h=96&w=96",
+          "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/min.png&h=96&w=96",
+          "kickoff_utc": "2026-12-27T01:00:00Z",
+          "event_id": "401873147",
+          "away": "WSH",
+          "home": "MIN",
           "game_state": "scheduled",
           "article": "none"
         }
