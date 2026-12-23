@@ -308,6 +308,22 @@ def lift(hexv, floor=86):
 
 # ---------------------------------------------------------------- ESPN stats
 
+def feed_year(sport, season):
+    """The year the league feed files a season under.
+
+    SEASON_END_YEAR_20261222: callers hold the START year (2026 for 2026-27). The
+    feed files NBA, NHL and college basketball seasons under the END year, so asking
+    for 2026 printed last season's completed 82 games as if they were this one's."""
+    return season + 1 if sport in ("nba", "nhl", "ncaab") else season
+
+
+def season_label(sport, season):
+    """"2026 season" for a one-year sport, "2026-27 season" for a winter one."""
+    if sport in ("nba", "nhl", "ncaab"):
+        return "%d-%02d season" % (season, (season + 1) % 100)
+    return "%d season" % season
+
+
 def team_stats(sport, espn_id, season):
     """A club's per-game rates for the current season, or the last completed one.
 
@@ -319,7 +335,7 @@ def team_stats(sport, espn_id, season):
         return {}, None, False
     base = CORE_API % league
     for yr, prev in ((season, False), (season - 1, True)):
-        d = get("%s/seasons/%d/types/2/teams/%s/statistics" % (base, yr, espn_id), ttl=21600)
+        d = get("%s/seasons/%d/types/2/teams/%s/statistics" % (base, feed_year(sport, yr), espn_id), ttl=21600)
         cats = ((d or {}).get("splits") or {}).get("categories") or []
         flat = {}
         for c in cats:
@@ -327,7 +343,7 @@ def team_stats(sport, espn_id, season):
                 flat["%s.%s" % (c.get("name"), s.get("name"))] = s
         gp = flat.get("general.gamesPlayed") or {}
         if cats and float(gp.get("value") or 0) > 0:
-            flat.update(_record_stats(base, yr, espn_id))
+            flat.update(_record_stats(base, feed_year(sport, yr), espn_id))
             return flat, yr, prev
     return {}, None, False
 
@@ -439,7 +455,7 @@ def team_form(sport, espn_id, season, limit=5):
         # feed could not match took the whole NBA hub down to the plain board.
         return [], None, None, {}
     for yr, prev in ((season, False), (season - 1, True)):
-        d = get("%s/teams/%s/schedule?season=%d" % (SITE_API % league, espn_id, yr), ttl=21600)
+        d = get("%s/teams/%s/schedule?season=%d" % (SITE_API % league, espn_id, feed_year(sport, yr)), ttl=21600)
         out = []
         for ev in (d or {}).get("events") or []:
             comp = (ev.get("competitions") or [{}])[0]
@@ -460,17 +476,15 @@ def team_form(sport, espn_id, season, limit=5):
                 res = "L"
             else:
                 res = "T"
-            out.append({"r": res, "for": my_score, "against": their_score,
+            # A hockey loss past regulation is its own column in the standings.
+            late = sport == "nhl" and ((comp.get("status") or {}).get("period") or 0) > 3
+            out.append({"r": res, "otl": late and res == "L", "for": my_score, "against": their_score,
                         "opp": (them.get("team") or {}).get("abbreviation") or "",
                         "home": mine.get("homeAway") == "home",
                         "date": (ev.get("date") or "")[:10]})
         if out:
             out.reverse()
             recent = out[:limit]
-            w = sum(1 for x in out if x["r"] == "W")
-            l = sum(1 for x in out if x["r"] == "L")
-            t = sum(1 for x in out if x["r"] == "T")
-            rec = "%d-%d%s" % (w, l, ("-%d" % t) if t else "")
 
             # SITUATIONAL_SPLITS_20260909. Counted from the same game log, so it
             # opens no new request. Real ATS is NOT here: the free schedule feed
@@ -479,7 +493,9 @@ def team_form(sport, espn_id, season, limit=5):
             # rather than approximated.
             def split(rows):
                 ww = sum(1 for x in rows if x["r"] == "W")
-                ll = sum(1 for x in rows if x["r"] == "L")
+                ll = sum(1 for x in rows if x["r"] == "L" and not x["otl"])
+                if sport == "nhl":
+                    return "%d-%d-%d" % (ww, ll, sum(1 for x in rows if x["otl"]))
                 tt = sum(1 for x in rows if x["r"] == "T")
                 return "%d-%d%s" % (ww, ll, ("-%d" % tt) if tt else "")
 
@@ -492,11 +508,12 @@ def team_form(sport, espn_id, season, limit=5):
                         pass
                 return round(sum(vals) / len(vals), 1) if vals else None
 
+            rec = split(out)
             extra = {"home": split([x for x in out if x["home"]]),
                      "road": split([x for x in out if not x["home"]]),
                      "pf5": avg(recent, "for"), "pa5": avg(recent, "against"),
                      "games": len(out)}
-            return recent, rec, "%d season" % yr, extra
+            return recent, rec, season_label(sport, yr), extra
     return [], None, None, {}
 
 

@@ -264,9 +264,9 @@ def _statstrip(sport, away, home, season):
                share, 100.0 - share))
     if not out:
         return "", None
-    note = ("%d season" % a_yr) if a_yr else None
+    note = enrich.season_label(sport, a_yr) if a_yr else None
     if a_prev:
-        note = "%d season, complete" % a_yr
+        note = "%s, complete" % enrich.season_label(sport, a_yr)
     return ('                    <div class="hx-cstats">%s</div>' % "".join(out)) + "\n", note
 
 
@@ -385,7 +385,9 @@ def _team_row(side, other, ml, spreads):
             fav = " is-fav" if float(ml[side["name"]]) < float(ml[other["name"]]) else ""
     except (TypeError, ValueError):
         fav = ""
-    bits = [b for b in (side.get("form_record"), side.get("record"), side.get("division")) if b]
+    # One record: the league's own. The game log count is the stand-in when there is none
+    # (it also counts the NBA Cup final, which the standings do not).
+    bits = [b for b in (side.get("record") or side.get("form_record"), side.get("division")) if b]
     sub = " &middot; ".join(esc(b) for b in bits[:2])
     return ('                        <div class="hx-gteam%s">%s'
             '<span class="hx-gteam-name">%s%s</span>'
