@@ -156,7 +156,7 @@ for (const wf of ['prerender-directory-refresh.yml', 'sport-handicapping-hubs.ym
   check(wf + ': snapshot runs right after the bake, before any gate', iSnap >= 0 && iInj >= 0 && iCommit >= 0 && iSnap < iInj && iInj < iCommit);
 }
 check('prerender passes the list to the rebase script', /prerender_rebase_onto_main\.sh "\$RUNNER_TEMP\/baked\.txt"/.test(fs.readFileSync(path.join(ROOT, '.github/workflows/prerender-directory-refresh.yml'), 'utf8')));
-check('hubs drops unrelated dirt before git pull --rebase', /git reset --quiet --hard HEAD\s*\n\s*git pull --rebase origin main/.test(fs.readFileSync(path.join(ROOT, '.github/workflows/sport-handicapping-hubs.yml'), 'utf8').replace(/\r/g, '')));
+check('hubs drops unrelated dirt before git pull --rebase', /git reset --quiet --hard HEAD[ \t]*\n(?:[ \t]*#[^\n]*\n)*[ \t]*(?:git pull --rebase origin main|if ! git pull --rebase origin main; then)[ \t]*(?=\n|$)/.test(fs.readFileSync(path.join(ROOT, '.github/workflows/sport-handicapping-hubs.yml'), 'utf8').replace(/\r/g, '')));
 
 // --- 4. D7: "./" prefix strip, not lstrip("./") ---------------------------------------
 const py = spawnSync(PY, ['-c', "import sys,json; sys.path.insert(0,'scripts'); import inject_theme_boot as m; print(json.dumps([m.norm(a) for a in sys.argv[1:]]))",
