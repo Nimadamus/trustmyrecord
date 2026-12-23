@@ -310,6 +310,7 @@
   ];
   var COMMUNITY = [
     ['/community/', 'Community Home'],
+    ['/root-zoo/', 'The Root Zoo'],
     ['/feed/', 'Community Feed'],
     ['/forum/', 'Forums'],
     ['/sports-talk/', 'Sports Talk'],

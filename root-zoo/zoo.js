@@ -401,6 +401,12 @@ window.addEventListener('popstate',()=>{
  else resetSearch();
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+const tmrNav=$('#tmrnav');
+// Same rule as the shared TMR header: paying members open the full board. Access is still enforced by that page.
+try{if(['trustmyrecord_token','accessToken','access_token','token','tmr_token'].some(k=>localStorage.getItem(k))&&localStorage.getItem('tmr_pro_member_hint'))tmrNav.querySelector('[data-pro]').href='/pro/picks/';}catch{}
+document.addEventListener('click',e=>{if(!tmrNav.contains(e.target))tmrNav.open=false});
+document.addEventListener('focusin',e=>{if(!tmrNav.contains(e.target))tmrNav.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tmrNav.open){tmrNav.open=false;tmrNav.querySelector('summary').focus()}});
 async function start(){
  icons();
  try{
