@@ -25,6 +25,6 @@ for (const f of [page, team]) {
 }
 const html = fs.readFileSync(path.join(ROOT, 'nfl-simulator', 'index.html'), 'utf8');
 assert.ok(/function kickoffPT\(iso\)\{if\(isTbdKick\(iso\)\)return 'Date and time TBD'/.test(html));
-assert.ok(/textContent:isTbdKick\(g\.kickoff_utc\)\?'TBD'/.test(html), 'game cards print TBD');
+assert.ok(/validKick=[^;\n]*!isTbdKick\(g\.kickoff_utc\);/.test(html) && /clock=validKick\?kickoffPT\(g\.kickoff_utc\):'Time TBD'/.test(html), 'game cards print TBD');
 assert.ok(/const dateOf = \(iso\) => \(isTbdKick\(iso\) \? 'TBD'/.test(fs.readFileSync(path.join(ROOT, 'scripts', 'build_nfl_team_pages.js'), 'utf8')));
 console.log('NFL_TBD_KICKOFF PASSED');

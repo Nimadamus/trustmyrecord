@@ -82,7 +82,8 @@ const ok = async (name, fn) => { await fn(); n += 1; console.log('  ok  ' + name
     assert.ok(!/held back and scored once/.test(g), 'F7');
     // NFL_WX_PANEL_20261206: weather is in the projection now; the old sentence is false, the new ones must stay.
     assert.ok(!/Weather does not change the win probability/.test(g), 'F10: weather is live');
-    assert.ok(/so the forecast is not counted twice/.test(g) && /Games under a roof carry no weather effect/.test(g), 'F10');
+    // The sportsbook line stopped setting the projection on 2026-12-21, so that sentence must be gone.
+    assert.ok(!/lined up with the sportsbook line/.test(g) && /Games under a roof carry no weather effect/.test(g), 'F10');
     const s = read('scripts/build_nfl_season_page.js');
     assert.ok(!/held out on \$\{/.test(s), 'F5: that holdout tested another path');
     assert.ok(/next game only/.test(s), 'F8');
