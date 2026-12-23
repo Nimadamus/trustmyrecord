@@ -76,11 +76,17 @@ function followButton(p){
  if(Number(p.user_id)===Number(viewer.id))return '';
  return btn('follow',p.is_following?'Following':'Follow','',p.id,'follow'+(p.is_following?' joined':''));
 }
+// Official accounts and TMR operated personas always say who is speaking.
+function speaker(p){
+ if(p.author_persona)return ` <span class="who persona">${safe(p.author_persona.badge||'TMR Persona')}</span>`;
+ return p.author_is_official_bot===true?' <span class="who">Official</span>':'';
+}
+const disclosure=p=>p.author_persona?`<p class="who-note">${safe(p.author_persona.disclosure||'Community persona operated by TrustMyRecord. Posts are automated.')}</p>`:'';
 function card(p){
  const id=Number(p.id),author=profile(p.username),stamp=new Date(p.created_at);
- return `<article class="card conversation" id="post-${id}"><div class="head"><a class="by" href="${author}">${avatar(p.username)}<div><b>${safe(p.display_name||p.username)}</b><small>@${safe(p.username)} · ${safe(stamp.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small></div></a>
+ return `<article class="card conversation" id="post-${id}"><div class="head"><a class="by" href="${author}">${avatar(p.username)}<div><b>${safe(p.display_name||p.username)}${speaker(p)}</b><small>@${safe(p.username)} · ${safe(stamp.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small></div></a>
  ${followButton(p)}${btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'')}</div>
- ${p.context_team?btn('team',p.context_team,'shield',p.context_team,'tag teamlink'):''}
+ ${disclosure(p)}${p.context_team?btn('team',p.context_team,'shield',p.context_team,'tag teamlink'):''}
  ${p.title?`<div class="story"><small>MEMBER BLOG · ${Math.ceil(p.body.split(/\s+/).length/210)} MIN READ</small><h2>${safe(p.title)}</h2><p>${safe(p.body.slice(0,185))}</p>${btn('read','Read story','book-open',id)}</div>`:`<div class="postbody">${articleText(p)}</div>`}
  ${p.media_url&&/^\/api\/forum\/images\/[\da-f-]+\.(jpg|jpeg|png|gif|webp)$/i.test(p.media_url)?`<img class="photo" alt="Post attachment" src="${safe(new URL(p.media_url,api.baseUrl).href)}">`:''}
  ${p.poll_id?`<div id="poll-${id}" class="poll"><a href="/polls/#poll-${Number(p.poll_id)}">View poll</a></div>`:''}
