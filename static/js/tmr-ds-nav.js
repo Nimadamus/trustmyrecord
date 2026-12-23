@@ -311,7 +311,7 @@
   var COMMUNITY = [
     ['/community/', 'Community Home'],
     ['/root-zoo/', 'The Root Zoo'],
-    ['/feed/', 'Community Feed'],
+    ['/feed/', 'TMR Activity'],
     ['/forum/', 'Forums'],
     ['/sports-talk/', 'Sports Talk'],
     ['/chat/', 'Chat'],
@@ -396,7 +396,7 @@
     ['Community', [
       ['/sports-talk/', 'Sports Talk'],
       ['/forum/', 'Forum'],
-      ['/feed/', 'Feed'],
+      ['/feed/', 'TMR Activity'],
       ['/trivia/', 'Trivia'],
       ['/polls/', 'Polls'],
       ['/hangout/', 'Hangout']

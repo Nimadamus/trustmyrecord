@@ -603,7 +603,7 @@
         input.value = '';
         if (stanceUi) stanceUi.reset();
         if (feed) show('ok', ['Posted. Your take is live.']);
-        else show('ok', ['Posted. Your take is live in the ', link('Community Feed', '/feed/' + (id ? '?post=' + encodeURIComponent(id) : '')), '.']);
+        else show('ok', ['Posted. Your take is live in ', link('TMR Activity', '/feed/' + (id ? '?post=' + encodeURIComponent(id) : '')), '.']);
         try { document.dispatchEvent(new CustomEvent('tmr:take-posted', { detail: { post: res.d.post, context: c, sent: body } })); } catch (err) { }
         if (!feed) prompt.textContent = promptFor(c.kind && c.kind !== 'general' ? c : {});
         else { state.team = null; state.game = null; state.sport = c.sport || null; renderTags(); }

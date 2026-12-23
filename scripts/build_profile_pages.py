@@ -1211,7 +1211,7 @@ def page_html(d, recent, avg_amer, sport_rows, m=None, siblings=None, awards=Non
     <a href="/challenges/">Challenges</a> ·
     <a href="/contests/">Contests</a> ·
     <a href="/forum/">Forum</a> ·
-    <a href="/feed/">Activity Feed</a> ·
+    <a href="/feed/">TMR Activity</a> ·
     <a href="/how-it-works/">How It Works</a>
   </div>
 </main>

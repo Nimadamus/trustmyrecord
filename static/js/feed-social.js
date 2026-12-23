@@ -133,7 +133,7 @@
         if (photo && typeof fvRemovePhoto === 'function') fvRemovePhoto();
         clearQuote();
         if (postType !== 'post' && typeof toggleType === 'function') toggleType(postType);
-        showComposerStatus('success', 'Posted to feed.');
+        showComposerStatus('success', 'Posted to TMR Activity.');
         feedOffset = 0;
         await loadFeed();
     }

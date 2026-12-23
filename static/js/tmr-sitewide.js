@@ -99,7 +99,8 @@
     ];
     const communityRoutes = [
         ["/community/", "Community Home"],
-        ["/feed/", "Community Feed"],
+        ["/root-zoo/", "The Root Zoo"],
+        ["/feed/", "TMR Activity"],
         ["/forum/", "Forums"],
         ["/sports-talk/", "Sports Talk"],
         ["/chat/", "Chat"],
@@ -198,7 +199,7 @@
         "arena.html": ["The TMR Arena", "Run your head-to-head sports gaming challenges: create a match, track your own, and confirm results with your opponent."],
         "sports-gaming.html": ["Sports Gaming", "Head-to-head sports video game challenges with verified records: MLB The Show, Madden NFL, NBA 2K, EA Sports FC, and NHL."],
         "challenges.html": ["Handicapper Challenges", "Pick against pick on real sporting events. Public competition, head-to-head challenges, and rivalry loops."],
-        "feed.html": ["Feed", "Locked picks, hot takes, polls, trivia, and challenges from people with a record."],
+        "feed.html": ["TMR Activity", "Tracked picks, verified records, milestones, and handicapping analysis from people with a record."],
         "online-gaming.html": ["Online Gaming", "Play MLB The Show, Madden NFL, NBA 2K, EA SPORTS FC and EA SPORTS NHL head-to-head. The games, the live open-challenge board and the create form on one page."],
         "hangout.html": ["Hangout", "Off-topic chatter and life conversations &mdash; not sports polls."],
         "polls.html": ["Polls", "Sports polls, prediction polls, debates, and community calls."],
@@ -1268,7 +1269,7 @@
                             <div class="tmr-search-label">Quick jumps</div>
                             <div class="tmr-search-grid">
                                 <a href="/sportsbook/"><strong>Picks Board</strong><span>Lock picks before games start</span></a>
-                                <a href="/feed/"><strong>Feed</strong><span>Posts, takes, locked picks</span></a>
+                                <a href="/feed/"><strong>TMR Activity</strong><span>Tracked picks, records, analysis</span></a>
                                 <a href="/handicappers/"><strong>Handicappers</strong><span>Find members and compare records</span></a>
                                 <a href="/online-gaming/"><strong>Online Gaming</strong><span>MLB The Show, Madden NFL, NBA 2K, EA SPORTS FC, EA SPORTS NHL</span></a>
                                 <a href="/polls/"><strong>Polls</strong><span>Sports debates, predictions</span></a>
@@ -1553,7 +1554,7 @@
                     <div class="tmr-global-footer__links">
                         <a href="/sports-talk/">Sports Talk</a>
                         <a href="/forum/">Forum</a>
-                        <a href="/feed/">Feed</a>
+                        <a href="/feed/">TMR Activity</a>
                         <a href="/trivia/">Trivia</a>
                         <a href="/polls/">Polls</a>
                         <a href="/hangout/">Hangout</a>

@@ -447,7 +447,7 @@
   window.loadFeed = async function loadFeed() {
     const list = document.getElementById("feedList");
     if (!list || !apiReady()) return;
-    list.innerHTML = '<div class="tmr-loading-state"><div class="tmr-spinner"></div><p>Loading feed...</p></div>';
+    list.innerHTML = '<div class="tmr-loading-state"><div class="tmr-spinner"></div><p>Loading TMR Activity...</p></div>';
     try {
       const filterParam = cleanupFilter === "hot-takes" ? "posts" : cleanupFilter;
       const data = await window.api.request(`/feed?limit=${LIMIT}&offset=${cleanupOffset}&filter=${encodeURIComponent(filterParam)}`);
@@ -490,7 +490,7 @@
       const more = document.getElementById("loadMore");
       if (more) more.style.display = items.length >= LIMIT ? "block" : "none";
     } catch (error) {
-      list.innerHTML = `<div class="empty-state"><i class="fas fa-database"></i><h3>Feed unavailable</h3><p>${esc(error.message || "Live feed data is not available right now.")}</p></div>`;
+      list.innerHTML = `<div class="empty-state"><i class="fas fa-database"></i><h3>TMR Activity unavailable</h3><p>${esc(error.message || "Live feed data is not available right now.")}</p></div>`;
       await updateFeedChrome([]);
     }
   };

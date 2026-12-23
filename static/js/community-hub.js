@@ -15,7 +15,7 @@
       $('hubStatusTitle').textContent = 'You’re in the community';
       $('hubStatusSub').textContent = 'Post a take, lock a pick, or jump into the forums.';
       $('hubStatusCta').innerHTML = '<a class="bx-btn" href="/profile/">My profile</a>' +
-        '<a class="bx-btn bx-btn--gold" href="/feed/#composerCard">Post to the feed <span aria-hidden="true">&rarr;</span></a>';
+        '<a class="bx-btn bx-btn--gold" href="/feed/#composerCard">Post to TMR Activity <span aria-hidden="true">&rarr;</span></a>';
     }
     fetch(API + '/users/directory-counts', { headers: { accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })

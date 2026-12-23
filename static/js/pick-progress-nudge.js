@@ -273,7 +273,7 @@
                 return {
                     strong: total + (total === 1 ? ' pick locked.' : ' picks locked.'),
                     rest: gate.remaining + (gate.remaining === 1 ? ' more pick' : ' more picks')
-                        + ' and your 10-pick milestone posts to the community feed.',
+                        + ' and your 10-pick milestone posts to TMR Activity.',
                     cta: 'Add a Pick',
                     href: '/sportsbook/'
                 };

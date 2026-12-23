@@ -650,7 +650,7 @@
             ['/predictions/', 'Predictions']
         ]],
         ['Community', [
-            ['/feed/', 'Community Feed'],
+            ['/feed/', 'TMR Activity'],
             ['/forum/', 'Forum'],
             ['/sports-talk/', 'Sports Talk'],
             ['/chat/', 'Chat'],

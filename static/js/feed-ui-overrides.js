@@ -130,7 +130,7 @@ function renderFeedHeader(item, actionHtml) {
             '<div class="fi-user-subline">' +
                 '<span class="fi-sport">' + getSportOrTeam(item) + '</span>' +
                 '<span class="fi-dot">&bull;</span>' +
-                '<span class="fi-record"' + recordDrillAttrs(item, 'Community feed') + '>Record: ' + esc(getRecordText(item)) + '</span>' +
+                '<span class="fi-record"' + recordDrillAttrs(item, 'TMR Activity') + '>Record: ' + esc(getRecordText(item)) + '</span>' +
             '</div>' +
         '</div>' +
     '</div>' +
@@ -185,7 +185,7 @@ function renderPickCard(item) {
             (breakdown
                 ? '<div class="pe-team">' + esc(breakdown) + '</div>'
                 : '<div class="pe-team">Verified record updated.</div>') +
-            '<div style="margin-top:5px;color:var(--text-muted);font-size:0.86rem;"' + recordDrillAttrs(item, 'Community feed, graded pick update') + '>Current overall record: ' + esc(getRecordText(item)) + (recordDrillAttrs(item, '') && window.TMRDrill ? window.TMRDrill.ctaHtml('View picks') : '') + '</div>' +
+            '<div style="margin-top:5px;color:var(--text-muted);font-size:0.86rem;"' + recordDrillAttrs(item, 'TMR Activity, graded pick update') + '>Current overall record: ' + esc(getRecordText(item)) + (recordDrillAttrs(item, '') && window.TMRDrill ? window.TMRDrill.ctaHtml('View picks') : '') + '</div>' +
             followingBuyLink(item) +
         '</div>';
     }

@@ -30,7 +30,7 @@ const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 const loginUrl=()=>'/login/?next='+encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:''));
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
- cleanViewer();$('#start').hidden=false;$('#start').innerHTML=`<h2>Welcome to The Root Zoo</h2><p>${safe(message)}</p><a class="gold" href="${loginUrl()}">Sign in</a> <a href="/feed/">Visit TMR feed</a>`;
+ cleanViewer();$('#start').hidden=false;$('#start').innerHTML=`<h2>Welcome to The Root Zoo</h2><p>The TrustMyRecord sports social network for fan groups, discussions, blogs, photos, videos and polls.</p><p>${safe(message)}</p><a class="gold" href="${loginUrl()}">Sign in</a> <a href="/feed/">See TMR Activity</a>`;
 }
 function avatar(username){
  return `<img class="av" alt="" src="${safe(window.api.baseUrl)}/users/${encodeURIComponent(username)}/avatar?s=96">`;
@@ -58,7 +58,7 @@ async function loadGroups(){
 function sidebar(){
  const hot=items.slice().sort((a,b)=>b.comments_count-a.comments_count).filter(p=>p.comments_count>0).slice(0,4);
  $('#right').innerHTML=`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map((p,i)=>btn('comments',p.title||p.content.slice(0,70),'',p.id,'trend')).join('')||'<p class="muted">Start the conversation with a question for other fans.</p>'}</section>
- <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan groups</h2></div>${clubs.slice(0,4).map(t=>btn('team',t.team,'shield',t.team,'team')).join('')}${btn('clubs','Browse groups →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="/polls/">${icon('chart-column')}Community polls</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}All TMR activity</a></section>`;
+ <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan groups</h2></div>${clubs.slice(0,4).map(t=>btn('team',t.team,'shield',t.team,'team')).join('')}${btn('clubs','Browse groups →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="/polls/">${icon('chart-column')}Community polls</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}TMR Activity</a></section>`;
 }
 const streamUrl=url=>url.origin==='https://iframe.cloudflarestream.com'&&/^\/[0-9a-f]{32}$/i.test(url.pathname)&&!url.search&&!url.hash&&!url.username&&!url.password;
 const clipUrl=url=>streamUrl(url)||url.protocol==='https:'&&!url.username&&!url.password&&/\.(mp4|webm)$/i.test(url.pathname);
@@ -317,7 +317,7 @@ document.addEventListener('click',async e=>{
     break;
    }
    case 'logout':cleanViewer();await auth.logout();location.reload();break;
-   case 'more':dialog('The Root Zoo',$('#side').innerHTML+`<a class="menu" href="/feed/">${icon('activity')}All TMR activity</a>`);break;
+   case 'more':dialog('The Root Zoo',$('#side').innerHTML+`<a class="menu" href="/feed/">${icon('activity')}TMR Activity</a>`);break;
    case 'home':navigate();break;
    case 'view':navigate(v);break;
    case 'clubs':await loadGroups();dialog('Fan groups','<p class="muted">Public discussions by team. Join to add a group to My Teams.</p>'+([...new Set([...(viewer.favorite_teams||[]),...clubs.map(t=>t.team)])].map(t=>btn('team',t,clubs.find(x=>x.team===t)?.joined?'check':'shield',t,'menu')).join('')||'<p>Tag a team in a post to start a discussion.</p>'));break;

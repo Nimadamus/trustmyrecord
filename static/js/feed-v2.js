@@ -60,7 +60,7 @@ function renderFeedHeader(item, actionHtml) {
     const chip = sportRaw ? esc(sportRaw) : (hasRecord && !item.author_persona ? 'Verified record' : '');
     const subline = (chip ? '<span class="fi-sport">' + chip + '</span>' : '') +
         (!item.author_persona && hasRecord
-            ? (chip ? '<span class="fi-dot">&middot;</span>' : '') + '<span class="fi-record"' + recordDrillAttrs(item, 'Community feed') + '>Record: ' + esc(record) + '</span>'
+            ? (chip ? '<span class="fi-dot">&middot;</span>' : '') + '<span class="fi-record"' + recordDrillAttrs(item, 'TMR Activity') + '>Record: ' + esc(record) + '</span>'
             : '');
     return '<div class="fi-header">' +
         getAvatarHtml(item, 'fi-avatar') +
@@ -140,7 +140,7 @@ function renderPickCard(item) {
         title = '<i class="fas fa-circle-check"></i> Picks graded';
         const breakdown = getGradedBreakdownText(item);
         text = '<p class="fv-pick-line">' + esc(breakdown || 'Verified record updated.') + '</p>' +
-            '<p class="fv-pick-sub"' + recordDrillAttrs(item, 'Community feed, graded pick update') + '>Current overall record: ' + esc(getRecordText(item)) + '</p>';
+            '<p class="fv-pick-sub"' + recordDrillAttrs(item, 'TMR Activity, graded pick update') + '>Current overall record: ' + esc(getRecordText(item)) + '</p>';
         const wins = Number(item.wins_count || 0);
         const losses = Number(item.losses_count || 0);
         const neutral = Number(item.pushes_count || 0) + Number(item.voids_count || 0);
@@ -985,7 +985,7 @@ async function fvSubmitWithPhoto() {
     if (fvPhoto.busy) { showComposerStatus('error', 'Your photo is still uploading.'); return; }
     if (!fvPhoto.id) { showComposerStatus('error', 'That photo did not upload. Remove it or add it again.'); return; }
     const viewer = (typeof auth !== 'undefined') ? auth.currentUser : null;
-    if (!viewer) { showComposerStatus('error', 'Sign in to post to the feed.'); return; }
+    if (!viewer) { showComposerStatus('error', 'Sign in to post to TMR Activity.'); return; }
     const content = input.value.trim();
     const sport = (document.getElementById('sportPick') || {}).value || null;
     btn.disabled = true;
@@ -1007,7 +1007,7 @@ async function fvSubmitWithPhoto() {
     if (sportSel) sportSel.value = '';
     fvRemovePhoto();
     if (postType !== 'post') toggleType(postType);
-    showComposerStatus('success', 'Posted to feed.');
+    showComposerStatus('success', 'Posted to TMR Activity.');
     feedOffset = 0;
     await loadFeed();
 }

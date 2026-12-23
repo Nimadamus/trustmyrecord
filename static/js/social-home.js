@@ -205,7 +205,7 @@ async function submitPost() {
     if (!content) { showComposerStatus('error', 'Write something before posting.'); return; }
 
     const viewer = (typeof auth !== 'undefined') ? auth.currentUser : null;
-    if (!viewer) { showComposerStatus('error', 'Sign in to post to the feed.'); return; }
+    if (!viewer) { showComposerStatus('error', 'Sign in to post to TMR Activity.'); return; }
 
     if (!(api && typeof api.request === 'function')) {
         showComposerStatus('error', 'Backend unavailable. Try again in a moment.');
@@ -265,7 +265,7 @@ async function submitPost() {
             '<div class="poll-row"><input class="poll-input" placeholder="Option 1" maxlength="60"><button class="poll-rm" onclick="rmPollOpt(this)"><i class="fas fa-times"></i></button></div>' +
             '<div class="poll-row"><input class="poll-input" placeholder="Option 2" maxlength="60"><button class="poll-rm" onclick="rmPollOpt(this)"><i class="fas fa-times"></i></button></div>';
     }
-    showComposerStatus('success', isPoll ? 'Poll posted.' : 'Posted to feed.');
+    showComposerStatus('success', isPoll ? 'Poll posted.' : 'Posted to TMR Activity.');
     feedOffset = 0;
     await loadFeed();
 }
@@ -273,7 +273,7 @@ async function submitPost() {
 // ==================== LOAD FEED ====================
 async function loadFeed() {
     const c = document.getElementById('feedList');
-    c.innerHTML = '<div class="tmr-loading-state" id="feedLoadingState"><div class="tmr-spinner"></div><p>Loading feed...</p><p class="tmr-loading-slow" id="feedLoadingSlow">Preparing the latest community activity.</p></div>';
+    c.innerHTML = '<div class="tmr-loading-state" id="feedLoadingState"><div class="tmr-spinner"></div><p>Loading TMR Activity...</p><p class="tmr-loading-slow" id="feedLoadingSlow">Preparing the latest community activity.</p></div>';
     const _feedSlowTimer = setTimeout(() => { const el = document.getElementById('feedLoadingSlow'); if (el) el.style.display = 'block'; }, 5000);
     const _feedRetryTimer = setTimeout(() => { renderFeedUnavailable('Live feed data is taking longer than expected. No preview accounts or seeded posts are shown on TrustMyRecord.'); }, 30000);
 
@@ -446,10 +446,10 @@ function renderFeedUnavailable(message) {
     c.innerHTML =
         '<div class="empty-state">' +
             '<i class="fas fa-database"></i>' +
-            '<h3>Feed unavailable</h3>' +
+            '<h3>TMR Activity unavailable</h3>' +
             '<p>' + esc(message || 'Live feed data is not available right now.') + '</p>' +
             '<div class="empty-state-actions">' +
-                '<a class="is-primary" href="javascript:loadFeed()">Refresh Feed</a>' +
+                '<a class="is-primary" href="javascript:loadFeed()">Refresh TMR Activity</a>' +
                 '<a href="/sportsbook/">Make Picks</a>' +
             '</div>' +
         '</div>';
