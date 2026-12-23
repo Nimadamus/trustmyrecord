@@ -350,6 +350,23 @@
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
     <link rel="stylesheet" href="/static/css/tmr-ds.d4d41a955166.css">
 <link rel="stylesheet" href="/static/css/tmr-ds-header.bc2311f6625e.css">
+<style id="tmrLoginCheckoutFlowCss">
+body.is-pro-checkout-login .shell { align-items: start; max-width: 560px; grid-template-columns: 1fr; }
+body.is-pro-checkout-login .side { display: none !important; }
+body.is-pro-checkout-login .content { padding: 24px 26px; }
+body.is-pro-checkout-login h1 { font-size: clamp(1.55rem, 3.2vw, 2rem); margin-bottom: 6px; }
+body.is-pro-checkout-login .sub { margin-bottom: 16px; }
+.pro-login-card { margin: 0 0 16px; padding: 13px 16px; border-radius: 14px; border: 1px solid rgba(245, 200, 76, 0.42); background: linear-gradient(135deg, rgba(16, 30, 56, 0.94), rgba(24, 38, 66, 0.9)); }
+.pro-login-k { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #f5c84c; margin-bottom: 4px; }
+.pro-login-plan { font-size: 16.5px; font-weight: 800; color: #ffffff; margin: 0 0 4px; }
+.pro-login-sub { font-size: 13px; line-height: 1.45; color: #c7d6ea; margin: 0; }
+.pro-login-reg { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: 700; color: #54e6ff; text-decoration: none; }
+.pro-login-reg:hover { text-decoration: underline; }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 76px; }
+.pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: rgba(16, 22, 37, 0.12); color: #101625; border-radius: 10px; padding: 6px 10px; font: 800 11.5px/1 Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.pw-toggle:hover { background: rgba(16, 22, 37, 0.22); }
+</style>
 </head>
 <body class="tmr-theme-a tmr-ds-shell">
     <div class="shell">
@@ -366,8 +383,14 @@
             </div>
         </aside>
         <div class="content">
-            <h1>Welcome <span class="accent">Back</span></h1>
-            <p class="sub">Log in directly to your real TrustMyRecord account.</p>
+            <div class="pro-login-card" id="proLoginSummary" hidden>
+                <div class="pro-login-k">Step 1 of 2: Sign in &rarr; Step 2: Secure Stripe checkout</div>
+                <div class="pro-login-plan" id="proLoginPlanLine">TMR Pro &middot; $49.99/month</div>
+                <p class="pro-login-sub">Sign in to your account and continue directly to Stripe checkout.</p>
+                <a class="pro-login-reg" id="proLoginRegTop" href="/register/">Need an account? Create one &rarr;</a>
+            </div>
+            <h1 id="loginHeading">Welcome <span class="accent">Back</span></h1>
+            <p class="sub" id="loginSub">Log in directly to your real TrustMyRecord account.</p>
 
             <form id="direct-login-form">
                 <div class="field">
@@ -377,7 +400,10 @@
 
                 <div class="field">
                     <label for="passwordValue">Password</label>
-                    <input id="passwordValue" name="passwordValue" type="password" autocomplete="current-password" required>
+                    <div class="pw-wrap">
+                        <input id="passwordValue" name="passwordValue" type="password" autocomplete="current-password" required>
+                        <button type="button" class="pw-toggle" id="loginPwToggle" aria-label="Show password">Show</button>
+                    </div>
                 </div>
 
                 <div class="meta">
@@ -444,10 +470,37 @@
                comes back to that page after registering. Same guard as safeNextPath. */
             (function () {
                 try {
-                    var n = new URLSearchParams(location.search).get('next');
-                    if (!n || !/^\/(?!\/)/.test(n) || n.indexOf('://') !== -1 || /[\\\x00-\x1f]/.test(n)) return;
-                    n = n.split('#')[0];
-                    document.getElementById('loginToRegister').setAttribute('href', '/register/?return=' + encodeURIComponent(n));
+                    var sp = new URLSearchParams(location.search);
+                    var n = sp.get('next');
+                    var safeNext = (n && /^\/(?!\/)/.test(n) && n.indexOf('://') === -1 && !/[\\\x00-\x1f]/.test(n)) ? n.split('#')[0] : '';
+                    var planParam = sp.get('plan') || '';
+                    var intent = null;
+                    try { intent = JSON.parse(localStorage.getItem('tmr_pro_intent') || 'null'); } catch (e) { }
+                    var fresh = intent && Number.isFinite(intent.at) && (Date.now() - intent.at >= 0) && (Date.now() - intent.at < 1800000);
+                    var plan = /^(monthly|annual|yearly)$/.test(planParam) ? planParam : (fresh && /^(monthly|annual)$/.test(intent.plan) ? intent.plan : '');
+                    if (safeNext) {
+                        var regHref = '/register/?return=' + encodeURIComponent(safeNext) + (plan ? '&plan=' + encodeURIComponent(plan) : '');
+                        document.getElementById('loginToRegister').setAttribute('href', regHref);
+                        var topReg = document.getElementById('proLoginRegTop');
+                        if (topReg) topReg.setAttribute('href', regHref);
+                    }
+                    var isProNext = /^\/(premium|pro)(?:[/?#]|$)/i.test(safeNext);
+                    if (isProNext) {
+                        document.body.classList.add('is-pro-checkout-login');
+                        var card = document.getElementById('proLoginSummary');
+                        var planLine = document.getElementById('proLoginPlanLine');
+                        var h1 = document.getElementById('loginHeading');
+                        var sub = document.getElementById('loginSub');
+                        var btn = document.getElementById('submitBtn');
+                        var isAnnual = plan === 'annual' || plan === 'yearly';
+                        if (card) card.hidden = false;
+                        if (planLine) planLine.textContent = isAnnual
+                            ? 'TMR Pro Annual · $500 billed yearly · Renews annually until canceled'
+                            : 'TMR Pro Monthly · $49.99/month · Renews monthly until canceled';
+                        if (h1) h1.innerHTML = 'Sign In to <span class="accent">Continue</span>';
+                        if (sub) sub.textContent = 'Log in to your TrustMyRecord account, then confirm your subscription on Stripe.';
+                        if (btn) btn.textContent = 'SIGN IN & CONTINUE TO CHECKOUT';
+                    }
                 } catch (e) { }
             })();
             </script>
@@ -596,6 +649,17 @@
                 window.location.replace('/home/');
             }
 
+            (function wireLoginPwToggle() {
+                var btn = document.getElementById('loginPwToggle'), inp = document.getElementById('passwordValue');
+                if (!btn || !inp) return;
+                btn.addEventListener('click', function() {
+                    var show = inp.type === 'password';
+                    inp.type = show ? 'text' : 'password';
+                    btn.textContent = show ? 'Hide' : 'Show';
+                    btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                });
+            })();
+
             document.getElementById('direct-login-form').addEventListener('submit', async function(event) {
                 event.preventDefault();
                 const login = String(document.getElementById('loginValue').value || '').trim();
@@ -603,6 +667,8 @@
                 const rememberMe = !!document.getElementById('rememberValue').checked;
                 const resetLink = document.getElementById('resetLink');
                 const submitBtn = document.getElementById('submitBtn');
+                const defaultSubmitText = submitBtn.getAttribute('data-default-label') || submitBtn.textContent || 'LOG IN';
+                submitBtn.setAttribute('data-default-label', defaultSubmitText);
 
                 resetLink.href = '/reset-password/?login=' + encodeURIComponent(login);
                 const resetLinkBig = document.getElementById('resetLinkBig');
@@ -628,10 +694,10 @@
                         ? "Couldn't reach the server. Check your connection and try again."
                         : (error && error.message) || 'Login failed.';
                     setMessage(friendlyMessage, 'error');
-                    document.getElementById('passwordValue').value = '';
+                    if (!(error instanceof TypeError)) document.getElementById('passwordValue').value = '';
                 } finally {
                     submitBtn.disabled = false;
-                    submitBtn.textContent = 'LOG IN';
+                    submitBtn.textContent = defaultSubmitText;
                 }
             });
         })();

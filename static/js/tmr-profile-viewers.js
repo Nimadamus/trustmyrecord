@@ -70,7 +70,7 @@
                 '<i class="fas fa-lock" aria-hidden="true"></i>' +
                 '<div class="tmr-pv-lock-text"><b>' + esc(tease) + '</b>' +
                 '<span>Names and times are included with TMR Pro.</span></div>' +
-                '<a class="tmr-pv-cta" href="/premium/">See who viewed you</a>' +
+                '<a class="tmr-pv-cta" data-tpf-cta="profile_viewers" href="/premium/?src=profile_viewers&from=profile_viewers#pricing">See who viewed you</a>' +
             '</div>';
         }
         var priv = !!d.browse_privately;
