@@ -56,6 +56,9 @@
         if (/^home/.test(c)) return 'home';
         if (/^picks_board/.test(c)) return 'picks_board';
         if (/^sportsbook/.test(c)) return 'sportsbook';
+        if (/^leaderboards/.test(c)) return 'leaderboards';
+        if (/^profile_viewers/.test(c)) return 'profile_viewers';
+        if (/^account_menu/.test(c)) return 'account_menu';
         if (/^watchdog|^wd/.test(c)) return 'watchdog_preview';
         return 'other';
     }
@@ -97,6 +100,29 @@
             .catch(function (e) { cache[p] = null; throw e; });
         return cache[p];
     }
+    /* PRO_PUBLIC_ACTIVITY_20261223: zero-leak public aggregate Watchdog activity (SHA-256
+       matchup hashes + league totals + redacted consensus spots). Never returns selections,
+       sides, odds, lines, handicapper identities, or a cleartext game list. */
+    function publicActivity() {
+        return getJSON('/pro/watchdog/activity').catch(function () { return null; });
+    }
+    var hashMemo = {};
+    function matchupHash(a, b) {
+        var x = norm(a), y = norm(b);
+        if (!x || !y) return Promise.resolve('');
+        var pair = x < y ? (x + '|' + y) : (y + '|' + x);
+        if (hashMemo[pair]) return hashMemo[pair];
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder === 'function') {
+            hashMemo[pair] = window.crypto.subtle.digest('SHA-256', new TextEncoder().encode('tmr:v1:' + pair))
+                .then(function (buf) {
+                    var bytes = new Uint8Array(buf), hex = '';
+                    for (var i = 0; i < 8; i++) hex += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
+                    return hex;
+                }).catch(function () { return ''; });
+            return hashMemo[pair];
+        }
+        return Promise.resolve('');
+    }
     /* the biggest consensus on the board: the upcoming game the most handicappers outside TMR have picks on */
     function topGame(games) {
         var now = Date.now(), best = null;
@@ -114,10 +140,22 @@
     }
     function boardFacts() {
         return Promise.all([getJSON('/pro/pending-board/summary').catch(function () { return {}; }),
-                            proGames().catch(function () { return { games: [] }; })]).then(function (r) {
-            var sm = r[0] || {}, games = r[1].games || [];
-            return { picks: sm.picks || 0, handicappers: sm.handicappers || 0, games: games.length,
-                     proven3: games.filter(function (g) { return (g.proven || 0) >= 3; }).length, top: topGame(games), list: games };
+                            proGames().catch(function () { return { games: [] }; }),
+                            publicActivity().catch(function () { return null; })]).then(function (r) {
+            var sm = r[0] || {}, games = r[1].games || [], act = r[2] || null;
+            var actSm = (act && act.summary) || {};
+            return {
+                picks: sm.picks || actSm.pending_picks || 0,
+                handicappers: sm.handicappers || actSm.handicappers || 0,
+                provenHandicappers: sm.proven_handicappers || actSm.proven_handicappers || 0,
+                consensusGames: sm.consensus_games || actSm.consensus_games || 0,
+                strongConsensus: sm.strong_consensus_count || actSm.strong_consensus_count || 0,
+                games: games.length || actSm.games || 0,
+                proven3: games.filter(function (g) { return (g.proven || 0) >= 3; }).length,
+                top: topGame(games),
+                list: games,
+                activity: act
+            };
         });
     }
     function consensusText(g) {
@@ -218,8 +256,8 @@
             '.tpf-stats small{display:block;color:#9fb5cc;font-size:11px;text-transform:uppercase;letter-spacing:.05em}',
             '.tpf-stats b{color:#fff;font-size:15px}',
             '.tpf-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:11px;font-weight:800;text-decoration:none;cursor:pointer;border:0;font-size:15px}',
-            '.tpf-btn.gold{background:#F5C542;color:#1a1400}',
-            '.tpf-btn.ghost{background:transparent;color:#8cc4ff;border:1px solid rgba(140,196,255,.35)}',
+            '.tpf-btn.gold{background:#F5C542!important;color:#111!important}',
+            '.tpf-btn.ghost{background:transparent!important;color:#8cc4ff!important;border:1px solid rgba(140,196,255,.35)!important}',
             '.tpf-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}',
             '.tpf-live{margin:0 auto;max-width:1180px;padding:22px 20px;border-radius:18px;background:linear-gradient(160deg,#07182A,#0B2A4D);color:#dce8f5;border:1px solid rgba(140,196,255,.2);font:15px/1.5 Inter,system-ui,sans-serif}',
             '.tpf-livewrap{padding:28px 16px 8px}',
@@ -228,6 +266,16 @@
             '.tpf-nums div{flex:1 1 150px;background:rgba(140,196,255,.08);border-radius:12px;padding:12px}',
             '.tpf-nums b{display:block;font:800 26px/1.1 Barlow,Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}',
             '.tpf-nums small{color:#9fb5cc;font-size:12.5px}',
+            '.tpf-leagues{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}',
+            '.tpf-lgpill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(84,230,255,.10);border:1px solid rgba(84,230,255,.28);color:#d7eeff;font:700 12px/1.2 Inter,system-ui,sans-serif}',
+            '.tpf-lgpill b{color:#54e6ff}',
+            '.tpf-spots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:0 0 14px}',
+            '.tpf-spotcard{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:rgba(140,196,255,.06);border:1px solid rgba(140,196,255,.18);color:#dce8f5;text-decoration:none;transition:border-color .15s}',
+            '.tpf-spotcard:hover{border-color:#F5C542}',
+            '.tpf-spothead{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 11.5px/1 Inter,system-ui,sans-serif}',
+            '.tpf-spotlg{padding:3px 7px;border-radius:6px;background:rgba(31,143,255,.22);color:#7dd3fc;letter-spacing:.04em}',
+            '.tpf-spotlock{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;background:rgba(245,197,66,.08);border:1px dashed rgba(245,197,66,.35);color:#f7d47a;font:700 12px/1.25 Inter,system-ui,sans-serif}',
+            '.tpf-chip-cons{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:rgba(52,211,153,.16);border:1px solid rgba(52,211,153,.4);color:#6ee7b7;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}',
             '.tpf-games{display:grid;gap:8px}',
             '.tpf-game{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(140,196,255,.06);border:1px solid rgba(140,196,255,.14);cursor:pointer;color:#dce8f5;text-align:left;font:inherit}',
             '.tpf-game:hover{border-color:#F5C542}',
@@ -352,29 +400,53 @@
            so mount it unconditionally for guests and free members (previously unreachable when
            proGames() returned [] under PAYWALL_20261024). */
         mountBoardHeader(host);
-        proGames().then(function (d) {
-            var games = d.games || [];
-            if (!games.length) return;
+        Promise.all([proGames().catch(function () { return { games: [] }; }), publicActivity()]).then(function (res) {
+            var games = (res[0] && res[0].games) || [];
+            var act = res[1] || null;
+            var counts = (act && act.matchup_counts) || {};
+            var hasPublicCounts = Object.keys(counts).length > 0;
+            if (!games.length && !hasPublicCounts) return;
+            function attachChip(row, g, isPublic) {
+                if (row.querySelector('.tpf-chipline')) return;
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'tpf-chip';
+                var proof = isPublic ? '' : proofText(g);
+                var consTag = g.has_consensus ? ' <span class="tpf-chip-cons">Consensus</span>' : '';
+                btn.innerHTML = '<span>&#128274; <b>' + g.handicappers + '</b> handicapper' + (g.handicappers === 1 ? ' outside TMR has a pending pick' : 's outside TMR have pending picks') + ' on this game'
+                    + (!isPublic && g.proven ? ' &middot; <b>' + g.proven + '</b> with 25+ graded picks' : '')
+                    + consTag + ' &middot; <u>See who and what they picked</u>'
+                    + (proof ? '<small class="tpf-proof">' + proof + '</small>' : '') + '</span>';
+                btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); preview({ game: g, component: 'picks_board_game' }); });
+                var wrap = document.createElement('div');
+                wrap.className = 'tpf-chipline';
+                wrap.appendChild(btn);
+                var top = row.querySelector('.sbn-rowtop');
+                if (top && top.parentNode === row) row.insertBefore(wrap, top.nextSibling); else row.appendChild(wrap);
+                once('tmr_pro_impression', { component: 'picks_board_game' });
+            }
             function paint() {
                 [].forEach.call(document.querySelectorAll('article.sbn-row'), function (row) {
-                    if (row.querySelector('.tpf-chipline')) return;
+                    if (row.querySelector('.tpf-chipline') || row.getAttribute('data-tpf-checking')) return;
                     var bs = row.querySelectorAll('.sbn-rowmatch b');
                     if (bs.length < 2) return;
-                    var g = findGame(games, bs[0].textContent, bs[bs.length - 1].textContent);
-                    if (!g) return;
-                    var btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'tpf-chip';
-                    var proof = proofText(g);
-                    btn.innerHTML = '<span>&#128274; <b>' + g.handicappers + '</b> handicapper' + (g.handicappers === 1 ? ' outside TMR has a pending pick' : 's outside TMR have pending picks') + ' on this game' + (g.proven ? ' &middot; <b>' + g.proven + '</b> with 25+ graded picks' : '') + ' &middot; <u>See who and what they picked</u>'
-                        + (proof ? '<small class="tpf-proof">' + proof + '</small>' : '') + '</span>';
-                    btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); preview({ game: g, component: 'picks_board_game' }); });
-                    var wrap = document.createElement('div');
-                    wrap.className = 'tpf-chipline';
-                    wrap.appendChild(btn);
-                    var top = row.querySelector('.sbn-rowtop');
-                    if (top && top.parentNode === row) row.insertBefore(wrap, top.nextSibling); else row.appendChild(wrap);
-                    once('tmr_pro_impression', { component: 'picks_board_game' });
+                    var awayName = bs[0].textContent.trim(), homeName = bs[bs.length - 1].textContent.trim();
+                    if (games.length) {
+                        var g = findGame(games, awayName, homeName);
+                        if (g) attachChip(row, g, false);
+                        return;
+                    }
+                    if (!hasPublicCounts) return;
+                    row.setAttribute('data-tpf-checking', '1');
+                    matchupHash(awayName, homeName).then(function (h) {
+                        if (!h || !counts[h] || !(counts[h].handicappers > 0)) return;
+                        var m = counts[h];
+                        attachChip(row, {
+                            away: awayName, home: homeName,
+                            handicappers: m.handicappers, picks: m.pending_picks || m.handicappers,
+                            has_consensus: !!m.has_consensus
+                        }, true);
+                    });
                 });
             }
             paint();
@@ -563,14 +635,37 @@
             if (creative === 'slate_v1') card.querySelector('h2').textContent = 'Research every game on the slate';
             card.hidden = false;
             connect(card.querySelector('a'), 'postrun', card);
-            /* SIM_POSTRUN_PROOF_20261215: enrich guest/free post-run card with public Watchdog
-               summary proof + live trial copy + optional consensus email capture (respects PAYWALL_20261024). */
-            getJSON('/pro/pending-board/summary').then(function (sm) {
+            /* SIM_POSTRUN_PROOF_20261215 + PRO_PUBLIC_ACTIVITY_20261223: enrich guest/free post-run
+               card with zero-leak matchup-specific Watchdog count (via SHA-256 hash) when available,
+               otherwise live board + consensus counts, plus live trial copy and email capture. */
+            Promise.all([getJSON('/pro/pending-board/summary').catch(function () { return null; }), publicActivity()]).then(function (r) {
+                var sm = r[0] || {}, act = r[1] || null;
                 var lp = document.getElementById('cvSimLiveProof');
-                if (lp && sm && sm.picks > 0 && sm.handicappers > 0) {
-                    lp.textContent = 'Watchdog live right now: ' + Number(sm.picks).toLocaleString('en-US') + ' pending picks from ' + Number(sm.handicappers).toLocaleString('en-US') + ' tracked handicappers outside TMR.';
-                    lp.hidden = false;
+                if (!lp) return;
+                var awayName = optText(cfg.away), homeName = optText(cfg.home);
+                var counts = (act && act.matchup_counts) || {};
+                function showSummary() {
+                    var picks = sm.picks || (act && act.summary && act.summary.pending_picks) || 0;
+                    var cappers = sm.handicappers || (act && act.summary && act.summary.handicappers) || 0;
+                    var cons = sm.consensus_games || (act && act.summary && act.summary.consensus_games) || 0;
+                    if (picks > 0 && cappers > 0) {
+                        lp.textContent = 'Watchdog live right now: ' + Number(picks).toLocaleString('en-US') + ' pending picks from '
+                            + Number(cappers).toLocaleString('en-US') + ' tracked handicappers outside TMR'
+                            + (cons > 0 ? ' (' + Number(cons).toLocaleString('en-US') + ' consensus games forming).' : '.');
+                        lp.hidden = false;
+                    }
                 }
+                if (awayName && homeName && Object.keys(counts).length) {
+                    matchupHash(awayName, homeName).then(function (h) {
+                        var m = h && counts[h];
+                        if (m && m.handicappers > 0) {
+                            lp.textContent = '\ud83d\udd12 Watchdog live on ' + awayName + ' at ' + homeName + ': '
+                                + m.handicappers + ' tracked handicapper' + (m.handicappers === 1 ? ' outside TMR has a pending pick' : 's outside TMR have pending picks')
+                                + (m.has_consensus ? ' (consensus forming)' : '') + ' — sides and graded records unlock in TMR Pro.';
+                            lp.hidden = false;
+                        } else { showSummary(); }
+                    }).catch(showSummary);
+                } else { showSummary(); }
             }).catch(function () { });
             getJSON('/premium/checkout-status').then(function (st) {
                 var pn = document.getElementById('cvSimPriceNote');
@@ -686,27 +781,57 @@
         var hero = document.querySelector('section.hero');
         if (!hero || document.getElementById('tpfLive')) return;
         injectStyle();
-        Promise.all([getJSON('/pro/pending-board/summary'), proGames().catch(function () { return { games: [] }; })]).then(function (r) {
-            var sm = r[0] || {}, games = (r[1].games || []).slice(0, 4), net = sm.network || {}, dir = net.directory || {};
+        Promise.all([
+            getJSON('/pro/pending-board/summary'),
+            proGames().catch(function () { return { games: [] }; }),
+            publicActivity()
+        ]).then(function (r) {
+            var sm = r[0] || {}, games = (r[1].games || []).slice(0, 4), act = r[2] || null;
+            var net = sm.network || {}, dir = net.directory || {};
+            var actSm = (act && act.summary) || {};
+            var byLeague = (act && Array.isArray(act.by_league) ? act.by_league : []).slice(0, 5);
+            var spots = (act && Array.isArray(act.preview_spots) ? act.preview_spots : []).slice(0, 3);
             var nums = [];
             if (dir.accounts) nums.push([Number(dir.accounts).toLocaleString('en-US'), 'accounts monitored']);
-            if (dir.with_record) nums.push([Number(dir.with_record).toLocaleString('en-US'), 'handicappers outside TMR with graded records']);
-            nums.push([String(sm.picks || 0), 'pending picks right now']);
-            if (sm.posted_last_24h != null) nums.push([String(sm.posted_last_24h), 'of them posted in the last 24 hours']);
+            if (dir.with_record) nums.push([Number(dir.with_record).toLocaleString('en-US'), 'handicappers with graded records']);
+            nums.push([Number(sm.picks || actSm.pending_picks || 0).toLocaleString('en-US'), 'pending picks right now']);
+            var consCount = sm.consensus_games || actSm.consensus_games || 0;
+            if (consCount > 0) nums.push([Number(consCount).toLocaleString('en-US'), 'consensus games forming now']);
+            else if (sm.posted_last_24h != null) nums.push([Number(sm.posted_last_24h).toLocaleString('en-US'), 'posted in the last 24 hours']);
+            var leagueBar = byLeague.length
+                ? '<div class="tpf-leagues" aria-label="Active leagues on Watchdog">' + byLeague.map(function (l) {
+                    return '<span class="tpf-lgpill"><b>' + esc(l.league) + '</b> ' + n0(l.pending_picks) + ' picks &middot; ' + n0(l.handicappers) + ' cappers</span>';
+                }).join('') + '</div>'
+                : '';
+            var previewHtml = '';
+            if (games.length) {
+                previewHtml = '<div class="tpf-games">' + games.map(function (g, i) {
+                    return '<button type="button" class="tpf-game" data-i="' + i + '"><span><b>' + esc(g.away) + ' at ' + esc(g.home) + '</b><br><span class="tpf-muted">' + esc(g.league) + ' &middot; ' + esc(kick(g.start)) + '</span></span>'
+                        + '<span class="tpf-pill">&#128274; ' + g.handicappers + ' handicapper' + (g.handicappers === 1 ? '' : 's') + ' outside TMR</span></button>';
+                }).join('') + '</div>';
+            } else if (spots.length) {
+                previewHtml = '<div class="tpf-spots">' + spots.map(function (s) {
+                    var ratio = s.unanimous
+                        ? (s.aligned_cappers + ' aligned (unanimous)')
+                        : (s.aligned_cappers + ' aligned vs ' + s.opposing_cappers + ' opposing');
+                    return '<a class="tpf-spotcard" data-tpf-cta="home_live" href="' + proHref('home_live', '#watchdog-preview') + '">'
+                        + '<div class="tpf-spothead"><span class="tpf-spotlg">' + esc(s.league) + ' &middot; ' + esc(s.market) + '</span><span class="tpf-muted">' + esc(s.tip_window) + '</span></div>'
+                        + '<div><b>' + esc(ratio) + '</b>' + (s.proven_aligned > 0 ? '<br><span class="tpf-muted">' + n0(s.proven_aligned) + ' with 25+ graded picks</span>' : '') + '</div>'
+                        + '<div class="tpf-spotlock">&#128274; Matchup, side &amp; records in TMR Pro</div></a>';
+                }).join('') + '</div>';
+            }
             var wrap = document.createElement('div');
             wrap.className = 'tpf-livewrap';
             wrap.id = 'tpfLive';
             wrap.innerHTML = '<section class="tpf-live" aria-label="Handicapper Watchdog live">'
                 + '<div class="tpf-k"><span class="tpf-dot"></span>Handicapper Watchdog &middot; live</div>'
                 + '<h2>What the handicappers around the web are betting right now</h2>'
-                + '<p class="tpf-muted" style="font-size:15px;margin:0">The Watchdog monitors Covers, X, Reddit, TheRX, Sportsbook Review and Predictem around the clock, grades every pick and keeps a full record for every handicapper. Counts are live; the picks are TMR Pro.</p>'
+                + '<p class="tpf-muted" style="font-size:15px;margin:0">The Watchdog monitors Covers, X, Reddit, TheRX, Sportsbook Review and Predictem around the clock, grades every pick and keeps a full record for every handicapper. Counts are live; matchups and picks are TMR Pro.</p>'
                 + '<div class="tpf-nums">' + nums.map(function (n) { return '<div><b>' + esc(n[0]) + '</b><small>' + esc(n[1]) + '</small></div>'; }).join('') + '</div>'
+                + leagueBar
                 + (topGame(r[1].games) ? '<div id="tpfConsensus" style="margin:0 0 12px"><p style="margin:0">&#128274; Biggest consensus right now: ' + consensusText(topGame(r[1].games)) + '.</p></div>' : '')
-                + (games.length ? '<div class="tpf-games">' + games.map(function (g, i) {
-                    return '<button type="button" class="tpf-game" data-i="' + i + '"><span><b>' + esc(g.away) + ' at ' + esc(g.home) + '</b><br><span class="tpf-muted">' + esc(g.league) + ' &middot; ' + esc(kick(g.start)) + '</span></span>'
-                        + '<span class="tpf-pill">&#128274; ' + g.handicappers + ' handicapper' + (g.handicappers === 1 ? '' : 's') + ' outside TMR</span></button>';
-                }).join('') + '</div>' : '')
-                + '<div class="tpf-row"><a class="tpf-btn gold" data-tpf-cta="home_live" href="' + proHref('home_live', '#board') + '">See the full Watchdog board</a>'
+                + previewHtml
+                + '<div class="tpf-row"><a class="tpf-btn gold" data-tpf-cta="home_live" href="' + proHref('home_live', '#watchdog-preview') + '">Preview the live Watchdog desk</a>'
                 + '<a class="tpf-btn ghost" href="/around-the-web/">Browse the tracked handicappers</a></div></section>';
             hero.parentNode.insertBefore(wrap, hero.nextSibling);
             [].forEach.call(wrap.querySelectorAll('.tpf-game'), function (b) {
@@ -774,8 +899,9 @@
             var own = profileKey && profileKey.pending;
             b.innerHTML = '<span class="tpf-dot"></span>' + (own
                 ? '<span><b>' + own.pending + ' pending pick' + (own.pending === 1 ? '' : 's') + '</b> from this handicapper right now, locked until kickoff.</span><u>See the pick' + (own.pending === 1 ? '' : 's') + ' and record</u>'
-                : '<span>Watchdog live: <b>' + f.picks + ' pending picks</b> from <b>' + f.handicappers + ' handicappers outside TMR</b>.'
-                  + (f.top ? ' Biggest consensus: ' + consensusText(f.top) + '.' : '') + '</span><u>See the consensus before kickoff</u>');
+                : '<span>Watchdog live: <b>' + n0(f.picks) + ' pending picks</b> from <b>' + n0(f.handicappers) + ' handicappers outside TMR</b>'
+                  + (f.top ? '. Biggest consensus: ' + consensusText(f.top) + '.' : (f.consensusGames > 0 ? ' across <b>' + n0(f.consensusGames) + ' consensus games</b>.' : '.'))
+                  + '</span><u>Preview the Watchdog board</u>');
             b.addEventListener('click', function () {
                 if (own) preview({ key: own.key, name: profileKey.name, pending: own.pending, component: comp });
                 else if (f.top) preview({ game: f.top, component: comp });
@@ -843,6 +969,10 @@
 
     function start() {
         ensureGA();
+        document.addEventListener('click', function (e) {
+            var cta = e.target && e.target.closest && e.target.closest('[data-tpf-cta="profile_viewers"]');
+            if (cta) { setSrc('profile_viewers'); track('tmr_pro_cta_click', { component: 'profile_viewers' }); }
+        });
         if (path === '/' || path === '/index.html') mountHome();
         else if (path.indexOf('/sportsbook') === 0) {
             if (!mountBoard()) { var n = 0, t = setInterval(function () { if (mountBoard() || ++n > 40) clearInterval(t); }, 500); }

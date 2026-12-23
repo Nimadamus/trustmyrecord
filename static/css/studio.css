@@ -23,7 +23,6 @@ body[data-studio] .pm #tools .pm-tool .pmx-vis{display:block!important}
 .angle{display:grid;gap:10px;color:#dbe9fb;font:500 14px/1.4 Inter,sans-serif;background:#081326;border:1px solid #30415a;padding:16px;border-radius:12px;margin-bottom:20px}
 .angle strong{font-size:32px;color:#ffda77}.angle small{font:700 12px/1.35 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .track{height:8px;background:#243550;border-radius:8px;position:relative}.track i{display:block;width:51.5%;height:100%;background:#ffda77;border-radius:8px}.track:after{content:"";position:absolute;left:52.4%;top:-4px;height:16px;border-left:2px solid white}
-#worked-example:not(:has(#tmrProBrief:not([hidden]))){display:none}
 #worked-example .pm-ex-pulse{margin:12px 0 0}
 body[data-studio] #researchEvidence{max-width:1130px!important;padding:clamp(20px,3vw,42px)!important;background:var(--night)!important;border:1px solid var(--rule);border-radius:20px!important;font:500 15px/1.5 Inter,sans-serif;color:var(--dim)!important}
 body[data-studio] #researchEvidence h2{font:800 clamp(26px,2.3vw,36px)/1.15 Inter,sans-serif!important;letter-spacing:-.045em!important;margin:0 0 10px!important}

@@ -88,7 +88,7 @@
           '<div style="font:700 14px/1.35 Inter,sans-serif;color:#ffffff;">' + esc(headline) + '</div>' +
           '<div style="font:500 12.5px/1.45 Inter,sans-serif;color:#a9bbd6;margin-top:3px;">See unanimous 25+ proven plays, combined net units, and opposing-side splits before tipoff.</div>' +
         '</div>' +
-        '<a href="/premium/?return=%2Fpro%2Fpicks%2F#pricing" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:9px;background:#f5c542;color:#081427;font:800 13px/1 Inter,sans-serif;text-decoration:none;white-space:nowrap;">Unlock Sharp Consensus \u2192</a>' +
+        '<a href="/premium/?src=watchdog_board&return_to=%2Fpro%2Fpicks%2F#pricing" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:9px;background:#f5c542;color:#081427;font:800 13px/1 Inter,sans-serif;text-decoration:none;white-space:nowrap;">Unlock Sharp Consensus \u2192</a>' +
       '</div>';
     host.hidden = false;
     host.style.display = 'block';

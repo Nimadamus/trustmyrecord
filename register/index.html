@@ -359,6 +359,17 @@ body.is-pro-checkout-reg .content { padding: 20px 24px; }
 body.is-pro-checkout-reg #heardAboutWrap { display: none; }
 body.is-pro-checkout-reg h1 { font-size: clamp(1.45rem, 3vw, 1.85rem); margin-bottom: 6px; }
 body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
+/* CHECKOUT_UX_20261223: password visibility toggle + keep CTA above fold in Pro checkout while preserving full policy disclosure */
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 76px; }
+.pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: rgba(16, 22, 37, 0.12); color: #101625; border-radius: 10px; padding: 6px 10px; font: 800 11.5px/1 Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.pw-toggle:hover { background: rgba(16, 22, 37, 0.22); }
+.pw-match-hint { display: block; margin-top: 6px; font-size: 12px; min-height: 16px; color: var(--muted); }
+.pw-match-hint.is-ok { color: #5ee0a6; }
+.pw-match-hint.is-bad { color: #ff9c9c; }
+body.is-pro-checkout-reg #direct-register-form { display: flex; flex-direction: column; }
+body.is-pro-checkout-reg #direct-register-form .reg-integrity-note { order: 20; margin: 14px 0 0; }
+body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
 @media (max-width: 760px) {
   .shell { padding-top: 10px !important; }
   .side { order: 2; padding: 18px !important; }
@@ -402,11 +413,18 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
                 </div>
                 <div class="field">
                     <label for="passwordValue">Password</label>
-                    <input id="passwordValue" type="password" autocomplete="new-password" required>
+                    <div class="pw-wrap">
+                        <input id="passwordValue" type="password" autocomplete="new-password" required>
+                        <button type="button" class="pw-toggle" data-pw-toggle="passwordValue" aria-label="Show password">Show</button>
+                    </div>
                 </div>
                 <div class="field">
                     <label for="confirmValue">Confirm Password</label>
-                    <input id="confirmValue" type="password" autocomplete="new-password" required>
+                    <div class="pw-wrap">
+                        <input id="confirmValue" type="password" autocomplete="new-password" required>
+                        <button type="button" class="pw-toggle" data-pw-toggle="confirmValue" aria-label="Show confirm password">Show</button>
+                    </div>
+                    <small id="pwMatchHint" class="pw-match-hint" aria-live="polite"></small>
                 </div>
                 <div class="field" id="heardAboutWrap">
                     <label for="heardAboutValue">How did you hear about us? <span style="text-transform:none;letter-spacing:0;font-weight:600;opacity:.7">(optional)</span></label>
@@ -462,7 +480,7 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
 
                 <div id="message" class="message"></div>
                 <button id="submitBtn" class="submit" type="submit">CREATE ACCOUNT</button>
-                <p style="margin:12px 0 0;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.5;">By creating an account you agree to the <a href="/rules/" style="color:var(--text);font-weight:700;" target="_blank" rel="noopener">Platform Rules</a> and <a href="/terms/" style="color:var(--text);font-weight:700;" target="_blank" rel="noopener">Terms of Service</a>, including one account per person and one account per household.</p>
+                <p class="reg-terms-note" style="margin:12px 0 0;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.5;">By creating an account you agree to the <a href="/rules/" style="color:var(--text);font-weight:700;" target="_blank" rel="noopener">Platform Rules</a> and <a href="/terms/" style="color:var(--text);font-weight:700;" target="_blank" rel="noopener">Terms of Service</a>, including one account per person and one account per household.</p>
             </form>
             <script>
                 // Build favorite-sport chips
@@ -567,7 +585,8 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
                     var r = sp.get('return');
                     var safeRet = (r && /^\/(?!\/)/.test(r) && r.indexOf('://') === -1 && !/[\\\x00-\x1f]/.test(r)) ? r : '';
                     if (safeRet) {
-                        var loginHref = '/login/?next=' + encodeURIComponent(safeRet.split('#')[0]);
+                        var planCarry = sp.get('plan') || '';
+                        var loginHref = '/login/?next=' + encodeURIComponent(safeRet.split('#')[0]) + (/^(monthly|annual|yearly)$/.test(planCarry) ? '&plan=' + encodeURIComponent(planCarry) : '');
                         document.getElementById('registerToLogin').setAttribute('href', loginHref);
                         var topLogin = document.getElementById('proRegLoginTop');
                         if (topLogin) topLogin.setAttribute('href', loginHref);
@@ -818,6 +837,28 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
                 setTimeout(drawAssigned, 800);
             }());
 
+            /* CHECKOUT_UX_20261223: accessible password visibility toggles & live match check */
+            document.querySelectorAll('[data-pw-toggle]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var inp = document.getElementById(btn.getAttribute('data-pw-toggle'));
+                    if (!inp) return;
+                    var show = inp.type === 'password';
+                    inp.type = show ? 'text' : 'password';
+                    btn.textContent = show ? 'Hide' : 'Show';
+                    btn.setAttribute('aria-label', (show ? 'Hide ' : 'Show ') + (inp.id === 'confirmValue' ? 'confirm password' : 'password'));
+                });
+            });
+            (function wireMatchHint() {
+                var pw = document.getElementById('passwordValue'), cf = document.getElementById('confirmValue'), h = document.getElementById('pwMatchHint');
+                if (!pw || !cf || !h) return;
+                function sync() {
+                    if (!cf.value) { h.textContent = ''; h.className = 'pw-match-hint'; return; }
+                    if (pw.value === cf.value) { h.textContent = 'Passwords match.'; h.className = 'pw-match-hint is-ok'; }
+                    else { h.textContent = 'Passwords do not match yet.'; h.className = 'pw-match-hint is-bad'; }
+                }
+                pw.addEventListener('input', sync); cf.addEventListener('input', sync);
+            })();
+
             document.getElementById('direct-register-form').addEventListener('submit', async function(event) {
                 event.preventDefault();
                 const username = String(document.getElementById('usernameValue').value || '').trim();
@@ -825,6 +866,8 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
                 const password = document.getElementById('passwordValue').value || '';
                 const confirm = document.getElementById('confirmValue').value || '';
                 const submitBtn = document.getElementById('submitBtn');
+                const defaultSubmitText = submitBtn.getAttribute('data-default-label') || submitBtn.textContent || 'CREATE ACCOUNT';
+                submitBtn.setAttribute('data-default-label', defaultSubmitText);
 
                 /* USERNAME_FIX_20261101: 30 days to 11/01, 91 signups were rejected by server
                    validation (42 people, 27 of whom never got an account). 48 had typed their
@@ -1044,11 +1087,10 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
                         ? "Couldn't reach the server. Check your connection and try again."
                         : (error && error.message) || 'Registration failed.';
                     setMessage(friendlyMessage, 'error');
-                    document.getElementById('passwordValue').value = '';
-                    document.getElementById('confirmValue').value = '';
+                    /* Preserve password fields on username/email/network errors so buyers do not retype twice. */
                 } finally {
                     submitBtn.disabled = false;
-                    submitBtn.textContent = 'CREATE ACCOUNT';
+                    submitBtn.textContent = defaultSubmitText;
                     // SIGNUP_HARDENING_20260823: a Turnstile token is single
                     // use. Without this reset, a user who corrects a typo and
                     // resubmits would send a spent token and be refused for a
