@@ -230004,7 +230004,7 @@
   },
   "home": "MIN",
   "last": {
-   "at": "2026-12-23T18:20:05Z",
+   "at": "2026-12-23T21:20:03Z",
    "book": "Draft Kings",
    "ml": {
     "away": 164,
@@ -230021,12 +230021,36 @@
     }
    },
    "total": {
-    "over": 105,
+    "over": 110,
     "point": 6.5,
-    "under": -125
+    "under": -130
    }
   },
-  "moves": [],
+  "moves": [
+   {
+    "at": "2026-12-23T21:20:03Z",
+    "book": "Draft Kings",
+    "ml": {
+     "away": 164,
+     "home": -198
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -155
+     },
+     "home": {
+      "point": -1.5,
+      "price": 130
+     }
+    },
+    "total": {
+     "over": 110,
+     "point": 6.5,
+     "under": -130
+    }
+   }
+  ],
   "season": 20262027,
   "start": "2026-12-27T00:00:00Z"
  },
