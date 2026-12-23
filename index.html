@@ -2226,7 +2226,17 @@ body.tmr-ds .ticker .tkcontest .tkc-msg #tkWdMsg{font-size:var(--wd-s);font-weig
 (function(){
   var slot = document.getElementById('tmrNavReserve');
   if (!slot) return;
-  function drop(){ if (slot && slot.parentNode) { slot.parentNode.removeChild(slot); slot = null; } }
+  function drop(){
+    var menu = document.querySelector('.ds-nav .ds-mainnav');
+    if (menu && !menu.querySelector('a[href="/root-zoo/"]')) {
+      var zoo = document.createElement('a');
+      zoo.href = '/root-zoo/';
+      zoo.className = 'ds-navitem ds-navitem--link';
+      zoo.textContent = 'Root Zoo';
+      menu.insertBefore(zoo, menu.firstChild);
+    }
+    if (slot && slot.parentNode) { slot.parentNode.removeChild(slot); slot = null; }
+  }
   if (document.querySelector('.ds-nav')) return drop();
   if ('MutationObserver' in window) {
     var mo = new MutationObserver(function(){
