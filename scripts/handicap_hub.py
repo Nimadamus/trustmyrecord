@@ -79,6 +79,11 @@ HUB_JS = (
     "var a=parseFloat(p.getAttribute('data-'+k))||0,c=parseFloat(q.getAttribute('data-'+k))||0;"
     "return c-a});"
     "arr.forEach(function(el){slate.appendChild(el)})})});"
+    # MODEL_AGE_20261222: a projection is only shown while it is current. If the
+    # refresh ever stops, the card keeps its facts and drops the projection.
+    "var bt=slate&&Date.parse(slate.getAttribute('data-built'));"
+    "if(bt&&now-bt>129600000){Array.prototype.forEach.call("
+    "document.querySelectorAll('.hx-mdl'),function(m){m.hidden=true;m.style.display='none'})}"
     "apply('live');})();")
 
 
@@ -305,7 +310,7 @@ def _injuries(away, home):
     return ('                    <div class="hx-injs">%s</div>' % "".join(cells)) + "\n"
 
 
-def _model(sim, away, home, mk):
+def _model(sim, away, home, mk, sport="nfl"):
     """TrustMyRecord's own projection, on the card.
 
     HUB_MODEL_20260909. It is the single most useful number a handicapper can
@@ -317,7 +322,8 @@ def _model(sim, away, home, mk):
     if sc.get("home") is None or wp.get("home") is None:
         return ""
     a, h = sc.get("away"), sc.get("home")
-    fav, fwp = (home, wp["home"]) if h >= a else (away, wp.get("away"))
+    fav, fwp = ((home, wp["home"]) if float(wp["home"]) >= float(wp.get("away") or 0)
+                else (away, wp.get("away")))
     cells = ['<span class="hx-mdl-score"><b>%s</b> %s &middot; %s <b>%s</b></span>'
              % (esc(away.get("abbr") or away["short"]), esc(a),
                 esc(h), esc(home.get("abbr") or home["short"])),
@@ -326,7 +332,8 @@ def _model(sim, away, home, mk):
 
     # the edge, which is the whole reason to print a projection beside a price
     mkt = (mk.get("spread_by_side") or {}).get(home["name"])
-    if mkt is not None:
+    # A puck line is a fixed 1.5, so a gap to it is not a disagreement worth printing.
+    if mkt is not None and sport != "nhl":
         edge = (float(h) - float(a)) - (-float(mkt))
         if abs(edge) >= 1.0:
             side = home if edge > 0 else away
@@ -334,7 +341,7 @@ def _model(sim, away, home, mk):
                          % (esc(side.get("abbr") or side["short"]), abs(edge)))
     tot = mk.get("total_point")
     proj = p.get("projected_total")
-    if tot is not None and proj is not None and abs(float(proj) - tot) >= 2.0:
+    if tot is not None and proj is not None and abs(float(proj) - tot) >= (0.5 if sport == "nhl" else 2.0):
         cells.append('<span class="hx-mdl-edge">%s %g by %.1f</span>'
                      % ("Under" if float(proj) < tot else "Over", tot, abs(float(proj) - tot)))
     one = (p.get("margin_shape") or {}).get("one_score")
@@ -454,6 +461,10 @@ def render(bld, sport, games, built_at, hist_by_pair=None, extras=None):
 
     cards, days = [], []
     stat_note = None
+    modelled = 0
+    # SCHEDULE_SLATE_20261222: the next games from the league schedule, shown until
+    # the book posts them. They have no research page yet, so they open the simulator.
+    ahead = bool(games) and all(g.get("schedule_only") for g in games)
     for g in games:
         key = tuple(sorted([enrich.norm_name(g["away"]), enrich.norm_name(g["home"])]))
         ev = sb.get(key) or {}
@@ -501,6 +512,10 @@ def render(bld, sport, games, built_at, hist_by_pair=None, extras=None):
             for which, side in (("away", away), ("home", home)):
                 blk = ((sim_payload or {}).get("roster") or {}).get(which) or {}
                 sim_starters[side["name"]] = blk.get("expected_starters") or []
+        elif sport in ("nba", "nhl"):
+            sim_payload = enrich.simulate_teams(sport, g["away"], g["home"])
+        model = _model(sim_payload, away, home, mk, sport)
+        modelled += 1 if model else 0
 
         strip, note = _statstrip(sport, away, home, season)
         if note and not stat_note:
@@ -522,18 +537,22 @@ def render(bld, sport, games, built_at, hist_by_pair=None, extras=None):
             '                    <div class="hx-gcard-teams">\n%s'
             '                    </div>\n%s'
             '                    <div class="hx-gcard-foot">%s'
-            '<span class="hx-gcard-cta">Full research &rsaquo;</span></div>\n'
+            '<span class="hx-gcard-cta">%s &rsaquo;</span></div>\n'
             '                </a>\n' % (
                 esc(day), esc(g.get("commence") or ""),
                 esc("%.1f" % abs(float(list(spreads.values())[0]))) if spreads else "",
                 esc(str((mk.get("total") or {}).get("point") or "")),
-                esc(bld.game_url(sport, g)),
+                esc((sim_payload or {}).get("link") or "/%s-simulator/" % sport if ahead else bld.game_url(sport, g)),
                 " &middot; ".join(when),
                 _team_row(away, home, ml, spreads) + _team_row(home, away, ml, spreads),
                 _faces(sport, away, home, extras, sim_starters, season)
-                + _model(sim_payload, away, home, mk) + strip + _splits(away, home)
+                + model + strip + _splits(away, home)
                 + _injuries(away, home),
-                "".join(tags)))
+                "".join(tags), "Open the simulator" if ahead else "Full research"))
+
+    if cards and modelled < len(cards):
+        bld.hub_problem(sport, "%d of %d cards carry a TMR projection" % (modelled, len(cards)),
+                        fatal=modelled * 2 < len(cards))
 
     if cards:
         body = ""
@@ -562,10 +581,10 @@ def render(bld, sport, games, built_at, hist_by_pair=None, extras=None):
                              'aria-pressed="%s">%s</button>'
                              % (key, "true" if key == "time" else "false", lab))
             body += '            <div class="hx-toolbar">%s</div>\n' % "".join(chips)
-        body += ('            <div class="hx-slate">\n%s            </div>\n'
+        body += ('            <div class="hx-slate" data-built="%s">\n%s            </div>\n'
                  '            <p class="hx-slate-empty" id="hx-none" hidden>Nothing left on the '
                  'board for today. Pick another day above to see what is next.</p>\n'
-                 % "".join(cards))
+                 % (esc(built_at), "".join(cards)))
     else:
         body = ('            <p class="hx-slate-empty">The %s board is not posted yet. This page '
                 'fills in as soon as the sportsbook feed carries the next slate.</p>\n' % esc(label))
@@ -582,6 +601,9 @@ def render(bld, sport, games, built_at, hist_by_pair=None, extras=None):
     if games:
         cells = [(len(games), "games on the board"), (priced, "priced by the book"),
                  (tv, "on a national network"), (days_n, "days covered")]
+        if ahead:
+            cells = [(len(games), "upcoming games"), (modelled, "TMR projections"),
+                     (days_n, "days covered")]
         tiles = ('            <div class="hx-tiles">%s</div>'
                  % "".join('<div class="hx-tile"><b>%s</b><span>%s</span></div>'
                            % (esc(v), esc(l)) for v, l in cells)) + "\n"
@@ -597,14 +619,19 @@ def render(bld, sport, games, built_at, hist_by_pair=None, extras=None):
                 % (len(games), "" if len(games) == 1 else "s", priced,
                    (" from the %s" % stat_note) if stat_note else "",
                    "," if starters else " and", starters))
+        if ahead:
+            lede = ("The next %d games on the %s schedule. Every card carries both clubs' season "
+                    "rates%s and their current form, with the TMR model's projection."
+                    % (len(games), label, (" from the %s" % stat_note) if stat_note else ""))
 
     title = "%s Handicapping: Odds, Trends and Matchup Research" % label
     desc = ("Every %s game on the board with the moneyline, the spread and the total, each club's "
             "record and current form, and a full research page for every matchup." % label)
     url = bld.SITE + "/handicapping/%s/" % sport
-    items = [{"@type": "ListItem", "position": i + 1,
-              "name": "%s at %s" % (g["away"], g["home"]),
-              "url": bld.SITE + bld.game_url(sport, g)} for i, g in enumerate(games)]
+    items = [dict({"@type": "ListItem", "position": i + 1,
+                   "name": "%s at %s" % (g["away"], g["home"])},
+                  **({} if ahead else {"url": bld.SITE + bld.game_url(sport, g)}))
+             for i, g in enumerate(games)]
     ld = {"@context": "https://schema.org", "@graph": [
         bld.breadcrumb_ld([("Handicapping", "/handicapping/"), (label, None)]),
         {"@type": "ItemList", "itemListElement": items}]}

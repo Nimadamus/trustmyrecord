@@ -30,11 +30,16 @@ const withHubs = (stamp) => { const p = build('November 13, 2026 at 8:09 AM', 'F
 /* Friday 2:40 PM PT, the hubs still on Thursday 6:50 PM ET: the state found on 11/13 */
 const friPm = new Date('2026-11-13T22:40:00Z');
 const stale = F.evaluate(withHubs('Nov 12, 2026, 6:50 PM'), friPm, 24);
-ok('the 11/13 hub outage is flagged on both hubs', stale.length === 2 && stale.every((x) => /hub last rebuilt 2[0-9]\.\d h ago/.test(x.problem)), JSON.stringify(stale));
+ok('the 11/13 hub outage is flagged on every hub', stale.length === 3 && stale.every((x) => /hub last rebuilt 2[0-9]\.\d h ago/.test(x.problem)), JSON.stringify(stale));
 ok('a hub rebuilt this morning is fresh', F.evaluate(withHubs('Nov 13, 2026, 1:45 PM'), friPm, 24).length === 0);
 const overnight = build('November 14, 2026 at 1:30 AM', 'Saturday, November 14, 2026'); F.HUBS.forEach((h) => { overnight[h] = hub('Nov 13, 2026, 5:45 PM'); });
 ok('the normal overnight gap (12 h) is not an alarm', F.evaluate(overnight, new Date('2026-11-14T10:30:00Z'), 6).length === 0);
 const noStamp = withHubs('x'); noStamp['handicapping/nfl'] = '<p>hub</p>'; noStamp['handicapping/nhl'] = null;
-ok('a hub with no stamp, or one that does not answer, is a problem', F.evaluate(noStamp, friPm, 24).length === 2);
+ok('a hub with no stamp, or one that does not answer, is a problem', F.evaluate(noStamp, friPm, 24).length === 3);
 ok('callers that do not fetch the hubs are not judged on them', F.evaluate(build('November 13, 2026 at 8:09 AM', 'Friday, November 13, 2026'), fri, 6).length === 0);
+ok('the NBA hub is watched', F.HUBS.includes('handicapping/nba'));
+const cards = (n, m) => hub('Nov 13, 2026, 1:45 PM') + '<a class="hx-gcard">'.repeat(n) + '<div class="hx-mdl">'.repeat(m);
+const withCards = (n, m) => { const p = withHubs('Nov 13, 2026, 1:45 PM'); p['handicapping/nba'] = cards(n, m); return F.evaluate(p, friPm, 24); };
+ok('a hub whose games lost their projections is a problem', withCards(15, 0).length === 1 && /0 of 15/.test(withCards(15, 0)[0].problem));
+ok('a hub with its projections is fine', withCards(15, 14).length === 0 && withCards(0, 0).length === 0);
 console.log(`sim-page-freshness-test: ${n} passed`);

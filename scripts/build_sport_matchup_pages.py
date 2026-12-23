@@ -365,6 +365,59 @@ def get_json(url, attempts=3, method="GET", body=None, headers=None):
 
 # ---------------------------------------------------------------- data
 
+# HUB_BAKE_REPORT_20261222. From late November to 12/22 the engine key was dead,
+# this script skipped NFL, NBA and NHL on every run and the job stayed green. What
+# goes wrong is now written down, and the workflow fails on it after publishing.
+HUB_PROBLEMS = []
+
+
+def hub_problem(sport, what, fatal=True):
+    print("  %s  %s hub: %s" % ("PROBLEM" if fatal else "NOTE", sport.upper(), what))
+    if fatal:
+        HUB_PROBLEMS.append({"sport": sport, "problem": what})
+
+
+def write_bake_report():
+    path = os.environ.get("HUB_BAKE_REPORT")
+    if path:
+        with io.open(path, "w", encoding="utf-8") as fh:
+            json.dump(HUB_PROBLEMS, fh)
+
+
+def scheduled_slate(sport, days=10, slates=2):
+    """The next two days of games on the league schedule, for a board not posted yet."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    day0 = (now - datetime.timedelta(hours=5)).date()
+    out, slate_days = [], 0
+    for n in range(days):
+        day = (day0 + datetime.timedelta(days=n)).strftime("%Y%m%d")
+        found = []
+        for key, ev in handicap_hub.enrich._scoreboard_day(sport, day).items():
+            if not isinstance(key, str):
+                continue            # the same event again, keyed by its two clubs
+            sides = list(ev["teams"].values())
+            home = next((t for t in sides if t["home"]), None)
+            away = next((t for t in sides if not t["home"]), None)
+            try:
+                at = datetime.datetime.fromisoformat((ev["date"] or "").replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if not home or not away or at <= now:
+                continue
+            found.append({"home": home["name"], "away": away["name"],
+                          "commence": at.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                          "event_id": "espn_%s" % key, "priced": False, "comp": "",
+                          "markets": {"book": None, "h2h": {}, "spread": {}, "total": {}},
+                          "schedule_only": True, "_raw": None})
+        if found:
+            out += found
+            slate_days += 1
+            if slate_days == slates:
+                break
+    out.sort(key=lambda x: (x["commence"], x["away"]))
+    return out
+
+
 def fetch_board(sport):
     d = get_json("%s/games/board/%s?limit=80" % (API, SPORTS[sport]["board"]))
     games = []
@@ -1108,8 +1161,7 @@ def render_hub(sport, games, built_at, hist_by_pair=None, extras=None):
             return handicap_hub.render(sys.modules[__name__], sport, games, built_at,
                                        hist_by_pair, extras)
         except Exception as exc:  # noqa: BLE001 - never lose a hub to a render bug
-            print("  WARN  research hub failed for %s (%s); writing the board hub"
-                  % (sport, exc))
+            hub_problem(sport, "research hub failed (%s), plain board written" % exc)
     # NCAAF_HANDICAPPING_HUB_20260909. NCAAF is hub-first and stays hub-first:
     # no per-fixture page is minted here and none ever was. What changed is the
     # hub itself, which was a price list with a heading. ESPN carries college
@@ -1387,7 +1439,14 @@ def build(sport, built_at):
         # board") instead of a 404, and stays in the sitemap.
         print("%s: board is empty, writing the hub page only (out of season)" % sport.upper())
         hub_path = os.path.join("handicapping", sport, "index.html")
-        changed = 1 if write(hub_path, render_hub(sport, [], built_at)) else 0
+        ahead = scheduled_slate(sport) if sport in ("nba", "nhl") else []
+        if ahead:
+            print("%s: %d scheduled game(s) ahead of the board" % (sport.upper(), len(ahead)))
+            soon = (datetime.datetime.now(datetime.timezone.utc)
+                    + datetime.timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+            if ahead[0]["commence"] <= soon:
+                hub_problem(sport, "the odds board is empty with games starting within 8 hours")
+        changed = 1 if write(hub_path, render_hub(sport, ahead, built_at)) else 0
         return changed, [("/handicapping/%s/" % sport, "0.8")]
     print("%s: %d games on the board" % (sport.upper(), len(games)))
 
@@ -1464,9 +1523,12 @@ def main():
             print("WARN  %s; skipping %s (their pages carry engine history and "
                   "must not be rebuilt without it)"
                   % (why, ", ".join(sorted(b.upper() for b in blocked))))
+            for x in blocked:
+                hub_problem(x, "skipped, %s" % why)
             wanted = [x for x in wanted if SPORTS[x].get("hub_only")]
         if not wanted:
             print("nothing to build")
+            write_bake_report()
             return
     total, advertised = 0, []
     for sport in wanted:
@@ -1477,6 +1539,8 @@ def main():
         except BuildError as exc:
             # One sport failing must not take the others down with it.
             print("ERROR %s: %s" % (sport.upper(), exc))
+            hub_problem(sport, "build failed (%s)" % exc)
+    write_bake_report()
     print("total files written: %d" % total)
     # Only rewrite the block on a full run. A partial run would otherwise
     # delete the other sports' entries.

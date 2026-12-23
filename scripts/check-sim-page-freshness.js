@@ -5,7 +5,8 @@
  * the pages themselves. This reads the served pages and says which ones are behind:
  *   - season and playoff pages: the "read <date> at <time> PT" stamp is older than the limit
  *   - NBA and NHL game pages:   the "Next <LEAGUE> games: <date>" block names a day before today (PT)
- *   - NFL and NHL handicapping hubs: the "Updated <date>, <time> ET" stamp is over 16 hours old
+ *   - NFL, NBA and NHL handicapping hubs: the "Updated <date>, <time> ET" stamp is over 16 hours old,
+ *     or fewer than half of the listed games carry a TMR projection (HUB_MODEL_20261222)
  * Usage: node scripts/check-sim-page-freshness.js [--base https://trustmyrecord.com] [--max-age-h 6] [--json]
  * Exit 0 fresh, 1 stale or unreadable. It never writes anything. */
 'use strict';
@@ -47,7 +48,7 @@ function nextSlateDay(html, league) {
    and NHL hubs kept "Updated Nov 12" and Thursday's finished games. The hubs print
    "Updated Nov 13, 2026, 7:15 PM ET"; the bake runs four times a day with a 12 hour overnight
    gap, so anything older than HUB_MAX_AGE_H means runs are being missed. */
-const HUBS = ['handicapping/nfl', 'handicapping/nhl'];
+const HUBS = ['handicapping/nfl', 'handicapping/nba', 'handicapping/nhl'];
 const HUB_MAX_AGE_H = 16;
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const HUB_RE = new RegExp(`Updated (${SHORT.join('|')})[a-z]* (\\d{1,2}), (\\d{4}), (\\d{1,2}):(\\d{2}) (AM|PM) ET`);
@@ -77,6 +78,9 @@ function evaluate(pages, now, maxAgeH, hubMaxAgeH = HUB_MAX_AGE_H) {
     if (!at) { out.push({ page: p, problem: 'no "Updated <date>, <time> ET" stamp on the hub' }); continue; }
     const age = (now - at) / 36e5;
     if (age > hubMaxAgeH) out.push({ page: p, problem: `hub last rebuilt ${age.toFixed(1)} h ago (limit ${hubMaxAgeH} h)`, age_h: Number(age.toFixed(1)) });
+    const cards = (html.match(/class="hx-gcard"/g) || []).length;
+    const models = (html.match(/class="hx-mdl"/g) || []).length;
+    if (models * 2 < cards) out.push({ page: p, problem: `only ${models} of ${cards} games carry a projection` });
   }
   for (const p of STAMPED) {
     const html = pages[p];

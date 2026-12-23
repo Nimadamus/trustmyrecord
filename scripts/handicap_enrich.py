@@ -146,7 +146,10 @@ def norm_name(v):
     v = "".join(c for c in v if not unicodedata.combining(c))
     v = re.sub(r"[^a-z ]", "", v.lower())
     v = re.sub(r"\b(jr|sr|ii|iii|iv|v)\b", "", v)
-    return re.sub(r"\s+", " ", v).strip()
+    v = re.sub(r"\s+", " ", v).strip()
+    # The league feed and our simulator say "LA Clippers", the odds board says
+    # "Los Angeles Clippers". Unmatched, the club had no logo, form or projection.
+    return "los angeles clippers" if v == "la clippers" else v
 
 
 # ---------------------------------------------------------------- ESPN clubs
@@ -432,7 +435,9 @@ def team_form(sport, espn_id, season, limit=5):
     week one card still shows form instead of an empty strip."""
     league = ESPN_PATH.get(sport)
     if not league or not espn_id:
-        return [], None, None
+        # FORM_ARITY_20261222: this returned three values, so one club the league
+        # feed could not match took the whole NBA hub down to the plain board.
+        return [], None, None, {}
     for yr, prev in ((season, False), (season - 1, True)):
         d = get("%s/teams/%s/schedule?season=%d" % (SITE_API % league, espn_id, yr), ttl=21600)
         out = []
@@ -642,6 +647,45 @@ def simulate_pair(away, home, season, sims=10000, seed=None, window=None):
         d = get("%s/simulate/%s?%s" % (SIM_API, ref, q), ttl=21600)
         if d and (d.get("projection") or {}).get("score"):
             return d
+        if attempt < 2:
+            time.sleep(5)
+    return None
+
+
+_SIM_TEAMS = {}
+
+
+def simulate_teams(sport, away, home, sims=10000):
+    """TrustMyRecord's own NBA or NHL projection for a fixture, or None.
+
+    HUB_MODEL_NBA_NHL_20261222. The same public simulator the visitor runs, asked
+    by club, seeded off the fixture so a rebuild only moves when the inputs do.
+    Returned in the shape the hub card reads."""
+    if sport not in ("nba", "nhl"):
+        return None
+    base = "%s/%s/public" % (TMR_API, sport)
+    if not _SIM_TEAMS.get(sport):
+        d = get(base + "/teams", ttl=3600)
+        _SIM_TEAMS[sport] = {norm_name(t.get("name")): t
+                             for t in (d or {}).get("teams") or [] if t.get("ref")}
+    refs = _SIM_TEAMS[sport]
+    a, h = refs.get(norm_name(away)), refs.get(norm_name(home))
+    if not a or not h:
+        return None
+    link = "/%s-simulator/?away=%s&home=%s" % (sport, a.get("slug"), h.get("slug"))
+    a, h = a["ref"], h["ref"]
+    seed = int(hashlib.sha1(("%s|%s" % (away, home)).encode()).hexdigest()[:8], 16) % 1000000000
+    url = "%s/simulate?home=%s&away=%s&seed=%d&sims=%d" % (
+        base, urllib.parse.quote(h, safe=""), urllib.parse.quote(a, safe=""), seed, sims)
+    for attempt in range(3):
+        p = (get(url, ttl=3600) or {}).get("projection") or {}
+        sc, wp = p.get("projected_score") or {}, p.get("win_probability") or {}
+        if None not in (sc.get("home"), sc.get("away"), wp.get("home"), wp.get("away")):
+            fmt = "%.1f" if sport == "nba" else "%.2f"
+            return {"link": link, "projection": {
+                "score": {"away": fmt % float(sc["away"]), "home": fmt % float(sc["home"])},
+                "win_probability": {"away": wp["away"], "home": wp["home"]},
+                "projected_total": (p.get("total") or {}).get("mean")}}
         if attempt < 2:
             time.sleep(5)
     return None

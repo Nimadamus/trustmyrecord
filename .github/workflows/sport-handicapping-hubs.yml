@@ -70,6 +70,7 @@ jobs:
           # writing it to the public run archive. Must equal TMR_BAKE_KEY on the
           # API (Render). Unset = runs are archived exactly as before.
           TMR_BAKE_KEY: ${{ secrets.TMR_BAKE_KEY }}
+          HUB_BAKE_REPORT: ${{ runner.temp }}/hub-problems.json
         run: python scripts/build_sport_matchup_pages.py ${{ inputs.sports }}
 
       - name: Light appearance - put the head boot snippet back on rebaked pages
@@ -119,3 +120,17 @@ jobs:
             echo "::error::push to main failed five times; this run's bake was not published"
             exit 1
           fi
+
+      # HUB_BAKE_REPORT_20261222: last on purpose. The good sports are published
+      # above, then the run goes red if any sport was skipped, failed or fell back.
+      # The hourly freshness monitor reports the pages themselves.
+      - name: Fail if any sport was not properly refreshed
+        run: |
+          test -s "$RUNNER_TEMP/hub-problems.json" || { echo "::error::the bake left no report"; exit 1; }
+          python - "$RUNNER_TEMP/hub-problems.json" <<'PY'
+          import json, sys
+          bad = json.load(open(sys.argv[1], encoding="utf-8"))
+          for b in bad:
+              print("::error::%s hub: %s" % (b["sport"].upper(), b["problem"]))
+          sys.exit(1 if bad else 0)
+          PY
