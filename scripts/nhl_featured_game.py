@@ -33,6 +33,7 @@ import datetime as dt
 import json
 import os
 import re
+import urllib.parse
 import sys
 import unicodedata
 
@@ -159,9 +160,19 @@ def fetch_standings(src):
     return out, data.get("standingsDateTimeUtc")
 
 
+def stats_query(season_id):
+    """NHL_STATS_QUERY_20261222: the stats API answers HTTP 400 "Unsupported
+    request" to the older short form (no featured game after Dec 17). This is
+    the same form the simulator's NHL snapshot uses: aggregate flags, a JSON
+    sort, start, limit, and the season as a range, all percent encoded."""
+    sort = json.dumps([{"property": "teamId", "direction": "ASC"}], separators=(",", ":"))
+    exp = "gameTypeId=2 and seasonId<=%d and seasonId>=%d" % (season_id, season_id)
+    return ("isAggregate=false&isGame=false&sort=%s&start=0&limit=100&cayenneExp=%s"
+            % (urllib.parse.quote(sort, safe=""), urllib.parse.quote(exp, safe="")))
+
+
 def fetch_team_stats(src, season_id):
-    url = (NHL_STATS + "/team/summary?isAggregate=false&isGame=false&limit=50&start=0"
-           "&cayenneExp=gameTypeId=2%%20and%%20seasonId=%d" % season_id)
+    url = (NHL_STATS + "/team/summary?" + stats_query(season_id))
     data = src.try_get("team_stats_%d" % season_id, url, browser=True) or {}
     return data.get("data") or []
 
@@ -176,8 +187,7 @@ EXTRA_REPORTS = ("percentages", "realtime", "powerplay", "penaltykill")
 def fetch_team_reports(src, season_id):
     out = {}
     for rep in EXTRA_REPORTS:
-        url = (NHL_STATS + "/team/%s?isAggregate=false&isGame=false&limit=50&start=0"
-               "&cayenneExp=gameTypeId=2%%20and%%20seasonId=%d" % (rep, season_id))
+        url = (NHL_STATS + "/team/%s?" % rep + stats_query(season_id))
         data = src.try_get("team_%s_%d" % (rep, season_id), url, browser=True) or {}
         out[rep] = {norm(r.get("teamFullName")): r for r in data.get("data") or []}
     return out
@@ -1317,6 +1327,17 @@ def section_cache(state_game, key, value, now, max_h):
     return value
 
 
+def target_days(game_days, games, state):
+    """The next game day that can still be previewed. NEVER_SELECT_FINISHED_20261222:
+    a day with no selection whose games are all over is passed by, so a job that
+    comes back late never mints a preview of a game that has been played."""
+    for gd in game_days:
+        if gd in state["days"] or any(g.get("_date") == gd and g.get("gameScheduleState") == "OK"
+                                      and g.get("gameState") not in FINAL_STATES for g in games):
+            return [gd]
+    return []
+
+
 def run(now=None, dry=False):
     now = now or fg.now_utc()
     src = fg.Sources()
@@ -1344,8 +1365,8 @@ def run(now=None, dry=False):
     by_id = {g["id"]: g for g in games}
 
     game_days = sorted({g["_date"] for g in games if g.get("gameScheduleState") == "OK" and g["_date"] >= day.isoformat()})
-    targets = game_days[:1]
-    if targets:
+    targets = target_days(game_days, games, state)
+    if targets and targets[0] == game_days[0]:
         sel = state["days"].get(targets[0]) or {}
         gm = by_id.get(sel.get("game_id"))
         if gm and gm.get("gameState") in FINAL_STATES and len(game_days) > 1:
