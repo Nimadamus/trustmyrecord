@@ -114,7 +114,18 @@ jobs:
               # REBASE_DIRT_20261130: the commit holds everything this run publishes; drop any
               # other unstaged change first or `git pull --rebase` refuses to start.
               git reset --quiet --hard HEAD
-              git pull --rebase origin main || { git rebase --abort; echo "::error::rebase onto main conflicted; this run's bake was not published"; exit 1; }
+              # HUB_CONFLICT_20261222: the asset job re-pins these same pages after a push. When the
+              # only clash is inside generated handicapping pages, the fresh bake wins there.
+              # A clash in any other file still fails loudly.
+              if ! git pull --rebase origin main; then
+                clash="$(git diff --name-only --diff-filter=U)"
+                git rebase --abort
+                if [ -z "$clash" ] || echo "$clash" | grep -qv '^handicapping/' || ! git pull --rebase -X theirs origin main; then
+                  git rebase --abort 2>/dev/null || true
+                  echo "::error::rebase onto main conflicted; this run's bake was not published"
+                  exit 1
+                fi
+              fi
               sleep $((attempt * 5))
             done
             echo "::error::push to main failed five times; this run's bake was not published"
