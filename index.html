@@ -2228,7 +2228,7 @@ body.tmr-ds .ticker .tkcontest .tkc-msg #tkWdMsg{font-size:var(--wd-s);font-weig
   if (!slot) return;
   function drop(){
     var menu = document.querySelector('.ds-nav .ds-mainnav');
-    if (menu && !menu.querySelector('a[href="/root-zoo/"]')) {
+    if (menu && !menu.querySelector(':scope > a[href="/root-zoo/"]')) {
       var zoo = document.createElement('a');
       zoo.href = '/root-zoo/';
       zoo.className = 'ds-navitem ds-navitem--link';
