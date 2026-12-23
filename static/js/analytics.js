@@ -1020,6 +1020,27 @@
                 return originalFetch.apply(this, arguments).then(function (response) {
                     try {
                         if (response && response.ok && info.method === 'POST') {
+                            // Root Zoo uses the feed and poll routes for several different actions.
+                            // Only count successful creation endpoints as published posts.
+                            if (/^\/root-zoo\/?$/.test(window.location.pathname)) {
+                                const endpoint = new URL(info.url, window.location.origin).pathname.replace(/\/$/, '');
+                                const source = 'root_zoo';
+                                if (endpoint === '/api/feed') {
+                                    const type = body.image_id ? 'photo' : body.post_type === 'link' ? 'link' : 'post';
+                                    self.postCreated({post_type: type, source});
+                                } else if (endpoint === '/api/polls') {
+                                    self.postCreated({post_type: 'poll', source});
+                                } else if (/^\/api\/root-zoo\/drafts\/[a-f0-9-]+\/publish$/i.test(endpoint)) {
+                                    if (response.status === 201) self.postCreated({post_type: 'blog', source});
+                                } else if (/^\/api\/feed\/\d+\/like$/.test(endpoint)) {
+                                    self.postLiked({source});
+                                } else if (/^\/api\/feed\/\d+\/comment$/.test(endpoint)) {
+                                    self.commentAdded({source});
+                                } else if (/^\/api\/polls\/\d+\/vote$/.test(endpoint)) {
+                                    self.track('poll_voted', {source});
+                                }
+                                if (!/\/picks$/.test(endpoint)) return response;
+                            }
                             // Only pick creation. Follow-ups such as /picks/{id}/sim-source are not a new pick.
                             if (/\/picks\/?(?:\?|#|$)/.test(info.url)) {
                                 var pickParams = {
