@@ -3065,7 +3065,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                     const section = add('section','',body);
                     section.style.cssText = 'border-top:1px solid #45556c;padding:12px 0';
                     add('strong','#' + row.id + ' / ' + row.reason,section);
-                    add('p', row.feed_post_id ? (row.post_removed ? 'Root Zoo post removed' : 'Root Zoo post #' + row.feed_post_id + ': ' + (row.excerpt || '')) : row.subject_id ? 'Member #' + row.subject_id :
+                    add('p', row.subject_id ? 'Member #' + row.subject_id :
                         row.post_removed ? 'Reply removed' : 'Reply #' + row.post_id + ': ' + (row.excerpt || ''),section);
                     function action(label, route, reason) {
                         button(label,() => confirmAction(label + ' for case #' + row.id + '?', 'Confirm',
@@ -3075,15 +3075,8 @@ document.addEventListener('DOMContentLoaded', async function() {
                                 button('Review next report',() => queue(),body).focus();
                             }), () => queue(after)),section);
                     }
-                    if (row.feed_post_id && !row.post_removed && valid(row.feed_post_id)) {
-                        const link = document.createElement('a');
-                        link.href = '/root-zoo/?post=' + row.feed_post_id;
-                        link.textContent = 'Review full post in Root Zoo';
-                        section.appendChild(link);
-                    }
                     if (row.state === 'open') action('Escalate','escalate');
                     if (row.state === 'escalated') {
-                        if (row.feed_post_id && !row.post_removed) action('Hide post in Root Zoo','resolve','hide');
                         if (row.post_id && !row.post_removed) action('Hide reply','resolve','hide');
                         if (row.subject_id) action('Hide all current and future forum replies by member #' + row.subject_id,'resolve','hide');
                         action('Dismiss','resolve','dismiss');
