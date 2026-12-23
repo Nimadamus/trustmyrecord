@@ -490,6 +490,35 @@ function footballStatus(g, short) {
   return short ? `${clk} ${name}` : `${clk} \u2014 ${name}`;
 }
 
+/* Basketball and hockey clocks. Same text as tmr-home-live.js. */
+function courtStatus(g, short) {
+  var d = String(g.status_detail || '');
+  var nhl = g.sport === 'nhl';
+  if (/half/i.test(d)) return short ? 'Half' : 'Halftime';
+  if (/\bso\b|shootout/i.test(d)) return short ? 'SO' : 'Shootout';
+  var p = Number(g.period) || 0;
+  if (!p) { var m = /(\d+)\s*(?:st|nd|rd|th)/i.exec(d); if (m) p = Number(m[1]); }
+  if (!p) return 'Live';
+  var reg = nhl ? 3 : 4;
+  var name = p > reg ? (p > reg + 1 ? 'OT' + (p - reg) : 'OT')
+           : short ? (nhl ? TICKER_ORD_Q[p - 1] : p + 'Q')
+           : TICKER_ORD_Q[p - 1] + (nhl ? ' Period' : ' Quarter');
+  if (/^end\b/i.test(d)) return (short ? 'End ' : 'End of ') + name;
+  var clk = String(g.clock || '');
+  if (!clk || /^[0:.]+$/.test(clk)) return name;
+  return short ? clk + ' ' + name : clk + ' \u2014 ' + name;
+}
+
+function clockStatus(g, short) {
+  return isFootball(g) ? footballStatus(g, short) : courtStatus(g, short);
+}
+
+function finalWord(g) {
+  var d = String(g.status_detail || '');
+  if (/\bso\b|shootout/i.test(d)) return 'Final/SO';
+  return /\bot\b|overtime/i.test(d) ? 'Final/OT' : 'Final';
+}
+
 /* TWO WORDINGS, ONE MARKUP - see the long note in tmr-home-live.js. The edge
    has no viewport to read, so the choice cannot be made here; both are baked
    and CSS shows one. Baseball chips stay a bare text node. */
@@ -502,8 +531,8 @@ function statusChip(g, noScore) {
      the chip must not repeat them. Lockstep with tmr-home-live.js. */
   const score = (!noScore && typeof g.away_score === 'number' && typeof g.home_score === 'number')
     ? ` ${g.away_score}-${g.home_score}` : '';
-  const fb = isFootball(g);
-  const fin = (fb && /\bot\b|overtime/i.test(String(g.status_detail || ''))) ? 'Final/OT' : 'Final';
+  const timed = isFootball(g) || g.sport === 'nba' || g.sport === 'nhl';
+  const fin = timed ? finalWord(g) : 'Final';
   const say = (live) => (s === 'live' ? live + score
     : s === 'final' ? fin + score
     : s === 'postponed' ? 'PPD'
@@ -511,10 +540,10 @@ function statusChip(g, noScore) {
     : s === 'suspended' ? 'Susp'
     : s === 'delayed' ? 'Delayed'
     : (g.start_time_pt || ''));
-  const text = say(fb ? footballStatus(g, false) : (g.inning || 'Live'));
+  const text = say(timed ? clockStatus(g, false) : (g.inning || 'Live'));
   let body = esc(text);
-  if (fb) {
-    const brief = say(footballStatus(g, true));
+  if (timed) {
+    const brief = say(clockStatus(g, true));
     if (brief !== text) {
       body = `<span class="sf">${esc(text)}</span><span class="sa">${esc(brief)}</span>`;
     }
@@ -544,8 +573,8 @@ function nameSpan(logo, rank, name, abbr) {
    two shows up as a flicker the moment the client re-renders. See the long note
    on the client side for why the college card is shaped this way. */
 /* NFL joined the scorebug on 2026-09-14, same as the client. */
-const SCOREBUG_SPORTS = { cfb: 1, nfl: 1 };
-const SPORT_LABEL = { cfb: 'CFB', nfl: 'NFL', nba: 'NBA', nhl: 'NHL' };
+const SCOREBUG_SPORTS = { cfb: 1, nfl: 1, nba: 1, nhl: 1 };
+const SPORT_LABEL = { mlb: 'MLB', cfb: 'CFB', nfl: 'NFL', nba: 'NBA', nhl: 'NHL' };
 
 function bugRow(logo, rank, name, abbr, score, win, ball) {
   const full = rankedName(rank, name);
@@ -588,11 +617,81 @@ function scorebugCard(g, key) {
 function pitcherLine(g) {
   if (g.status === 'final') return '';
   if (!g.away_pitcher || !g.home_pitcher) return '';
-  const short = (n) => {
-    const p = String(n).trim().split(/\s+/);
-    return p.length < 2 ? n : `${p[0].charAt(0)}. ${p.slice(1).join(' ')}`;
-  };
-  return `<span class="gm-sp">${esc(short(g.away_pitcher))} vs ${esc(short(g.home_pitcher))}</span>`;
+  return '<span class="gm-sp">' + esc(shortPitcher(g.away_pitcher)) + ' vs ' + esc(shortPitcher(g.home_pitcher)) + '</span>';
+}
+
+function shortPitcher(n) {
+  var p = String(n).trim().split(/\s+/);
+  return p.length < 2 ? n : p[0].charAt(0) + '. ' + p.slice(1).join(' ');
+}
+
+/* THE UPCOMING CARD: date, start time and one sportsbook's current lines.
+   Same functions as tmr-home-live.js, where the long note lives. */
+function gameDate(g, opts) {
+  var t = Date.parse(g.start_time_utc || '');
+  if (!isFinite(t)) return '';
+  opts.timeZone = 'America/Los_Angeles';
+  return new Date(t).toLocaleDateString('en-US', opts);
+}
+
+function whenChip(g) {
+  var time = g.start_time_tbd ? 'TBD'
+    : (/\d{1,2}:\d{2}\s*[AP]M/i.exec(String(g.start_time_pt || '')) || [''])[0];
+  var join = function (d) { return d && time ? d + ' \u00b7 ' + time : d || time; };
+  var full = join(gameDate(g, { weekday: 'short', month: 'short', day: 'numeric' }));
+  var brief = join(gameDate(g, { month: 'short', day: 'numeric' }));
+  return '<span class="st">' + (brief === full ? esc(full)
+    : '<span class="sf">' + esc(full) + '</span><span class="sa">' + esc(brief) + '</span>') + '</span>';
+}
+
+function dateLine(g) {
+  if (String(g.status || 'scheduled') !== 'scheduled') return '';
+  var d = gameDate(g, { weekday: 'long', month: 'long', day: 'numeric' });
+  return d ? '<span class="gm-sp">' + esc(d) + '</span>' : '';
+}
+
+function signed(n) { return n > 0 ? '+' + n : String(n); }
+
+function lineCells(o, side) {
+  return (o.spread ? '<span class="gl-c">' + esc(o.spread[side] === 0 ? 'PK' : signed(o.spread[side])) + '</span>' : '') +
+    (o.ml ? '<span class="gl-c gl-ml">' + esc(signed(o.ml[side])) + '</span>' : '') +
+    (o.total ? '<span class="gl-c">' + (side ? 'U ' : 'O ') + esc(String(o.total)) + '</span>' : '');
+}
+
+/* The phone gives the name what three price columns leave, about 100px. A
+   long ranked school does not fit that, so past 13 characters the phone reads
+   its own abbreviation instead of an ellipsis; every wider screen keeps the
+   full name. */
+function lineRow(logo, rank, name, abbr, pitcher, o, side) {
+  var full = rankedName(rank, name);
+  var brief = abbr && full.length > 13 ? rankedName(rank, abbr) : full;
+  return '<span class="gb-r">' + logoImg(logo) +
+    (brief === full ? '<span class="gb-tn">' + esc(full)
+      : '<span class="gb-tn gb-long"><span class="sf">' + esc(full) + '</span><span class="sa">' + esc(brief) + '</span>') + '</span>' +
+    (pitcher ? '<span class="gl-p">' + esc(shortPitcher(pitcher)) + '</span>' : '') +
+    '<span class="gl-x"></span>' + lineCells(o, side) + '</span>';
+}
+
+function hasLines(g) {
+  var o = g.odds;
+  return String(g.status || 'scheduled') === 'scheduled' && !!o && !!(o.ml || o.spread || o.total);
+}
+
+function linesCard(g, key) {
+  var o = g.odds;
+  var head = function (on, word) { return on ? '<span class="gl-c">' + word + '</span>' : ''; };
+  return '<a class="gm gm--' + key + ' gm--bug gm--line" data-sport="' + key + '"' +
+    (g.game_pk == null ? '' : ' data-game-pk="' + esc(String(g.game_pk)) + '"') +
+    ' href="' + esc(g.href || '/sportsbook/') + '">' +
+    '<span class="gb-hd"' + (o.book ? ' title="Odds: ' + esc(o.book) + '"' : '') + '>' +
+      '<span class="gb-lbl">' + esc(SPORT_LABEL[key] || String(key).toUpperCase()) + '</span>' +
+      whenChip(g) + (g.game_label ? '<em class="gm-dh">' + esc(g.game_label) + '</em>' : '') +
+      '<span class="gl-x"></span>' +
+      head(o.spread, 'Spread') + head(o.ml, 'ML') + head(o.total, 'Total') + '</span>' +
+    lineRow(g.away_logo, g.away_rank, g.away, g.away_abbr, g.away_pitcher, o, 0) +
+    lineRow(g.home_logo, g.home_rank, g.home, g.home_abbr, g.home_pitcher, o, 1) +
+    insightStrip(g) +
+    '</a>';
 }
 
 /* The rotating intel strip - the byte-for-byte port of insightStrip() in
@@ -667,6 +766,7 @@ function tickerHtml(games) {
 }
 
 function mlbCardHtml(g) {
+  if (hasLines(g)) return linesCard(g, 'mlb');
   {
     const dh = g.game_label ? `<em class="gm-dh">${esc(g.game_label)}</em>` : '';
     const off = g.status === 'postponed' || g.status === 'cancelled';
@@ -678,7 +778,7 @@ function mlbCardHtml(g) {
         `<span class="t">${logoImg(g.home_logo)}${esc(g.home)}</span>` +
         statusChip(g) + dh +
       '</span>' +
-      pitcherLine(g) +
+      (pitcherLine(g) || dateLine(g)) +
       /* The form rows and the standalone trend row are gone from the card; the
          backend folds both into insights[] (Nima, 2026-08-21). */
       insightStrip(g);
@@ -697,8 +797,9 @@ function espnTickerHtml(games, key) {
 }
 
 function espnCardHtml(g, key) {
-  /* An upcoming game draws the one-line card on every row; the scorebug is for
-     a game with a score to show. Same rule as the client's espnCardHtml. */
+  if (hasLines(g)) return linesCard(g, key);
+  /* An upcoming game with no prices draws the one-line card on every row; the
+     scorebug is for a game with a score to show. Same rule as the client's espnCardHtml. */
   return (SCOREBUG_SPORTS[key] && g.status !== 'scheduled' ? scorebugCard(g, key) : (
     `<a class="gm gm--${key}" data-sport="${key}"` +
     ` href="${esc(g.href || '/sportsbook/')}">` +
@@ -707,6 +808,7 @@ function espnCardHtml(g, key) {
       nameSpan(g.home_logo, g.home_rank, g.home, g.home_abbr) +
       statusChip(g) +
     '</span>' +
+    dateLine(g) +
     insightStrip(g) +
     '</a>'
   ));

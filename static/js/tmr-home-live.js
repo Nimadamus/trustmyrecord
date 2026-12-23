@@ -23,7 +23,7 @@
      always lands on the current deployment. localStorage auth is untouched;
      sessionStorage keeps this from ever looping. 'dev' (unstamped source)
      never triggers. */
-  var BUILD = '874437a169b4';
+  var BUILD = '28e409419cb9';
   var docBuild = document.documentElement.getAttribute('data-tmr-build') || '';
   if (BUILD !== 'dev' && docBuild !== BUILD) {
     try {
@@ -282,6 +282,39 @@
     return short ? clk + ' ' + name : clk + ' \u2014 ' + name;
   }
 
+  /* BASKETBALL AND HOCKEY (2026-12-22). The API has always sent their period
+     and clock; the chip threw both away and said "Live". Same two wordings as
+     football. The NBA clock drops to tenths inside a minute ("18.6"), and a
+     zero clock is no clock. */
+  function courtStatus(g, short) {
+    var d = String(g.status_detail || '');
+    var nhl = g.sport === 'nhl';
+    if (/half/i.test(d)) return short ? 'Half' : 'Halftime';
+    if (/\bso\b|shootout/i.test(d)) return short ? 'SO' : 'Shootout';
+    var p = Number(g.period) || 0;
+    if (!p) { var m = /(\d+)\s*(?:st|nd|rd|th)/i.exec(d); if (m) p = Number(m[1]); }
+    if (!p) return 'Live';
+    var reg = nhl ? 3 : 4;
+    var name = p > reg ? (p > reg + 1 ? 'OT' + (p - reg) : 'OT')
+             : short ? (nhl ? TICKER_ORD_Q[p - 1] : p + 'Q')
+             : TICKER_ORD_Q[p - 1] + (nhl ? ' Period' : ' Quarter');
+    if (/^end\b/i.test(d)) return (short ? 'End ' : 'End of ') + name;
+    var clk = String(g.clock || '');
+    if (!clk || /^[0:.]+$/.test(clk)) return name;
+    return short ? clk + ' ' + name : clk + ' \u2014 ' + name;
+  }
+
+  /* Every sport that plays on a clock. Baseball keeps its innings. */
+  function clockStatus(g, short) {
+    return isFootball(g) ? footballStatus(g, short) : courtStatus(g, short);
+  }
+
+  function finalWord(g) {
+    var d = String(g.status_detail || '');
+    if (/\bso\b|shootout/i.test(d)) return 'Final/SO';
+    return /\bot\b|overtime/i.test(d) ? 'Final/OT' : 'Final';
+  }
+
   /* TWO WORDINGS, ONE MARKUP. "8:42 - 2ND QUARTER 14-10" is more than twice the
      width of "TOP 5TH 2-1", and at 390px the lane is 291px wide with a card
      pinned to it and nowrap: the chip was being cut off its own right-hand end
@@ -302,8 +335,8 @@
     }
     var score = (!noScore && typeof g.away_score === 'number' && typeof g.home_score === 'number')
       ? ' ' + g.away_score + '-' + g.home_score : '';
-    var fb = isFootball(g);
-    var fin = (fb && /\bot\b|overtime/i.test(String(g.status_detail || ''))) ? 'Final/OT' : 'Final';
+    var timed = isFootball(g) || g.sport === 'nba' || g.sport === 'nhl';
+    var fin = timed ? finalWord(g) : 'Final';
     var say = function (live) {
       return s === 'live' ? live + score
            : s === 'final' ? fin + score
@@ -313,10 +346,10 @@
            : s === 'delayed' ? 'Delayed'
            : (g.start_time_pt || '');
     };
-    var text = say(fb ? footballStatus(g, false) : (g.inning || 'Live'));
+    var text = say(timed ? clockStatus(g, false) : (g.inning || 'Live'));
     var body = esc(text);
-    if (fb) {
-      var brief = say(footballStatus(g, true));
+    if (timed) {
+      var brief = say(clockStatus(g, true));
       if (brief !== text) {
         body = '<span class="sf">' + esc(text) + '</span><span class="sa">' + esc(brief) + '</span>';
       }
@@ -374,9 +407,9 @@
      The client and workers/home-ssr/worker.mjs bake the SAME markup. They are
      in lockstep by hand; a change here is a change there or the first client
      render flickers. */
-  var SCOREBUG_SPORTS = { cfb: 1, nfl: 1 };
+  var SCOREBUG_SPORTS = { cfb: 1, nfl: 1, nba: 1, nhl: 1 };
 
-  var SPORT_LABEL = { cfb: 'CFB', nfl: 'NFL', nba: 'NBA', nhl: 'NHL' };
+  var SPORT_LABEL = { mlb: 'MLB', cfb: 'CFB', nfl: 'NFL', nba: 'NBA', nhl: 'NHL' };
 
   /* One club: logo, name, score. The score cell is rendered even when there is
      no score to put in it, so an upcoming game, a game in progress and a final
@@ -428,14 +461,95 @@
      and only while they are still probable. Once the game is FINAL the strip
      carries the real decisions (WP/LP/SV), so a probables line under it would
      be the one stale thing on a finished card. */
+  function shortPitcher(n) {
+    var p = String(n).trim().split(/\s+/);
+    return p.length < 2 ? n : p[0].charAt(0) + '. ' + p.slice(1).join(' ');
+  }
+
   function pitcherLine(g) {
     if (g.status === 'final') return '';
     if (!g.away_pitcher || !g.home_pitcher) return '';
-    var short = function (n) {
-      var p = String(n).trim().split(/\s+/);
-      return p.length < 2 ? n : p[0].charAt(0) + '. ' + p.slice(1).join(' ');
-    };
-    return '<span class="gm-sp">' + esc(short(g.away_pitcher)) + ' vs ' + esc(short(g.home_pitcher)) + '</span>';
+    return '<span class="gm-sp">' + esc(shortPitcher(g.away_pitcher)) + ' vs ' + esc(shortPitcher(g.home_pitcher)) + '</span>';
+  }
+
+  /* --------------------------------------------------- THE UPCOMING CARD
+
+     Nima, 2026-12-22: the card showed "HOU PHI THU 5:15 PM" and nothing else.
+     An upcoming game now draws the board: its calendar date and start time,
+     then one row per club with that club's spread, moneyline and total. It is
+     the scorebug's shape and size, with three price columns in place of the
+     score column, so nothing on the page moves when the game starts and the
+     prices give way to a score.
+
+     The prices are the API's game.odds: one named sportsbook's current lines,
+     sent only for a game that has not started. A market the book is not
+     dealing drops its whole column; a game with no prices at all keeps the
+     one-line card, which gains the date. Nothing is ever filled in. */
+  function gameDate(g, opts) {
+    var t = Date.parse(g.start_time_utc || '');
+    if (!isFinite(t)) return '';
+    opts.timeZone = 'America/Los_Angeles';
+    return new Date(t).toLocaleDateString('en-US', opts);
+  }
+
+  function whenChip(g) {
+    var time = g.start_time_tbd ? 'TBD'
+      : (/\d{1,2}:\d{2}\s*[AP]M/i.exec(String(g.start_time_pt || '')) || [''])[0];
+    var join = function (d) { return d && time ? d + ' \u00b7 ' + time : d || time; };
+    var full = join(gameDate(g, { weekday: 'short', month: 'short', day: 'numeric' }));
+    var brief = join(gameDate(g, { month: 'short', day: 'numeric' }));
+    return '<span class="st">' + (brief === full ? esc(full)
+      : '<span class="sf">' + esc(full) + '</span><span class="sa">' + esc(brief) + '</span>') + '</span>';
+  }
+
+  function dateLine(g) {
+    if (String(g.status || 'scheduled') !== 'scheduled') return '';
+    var d = gameDate(g, { weekday: 'long', month: 'long', day: 'numeric' });
+    return d ? '<span class="gm-sp">' + esc(d) + '</span>' : '';
+  }
+
+  function signed(n) { return n > 0 ? '+' + n : String(n); }
+
+  function lineCells(o, side) {
+    return (o.spread ? '<span class="gl-c">' + esc(o.spread[side] === 0 ? 'PK' : signed(o.spread[side])) + '</span>' : '') +
+      (o.ml ? '<span class="gl-c gl-ml">' + esc(signed(o.ml[side])) + '</span>' : '') +
+      (o.total ? '<span class="gl-c">' + (side ? 'U ' : 'O ') + esc(String(o.total)) + '</span>' : '');
+  }
+
+  /* The phone gives the name what three price columns leave, about 100px. A
+     long ranked school does not fit that, so past 13 characters the phone reads
+     its own abbreviation instead of an ellipsis; every wider screen keeps the
+     full name. */
+  function lineRow(logo, rank, name, abbr, pitcher, o, side) {
+    var full = rankedName(rank, name);
+    var brief = abbr && full.length > 13 ? rankedName(rank, abbr) : full;
+    return '<span class="gb-r">' + logoImg(logo) +
+      (brief === full ? '<span class="gb-tn">' + esc(full)
+        : '<span class="gb-tn gb-long"><span class="sf">' + esc(full) + '</span><span class="sa">' + esc(brief) + '</span>') + '</span>' +
+      (pitcher ? '<span class="gl-p">' + esc(shortPitcher(pitcher)) + '</span>' : '') +
+      '<span class="gl-x"></span>' + lineCells(o, side) + '</span>';
+  }
+
+  function hasLines(g) {
+    var o = g.odds;
+    return String(g.status || 'scheduled') === 'scheduled' && !!o && !!(o.ml || o.spread || o.total);
+  }
+
+  function linesCard(g, key) {
+    var o = g.odds;
+    var head = function (on, word) { return on ? '<span class="gl-c">' + word + '</span>' : ''; };
+    return '<a class="gm gm--' + key + ' gm--bug gm--line" data-sport="' + key + '"' +
+      (g.game_pk == null ? '' : ' data-game-pk="' + esc(String(g.game_pk)) + '"') +
+      ' href="' + esc(g.href || '/sportsbook/') + '">' +
+      '<span class="gb-hd"' + (o.book ? ' title="Odds: ' + esc(o.book) + '"' : '') + '>' +
+        '<span class="gb-lbl">' + esc(SPORT_LABEL[key] || String(key).toUpperCase()) + '</span>' +
+        whenChip(g) + (g.game_label ? '<em class="gm-dh">' + esc(g.game_label) + '</em>' : '') +
+        '<span class="gl-x"></span>' +
+        head(o.spread, 'Spread') + head(o.ml, 'ML') + head(o.total, 'Total') + '</span>' +
+      lineRow(g.away_logo, g.away_rank, g.away, g.away_abbr, g.away_pitcher, o, 0) +
+      lineRow(g.home_logo, g.home_rank, g.home, g.home_abbr, g.home_pitcher, o, 1) +
+      insightStrip(g) +
+      '</a>';
   }
 
   /* ---------------------------------------------------------- INTEL STRIP
@@ -753,6 +867,7 @@
      single entry point. Do not reintroduce a second promotional bar. */
 
   function mlbCardHtml(g) {
+    if (hasLines(g)) return linesCard(g, 'mlb');
     var dh = g.game_label ? '<em class="gm-dh">' + esc(g.game_label) + '</em>' : '';
     var off = g.status === 'postponed' || g.status === 'cancelled';
     /* game_pk is MLB's own per-game key, so both halves of a doubleheader stay
@@ -765,7 +880,7 @@
         '<span class="t">' + logoImg(g.home_logo) + esc(g.home) + '</span>' +
         statusChip(g) + dh +
       '</span>' +
-      pitcherLine(g) +
+      (pitcherLine(g) || dateLine(g)) +
       /* The club form lines and the standalone trend row are GONE from the
          card. Nothing was lost: the backend folds both into insights[], where
          they compete with the player, pitching and standings facts for the
@@ -777,13 +892,18 @@
   /* The ESPN rows (Nima, 2026-08-14 for the NFL row). No data-game-pk: the MLB
      preview treatment can never attach to them.
 
-     AN UPCOMING GAME IS NOT A SCOREBUG (Nima, 2026-09-14: the Syracuse at Pitt
+     AN UPCOMING GAME WITH CURRENT PRICES draws linesCard(): the same shape
+     with the prices in the columns, on every sport alike, so no card stands
+     out from its neighbours (2026-12-22).
+
+     WITH NO PRICES AN UPCOMING GAME IS NOT A SCOREBUG (Nima, 2026-09-14: the Syracuse at Pitt
      card "looks totally different ... doesn't look like the others"). With no
      score the scorebug is two empty score columns under a header, beside
      one-line MLB and NFL cards. A game that has not kicked off draws the same
      one-line card as every other upcoming game; the scorebug is for a game
      with a score to show. */
   function espnCardHtml(g, key) {
+    if (hasLines(g)) return linesCard(g, key);
     if (SCOREBUG_SPORTS[key] && g.status !== 'scheduled') return scorebugCard(g, key);
     return '<a class="gm gm--' + key + '" data-sport="' + key + '"' +
       ' href="' + esc(g.href || '/sportsbook/') + '">' +
@@ -792,6 +912,7 @@
         nameSpan(g.home_logo, g.home_rank, g.home, g.home_abbr) +
         statusChip(g) +
       '</span>' +
+      dateLine(g) +
       /* The recap. Without this the backend was sending insights for every
          finished football game and the card threw them away, which is the
          whole reason the postgame work existed. */
@@ -1925,7 +2046,10 @@
            (see renderTicker). The chip of an upcoming game carries no is-*
            state class, which is how either mismatch is recognised. */
         if (lane.querySelector('.gm--' + sp + ':not(.gm--bug) .st[class*="is-"]')) return false;
-        if (lane.querySelector('.gm--' + sp + '.gm--bug .st:not([class*="is-"])')) return false;
+        if (lane.querySelector('.gm--' + sp + '.gm--bug:not(.gm--line) .st:not([class*="is-"])')) return false;
+        /* An upcoming one-line card carries its date (2026-12-22); one that
+           does not was baked by the build before. */
+        if (lane.querySelector('.gm--' + sp + ':not(.gm--bug) .gm-top:not(:has(~ .gm-sp))')) return false;
       }
       return true;
     };

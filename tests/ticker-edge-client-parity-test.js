@@ -70,7 +70,7 @@ const client = new Function(
   ['INSIGHT_ROTATE_MS', 'POSTGAME_DWELL_MIN_MS', 'POSTGAME_DWELL_STEP_MS', 'POSTGAME_DWELL_STEPS']
     .map((n) => `var ${n} = ${constOf(n)};`).join('')
   + ESC
-  + grab('postgameDwell') + grab('insightStrip') + grab('pitcherLine')
+  + grab('postgameDwell') + grab('insightStrip') + grab('shortPitcher') + grab('pitcherLine')
   + ';return {insightStrip:insightStrip,pitcherLine:pitcherLine,postgameDwell:postgameDwell};'
 )();
 
@@ -79,7 +79,7 @@ const client = new Function(
    the biggest of the three: a header, two club rows and a status chip that
    deliberately drops the score. Lifted the same way, so this can only pass if
    the shipped client function agrees with the shipped worker byte for byte. */
-const SCOREBUG_FNS = ['logoImg', 'isFootball', 'footballStatus', 'statusChip',
+const SCOREBUG_FNS = ['logoImg', 'isFootball', 'footballStatus', 'courtStatus', 'clockStatus', 'finalWord', 'statusChip',
   'rankedName', 'bugRow', 'postgameDwell', 'insightStrip', 'scorebugCard'];
 
 function clientArray(name) {
@@ -254,7 +254,8 @@ if (String(Object.keys(edgeBug.SCOREBUG_SPORTS).sort())
    is rendered through both implementations over a mixed slate and diffed, and
    the order itself is held to the priority rule. */
 {
-  const LANE_FNS = ['logoImg', 'isFootball', 'footballStatus', 'statusChip', 'rankedName', 'nameSpan',
+  const LANE_FNS = ['logoImg', 'isFootball', 'footballStatus', 'courtStatus', 'clockStatus', 'finalWord', 'statusChip',
+    'shortPitcher', 'gameDate', 'whenChip', 'dateLine', 'signed', 'lineCells', 'lineRow', 'hasLines', 'linesCard', 'rankedName', 'nameSpan',
     'bugRow', 'postgameDwell', 'insightStrip', 'pitcherLine', 'scorebugCard',
     'mlbCardHtml', 'espnCardHtml', 'tickerTier', 'tickerStartMs', 'tickerCmp', 'tickerOrder'];
   const clientLane = new Function(
@@ -268,7 +269,7 @@ if (String(Object.keys(edgeBug.SCOREBUG_SPORTS).sort())
     + LANE_FNS.map(grab).join('')
     + ';return {tickerOrder:tickerOrder,mlbCardHtml:mlbCardHtml,espnCardHtml:espnCardHtml};'
   )();
-  const edgeLane = new Function(`${wsrc.slice(0, cut)};return {slateTickerHtml, tickerOrder};`)();
+  const edgeLane = new Function(`${wsrc.slice(0, cut)};return {slateTickerHtml, tickerOrder, mlbCardHtml, espnCardHtml};`)();
 
   const nflLive = { sport: 'nfl', id: 'espn:401872931', espn_event_id: '401872931', away: 'DEN', home: 'KC',
     away_team_name: 'Denver Broncos', home_team_name: 'Kansas City Chiefs',
@@ -379,6 +380,59 @@ if (String(Object.keys(edgeBug.SCOREBUG_SPORTS).sort())
     failures.push('possession marker is not on the home row only');
   }
   if (/gb-pos/.test(clientLane.espnCardHtml(nflFinal, 'nfl'))) failures.push('a final NFL game draws a possession marker');
+  /* THE SCOREBOARD CARD (2026-12-22). Prices only on a game that has not
+     started, a calendar date on every upcoming card, and the period and clock
+     on every live one. Each card is rendered by both files and diffed. */
+  {
+    const both = (g, key, name) => {
+      compared += 1;
+      const c = key === 'mlb' ? clientLane.mlbCardHtml(g) : clientLane.espnCardHtml(g, key);
+      const e = key === 'mlb' ? edgeLane.mlbCardHtml(g) : edgeLane.espnCardHtml(g, key);
+      if (c !== e) failures.push(`${name}: edge and client differ\n    edge  : ${e}\n    client: ${c}`);
+      return c;
+    };
+    const text = (h) => h.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+    const need = (h, re, name) => { if (!re.test(text(h))) failures.push(`${name}: ${re} not in "${text(h)}"`); };
+    const odds = { book: 'DraftKings', ml: [-360, 282], spread: [-7, 7], total: 36.5 };
+    const next = { away: 'HOU', home: 'PHI', status: 'scheduled', start_time_utc: '2026-12-25T01:15:00Z',
+      start_time_pt: 'Thu 5:15 PM', href: '/handicapping/nfl/', odds };
+    ['nfl', 'cfb', 'nba', 'nhl', 'mlb'].forEach((key) => {
+      const g = Object.assign({ sport: key }, next);
+      const h = both(g, key, `${key} upcoming with odds`);
+      if (!/gm--line/.test(h)) failures.push(`${key} upcoming with odds is not a line card`);
+      [/Dec 24/, /5:15 PM/, /-7 /, /\+7 /, /-360/, /\+282/, /O 36\.5/, /U 36\.5/].forEach((re) => need(h, re, `${key} upcoming with odds`));
+      if (h.indexOf('href="/handicapping/nfl/"') < 0) failures.push(`${key} line card lost its link`);
+      const bare = both(Object.assign({}, g, { odds: null }), key, `${key} upcoming without odds`);
+      if (/gm--line/.test(bare)) failures.push(`${key} draws empty price columns`);
+      need(bare, /December 24/, `${key} upcoming without odds`);
+      const states = [{ status: 'live', status_detail: 'Live', period: 2, clock: '5:00' },
+        { status: 'final', status_detail: 'Final', period: 4 }];
+      states.forEach((st) => {
+        const started = both(Object.assign({}, g, { away_score: 1, home_score: 2 }, st), key, `${key} ${st.status}`);
+        if (/gm--line|-360|36\.5/.test(started)) failures.push(`${key} shows pregame prices on a ${st.status} game`);
+      });
+    });
+/* A phone reads the abbreviation of a long ranked school instead of an
+       ellipsis; a short name never carries a second wording. */
+    const long = both({ sport: 'cfb', status: 'scheduled', away: 'Navy', away_abbr: 'NAVY', home: 'San Diego State', home_abbr: 'SDSU', home_rank: 24,
+      start_time_pt: 'Thu 5:15 PM', odds: { book: 'DraftKings', ml: [120, -140], spread: [3, -3], total: 50 } }, 'cfb', 'long ranked school');
+    need(long, /#24 San Diego State #24 SDSU -3/, 'long ranked school');
+    need(long, /Total Navy \+3/, 'long ranked school');
+        const part = (o) => both(Object.assign({ sport: 'nhl' }, next, { odds: Object.assign({ book: 'FanDuel', ml: null, spread: null, total: null }, o) }), 'nhl', 'partial odds');
+    need(part({ ml: [105, -125] }), /\+105/, 'moneyline only');
+    if (/undefined|NaN|null/.test(part({ ml: [105, -125] }) + part({ total: 6.5 }))) failures.push('a missing market prints junk');
+    need(part({ spread: [0, 0] }), /PK/, 'pick em spread');
+    const live = (key, o) => both(Object.assign({ sport: key }, next, { status: 'live', away_score: 90, home_score: 88 }, o), key, `${key} live`);
+    need(live('nba', { period: 3, clock: '18.6', status_detail: '18.6 - 3rd' }), /18\.6.*3rd Quarter/i, 'nba third quarter');
+    need(live('nba', { period: 5, clock: '2:10', status_detail: '2:10 - OT' }), /2:10.*OT/i, 'nba overtime');
+    need(live('nba', { period: 2, clock: '0.0', status_detail: 'Halftime' }), /Half/i, 'nba halftime');
+    need(live('nhl', { period: 2, clock: '7:31', status_detail: '7:31 - 2nd' }), /7:31.*2nd/i, 'nhl second period');
+    need(live('nhl', { period: 2, clock: '0:00', status_detail: 'End of 2nd' }), /End/i, 'nhl intermission');
+    need(live('nhl', { period: 5, clock: '0:00', status_detail: 'Shootout' }), /Shootout|SO/i, 'nhl shootout');
+    const fin = (d, p) => both(Object.assign({ sport: 'nhl' }, next, { status: 'final', away_score: 3, home_score: 4, status_detail: d, period: p }), 'nhl', d);
+    need(fin('Final/OT', 4), /Final\/OT/i, 'nhl overtime final');
+    need(fin('Final/SO', 5), /Final\/SO/i, 'nhl shootout final');
+  }
   /* A BREAKING MOMENT carries its time and an empty age chip, in both files,
      and an ordinary line carries neither. */
   if (!/<span class="gm-in-l is-on"[^>]*data-brk="2026-09-15T02:38:58.000Z"[^>]*><i class="ts" aria-hidden="true"><\/i><em class="gm-ago"><\/em><b>Kenneth Walker III: /.test(liveHtml)) {
