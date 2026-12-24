@@ -124,9 +124,25 @@ jobs:
             return 1
           }
 
+          # HUB_DISPATCH_20261224: GitHub never fired the hubs' own cron after 23:27 UTC 12/23
+          # (hand started 16:36 UTC 12/24) and the NFL/NBA/NHL hubs went 17 hours stale. This loop is
+          # already awake, so it starts the hub job whenever none has started in 4 hours.
+          # The hubs' cron stays as the fallback. Never fails the NHL refresh.
+          keep_hubs_fresh() {
+            local last age
+            last=$(gh run list --workflow sport-handicapping-hubs.yml --limit 1 --json createdAt --jq '.[0].createdAt // empty') || last=""
+            [ -n "$last" ] && last=$(date -d "$last" +%s 2>/dev/null) || { echo "::warning::could not read the last hub run"; return 0; }
+            age=$(( $(date +%s) - last ))
+            echo "last hub refresh started $(( age / 60 )) minutes ago"
+            [ $age -lt 14400 ] && return 0
+            gh workflow run sport-handicapping-hubs.yml --ref main || echo "::warning::could not start the hub refresh"
+            return 0
+          }
+
           while :; do
             echo "=== refresh at $(TZ=America/Los_Angeles date '+%Y-%m-%d %I:%M %p PT')"
             if refresh; then recovered; else FAILED=1; alert "see the log for this refresh"; fi
+            keep_hubs_fresh
             # Sleep to the next :20 or :50, and stop when the next one would
             # land past this run's budget.
             NOW=$(date +%s); M=$(( 10#$(date -u +%M) )); S=$(( 10#$(date -u +%S) ))
