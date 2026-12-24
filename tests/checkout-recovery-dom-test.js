@@ -108,7 +108,8 @@ const cases = {
     p.d.getElementById('pmAbandonResume').click(); await wait(20); ok(p.upgrades().length === 0, 'no plan: never guesses');
     p.d.getElementById('pmAbandonDismiss').click(); ok(p.box() === '', 'dismiss closes it'); done(p, 'no plan');
     p = await open({ search: '?purchase=canceled', session: { tmr_pro_plan: 'ultimate' } });
-    p.d.getElementById('pmAbandonResume').click(); ok(p.nav[0] === '/ultimate/?buy=1' && !p.upgrades().length, 'Ultimate resumes Ultimate', p.nav); done(p, 'ultimate');
+    ok(p.d.getElementById('pmAbandonResume').textContent === 'See plans', 'old Ultimate checkout: See plans');
+    p.d.getElementById('pmAbandonResume').click(); await wait(20); ok(!p.nav.length && !p.upgrades().length, 'old Ultimate checkout is never reopened', p.nav); done(p, 'ultimate');
   },
   async 'cancel return: already a member, signed out, API down'() {
     let p = await open({ search: '?purchase=canceled', me: PAID, session: { tmr_pro_plan: 'annual' } });

@@ -1207,6 +1207,20 @@ html body.pro-board-page main section#board.pro-section{padding-top:4px!importan
 .wdv-lgs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:16px 0 0;padding:0;list-style:none}
 .wdv-lgs li{display:inline-flex;align-items:center;gap:7px;font:700 15px/1 var(--wv-display);letter-spacing:.06em;text-transform:uppercase;color:#d6e2f3}
 .wdv-lgs i{width:8px;height:8px;border-radius:50%;background:var(--c,#2fe0ff)}
+.wdv-spot{box-sizing:border-box;width:min(420px,100%);margin:18px 0 0;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,210,97,.5);background:rgba(6,15,31,.92);display:grid;gap:6px;justify-items:center}
+.wdv-spot[hidden]{display:none}
+html body.pro-board-page main .wdv-spot :is(p,b,span,em,strong){margin:0;color:#dbe8fb!important;-webkit-text-fill-color:currentColor;font:600 15px/1.35 Inter,system-ui,sans-serif}
+html body.pro-board-page main .wdv-spot b{font:800 24px/1.1 var(--wv-display);text-transform:uppercase;color:#fff!important}
+html body.pro-board-page main .wdv-spot strong{font-weight:800;color:#34d399!important}
+html body.pro-board-page main .wdv-spot em{font-style:normal;color:#ffd261!important}
+.wdv-price{margin:16px 0 0}
+html body.pro-board-page main .wdv-price{color:#c3d1e6!important;-webkit-text-fill-color:#c3d1e6;font:600 16px/1 Inter,system-ui,sans-serif}
+html body.pro-board-page main .wdv-price b{color:#fff!important;-webkit-text-fill-color:#fff;font:800 38px/1 var(--wv-display)}
+.wdv-price + .wdv-cta{margin-top:14px}
+@media(max-width:740px){.wdv-stage .wdv-eye{display:none}html body.pro-board-page main .wdv-stage .wx-lock{font-size:23px!important;margin:0!important}.wdv-stage .wdv-spot{margin-top:14px}}
+.wdv-pts{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:9px;text-align:left}
+html body.pro-board-page main .wdv-pts li{position:relative;padding-left:26px;font:600 16px/1.35 Inter,system-ui,sans-serif;color:#e5effa!important;-webkit-text-fill-color:#e5effa}
+.wdv-pts li::before{content:"";position:absolute;left:3px;top:.3em;width:12px;height:6px;border-left:3px solid #34d399;border-bottom:3px solid #34d399;transform:rotate(-45deg)}
 .wdv-cta{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:min(360px,100%);min-height:54px;margin:24px 0 0;padding:0 24px;border-radius:12px;background:var(--wv-grad);color:#041226!important;font:800 21px/1 var(--wv-display);letter-spacing:.06em;text-transform:uppercase;text-decoration:none!important;box-shadow:0 10px 30px rgba(31,143,255,.38);transition:transform .15s,box-shadow .15s}
 .wdv-cta:hover{transform:translateY(-1px);box-shadow:0 14px 36px rgba(31,143,255,.5)}
 .wdv-note{margin:12px 0 0;font:600 14px/1.3 Inter,system-ui,sans-serif;color:var(--wv-mut)!important}
@@ -1477,14 +1491,14 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                         <li><b>Model Builder:</b> track 15 betting models instead of 2</li>
                     </ul>
                     <div class="pxh-actions">
-                        <a class="pro-cta" id="proHeroCta" href="#pricing">Get TMR Pro</a>
+                        <a class="pro-cta" id="proHeroCta" href="#pricing">Upgrade to TMR Pro</a>
                         <a class="pxh-ghost" href="#board">See today's board <span aria-hidden="true">&rarr;</span></a>
                     </div>
-                    <p class="pro-hero-price"><b>$49.99 a month</b> or <b>$500 a year</b> <span class="pro-save">Save $99.88</span></p>
+                    <p class="pro-hero-price"><b>$49.99 a month.</b> Cancel anytime.</p>
                 </div>
                 <aside class="pxh-panel" id="pxhPanel" aria-label="Handicapper Watchdog live numbers">
                     <div class="pxh-panel-k"><span class="pxh-dot" aria-hidden="true"></span>Handicapper Watchdog &middot; live</div>
-                    <div class="pxh-stat pxh-stat-big"><strong data-pxh="accounts">&nbsp;</strong><span>handicapper accounts discovered</span></div>
+                    <div class="pxh-stat pxh-stat-big"><strong data-pxh="accounts">&nbsp;</strong><span>monitored handicappers</span></div>
                     <div class="pxh-stat-row">
                         <div class="pxh-stat"><strong data-pxh="graded_picks">&nbsp;</strong><span>picks graded</span></div>
                         <div class="pxh-stat"><strong data-pxh="pending_picks">&nbsp;</strong><span>pending picks right now</span></div>
@@ -1739,7 +1753,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                                     <li>Sort and filter by record, streak, ROI, league and source</li>
                                 </ul>
                                 <div class="px-actions">
-                                    <a class="pro-cta" href="#pricing">Get TMR Pro</a>
+                                    <a class="pro-cta" href="#pricing">Upgrade to TMR Pro</a>
                                     <a class="px-link" href="#board">See today's pending board</a>
                                 </div>
                                 <p class="px-small">Not every handicapper posts every day. The board shows the pending picks that have been posted and collected so far.</p>
@@ -1753,7 +1767,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                         <div class="px-kicker"><span class="px-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>Unlimited simulators</div>
                         <h3>Every simulator, no daily limit</h3>
                         <p>
-                            Free members get one free run a day on each simulator. TMR Pro removes the
+                            Free members get three free runs a day on each simulator. TMR Pro removes the
                             daily limit on every MLB, NFL, NBA and NHL game, season and
                             playoff simulator.
                         </p>
@@ -1940,30 +1954,16 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                     <li>15 Model Builder models (2 on a free account)</li>
                 </ul>
 
-                <div class="pro-prices">
-                    <div class="pro-price">
-                        <div class="pro-price-flag pxp-flag-plain">Flexible</div>
-                        <h3>Monthly</h3>
-                        <div class="pro-amount">$49.99<small>/month</small></div>
-                        <p class="pro-price-detail">
-                            Billed monthly. Cancel any time.
-                        </p>
-                        <button type="button" class="pro-buy" disabled aria-disabled="true"
-                                data-pro-buy="monthly">Choose monthly</button>
-                        <p class="pro-buy-note" id="proMonthlyNote">&nbsp;</p>
-                    </div>
-
+                <div class="pro-prices" style="grid-template-columns:minmax(0,520px);justify-content:center">
                     <div class="pro-price pxp-best">
-                        <div class="pro-price-flag">Best value &middot; save $99.88</div>
-                        <h3>Annual</h3>
-                        <div class="pro-amount">$500<small>/year</small></div>
-                        <p class="pro-price-detail">
-                            Works out to <em>$41.67 a month</em>. Against $49.99 a month for a
-                            year, that is <em>$99.88</em> less, about <em>17%</em>.
-                        </p>
+                        <h3>TMR Pro</h3>
+                        <div class="pro-amount">$49.99<small>/month</small></div>
+                        <p class="pro-price-detail">Cancel anytime.</p>
                         <button type="button" class="pro-buy" disabled aria-disabled="true"
-                                data-pro-buy="annual">Choose annual</button>
-                        <p class="pro-buy-note">&nbsp;</p>
+                                data-pro-buy="monthly">Upgrade to TMR Pro</button>
+                        <button type="button" disabled aria-disabled="true" data-pro-buy="annual"
+                                style="appearance:none;background:none;border:0;min-height:44px;width:100%;color:inherit;font:inherit;text-decoration:underline;cursor:pointer">Or pay $500 for the year</button>
+                        <p class="pro-buy-note" id="proMonthlyNote">&nbsp;</p>
                     </div>
                 </div>
                 <p class="pro-signin-note" id="proSigninNote" hidden>
@@ -2082,8 +2082,8 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                         <p>
                             Payments run through Stripe. You enter your card on Stripe's secure
                             checkout, not on TrustMyRecord, and Stripe's billing page is where you
-                            update your card, see invoices or cancel. Monthly is $49.99 a month;
-                            annual is $500 a year.
+                            update your card, see invoices or cancel. TMR Pro is $49.99 a month,
+                            or $500 if you pay for the year.
                         </p>
                     </details>
                     <details>
@@ -2107,7 +2107,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                     <details>
                         <summary>When can I subscribe?</summary>
                         <p id="proWhenAnswer">
-                            Now. Pick monthly or annual above. Checkout is handled by Stripe, and you can
+                            Now. Use the Upgrade button above. Checkout is handled by Stripe, and you can
                             cancel any time with Manage subscription on this page.
                         </p>
                     </details>
@@ -2183,7 +2183,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
         var renewNote = document.getElementById('proRenewNote');
         var whenAnswer = document.getElementById('proWhenAnswer');
 
-        var LABEL = { monthly: 'Choose monthly', annual: 'Choose annual' };
+        var LABEL = { monthly: 'Upgrade to TMR Pro', annual: 'Or pay $500 for the year' };
         var welcomeEl = document.getElementById('proWelcome');
         var PRICE = { monthly: 49.99, annual: 500 };
         /* TMR_PRO_ANALYTICS_20260928: funnel events to GA4 (G-V5MCVXS2HE). */
@@ -2211,6 +2211,8 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
         }
         function banner(msg, kind) {
+            var cardErr = document.getElementById('wdvErr');   /* the hero banner is hidden on this page for visitors */
+            if (cardErr) { cardErr.textContent = kind === 'warn' ? msg : ''; cardErr.hidden = !(msg && kind === 'warn'); }
             if (!bannerEl) return;
             if (!msg) { bannerEl.hidden = true; return; }
             bannerEl.textContent = msg;
@@ -2243,7 +2245,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             var open = mode === 'buy' || mode === 'signin' || mode === 'subscribed';
             if (renewNote) renewNote.hidden = !open;
             if (whenAnswer && open) {
-                whenAnswer.textContent = 'Now. Pick a plan above. Checkout is handled by Stripe, and you can cancel any time from Cancel subscription on this page.';
+                whenAnswer.textContent = 'Now. Use the Upgrade button above. Checkout is handled by Stripe, and you can cancel any time from Cancel subscription on this page.';
             }
         }
         function paintStatus(chip, text, isPro, canManage) {
@@ -2298,7 +2300,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             mode = me && me.checkout_open ? 'buy' : 'closed';
             try { localStorage.removeItem('tmr_pro_member_hint'); } catch (eh) { }
             paintStatus('Free account', mode === 'buy'
-                ? 'You are on the free plan, and everything free stays free. Pick a plan below to add TMR Pro.'
+                ? 'You are on the free plan, and everything free stays free. Upgrade below to add TMR Pro.'
                 : 'You are on the free plan, and everything free stays free. Subscriptions are not open yet.',
                 false, !!(me && me.can_manage_billing));
             foundingFull = !!(me && me.founding && me.founding.seats_left === 0);
@@ -2405,12 +2407,47 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             var isMember = typeof member !== 'undefined' && member;
             boardEl.innerHTML = '<div class="wdv-stage"><span class="wdv-eye"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>TMR Pro members only</span>'
                 + (n ? '<div class="wx-lock">Unlock the pregame board</div>' : '<div class="wdv-big"><span>Picks land here as they post</span></div>')
-                + '<p class="wdv-sub">' + sub + '</p>'
-                + (lgs ? '<ul class="wdv-lgs">' + lgs + '</ul>' : '')
+                + (isMember ? '<p class="wdv-sub">' + sub + '</p>' : '')
+                + (isMember ? '' : '<div id="wdvSpot" class="wdv-spot" hidden></div>')
+                + (isMember && lgs ? '<ul class="wdv-lgs">' + lgs + '</ul>' : '')
+                + (isMember ? '' : '<p class="wdv-price"><b>$49.99</b> a month</p>')
                 + (isMember ? '<a class="wdv-cta" href="/pro/picks/">Open Member Picks</a>'
-                    : '<a class="wdv-cta" href="/premium/?src=watchdog_board#pricing" onclick="try{window.proPulse(\'click\',\'watchdog_board\',\'pro\');sessionStorage.setItem(\'tmr_pro_entry\',\'watchdog_board\')}catch(e){}">Get TMR Pro</a><p class="wdv-note">$49.99/mo. Cancel any time.</p>')
+                    : '<a class="wdv-cta" id="wdvBuy" href="/premium/?src=watchdog_board#pricing">Upgrade to TMR Pro</a><p class="wdv-note" id="wdvErr" role="alert" hidden></p><p class="wdv-note">Cancel anytime. Secure checkout by Stripe.</p>')
+                + (isMember ? '' : '<ul class="wdv-pts"><li>Unlimited Independent Simulators</li><li><span data-monitored>' + fmt(teaser.watched || 5449) + '</span> monitored handicappers</li><li>Every pending pick beside its graded record</li></ul>')
                 + (signedOut ? '<p class="wdv-note">Already a member? <a href="/login/?next=' + encodeURIComponent(location.pathname) + '">Log in</a></p>' : '')
                 + '</div>';
+            var buy = document.getElementById('wdvBuy');
+            if (buy) buy.addEventListener('click', function (ev) {
+                window.proPulse('click', 'watchdog_board', 'pro');
+                try { sessionStorage.setItem('tmr_pro_entry', 'watchdog_board'); } catch (e) { }
+                if (mode !== 'buy' && mode !== 'signin') return;   /* account not read yet: the link opens /premium/ */
+                ev.preventDefault();
+                if (!busy) startCheckout('monthly');
+            });
+            if (!isMember) liveSpot();
+        }
+        /* PRO_ONE_OFFER_20261224: one real pending consensus spot, already redacted by the server
+           (sport, market and counts only), and the live monitored count. */
+        function liveSpot() {
+            function paint() {
+                var box = document.getElementById('wdvSpot'), x = teaser.spot;
+                if (box && x) {
+                    box.innerHTML = '<p>On the Pro board right now</p><b>' + esc(x.league) + ' ' + esc(x.market || '') + '</b>'
+                        + '<span><strong>' + Number(x.aligned_cappers) + '</strong> handicappers agree, <strong>' + Number(x.opposing_cappers) + '</strong> on the other side</span>'
+                        + '<em>&#128274; Matchup, side and price locked</em>';
+                    box.hidden = false;
+                }
+                var w = document.querySelector('.wdv-pts [data-monitored]');
+                if (w && teaser.watched) w.textContent = Number(teaser.watched).toLocaleString('en-US');
+            }
+            paint();
+            if (teaser.asked) return;
+            teaser.asked = 1;
+            [['activity', function (d) { var l = d.preview_spots || []; if (l[0] && l[0].league && Number(l[0].aligned_cappers) > 0) teaser.spot = l[0]; }],
+             ['stats', function (d) { teaser.watched = d.accounts_monitored; }]].forEach(function (q) {
+                fetch(API + '/pro/watchdog/' + q[0]).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                    .then(function (d) { q[1](d); paint(); }).catch(function () { });
+            });
         }
         function sinceStrip(d) {
             var since = d && d.since;
@@ -3489,6 +3526,8 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             ga('pro_checkout_click', { plan: kind, value: PRICE[kind], currency: 'USD' });
             var btn = document.querySelector('[data-pro-buy="' + kind + '"]');
             if (btn) { btn.classList.add('is-busy'); btn.textContent = 'Opening checkout'; }
+            var cardBtn = document.getElementById('wdvBuy');
+            if (cardBtn) { cardBtn.textContent = 'Opening secure checkout'; cardBtn.setAttribute('aria-busy', 'true'); }
             banner('');
             S.authFetch(API + '/premium/upgrade', {
                 method: 'POST',
@@ -3511,6 +3550,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 if (!e || !e.shown) banner('We could not reach checkout. Nothing was charged. Check your internet connection and try again.', 'warn');
                 busy = false;
                 if (btn) btn.classList.remove('is-busy');
+                if (cardBtn) { cardBtn.textContent = 'Upgrade to TMR Pro'; cardBtn.removeAttribute('aria-busy'); }
                 paintButtons();
                 loadMe().then(drawAccount).catch(function () {});
             });

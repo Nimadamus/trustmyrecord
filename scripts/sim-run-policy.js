@@ -9,7 +9,7 @@
 
    The rule (Nima, ANON_FREE_RUN_20260928 + SIM_RUN_METER_20260914):
      * A signed out visitor gets ONE free simulation on the whole site.
-     * A member gets one free run per simulator per day (resets at midnight
+     * A member gets three free runs per simulator per day (resets at midnight
        Pacific). Each extra run costs 5 TMR. TMR Pro is unlimited.
      * A run only counts once its result appears (SIM_RUN_SETTLE_20261005 for
        members, ANON_RUN_SETTLE_20261030 for the anonymous run). A failed or
@@ -29,19 +29,19 @@
 
 const POLICY = Object.freeze({
   anonFreeRuns: 1,                 // per browser, across every simulator
-  memberFreeRunsPerSimPerDay: 1,   // resets at midnight Pacific
+  memberFreeRunsPerSimPerDay: 3,   // resets at midnight Pacific
   extraRunCostTmr: 5,              // must equal backend SIMULATOR_RUN_COST (unused while tmrRuns is false)
   tmrRuns: false,                  // SIM_PRO_ONLY_20261112: TMR no longer buys a run (Nima)
   proUnlimited: true
 });
 
 const BODY = 'Your first simulation on TrustMyRecord is free, with no account needed. ' +
-  'After that, a free account gives you one free run a day on every simulator. ' +
+  'After that, a free account gives you three free runs a day on every simulator. ' +
   'For more runs, TMR Pro members run every simulator without limits. ' +
   'A run only counts once its result appears, so a run that fails or never finishes costs nothing.';
 
 /* Short line for modals and small print. */
-const SHORT = 'One free run a day on every simulator, unlimited with TMR Pro';
+const SHORT = 'Three free runs a day on every simulator, unlimited with TMR Pro';
 
 /* FAQ answers: one shared body, a lead that fits each page's question. */
 function faqAnswer(lead) {
@@ -68,12 +68,12 @@ const PAGES = [
 /* Inline mentions in page prose, between <!--SIM_RUN_POLICY:inline--> and
    <!--/SIM_RUN_POLICY--> markers. */
 const INLINE = 'Picking games is always free. Your first simulation needs no account, then a free account gives you ' +
-  'one free run a day on every simulator, and TMR Pro members run without limits.';
+  'three free runs a day on every simulator, and TMR Pro members run without limits.';
 const INLINE_PAGES = ['nfl-playoff-simulator/index.html'];
 
 /* MLB_RUN_COPY_20261105: the same rule for prose about running a game, between
    <!--SIM_RUN_POLICY:run--> and <!--/SIM_RUN_POLICY--> markers. */
-const RUN_INLINE = 'Your first simulation needs no account. A free account gives you one free run a day on every simulator, ' +
+const RUN_INLINE = 'Your first simulation needs no account. A free account gives you three free runs a day on every simulator, ' +
   'and TMR Pro members run without limits.';
 const RUN_INLINE_PAGES = ['mlb-simulator/index.html', 'mlb-game-simulator/index.html', 'mlb-predictions-simulator/index.html'];
 

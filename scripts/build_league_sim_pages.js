@@ -21,8 +21,8 @@
  * Usage:  node scripts/build_league_sim_pages.js [--inputs-dir DIR] [--runs N]
  */
 'use strict';
-// TOOLS_HUB_1106: the one free run sentence shown on every metered simulator.
-const FREE_RUN_LINE = '<p class="tmr-freerun" style="margin:8px 0 0;font-size:.92rem;font-weight:600">A free account gets one run a day on each simulator, or unlimited runs with TMR Pro.</p>';
+// TOOLS_HUB_1106: the free runs sentence shown on every metered simulator.
+const FREE_RUN_LINE = '<p class="tmr-freerun" style="margin:8px 0 0;font-size:.92rem;font-weight:600">A free account gets three runs a day on each simulator, or unlimited runs with TMR Pro.</p>';
 
 const fs = require('fs');
 const SIMUX = require('./sim-ux.js');   // SIM_UX_20261030: shared UX layer on every sim page
