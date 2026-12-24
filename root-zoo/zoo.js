@@ -35,7 +35,7 @@ function resetSearch(){
  query='';team='';$('#search input').value='';
  clearTimeout(timer);$('#toast').replaceChildren();
 }
-const cleanViewer=()=>{resetSearch();viewer=null;visiting=false;document.body.classList.remove('visiting');topDays=[];proTeaser=null;myScore=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();for(const n of ['#side','#right','#compose','#stream','#dock'])$(n).replaceChildren()};
+const cleanViewer=()=>{resetSearch();viewer=null;visiting=false;document.body.classList.remove('visiting');topDays=[];proTeaser=null;myScore=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#stream','#dock'])$(n).replaceChildren()};
 const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:''));

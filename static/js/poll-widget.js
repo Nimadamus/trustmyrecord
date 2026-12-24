@@ -11,6 +11,7 @@
  * Public API:
  *   TMRPoll.optionsHTML(poll)  -> string of markup for the options block
  *   TMRPoll.normalize(poll)    -> normalized poll shape (internal, exported for reuse)
+ *   TMRPoll.closeVoters()      -> closes the "Who voted" window (call it on sign out)
  *
  * Voting is handled by a single delegated listener, so cards added later by
  * infinite scroll are interactive with no re-binding.
@@ -75,7 +76,16 @@
         // allow_vote_change defaults to true unless explicitly false.
         var allowChange = poll.allow_vote_change === false ? false : true;
 
-        return { id: id, options: options, total: total, votedOption: votedOption, closed: closed, allowChange: allowChange };
+        return { id: id, options: options, total: total, votedOption: votedOption, closed: closed, allowChange: allowChange,
+            anonymous: String(poll.description || '').indexOf('[anonymous]') !== -1 };
+    }
+
+    // "3 votes" opens who voted; no votes or an anonymous poll stays plain text.
+    function totalHTML(total, anonymous) {
+        var text = total + ' vote' + (total === 1 ? '' : 's');
+        if (!total || anonymous) return text;
+        return '<button type="button" class="tmrp-voters" data-voters aria-haspopup="dialog" title="See who voted and what they picked">' +
+            text + ' &middot; <span>View voters</span></button>';
     }
 
     function optionHTML(n, opt) {
@@ -113,10 +123,11 @@
             ' data-poll-id="' + esc(n.id) + '"' +
             ' data-closed="' + (n.closed ? 1 : 0) + '"' +
             ' data-allow-change="' + (n.allowChange ? 1 : 0) + '"' +
+            ' data-anonymous="' + (n.anonymous ? 1 : 0) + '"' +
             ' data-voted-option="' + (n.votedOption != null ? esc(n.votedOption) : '') + '">' +
             opts +
             '<div class="tmrp-foot"><span class="tmrp-total" data-total>' +
-            ((n.total === 0 && n.votedOption == null && !n.closed) ? 'Be the first to vote' : (n.total + ' vote' + (n.total === 1 ? '' : 's'))) + '</span>' +
+            ((n.total === 0 && n.votedOption == null && !n.closed) ? 'Be the first to vote' : totalHTML(n.total, n.anonymous)) + '</span>' +
             lockedNote + closedNote +
             '<span class="tmrp-error" data-error hidden></span></div>' +
             '</div>';
@@ -138,7 +149,7 @@
             if (pctEl) { pctEl.textContent = p + '%'; pctEl.hidden = false; }
         });
         var totalEl = wrap.querySelector('[data-total]');
-        if (totalEl) totalEl.textContent = total + ' vote' + (total === 1 ? '' : 's');
+        if (totalEl) totalEl.innerHTML = totalHTML(total, wrap.getAttribute('data-anonymous') === '1');
     }
 
     function cssEsc(v) { return String(v).replace(/["\\]/g, '\\$&'); }
@@ -219,8 +230,64 @@
         }
     }
 
+    // ---- who voted (GET /polls/:id/voters decides what this viewer may see) ----
+    var votersBox = null, votersAsk = 0;
+
+    function closeVoters() {
+        votersAsk++;                                                      // a late answer is dropped
+        if (votersBox) { var d = votersBox; votersBox = null; if (d.open) d.close(); d.remove(); }
+    }
+
+    function voterHTML(v) {
+        var name = v.display_name || v.username;
+        var base = (api() && api().baseUrl) || '/api';
+        var badge = v.author_persona ? '<em class="persona">Persona</em>' : (v.author_is_official_bot ? '<em>Official</em>' : '');
+        return '<li><a href="/profile/?user=' + encodeURIComponent(v.username) + '">' +
+            '<span class="tmrv-av">' + esc(String(name).charAt(0).toUpperCase()) +
+            '<img alt="" loading="lazy" src="' + esc(base) + '/users/' + encodeURIComponent(v.username) + '/avatar?s=96" onerror="this.remove()"></span>' +
+            '<span class="tmrv-name"><b>' + esc(name) + '</b>' + badge +
+            (name !== v.username ? '<small>@' + esc(v.username) + '</small>' : '') + '</span></a></li>';
+    }
+
+    function votersHTML(d) {
+        if (d.anonymous) return '<p class="tmrv-note">Votes on this poll are anonymous.</p>';
+        if (d.vote_first) return '<p class="tmrv-note">Vote first to see what everyone picked.</p>';
+        if (!d.options || !d.options.length) return '<p class="tmrv-note">' + toInt(d.total_votes) + ' vote' + (toInt(d.total_votes) === 1 ? '' : 's') + ' so far.</p>';
+        return d.options.map(function (o) {
+            var votes = toInt(o.votes), list = o.voters || [], more = votes - list.length;
+            return '<section><h3><span>' + esc(o.text) + '</span><small>' + votes + ' vote' + (votes === 1 ? '' : 's') +
+                ' &middot; ' + pct(votes, toInt(d.total_votes)) + '%</small></h3>' +
+                (list.length ? '<ul>' + list.map(voterHTML).join('') + '</ul>' : '') +
+                (more > 0 ? '<p>' + (list.length ? 'and ' + more + ' more vote' : more + ' vote') + (more === 1 ? '' : 's') + '</p>' : '') +
+                (votes ? '' : '<p>No votes yet</p>') + '</section>';
+        }).join('');
+    }
+
+    async function openVoters(wrap) {
+        closeVoters();
+        var ask = votersAsk, id = wrap.getAttribute('data-poll-id');
+        var d = document.createElement('dialog');
+        d.className = 'tmrv' + (wrap.closest('.conversation, .sitecard') ? ' light' : '');
+        d.setAttribute('aria-labelledby', 'tmrv-title');
+        d.innerHTML = '<div class="tmrv-top"><h2 id="tmrv-title">Who voted</h2><button type="button" data-close aria-label="Close">&times;</button></div>' +
+            '<div class="tmrv-body" aria-live="polite"><p class="tmrv-note">Loading...</p></div>';
+        d.addEventListener('click', function (e) {
+            if (e.target === d || (e.target.closest && e.target.closest('[data-close]'))) closeVoters();
+        });
+        d.addEventListener('close', function () { if (votersBox === d) closeVoters(); });
+        votersBox = d;
+        document.body.appendChild(d);
+        d.showModal();
+        var html;
+        try { html = votersHTML(await api().request('/polls/' + encodeURIComponent(id) + '/voters')); }
+        catch (err) { html = '<p class="tmrv-note">' + (err && err.status === 404 ? 'This poll is no longer available.' : 'Could not load the voters. Please try again.') + '</p>'; }
+        if (ask === votersAsk && votersBox === d) d.querySelector('.tmrv-body').innerHTML = html;
+    }
+
     // Single delegated handler - works for infinite-scroll / late-rendered cards.
     document.addEventListener('click', function (e) {
+        var who = e.target.closest ? e.target.closest('[data-voters]') : null;
+        if (who && who.closest('.tmrp')) { e.preventDefault(); openVoters(who.closest('.tmrp')); return; }
         var btn = e.target.closest ? e.target.closest('.tmrp-opt') : null;
         if (!btn || btn.classList.contains('tmrp-link')) return;
         var wrap = btn.closest('.tmrp');
@@ -257,7 +324,31 @@
             'color:var(--text-muted,#94a3b8);font-size:0.78rem}' +
         '.tmrp-note{color:#94a3b8}.tmrp-note:before{content:"\\2022";margin-right:8px;opacity:0.6}' +
         '.tmrp-error{color:#fca5a5}.tmrp-error:before{content:"\\26a0";margin-right:5px}' +
-        '.tmrp.is-busy{opacity:0.85;pointer-events:none}';
+        '.tmrp.is-busy{opacity:0.85;pointer-events:none}' +
+        '.tmrp-voters{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}' +
+        '.tmrp-voters span{color:#7dd3fc;font-weight:700}.tmrp-voters:hover span{text-decoration:underline}' +
+        '.tmrp-voters:focus-visible{outline:2px solid #38bdf8;outline-offset:2px;border-radius:6px}' +
+        '.conversation .tmrp-voters span,.sitecard .tmrp-voters span{color:#155d9b}' +
+        '.tmrv{--bg:#0f1b2e;--ink:#e6eefb;--dim:#9db0c8;--line:#24344d;--soft:#182840;position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 28px));max-height:min(620px,82vh);' +
+            'padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.45);overflow:hidden;box-sizing:border-box}' +
+        '.tmrv.light{--bg:#fff;--ink:#0c2342;--dim:#5b6c82;--line:#e4e9ef;--soft:#f2f5f9}' +
+        '.tmrv[open]{display:flex;flex-direction:column}.tmrv::backdrop{background:rgba(5,14,28,.6)}' +
+        '.tmrv-top{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 20px;border-bottom:1px solid var(--line)}' +
+        '.tmrv h2{margin:0;font-size:20px;line-height:1.2;color:var(--ink)}' +
+        '.tmrv-top button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--dim);font-size:28px;line-height:1;cursor:pointer}' +
+        '.tmrv-top button:hover{background:var(--soft)}' +
+        '.tmrv-body{overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 20px}' +
+        '.tmrv section{padding-top:16px}.tmrv h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;padding:9px 12px;' +
+            'border-radius:10px;background:var(--soft);font-size:16px;line-height:1.35;color:var(--ink)}' +
+        '.tmrv h3 span{min-width:0;overflow-wrap:anywhere}.tmrv h3 small{flex:none;font-size:13px;font-weight:600;color:var(--dim)}' +
+        '.tmrv ul{list-style:none;margin:6px 0 0;padding:0}.tmrv section>p{margin:8px 12px 0;font-size:14px;color:var(--dim)}' +
+        '.tmrv li a{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 12px;border-radius:10px;color:var(--ink);text-decoration:none;box-sizing:border-box}' +
+        '.tmrv li a:hover{background:var(--soft)}' +
+        '.tmrv-av{position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#17406b;color:#fff;font-weight:700}' +
+        '.tmrv-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
+        '.tmrv-name{min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.3}.tmrv-name small{display:block;font-size:13px;color:var(--dim)}' +
+        '.tmrv em{margin-left:7px;padding:1px 8px;border-radius:20px;font-size:12px;font-style:normal;font-weight:700;color:#0b5c53;background:#e6f7f4;white-space:nowrap}' +
+        '.tmrv em.persona{color:#123c5e;background:#dcedfb}.tmrv-note{margin:18px 0 4px;font-size:15px;color:var(--dim)}';
         var st = document.createElement('style');
         st.id = 'tmrp-styles';
         st.textContent = css;
@@ -267,5 +358,5 @@
         document.addEventListener('DOMContentLoaded', injectStyles);
     } else { injectStyles(); }
 
-    window.TMRPoll = { optionsHTML: optionsHTML, normalize: normalize, _applyCounts: applyCounts };
+    window.TMRPoll = { optionsHTML: optionsHTML, normalize: normalize, closeVoters: closeVoters, _applyCounts: applyCounts, _votersHTML: votersHTML };
 })();
