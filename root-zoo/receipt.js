@@ -41,19 +41,33 @@ function trivia(member,mine,day){
  return {kind:'trivia',...person(member),category:clean(mine.category,40),score:`${Number(mine.correct)}/${Number(mine.total)}`,perfect:Number(mine.correct)>=Number(mine.total),
   day:longDay(day),link:SITE+'/root-zoo/',shown:'trustmyrecord.com/root-zoo/',file:0};
 }
+// Daily Pick'em is a free game with its own score. It is never called a verified betting record.
+function pickem(member,games,day){
+ const slate=Array.isArray(games)?games:[],rows=slate.filter(g=>g.my_call==='away'||g.my_call==='home').slice(0,3).map(g=>{
+  const name=s=>clean(g[s+'_short']||g[s+'_team'],40),final=['won','lost','push'].includes(g.result);
+  return {team:name(g.my_call),matchup:`${name('away')}${final?' '+Number(g.away_score):''} at ${name('home')}${final?' '+Number(g.home_score):''}`,
+   sport:clean(g.sport,10),locked:lockTime(g.my_call_at),status:final?STATUS[g.result]:'OPEN'};
+ });
+ const n=s=>rows.filter(x=>x.status===s).length,won=n('WON'),lost=n('LOST'),push=n('PUSH');
+ return {kind:'pickem',...person(member),score:`${won}-${lost}${push?'-'+push:''}`,sweep:won>1&&won===rows.length&&won===slate.length,rows,
+  day:longDay(day),link:SITE+'/root-zoo/',shown:'trustmyrecord.com/root-zoo/',file:0};
+}
+const daily=d=>d.score+(d.sweep?' SWEEP':'');
 const quiz=d=>/trivia$/i.test(d.category)?d.category:(d.category+' Trivia').trim();
 const dare=d=>d.perfect?'Can you match it?':'Can you beat it?';
 // "@name" on X would tag a stranger who happens to use the same name there.
 const untag=text=>text.replace(/\s@\s/g,' at ').replace(/[@#]/g,'');
 function words(d){
+ if(d.kind==='pickem')return untag(`${d.score}${d.sweep?' sweep':''} in today’s Daily Pick’em: ${d.rows.map(x=>x.team).join(', ')}. Call tomorrow’s games free in The Root Zoo.`);
  if(d.kind==='trivia')return untag(`${d.score} on ${quiz(d)}. ${dare(d)}`);
  const say={OPEN:'Open pick',WON:'Winner',LOST:'Loss',PUSH:'Push',VOID:'Void'}[d.status]||'Pick';
  return untag(`${say} from ${d.name}: ${d.text}${d.odds?` (${d.odds})`:''}${d.matchup?`, ${d.matchup}`:''}. Verified on TrustMyRecord.`);
 }
 const xLink=d=>'https://x.com/intent/post?'+new URLSearchParams({text:words(d),url:d.link});
-const alt=d=>d.kind==='trivia'?`${d.name} scored ${d.score} on ${quiz(d)}. ${dare(d)} Verified on TrustMyRecord.com`
+const alt=d=>d.kind==='pickem'?`Daily Pick’em receipt. ${d.name}, @${d.username}. ${daily(d)}. ${d.day}. ${d.rows.map(x=>[x.team,x.matchup,x.status,x.locked].filter(Boolean).join(', ')).join('. ')}. Played on TrustMyRecord.com`
+ :d.kind==='trivia'?`${d.name} scored ${d.score} on ${quiz(d)}. ${dare(d)} Verified on TrustMyRecord.com`
  :[`${d.name}, @${d.username}`,d.record&&`${d.record.units?d.record.units+', ':''}${d.record.score}`,`${d.text} ${d.odds}`.trim(),d.league,d.matchup,d.locked||d.day,d.status].filter(Boolean).join('. ')+'. Verified on TrustMyRecord.com';
-const fileName=d=>`trustmyrecord-${d.username.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'member'}-${d.kind==='trivia'?'trivia':d.file}.png`;
+const fileName=d=>`trustmyrecord-${d.username.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'member'}-${['trivia','pickem'].includes(d.kind)?d.kind:d.file}.png`;
 
 const W=1080,H=1350,PAD=72,GOLD='#ffbd25',SOFT='#9fb6d3';
 const HEAD='"Barlow Condensed",Sport,"Arial Narrow",Arial,sans-serif',BODY='B,Inter,Arial,sans-serif';
@@ -105,7 +119,7 @@ function draw(d){
  shield(g,PAD,62,96);
  g.fillStyle='#fff';font(g,800,58,HEAD);g.fillText('TRUST',PAD+116,130);let at=PAD+116+g.measureText('TRUST').width;
  g.fillStyle=GOLD;g.fillText('MY',at,130);at+=g.measureText('MY').width;g.fillStyle='#fff';g.fillText('RECORD',at,130);
- g.textAlign='right';g.fillStyle=SOFT;font(g,700,34,HEAD);g.fillText(d.kind==='trivia'?'DAILY TRIVIA':'VERIFIED RECEIPT',W-PAD,126);g.textAlign='left';
+ g.textAlign='right';g.fillStyle=SOFT;font(g,700,34,HEAD);g.fillText({trivia:'DAILY TRIVIA',pickem:'DAILY PICK’EM RECEIPT'}[d.kind]||'VERIFIED RECEIPT',W-PAD,126);g.textAlign='left';
  g.fillStyle='#ffffff24';g.fillRect(PAD,192,W-2*PAD,2);
 
  g.fillStyle=GOLD;g.beginPath();g.arc(PAD+58,292,58,0,7);g.fill();
@@ -129,9 +143,20 @@ function draw(d){
  }
  const base=1082,h=base-y,mid=y+h/2;
  g.fillStyle='#fff';box(g,PAD,y,W-2*PAD,h,24);g.fill();
- g.fillStyle=d.kind==='trivia'?GOLD:TONE[d.status]?.[0]||GOLD;box(g,PAD,y,14,h,[24,0,0,24]);g.fill();
+ g.fillStyle=d.kind!=='pick'?GOLD:TONE[d.status]?.[0]||GOLD;box(g,PAD,y,14,h,[24,0,0,24]);g.fill();
  const l=PAD+54,inner=W-2*PAD-100;
- if(d.kind==='trivia'){
+ if(d.kind==='pickem'){
+  g.fillStyle='#092342';fit(g,daily(d),l,y+144,inner-(d.day?300:0),900,150,80,HEAD);
+  if(d.day){g.textAlign='right';g.fillStyle='#4d6078';font(g,700,34,HEAD);g.fillText(d.day,W-PAD-46,y+92);g.textAlign='left'}
+  const top=y+184,step=(base-top)/3;
+  d.rows.forEach((x,i)=>{
+   const at=top+i*step;g.fillStyle='#dde4ec';g.fillRect(l,at,inner,2);
+   font(g,800,40,HEAD);const w=g.measureText(x.status).width+44;g.fillStyle=TONE[x.status][0];box(g,W-PAD-46-w,at+28,w,60,10);g.fill();g.fillStyle=TONE[x.status][1];g.fillText(x.status,W-PAD-46-w+22,at+72);
+   g.fillStyle='#092342';fit(g,x.team,l,at+72,inner-w-24,800,64,34,HEAD);
+   g.fillStyle='#40556b';fit(g,`${x.sport} · ${x.matchup}`,l,at+110,inner,600,28,20,BODY);
+   g.fillStyle='#4d6078';fit(g,x.locked,l,at+145,inner,600,24,18,BODY);
+  });
+ }else if(d.kind==='trivia'){
   g.textAlign='center';g.fillStyle='#4d6078';fit(g,quiz(d).toUpperCase(),W/2,y+92,inner,700,50,30,HEAD);
   g.fillStyle='#092342';fit(g,d.score,W/2,mid+112,inner,900,330,150,HEAD);
   g.fillStyle='#12578c';font(g,800,64,HEAD);g.fillText(dare(d),W/2,base-74);
@@ -150,16 +175,16 @@ function draw(d){
   if(d.matchup){g.fillStyle='#dde4ec';g.fillRect(l,base-100,inner,2);g.fillStyle='#40556b';fit(g,d.matchup,l,base-40,inner,600,36,24,BODY)}
  }
  g.strokeStyle=GOLD;g.lineWidth=4;box(g,PAD,1118,W-2*PAD,104,16);g.stroke();
- font(g,800,50,HEAD);const seal='VERIFIED ON TRUSTMYRECORD.COM',w=g.measureText(seal).width,start=(W-w-70)/2;
+ font(g,800,50,HEAD);const seal=d.kind==='pickem'?'PLAYED ON TRUSTMYRECORD.COM':'VERIFIED ON TRUSTMYRECORD.COM',w=g.measureText(seal).width,start=(W-w-70)/2;
  tick(g,start+25,1170,24,GOLD);g.fillStyle=GOLD;g.fillText(seal,start+70,1188);
  g.textAlign='center';g.fillStyle='#d5e1f0';fit(g,d.shown,W/2,1286,W-2*PAD,600,32,20,BODY);
  return c;
 }
 // The fonts are part of the design, but a slow font never holds the picture back for long.
 async function png(d){
- const text=[d.name,d.text||d.category||'',d.team,d.matchup||''].join(' ')+'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+−–/@.';
+ const text=[d.name,d.text||d.category||'',d.team,d.matchup||'',...(d.rows||[]).map(x=>x.team+x.matchup)].join(' ')+'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+−–/@.';
  try{await Promise.race([Promise.all([`900 80px "Barlow Condensed"`,`800 80px "Barlow Condensed"`,`700 80px "Barlow Condensed"`,'700 80px Sport','600 40px B'].map(f=>document.fonts.load(f,text))),new Promise(r=>setTimeout(r,2500))])}catch{}
  return new Promise((yes,no)=>draw(d).toBlob(b=>b?yes(b):no(new Error('The receipt could not be made. Please try again.')),'image/png'));
 }
-window.TMRReceipt={pick,trivia,words,xLink,alt,fileName,png};
+window.TMRReceipt={pick,trivia,pickem,words,xLink,alt,fileName,png};
 })();

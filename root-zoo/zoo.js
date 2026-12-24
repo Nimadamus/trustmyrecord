@@ -35,7 +35,7 @@ function resetSearch(){
  query='';team='';$('#search input').value='';
  clearTimeout(timer);$('#toast').replaceChildren();
 }
-const cleanViewer=()=>{resetSearch();viewer=null;visiting=false;document.body.classList.remove('visiting');topDays=[];proTeaser=null;myScore=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#stream','#dock'])$(n).replaceChildren()};
+const cleanViewer=()=>{resetSearch();viewer=null;visiting=false;document.body.classList.remove('visiting');topDays=[];proTeaser=null;myScore=null;pickem=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#pickem','#stream','#dock'])$(n).replaceChildren()};
 const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 // SIM_ZOO_BRIDGE_20261224: a simulator result waiting to be talked about. It is plain text that
@@ -50,7 +50,7 @@ const joinUrl=()=>'/register/?return='+comeBack();
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
 const openToAll=new Set(['home','view','team','clubs','comments','pickComments','pollComments','read','play','share','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','more','next','retry']);
-const askText={like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',write:'post your take',sim:'post your take on this matchup'};
+const askText={like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',call:'call today’s games',write:'post your take',sim:'post your take on this matchup'};
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
  cleanViewer();$('#start').hidden=false;$('#start').innerHTML=`<h2>Welcome to The Root Zoo</h2><p>The TrustMyRecord sports social network for fan groups, discussions, blogs, photos, videos and polls.</p><p>${safe(message)}</p><a class="gold" href="${loginUrl()}">Sign in</a> <a href="/feed/">See TMR Activity</a>`;
@@ -286,6 +286,70 @@ async function loadTeaser(ticket){
   if(d.show&&$('#right').childElementCount){sidebar();icons()}
  }catch{}
 }
+// DAILY_PICKEM_20261224: up to three of today's games, straight up winners, free to call until each one starts.
+// It has its own score. It never touches picks, records or units. The server decides what is locked.
+let pickem=null,pickemLine=Promise.resolve();
+const PICKEM_TWO=/(?:Red Sox|White Sox|Blue Jays|Trail Blazers|Maple Leafs|Golden Knights|Blue Jackets|Red Wings)$/;
+function shortTeam(name,sport){
+ const all=String(name||'').trim();
+ return /^NCAA/.test(sport)?all:all.match(PICKEM_TWO)?.[0]||all.split(/\s+/).pop();
+}
+const pickemTally=m=>`${Number(m.wins)}-${Number(m.losses)}${Number(m.pushes)?'-'+Number(m.pushes):''}`;
+const pickemWord={won:'Won',lost:'Lost',push:'Push'};
+function pickemGame(g){
+ const name={away:shortTeam(g.away_team,g.sport),home:shortTeam(g.home_team,g.sport)},final=!!g.winner,closed=g.locked||final;
+ const side=s=>{
+  const full=String(g[s+'_team']||''),city=full.slice(0,full.length-name[s].length).trim(),mine=g.my_call===s;
+  return `<button type="button" data-a="call" data-v="${safe(s+':'+g.id)}" aria-pressed="${mine}" aria-label="${safe(full)} to win" class="${mine?'mine':''}${final&&g.winner===s?' winner':''}"${closed?' disabled':''}><small>${safe(city||(s==='away'?'Away':'Home'))}</small><b>${safe(name[s])}</b>${final?`<em>${Number(g[s+'_score'])}</em>`:mine?icon('circle-check'):''}</button>`;
+ };
+ const open=Number(g.total)>0&&(g.my_call||closed||visiting);
+ const state=final?'<b class="pkstate">Final</b>':closed?`<span class="pkstate">${icon('lock')}Locked at ${clock(g.starts_at)}</span>`:`<span class="pkstate">${clock(g.starts_at)}</span>`;
+ return `<li><div class="pkmeta"><b class="pksport">${safe(g.sport)}</b>${state}${g.result?`<span class="pkresult ${safe(g.result)}">${pickemWord[g.result]||''}</span>`:''}</div>
+ <div class="pkteams" role="group" aria-label="${safe(g.away_team+' at '+g.home_team)}">${side('away')}<i>at</i>${side('home')}</div>
+ ${open?`<div class="pksplit" aria-hidden="true"><i style="width:${Number(g.away_pct)}%"></i></div><p class="pkvotes"><span><b>${Number(g.away_pct)}%</b> ${safe(name.away)} · <b>${Number(g.home_pct)}%</b> ${safe(name.home)}</span><span>${count(g.total,'fan','fans')} called it</span></p>`:''}
+ ${g.my_call?`<p class="pkmine">You called ${safe(name[g.my_call]||'')}${g.my_call_at?' · '+clock(g.my_call_at):''}</p>`:''}</li>`;
+}
+function pickemCard(d){
+ if(!d?.games?.length)return '';
+ const m=d.me,calls=d.games.filter(g=>g.my_call),played=m&&Number(m.wins)+Number(m.losses)+Number(m.pushes)>0;
+ const acts=(calls.length?btn('postCalls','Post my calls','message-circle','','sub'):'')+(calls.some(g=>g.result)?btn('pickemReceipt','Share Pick’em Receipt','share-2','','gold'):'');
+ return `<section class="card pickem" aria-labelledby="pickemTitle"><div class="pkhead"><span class="badge">${icon('trophy')}</span><div><h2 id="pickemTitle">Call Today’s Games</h2><small>Free Daily Pick’em</small></div>${played?`<span class="pkscore">Pick’em: ${pickemTally(m)}${Number(m.streak)>0?` · ${Number(m.streak)} streak`:''}</span>`:''}</div>
+ <ul>${d.games.map(pickemGame).join('')}</ul>${acts?`<div class="pkacts">${acts}</div>`:''}</section>`;
+}
+const pickemHere=()=>here()&&view==='all'&&!team&&!query&&!shared;
+function showPickem(){
+ const host=$('#pickem');if(!host)return;
+ const html=pickemHere()?pickemCard(pickem):'';
+ if(host.dataset.shown===html&&host.childElementCount)return;
+ // A refresh must not take the keyboard away from the button in use.
+ const on=host.contains(document.activeElement)?document.activeElement.dataset:null,a=on?.a,v=on?.v;
+ host.dataset.shown=html;host.innerHTML=html;icons();
+ if(a)[...host.querySelectorAll('button')].find(b=>b.dataset.a===a&&b.dataset.v===v&&!b.disabled)?.focus({preventScroll:true});
+}
+// One request at a time, so an older answer can never undo a newer call.
+function pickemAsk(path,method,body){
+ const who=viewer,job=pickemLine.then(async()=>{
+  const d=await apiCall(path,method,body);
+  if(who!==viewer||!here())return;
+  pickem=d;showPickem();
+ });
+ pickemLine=job.catch(()=>{});
+ return job;
+}
+const loadPickem=()=>pickemHere()?pickemAsk('/root-zoo/daily-pickem').catch(()=>{}):Promise.resolve();
+async function makeCall(value){
+ const at=value.indexOf(':');
+ try{await pickemAsk('/root-zoo/daily-pickem/pick','POST',{side:value.slice(0,at),game_id:value.slice(at+1)})}
+ catch(err){loadPickem();throw err}
+}
+const plainName=value=>String(value??'').replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60);
+function callsDraft(d){
+ const rows=(d?.games||[]).filter(g=>g.my_call).map(g=>{
+  const other=g.my_call==='away'?'home':'away',name=s=>plainName(shortTeam(g[s+'_team'],g.sport));
+  return `${name(g.my_call)} over ${name(other)} (${plainName(g.sport)})${g.result?' · '+pickemWord[g.result]:''}`;
+ });
+ return rows.length?`My Daily Pick’em calls:\n${rows.join('\n')}\n\nWho do you have?`:'';
+}
 async function loadPicks(ticket,more){
  if(!more){postsShown=0;pickQueue=[];pickSeen=new Set();pickOffset=0;pickMore=true;pickLines=new Map();pickOwners=new Map()}
  if(!['all','following','picks','results'].includes(view)||team||query||shared){pickMore=false;return}
@@ -335,7 +399,7 @@ async function pollTalk(id){
 async function load(more=false){
  const ticket=++generation;
  if(!here())return;
- if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren();loadTop(ticket);loadTeaser(ticket)}
+ if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren();loadTop(ticket);loadTeaser(ticket);showPickem();loadPickem()}
  try{
   if(view==='drafts'){
    const response=await apiCall('/root-zoo/drafts');
@@ -517,7 +581,7 @@ function dropReceipt(){if(receipt?.url)URL.revokeObjectURL(receipt.url);receipt=
 popup.addEventListener('close',dropReceipt);
 async function openReceipt(data){
  dropReceipt();const mine=receipt={data};
- dialog('Share Verified Receipt',`<div class="receipt"><div class="rpic" role="status">Making your receipt…</div><div class="racts">${btn('saveReceipt','Download PNG','download','','gold')}${btn('copyReceipt','Copy image','copy','','sub')}${btn('copyReceiptLink','Copy link','link','','sub')}<a class="sub" target="_blank" rel="noopener noreferrer" href="${safe(TMRReceipt.xLink(data))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>Post on X</a></div><div class="rlink"></div><p class="rsay" role="status"></p></div>`);
+ dialog(data.kind==='pickem'?'Share Pick’em Receipt':'Share Verified Receipt',`<div class="receipt"><div class="rpic" role="status">Making your receipt…</div><div class="racts">${btn('saveReceipt','Download PNG','download','','gold')}${btn('copyReceipt','Copy image','copy','','sub')}${btn('copyReceiptLink','Copy link','link','','sub')}<a class="sub" target="_blank" rel="noopener noreferrer" href="${safe(TMRReceipt.xLink(data))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>Post on X</a></div><div class="rlink"></div><p class="rsay" role="status"></p></div>`);
  const wait=[...popup.querySelectorAll('[data-a=saveReceipt],[data-a=copyReceipt]')];for(const b of wait)b.disabled=true;
  try{
   const blob=await TMRReceipt.png(data);
@@ -663,6 +727,9 @@ document.addEventListener('click',async e=>{
    }
    case 'receipt':{const k=pickLines.get(id),c=pickOwners.get(id);if(k&&c)openReceipt(TMRReceipt.pick(c,k));break}
    case 'scoreReceipt':if(viewer&&myScore)openReceipt(TMRReceipt.trivia(viewer,myScore,pacificDay()));break;
+   case 'call':await makeCall(v);break;
+   case 'postCalls':{const body=callsDraft(pickem);if(body)write('text',{body});break}
+   case 'pickemReceipt':if(viewer&&pickem)openReceipt(TMRReceipt.pickem(viewer,pickem.games.map(g=>({...g,away_short:shortTeam(g.away_team,g.sport),home_short:shortTeam(g.home_team,g.sport)})),pickem.date));break;
    case 'saveReceipt':{
     if(!receipt?.url)return;
     const link=document.createElement('a');link.href=receipt.url;link.download=TMRReceipt.fileName(receipt.data);document.body.append(link);link.click();link.remove();tell('Receipt saved to your downloads');break;
@@ -747,5 +814,7 @@ async function start(){
   if(viewer===user){openWonPick();openSimDraft()}
  }catch{if(!api.isLoggedIn())return visit();guest('We could not verify your session. Please sign in again.')}
 }
+// Keeps start times, community calls and final scores current while the card is on screen.
+setInterval(()=>{if(!document.hidden&&pickem?.games?.some(g=>!g.winner))loadPickem()},60000);
 start();
 })();
