@@ -36,7 +36,7 @@ function avatar(username){
  return `<img class="av" alt="" src="${safe(window.api.baseUrl)}/users/${encodeURIComponent(username)}/avatar?s=96">`;
 }
 function chrome(){
- const nav=btn('view','Feed','house','all','menu '+(tabs[view]?'on':''))+btn('clubs','Fan groups','users-round','','menu')+btn('view','Blogs','notebook-pen','blogs','menu')+btn('view','Saved','bookmark','saved','menu')+btn('view','My drafts','file-pen','drafts','menu')+`<a class="menu" href="${profile(viewer.username)}">${icon('user-round')}My profile</a><a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
+ const nav=btn('view','Feed','house','all','menu '+(tabs[view]?'on':''))+`<a class="menu" href="/sportsbook/">${icon('ticket-check')}Make Picks</a>`+btn('clubs','Fan groups','users-round','','menu')+btn('view','Blogs','notebook-pen','blogs','menu')+btn('view','Saved','bookmark','saved','menu')+btn('view','My drafts','file-pen','drafts','menu')+`<a class="menu" href="${profile(viewer.username)}">${icon('user-round')}My profile</a><a class="menu" href="/forum/">${icon('messages-square')}Forums</a><a class="menu" href="/home/">${icon('layout-dashboard')}My Dashboard</a>`;
  const favorites=Array.isArray(viewer.favorite_teams)?viewer.favorite_teams.filter(t=>typeof t==='string'&&t.length<=80):[];
  $('#side').innerHTML=nav+`<div class="title">My teams</div>`+[...new Set([...favorites,...clubs.filter(t=>t.joined).map(t=>t.team)])].slice(0,6).map(t=>btn('team',t,'shield',t,'team')).join('')+`<a class="team" href="${profile(viewer.username)}">Edit favorites</a>`+btn('write','Create post','plus','text','gold create');
  $('#dock').innerHTML=btn('home','Feed','house')+btn('view','Blogs','notebook','blogs')+btn('write','Post','plus','text','gold')+btn('view','Saved','bookmark','saved')+btn('more','More','menu');
@@ -407,12 +407,6 @@ window.addEventListener('popstate',()=>{
  else resetSearch();
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-const tmrNav=$('#tmrnav');
-// Same rule as the shared TMR header: paying members open the full board. Access is still enforced by that page.
-try{if(['trustmyrecord_token','accessToken','access_token','token','tmr_token'].some(k=>localStorage.getItem(k))&&localStorage.getItem('tmr_pro_member_hint'))tmrNav.querySelector('[data-pro]').href='/pro/picks/';}catch{}
-document.addEventListener('click',e=>{if(!tmrNav.contains(e.target))tmrNav.open=false});
-document.addEventListener('focusin',e=>{if(!tmrNav.contains(e.target))tmrNav.open=false});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tmrNav.open){tmrNav.open=false;tmrNav.querySelector('summary').focus()}});
 async function start(){
  icons();
  try{
