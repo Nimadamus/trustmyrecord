@@ -3706,6 +3706,12 @@ document.addEventListener('DOMContentLoaded', async function() {
     if (isLoggedIn()) {
         try { await api.ready; await api.request('/trivia/v2/attempts/active'); } catch (e) {}
     }
+    // A Play link from the Root Zoo opens that quiz. The mark is cleared so a refresh does not start another.
+    var play = /^#play=([a-z0-9-]{1,80})$/i.exec(window.location.hash);
+    if (play) {
+        history.replaceState(history.state, '', window.location.pathname + window.location.search);
+        startQuiz(play[1]);
+    }
 });
 
 function renderScoringExplainer() {

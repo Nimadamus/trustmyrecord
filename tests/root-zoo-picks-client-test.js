@@ -1,0 +1,132 @@
+/**
+ * ROOT_ZOO_PICKS_20261223 -- pick cards stay small, carry the social buttons and never crowd out posts.
+ * No network: the shipped functions are lifted out and run in a vm.
+ *
+ *   node tests/root-zoo-picks-client-test.js
+ */
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const zoo = fs.readFileSync(path.join(__dirname, '..', 'root-zoo', 'zoo.js'), 'utf8').replace(/\r\n/g, '\n');
+const from = zoo.indexOf('let pickQueue='), to = zoo.indexOf('async function load(');
+assert.ok(from > 0 && to > from, 'pick card block not found');
+const line = (name) => { const m = zoo.match(new RegExp('^const ' + name + '=.*$', 'm')); assert.ok(m, name); return m[0]; };
+const box = { URLSearchParams, calls: [], window: {}, els: {}, site: { polls: [], trivia: null }, reply: { items: [], more: false } };
+vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  ${line('btn')}
+  ${line('shorten')}
+  ${line('count')}
+  const icon=()=>'',avatar=()=>'',speaker=p=>p.author_persona?'<span class="who persona">Persona</span>':'',disclosure=()=>'',profile=u=>'/profile/'+encodeURIComponent(u)+'/',card=p=>'[post '+p.id+']';
+  const $=q=>els[q]||null;
+  let view='all',team='',query='',shared='',generation=1;
+  const apiCall=async u=>{calls.push(u);if(u.includes('site-activity'))return site;if(reply instanceof Error)throw reply;return reply};
+  ${zoo.slice(from, to)}
+  this.api={pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,set:o=>{({view=view,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
+const { api } = box;
+const member = (i, extra = {}) => ({ user_id: i, day: '2026-12-20', username: 'fan' + i, display_name: 'Fan ' + i, entered: 7, open: 2, won: 3, lost: 1, push: 1,
+  record: { won: 40, lost: 30, push: 2 }, picks: Array.from({ length: 5 }, (_, k) => ({ id: i * 100 + k, text: 'Over ' + k, odds: k ? 120 : -110, league: 'NFL', matchup: 'A at B', status: 'open', likes_count: 1, liked: false, comments_count: 0, tails: 2, fades: 1, reaction: null, can_react: true })), ...extra });
+const posts = (n, start = 0) => Array.from({ length: n }, (_, i) => ({ id: start + i }));
+const cards = (html) => (html.match(/class="card pickday"/g) || []).length;
+
+let n = 0;
+const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name); };
+(async () => {
+  await check('a card shows one pick, the record badge and the profile link, with the rest closed', () => {
+    const html = api.pickCard(member(1)), closed = html.slice(0, html.indexOf('<details>'));
+    assert.ok(html.includes('<details><summary>') && !/<details[^>]* open/.test(html));
+    assert.match(closed, /Verified record 40–30–2/); assert.match(closed, /class="full" href="\/profile\/fan1\/"[^>]*>Full stats</);
+    assert.match(html, /7 picks Dec 20/); assert.match(html, /2 open/); assert.match(html, /3–1–1/); assert.match(html, /2 more, plus full stats and history/);
+    assert.strictEqual((closed.match(/<li /g) || []).length, 1); assert.strictEqual((html.match(/<li /g) || []).length, 5);
+    assert.doesNotMatch(html, /units|ROI/i);
+    assert.doesNotMatch(api.pickCard(member(1, { entered: 1, picks: [member(1).picks[0]] })), /<details/);
+  });
+  await check('a member with no graded picks, and a persona, show no record', () => {
+    assert.doesNotMatch(api.pickCard(member(1, { record: { won: 0, lost: 0, push: 0 } })), /Verified record/);
+    assert.doesNotMatch(api.pickCard(member(1, { record: null })), /Verified record/);
+  });
+  await check('names and pick text are escaped', () => {
+    const html = api.pickCard(member(1, { display_name: '<img src=x>', picks: [{ id: 1, text: '<b>x</b>', odds: null, league: '"', matchup: '', status: 'won' }] }));
+    assert.doesNotMatch(html, /<img|<b>x/);
+  });
+  await check('at most one card per three posts, counted across pages', async () => {
+    box.reply = { items: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => member(i)), more: true };
+    await api.loadPicks(1, false);
+    const first = api.withPicks(posts(15)); assert.strictEqual(cards(first), 5); assert.ok(first.startsWith('[post 0][post 1][post 2]<article'));
+    assert.strictEqual(cards(api.withPicks(posts(2, 15))), 0); assert.strictEqual(cards(api.withPicks(posts(1, 17))), 1);
+  });
+  await check('what is left when posts run out is one closed group', () => {
+    const html = api.pickGroup(); assert.ok(html.startsWith('<details class="pickgroup"><summary>')); assert.strictEqual(cards(html), 2); assert.strictEqual(api.queue().length, 0); assert.strictEqual(api.pickGroup(), '');
+  });
+  await check('a repeated card is dropped', async () => { await api.loadPicks(1, true); assert.strictEqual(api.queue().length, 0); });
+  await check('team, search, shared post and saved views ask for no picks', async () => {
+    for (const o of [{ team: 'Bears' }, { team: '', query: 'x' }, { query: '', shared: '9' }, { shared: '', view: 'saved' }]) { api.set(o); box.calls.length = 0; await api.loadPicks(1, false); assert.strictEqual(box.calls.length, 0); }
+    api.set({ view: 'all' });
+  });
+  await check('a failed or late answer leaves the posts alone', async () => {
+    box.reply = new Error('down'); await api.loadPicks(1, false); assert.strictEqual(cards(api.withPicks(posts(6))), 0);
+    box.reply = { items: [member(1)], more: false }; await api.loadPicks(99, false); assert.strictEqual(api.queue().length, 0);
+  });
+  await check('every pick has Like and Reply; Tail and Fade only while the server allows them', () => {
+    const p = member(1).picks[0], open = api.pickActions({ ...p, reaction: 'tail', liked: true });
+    assert.match(open, /aria-pressed="true"[^>]*data-a="pickLike"/); assert.match(open, /aria-pressed="true"[^>]*data-a="tail"/); assert.match(open, /aria-pressed="false"[^>]*data-a="fade"/);
+    assert.match(open, /1 like</); assert.match(open, /0 replies</);
+    const shut = api.pickActions({ ...p, can_react: false }); assert.doesNotMatch(shut, /data-a="(tail|fade)"/); assert.match(shut, /2 tails · 1 fade/);
+    const done = api.pickActions({ id: 1, status: 'won', likes_count: 0, comments_count: 2 }); assert.doesNotMatch(done, /tail|fade/i); assert.match(done, /data-a="pickLike"/); assert.match(done, /data-a="pickComments"/);
+  });
+  const now = () => new Date().toISOString(), today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+  const poll = (id) => ({ id, title: '<b>Who</b> wins?', username: 'fan1', comments_count: 1, vote_here: true });
+  const trivia = { today: { name: 'NFL', slug: 'nfl' }, mine: null, scores: [{ username: 'fan2', correct: 8, total: 10, category: 'NFL', slug: 'nfl', author_persona: { key: 'x' } }] };
+  await check('a quiet day leads with the new posts, then picks, polls and trivia, then older posts', async () => {
+    box.reply = { items: [1, 2, 3, 4].map((i) => member(i, { day: today() })), more: false }; box.site = { polls: [poll(5), poll(6)], trivia };
+    await Promise.all([api.loadPicks(1, false), api.loadSite(1, false)]);
+    const rows = [{ id: 1, created_at: now() }, { id: 2, created_at: now(), author_persona: { key: 'x' } }, ...posts(6, 10).map((p) => ({ ...p, created_at: '2026-01-01' }))];
+    const html = api.withPicks(rows, true), lead = html.slice(0, html.indexOf('[post 2]'));
+    assert.ok(html.startsWith('[post 1]<article')); assert.strictEqual(cards(lead), 3); assert.strictEqual((lead.match(/sitecard/g) || []).length, 2);
+    for (const p of rows) assert.strictEqual(html.split('[post ' + p.id + ']').length, 2);
+  });
+  await check('a busy day keeps posts first: no more than one pick and one poll or trivia card per three posts', async () => {
+    await Promise.all([api.loadPicks(1, false), api.loadSite(1, false)]);
+    const html = api.withPicks(posts(6).map((p) => ({ ...p, created_at: now() })), true);
+    assert.ok(html.startsWith('[post 0][post 1]<article')); assert.strictEqual(cards(html), 2); assert.strictEqual((html.match(/sitecard/g) || []).length, 2);
+  });
+  await check('poll and trivia cards are escaped, link to their own pages and label personas', () => {
+    const html = api.pollCard(poll(5)); assert.doesNotMatch(html, /<b>Who/); assert.match(html, /href="\/polls\/#poll-5"/); assert.match(html, /data-a="pollComments"/);
+    const t = api.triviaCard(trivia); assert.match(t, /href="\/trivia\/#play=nfl"/); assert.match(t, /8\/10/); assert.match(t, /Beat it/); assert.match(t, /who persona/);
+    assert.strictEqual((t.match(/<article/g) || []).length, 1);
+  });
+  await check('the Picks tab loads every member, and a failure there is reported', async () => {
+    api.set({ view: 'picks' }); box.calls.length = 0; box.reply = { items: [], more: false }; await api.loadPicks(1, false); assert.match(box.calls[0], /view=all/);
+    box.reply = new Error('down'); await assert.rejects(api.loadPicks(1, false)); api.set({ view: 'posts' }); box.calls.length = 0; await api.loadPicks(1, false); await api.loadSite(1, false); assert.strictEqual(box.calls.length, 0); api.set({ view: 'all' });
+  });
+  await check('the reply button keeps one state through any number of clicks', () => {
+    const classes = new Set(), attrs = {}; let asked = 0; const p = { id: 7 };
+    const host = { classList: { toggle: (c, on) => { on ? classes.add(c) : classes.delete(c); } }, hasAttribute: () => true };
+    box.els = { '#cs-pick-7': host, '#pacts-7 [data-a=pickComments]': { setAttribute: (k, v) => { attrs[k] = v; } } };
+    box.window.toggleComments = (id, kind) => { asked++; assert.strictEqual(kind, 'pick'); assert.ok(classes.has('shown'), 'the kit is only asked while the replies are open'); };
+    for (let i = 1; i <= 7; i++) { api.pickTalk(p); assert.strictEqual(classes.has('shown'), i % 2 === 1, 'click ' + i); assert.strictEqual(p.talk, i % 2 === 1); assert.strictEqual(attrs['aria-expanded'], String(i % 2 === 1)); }
+    assert.strictEqual(asked, 4);
+    api.pickTalk(p, true); assert.ok(classes.has('shown')); assert.match(api.pickActions(p), /aria-expanded="true"/);
+    assert.match(api.pickActions({ id: 8 }), /aria-expanded="false"/);
+  });
+  await check('Beat it only above the viewer, Match it only for a perfect score they have not reached', () => {
+    const s = (correct, total = 10) => ({ correct, total });
+    assert.strictEqual(api.dare(s(8), s(7)), 'Beat it'); assert.strictEqual(api.dare(s(8), null), 'Beat it'); assert.strictEqual(api.dare(s(10), s(9)), 'Match it');
+    assert.strictEqual(api.dare(s(8), s(9)), 'Play'); assert.strictEqual(api.dare(s(8), s(8)), 'Play'); assert.strictEqual(api.dare(s(10), s(10)), 'Play'); assert.strictEqual(api.dare(s(4, 5), s(7)), 'Beat it');
+  });
+  await check('poll replies show display names and labels, escaped', async () => {
+    const host = {}; box.els = { '#site-talk-5': host };
+    box.reply = { comments: [{ username: 'dana_b', display_name: 'Dana <b>', content: '<i>hi</i>' }, { username: 'robo', display_name: 'Robo', author_persona: { key: 'x' }, content: 'yo' }], pagination: { total: 2 } };
+    await api.pollTalk(5); assert.match(host.innerHTML, /<b>Dana &#60;b&#62;<\/b>/); assert.match(host.innerHTML, /<b>Robo<\/b><\/a><span class="who persona">/); assert.doesNotMatch(host.innerHTML, /<i>|<b>dana_b/);
+  });
+  await check('the thumb bar is Feed, Picks, Post, Profile, More, with Blogs and Saved under More', () => {
+    const dock = zoo.match(/^ \$\('#dock'\)\.innerHTML=.*$/m)[0];
+    assert.match(zoo, /case 'more':dialog\('The Root Zoo',\$\('#side'\)\.innerHTML/); for (const v of ['blogs', 'saved']) assert.match(zoo, new RegExp("'view','[A-Za-z ]+','[a-z-]+','" + v + "'"), v + ' is in the menu');
+    assert.deepStrictEqual([...dock.matchAll(/'(Feed|Picks|Post|More|Blogs|Saved)'|\}(Profile)</g)].map((m) => m[1] || m[2]), ['Feed', 'Picks', 'Post', 'Profile', 'More']);
+  });
+  await check('long titles are cut at a word', () => {
+    assert.strictEqual(api.shorten('Who has the best home crowd in football right now', 20), 'Who has the best…'); assert.strictEqual(api.shorten('Short', 20), 'Short'); assert.strictEqual(api.shorten('x'.repeat(30), 20), 'x'.repeat(20) + '…');
+  });
+  console.log(n + ' passed');
+})().catch((e) => { console.error('FAIL', e.message); process.exit(1); });
