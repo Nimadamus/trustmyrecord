@@ -77,13 +77,17 @@ function lines(g,text,max){
  for(const word of text.split(' ')){const next=line?line+' '+word:word;if(line&&g.measureText(next).width>max){out.push(line);line=word}else line=next}
  return out.concat(line||[]);
 }
-// Several lines, centred on y: the biggest size that fits in the room given.
-function wrap(g,text,x,y,max,rows,size,least){
- let set;
- for(;;size-=4){font(g,800,size,HEAD);set=lines(g,text,max);if(size<=least||set.length<=rows&&set.every(l=>g.measureText(l).width<=max))break}
- if(set.length>rows)set=[...set.slice(0,rows-1),set.slice(rows-1).join(' ')];
- const step=size*1.02,top=y-step*(set.length-1)/2+size*.35;
- set.forEach((l,i)=>g.fillText(shorten(g,l,max),x,top+i*step));
+// The pick itself: one line if it stays big, else up to three, always inside the room between top and bottom.
+function wrap(g,text,x,top,bottom,max){
+ const tall=(n,size)=>size*(1.02*(n-1)+.72);let set=[],size=36;
+ pick:for(const [rows,least] of [[1,84],[2,64],[3,36]])for(size=104;size>=least;size-=4){
+  font(g,800,size,HEAD);set=lines(g,text,max);
+  if(set.length<=rows&&tall(set.length,size)<=bottom-top&&set.every(l=>g.measureText(l).width<=max))break pick;
+ }
+ size=Math.max(size,36);font(g,800,size,HEAD);
+ if(set.length>3)set=[...set.slice(0,2),set.slice(2).join(' ')];
+ const first=(top+bottom-tall(set.length,size))/2+size*.72;
+ set.forEach((l,i)=>g.fillText(shorten(g,l,max),x,first+i*size*1.02));
 }
 function draw(d){
  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
@@ -131,8 +135,8 @@ function draw(d){
   let right=W-PAD-44;
   if(d.status){font(g,800,48,HEAD);const w=g.measureText(d.status).width+52;right-=w;g.fillStyle=TONE[d.status][0];box(g,right,y+36,w,70,12);g.fill();g.fillStyle=TONE[d.status][1];g.fillText(d.status,right+26,y+88)}
   g.fillStyle='#4d6078';fit(g,[d.league.toUpperCase(),d.day].filter(Boolean).join('  ·  '),l,y+84,right-l-24,700,38,24,HEAD);
-  const low=base-(d.matchup?128:50),odds=d.odds?150:0;
-  g.fillStyle='#092342';wrap(g,d.text,l,(y+120+low-odds*.55)/2,inner,3,104,54);
+  const low=base-(d.matchup?128:50);
+  g.fillStyle='#092342';wrap(g,d.text,l,y+124,low-(d.odds?82:0),inner);
   if(d.odds){g.fillStyle='#12578c';font(g,800,72,HEAD);g.fillText(d.odds,l,low)}
   if(d.matchup){g.fillStyle='#dde4ec';g.fillRect(l,base-100,inner,2);g.fillStyle='#40556b';fit(g,d.matchup,l,base-40,inner,600,36,24,BODY)}
  }
