@@ -639,7 +639,7 @@ document.addEventListener('click',async e=>{
    case 'scoreReceipt':if(viewer&&myScore)openReceipt(TMRReceipt.trivia(viewer,myScore,pacificDay()));break;
    case 'saveReceipt':{
     if(!receipt?.url)return;
-    const link=document.createElement('a');link.href=receipt.url;link.download=TMRReceipt.fileName(receipt.data);link.click();tell('Receipt saved to your downloads');break;
+    const link=document.createElement('a');link.href=receipt.url;link.download=TMRReceipt.fileName(receipt.data);document.body.append(link);link.click();link.remove();tell('Receipt saved to your downloads');break;
    }
    case 'copyReceipt':
     if(!receipt?.blob)return;

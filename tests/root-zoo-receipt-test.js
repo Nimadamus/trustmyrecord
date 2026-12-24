@@ -67,4 +67,7 @@ check('visitors may use every share button and the window never shows raw text',
   for (const a of ['receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink']) { assert.ok(open.includes(`'${a}'`), a); assert.ok(zoo.includes(`case '${a}'`), a); }
   assert.ok(zoo.includes('href="${safe(TMRReceipt.xLink(data))}"')); assert.ok(zoo.includes('value="${safe(link)}"'));
 });
+check('the download link is in the page when it is clicked, then removed', () => {
+  assert.ok(read('zoo.js').includes('document.body.append(link);link.click();link.remove();'));
+});
 console.log(`\n${n} passed`);
