@@ -202,8 +202,8 @@ function pickCard(c){
 // Polls and trivia from the rest of the site. Voting, replies and quizzes use their own existing routes.
 function pollCard(q){
  const id=Number(q.id),link=profile(q.username);
- return `<article class="card sitecard" id="site-poll-${id}"><div class="head"><a class="by" href="${link}">${avatar(q.username)}<div><b>${safe(q.display_name||q.username)}${speaker(q)}</b><small>${['Asked the community',clock(q.created_at,true)].filter(Boolean).join(' · ')}</small></div></a><span class="kind">${icon('chart-column')}Poll</span></div>
- ${disclosure(q)}<h2 class="ask">${safe(q.title)}</h2>${q.closes_at?`<p class="closes">${labelled('Closes',clock(q.closes_at,true))}</p>`:''}<div class="poll" id="site-votes-${id}"><a href="/polls/#poll-${id}">${q.vote_here?'View poll':'Open this poll to vote'}</a></div>
+ return `<article class="card sitecard" id="site-poll-${id}"><div class="head"><a class="by" href="${link}">${avatar(q.username)}<div><b>${safe(q.display_name||q.username)}${speaker(q)}</b><small>${['Asked the community',clock(q.created_at,true)].filter(Boolean).join(' · ')}</small></div></a><span class="kind">${icon('chart-column')}${/fantasy poll/i.test(q.title)?'Fantasy Poll':'Poll'}</span></div>
+ ${disclosure(q)}<h2 class="ask">${safe(q.title)}</h2>${q.questions>1?`<p class="closes">${/fantasy poll/i.test(q.title)?'Points on every answer':`${Number(q.questions)} questions`}</p>`:''}${q.closes_at?`<p class="closes">${labelled('Closes',clock(q.closes_at,true))}</p>`:''}<div class="poll" id="site-votes-${id}"><a${!q.vote_here&&q.questions>1?' class="makepicks"':''} href="/polls/#poll-${id}">${q.vote_here?'View poll':q.questions>1?'Make your picks':'Open this poll to vote'}</a></div>
  <div class="actions">${btn('pollComments',count(q.comments_count,'reply','replies'),'message-circle',id)}<a href="/polls/#poll-${id}">${icon('vote')}Open poll</a></div><div class="talk" id="site-talk-${id}" hidden></div></article>`;
 }
 const playLink=(slug,label)=>`<a class="gold play" href="/trivia/#play=${encodeURIComponent(slug)}">${icon('play')}${safe(label)}</a>`;
@@ -466,6 +466,7 @@ function write(mode,draft){
  ${mode==='link'?'<input required type="url" aria-label="Article URL" name="url" placeholder="https://…" maxlength="700">':''}
  <textarea required name="content" aria-label="Content" maxlength="${mode==='blog'?30000:mode==='poll'?500:2000}" placeholder="${mode==='poll'?'Your question':'Share your perspective…'}">${safe(draft?.body)}</textarea>
  ${mode==='poll'?[1,2,3,4].map(n=>`<input name="option" placeholder="Option ${n}" aria-label="Option ${n}" ${n<=2?'required':''} maxlength="140">`).join('')+'<small>Opinion poll · Voting closes in 24 hours</small>':''}
+ ${mode==='poll'?`<a class="fantasycta" href="/polls/#create-fantasy">${icon('trophy')}<span><b>Build a Fantasy Poll</b><small>Passing yards, touchdowns, spreads and team totals. Many questions, with points on every answer.</small></span></a>`:''}
  ${mode==='text'?`<input name="team" aria-label="Team" placeholder="Team (optional)" maxlength="80" value="${safe(team)}">`:''}
  <small>Published posts are public on TrustMyRecord.</small>
  ${mode==='blog'?'<button value="draft" class="sub">Save private draft</button>':''}<button value="publish" class="gold">Publish</button></form>`)

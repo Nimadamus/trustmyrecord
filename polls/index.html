@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="/static/css/tmr-ds-header.bc2311f6625e.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/tmr-fantasy-polls.css?v=3d9e9d840797">
     <style>
         /* ============================================================
            TMR POLLS — 2026-08-02 rebuild
@@ -1200,13 +1201,20 @@
                 <div id="createTypeStep">
                     <p class="pa-typeintro">A TMR poll is a set of three or more questions on the NFL, NBA, MLB, NHL, WNBA or major college football and basketball, each with 2 to 6 choices. You preview it before it goes live. Single betting markets belong on the <a href="/sportsbook/">sportsbook</a>.</p>
                     <div class="tmr-typegrid">
+                        <button type="button" class="tmr-typebtn" onclick="TMRFantasy.open()">
+                            <span class="ic"><i class="fas fa-football"></i></span>
+                            <b>Fantasy Poll</b>
+                            <small>Passing yards, touchdowns, catches, spreads, team totals and more, across players and teams. Every answer has its own points and scores itself from the box score.</small>
+                        </button>
                         <button type="button" class="tmr-typebtn" onclick="setCreateType('quiz')">
                             <span class="ic"><i class="fas fa-trophy"></i></span>
-                            <b>Multi-Question Quiz</b>
+                            <b>Write Your Own</b>
                             <small>Bundle 3 to 10 predictions into one scored competition with a leaderboard. Every question needs at least two answer choices.</small>
                         </button>
                     </div>
                 </div>
+                <!-- Fantasy poll builder (static/js/tmr-fantasy-polls.js) -->
+                <div id="createFantasyStep" style="display:none;"></div>
                 <!-- STEP 2: the form -->
                 <div id="createFormStep" style="display:none;">
                 <button type="button" class="tmr-back-link" onclick="backToTypeStep()"><i class="fas fa-arrow-left"></i> Choose a different type</button>
@@ -3483,6 +3491,7 @@
     function renderGame() {
         var g = state.currentGame;
         if (!g || !g.parent) return;
+        if (g.fantasy) { TMRFantasy.render(g); return; }
         var p = g.parent;
         var questions = g.questions || [];
         var leaders = g.leaderboard || [];
@@ -3961,6 +3970,16 @@
         } catch(err) { console.error('loadCategories', err); }
     }
 
+    // The fantasy poll screens read and update the open poll through this.
+    // With a new payload it returns false when the reader has moved on to another poll.
+    window.TMRFantasyGame = function(next, id) {
+        if (next) {
+            if (Number(state.currentPollId) !== Number(id)) return false;
+            state.currentGame = next;
+        }
+        return state.currentGame;
+    };
+
     // ============== CREATE MODAL ==============
     function populateLeagueSelect(sel, sport, includeAll) {
         if (!sel) return;
@@ -4004,10 +4023,9 @@
         state.pendingPoll = null;
         document.getElementById('createPollHeading').textContent = 'Create a Poll';
         document.getElementById('createPollModal').classList.add('is-open');
-        // Straight into the builder: there is one poll type, so no chooser step.
-        setCreateType('quiz');
+        TMRFantasy.hide();
     }
-    function closeCreatePollModal() { document.getElementById('createPollModal').classList.remove('is-open'); }
+    function closeCreatePollModal() { document.getElementById('createPollModal').classList.remove('is-open'); TMRFantasy.hide(); }
     function backToTypeStep() {
         document.getElementById('createFormStep').style.display = 'none';
         document.getElementById('createTypeStep').style.display = '';
@@ -4948,9 +4966,12 @@
             }
             await loadSection();
             if (pid) openPoll(pid);
+            // Root Zoo's "Fantasy Poll" button lands here.
+            else if (hash === '#create-fantasy') { window.history.replaceState({}, '', window.location.pathname); TMRFantasy.open(); }
         })();
     });
     </script>
+<script src="/static/js/tmr-fantasy-polls.js?v=295b5943afa1"></script>
 <script src="/static/js/analytics.js?v=5c0948e49032"></script>
   <script defer src="/static/js/pick-progress-nudge.js?v=2b97a09bbd5f"></script>
   <script defer src="/static/js/poll-pick-bridge.js?v=ef30dcfff351"></script>

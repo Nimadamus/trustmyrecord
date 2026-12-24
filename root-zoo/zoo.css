@@ -102,3 +102,8 @@ dialog:has(.receipt){width:min(880px,95vw)}.receipt{display:grid;grid-template-c
 .pksplit{height:8px;margin-top:10px;overflow:hidden;border-radius:8px;background:var(--g)}.pksplit i{display:block;height:100%;background:#12578c;border-right:2px solid #fff;box-sizing:border-box}.pkvotes{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin:6px 0 0;font-size:14px;color:#33485e}.pkmine{margin:4px 0 0;font-size:13px;color:#4a5d72}
 .pkacts{display:flex;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px solid var(--l)}.pkacts button{min-height:44px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:700}
 @media(max-width:480px){.pickem{padding:14px 14px 12px}.pkhead{flex-wrap:wrap;gap:10px}.pkhead h2{font-size:18px}.pkscore{font-size:13px}.pkteams{gap:7px}.pkteams button{padding-left:11px;padding-right:34px}.pkteams button svg,.pkteams button em{right:9px}.pkacts button{flex:1 1 auto}}
+.fantasycta{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line,#cfd9e4);border-radius:10px;background:#eef5fd;color:inherit;text-decoration:none}
+.fantasycta svg{flex:0 0 22px;width:22px;height:22px;color:#0b4fa8}
+.fantasycta b,.fantasycta small{display:block}
+.fantasycta b{color:#0b4fa8}
+.sitecard .poll a.makepicks{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#0b2545;color:#fff;font-weight:700;text-decoration:none}
