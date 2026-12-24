@@ -725,6 +725,16 @@
             }).catch(function () { return map; });
         }).catch(function () { state.liveContext.teamSeasonLoaded = true; return null; });
     }
+    // Log5 of the two clubs' season run differentials plus the home edge, or null without data.
+    function seasonPriorHomeWin(away, home) {
+        var a = teamSeasonPythag(away), h = teamSeasonPythag(home);
+        if (a == null || h == null) return null;
+        var d = h + a - 2 * h * a;
+        return clamp((d > 0 ? (h - h * a) / d : 0.5) + 0.035, 0.20, 0.80);
+    }
+    function logOdds(p) { return Math.log(p / (1 - p)); }
+    // How far one run of expected margin moves the simulated win log odds (measured on the engine).
+    var LOG_ODDS_PER_RUN = 0.42;
     function teamSeasonPythag(team) {
         if (!team || team.era !== 'current') return null;
         var s = marcelTeamSeason(team.abbreviation);
@@ -8595,6 +8605,26 @@
             homeRuns += totalShift;
         }
         var eventInputs = buildEventInputs(away, home, awayPitcher, homePitcher, awayRuns, homeRuns, rosterContext, simWeather, simOpts.postseason || null);
+        // ONE_STORY_20261224: the season prior used to be blended into the win % after the
+        // games were played, so the win %, the projected runs and the spread could name
+        // different sides. A short pilot now reads the win % of these inputs, and the prior is
+        // applied to the expected runs (equal and opposite, so the total holds) BEFORE the real
+        // games are played. Everything shown then comes from one set of simulated games. Our own
+        // numbers only: no sportsbook price is read here or anywhere in this model.
+        var requestedSamples = Number(simOpts.wpSamples) > 0 ? Number(simOpts.wpSamples) : null;
+        var seasonPrior = seasonPriorHomeWin(away, home);
+        var priorInRuns = seasonPrior != null && !(requestedSamples && requestedSamples < 50);
+        if (priorInRuns) {
+            var seeded = !(seedSalt === undefined || seedSalt === null || seedSalt === '');
+            var pilotWin = clamp(eventWinProbability(eventInputs, state.simulationCount > 1 ? 100 : 600, null,
+                seeded ? seededRandom(seededHash('pilot|' + seedSalt)) : Math.random,
+                seeded ? seededRandom(seededHash('bbpilot|' + seedSalt)) : Math.random), 0.05, 0.95);
+            var targetWin = pilotWin * 0.70 + seasonPrior * 0.30;
+            var marginShift = (logOdds(targetWin) - logOdds(pilotWin)) / LOG_ODDS_PER_RUN;
+            awayRuns = clamp(awayRuns - marginShift / 2, 1.6, 9.4);
+            homeRuns = clamp(homeRuns + marginShift / 2, 1.6, 9.4);
+            eventInputs = buildEventInputs(away, home, awayPitcher, homePitcher, awayRuns, homeRuns, rosterContext, simWeather, simOpts.postseason || null);
+        }
         // BULLPEN_WORKLOAD_LEDGER_20261023: say which arms recent work took away.
         [[away, eventInputs.awaySide], [home, eventInputs.homeSide]].forEach(function (pair) {
             var n = pair[1] && pair[1].ledgerNote;
@@ -8650,13 +8680,9 @@
         // expectations + home edge). The PA-engine frequency stays dominant (75/25); the
         // prior pulls in true talent the single-game starter matchup can miss. Synthetic
         // teams (offline gate) have no season data, so this is calibration-neutral.
-        var awaySeas = teamSeasonPythag(away), homeSeas = teamSeasonPythag(home);
-        if (awaySeas != null && homeSeas != null) {
-            var denomS = homeSeas + awaySeas - 2 * homeSeas * awaySeas;
-            var l5 = denomS > 0 ? (homeSeas - homeSeas * awaySeas) / denomS : 0.5;
-            l5 = clamp(l5 + 0.035, 0.20, 0.80);
-            homeWin = clamp(homeWin * 0.70 + l5 * 0.30, 0.05, 0.95);
-            liveFactors.push('Season run-differential prior: ' + home.abbreviation + ' Pyth ' + Math.round(homeSeas * 100) + '% vs ' + away.abbreviation + ' ' + Math.round(awaySeas * 100) + '% regularizes the win probability toward true talent.');
+        if (seasonPrior != null) {
+            if (!priorInRuns) homeWin = clamp(homeWin * 0.70 + seasonPrior * 0.30, 0.05, 0.95);
+            liveFactors.push('Season run-differential prior: ' + home.abbreviation + ' Pyth ' + Math.round(teamSeasonPythag(home) * 100) + '% vs ' + away.abbreviation + ' ' + Math.round(teamSeasonPythag(away) * 100) + '% regularizes the projection toward true talent.');
         }
         // EXPECTED_RUNS_CONSISTENCY_20260623: align the DISPLAYED expected runs (and the
         // score range, total, and run environment that derive from them) with the actual
