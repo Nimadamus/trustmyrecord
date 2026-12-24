@@ -169,7 +169,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     const gate = zoo.indexOf("if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);");
     assert.ok(gate > 0 && gate < zoo.indexOf("case 'account':return dialog"), 'the check runs before any action');
     assert.match(zoo, /const memberOnly=\['following','teams','saved','drafts'\];/);
-    const links = (shared) => vm.runInNewContext(`const shared=${JSON.stringify(shared)},simDraft="";${line('comeBack')}${line('loginUrl')}${line('joinUrl')}[loginUrl(),joinUrl()]`, { encodeURIComponent });
+    const links = (shared) => vm.runInNewContext(`const shared=${JSON.stringify(shared)},wonPick="",simDraft="";${line('comeBack')}${line('loginUrl')}${line('joinUrl')}[loginUrl(),joinUrl()]`, { encodeURIComponent });
     assert.deepStrictEqual([...links('')], ['/login/?next=%2Froot-zoo%2F', '/register/?return=%2Froot-zoo%2F']);
     assert.deepStrictEqual([...links('77')], ['/login/?next=%2Froot-zoo%2F%3Fpost%3D77', '/register/?return=%2Froot-zoo%2F%3Fpost%3D77']);
   });

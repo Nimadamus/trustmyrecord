@@ -28,7 +28,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #1564ab;outline-offset:2p
 /* The shared TrustMyRecord bar sits on top and stays put; this page's own header scrolls under it. */
 body>header{position:static}aside{top:104px;max-height:calc(100vh - 112px)}
 .tools a.picks{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;background:var(--n);color:#fff;font-size:15px;font-weight:700;white-space:nowrap}.tools a.picks svg{color:var(--g);width:19px;height:19px}.tools a.picks:hover{background:#183e69}.tools a.picks:focus-visible{outline:3px solid #1564ab;outline-offset:2px}
-@media(max-width:650px){.top{flex-wrap:wrap;height:auto;padding:8px 0;row-gap:8px}.tools{display:contents}.tools a.picks{display:flex;order:9;flex:0 0 100%}}
+/* PHONE_HEADER_20261224: one row on a phone, so the tabs and the first card are on the first screen. */
+@media(max-width:650px){.wrap.top{flex-wrap:nowrap;height:56px;padding:0;gap:8px;width:auto;margin:0 12px}.top .brand{flex:none;width:44px;height:44px;font-size:0}.top .brand span{display:none}.top .brand svg{width:36px;height:38px}#search{flex:1 1 0;min-width:0;max-width:none;margin:0}#search input{width:100%;height:44px;box-sizing:border-box}#search button{min-width:32px;min-height:44px;right:2px}.top .tools{flex:none;gap:4px}.tools a.picks{display:flex;padding:0 12px;font-size:14px}.tools a.picks svg{display:none}#search input{padding-right:36px}.top .tools a[aria-label=Messages],.top .tools #account{display:flex;align-items:center;justify-content:center;width:44px;max-width:none;min-width:44px;height:44px}.visiting .top .tools #account{width:auto;padding:0 4px}.visiting .top .tools a[aria-label=Messages]{display:none}}
 @media(max-width:980px){body .ds-footer{padding-bottom:84px}}
 /* Picks entered and their results: one pick in view, the rest closed until tapped. */
 .pickday .head{padding-bottom:10px}.pickday details{border-top:1px solid var(--l)}
@@ -78,7 +79,7 @@ body>header{position:static}aside{top:104px;max-height:calc(100vh - 112px)}
 /* ROOT_ZOO_PUBLIC_20261224: signed out visitors, and team badges that are not a link */
 .welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 20px;border-left:4px solid var(--g)}.welcome h2{margin:0;font-size:19px;line-height:1.25}.welcome p{margin:4px 0 0;color:#4a5d72;font-size:15px;line-height:1.4}
 .joinrow{display:flex;gap:10px;flex:none}.joinrow a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:0 20px;border-radius:8px;font-weight:700;font-size:15px;white-space:nowrap}.joinrow .sub{border:1px solid #b9c9da;background:#fff;color:#133e66}
-@media(max-width:650px){.welcome{flex-direction:column;align-items:stretch;gap:12px;padding:14px}.welcome h2{font-size:18px}.joinrow a{flex:1}}
+@media(max-width:650px){.welcome{gap:10px;padding:8px 12px;margin-bottom:8px}.welcome h2{font-size:15px}.welcome p,.welcome .joinrow .sub{display:none}.joinrow a{padding:0 16px}}
 #side a.create{display:flex;align-items:center;justify-content:center}#dock a.gold{flex-direction:row;gap:6px}
 .visiting .tools a[aria-label=Messages]{display:none}#account .login{font-size:15px;font-weight:700;white-space:nowrap}
 .flair.static{cursor:default}.flair.static::after{content:none}.flair.static:hover{background:#f3f8fd}

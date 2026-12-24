@@ -40,8 +40,11 @@ const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 // SIM_ZOO_BRIDGE_20261224: a simulator result waiting to be talked about. It is plain text that
 // tmr-zoo-bridge.js built from checked fields, and it stays put through joining or logging in.
+// WIN_RECEIPT_20261224: a winning pick's notice opens its receipt. Only a plain pick number counts.
+const receiptParam=new URLSearchParams(location.search).get('receipt');
+let wonPick=!shared&&/^[1-9]\d{0,9}$/.test(receiptParam||'')&&Number(receiptParam)<=2147483647?receiptParam:'';
 let simDraft=!shared&&new URLSearchParams(location.search).get('compose')==='sim'?window.TMRZooBridge?.take()||'':'';
-const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:simDraft?'?compose=sim':''));
+const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:wonPick?'?receipt='+wonPick:simDraft?'?compose=sim':''));
 const loginUrl=()=>'/login/?next='+comeBack();
 const joinUrl=()=>'/register/?return='+comeBack();
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
@@ -685,6 +688,15 @@ window.addEventListener('popstate',()=>{
  else resetSearch();
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+// The server answers only for a pick this person may see. Anything else opens nothing and says nothing.
+async function openWonPick(){
+ const id=wonPick,who=viewer;wonPick='';if(!id)return;
+ history.replaceState(history.state,'',location.pathname+location.hash);
+ try{
+  const owner=await apiCall('/root-zoo/receipt?id='+id);
+  if(who===viewer&&here()&&!popup.open&&String(owner?.pick?.id)===id)openReceipt(TMRReceipt.pick(owner,owner.pick));
+ }catch{}
+}
 function dropSimDraft(){simDraft='';window.TMRZooBridge?.clear()}
 function openSimDraft(){
  if(!simDraft)return;
@@ -702,7 +714,7 @@ async function visit(){
  try{await loadGroups()}catch{}
  if(!visiting)return;
  view=currentTab();chrome();await load();
- if(visiting)openSimDraft()
+ if(visiting){openWonPick();openSimDraft()}
 }
 async function start(){
  icons();
@@ -715,7 +727,7 @@ async function start(){
   try{await loadGroups()}catch{notify('Fan groups unavailable. Open Fan groups to retry.')}
   if(viewer!==user)return;
   view=currentTab();chrome();await load();
-  if(viewer===user)openSimDraft()
+  if(viewer===user){openWonPick();openSimDraft()}
  }catch{if(!api.isLoggedIn())return visit();guest('We could not verify your session. Please sign in again.')}
 }
 start();

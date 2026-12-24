@@ -213,6 +213,10 @@
                 return cid ? '/tmr-challenges/?id=' + encodeURIComponent(cid) : '/tmr-challenges/';
             }
             if (t.indexOf('challenge') !== -1) return '/challenges/';
+            if (rt === 'win_receipt') {
+                var wid = Number(raw.resource_id || raw.resourceId);
+                if (wid > 0) return '/root-zoo/?receipt=' + wid;
+            }
             if (rt === 'pick_receipt') {
                 var prid = raw.resource_id || raw.resourceId;
                 return prid ? '/pick/?id=' + encodeURIComponent(prid) : '/feed/';
@@ -247,6 +251,7 @@
            the chip can never disagree with where the click actually goes. */
         function destinationLabel(href) {
             if (!href) return '';
+            if (href.indexOf('/root-zoo/?receipt=') === 0) return 'Share receipt';
             if (href.indexOf('/polls/') === 0) return 'Open quiz';
             if (href.indexOf('/trivia/') === 0) return 'Open trivia';
             if (href.indexOf('/messages/') === 0) return 'Open messages';

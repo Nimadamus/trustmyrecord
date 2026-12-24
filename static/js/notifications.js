@@ -872,6 +872,11 @@ function getNotificationDestination(notification) {
     const threadId = notification?.thread_id || notification?.threadId || relatedThreadId || (resourceType === 'forum_thread' ? notification?.resource_id || notification?.resourceId : null);
     const postId = notification?.post_id || notification?.postId || relatedPostId || (resourceType === 'forum_post' ? notification?.resource_id || notification?.resourceId : null);
 
+    // WIN_RECEIPT_20261224: a public win opens its Verified Receipt, ready to share.
+    if (resourceType === 'win_receipt') {
+        const wonId = Number(notification?.resource_id || notification?.resourceId);
+        if (Number.isInteger(wonId) && wonId > 0) return '/root-zoo/?receipt=' + wonId;
+    }
     if (type === 'follow_new_pick') {
         const seller = notification?.username || notification?.actor_username || notification?.from_username;
         return seller ? '/marketplace/seller/?u=' + encodeURIComponent(seller) : '/marketplace/';
@@ -1311,7 +1316,7 @@ function toastTitle(variant) {
    part that carries the units. */
 function toastDetailText(notification) {
     const raw = coerceSafeNotifText(notification);
-    const trimmed = String(raw || '').replace(/^Your pick was graded:\s*/i, '').trim();
+    const trimmed = String(raw || '').replace(/^(Your pick was graded:|Winner!)\s*/i, '').trim();
     return trimmed || 'Your pick was graded.';
 }
 
