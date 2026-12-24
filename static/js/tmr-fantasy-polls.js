@@ -216,7 +216,7 @@
             }).join('') + '</ul></aside>';
     }
     function render(g) {
-        var p = g.parent, qs = g.questions || [], user = isLoggedIn(), over = p.status === 'resolved', off = p.status === 'cancelled';
+        var p = g.parent, qs = g.questions || [], user = isLoggedIn(), over = p.status === 'resolved', off = p.status === 'canceled' || p.status === 'cancelled';
         var state = over ? 'final' : qs.some(function (q) { return q.graded; }) ? 'partial' : 'awaiting';
         var openQs = over || off ? [] : qs.filter(function (q) { return !closed(q); });
         captain = captainOf(g);
