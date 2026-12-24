@@ -42,6 +42,13 @@ function fvPersonaBadge(item) {
     return '<span class="fv-persona-badge" title="' + esc(note) + '" aria-label="' + esc((item.author_persona.badge || 'TMR Persona') + '. ' + note) + '"><i class="fas fa-robot" aria-hidden="true"></i> ' + esc(item.author_persona.badge || 'TMR Persona') + '</span>';
 }
 
+// SOCIAL_VISIBILITY_20261223: posts by an official TrustMyRecord account carry
+// the same Official label the comments use. A persona keeps its own badge.
+function fvOfficialBadge(item) {
+    if (!item || item.author_persona || item.author_is_official_bot !== true) return '';
+    return '<span class="cmt-official" title="Official TrustMyRecord account"><i class="fas fa-circle-check" aria-hidden="true"></i> Official</span>';
+}
+
 // ==================== CARD RENDERERS ====================
 function renderFeedHeader(item, actionHtml) {
     const username = getUsername(item);
@@ -67,7 +74,7 @@ function renderFeedHeader(item, actionHtml) {
         '<div class="fi-meta">' +
             '<div class="fi-top-row">' +
                 '<span class="fi-name"><a href="' + profile + '">' + esc(display) + '</a></span>' +
-                fvPersonaBadge(item) +
+                fvPersonaBadge(item) + fvOfficialBadge(item) +
                 '<span class="fi-time">' + esc(timeAgo(item.created_at || item.locked_at || item.graded_at || item.updated_at)) + '</span>' +
             '</div>' +
             (subline ? '<div class="fi-user-subline">' + subline + '</div>' : '') +

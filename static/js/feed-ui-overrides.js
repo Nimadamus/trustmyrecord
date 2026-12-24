@@ -977,6 +977,19 @@ let _feedLoadSeq = 0;
 // that spans two pages is updated in place instead of the later part being dropped.
 let _feedRawItems = [];
 
+// SOCIAL_VISIBILITY_20261223: a poll started in Root Zoo is one poll with one
+// post. When its vote card is on the page the post is the same poll again, so
+// only the card stays. With no card on the page, the post stays.
+function dropPostsOfShownPolls(items, earlier) {
+    const shown = new Set(earlier.concat(items)
+        .filter(i => i && i.item_type === 'poll' && i.poll_id != null).map(i => String(i.poll_id)));
+    if (!shown.size) return items;
+    let wanted = '';
+    try { wanted = new URLSearchParams(window.location.search).get('post') || ''; } catch (e) {}
+    return items.filter(i => i.item_type !== 'feed_post' || i.poll_id == null
+        || !shown.has(String(i.poll_id)) || String(i.item_id) === wanted);
+}
+
 // Signed in means a hydrated user or a stored session token: the token check keeps
 // a member who opens the page on the Following tab from seeing the sign-in card
 // in the moment before their profile has loaded.
@@ -1133,6 +1146,7 @@ async function loadFeedItems() {
                 } catch(e) {}
             }
 
+            items = dropPostsOfShownPolls(items, appending ? _feedRawItems : []);
             const userMap = buildUserMapFromFeed(items);
             items = items.map(i => attachUserRecord(i, userMap[getUsername(i)]));
             rawPage = items;
