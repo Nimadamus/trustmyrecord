@@ -75,3 +75,10 @@ body>header{position:static}aside{top:104px;max-height:calc(100vh - 112px)}
 .flair{position:relative;display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0;min-height:28px;padding:3px 11px 3px 8px;border:1px solid #cfdeec;border-radius:20px;background:#f3f8fd;color:#133e66;font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:visible}
 .flair::after{content:'';position:absolute;inset:-8px 0}.flair span{min-width:0;overflow:hidden;text-overflow:ellipsis}.flair svg{flex:none;width:14px;height:14px;color:#b77900}.flair:hover{background:#fff0c5}
 .top-days>a{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--l)}.top-days>a .av{flex:none;width:34px;height:34px}.top-days>a b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.top-days>a span{flex:none;font-size:13px;color:#4a5d72}.top-days strong{margin-right:2px;padding:2px 8px;border-radius:20px;background:#e2f5ea;color:#0b5d3b;font-size:14px}
+/* ROOT_ZOO_PUBLIC_20261224: signed out visitors, and team badges that are not a link */
+.welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 20px;border-left:4px solid var(--g)}.welcome h2{margin:0;font-size:19px;line-height:1.25}.welcome p{margin:4px 0 0;color:#4a5d72;font-size:15px;line-height:1.4}
+.joinrow{display:flex;gap:10px;flex:none}.joinrow a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:0 20px;border-radius:8px;font-weight:700;font-size:15px;white-space:nowrap}.joinrow .sub{border:1px solid #b9c9da;background:#fff;color:#133e66}
+@media(max-width:650px){.welcome{flex-direction:column;align-items:stretch;gap:12px;padding:14px}.welcome h2{font-size:18px}.joinrow a{flex:1}}
+#side a.create{display:flex;align-items:center;justify-content:center}#dock a.gold{flex-direction:row;gap:6px}
+.visiting .tools a[aria-label=Messages]{display:none}#account .login{font-size:15px;font-weight:700;white-space:nowrap}
+.flair.static{cursor:default}.flair.static::after{content:none}.flair.static:hover{background:#f3f8fd}

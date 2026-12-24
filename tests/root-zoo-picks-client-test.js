@@ -19,14 +19,14 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   ${line('shorten')}
   ${line('count')}
   ${line('flair')}
-  const names={},viewer={id:1};let sides=0;const sidebar=()=>{sides++},icons=()=>{};
+  const names={},viewer={id:1};let visiting=false;const here=()=>true,loginUrl=()=>'/login/?next=%2Froot-zoo%2F';let sides=0;const sidebar=()=>{sides++},icons=()=>{};
   const icon=()=>'',avatar=()=>'',speaker=p=>p.author_persona?'<span class="who persona">Persona</span>':'',disclosure=()=>'',profile=u=>'/profile/'+encodeURIComponent(u)+'/',card=p=>'[post '+p.id+']';
   const $=q=>els[q]||null;
   ${line('pickTab')}
   let view='all',team='',query='',shared='',generation=1;
   const apiCall=async u=>{calls.push(u);if(u.includes('site-activity'))return site;if(reply instanceof Error)throw reply;return reply};
   ${zoo.slice(from, to)}
-  this.api={flair,topCard,loadTop,onlyMode,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,set:o=>{({view=view,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
+  this.api={flair,topCard,loadTop,onlyMode,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,visit:v=>{visiting=v},set:o=>{({view=view,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
 const { api } = box;
 const member = (i, extra = {}) => ({ user_id: i, day: '2026-12-20', username: 'fan' + i, display_name: 'Fan ' + i, entered: 7, open: 2, won: 3, lost: 1, push: 1,
   record: { won: 40, lost: 30, push: 2 }, picks: Array.from({ length: 5 }, (_, k) => ({ id: i * 100 + k, text: 'Over ' + k, odds: k ? 120 : -110, league: 'NFL', matchup: 'A at B', status: 'open', likes_count: 1, liked: false, comments_count: 0, tails: 2, fades: 1, reaction: null, can_react: true })), ...extra });
@@ -144,8 +144,40 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     for (const x of [undefined, null, '<b>', NaN]) assert.doesNotMatch(r(x), /class="net/);
   });
   await check('team flair opens that team, is escaped, sits outside the profile link and is left out when there is none', () => {
-    const html = api.pickCard(member(1, { favorite_team: '<i>"Wolves' })); assert.match(html, /class="fan"><button [^>]*data-a="team"/); assert.doesNotMatch(html, /<i>/); assert.ok(html.indexOf('</a>') < html.indexOf('class="fan"'));
+    const html = api.pickCard(member(1, { favorite_team: '<i>"Wolves', favorite_team_known: true })); assert.match(html, /class="fan"><button [^>]*data-a="team"/); assert.doesNotMatch(html, /<i>/); assert.ok(html.indexOf('</a>') < html.indexOf('class="fan"'));
     assert.strictEqual(api.flair({ favorite_team: null }), ''); assert.doesNotMatch(api.pickCard(member(1)), /class="fan"/); assert.match(zoo.slice(zoo.indexOf('function card(p)'), zoo.indexOf('function card(p)') + 900), /\$\{flair\(p\)\}<\/div>/);
+  });
+  // ROOT_ZOO_PUBLIC_20261224
+  await check('a team a member typed in themselves is a plain badge that opens nothing', () => {
+    for (const known of [false, undefined, null, 'yes']) {
+      const html = api.flair({ favorite_team: '<i>Any team that wins', favorite_team_known: known });
+      assert.match(html, /<span class="flair static"/); assert.match(html, /Any team that wins/); assert.doesNotMatch(html, /<button|data-a=|<a |<i>/);
+    }
+  });
+  await check('a visitor sees Tail and Fade on open picks before the game only, never as chosen', () => {
+    const p = { id: 9, status: 'open', tails: 2, fades: 1, likes_count: 1, comments_count: 0, liked: false, reaction: null, can_react: false, started: false };
+    assert.doesNotMatch(api.pickActions(p), /data-a="tail"/);
+    api.visit(true);
+    try {
+      assert.match(api.pickActions(p), /data-a="tail"/); assert.match(api.pickActions(p), /data-a="fade"/); assert.doesNotMatch(api.pickActions(p), /aria-pressed="true"/);
+      assert.doesNotMatch(api.pickActions({ ...p, started: true }), /data-a="tail"/); assert.doesNotMatch(api.pickActions({ ...p, status: 'won' }), /data-a="tail"/);
+    } finally { api.visit(false); }
+  });
+  await check('a visitor can only read: every other button asks them to join, and both links come back here', () => {
+    const allowed = [...zoo.match(/^const openToAll=new Set\(\[(.*)\]\);$/m)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+    assert.deepStrictEqual(allowed, ['home', 'view', 'team', 'clubs', 'comments', 'pickComments', 'pollComments', 'read', 'play', 'share', 'more', 'next', 'retry']);
+    const gate = zoo.indexOf("if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);");
+    assert.ok(gate > 0 && gate < zoo.indexOf("case 'account':return dialog"), 'the check runs before any action');
+    assert.match(zoo, /const memberOnly=\['following','teams','saved','drafts'\];/);
+    const links = (shared) => vm.runInNewContext(`const shared=${JSON.stringify(shared)};${line('comeBack')}${line('loginUrl')}${line('joinUrl')}[loginUrl(),joinUrl()]`, { encodeURIComponent });
+    assert.deepStrictEqual([...links('')], ['/login/?next=%2Froot-zoo%2F', '/register/?return=%2Froot-zoo%2F']);
+    assert.deepStrictEqual([...links('77')], ['/login/?next=%2Froot-zoo%2F%3Fpost%3D77', '/register/?return=%2Froot-zoo%2F%3Fpost%3D77']);
+  });
+  await check('the visitor menus hold nothing personal and offer Feed, Picks, Join, More', () => {
+    const block = zoo.slice(zoo.indexOf('function visitorChrome(){'), zoo.indexOf('async function loadGroups(){'));
+    assert.ok(block.length > 500); assert.doesNotMatch(block, /viewer|following|saved|drafts|My |Dashboard|btn\('write'/);
+    const bar = block.match(/^ \$\('#dock'\)\.innerHTML=.*$/m)[0];
+    assert.deepStrictEqual([...bar.matchAll(/'(Feed|Picks|Post|More)'|\}(Join|Profile)</g)].map((m) => m[1] || m[2]), ['Feed', 'Picks', 'Join', 'More']);
   });
   await check('the reply button keeps one state through any number of clicks', () => {
     const classes = new Set(), attrs = {}; let asked = 0; const p = { id: 7 };
