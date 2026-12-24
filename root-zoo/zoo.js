@@ -38,13 +38,16 @@ function resetSearch(){
 const cleanViewer=()=>{resetSearch();viewer=null;visiting=false;document.body.classList.remove('visiting');topDays=[];proTeaser=null;myScore=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#stream','#dock'])$(n).replaceChildren()};
 const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
-const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:''));
+// SIM_ZOO_BRIDGE_20261224: a simulator result waiting to be talked about. It is plain text that
+// tmr-zoo-bridge.js built from checked fields, and it stays put through joining or logging in.
+let simDraft=!shared&&new URLSearchParams(location.search).get('compose')==='sim'?window.TMRZooBridge?.take()||'':'';
+const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:simDraft?'?compose=sim':''));
 const loginUrl=()=>'/login/?next='+comeBack();
 const joinUrl=()=>'/register/?return='+comeBack();
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
 const openToAll=new Set(['home','view','team','clubs','comments','pickComments','pollComments','read','play','share','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','more','next','retry']);
-const askText={like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',write:'post your take'};
+const askText={like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',write:'post your take',sim:'post your take on this matchup'};
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
  cleanViewer();$('#start').hidden=false;$('#start').innerHTML=`<h2>Welcome to The Root Zoo</h2><p>The TrustMyRecord sports social network for fan groups, discussions, blogs, photos, videos and polls.</p><p>${safe(message)}</p><a class="gold" href="${loginUrl()}">Sign in</a> <a href="/feed/">See TMR Activity</a>`;
@@ -96,6 +99,8 @@ function articleText(p){
  const parts=p.content.split('\n');
  try{
   const url=new URL(parts.pop());
+  const sim=/^https:\/\/trustmyrecord\.com\/(nfl|nba|nhl|mlb)-simulator\/$/.exec(url.href);
+  if(sim)return safe(parts.join('\n'))+'<a class="external" href="/'+sim[1]+'-simulator/">Open the '+sim[1].toUpperCase()+' simulator →</a>';
   if(clipUrl(url))return safe(parts.join('\n'))+'<section class="clip"><div class="clipstage">'+btn('play','Play video','circle-play',url.href,'playclip')+'</div><a rel="noopener noreferrer" target="_blank" href="'+safe(url.href)+'">Open on '+safe(url.host)+' ↗</a></section>';
   if(url.protocol==='https:'&&!url.username&&!url.password)return safe(parts.join('\n'))+'<a class="external" target="_blank" rel="noopener noreferrer" href="'+safe(url.href)+'">'+safe(url.hostname)+' ↗</a>';
  }catch{}
@@ -466,6 +471,7 @@ async function publish(form,action){
    }
    await apiCall('/feed','POST',payload)
   }
+  if(form.dataset.sim)dropSimDraft();
   navigate();notify('Published')
  }finally{delete form.dataset.busy}
 }
@@ -679,6 +685,15 @@ window.addEventListener('popstate',()=>{
  else resetSearch();
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+function dropSimDraft(){simDraft='';window.TMRZooBridge?.clear()}
+function openSimDraft(){
+ if(!simDraft)return;
+ if(!viewer)return ask('sim');
+ write('text',{body:simDraft});
+ const form=popup.querySelector('#writer'),box=form.elements.content;
+ form.dataset.sim='1';box.style.height=box.scrollHeight+8+'px';box.focus();box.setSelectionRange(box.value.length,box.value.length);
+ history.replaceState(history.state,'',location.pathname+location.hash);
+}
 async function visit(){
  cleanViewer();visiting=true;document.body.classList.add('visiting');
  // Poll votes and replies use the site's shared kits, which ask for this when nobody is signed in.
@@ -686,7 +701,8 @@ async function visit(){
  $('#start').hidden=true;
  try{await loadGroups()}catch{}
  if(!visiting)return;
- view=currentTab();chrome();await load()
+ view=currentTab();chrome();await load();
+ if(visiting)openSimDraft()
 }
 async function start(){
  icons();
@@ -698,7 +714,8 @@ async function start(){
   viewer=user;$('#start').hidden=true;
   try{await loadGroups()}catch{notify('Fan groups unavailable. Open Fan groups to retry.')}
   if(viewer!==user)return;
-  view=currentTab();chrome();await load()
+  view=currentTab();chrome();await load();
+  if(viewer===user)openSimDraft()
  }catch{if(!api.isLoggedIn())return visit();guest('We could not verify your session. Please sign in again.')}
 }
 start();

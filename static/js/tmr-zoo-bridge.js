@@ -1,0 +1,107 @@
+/* SIM_ZOO_BRIDGE_20261224: "Discuss in Root Zoo" under a finished simulation.
+ *
+ * Simulator pages: listens for the event every simulator already sends with its result, and
+ * adds one button. Nothing here runs, changes or meters a simulation.
+ * Root Zoo: TMRZooBridge.take() turns the saved matchup into a plain text draft.
+ *
+ * Only a few short fields travel, in this browser's storage and never in the address, so they
+ * survive joining or logging in. They are checked when saved and checked again when read.
+ */
+(function (global) {
+  'use strict';
+  var KEY = 'tmr_zoo_sim_draft';
+  var KEEP_MS = 24 * 60 * 60 * 1000;
+  var SPORTS = { nfl: 'NFL', nba: 'NBA', nhl: 'NHL', mlb: 'MLB' };
+  var MAX_TEXT = 600;
+
+  /* A team name is letters, digits, spaces and . ' & - ( ) only, 60 characters at most. */
+  function name(v) {
+    if (typeof v !== 'string') return '';
+    return v.replace(/[^\p{L}\p{M}\p{N} .'’&()-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).trim();
+  }
+
+  /* What a draft may hold. Anything else is dropped; a bad draft is null. */
+  function clean(d) {
+    if (!d || typeof d !== 'object') return null;
+    var sport = typeof d.sport === 'string' && Object.prototype.hasOwnProperty.call(SPORTS, d.sport) ? d.sport : null;
+    var away = name(d.away), home = name(d.home), pct = d.pct;
+    if (!sport || !away || !home || typeof pct !== 'number' || !(pct >= 0 && pct <= 100)) return null;
+    return {
+      sport: sport, away: away, home: home, pct: Math.round(pct * 10) / 10,
+      winner: d.winner === 'home' || d.winner === 'away' ? d.winner : null,
+      runs: Number.isInteger(d.runs) && d.runs > 0 && d.runs <= 1e7 ? d.runs : null
+    };
+  }
+
+  function fromResult(d) {
+    if (!d || !d.away || !d.home) return null;
+    var a = Number(d.away_wp), h = Number(d.home_wp);
+    if (d.away_wp == null || d.home_wp == null || !isFinite(a) || !isFinite(h)) return null;
+    var winner = d.winner === 'home' || d.winner === 'away' ? d.winner : a > h ? 'away' : h > a ? 'home' : null;
+    return clean({ sport: d.sport, away: d.away.name || d.away.abbr, home: d.home.name || d.home.abbr,
+      winner: winner, pct: (winner === 'away' ? a : h) * 100, runs: d.simulations });
+  }
+
+  function text(raw) {
+    var d = clean(raw);
+    if (!d) return '';
+    var runs = d.runs ? ' across ' + d.runs.toLocaleString('en-US') + ' simulations' : '';
+    var line = d.winner && d.pct !== 50
+      ? 'The TMR model gives the ' + d[d.winner] + ' a ' + d.pct + '% chance to win' + runs + '.'
+      : 'The TMR model has this one even' + runs + '.';
+    return (SPORTS[d.sport] + ' simulation: ' + d.away + ' at ' + d.home + '\n\n' + line + '\n\nMy take: ').slice(0, MAX_TEXT);
+  }
+
+  function save(d) {
+    d = clean(d);
+    if (!d) return false;
+    d.at = Date.now();
+    try { global.localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; }
+  }
+  function clear() { try { global.localStorage.removeItem(KEY); } catch (e) { /* storage off */ } }
+  /* The saved draft as plain text, or '' when there is none, it is old or it is not ours. */
+  function take() {
+    try {
+      var raw = global.localStorage.getItem(KEY);
+      if (!raw || raw.length > 1000) { if (raw) clear(); return ''; }
+      var d = JSON.parse(raw), age = Date.now() - d.at;
+      if (!(age >= 0 && age < KEEP_MS)) { clear(); return ''; }
+      var t = text(d);
+      if (!t) clear();
+      return t;
+    } catch (e) { clear(); return ''; }
+  }
+
+  global.TMRZooBridge = { fromResult: fromResult, text: text, save: save, take: take, clear: clear };
+
+  var host = null, current = null;
+  function build() {
+    var css = document.createElement('style');
+    css.textContent = '.tmr-zoo-bridge{margin:14px 0;text-align:center}'
+      + '.tmr-zoo-bridge a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:10px;'
+      + 'background:#092342;color:#fff;border:1px solid #d9a520;font:700 15px/1.2 Inter,system-ui,sans-serif;text-decoration:none;box-sizing:border-box}'
+      + '.tmr-zoo-bridge a:hover,.tmr-zoo-bridge a:focus-visible{background:#123a68;color:#fff}'
+      + '.tmr-zoo-bridge a:focus-visible{outline:3px solid #d9a520;outline-offset:2px}'
+      + '@media(max-width:480px){.tmr-zoo-bridge a{width:100%}}';
+    document.head.appendChild(css);
+    host = document.createElement('div');
+    host.className = 'tmr-zoo-bridge';
+    var a = document.createElement('a');
+    a.href = '/root-zoo/?compose=sim';
+    a.textContent = 'Discuss in Root Zoo';
+    var keep = function () { save(current); };
+    a.addEventListener('click', keep);
+    a.addEventListener('auxclick', keep);
+    a.addEventListener('contextmenu', keep);
+    host.appendChild(a);
+  }
+  document.addEventListener('tmr:sim-result', function (e) {
+    var d = (e && e.detail) || {}, next = fromResult(d);
+    var anchor = d.anchor && d.anchor.parentNode ? d.anchor : null;
+    current = next;
+    if (!next || !anchor) { if (host) host.hidden = true; return; }
+    if (!host) build();
+    host.hidden = false;
+    if (anchor.nextSibling !== host) anchor.parentNode.insertBefore(host, anchor.nextSibling);
+  });
+})(window);

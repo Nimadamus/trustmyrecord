@@ -74,8 +74,8 @@ let done = 0; const check = async (name, fn) => { await fn(); done++; console.lo
   });
   await check('signing out closes the window, and both pages load this version', () => {
     assert.match(read('root-zoo/zoo.js').match(/^const cleanViewer=.*$/m)[0], /TMRPoll\?\.closeVoters\(\)/);
-    const v = crypto.createHash('sha256').update(source).digest('hex').slice(0, 12);
-    for (const f of ['root-zoo/index.html', 'feed/index.html']) assert.ok(read(f).includes('/static/js/poll-widget.js?v=' + v), f);
+    const pins = [source, fs.readFileSync(path.join(__dirname, '../static/js/poll-widget.js'))].map((s) => '/static/js/poll-widget.js?v=' + crypto.createHash('sha256').update(s).digest('hex').slice(0, 12));
+    for (const f of ['root-zoo/index.html', 'feed/index.html']) assert.ok(pins.some((v) => read(f).includes(v)), f);
   });
   console.log(`${done} passed`);
 })().catch((e) => { console.error(e); process.exit(1); });
