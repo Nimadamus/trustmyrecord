@@ -11,7 +11,9 @@ const shorten=(text,max)=>{const t=String(text??'').replace(/\s+/g,' ').trim();i
 const count=(n,one,many=one+'s')=>n+' '+(Number(n)===1?one:many);
 const profile=u=>'/profile/?user='+encodeURIComponent(u);
 const apiCall=(path,method='GET',body)=>window.api.request(path,{method,...(body?{body}:{})});
-const tabs={all:'All',following:'Following',posts:'Posts',picks:'Picks'};
+// ROOT_ZOO_TABS_20261224: open picks and graded results never share a tab.
+const tabs={all:'All',posts:'Posts',picks:'Picks',results:'Results',following:'Following'};
+const pickTab=()=>view==='picks'||view==='results';
 const feeds={...tabs,teams:'My Teams',trending:'Trending'};
 const names={...feeds,saved:'Saved posts',blogs:'Member blogs',drafts:'Private drafts'};
 let videoUploads=false;
@@ -29,7 +31,7 @@ function resetSearch(){
  query='';team='';$('#search input').value='';
  clearTimeout(timer);$('#toast').replaceChildren();
 }
-const cleanViewer=()=>{resetSearch();viewer=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();for(const n of ['#side','#right','#compose','#stream','#dock'])$(n).replaceChildren()};
+const cleanViewer=()=>{resetSearch();viewer=null;topDays=[];videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();for(const n of ['#side','#right','#compose','#stream','#dock'])$(n).replaceChildren()};
 const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 const loginUrl=()=>'/login/?next='+encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:''));
@@ -46,7 +48,7 @@ function chrome(){
  $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+btn('write','Post','plus','text','gold')+`<a href="${profile(viewer.username)}">${icon('user-round')}Profile</a>`+btn('more','More','menu');
  $('#account').innerHTML=avatar(viewer.username);
  $('#account').title=viewer.username;
- $('#compose').innerHTML=`<div class="card"><div class="views">${Object.entries(tabs).map(([id,label],i)=>btn('view',label,['sparkles','users','message-circle','ticket-check'][i],id,id===view&&!team?'on':'')).join('')}</div>
+ $('#compose').innerHTML=`<div class="card"><div class="views">${Object.entries(tabs).map(([id,label],i)=>btn('view',label,['sparkles','message-circle','ticket-check','trophy','users'][i],id,id===view&&!team?'on':'')).join('')}</div>
  <div class="start">${avatar(viewer.username)}${btn('write','What’s your take?','','text','prompt')}</div>
  <div class="links">${btn('write','Photo','image','photo')}${btn('write','Article','newspaper','link')}${btn('write','Poll','chart-column','poll')}${btn('write','Blog','notebook-pen','blog')}${btn('write','Video','video','video')}<a href="/sportsbook/">${icon('ticket-check')}Pick</a></div></div>
  ${!tabs[view]||team||query?`<div class="spread filter"><h2>${safe(team||query||names[view])}</h2>${team?btn('join',clubs.find(t=>t.team===team)?.joined?'Leave group':'Join group','users',team,'sub'):''}${btn('home','Clear','x')}</div>`:''}`;
@@ -61,7 +63,7 @@ async function loadGroups(){
 }
 function sidebar(){
  const hot=items.slice().sort((a,b)=>b.comments_count-a.comments_count).filter(p=>p.comments_count>0).slice(0,4);
- $('#right').innerHTML=`${view==='picks'?'':`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map((p,i)=>btn('comments',shorten(p.title||p.content,70),'',p.id,'trend')).join('')||'<p class="muted">Start the conversation with a question for other fans.</p>'}</section>`}
+ $('#right').innerHTML=`${topCard()}${pickTab()?'':`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map((p,i)=>btn('comments',shorten(p.title||p.content,70),'',p.id,'trend')).join('')||'<p class="muted">Start the conversation with a question for other fans.</p>'}</section>`}
  <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan groups</h2></div>${clubs.slice(0,4).map(t=>btn('team',t.team,'shield',t.team,'team')).join('')}${btn('clubs','Browse groups →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="/polls/">${icon('chart-column')}Community polls</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}TMR Activity</a></section>`;
 }
 const streamUrl=url=>url.origin==='https://iframe.cloudflarestream.com'&&/^\/[0-9a-f]{32}$/i.test(url.pathname)&&!url.search&&!url.hash&&!url.username&&!url.password;
@@ -85,12 +87,14 @@ function speaker(p){
  if(p.author_persona)return ` <span class="who persona">${safe(p.author_persona.badge||'TMR Persona')}</span>`;
  return p.author_is_official_bot===true?' <span class="who">Official</span>':'';
 }
+// ROOT_ZOO_FLAIR_20261224: the member's first favorite team, a way into that team's feed.
+const flair=p=>p.favorite_team?`<div class="fan"><button type="button" class="flair" data-a="team" data-v="${safe(p.favorite_team)}" title="${safe(p.favorite_team)}">${icon('shield')}<span>${safe(p.favorite_team)}</span></button></div>`:'';
 const disclosure=p=>p.author_persona?`<p class="who-note">${safe(p.author_persona.disclosure||'Community persona operated by TrustMyRecord. Posts are automated.')}</p>`:'';
 function card(p){
  const id=Number(p.id),author=profile(p.username),stamp=new Date(p.created_at);
  return `<article class="card conversation" id="post-${id}"><div class="head"><a class="by" href="${author}">${avatar(p.username)}<div><b>${safe(p.display_name||p.username)}${speaker(p)}</b><small>@${safe(p.username)} · ${safe(stamp.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small></div></a>
- ${followButton(p)}${btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'')}</div>
- ${disclosure(p)}${p.context_team?btn('team',p.context_team,'shield',p.context_team,'tag teamlink'):''}
+ ${followButton(p)}${btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'')}${flair(p)}</div>
+ ${disclosure(p)}${p.context_team&&p.context_team!==p.favorite_team?btn('team',p.context_team,'shield',p.context_team,'tag teamlink'):''}
  ${p.title?`<div class="story"><small>MEMBER BLOG · ${Math.ceil(p.body.split(/\s+/).length/210)} MIN READ</small><h2>${safe(p.title)}</h2><p>${safe(shorten(p.body,185))}</p>${btn('read','Read story','book-open',id)}</div>`:`<div class="postbody">${articleText(p)}</div>`}
  ${p.media_url&&/^\/api\/forum\/images\/[\da-f-]+\.(jpg|jpeg|png|gif|webp)$/i.test(p.media_url)?`<img class="photo" alt="Post attachment" src="${safe(new URL(p.media_url,api.baseUrl).href)}">`:''}
  ${p.poll_id?`<div id="poll-${id}" class="poll"><a href="/polls/#poll-${Number(p.poll_id)}">View poll</a></div>`:''}
@@ -101,12 +105,20 @@ function card(p){
 let pickQueue=[],pickSeen=new Set(),pickOffset=0,pickMore=false,pickLines=new Map(),siteQueue=[];
 const pickState={open:'Open',won:'Won',lost:'Lost',push:'Push',void:'Void',cancelled:'Void'};
 const score=r=>`${r.won}–${r.lost}${r.push?'–'+r.push:''}`;
+// The server sends the same public net units the member's own profile shows. Nothing is worked out here.
+function verified(r){
+ const n=r.net_units,sign=n>0?'+':n<0?'−':'';
+ const units=typeof n==='number'&&Number.isFinite(n)?`<b class="net ${n>0?'up':n<0?'down':''}">${sign}${Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}u</b> · `:'';
+ return `<span class="vrec">${icon('badge-check')}<span>${units}${score(r)}</span><span class="vtag">Verified record</span></span>`;
+}
+const pacificDay=(at=new Date())=>at.toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
+const dayName=day=>day===pacificDay()?'today':new Date(day+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const toggle=(show='Show')=>`<span class="toggle"><span class="show">${show}</span><span class="hide">Hide</span>${icon('chevron-down')}</span>`;
 const press=(a,label,i,id,on)=>btn(a,label,i,id,on?'active':'').replace('<button ',`<button aria-pressed="${on?'true':'false'}" `);
 // Tail and Fade show only on open picks, and can be tapped only while the server still allows it.
 function pickActions(p){
  const votes=p.can_react?press('tail','Tail '+p.tails,'thumbs-up',p.id,p.reaction==='tail')+press('fade','Fade '+p.fades,'thumbs-down',p.id,p.reaction==='fade')
-  :p.tails||p.fades?`<span class="tf">${count(p.tails,'tail')} · ${count(p.fades,'fade')}</span>`:'';
+  :p.status==='open'&&(p.tails||p.fades)?`<span class="tf">${count(p.tails,'tail')} · ${count(p.fades,'fade')}</span>`:'';
  return press('pickLike',count(p.likes_count,'like'),'heart',p.id,p.liked)+btn('pickComments',count(p.comments_count,'reply','replies'),'message-circle',p.id).replace('<button ',`<button aria-expanded="${p.talk?'true':'false'}" `)+votes;
 }
 // p.talk is the only record of whether a pick's replies are showing. The shared conversation kit
@@ -125,13 +137,12 @@ function pickLine(p){
 }
 function pickCard(c){
  const settled=c.won+c.lost+c.push,link=profile(c.username),name=c.display_name||c.username;
- const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})===c.day;
- const when=today?'today':new Date(c.day+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ const when=dayName(c.day);
  const graded=c.record&&c.record.won+c.record.lost+c.record.push;
  // One pick is always in view, an open one when there is one. The rest wait behind Show.
  const lead=c.picks.find(p=>p.status==='open')||c.picks[0],rest=c.picks.filter(p=>p!==lead),more=c.entered-c.picks.length;
  const tally=`<span class="tally"><b>${c.entered} ${c.entered===1?'pick':'picks'} ${safe(when)}</b>${c.open?`<span class="st open">${c.open} open</span>`:''}${settled?`<span class="st rec">${score(c)}</span>`:''}${!c.open&&!settled?'<span class="st void">Void</span>':''}</span>`;
- return `<article class="card pickday"><div class="head"><a class="by" href="${link}">${avatar(c.username)}<div><b>${safe(name)}${speaker(c)}</b><small>${graded?`<span class="vrec">${icon('badge-check')}Verified record ${score(c.record)}</span>`:'@'+safe(c.username)}</small></div></a><a class="full" href="${link}" aria-label="Full stats and history for ${safe(name)}">Full stats</a></div>
+ return `<article class="card pickday"><div class="head"><a class="by" href="${link}">${avatar(c.username)}<div><b>${safe(name)}${speaker(c)}</b><small>${graded?verified(c.record):'@'+safe(c.username)}</small></div></a><a class="full" href="${link}" aria-label="Full stats and history for ${safe(name)}">Full stats</a>${flair(c)}</div>
  ${disclosure(c)}${lead?`<ul>${pickLine(lead)}</ul>`:''}
  ${rest.length||more>0?`<details><summary>${tally}${toggle(rest.length?`Show ${rest.length} more`:'Show')}</summary>
  <ul>${rest.map(pickLine).join('')}</ul>
@@ -159,7 +170,7 @@ function triviaCard(t){
 async function loadSite(ticket,more){
  if(more)return;
  siteQueue=[];
- if(!['all','following'].includes(view)||team||query||shared)return;
+ if(!['all','posts','following'].includes(view)||team||query||shared)return;
  try{
   const d=await apiCall('/root-zoo/site-activity?'+new URLSearchParams({view}));
   if(ticket!==generation)return;
@@ -190,16 +201,32 @@ function pickGroup(){
  if(left.length<2)return site+left.map(pickCard).join('');
  return site+`<details class="pickgroup"><summary><b>More picks from members</b>${toggle('Show '+left.length)}</summary>${left.map(pickCard).join('')}</details>`;
 }
+// Holds the line between open and graded even if the answer mixes them.
+function onlyMode(c){
+ return view==='results'?{...c,entered:c.won+c.lost+c.push,open:0,picks:c.picks.filter(p=>['won','lost','push'].includes(p.status))}
+  :{...c,entered:c.open,won:0,lost:0,push:0,picks:c.picks.filter(p=>p.status==='open')};
+}
+// Winning days from the last 48 hours. The card is left out when there are none.
+let topDays=[];
+const topCard=()=>topDays.length?`<section class="card pad top-days"><div class="title"><h2>${icon('trophy')}Top results</h2></div>${topDays.map(d=>`<a href="${profile(d.username)}">${avatar(d.username)}<b>${safe(d.display_name||d.username)}</b><span><strong>${score(d)}</strong> ${safe(dayName(d.day))}</span></a>`).join('')}${view==='results'?'':btn('view','See all results →','','results','more')}</section>`:'';
+async function loadTop(ticket){
+ try{
+  const d=await apiCall('/root-zoo/top-results');
+  if(ticket!==generation||!viewer)return;
+  topDays=(d.items||[]).slice(0,4);
+  if($('#right').childElementCount){sidebar();icons()}
+ }catch{}
+}
 async function loadPicks(ticket,more){
  if(!more){postsShown=0;pickQueue=[];pickSeen=new Set();pickOffset=0;pickMore=true;pickLines=new Map()}
- if(!['all','following','picks'].includes(view)||team||query||shared){pickMore=false;return}
+ if(!['all','following','picks','results'].includes(view)||team||query||shared){pickMore=false;return}
  if(!pickMore||pickQueue.length>=5)return;
  try{
-  const d=await apiCall('/root-zoo/pick-activity?'+new URLSearchParams({view:view==='picks'?'all':view,offset:pickOffset}));
+  const d=await apiCall('/root-zoo/pick-activity?'+new URLSearchParams({view:view==='following'?view:'all',mode:view==='results'?'results':'open',offset:pickOffset}));
   if(ticket!==generation)return;
   pickOffset+=d.items.length;pickMore=d.more===true;
-  for(const c of d.items){const key=c.user_id+':'+c.day;if(!pickSeen.has(key)){pickSeen.add(key);pickQueue.push(c)}}
- }catch(e){if(ticket===generation)pickMore=false;if(view==='picks')throw e}
+  for(const c of d.items.map(onlyMode).filter(c=>c.picks.length)){const key=c.user_id+':'+c.day;if(!pickSeen.has(key)){pickSeen.add(key);pickQueue.push(c)}}
+ }catch(e){if(ticket===generation)pickMore=false;if(pickTab())throw e}
 }
 // Keep the reply count on a card the same as the open thread under it.
 function watchReplies(el,key,known,update){
@@ -239,7 +266,7 @@ async function pollTalk(id){
 async function load(more=false){
  const ticket=++generation;
  if(!viewer)return;
- if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren()}
+ if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren();loadTop(ticket)}
  try{
   if(view==='drafts'){
    const response=await apiCall('/root-zoo/drafts');
@@ -249,16 +276,15 @@ async function load(more=false){
   }else{
    const params=new URLSearchParams({view,team,q:query,offset});
    if(shared)params.set('post',shared);
-   if(view==='posts')params.set('view','all');
-   const [data]=await Promise.all([shared==='invalid'||view==='picks'?{items:[]}:apiCall('/root-zoo?'+params),loadPicks(ticket,more),loadSite(ticket,more)]);
+   const [data]=await Promise.all([shared==='invalid'||pickTab()?{items:[]}:apiCall('/root-zoo?'+params),loadPicks(ticket,more),loadSite(ticket,more)]);
    if(ticket!==generation)return;
    const rows=data.items.filter(p=>!items.some(x=>x.id===p.id));
    offset+=data.items.length;items.push(...rows);
    if(!more)stream.replaceChildren();
    stream.querySelector('[data-a=next]')?.remove();
-   stream.insertAdjacentHTML('beforeend',(view==='picks'?pickQueue.splice(0).map(pickCard).join(''):withPicks(rows,!more)+(data.more?'':pickGroup()))+(data.more||view==='picks'&&pickMore?btn('next','Load more','chevron-down','','sub'):''));
+   stream.insertAdjacentHTML('beforeend',(pickTab()?pickQueue.splice(0).map(pickCard).join(''):withPicks(rows,!more)+(data.more?'':pickGroup()))+(data.more||pickTab()&&pickMore?btn('next','Load more','chevron-down','','sub'):''));
    const empty=!stream.querySelector('article');
-   if(empty)stream.innerHTML='<div class="card blank"><h2>'+(view==='picks'?'No member picks yet':'No posts here yet')+'</h2><p>'+(view==='picks'?'Picks and results from members show up here.':'Start a conversation or explore the main feed.')+'</p>'+btn('home','Back to feed','house','','sub')+'</div>';
+   if(empty)stream.innerHTML='<div class="card blank"><h2>'+(view==='picks'?'No open picks right now':view==='results'?'No graded picks yet':'No posts here yet')+'</h2><p>'+(view==='picks'?'Picks members enter for upcoming games show up here.':view==='results'?'Picks show up here once their games are graded.':'Start a conversation or explore the main feed.')+'</p>'+btn('home','Back to feed','house','','sub')+'</div>';
    if(empty&&view==='following')stream.innerHTML='<div class="card blank"><h2>No posts or picks from followed fans yet</h2><p>Choose Follow on a post in All to see more from that fan here.</p>'+btn('home','Explore All','users','','sub')+'</div>';
    if(shared){
     if(!items.length)stream.innerHTML='<div class="card blank"><h2>Post unavailable</h2><p>This post may have been removed or may no longer be visible to you.</p></div>';

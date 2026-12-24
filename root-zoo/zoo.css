@@ -65,3 +65,13 @@ body>header{position:static}aside{top:104px;max-height:calc(100vh - 112px)}
 .said .who{display:inline-block;margin-left:2px;padding:1px 8px;border-radius:20px;font-size:12px;line-height:1.5;font-weight:700;color:#0b5c53;background:#e6f7f4;white-space:nowrap}.said .who.persona{color:#123c5e;background:#dcedfb}
 #dock button,#dock a{flex:1 1 0;min-width:0;padding:4px 2px;font-weight:600}#dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:42px;font-size:12px;border-radius:8px}#dock .gold{flex:0 0 auto;padding:8px 14px}#dock .on{color:#155d9b;font-weight:700}
 @media(max-width:650px){.sitecard .actions button,.sitecard .actions a{flex-direction:row;gap:7px;min-height:44px;font-size:14px}}
+
+/* ROOT_ZOO_TABS_20261224: five tabs on one row, top results, net units and team flair. */
+.views button{min-width:0;white-space:nowrap}
+@media(max-width:650px){.views{gap:0}.views button{flex:1 1 auto;padding:0 4px;font-size:14px}}@media(max-width:350px){.views button{padding:0 2px;font-size:13px}}
+.pickday .vrec{flex-wrap:wrap}.net{font-weight:800}.net.up{color:#0b6b3f}.net.down{color:#a04444}.pickday .vrec>span:not(.vtag){color:var(--n);font-size:15px;font-variant-numeric:tabular-nums}.pickday .vtag{font-weight:600;color:#4a5d72}
+@media(max-width:480px){.pickday .vtag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.head{flex-wrap:wrap}.fan{display:flex;flex:0 0 100%;box-sizing:border-box;min-width:0;padding-left:52px}@media(max-width:650px){.fan{padding-left:46px}}
+.flair{position:relative;display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0;min-height:28px;padding:3px 11px 3px 8px;border:1px solid #cfdeec;border-radius:20px;background:#f3f8fd;color:#133e66;font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:visible}
+.flair::after{content:'';position:absolute;inset:-8px 0}.flair span{min-width:0;overflow:hidden;text-overflow:ellipsis}.flair svg{flex:none;width:14px;height:14px;color:#b77900}.flair:hover{background:#fff0c5}
+.top-days>a{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--l)}.top-days>a .av{flex:none;width:34px;height:34px}.top-days>a b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.top-days>a span{flex:none;font-size:13px;color:#4a5d72}.top-days strong{margin-right:2px;padding:2px 8px;border-radius:20px;background:#e2f5ea;color:#0b5d3b;font-size:14px}

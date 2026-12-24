@@ -18,12 +18,15 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   ${line('btn')}
   ${line('shorten')}
   ${line('count')}
+  ${line('flair')}
+  const names={},viewer={id:1};let sides=0;const sidebar=()=>{sides++},icons=()=>{};
   const icon=()=>'',avatar=()=>'',speaker=p=>p.author_persona?'<span class="who persona">Persona</span>':'',disclosure=()=>'',profile=u=>'/profile/'+encodeURIComponent(u)+'/',card=p=>'[post '+p.id+']';
   const $=q=>els[q]||null;
+  ${line('pickTab')}
   let view='all',team='',query='',shared='',generation=1;
   const apiCall=async u=>{calls.push(u);if(u.includes('site-activity'))return site;if(reply instanceof Error)throw reply;return reply};
   ${zoo.slice(from, to)}
-  this.api={pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,set:o=>{({view=view,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
+  this.api={flair,topCard,loadTop,onlyMode,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,set:o=>{({view=view,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
 const { api } = box;
 const member = (i, extra = {}) => ({ user_id: i, day: '2026-12-20', username: 'fan' + i, display_name: 'Fan ' + i, entered: 7, open: 2, won: 3, lost: 1, push: 1,
   record: { won: 40, lost: 30, push: 2 }, picks: Array.from({ length: 5 }, (_, k) => ({ id: i * 100 + k, text: 'Over ' + k, odds: k ? 120 : -110, league: 'NFL', matchup: 'A at B', status: 'open', likes_count: 1, liked: false, comments_count: 0, tails: 2, fades: 1, reaction: null, can_react: true })), ...extra });
@@ -34,16 +37,16 @@ let n = 0;
 const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name); };
 (async () => {
   await check('a card shows one pick, the record badge and the profile link, with the rest closed', () => {
-    const html = api.pickCard(member(1)), closed = html.slice(0, html.indexOf('<details>'));
+    const html = api.pickCard(member(1, { won: 0, lost: 0, push: 0, entered: 7, open: 7 })), closed = html.slice(0, html.indexOf('<details>'));
     assert.ok(html.includes('<details><summary>') && !/<details[^>]* open/.test(html));
-    assert.match(closed, /Verified record 40–30–2/); assert.match(closed, /class="full" href="\/profile\/fan1\/"[^>]*>Full stats</);
-    assert.match(html, /7 picks Dec 20/); assert.match(html, /2 open/); assert.match(html, /3–1–1/); assert.match(html, /2 more, plus full stats and history/);
+    assert.match(closed, /<span>40–30–2<\/span><span class="vtag">Verified record</); assert.match(closed, /class="full" href="\/profile\/fan1\/"[^>]*>Full stats</);
+    assert.match(html, /7 picks Dec 20/); assert.match(html, /7 open/); assert.match(html, /2 more, plus full stats and history/);
     assert.strictEqual((closed.match(/<li /g) || []).length, 1); assert.strictEqual((html.match(/<li /g) || []).length, 5);
-    assert.doesNotMatch(html, /units|ROI/i);
+    assert.doesNotMatch(html, /units|ROI|stake/i);
     assert.doesNotMatch(api.pickCard(member(1, { entered: 1, picks: [member(1).picks[0]] })), /<details/);
   });
   await check('a member with no graded picks, and a persona, show no record', () => {
-    assert.doesNotMatch(api.pickCard(member(1, { record: { won: 0, lost: 0, push: 0 } })), /Verified record/);
+    assert.doesNotMatch(api.pickCard(member(1, { record: { won: 0, lost: 0, push: 0 } })), /Verified record|class="net/);
     assert.doesNotMatch(api.pickCard(member(1, { record: null })), /Verified record/);
   });
   await check('names and pick text are escaped', () => {
@@ -97,8 +100,52 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     assert.strictEqual((t.match(/<article/g) || []).length, 1);
   });
   await check('the Picks tab loads every member, and a failure there is reported', async () => {
-    api.set({ view: 'picks' }); box.calls.length = 0; box.reply = { items: [], more: false }; await api.loadPicks(1, false); assert.match(box.calls[0], /view=all/);
-    box.reply = new Error('down'); await assert.rejects(api.loadPicks(1, false)); api.set({ view: 'posts' }); box.calls.length = 0; await api.loadPicks(1, false); await api.loadSite(1, false); assert.strictEqual(box.calls.length, 0); api.set({ view: 'all' });
+    api.set({ view: 'picks' }); box.calls.length = 0; box.reply = { items: [], more: false }; await api.loadPicks(1, false); assert.match(box.calls[0], /view=all&mode=open/);
+    box.reply = new Error('down'); await assert.rejects(api.loadPicks(1, false)); api.set({ view: 'results' }); await assert.rejects(api.loadPicks(1, false)); api.set({ view: 'all' });
+  });
+  // ROOT_ZOO_TABS_20261224
+  const mixed = () => [member(1, { picks: [{ ...member(1).picks[0], id: 11 }, { ...member(1).picks[1], id: 12, status: 'won', can_react: false }] }), member(2, { open: 0, picks: [{ id: 21, text: 'Under 5', status: 'lost', tails: 3, fades: 1, likes_count: 0, comments_count: 0 }] }), member(3, { won: 0, lost: 0, push: 0, picks: [{ ...member(3).picks[0], id: 31 }] })];
+  await check('the five tabs are All, Posts, Picks, Results, Following, with My Teams and Trending in the menu', () => {
+    assert.match(zoo, /^const tabs=\{all:'All',posts:'Posts',picks:'Picks',results:'Results',following:'Following'\};$/m);
+    assert.match(zoo, /const feeds=\{\.\.\.tabs,teams:'My Teams',trending:'Trending'\}/); assert.doesNotMatch(zoo, /params\.set\('view','all'\)/);
+  });
+  await check('All, Picks and Following ask for open picks and show no graded card, even from an older server', async () => {
+    for (const view of ['all', 'picks', 'following']) {
+      api.set({ view }); box.calls.length = 0; box.reply = { items: mixed(), more: false }; await api.loadPicks(1, false);
+      assert.match(box.calls[0], new RegExp('view=' + (view === 'following' ? 'following' : 'all') + '&mode=open'));
+      const q = api.queue(); assert.deepStrictEqual([...q].map((c) => c.user_id), [1, 3]); const html = q.map(api.pickCard).join('');
+      assert.doesNotMatch(html, /class="st (won|lost|push|rec)"/); assert.match(html, /data-a="tail"/);
+    }
+  });
+  await check('Results asks for graded picks and shows no open pick, Tail or Fade', async () => {
+    api.set({ view: 'results' }); box.calls.length = 0; box.reply = { items: mixed(), more: true }; await api.loadPicks(1, false);
+    assert.match(box.calls[0], /view=all&mode=results/); const q = api.queue(); assert.deepStrictEqual([...q].map((c) => c.user_id), [1, 2]);
+    const html = q.map(api.pickCard).join(''); assert.doesNotMatch(html, /class="st open"|data-a="(tail|fade)"|\d tails/); assert.match(html, /class="st rec">3–1–1</); assert.match(html, /data-a="pickLike"/); assert.match(html, /data-a="pickComments"/);
+  });
+  await check('Posts asks for no pick at all, only polls from members', async () => {
+    api.set({ view: 'posts' }); box.calls.length = 0; box.site = { polls: [poll(5)], trivia: null }; await api.loadPicks(1, false); await api.loadSite(1, false);
+    assert.deepStrictEqual([...box.calls], ['/root-zoo/site-activity?view=posts']); const html = api.withPicks(posts(6), true) + api.pickGroup(); assert.strictEqual(cards(html), 0); assert.match(html, /site-poll-5/); api.set({ view: 'all' });
+  });
+  await check('a quiet All never leads with a graded card', async () => {
+    box.site = { polls: [], trivia: null }; box.reply = { items: [member(2, { day: today(), open: 0, picks: [{ id: 21, text: 'Under 5', status: 'lost' }] }), member(3, { day: today() })], more: false };
+    await Promise.all([api.loadPicks(1, false), api.loadSite(1, false)]); const html = api.withPicks(posts(3), true) + api.pickGroup(); assert.strictEqual(cards(html), 1); assert.doesNotMatch(html, /Under 5/);
+  });
+  await check('Top results shows at most four days with a way to Results, and nothing when empty or failed', async () => {
+    box.els = { '#right': { childElementCount: 1 } }; const day = (i) => ({ user_id: i, username: 'fan' + i, display_name: '<b>Fan', day: today(), won: 20, lost: 13, push: 0 });
+    box.reply = null; await api.loadTop(1); assert.strictEqual(api.topCard(), '');
+    box.reply = { items: [1, 2, 3, 4, 5].map(day) }; await api.loadTop(99); assert.strictEqual(api.topCard(), ''); await api.loadTop(1); assert.strictEqual(api.sides(), 1);
+    const html = api.topCard(); assert.strictEqual((html.match(/<a /g) || []).length, 4); assert.match(html, /<strong>20–13<\/strong> today/); assert.match(html, /data-a="view"[^>]*data-v="results"/); assert.doesNotMatch(html, /<b><b>/);
+    box.reply = { items: [] }; await api.loadTop(1); assert.strictEqual(api.topCard(), '');
+  });
+  // ROOT_ZOO_FLAIR_20261224
+  await check('net units lead the record: plus, minus, zero, and left out when the server sends none', () => {
+    const r = (net_units) => api.verified({ won: 27, lost: 12, push: 3, net_units });
+    assert.match(r(30.46), /<b class="net up">\+30\.46u<\/b> · 27–12–3</); assert.match(r(-5.2), /<b class="net down">−5\.20u<\/b> · 27–12–3</); assert.match(r(0), /<b class="net ">0\.00u</); assert.match(r(1204.5), /\+1,204\.50u/);
+    for (const x of [undefined, null, '<b>', NaN]) assert.doesNotMatch(r(x), /class="net/);
+  });
+  await check('team flair opens that team, is escaped, sits outside the profile link and is left out when there is none', () => {
+    const html = api.pickCard(member(1, { favorite_team: '<i>"Wolves' })); assert.match(html, /class="fan"><button [^>]*data-a="team"/); assert.doesNotMatch(html, /<i>/); assert.ok(html.indexOf('</a>') < html.indexOf('class="fan"'));
+    assert.strictEqual(api.flair({ favorite_team: null }), ''); assert.doesNotMatch(api.pickCard(member(1)), /class="fan"/); assert.match(zoo.slice(zoo.indexOf('function card(p)'), zoo.indexOf('function card(p)') + 900), /\$\{flair\(p\)\}<\/div>/);
   });
   await check('the reply button keeps one state through any number of clicks', () => {
     const classes = new Set(), attrs = {}; let asked = 0; const p = { id: 7 };
