@@ -35,7 +35,7 @@ function resetSearch(){
  query='';team='';$('#search input').value='';
  clearTimeout(timer);$('#toast').replaceChildren();
 }
-const cleanViewer=()=>{resetSearch();viewer=null;visiting=false;document.body.classList.remove('visiting');topDays=[];videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();for(const n of ['#side','#right','#compose','#stream','#dock'])$(n).replaceChildren()};
+const cleanViewer=()=>{resetSearch();viewer=null;visiting=false;document.body.classList.remove('visiting');topDays=[];proTeaser=null;myScore=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();for(const n of ['#side','#right','#compose','#stream','#dock'])$(n).replaceChildren()};
 const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:''));
@@ -43,7 +43,7 @@ const loginUrl=()=>'/login/?next='+comeBack();
 const joinUrl=()=>'/register/?return='+comeBack();
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
-const openToAll=new Set(['home','view','team','clubs','comments','pickComments','pollComments','read','play','share','more','next','retry']);
+const openToAll=new Set(['home','view','team','clubs','comments','pickComments','pollComments','read','play','share','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','more','next','retry']);
 const askText={like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',write:'post your take'};
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
@@ -86,7 +86,7 @@ async function loadGroups(){
 }
 function sidebar(){
  const hot=items.slice().sort((a,b)=>b.comments_count-a.comments_count).filter(p=>p.comments_count>0).slice(0,4);
- $('#right').innerHTML=`${topCard()}${pickTab()?'':`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map((p,i)=>btn('comments',shorten(p.title||p.content,70),'',p.id,'trend')).join('')||'<p class="muted">Start the conversation with a question for other fans.</p>'}</section>`}
+ $('#right').innerHTML=`${topCard()}${proCard()}${pickTab()?'':`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map((p,i)=>btn('comments',shorten(p.title||p.content,70),'',p.id,'trend')).join('')||'<p class="muted">Start the conversation with a question for other fans.</p>'}</section>`}
  <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan groups</h2></div>${clubs.slice(0,4).map(t=>btn('team',t.team,'shield',t.team,'team')).join('')}${btn('clubs','Browse groups →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="/polls/">${icon('chart-column')}Community polls</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}TMR Activity</a></section>`;
 }
 const streamUrl=url=>url.origin==='https://iframe.cloudflarestream.com'&&/^\/[0-9a-f]{32}$/i.test(url.pathname)&&!url.search&&!url.hash&&!url.username&&!url.password;
@@ -127,6 +127,7 @@ function card(p){
 }
 // Picks members entered on one day, closed until tapped. Results fill in on the same card.
 let pickQueue=[],pickSeen=new Set(),pickOffset=0,pickMore=false,pickLines=new Map(),siteQueue=[];
+let pickOwners=new Map();
 const pickState={open:'Open',won:'Won',lost:'Lost',push:'Push',void:'Void',cancelled:'Void'};
 const score=r=>`${r.won}–${r.lost}${r.push?'–'+r.push:''}`;
 // The server sends the same public net units the member's own profile shows. Nothing is worked out here.
@@ -143,7 +144,7 @@ const press=(a,label,i,id,on)=>btn(a,label,i,id,on?'active':'').replace('<button
 function pickActions(p){
  const votes=p.can_react||visiting&&p.status==='open'&&!p.started?press('tail','Tail '+p.tails,'thumbs-up',p.id,p.reaction==='tail')+press('fade','Fade '+p.fades,'thumbs-down',p.id,p.reaction==='fade')
   :p.status==='open'&&(p.tails||p.fades)?`<span class="tf">${count(p.tails,'tail')} · ${count(p.fades,'fade')}</span>`:'';
- return press('pickLike',count(p.likes_count,'like'),'heart',p.id,p.liked)+btn('pickComments',count(p.comments_count,'reply','replies'),'message-circle',p.id).replace('<button ',`<button aria-expanded="${p.talk?'true':'false'}" `)+votes;
+ return press('pickLike',count(p.likes_count,'like'),'heart',p.id,p.liked)+btn('pickComments',count(p.comments_count,'reply','replies'),'message-circle',p.id).replace('<button ',`<button aria-expanded="${p.talk?'true':'false'}" `)+votes+btn('receipt','Receipt','receipt',p.id);
 }
 // p.talk is the only record of whether a pick's replies are showing. The shared conversation kit
 // loads and paints the thread by itself, so it is asked only to focus the reply box, never to toggle.
@@ -161,6 +162,7 @@ function pickLine(p){
 }
 function pickCard(c){
  const settled=c.won+c.lost+c.push,link=profile(c.username),name=c.display_name||c.username;
+ for(const p of c.picks)pickOwners.set(Number(p.id),c);
  const when=dayName(c.day);
  const graded=c.record&&c.record.won+c.record.lost+c.record.push;
  // One pick is always in view, an open one when there is one. The rest wait behind Show.
@@ -185,10 +187,12 @@ function dare(s,mine){
  const theirs=s.correct/s.total,yours=mine?mine.correct/mine.total:-1;
  return theirs>yours?theirs===1?'Match it':'Beat it':'Play';
 }
+let myScore=null;
 function triviaCard(t){
+ myScore=t.mine||null;
  const best=t.scores[0];
  return `<article class="card sitecard trivia"><div class="head"><div class="by"><span class="badge">${icon('brain')}</span><div><b>${t.today?'Daily trivia':'Trivia scores'}</b><small>${t.today?safe(t.today.name)+' today':'From fans you follow'}</small></div></div>${t.today?playLink(t.today.slug,t.mine?'Play again':'Play'):''}</div>
- ${t.mine?`<p class="mine">Your best today: <b>${t.mine.correct}/${t.mine.total}</b> on ${safe(t.mine.category)}</p>`:''}
+ ${t.mine?`<p class="mine">Your best today: <b>${t.mine.correct}/${t.mine.total}</b> on ${safe(t.mine.category)}${btn('scoreReceipt','Share score','share-2')}</p>`:''}
  ${t.scores.length?`<ul>${t.scores.map(s=>`<li><a class="by" href="${profile(s.username)}">${avatar(s.username)}<div><b>${safe(s.display_name||s.username)}${speaker(s)}</b><small>Scored <strong>${s.correct}/${s.total}</strong> on ${safe(s.category)}</small></div></a>${s===best||s.slug?playLink(s.slug,dare(s,t.mine)):''}</li>`).join('')}</ul>`:'<p class="mine">Nobody has posted a score in the last day. Set the one to beat.</p>'}</article>`;
 }
 async function loadSite(ticket,more){
@@ -241,8 +245,24 @@ async function loadTop(ticket){
   if($('#right').childElementCount){sidebar();icons()}
  }catch{}
 }
+// TMR_PRO_TEASER_20261224: counts only. The server decides who sees it and never sends the pick itself.
+let proTeaser=null;
+function proCard(){
+ if(!proTeaser?.show)return '';
+ const c=proTeaser.consensus,n=proTeaser.monitored?Number(proTeaser.monitored).toLocaleString('en-US')+' monitored handicappers · ':'';
+ return `<section class="card pad proteaser"><div class="title"><h2>${icon('shield-check')}TMR Pro</h2><small>Live</small></div>${c?`<p><b>Sharp Consensus:</b> ${Number(c.handicappers)} profitable handicappers agree on 1 ${safe(c.league)} side${c.today?' today':''}</p><div class="locked" aria-hidden="true">${icon('lock')}<i></i><i></i></div>`:''}<p class="muted">${n}Independent game simulators</p><a class="gold" href="/pro/picks/">Unlock TMR Pro →</a></section>`;
+}
+async function loadTeaser(ticket){
+ if(proTeaser)return;
+ try{
+  const d=await apiCall('/root-zoo/pro-teaser');
+  if(ticket!==generation||!here())return;
+  proTeaser=d;
+  if(d.show&&$('#right').childElementCount){sidebar();icons()}
+ }catch{}
+}
 async function loadPicks(ticket,more){
- if(!more){postsShown=0;pickQueue=[];pickSeen=new Set();pickOffset=0;pickMore=true;pickLines=new Map()}
+ if(!more){postsShown=0;pickQueue=[];pickSeen=new Set();pickOffset=0;pickMore=true;pickLines=new Map();pickOwners=new Map()}
  if(!['all','following','picks','results'].includes(view)||team||query||shared){pickMore=false;return}
  if(!pickMore||pickQueue.length>=5)return;
  try{
@@ -290,7 +310,7 @@ async function pollTalk(id){
 async function load(more=false){
  const ticket=++generation;
  if(!here())return;
- if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren();loadTop(ticket)}
+ if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren();loadTop(ticket);loadTeaser(ticket)}
  try{
   if(view==='drafts'){
    const response=await apiCall('/root-zoo/drafts');
@@ -464,6 +484,23 @@ document.addEventListener('submit',e=>{
  }
  if(e.target.id==='writer'){e.preventDefault();publish(e.target,e.submitter?.value).catch(fail)}
 });
+// ROOT_ZOO_RECEIPTS_20261224: the picture is made when the window opens, so Copy works inside the tap itself.
+let receipt=null;
+const tell=message=>{const host=popup.querySelector('.rsay');if(host)host.textContent=message};
+function dropReceipt(){if(receipt?.url)URL.revokeObjectURL(receipt.url);receipt=null}
+popup.addEventListener('close',dropReceipt);
+async function openReceipt(data){
+ dropReceipt();const mine=receipt={data};
+ dialog('Share Verified Receipt',`<div class="receipt"><div class="rpic" role="status">Making your receipt…</div><div class="racts">${btn('saveReceipt','Download PNG','download','','gold')}${btn('copyReceipt','Copy image','copy','','sub')}${btn('copyReceiptLink','Copy link','link','','sub')}<a class="sub" target="_blank" rel="noopener noreferrer" href="${safe(TMRReceipt.xLink(data))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>Post on X</a></div><div class="rlink"></div><p class="rsay" role="status"></p></div>`);
+ const wait=[...popup.querySelectorAll('[data-a=saveReceipt],[data-a=copyReceipt]')];for(const b of wait)b.disabled=true;
+ try{
+  const blob=await TMRReceipt.png(data);
+  if(receipt!==mine||!popup.open)return;
+  mine.blob=blob;mine.url=URL.createObjectURL(blob);
+  const img=new Image(1080,1350);img.alt=TMRReceipt.alt(data);img.src=mine.url;
+  popup.querySelector('.rpic').replaceChildren(img);for(const b of wait)b.disabled=false;
+ }catch(err){if(receipt===mine&&popup.open)popup.querySelector('.rpic').textContent='The receipt picture could not be made. Copy link and Post on X still work.'}
+}
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
  const {a,v}=b.dataset,id=+v,p=items.find(x=>x.id===id);
@@ -596,6 +633,24 @@ document.addEventListener('click',async e=>{
     const link=location.origin+'/root-zoo/?post='+id;
     try{await navigator.clipboard.writeText(link);notify('Post link copied')}
     catch{if(here()){dialog('Share this conversation','<input readonly aria-label="Post link" value="'+safe(link)+'">');popup.querySelector('input').select()}}
+    break;
+   }
+   case 'receipt':{const k=pickLines.get(id),c=pickOwners.get(id);if(k&&c)openReceipt(TMRReceipt.pick(c,k));break}
+   case 'scoreReceipt':if(viewer&&myScore)openReceipt(TMRReceipt.trivia(viewer,myScore,pacificDay()));break;
+   case 'saveReceipt':{
+    if(!receipt?.url)return;
+    const link=document.createElement('a');link.href=receipt.url;link.download=TMRReceipt.fileName(receipt.data);link.click();tell('Receipt saved to your downloads');break;
+   }
+   case 'copyReceipt':
+    if(!receipt?.blob)return;
+    try{await navigator.clipboard.write([new ClipboardItem({'image/png':receipt.blob})]);tell('Image copied. Paste it into any post or chat.')}
+    catch{tell('Press and hold the picture, or right click it, to copy or save it. Download PNG works too.')}
+    break;
+   case 'copyReceiptLink':{
+    if(!receipt)return;
+    const link=receipt.data.link;
+    try{await navigator.clipboard.writeText(link);tell('Link copied')}
+    catch{const host=popup.querySelector('.rlink');if(host){host.innerHTML=`<input readonly aria-label="Receipt link" value="${safe(link)}">`;host.firstChild.select();tell('Copy the link above')}}
     break;
    }
    case 'remove':dialog('Remove this post?',btn('confirm','Remove from TMR','trash-2',id,'dark')+btn('close','Cancel'));break;

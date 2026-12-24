@@ -26,7 +26,7 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   let view='all',team='',query='',shared='',generation=1;
   const apiCall=async u=>{calls.push(u);if(u.includes('site-activity'))return site;if(reply instanceof Error)throw reply;return reply};
   ${zoo.slice(from, to)}
-  this.api={flair,topCard,loadTop,onlyMode,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,visit:v=>{visiting=v},set:o=>{({view=view,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
+  this.api={proCard,loadTeaser,tease:v=>{proTeaser=v},teased:()=>proTeaser,owner:id=>pickOwners.get(id),score:()=>myScore,flair,topCard,loadTop,onlyMode,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,visit:v=>{visiting=v},set:o=>{({view=view,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
 const { api } = box;
 const member = (i, extra = {}) => ({ user_id: i, day: '2026-12-20', username: 'fan' + i, display_name: 'Fan ' + i, entered: 7, open: 2, won: 3, lost: 1, push: 1,
   record: { won: 40, lost: 30, push: 2 }, picks: Array.from({ length: 5 }, (_, k) => ({ id: i * 100 + k, text: 'Over ' + k, odds: k ? 120 : -110, league: 'NFL', matchup: 'A at B', status: 'open', likes_count: 1, liked: false, comments_count: 0, tails: 2, fades: 1, reaction: null, can_react: true })), ...extra });
@@ -165,7 +165,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('a visitor can only read: every other button asks them to join, and both links come back here', () => {
     const allowed = [...zoo.match(/^const openToAll=new Set\(\[(.*)\]\);$/m)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
-    assert.deepStrictEqual(allowed, ['home', 'view', 'team', 'clubs', 'comments', 'pickComments', 'pollComments', 'read', 'play', 'share', 'more', 'next', 'retry']);
+    assert.deepStrictEqual(allowed, ['home', 'view', 'team', 'clubs', 'comments', 'pickComments', 'pollComments', 'read', 'play', 'share', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'more', 'next', 'retry']);
     const gate = zoo.indexOf("if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);");
     assert.ok(gate > 0 && gate < zoo.indexOf("case 'account':return dialog"), 'the check runs before any action');
     assert.match(zoo, /const memberOnly=\['following','teams','saved','drafts'\];/);
@@ -206,6 +206,24 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('long titles are cut at a word', () => {
     assert.strictEqual(api.shorten('Who has the best home crowd in football right now', 20), 'Who has the best…'); assert.strictEqual(api.shorten('Short', 20), 'Short'); assert.strictEqual(api.shorten('x'.repeat(30), 20), 'x'.repeat(20) + '…');
+  });
+  await check('every pick line has a receipt button tied to its own card, for members and visitors', () => {
+    const c = member(6); let html = api.pickCard(c);
+    assert.strictEqual((html.match(/data-a="receipt"/g) || []).length, 5); assert.strictEqual(api.owner(603), c);
+    api.visit(true); html = api.pickCard(member(7, { picks: member(7).picks.map((p) => ({ ...p, status: 'won', can_react: false })) })); api.visit(false);
+    assert.strictEqual((html.match(/data-a="receipt"/g) || []).length, 5);
+  });
+  await check('Share score shows only with a score today', () => {
+    const t = { today: { slug: 'nfl', name: 'NFL' }, scores: [], mine: null };
+    assert.doesNotMatch(api.triviaCard(t), /scoreReceipt/); assert.strictEqual(api.score(), null);
+    assert.match(api.triviaCard({ ...t, mine: { correct: 8, total: 10, category: 'NFL' } }), /data-a="scoreReceipt"/); assert.strictEqual(api.score().correct, 8);
+  });
+  await check('the Pro card shows counts, escapes its league and is absent when the server says so', () => {
+    api.tease(null); assert.strictEqual(api.proCard(), ''); api.tease({ show: false }); assert.strictEqual(api.proCard(), '');
+    api.tease({ show: true, consensus: { league: 'NFL', handicappers: 3, today: true, team: 'SECRET', line: 'SECRET' }, monitored: 5449 });
+    let html = api.proCard(); assert.match(html, /3 profitable handicappers agree on 1 NFL side today/); assert.match(html, /5,449 monitored handicappers · Independent game simulators/); assert.match(html, /href="\/pro\/picks\/">Unlock TMR Pro/); assert.doesNotMatch(html, /SECRET/);
+    api.tease({ show: true, consensus: { league: '<img>', handicappers: 2, today: false }, monitored: null }); html = api.proCard(); assert.doesNotMatch(html, /<img>|today|null/);
+    api.tease({ show: true, consensus: null, monitored: 5449 }); html = api.proCard(); assert.doesNotMatch(html, /Consensus|class="locked"/); assert.match(html, /5,449 monitored/); api.tease(null);
   });
   console.log(n + ' passed');
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

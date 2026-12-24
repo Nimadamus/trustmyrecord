@@ -615,6 +615,11 @@ body.is-pro-checkout-login .sub { margin-bottom: 16px; }
                 return research || raw;
             }
 
+            // LOGIN_LANDS_ON_ROOT_ZOO_20261224: where a plain login goes when nothing asked for
+            // a certain page. Off switch: change true to false and plain logins go to /home/
+            // again. Every ?next=, ?redirect=, ?return= and saved return is handled first.
+            var LOGIN_LANDS_ON_ROOT_ZOO = true;
+
             function finishLoginRedirect(user) {
                 var redirect = '';
                 try {
@@ -637,7 +642,7 @@ body.is-pro-checkout-login .sub { margin-bottom: 16px; }
                 // ?redirect=) so a login actually returns them where they
                 // were headed instead of always landing on /profile/.
                 var params = new URLSearchParams(window.location.search);
-                var next = safeNextPath(params.get('next') || params.get('redirect'));
+                var next = safeNextPath(params.get('next') || params.get('redirect') || params.get('return'));
                 if (next) {
                     window.location.replace(next);
                     return;
@@ -646,7 +651,7 @@ body.is-pro-checkout-login .sub { margin-bottom: 16px; }
                 // MEMBER_HOME_20261101: a plain login lands on the member dashboard
                 // (sims vs results, games to simulate, record link) instead of the
                 // pick record page most simulator members never use.
-                window.location.replace('/home/');
+                window.location.replace(LOGIN_LANDS_ON_ROOT_ZOO ? '/root-zoo/' : '/home/');
             }
 
             (function wireLoginPwToggle() {
