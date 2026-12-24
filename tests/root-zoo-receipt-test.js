@@ -14,13 +14,19 @@ const pick = (o = {}) => ({ id: 42, text: 'Bills -3.5', odds: -110, league: 'NFL
 
 check('a pick receipt has the public fields and nothing else', () => {
   assert.deepStrictEqual(plain(R.pick(card(), pick())), { kind: 'pick', username: 'fan1', name: 'Fan One', team: 'Buffalo Bills', badge: '', record: { score: '27–12–3', units: '+30.46u', up: true, down: false },
-    text: 'Bills -3.5', odds: '-110', league: 'NFL', matchup: 'Jets @ Bills', day: 'Dec 23, 2026', status: 'OPEN', link: 'https://trustmyrecord.com/profile/?user=fan1', shown: 'trustmyrecord.com/profile/?user=fan1', file: 42 });
+    text: 'Bills -3.5', odds: '-110', league: 'NFL', matchup: 'Jets @ Bills', day: 'Dec 23, 2026', locked: '', status: 'OPEN', link: 'https://trustmyrecord.com/profile/?user=fan1', shown: 'trustmyrecord.com/profile/?user=fan1', file: 42 });
 });
 check('stakes, private flags and paid fields riding along never reach the picture, text or link', () => {
   const secret = { stake: 'SECRET1', units: 'SECRET2', units_risked: 'SECRET3', is_private: 'SECRET4', email: 'SECRET5', notes: 'SECRET6', analysis: 'SECRET7', price: 'SECRET8', roi: 'SECRET9', bankroll: 'SECRET10' };
   const d = R.pick(card({ ...secret, record: { won: 1, lost: 0, push: 0, net_units: 1, ...secret } }), pick(secret)), t = R.trivia({ username: 'fan1', ...secret }, { correct: 8, total: 10, category: 'NFL', ...secret }, '2026-12-24');
   for (const x of [d, t]) assert.doesNotMatch(JSON.stringify([x, R.words(x), R.xLink(x), R.alt(x), R.fileName(x)]), /SECRET/);
   assert.deepStrictEqual(Object.keys(plain(t)).sort(), ['badge', 'category', 'day', 'file', 'kind', 'link', 'name', 'perfect', 'score', 'shown', 'team', 'username']);
+});
+check('the exact lock time is on the receipt, in Pacific time all year, and the day stands in when there is none', () => {
+  const at = (locked_at) => R.pick(card(), pick({ locked_at }));
+  assert.strictEqual(at('2026-12-24T19:12:30.000Z').locked, 'Locked Dec 24, 2026, 11:12 AM PT'); assert.strictEqual(at('2026-07-04T06:30:00Z').locked, 'Locked Jul 3, 2026, 11:30 PM PT');
+  assert.match(R.alt(at('2026-12-24T19:12:30Z')), /NFL\. Jets @ Bills\. Locked Dec 24, 2026, 11:12 AM PT\./);
+  for (const bad of [undefined, null, '', 'nope']) { assert.strictEqual(at(bad).locked, ''); assert.match(R.alt(at(bad)), /Dec 23, 2026/); assert.doesNotMatch(R.alt(at(bad)), /Locked|Invalid|1970/); }
 });
 check('every status has its own stamp and an unknown one shows none', () => {
   assert.deepStrictEqual(['open', 'won', 'lost', 'push', 'void', 'cancelled', 'odd'].map((status) => R.pick(card(), pick({ status })).status), ['OPEN', 'WON', 'LOST', 'PUSH', 'VOID', 'VOID', '']);

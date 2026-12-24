@@ -123,8 +123,8 @@ function speaker(p){
 const flair=p=>{if(!p.favorite_team)return '';const name=safe(p.favorite_team),inside=icon('shield')+'<span>'+name+'</span>';return `<div class="fan">${p.favorite_team_known===true?`<button type="button" class="flair" data-a="team" data-v="${name}" title="${name}">${inside}</button>`:`<span class="flair static" title="${name}">${inside}</span>`}</div>`};
 const disclosure=p=>p.author_persona?`<p class="who-note">${safe(p.author_persona.disclosure||'Community persona operated by TrustMyRecord. Posts are automated.')}</p>`:'';
 function card(p){
- const id=Number(p.id),author=profile(p.username),stamp=new Date(p.created_at);
- return `<article class="card conversation" id="post-${id}"><div class="head"><a class="by" href="${author}">${avatar(p.username)}<div><b>${safe(p.display_name||p.username)}${speaker(p)}</b><small>@${safe(p.username)} · ${safe(stamp.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small></div></a>
+ const id=Number(p.id),author=profile(p.username);
+ return `<article class="card conversation" id="post-${id}"><div class="head"><a class="by" href="${author}">${avatar(p.username)}<div><b>${safe(p.display_name||p.username)}${speaker(p)}</b><small>@${safe(p.username)} · ${clock(p.created_at,true)}</small></div></a>
  ${followButton(p)}${btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'')}${flair(p)}</div>
  ${disclosure(p)}${p.context_team&&p.context_team!==p.favorite_team?btn('team',p.context_team,'shield',p.context_team,'tag teamlink'):''}
  ${p.title?`<div class="story"><small>MEMBER BLOG · ${Math.ceil(p.body.split(/\s+/).length/210)} MIN READ</small><h2>${safe(p.title)}</h2><p>${safe(shorten(p.body,185))}</p>${btn('read','Read story','book-open',id)}</div>`:`<div class="postbody">${articleText(p)}</div>`}
@@ -136,6 +136,22 @@ function card(p){
 // Picks members entered on one day, closed until tapped. Results fill in on the same card.
 let pickQueue=[],pickSeen=new Set(),pickOffset=0,pickMore=false,pickLines=new Map(),siteQueue=[];
 let pickOwners=new Map();
+// STAMPS_20261224: one clock for everything here, in the reader's own time zone. The day is left out when
+// it is today, unless asked for. The full date and time is in the tooltip. No time known, nothing shown.
+const exactly=d=>d.toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
+const timeTag=(d,text)=>`<time datetime="${d.toISOString()}" title="${safe(exactly(d))}">${safe(text)}</time>`;
+const asDate=value=>{const d=new Date(value||NaN);return Number.isNaN(d.getTime())?null:d};
+function clock(value,withDay){
+ const d=asDate(value);if(!d)return '';
+ return timeTag(d,d.toLocaleString(undefined,{...(withDay||d.toDateString()!==new Date().toDateString()?{month:'short',day:'numeric'}:{}),hour:'numeric',minute:'2-digit'}));
+}
+// Replies say how long ago, the same way the comments under a post do.
+function since(value){
+ const d=asDate(value);if(!d)return '';
+ const s=Math.max(0,Math.floor((Date.now()-d.getTime())/1000));
+ return timeTag(d,s<60?'just now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d');
+}
+const labelled=(label,stamp)=>stamp&&label+' '+stamp;
 const pickState={open:'Open',won:'Won',lost:'Lost',push:'Push',void:'Void',cancelled:'Void'};
 const score=r=>`${r.won}–${r.lost}${r.push?'–'+r.push:''}`;
 // The server sends the same public net units the member's own profile shows. Nothing is worked out here.
@@ -163,9 +179,10 @@ function pickTalk(p,open=!p.talk){
  if(b)b.setAttribute('aria-expanded',String(open));
  if(open&&box&&box.hasAttribute('data-ic'))window.toggleComments(p.id,'pick');
 }
+const pickTimes=p=>[labelled('Locked',clock(p.locked_at)),p.status!=='open'&&labelled(pickState[p.status]==='Void'?'Voided':'Graded',clock(p.graded_at))].filter(Boolean).map(x=>`<span>${x}</span>`).join(' · ');
 function pickLine(p){
  const id=Number(p.id);pickLines.set(id,p);
- return `<li id="pick-${id}"><div class="pline"><div><b>${safe(p.text)}${p.odds==null?'':` <span class="odds">${p.odds>0?'+':''}${p.odds}</span>`}</b><small>${safe([p.league,p.matchup].filter(Boolean).join(' · '))}</small></div><span class="st ${safe(p.status)}">${safe(pickState[p.status]||p.status)}</span></div>
+ return `<li id="pick-${id}"><div class="pline"><div><b>${safe(p.text)}${p.odds==null?'':` <span class="odds">${p.odds>0?'+':''}${p.odds}</span>`}</b><small>${safe([p.league,p.matchup].filter(Boolean).join(' · '))}</small><small class="at">${pickTimes(p)}</small></div><span class="st ${safe(p.status)}">${safe(pickState[p.status]||p.status)}</span></div>
  <div class="pacts" id="pacts-${id}">${pickActions(p)}</div><div class="comments-section${p.talk?' shown':''}" id="cs-pick-${id}"></div></li>`;
 }
 function pickCard(c){
@@ -176,7 +193,7 @@ function pickCard(c){
  // One pick is always in view, an open one when there is one. The rest wait behind Show.
  const lead=c.picks.find(p=>p.status==='open')||c.picks[0],rest=c.picks.filter(p=>p!==lead),more=c.entered-c.picks.length;
  const tally=`<span class="tally"><b>${c.entered} ${c.entered===1?'pick':'picks'} ${safe(when)}</b>${c.open?`<span class="st open">${c.open} open</span>`:''}${settled?`<span class="st rec">${score(c)}</span>`:''}${!c.open&&!settled?'<span class="st void">Void</span>':''}</span>`;
- return `<article class="card pickday"><div class="head"><a class="by" href="${link}">${avatar(c.username)}<div><b>${safe(name)}${speaker(c)}</b><small>${graded?verified(c.record):'@'+safe(c.username)}</small></div></a><a class="full" href="${link}" aria-label="Full stats and history for ${safe(name)}">Full stats</a>${flair(c)}</div>
+ return `<article class="card pickday"><div class="head"><a class="by" href="${link}">${avatar(c.username)}<div><b>${safe(name)}${speaker(c)}</b><small>${graded?verified(c.record):'@'+safe(c.username)}</small>${c.updated_at?`<small class="at">${labelled('Updated',clock(c.updated_at,true))}</small>`:''}</div></a><a class="full" href="${link}" aria-label="Full stats and history for ${safe(name)}">Full stats</a>${flair(c)}</div>
  ${disclosure(c)}${lead?`<ul>${pickLine(lead)}</ul>`:''}
  ${rest.length||more>0?`<details><summary>${tally}${toggle(rest.length?`Show ${rest.length} more`:'Show')}</summary>
  <ul>${rest.map(pickLine).join('')}</ul>
@@ -185,8 +202,8 @@ function pickCard(c){
 // Polls and trivia from the rest of the site. Voting, replies and quizzes use their own existing routes.
 function pollCard(q){
  const id=Number(q.id),link=profile(q.username);
- return `<article class="card sitecard" id="site-poll-${id}"><div class="head"><a class="by" href="${link}">${avatar(q.username)}<div><b>${safe(q.display_name||q.username)}${speaker(q)}</b><small>Asked the community</small></div></a><span class="kind">${icon('chart-column')}Poll</span></div>
- ${disclosure(q)}<h2 class="ask">${safe(q.title)}</h2><div class="poll" id="site-votes-${id}"><a href="/polls/#poll-${id}">${q.vote_here?'View poll':'Open this poll to vote'}</a></div>
+ return `<article class="card sitecard" id="site-poll-${id}"><div class="head"><a class="by" href="${link}">${avatar(q.username)}<div><b>${safe(q.display_name||q.username)}${speaker(q)}</b><small>${['Asked the community',clock(q.created_at,true)].filter(Boolean).join(' · ')}</small></div></a><span class="kind">${icon('chart-column')}Poll</span></div>
+ ${disclosure(q)}<h2 class="ask">${safe(q.title)}</h2>${q.closes_at?`<p class="closes">${labelled('Closes',clock(q.closes_at,true))}</p>`:''}<div class="poll" id="site-votes-${id}"><a href="/polls/#poll-${id}">${q.vote_here?'View poll':'Open this poll to vote'}</a></div>
  <div class="actions">${btn('pollComments',count(q.comments_count,'reply','replies'),'message-circle',id)}<a href="/polls/#poll-${id}">${icon('vote')}Open poll</a></div><div class="talk" id="site-talk-${id}" hidden></div></article>`;
 }
 const playLink=(slug,label)=>`<a class="gold play" href="/trivia/#play=${encodeURIComponent(slug)}">${icon('play')}${safe(label)}</a>`;
@@ -200,8 +217,8 @@ function triviaCard(t){
  myScore=t.mine||null;
  const best=t.scores[0];
  return `<article class="card sitecard trivia"><div class="head"><div class="by"><span class="badge">${icon('brain')}</span><div><b>${t.today?'Daily trivia':'Trivia scores'}</b><small>${t.today?safe(t.today.name)+' today':'From fans you follow'}</small></div></div>${t.today?playLink(t.today.slug,t.mine?'Play again':'Play'):''}</div>
- ${t.mine?`<p class="mine">Your best today: <b>${t.mine.correct}/${t.mine.total}</b> on ${safe(t.mine.category)}${btn('scoreReceipt','Share score','share-2')}</p>`:''}
- ${t.scores.length?`<ul>${t.scores.map(s=>`<li><a class="by" href="${profile(s.username)}">${avatar(s.username)}<div><b>${safe(s.display_name||s.username)}${speaker(s)}</b><small>Scored <strong>${s.correct}/${s.total}</strong> on ${safe(s.category)}</small></div></a>${s===best||s.slug?playLink(s.slug,dare(s,t.mine)):''}</li>`).join('')}</ul>`:'<p class="mine">Nobody has posted a score in the last day. Set the one to beat.</p>'}</article>`;
+ ${t.mine?`<p class="mine">Your best today: <b>${t.mine.correct}/${t.mine.total}</b> on ${safe(t.mine.category)}${t.mine.at?' · '+clock(t.mine.at):''}${btn('scoreReceipt','Share score','share-2')}</p>`:''}
+ ${t.scores.length?`<ul>${t.scores.map(s=>`<li><a class="by" href="${profile(s.username)}">${avatar(s.username)}<div><b>${safe(s.display_name||s.username)}${speaker(s)}</b><small>Scored <strong>${s.correct}/${s.total}</strong> on ${safe(s.category)}${s.at?' · '+clock(s.at):''}</small></div></a>${s===best||s.slug?playLink(s.slug,dare(s,t.mine)):''}</li>`).join('')}</ul>`:'<p class="mine">Nobody has posted a score in the last day. Set the one to beat.</p>'}</article>`;
 }
 async function loadSite(ticket,more){
  if(more)return;
@@ -311,7 +328,7 @@ async function pollTalk(id){
  if(!host)return;
  const total=d.pagination.total,label=$('#site-poll-'+id+' [data-a=pollComments]');
  if(label)label.lastChild.textContent=count(total,'reply','replies');
- host.innerHTML=`${total>d.comments.length?`<a class="older" href="/polls/#poll-${id}">See all ${total} replies</a>`:''}${d.comments.slice().reverse().map(c=>`<div class="said">${avatar(c.username)}<div><a href="${profile(c.username)}"><b>${safe(c.display_name||c.username)}</b></a>${speaker(c)}<p>${safe(c.content)}</p></div></div>`).join('')}
+ host.innerHTML=`${total>d.comments.length?`<a class="older" href="/polls/#poll-${id}">See all ${total} replies</a>`:''}${d.comments.slice().reverse().map(c=>`<div class="said">${avatar(c.username)}<div><a href="${profile(c.username)}"><b>${safe(c.display_name||c.username)}</b></a>${speaker(c)} ${since(c.created_at)}<p>${safe(c.content)}</p></div></div>`).join('')}
  ${visiting?`<div class="ic-signin"><a href="${loginUrl()}" data-ic-login="1">Log in</a> to join the conversation</div>`:`<form class="pollreply" data-id="${id}"><input name="content" required maxlength="2000" autocomplete="off" aria-label="Your reply" placeholder="Add a reply"><button class="gold">Reply</button></form>`}`;
  host.hidden=false;
 }

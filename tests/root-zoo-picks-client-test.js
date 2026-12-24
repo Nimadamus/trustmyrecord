@@ -81,6 +81,21 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   const now = () => new Date().toISOString(), today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
   const poll = (id) => ({ id, title: '<b>Who</b> wins?', username: 'fan1', comments_count: 1, vote_here: true });
   const trivia = { today: { name: 'NFL', slug: 'nfl' }, mine: null, scores: [{ username: 'fan2', correct: 8, total: 10, category: 'NFL', slug: 'nfl', author_persona: { key: 'x' } }] };
+  await check('every pick line says when it was locked, and when it was graded once settled', () => {
+    const ago = new Date(Date.now() - 5 * 864e5).toISOString(), html = (o) => api.pickLine({ ...member(1).picks[0], ...o });
+    const open = html({ locked_at: now() }); assert.match(open, /Locked <time datetime="[^"]+Z" title="[^"]*\d{4}[^"]*">\d+:\d\d [AP]M<\/time>/); assert.doesNotMatch(open, /Graded/);
+    const won = html({ status: 'won', locked_at: ago, graded_at: now() }); assert.match(won, /Locked <time[^>]*>[A-Z][a-z]{2} \d+, \d+:\d\d [AP]M<\/time>/); assert.match(won, /Graded <time[^>]*>\d+:\d\d [AP]M</);
+    assert.match(html({ status: 'void', locked_at: ago, graded_at: now() }), /Voided <time/); assert.doesNotMatch(html({ status: 'open', graded_at: now() }), /Graded/);
+    for (const o of [{}, { locked_at: 'x', graded_at: null, status: 'won' }]) assert.doesNotMatch(html(o), /<time|Locked|Graded|Invalid|1970/);
+    assert.match(api.pickCard(member(1, { updated_at: now() })), /Updated <time[^>]*>[A-Z][a-z]{2} \d+, \d+:\d\d/); assert.doesNotMatch(api.pickCard(member(1)), /Updated/);
+  });
+  await check('polls show when they were asked and close, scores when they were posted', () => {
+    const p = api.pollCard({ ...poll(5), created_at: '2026-12-01T18:00:00Z', closes_at: '2026-12-30T18:00:00Z' });
+    assert.match(p, /Asked the community · <time datetime="2026-12-01T18:00:00.000Z"/); assert.match(p, /class="closes">Closes <time datetime="2026-12-30/);
+    assert.doesNotMatch(api.pollCard({ ...poll(5), closes_at: null }), /Closes/);
+    const t = api.triviaCard({ ...trivia, mine: { correct: 9, total: 10, category: 'NFL', at: now() }, scores: trivia.scores.map((s) => ({ ...s, at: now() })) });
+    assert.strictEqual((t.match(/ · <time/g) || []).length, trivia.scores.length + 1);
+  });
   await check('a quiet day leads with the new posts, then picks, polls and trivia, then older posts', async () => {
     box.reply = { items: [1, 2, 3, 4].map((i) => member(i, { day: today() })), more: false }; box.site = { polls: [poll(5), poll(6)], trivia };
     await Promise.all([api.loadPicks(1, false), api.loadSite(1, false)]);
@@ -196,8 +211,9 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('poll replies show display names and labels, escaped', async () => {
     const host = {}; box.els = { '#site-talk-5': host };
-    box.reply = { comments: [{ username: 'dana_b', display_name: 'Dana <b>', content: '<i>hi</i>' }, { username: 'robo', display_name: 'Robo', author_persona: { key: 'x' }, content: 'yo' }], pagination: { total: 2 } };
+    box.reply = { comments: [{ username: 'dana_b', display_name: 'Dana <b>', content: '<i>hi</i>', created_at: new Date(Date.now() - 2 * 36e5).toISOString() }, { username: 'robo', display_name: 'Robo', author_persona: { key: 'x' }, content: 'yo' }], pagination: { total: 2 } };
     await api.pollTalk(5); assert.match(host.innerHTML, /<b>Dana &#60;b&#62;<\/b>/); assert.match(host.innerHTML, /<b>Robo<\/b><\/a><span class="who persona">/); assert.doesNotMatch(host.innerHTML, /<i>|<b>dana_b/);
+    assert.match(host.innerHTML, /<\/a> <time datetime=[^>]*>2h<\/time><p>/); assert.strictEqual((host.innerHTML.match(/<time/g) || []).length, 1);
   });
   await check('the thumb bar is Feed, Picks, Post, Profile, More, with Blogs and Saved under More', () => {
     const dock = zoo.match(/^ \$\('#dock'\)\.innerHTML=.*$/m)[0];

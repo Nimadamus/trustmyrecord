@@ -20,6 +20,12 @@ function record(r){
   units:typeof n==='number'&&Number.isFinite(n)?(n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'u':'',up:n>0,down:n<0};
 }
 const longDay=day=>/^\d{4}-\d\d-\d\d$/.test(day||'')?new Date(day+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+// The moment the pick was locked, always in Pacific time, the clock the site keeps its days by.
+function lockTime(value){
+ const d=new Date(value||NaN);if(Number.isNaN(d.getTime()))return '';
+ const say=o=>d.toLocaleString('en-US',{timeZone:'America/Los_Angeles',...o});
+ return `Locked ${say({month:'short',day:'numeric',year:'numeric'})}, ${say({hour:'numeric',minute:'2-digit'}).replace(/\s/g,' ')} PT`;
+}
 function person(p){
  const username=clean(p.username,40);
  return {username,name:clean(p.display_name,40)||username,team:clean(p.favorite_team,32),badge:badge(p)};
@@ -28,7 +34,7 @@ function pick(card,p){
  const who=person(card),odds=Number(p.odds);
  return {kind:'pick',...who,record:record(card.record),text:clean(p.text,90),
   odds:p.odds==null||p.odds===''||!Number.isFinite(odds)?'':(odds>0?'+':'')+odds,
-  league:clean(p.league,24),matchup:clean(p.matchup,80),day:longDay(card.day),status:STATUS[p.status]||'',
+  league:clean(p.league,24),matchup:clean(p.matchup,80),day:longDay(card.day),locked:lockTime(p.locked_at),status:STATUS[p.status]||'',
   link:SITE+'/profile/?user='+encodeURIComponent(card.username),shown:'trustmyrecord.com/profile/?user='+who.username,file:Number(p.id)||0};
 }
 function trivia(member,mine,day){
@@ -46,7 +52,7 @@ function words(d){
 }
 const xLink=d=>'https://x.com/intent/post?'+new URLSearchParams({text:words(d),url:d.link});
 const alt=d=>d.kind==='trivia'?`${d.name} scored ${d.score} on ${quiz(d)}. ${dare(d)} Verified on TrustMyRecord.com`
- :[`${d.name}, @${d.username}`,d.record&&`${d.record.units?d.record.units+', ':''}${d.record.score}`,`${d.text} ${d.odds}`.trim(),d.league,d.matchup,d.day,d.status].filter(Boolean).join('. ')+'. Verified on TrustMyRecord.com';
+ :[`${d.name}, @${d.username}`,d.record&&`${d.record.units?d.record.units+', ':''}${d.record.score}`,`${d.text} ${d.odds}`.trim(),d.league,d.matchup,d.locked||d.day,d.status].filter(Boolean).join('. ')+'. Verified on TrustMyRecord.com';
 const fileName=d=>`trustmyrecord-${d.username.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'member'}-${d.kind==='trivia'?'trivia':d.file}.png`;
 
 const W=1080,H=1350,PAD=72,GOLD='#ffbd25',SOFT='#9fb6d3';
@@ -134,7 +140,10 @@ function draw(d){
  }else{
   let right=W-PAD-44;
   if(d.status){font(g,800,48,HEAD);const w=g.measureText(d.status).width+52;right-=w;g.fillStyle=TONE[d.status][0];box(g,right,y+36,w,70,12);g.fill();g.fillStyle=TONE[d.status][1];g.fillText(d.status,right+26,y+88)}
-  g.fillStyle='#4d6078';fit(g,[d.league.toUpperCase(),d.day].filter(Boolean).join('  ·  '),l,y+84,right-l-24,700,38,24,HEAD);
+  // The lock time is never cut: a long league name gives way to it.
+  const space=right-l-24,when=d.locked||d.day;font(g,700,28,HEAD);
+  const league=shorten(g,d.league.toUpperCase(),space-g.measureText('  ·  '+when).width-2);
+  g.fillStyle='#4d6078';fit(g,[league,when].filter(Boolean).join('  ·  '),l,y+84,space,700,38,28,HEAD);
   const low=base-(d.matchup?128:50);
   g.fillStyle='#092342';wrap(g,d.text,l,y+124,low-(d.odds?82:0),inner);
   if(d.odds){g.fillStyle='#12578c';font(g,800,72,HEAD);g.fillText(d.odds,l,low)}
