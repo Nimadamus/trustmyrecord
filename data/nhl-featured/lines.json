@@ -229482,11 +229482,11 @@
   },
   "home": "FLA",
   "last": {
-   "at": "2026-12-24T02:20:00Z",
+   "at": "2026-12-24T04:20:01Z",
    "book": "Draft Kings",
    "ml": {
-    "away": 100,
-    "home": -120
+    "away": 105,
+    "home": -125
    },
    "pl": {
     "away": {
@@ -229534,6 +229534,29 @@
     "ml": {
      "away": 100,
      "home": -120
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -245
+     },
+     "home": {
+      "point": -1.5,
+      "price": 200
+     }
+    },
+    "total": {
+     "over": -125,
+     "point": 5.5,
+     "under": 105
+    }
+   },
+   {
+    "at": "2026-12-24T04:20:01Z",
+    "book": "Draft Kings",
+    "ml": {
+     "away": 105,
+     "home": -125
     },
     "pl": {
      "away": {
