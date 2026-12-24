@@ -1481,7 +1481,7 @@
         ["/static/js/config.js?v=1812e2a5d8a4", "config.js"],
         ["/static/js/backend-api.js?v=5195d609c9bb", "backend-api.js"],
         ["/static/js/auth-persistent.js?v=b0b217feaa25", "auth-persistent.js"],
-        ["/static/js/notifications.js?v=3eaa68ca3b77", "notifications.js"]
+        ["/static/js/notifications.js?v=d23ab69e62cf", "notifications.js"]
     ].forEach(([src, name]) => {
         // REALM-LEVEL GUARD (2026-08-06). A DOM-only check is defeated by
         // document.open()/document.write() -- the /u/<username/ -> /profile/ swap in
