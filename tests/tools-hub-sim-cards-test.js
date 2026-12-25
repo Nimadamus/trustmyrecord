@@ -23,7 +23,7 @@ for (const [sport, pages] of Object.entries({
   }
 }
 if (!/http-equiv="refresh" content="0; url=\/tools\/"/.test(old)) bad('old hub does not redirect to /tools/');
-if (!hub.includes('three runs a day on each simulator')) bad('hub has no free run sentence');
+if (!hub.includes('one run a day on each simulator')) bad('hub has no free run sentence');
 if (hub.includes('href="/trustmyrecord-tools/"')) bad('hub still links the old hub');
 if (fail) process.exit(1);
 console.log('tools hub sim cards: OK');
