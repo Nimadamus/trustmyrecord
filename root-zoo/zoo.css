@@ -107,3 +107,15 @@ dialog:has(.receipt){width:min(880px,95vw)}.receipt{display:grid;grid-template-c
 .fantasycta b,.fantasycta small{display:block}
 .fantasycta b{color:#0b4fa8}
 .sitecard .poll a.makepicks{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#0b2545;color:#fff;font-weight:700;text-decoration:none}
+/* ROOT_ZOO_STEP11_20261224: team logos, sport pills, featured poll, tighter desktop header */
+.tlogo{position:relative;display:inline-grid;place-items:center;flex:none;width:24px;height:24px}.tlogo .alt{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#e8eef5;color:#33506c;font:800 9px/1 Inter,sans-serif;font-style:normal;letter-spacing:-.2px}.tlogo .alt svg{width:14px;height:14px;margin:0;color:#5b7690}.tlogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.tlogo.has .alt{visibility:hidden}
+a.menu{gap:14px}.team .tname,.menu .tname{min-width:0;overflow-wrap:anywhere}.tag.teamlink{display:inline-flex;align-items:center;gap:7px}.joined{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:13px;color:#0b5d3b}.joined svg{width:15px;height:15px}
+.flair .tlogo,.teamlink .tlogo{width:18px;height:18px}.flair .tlogo .alt{background:none}.flair .tlogo .alt svg{color:#b77900}
+.pline .plogos{display:flex;flex:none;align-self:center;gap:4px}.pline .plogos .tlogo{width:34px;height:34px}.pline .plogos .tlogo .alt{font-size:11px}.pline .plogos .tlogo+.tlogo{margin-left:-2px}
+.pline .plogos+div{flex:1;min-width:0}
+.pickday .pline .pgame{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
+.sport{padding:2px 7px;border-radius:6px;font-size:11px;line-height:1.35;font-weight:800;letter-spacing:.3px;color:#40556b;background:#eef2f6}.sport.nfl{color:#123a7a;background:#e4ecfa}.sport.nba{color:#8f3a06;background:#fdebdf}.sport.nhl{color:#0b5563;background:#def2f5}.sport.mlb{color:#97202b;background:#fce8ea}.sport.ncaaf{color:#5b3c00;background:#fbefd2}.sport.ncaab{color:#55308c;background:#efe8fa}
+.top-days strong .up{font-size:inherit;color:inherit}.top-days>a span span{font-size:14px}
+.featured .ask{margin:0;font-size:16px;line-height:1.35;font-weight:700;color:var(--n)}.featured .muted{margin:6px 0 12px;font-size:13px}.featured .play{display:flex;justify-content:center;min-height:44px;align-items:center}
+@media(min-width:900px){body:not(.visiting) .top .tools #account{display:none}}
+@media(max-width:650px){.pline .plogos .tlogo{width:28px;height:28px}}
