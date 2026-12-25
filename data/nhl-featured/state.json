@@ -40555,7 +40555,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-25T22:50:01Z",
+     "at": "2026-12-25T23:41:07Z",
      "data": {
       "away": [
        {
@@ -40599,11 +40599,20 @@
         "type": "Lower Body"
        }
       ],
-      "home": []
+      "home": [
+       {
+        "date": "2026-11-19",
+        "name": "Jonah Gadjovich",
+        "pos": "LW",
+        "return": "2027-01-24",
+        "status": "Injured Reserve",
+        "type": "Neck"
+       }
+      ]
      }
     },
     "model": {
-     "at": "2026-12-25T23:20:04Z",
+     "at": "2026-12-25T23:41:07Z",
      "data": {
       "drivers": [
        {
@@ -40632,14 +40641,14 @@
        "home": "Jacob Markstrom"
       },
       "named_goalies": {},
-      "ot": 0.233,
+      "ot": 0.234,
       "puckline": {
-       "away_minus_1_5": 0.265,
-       "home_minus_1_5": 0.316
+       "away_minus_1_5": 0.267,
+       "home_minus_1_5": 0.315
       },
       "score": {
        "away": 2.95,
-       "home": 3.14
+       "home": 3.13
       },
       "sims": 10000,
       "so": 0.101,
@@ -40654,8 +40663,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.469,
-       "home": 0.531
+       "away": 0.471,
+       "home": 0.529
       }
      }
     },
@@ -40687,7 +40696,7 @@
    },
    "date": "2026-12-26",
    "et_time": "6:00 PM",
-   "hash": "2a3f8ae21953d309",
+   "hash": "231459dd5a61f8c9",
    "headline": "Lightning vs. Panthers Preview, Prediction, Stats and Trends",
    "home": "FLA",
    "logos": {
@@ -40825,7 +40834,7 @@
    "state": "FUT",
    "teaser": "The Lightning are 3-4-3 in their last 10 games, with 24 goals for and 32 against.",
    "title": "Lightning vs. Panthers Prediction, Odds & Preview (Dec 26, 2026)",
-   "updated": "2026-12-25T22:50:01Z",
+   "updated": "2026-12-25T23:41:07Z",
    "validation": null
   }
  }
