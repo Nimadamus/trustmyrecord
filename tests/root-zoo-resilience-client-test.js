@@ -43,10 +43,10 @@ function world({ token = jwt(600), refresh = 'r1', member = { id: 7 }, answers =
     ${line('here')}
     ${line('openToAll')}
     ${line('loginUrl')}
-    let clubs=[],viewer=null,view='all',game='',gameInfo=null,games=[],team='',query='',generation=0,offset=0,items=[],drafts=[],timer,visiting=false,shared='',wonPick='',simDraft='',videoUploads=false,topDays=[],proTeaser=null,myScore=null,pickem=null,welcome,catalog=null,league='NFL',groupsIn=false,featured=null,siteQueue=[],pickQueue=[];
+    let clubs=[],viewer=null,view='all',game='',gameInfo=null,games=[],team='',query='',generation=0,offset=0,items=[],drafts=[],timer,visiting=false,shared='',wonPick='',simDraft='',videoUploads=false,topDays=[],proTeaser=null,myScore=null,pickem=null,welcome,catalog=null,league='NFL',groupsIn=false,featured=null,siteQueue=[],pickQueue=[],streakTop=null;
     ${line('inRoom')}
     ${line('gamesHere')}
-    const drawGames=()=>{},freshGame=()=>{},roomInUrl=()=>'',loadGames=()=>apiCall('/root-zoo/games').catch(()=>{}),enter=()=>load();const comeBack=()=>'/root-zoo/',resetSearch=()=>{},currentTab=()=>'all',pickTab=()=>false,chrome=()=>drawn.push('page'),drawSide=()=>drawn.push('side'),sidebar=()=>{$('#right').innerHTML='panels';drawn.push('panels')},
+    const drawGames=()=>{},freshGame=()=>{},roomInUrl=()=>'',boardInUrl=()=>false,loadStreaks=()=>{},drawStreaks=()=>{},openStreaks=()=>{},loadGames=()=>apiCall('/root-zoo/games').catch(()=>{}),enter=()=>load();const comeBack=()=>'/root-zoo/',resetSearch=()=>{},currentTab=()=>'all',pickTab=()=>false,chrome=()=>drawn.push('page'),drawSide=()=>drawn.push('side'),sidebar=()=>{$('#right').innerHTML='panels';drawn.push('panels')},
       showWelcome=()=>{},showPickem=()=>{},loadPickem=()=>apiCall('/root-zoo/daily-pickem').catch(()=>{}),loadWelcome=()=>apiCall('/root-zoo/suggested-members').catch(()=>{}),loadTop=()=>apiCall('/root-zoo/top-results').catch(()=>{}),loadTeaser=()=>apiCall('/root-zoo/pro-teaser').catch(()=>{}),
       loadFeatured=()=>{},loadPicks=()=>apiCall('/root-zoo/pick-activity').catch(()=>{}),loadSite=()=>apiCall('/root-zoo/site-activity').catch(()=>{}),withPicks=()=>'<article>post</article>',pickGroup=()=>'',wake=()=>{},watchReplies=()=>{},openWonPick=()=>{},openSimDraft=()=>{},ask=()=>{};
     window.TMRInlineComments={scan(){}};

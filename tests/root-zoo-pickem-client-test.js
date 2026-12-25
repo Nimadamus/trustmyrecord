@@ -19,7 +19,7 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   ${line('btn')}
   ${line('count')}
   ${zoo.slice(zoo.indexOf('function mark('), zoo.indexOf("addEventListener('error'"))}
-  let strip='',game='';const inRoom=()=>Boolean(team||game);${line('gamesHere')}const topStrip=()=>strip;
+  let strip='',game='';const inRoom=()=>Boolean(team||game);${line('gamesHere')}const topStrip=()=>strip,streakStrip=()=>'';
   const $=q=>q==='#pickem'?host:null;
   let viewer={id:1},visiting=false,view='all',team='',query='',shared='';
   const apiCall=async(path,method='GET',body)=>{sent.push([path,method,body]);const r=typeof reply==='function'?await reply(path,method,body):reply;if(r&&r.stack)throw r;return r};

@@ -34,7 +34,7 @@ const tabs={all:'All',posts:'Posts',picks:'Picks',results:'Results',following:'F
 const inRoom=()=>Boolean(team||game);
 const pickTab=()=>inRoom()?room==='picks'||room==='results':view==='picks'||view==='results';
 const feeds={...tabs,teams:'My Teams',trending:'Trending'};
-const names={...feeds,saved:'Saved posts',blogs:'Member blogs',drafts:'Private drafts'};
+const names={...feeds,saved:'Saved posts',blogs:'Member blogs',drafts:'Private drafts',streaks:'Winning streaks'};
 let videoUploads=false;
 // ROOT_ZOO_PUBLIC_20261224: visiting is true while somebody signed out is browsing. viewer stays null for them.
 let visiting=false;
@@ -57,7 +57,7 @@ function resetSearch(){
  query='';team='';game='';gameInfo=null;room='all';$('#search input').value='';
  clearTimeout(timer);$('#toast').replaceChildren();
 }
-const cleanViewer=()=>{resetSearch();viewer=null;hubs=null;hubLeague='All';for(const k of Object.keys(window.TMRInlineComments?._state||{}))delete window.TMRInlineComments._state[k];visiting=false;document.body.classList.remove('visiting');topDays=[];games=[];drawGames();proTeaser=null;myScore=null;pickem=null;welcome=undefined;catalog=null;league='NFL';groupsIn=false;groupsReady=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#welcome','#pickem','#stream','#dock'])$(n).replaceChildren()};
+const cleanViewer=()=>{resetSearch();viewer=null;hubs=null;hubLeague='All';for(const k of Object.keys(window.TMRInlineComments?._state||{}))delete window.TMRInlineComments._state[k];visiting=false;document.body.classList.remove('visiting');topDays=[];streakTop=null;games=[];drawGames();proTeaser=null;myScore=null;pickem=null;welcome=undefined;catalog=null;league='NFL';groupsIn=false;groupsReady=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#welcome','#pickem','#stream','#dock'])$(n).replaceChildren()};
 const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 // SIM_ZOO_BRIDGE_20261224: a simulator result waiting to be talked about. It is plain text that
@@ -71,12 +71,21 @@ let simDraft=!shared&&composeParam===draftKind?window.TMRZooBridge?.take(draftKi
 // GAME_ROOMS_20261225: a link to one game's room. Only a plain game id counts.
 const validGame=v=>/^[A-Za-z0-9_.:-]{1,80}$/.test(v||'')?v:'';
 const roomInUrl=()=>shared||wonPick||simDraft?'':validGame(new URLSearchParams(location.search).get('game'));
-const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:game||roomInUrl()?'?game='+(game||roomInUrl()):wonPick?'?receipt='+wonPick:simDraft?'?compose='+draftKind:''));
+// WIN_STREAKS_20261225: the full streak board has its own address, choices included, so it can be shared and backed out of.
+const STREAK_PICKS={mode:{current:'Active now',best:'All time best'},sport:{all:'All sports',NFL:'NFL',NCAAF:'NCAAF',NBA:'NBA',NCAAB:'NCAAB',NHL:'NHL',MLB:'MLB'},market:{all:'All bets',spread:'Spreads',total:'Totals',moneyline:'Moneylines'}};
+const boardInUrl=()=>!shared&&!roomInUrl()&&new URLSearchParams(location.search).get('board')==='streaks';
+function boardChoices(){
+ const q=new URLSearchParams(location.search),one=(k,first)=>Object.hasOwn(STREAK_PICKS[k],q.get(k)||'')?q.get(k):first;
+ return {mode:one('mode','current'),sport:one('sport','all'),market:one('market','all')};
+}
+let streakBoard={mode:'current',sport:'all',market:'all'},streakTop=null;
+const boardQuery=()=>'?board=streaks'+Object.entries(streakBoard).filter(([k,v])=>v!==(k==='mode'?'current':'all')).map(([k,v])=>`&${k}=${v}`).join('');
+const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:view==='streaks'?boardQuery():boardInUrl()?location.search:game||roomInUrl()?'?game='+(game||roomInUrl()):wonPick?'?receipt='+wonPick:simDraft?'?compose='+draftKind:''));
 const loginUrl=()=>'/login/?next='+comeBack();
 const joinUrl=()=>'/register/?return='+comeBack();
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
-const openToAll=new Set(['home','view','team','game','clubs','room','hubLeague','comments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','more','next','retry']);
+const openToAll=new Set(['home','view','team','game','streaks','streakPick','clubs','room','hubLeague','comments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','more','next','retry']);
 const askText={reply:'reply to this conversation',pickComments:'reply to this conversation',like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',call:'call today’s games',write:'post your take',sim:'post your take on this matchup',tool:'post your take on this research'};
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
@@ -303,23 +312,23 @@ function chrome(){
  $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+btn('write','Post','plus','text','gold')+`<a href="${profile(viewer.username)}">${icon('user-round')}Profile</a>`+btn('more','More','menu');
  $('#account').innerHTML=avatar(viewer.username);
  $('#account').title=viewer.username;
- $('#compose').innerHTML=game?gameHead():team?hubHead():`<div class="card">${viewTabs(tabs)}
+ $('#compose').innerHTML=view==='streaks'?streakHead():game?gameHead():team?hubHead():`<div class="card">${viewTabs(tabs)}
  <div class="start">${avatar(viewer.username)}${btn('write','What’s your take?','','text','prompt')}</div>
  <div class="links">${btn('write','Photo','image','photo')}${btn('write','Article','newspaper','link')}${btn('write','Poll','chart-column','poll')}${btn('write','Blog','notebook-pen','blog')}${btn('write','Video','video','video')}<a href="/sportsbook/">${icon('ticket-check')}Pick</a></div></div>
  ${!tabs[view]||query?`<div class="spread filter"><h2>${safe(query||names[view])}</h2>${btn('home','Clear','x')}</div>`:''}`;
  icons();
 }
 function drawSide(){
- const nav=btn('view','Feed','house','all','menu '+(tabs[view]?'on':''))+btn('view','My Teams','shield','teams','menu '+(view==='teams'?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+btn('view','Saved','bookmark','saved','menu')+btn('view','My drafts','file-pen','drafts','menu')+`<a class="menu" href="${profile(viewer.username)}">${icon('user-round')}My profile</a><a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
+ const nav=btn('view','Feed','house','all','menu '+(tabs[view]?'on':''))+btn('view','My Teams','shield','teams','menu '+(view==='teams'?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+btn('streaks','Winning streaks','flame','','menu '+(view==='streaks'?'on':''))+btn('view','Saved','bookmark','saved','menu')+btn('view','My drafts','file-pen','drafts','menu')+`<a class="menu" href="${profile(viewer.username)}">${icon('user-round')}My profile</a><a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
  $('#side').innerHTML=nav+`<div class="title">My teams</div>`+myTeams().slice(0,12).map(t=>teamBtn(t)).join('')+`<a class="team" href="${profile(viewer.username)}">Edit favorites</a>`+btn('write','Create post','plus','text','gold create');
 }
 function visitorChrome(){
  const {picks,results,all,posts}=tabs,open={all,posts,picks,results};
- $('#side').innerHTML=btn('view','Feed','house','all','menu '+(tabs[view]&&!inRoom()?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+`<a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
+ $('#side').innerHTML=btn('view','Feed','house','all','menu '+(tabs[view]&&!inRoom()?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+btn('streaks','Winning streaks','flame','','menu '+(view==='streaks'?'on':''))+`<a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
  $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+`<a class="gold" href="${joinUrl()}">${icon('user-plus')}Join</a>`+btn('more','More','menu');
  const own=viewTabs(open);
  $('#account').innerHTML='<span class="login">Log In</span>';$('#account').setAttribute('aria-label','Log in');
- $('#compose').innerHTML=game?gameHead():team?hubHead():`<section class="card welcome" aria-label="Join TrustMyRecord"><div><h2>The Only Sports Feed Where Nobody Can Fake Their Record</h2><p>Every pick you see here displays that member’s full verified record right next to it — locked pre-game, graded automatically, zero cherry-picking.</p></div>${joinLinks()}</section>
+ $('#compose').innerHTML=view==='streaks'?streakHead():game?gameHead():team?hubHead():`<section class="card welcome" aria-label="Join TrustMyRecord"><div><h2>The Only Sports Feed Where Nobody Can Fake Their Record</h2><p>Every pick you see here displays that member’s full verified record right next to it — locked pre-game, graded automatically, zero cherry-picking.</p></div>${joinLinks()}</section>
  ${own?`<div class="card">${own}</div>`:''}
  ${!tabs[view]||query?`<div class="spread filter"><h2>${safe(query||names[view])}</h2>${btn('home','Clear','x')}</div>`:''}`;
  icons();
@@ -371,7 +380,7 @@ async function loadFeatured(ticket){
 const trustCard=()=>`<section class="card pad trust"><div class="title"><h2>${icon('shield-check')}Why The Root Zoo?</h2></div><ul>${['Full verified record shown on every pick','Locked before kickoff — never edited','Graded automatically — zero deleted losses'].map(t=>`<li>${icon('check')}<span>${t}</span></li>`).join('')}</ul></section>`;
 function sidebar(){
  const hot=items.slice().sort((a,b)=>b.comments_count-a.comments_count).filter(p=>p.comments_count>0).slice(0,4);
- $('#right').innerHTML=`${topCard()}${proCard()}${pickTab()?'':hot.length?`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map(p=>btn('comments',shorten(p.title||p.content,70),'',p.id,'trend')).join('')}</section>`:featuredCard()}
+ $('#right').innerHTML=`${topCard()}${streakCard()}${proCard()}${pickTab()?'':hot.length?`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map(p=>btn('comments',shorten(p.title||p.content,70),'',p.id,'trend')).join('')}</section>`:featuredCard()}
  <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan groups</h2></div>${clubs.slice(0,4).map(t=>teamBtn(t.team)).join('')}${btn('clubs','Browse groups →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="/polls/">${icon('chart-column')}Community polls</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}TMR Activity</a></section>${trustCard()}`;
 }
 const streamUrl=url=>url.origin==='https://iframe.cloudflarestream.com'&&/^\/[0-9a-f]{32}$/i.test(url.pathname)&&!url.search&&!url.hash&&!url.username&&!url.password;
@@ -614,6 +623,47 @@ async function loadTop(ticket){
   if($('#right').childElementCount){sidebar();icons()}
  }catch{}
 }
+// WIN_STREAKS_20261225: the server decides who is listed, which picks count and what the rule says. This only draws it.
+// The side card and the phone strip lead with active runs. With no run of two or more they show the longest ever.
+const streakWins=n=>`<strong class="fire"><span aria-hidden="true">🔥</span> ${Number(n)}W</strong>`;
+const streakName=p=>safe(p.display_name||p.username);
+function streakCard(){
+ if(!streakTop?.items.length||view==='streaks')return '';
+ const best=streakTop.mode==='best';
+ return `<section class="card pad top-days streaks"><div class="title"><h2>${icon('flame')}${best?'Longest win streaks':'Winning Streaks'}</h2></div>${streakTop.items.map(p=>`<a href="${profile(p.username)}">${avatar(p.username)}<b>${streakName(p)}</b><span>${streakWins(best?p.best_streak:p.current_streak)} ${units(p.net_units)}${score(p)}${!best&&p.best_streak>p.current_streak?` · Best: ${Number(p.best_streak)}W`:''}</span></a>`).join('')}${btn('streaks','Full streak board →','',streakTop.mode,'more')}</section>`;
+}
+function streakStrip(){
+ const p=streakTop?.items[0];if(!p)return '';
+ const best=streakTop.mode==='best';
+ return `<button type="button" class="card streakstrip" data-a="streaks" data-v="${streakTop.mode}" aria-label="Open the winning streak board">${avatar(p.username)}<span><b>${best?'Longest win streak':'Winning Streaks'}</b><small>${streakName(p)} · ${units(p.net_units)}${score(p)}</small></span>${streakWins(best?p.best_streak:p.current_streak)}${icon('chevron-right')}</button>`;
+}
+async function loadStreaks(ticket){
+ try{
+  let mode='current',d=await apiCall('/root-zoo/streaks?limit=5');
+  if(!(d.items?.[0]?.current_streak>=2)){mode='best';d=await apiCall('/root-zoo/streaks?mode=best&limit=5')}
+  if(ticket!==generation||!here())return;
+  streakTop={mode,items:(d.items||[]).slice(0,5)};
+  showPickem();
+  if($('#right').childElementCount){sidebar();icons()}
+ }catch{}
+}
+function streakHead(){
+ const row=(k,name)=>`<div class="pills ${k}" role="group" aria-label="${name}">${Object.entries(STREAK_PICKS[k]).map(([id,label])=>btn('streakPick',label,'',k+':'+id,streakBoard[k]===id?'on':'').replace('<button ',`<button aria-pressed="${streakBoard[k]===id}" `)).join('')}</div>`;
+ return `<section class="card streakhead" aria-labelledby="streakTitle"><div class="spread"><h2 id="streakTitle">${icon('flame')}Winning Streaks</h2>${btn('home','Main feed','arrow-left','','sub')}</div>${row('mode','Streak type')}${row('sport','Sport')}${row('market','Bet type')}</section>`;
+}
+const streakDay=at=>{const d=new Date(at),year=d.getFullYear()!==new Date().getFullYear();return d.toLocaleDateString('en-US',{month:'short',day:'numeric',...(year?{year:'numeric'}:{})})};
+const streakSpan=(from,to)=>{if(!from||!to)return '';const a=streakDay(from),b=streakDay(to);return a===b?a:a+' to '+b};
+function streakRow(p,i){
+ const best=streakBoard.mode==='best',now=Number(p.current_streak),top=Number(p.best_streak),when=streakSpan(p.best_from,p.best_to);
+ const side=best?[when,now>0&&now<top?`Active now: ${now}W`:now>0?'Still active':'']:[p.current_from?'Since '+streakDay(p.current_from):'',top>now?`Best: ${top}W${when?` (${when})`:''}`:'Personal best'];
+ return `<li${viewer&&Number(viewer.id)===Number(p.user_id)?' class="me"':''}><a href="${profile(p.username)}"><span class="rank">${i+1}</span>${avatar(p.username)}<span class="who3"><b>${streakName(p)}</b><small class="rec3">${units(p.net_units)}${score(p)} · ${Math.round(Number(p.win_pct))}% wins</small><small>${side.filter(Boolean).join(' · ')}</small></span>${streakWins(best?top:now)}</a></li>`;
+}
+async function drawStreaks(ticket){
+ const d=await apiCall('/root-zoo/streaks?'+new URLSearchParams(streakBoard));
+ if(ticket!==generation)return;
+ const rows=d.items||[],any=streakBoard.sport==='all'&&streakBoard.market==='all';
+ stream.innerHTML=`<section class="card streakboard" aria-label="Streak leaders">${d.rules?`<p class="rules">${icon('shield-check')}<span><b>What counts:</b> ${safe(d.rules)}</span></p>`:''}${rows.length?`<ol>${rows.map(streakRow).join('')}</ol>`:`<div class="blank"><h2>${streakBoard.mode==='best'?'No winning streaks here yet':'No active winning streaks here'}</h2><p>The next graded win starts one.</p>${streakBoard.mode==='current'?btn('streakPick','See all time best','trophy','mode:best','sub'):any?'':btn('streaks','See every sport','','best','sub')}</div>`}</section>`;
+}
 // TMR_PRO_TEASER_20261224: counts only. The server decides who sees it and never sends the pick itself.
 let proTeaser=null;
 function proCard(){
@@ -685,7 +735,7 @@ function pickemCard(d){
 const pickemHere=gamesHere;
 function showPickem(){
  const host=$('#pickem');if(!host)return;
- const html=pickemHere()?pickemCard(pickem)+topStrip():'';
+ const html=pickemHere()?streakStrip()+pickemCard(pickem)+topStrip():'';
  if(host.dataset.shown===html&&host.childElementCount)return;
  // A refresh must not take the keyboard away from the button in use.
  const on=host.contains(document.activeElement)?document.activeElement.dataset:null,a=on?.a,v=on?.v;
@@ -780,8 +830,9 @@ function hubBlank(){
 async function load(more=false){
  const ticket=++generation;
  if(!here())return;
- if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren();showWelcome();drawGames();showPickem();if(gamesHere())loadGames();loadPickem()}
+ if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren();showWelcome();drawGames();showPickem();if(gamesHere())loadGames();loadPickem();if(view!=='streaks')loadStreaks(ticket)}
  try{
+  if(view==='streaks'){await drawStreaks(ticket);if(ticket!==generation)return}else
   if(view==='drafts'){
    const response=await apiCall('/root-zoo/drafts');
    if(ticket!==generation)return;
@@ -837,7 +888,7 @@ function navigate(next='all',selected='',q='',restore=false){
  if(shared){
   shared='';
   history.replaceState({zooTab:tab},'','/root-zoo/');
- }else if(!restore&&(game||tab!==currentTab())){
+ }else if(!restore&&(game||view==='streaks'||tab!==currentTab())){
   history.pushState({zooTab:tab},'','/root-zoo/');
  }
  popup.close();view=next;team=selected;game='';gameInfo=null;room='all';query=q;$('#search input').value=q;chrome();load();if(selected)freshHub();scrollTo(0,0)
@@ -850,6 +901,14 @@ function openGame(id,restore=false){
  else if(!restore&&next!==game)history.pushState(state,'',url);
  popup.close();view='all';team='';query='';room='all';game=next;gameInfo=games.find(g=>g.id===next)||null;$('#search input').value='';
  chrome();load();freshGame();scrollTo(0,0);
+}
+function openStreaks(restore=false,mode=''){
+ streakBoard=restore?boardChoices():{mode:mode==='best'?mode:'current',sport:'all',market:'all'};
+ const state={zooTab:'all',zooBoard:1},url='/root-zoo/'+boardQuery();
+ if(shared){shared='';history.replaceState(state,'',url)}
+ else if(!restore)history[view==='streaks'?'replaceState':'pushState'](state,'',url);
+ popup.close();view='streaks';team='';game='';gameInfo=null;query='';room='all';$('#search input').value='';
+ chrome();load();scrollTo(0,0);
 }
 function write(mode,draft){
  const label={text:'Create post',photo:'Share a photo',video:'Share a video',link:'Share an article',blog:'Write a blog',poll:'Ask the community'}[mode];
@@ -1046,6 +1105,11 @@ document.addEventListener('click',async e=>{
    case 'join':await apiCall('/root-zoo/teams','PUT',{team:v,joined:!joinedTo(v)});await Promise.all([loadGroups(),loadHubs().catch(()=>{hubs=null})]);chrome();sidebar();icons();break;
    case 'team':navigate('all',v);break;
    case 'game':openGame(v);break;
+   case 'streaks':openStreaks(false,v);break;
+   case 'streakPick':{
+    const [k,x]=v.split(':');if(view!=='streaks'||!Object.hasOwn(STREAK_PICKS,k)||!Object.hasOwn(STREAK_PICKS[k],x))break;
+    streakBoard={...streakBoard,[k]:x};history.replaceState(history.state,'','/root-zoo/'+boardQuery());redrawHead();load();break;
+   }
    case 'room':if(Object.hasOwn(rooms,v)&&inRoom()){room=v;chrome();$(`#compose [data-a=room][data-v=${v}]`)?.focus();load()}break;
    case 'hubLeague':hubLeague=v;$('#hubFind').value='';drawHubs();break;
    case 'league':league=v;$('#teamFind').value='';drawTeams(true);break;
@@ -1176,7 +1240,7 @@ window.addEventListener('storage',event=>{
 });
 window.addEventListener('popstate',()=>{
  const at=roomInUrl();
- if(here()){if(at)openGame(at,true);else{game='';navigate(currentTab(),'','',true)}}
+ if(here()){if(at)openGame(at,true);else if(boardInUrl())openStreaks(true);else{game='';navigate(currentTab(),'','',true)}}
  else resetSearch();
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -1261,7 +1325,7 @@ document.addEventListener('click',e=>{
 popup.addEventListener('close',atClose);
 // Opens the room named in the address, or the tab this page was on.
 async function enter(){
- game=roomInUrl();view=game?'all':currentTab();chrome();
+ game=roomInUrl();view=game?'all':boardInUrl()?'streaks':currentTab();if(view==='streaks')streakBoard=boardChoices();chrome();
  if(game)freshGame();
  await load();
 }
