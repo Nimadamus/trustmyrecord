@@ -11,17 +11,21 @@ const from = zoo.indexOf('let pickem=null,pickemLine'), to = zoo.indexOf('async 
 assert.ok(from > 0 && to > from, 'pickem block not found');
 const line = (name) => { const m = zoo.match(new RegExp('^const ' + name + '=.*$', 'm')); assert.ok(m, name); return m[0]; };
 const host = { dataset: {}, innerHTML: '', get childElementCount() { return this.innerHTML ? 1 : 0; }, contains: () => false, querySelectorAll: () => [] };
-const box = { window: {}, URLSearchParams, Intl, host, sent: [], reply: null, tickers: [], document: { hidden: false, activeElement: null }, setInterval: (f, ms) => box.tickers.push([f, ms]) };
+const LOGOS = { 'Philadelphia Eagles': 'phi', 'Houston Texans': 'hou' };
+const kit = { urlLight: (n) => LOGOS[n] ? 'https://logos.test/' + LOGOS[n] + '.png' : null, initials: (n) => n.split(' ').map((w) => w[0]).join('') };
+const box = { window: { TMRTeamLogo: kit }, URLSearchParams, Intl, host, sent: [], reply: null, tickers: [], document: { hidden: false, activeElement: null }, setInterval: (f, ms) => box.tickers.push([f, ms]) };
 vm.runInNewContext(read('receipt.js'), box);
 vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');const icon=()=>'',icons=()=>{},clock=v=>'[time '+v+']',here=()=>true;
   ${line('btn')}
   ${line('count')}
+  ${zoo.slice(zoo.indexOf('function mark('), zoo.indexOf("addEventListener('error'"))}
+  let strip='';const topStrip=()=>strip;
   const $=q=>q==='#pickem'?host:null;
   let viewer={id:1},visiting=false,view='all',team='',query='',shared='';
   const apiCall=async(path,method='GET',body)=>{sent.push([path,method,body]);const r=typeof reply==='function'?await reply(path,method,body):reply;if(r&&r.stack)throw r;return r};
   ${zoo.slice(from, to)}
   ${zoo.match(/^setInterval\(.*loadPickem.*$/m)[0]}
-  this.api={pickemCard,showPickem,loadPickem,makeCall,callsDraft,shortTeam,set:o=>{if('viewer'in o)viewer=o.viewer;if('visiting'in o)visiting=o.visiting;if('view'in o)view=o.view;if('team'in o)team=o.team;if('query'in o)query=o.query;if('shared'in o)shared=o.shared;if('pickem'in o)pickem=o.pickem},get:()=>pickem};`, box);
+  this.api={strip:v=>{strip=v},pickemCard,showPickem,loadPickem,makeCall,callsDraft,shortTeam,set:o=>{if('viewer'in o)viewer=o.viewer;if('visiting'in o)visiting=o.visiting;if('view'in o)view=o.view;if('team'in o)team=o.team;if('query'in o)query=o.query;if('shared'in o)shared=o.shared;if('pickem'in o)pickem=o.pickem},get:()=>pickem};`, box);
 const { api } = box, R = box.window.TMRReceipt, plain = (v) => JSON.parse(JSON.stringify(v));
 const game = (o = {}) => ({ id: 'g1', sport: 'NFL', away_team: 'Philadelphia Eagles', home_team: 'Houston Texans', starts_at: '2026-12-25T01:15:00Z', winner: null, away_score: null, home_score: null, locked: false, my_call: null, my_call_at: null, total: 25, away_pct: 64, home_pct: 36, result: null, ...o });
 const none = { wins: 0, losses: 0, pushes: 0, streak: 0 };
@@ -59,6 +63,21 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   await check('names from the server are escaped everywhere on the card', () => {
     const bad = '"><img src=x onerror=alert(1)>', html = api.pickemCard(day([done({ id: bad, sport: bad, away_team: bad, home_team: bad, result: bad })]));
     assert.doesNotMatch(html, /<img|"><img/);
+  });
+  await check('both team buttons carry the real logo of their own team, picked, locked or final', () => {
+    for (const g of [game(), game({ my_call: 'home', my_call_at: '2026-12-24T19:12:30Z' }), game({ locked: true }), done()]) {
+      const sides = api.pickemCard(day([g])).match(/<button[^>]*data-a="call"[\s\S]*?<\/button>/g); assert.strictEqual(sides.length, 2);
+      assert.match(sides[0], /class="tlogo has"[\s\S]*src="https:\/\/logos\.test\/phi\.png"[\s\S]*Eagles/); assert.match(sides[1], /src="https:\/\/logos\.test\/hou\.png"[\s\S]*Texans/);
+    }
+  });
+  await check('a team with no logo, or no logo kit at all, shows letters or a shield and never an img', () => {
+    const none = api.pickemCard(day([game({ away_team: 'Boise State', home_team: '' })])); assert.doesNotMatch(none, /<img/); assert.match(none, /<i class="alt">BS<\/i>/);
+    box.window.TMRTeamLogo = undefined; try { const html = api.pickemCard(day([game()])); assert.doesNotMatch(html, /<img/); assert.strictEqual((html.match(/class="tlogo"/g) || []).length, 2); assert.match(html, /Eagles/); } finally { box.window.TMRTeamLogo = kit; }
+  });
+  await check('the Top results strip sits under the card, on All only, and still shows on an off day', async () => {
+    api.strip('[strip]'); box.reply = day([game()]); await api.loadPickem(); assert.match(host.innerHTML, /<\/section>\[strip\]$/);
+    api.set({ view: 'results' }); api.showPickem(); assert.strictEqual(host.innerHTML, ''); api.set({ view: 'all' });
+    box.reply = day([]); await api.loadPickem(); assert.strictEqual(host.innerHTML, '[strip]'); api.strip('');
   });
   await check('short names keep two word teams whole and colleges in full', () => {
     const say = (t, s) => api.shortTeam(t, s);

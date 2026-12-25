@@ -90,6 +90,7 @@ function startOver(){
  return start();
 }
 function avatar(username){
+ if(!username||!window.api?.baseUrl)return '<span class="av" aria-hidden="true"></span>';
  return `<img class="av" alt="" src="${safe(window.api.baseUrl)}/users/${encodeURIComponent(username)}/avatar?s=96">`;
 }
 // ROOT_ZOO_WELCOME_20261224: "Personalize Your Root Zoo" in All only for a member with no team yet, and
@@ -194,30 +195,33 @@ async function pickTeam(name,b){
  chrome();onbTally();notify(shown(name)+(joined?' added to My Teams':' removed from My Teams'));
 }
 document.addEventListener('input',e=>{if(e.target.id==='teamFind')drawTeams(true)});
+// ROOT_ZOO_POLISH_20261225: the tab bar belongs to the main feed. A room with its own heading does not show it.
+const viewTabs=list=>tabs[view]&&!team?`<div class="views">${Object.entries(list).map(([id,label],i)=>btn('view',label,['sparkles','message-circle','ticket-check','trophy','users'][i],id,id===view?'on':'')).join('')}</div>`:'';
 function chrome(){
  if(visiting)return visitorChrome();
  drawSide();
  $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+btn('write','Post','plus','text','gold')+`<a href="${profile(viewer.username)}">${icon('user-round')}Profile</a>`+btn('more','More','menu');
  $('#account').innerHTML=avatar(viewer.username);
  $('#account').title=viewer.username;
- $('#compose').innerHTML=`<div class="card"><div class="views">${Object.entries(tabs).map(([id,label],i)=>btn('view',label,['sparkles','message-circle','ticket-check','trophy','users'][i],id,id===view&&!team?'on':'')).join('')}</div>
+ $('#compose').innerHTML=`<div class="card">${viewTabs(tabs)}
  <div class="start">${avatar(viewer.username)}${btn('write','What’s your take?','','text','prompt')}</div>
  <div class="links">${btn('write','Photo','image','photo')}${btn('write','Article','newspaper','link')}${btn('write','Poll','chart-column','poll')}${btn('write','Blog','notebook-pen','blog')}${btn('write','Video','video','video')}<a href="/sportsbook/">${icon('ticket-check')}Pick</a></div></div>
  ${!tabs[view]||team||query?`<div class="spread filter"><h2>${safe(team||query||names[view])}</h2>${team?btn('join',clubs.find(t=>t.team===team)?.joined?'Leave group':'Join group','users',team,'sub'):''}${btn('home','Clear','x')}</div>`:''}`;
  icons();
 }
 function drawSide(){
- const nav=btn('view','Feed','house','all','menu '+(tabs[view]?'on':''))+btn('view','My Teams','shield','teams','menu '+(view==='teams'?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+btn('view','Blogs','notebook-pen','blogs','menu')+btn('view','Saved','bookmark','saved','menu')+btn('view','My drafts','file-pen','drafts','menu')+`<a class="menu" href="${profile(viewer.username)}">${icon('user-round')}My profile</a><a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
+ const nav=btn('view','Feed','house','all','menu '+(tabs[view]?'on':''))+btn('view','My Teams','shield','teams','menu '+(view==='teams'?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+btn('view','Saved','bookmark','saved','menu')+btn('view','My drafts','file-pen','drafts','menu')+`<a class="menu" href="${profile(viewer.username)}">${icon('user-round')}My profile</a><a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
  $('#side').innerHTML=nav+`<div class="title">My teams</div>`+myTeams().slice(0,12).map(t=>teamBtn(t)).join('')+`<a class="team" href="${profile(viewer.username)}">Edit favorites</a>`+btn('write','Create post','plus','text','gold create');
 }
 function visitorChrome(){
  const {picks,results,all,posts}=tabs,open={all,posts,picks,results};
  const group=team&&clubs.find(t=>t.team===team);
- $('#side').innerHTML=btn('view','Feed','house','all','menu '+(tabs[view]&&!team?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+btn('view','Blogs','notebook-pen','blogs','menu '+(view==='blogs'?'on':''))+`<a class="menu" href="/forum/">${icon('messages-square')}Forums</a><a class="gold create" href="${joinUrl()}">Join Free</a><a class="menu" href="${loginUrl()}">${icon('log-in')}Log In</a>`;
+ $('#side').innerHTML=btn('view','Feed','house','all','menu '+(tabs[view]&&!team?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+`<a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
  $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+`<a class="gold" href="${joinUrl()}">${icon('user-plus')}Join</a>`+btn('more','More','menu');
+ const own=viewTabs(open);
  $('#account').innerHTML='<span class="login">Log In</span>';$('#account').setAttribute('aria-label','Log in');
- $('#compose').innerHTML=`<section class="card welcome" aria-label="Join TrustMyRecord"><div><h2>Join The Root Zoo on TrustMyRecord</h2><p>Post takes, track verified picks, vote in polls &amp; play daily trivia</p></div>${joinLinks()}</section>
- <div class="card"><div class="views">${Object.entries(open).map(([id,label],i)=>btn('view',label,['sparkles','message-circle','ticket-check','trophy'][i],id,id===view&&!team?'on':'')).join('')}</div></div>
+ $('#compose').innerHTML=`<section class="card welcome" aria-label="Join TrustMyRecord"><div><h2>The Only Sports Feed Where Nobody Can Fake Their Record</h2><p>Every pick you see here displays that member’s full verified record right next to it — locked pre-game, graded automatically, zero cherry-picking.</p></div>${joinLinks()}</section>
+ ${own?`<div class="card">${own}</div>`:''}
  ${!tabs[view]||team||query?`<div class="spread filter"><h2>${safe(team||query||names[view])}</h2>${group?btn('join','Join group','users',team,'sub'):''}${btn('home','Clear','x')}</div>`:''}`;
  icons();
 }
@@ -265,10 +269,11 @@ async function loadFeatured(ticket){
   if($('#right').childElementCount){sidebar();icons()}
  }catch{}
 }
+const trustCard=()=>`<section class="card pad trust"><div class="title"><h2>${icon('shield-check')}Why The Root Zoo?</h2></div><ul>${['Full verified record shown on every pick','Locked before kickoff — never edited','Graded automatically — zero deleted losses'].map(t=>`<li>${icon('check')}<span>${t}</span></li>`).join('')}</ul></section>`;
 function sidebar(){
  const hot=items.slice().sort((a,b)=>b.comments_count-a.comments_count).filter(p=>p.comments_count>0).slice(0,4);
  $('#right').innerHTML=`${topCard()}${proCard()}${pickTab()?'':hot.length?`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map(p=>btn('comments',shorten(p.title||p.content,70),'',p.id,'trend')).join('')}</section>`:featuredCard()}
- <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan groups</h2></div>${clubs.slice(0,4).map(t=>teamBtn(t.team)).join('')}${btn('clubs','Browse groups →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="/polls/">${icon('chart-column')}Community polls</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}TMR Activity</a></section>`;
+ <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan groups</h2></div>${clubs.slice(0,4).map(t=>teamBtn(t.team)).join('')}${btn('clubs','Browse groups →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="/polls/">${icon('chart-column')}Community polls</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}TMR Activity</a></section>${trustCard()}`;
 }
 const streamUrl=url=>url.origin==='https://iframe.cloudflarestream.com'&&/^\/[0-9a-f]{32}$/i.test(url.pathname)&&!url.search&&!url.hash&&!url.username&&!url.password;
 const clipUrl=url=>streamUrl(url)||url.protocol==='https:'&&!url.username&&!url.password&&/\.(mp4|webm)$/i.test(url.pathname);
@@ -458,11 +463,14 @@ function onlyMode(c){
 let topDays=[];
 const units=n=>n!=null&&Number(n)>0?`<span class="up">+${Number(Number(n).toFixed(2))}u</span> · `:'';
 const topCard=()=>topDays.length?`<section class="card pad top-days"><div class="title"><h2>${icon('trophy')}Top results</h2></div>${topDays.map(d=>`<a href="${profile(d.username)}">${avatar(d.username)}<b>${safe(d.display_name||d.username)}</b><span><strong>${units(d.net_units)}${score(d).replace(/–/g,'-')}</strong> ${safe(dayName(d.day))}</span></a>`).join('')}${view==='results'?'':btn('view','See all results →','','results','more')}</section>`:'';
+// The same winning days as a strip under Call Today's Games, for screens without the right rail.
+const topStrip=()=>topDays.length?`<section class="card topstrip" aria-labelledby="topStripTitle"><div class="tshead"><h2 id="topStripTitle">${icon('trophy')}Top results</h2>${btn('view','See all →','','results')}</div><div class="tsrow">${topDays.map(d=>`<a href="${profile(d.username)}">${avatar(d.username)}<span><b>${safe(d.display_name||d.username)}</b><small><strong>${units(d.net_units)}${score(d).replace(/–/g,'-')}</strong> ${safe(dayName(d.day))}</small></span></a>`).join('')}</div></section>`:'';
 async function loadTop(ticket){
  try{
   const d=await apiCall('/root-zoo/top-results');
   if(ticket!==generation||!here())return;
   topDays=(d.items||[]).slice(0,4);
+  showPickem();
   if($('#right').childElementCount){sidebar();icons()}
  }catch{}
 }
@@ -496,7 +504,7 @@ function pickemGame(g){
  const name={away:shortTeam(g.away_team,g.sport),home:shortTeam(g.home_team,g.sport)},final=!!g.winner,closed=g.locked||final;
  const side=s=>{
   const full=String(g[s+'_team']||''),city=full.slice(0,full.length-name[s].length).trim(),mine=g.my_call===s;
-  return `<button type="button" data-a="call" data-v="${safe(s+':'+g.id)}" aria-pressed="${mine}" aria-label="${safe(full)} to win" class="${mine?'mine':''}${final&&g.winner===s?' winner':''}"${closed?' disabled':''}><small>${safe(city||(s==='away'?'Away':'Home'))}</small><b>${safe(name[s])}</b>${final?`<em>${Number(g[s+'_score'])}</em>`:mine?icon('circle-check'):''}</button>`;
+  return `<button type="button" data-a="call" data-v="${safe(s+':'+g.id)}" aria-pressed="${mine}" aria-label="${safe(full)} to win" class="${mine?'mine':''}${final&&g.winner===s?' winner':''}"${closed?' disabled':''}>${mark(full)}<span class="pkname"><small>${safe(city||(s==='away'?'Away':'Home'))}</small><b>${safe(name[s])}</b></span>${final?`<em>${Number(g[s+'_score'])}</em>`:mine?icon('circle-check'):''}</button>`;
  };
  const open=Number(g.total)>0&&(g.my_call||closed||visiting);
  const state=final?'<b class="pkstate">Final</b>':closed?`<span class="pkstate">${icon('lock')}Locked at ${clock(g.starts_at)}</span>`:`<span class="pkstate">${clock(g.starts_at)}</span>`;
@@ -515,7 +523,7 @@ function pickemCard(d){
 const pickemHere=()=>here()&&view==='all'&&!team&&!query&&!shared;
 function showPickem(){
  const host=$('#pickem');if(!host)return;
- const html=pickemHere()?pickemCard(pickem):'';
+ const html=pickemHere()?pickemCard(pickem)+topStrip():'';
  if(host.dataset.shown===html&&host.childElementCount)return;
  // A refresh must not take the keyboard away from the button in use.
  const on=host.contains(document.activeElement)?document.activeElement.dataset:null,a=on?.a,v=on?.v;

@@ -29,7 +29,7 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   let view='all',team='',query='',shared='',generation=1;
   const apiCall=async u=>{calls.push(u);if(u.includes('site-activity'))return site;if(reply instanceof Error)throw reply;return reply};
   ${zoo.slice(from, to)}
-  this.api={mark,teamBtn,sportPill,likes,replies,realSidebar,featuredCard,leadPoll,loadFeatured,lead:v=>{featured=v},hold:v=>{items=v},proCard,loadTeaser,tease:v=>{proTeaser=v},teased:()=>proTeaser,owner:id=>pickOwners.get(id),score:()=>myScore,flair,topCard,loadTop,onlyMode,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,visit:v=>{visiting=v},set:o=>{({view=view,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
+  this.api={mark,teamBtn,sportPill,likes,replies,realSidebar,featuredCard,leadPoll,loadFeatured,lead:v=>{featured=v},hold:v=>{items=v},proCard,loadTeaser,tease:v=>{proTeaser=v},teased:()=>proTeaser,owner:id=>pickOwners.get(id),score:()=>myScore,flair,topCard,topStrip,loadTop,onlyMode,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,visit:v=>{visiting=v},set:o=>{({view=view,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
 const { api } = box;
 const member = (i, extra = {}) => ({ user_id: i, day: '2026-12-20', username: 'fan' + i, display_name: 'Fan ' + i, entered: 7, open: 2, won: 3, lost: 1, push: 1,
   record: { won: 40, lost: 30, push: 2 }, picks: Array.from({ length: 5 }, (_, k) => ({ id: i * 100 + k, text: 'Over ' + k, odds: k ? 120 : -110, league: 'NFL', matchup: 'A at B', status: 'open', likes_count: 1, liked: false, comments_count: 0, tails: 2, fades: 1, reaction: null, can_react: true })), ...extra });
@@ -218,9 +218,9 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     await api.pollTalk(5); assert.match(host.innerHTML, /<b>Dana &#60;b&#62;<\/b>/); assert.match(host.innerHTML, /<b>Robo<\/b><\/a><span class="who persona">/); assert.doesNotMatch(host.innerHTML, /<i>|<b>dana_b/);
     assert.match(host.innerHTML, /<\/a> <time datetime=[^>]*>2h<\/time><p>/); assert.strictEqual((host.innerHTML.match(/<time/g) || []).length, 1);
   });
-  await check('the thumb bar is Feed, Picks, Post, Profile, More, with Blogs and Saved under More', () => {
+  await check('the thumb bar is Feed, Picks, Post, Profile, More, with Saved under More and no Blogs', () => {
     const dock = zoo.match(/^ \$\('#dock'\)\.innerHTML=.*$/m)[0];
-    assert.match(zoo, /case 'more':dialog\('The Root Zoo',\$\('#side'\)\.innerHTML/); for (const v of ['blogs', 'saved']) assert.match(zoo, new RegExp("'view','[A-Za-z ]+','[a-z-]+','" + v + "'"), v + ' is in the menu');
+    assert.match(zoo, /case 'more':dialog\('The Root Zoo',\$\('#side'\)\.innerHTML/); assert.match(zoo, /'view','Saved','bookmark','saved'/); assert.doesNotMatch(zoo, /btn\('view','[^']*','[^']*','blogs'/);
     assert.deepStrictEqual([...dock.matchAll(/'(Feed|Picks|Post|More|Blogs|Saved)'|\}(Profile)</g)].map((m) => m[1] || m[2]), ['Feed', 'Picks', 'Post', 'Profile', 'More']);
   });
   await check('long titles are cut at a word', () => {
@@ -304,9 +304,53 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('the tighter desktop chrome keeps every other way in', () => {
     const own = span('function chrome(){', 'function visitorChrome(){'); assert.doesNotMatch(own, /Make Picks|My Dashboard/);
-    for (const t of ['Feed', 'My Teams', 'Trending', 'Fan groups', 'Blogs', 'Saved', 'My drafts', 'My profile', 'Forums', 'Create post']) assert.ok(own.includes(t), t);
+    for (const t of ['Feed', 'My Teams', 'Trending', 'Fan groups', 'Saved', 'My drafts', 'My profile', 'Forums', 'Create post']) assert.ok(own.includes(t), t);
     const css = fs.readFileSync(path.join(__dirname, '..', 'root-zoo', 'zoo.css'), 'utf8'); assert.match(css, /@media\(min-width:900px\)\{body:not\(\.visiting\) \.top \.tools #account\{display:none\}\}/);
     assert.match(zoo, /case 'options':[\s\S]{0,420}btn\('blocked','Blocked members'/);
+  });
+  // ROOT_ZOO_POLISH_20261225
+  const bars = (who, o) => {
+    const els = {}, at = (q) => els[q] ||= { innerHTML: '', setAttribute() {}, replaceChildren() {} };
+    const bar = { view: 'all', team: '', query: '', clubs: [{ team: 'Chicago Bears', joined: false }], ...o }, sandbox = { at, bar };
+    vm.runInNewContext(`const safe=v=>String(v??''),icon=()=>'',icons=()=>{},profile=u=>'/profile/'+u+'/',teamBtn=()=>'',myTeams=()=>[],joinUrl=()=>'/register/',loginUrl=()=>'/login/',$=at;let viewer=${who === 'member' ? "{id:1,username:'dana'}" : 'null'},visiting=${who === 'visitor'},{view,team,query,clubs}=bar;window={api:{baseUrl:'https://api.test'}};
+      ${line('btn')}\n${line('tabs')}\n${line('feeds')}\n${line('names')}\n${line('joinLinks')}\n${span('function avatar(', '// ROOT_ZOO_WELCOME')}\n${span('// ROOT_ZOO_POLISH_20261225', 'async function loadGroups(){')}\nchrome();this.avatar=avatar;this.unset=()=>{window.api.baseUrl=''}`, sandbox);
+    return { bar: sandbox, html: (q) => at(q).innerHTML, all: Object.values(els).map((e) => e.innerHTML).join('\n') };
+  };
+  await check('signed out: one Log In per screen size, one Join in the page, one Join in the thumb bar, no Blogs', () => {
+    const b = bars('visitor'); assert.strictEqual((b.all.match(/Log In/g) || []).length, 2); assert.match(b.html('#compose'), /class="card welcome"[\s\S]*Join Free[\s\S]*Log In/);
+    assert.doesNotMatch(b.html('#side'), /login|register|Join|Blogs/); assert.match(b.html('#side'), /Forums/); assert.match(b.html('#dock'), /register[\s\S]*Join/); assert.match(b.html('#account'), /Log In/); assert.ok(fs.readFileSync(path.join(__dirname, '..', 'root-zoo', 'zoo.css'), 'utf8').includes('@media(min-width:651px){.visiting .top .tools #account{display:none}}'), 'the second Log In shows only on phones, where the banner has none');
+  });
+  await check('the signed out banner leads with the verified record, and the trust card closes the right rail for everyone', () => {
+    const h = bars('visitor').html('#compose'); assert.match(h, /<h2>The Only Sports Feed Where Nobody Can Fake Their Record<\/h2><p>Every pick you see here displays that member’s full verified record right next to it — locked pre-game, graded automatically, zero cherry-picking\.<\/p>/);
+    assert.doesNotMatch(bars('member').html('#compose'), /Nobody Can Fake/);
+    const card = vm.runInNewContext(`const icon=n=>'<i data-lucide="'+n+'"></i>';${line('trustCard')};trustCard()`);
+    assert.match(card, /Why The Root Zoo\?/); assert.strictEqual((card.match(/data-lucide="check"/g) || []).length, 3);
+    for (const t of ['Full verified record shown on every pick', 'Locked before kickoff — never edited', 'Graded automatically — zero deleted losses']) assert.ok(card.includes(`<span>${t}</span>`), t);
+    assert.match(span('function sidebar(){', 'const streamUrl='), /TMR Activity<\/a><\/section>\$\{trustCard\(\)\}`;/);
+  });
+  await check('members keep every other room in the rail and the Blog option in the composer', () => {
+    const b = bars('member'); assert.doesNotMatch(b.html('#side'), /Blogs/); assert.match(b.html('#side'), /data-v="saved"/); assert.match(b.html('#compose'), /data-v="blog"[^>]*>Blog</);
+    assert.match(zoo, /blogs:'Member blogs'/);
+  });
+  await check('the tab bar shows on the main tabs and is gone in every room with its own heading', () => {
+    for (const who of ['visitor', 'member']) {
+      for (const view of ['all', 'posts', 'picks', 'results']) { const h = bars(who, { view }).html('#compose'); assert.match(h, /class="views"/); assert.strictEqual((h.match(/class="on"/g) || []).length, 1, view); assert.doesNotMatch(h, /spread filter/); }
+      for (const o of [{ view: 'trending' }, { view: 'blogs' }, { view: 'saved' }, { view: 'drafts' }, { view: 'teams' }, { team: 'Chicago Bears' }]) { const h = bars(who, o).html('#compose'); assert.doesNotMatch(h, /class="views"|<div class="card"><\/div>/, JSON.stringify(o)); assert.match(h, /spread filter"><h2>[^<]+/); }
+      assert.match(bars(who, { query: 'eagles' }).html('#compose'), /class="views"/);
+    }
+  });
+  await check('no img is ever written without an address', () => {
+    const b = bars('member'); assert.match(b.bar.avatar('dana'), /<img [^>]*src="https:\/\/api\.test\/users\/dana\/avatar/);
+    for (const u of ['', null, undefined]) assert.doesNotMatch(b.bar.avatar(u), /<img/); b.bar.unset(); assert.doesNotMatch(b.bar.avatar('dana'), /<img/);
+    assert.doesNotMatch(api.mark(''), /<img/); assert.doesNotMatch(zoo + fs.readFileSync(path.join(__dirname, '..', 'root-zoo', 'index.html'), 'utf8'), /<img[^>]*src=(""|'')/);
+  });
+  await check('the Top results strip uses the same days, links to Results, escapes names and asks for nothing new', async () => {
+    const d = (i) => ({ user_id: i, username: 'fan' + i, display_name: '<i>Fan', day: today(), won: 3, lost: 0, push: 0, net_units: 11.85 }); box.reply = { items: [1, 2, 3, 4, 5].map(d) }; box.calls.length = 0; await api.loadTop(1);
+    assert.deepStrictEqual([...box.calls], ['/root-zoo/top-results']); const h = api.topStrip(); assert.match(h, /class="card topstrip"/); assert.strictEqual((h.match(/<a href="\/profile\/fan/g) || []).length, 4);
+    assert.match(h, /data-v="results"[^>]*>See all →</); assert.match(h, /\+11\.85u<\/span> · 3-0<\/strong> today/); assert.doesNotMatch(h, /<i>Fan/);
+    box.reply = { items: [] }; await api.loadTop(1); assert.strictEqual(api.topStrip(), '');
+    const css = fs.readFileSync(path.join(__dirname, '..', 'root-zoo', 'zoo.css'), 'utf8'); assert.match(css, /^\.topstrip\{display:none\}/m); assert.match(css, /@media\(max-width:900px\)\{#right \.top-days\{display:none\}\.topstrip\{display:block/);
+    assert.match(css, /\.head time\{white-space:nowrap\}/); assert.match(css, /\.pacts\{flex-wrap:nowrap/);
   });
   console.log(n + ' passed');
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });
