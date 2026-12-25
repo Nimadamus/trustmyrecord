@@ -4,6 +4,8 @@
 (() => {
 'use strict';
 const SITE='https://trustmyrecord.com';
+// A shared pick opens through its link card, then lands on the receipt here. See routes/sharePreview.js on the server.
+const SHARE='https://api.trustmyrecord.com/s';
 const STATUS={open:'OPEN',won:'WON',lost:'LOST',push:'PUSH',void:'VOID',cancelled:'VOID'};
 // Hidden and direction-changing characters could make a receipt read as something it is not.
 const clean=(value,max=80)=>{
@@ -35,7 +37,7 @@ function pick(card,p){
  return {kind:'pick',...who,record:record(card.record),text:clean(p.text,90),
   odds:p.odds==null||p.odds===''||!Number.isFinite(odds)?'':(odds>0?'+':'')+odds,
   league:clean(p.league,24),matchup:clean(p.matchup,80),day:longDay(card.day),locked:lockTime(p.locked_at),status:STATUS[p.status]||'',
-  link:SITE+'/profile/?user='+encodeURIComponent(card.username),shown:'trustmyrecord.com/profile/?user='+who.username,file:Number(p.id)||0};
+  link:/^[1-9]\d{0,9}$/.test(p.id)?SHARE+'/receipt/'+p.id:SITE+'/profile/?user='+encodeURIComponent(card.username),shown:'trustmyrecord.com/profile/?user='+who.username,file:Number(p.id)||0};
 }
 function trivia(member,mine,day){
  return {kind:'trivia',...person(member),category:clean(mine.category,40),score:`${Number(mine.correct)}/${Number(mine.total)}`,perfect:Number(mine.correct)>=Number(mine.total),

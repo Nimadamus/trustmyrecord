@@ -14,7 +14,7 @@ const pick = (o = {}) => ({ id: 42, text: 'Bills -3.5', odds: -110, league: 'NFL
 
 check('a pick receipt has the public fields and nothing else', () => {
   assert.deepStrictEqual(plain(R.pick(card(), pick())), { kind: 'pick', username: 'fan1', name: 'Fan One', team: 'Buffalo Bills', badge: '', record: { score: '27–12–3', units: '+30.46u', up: true, down: false },
-    text: 'Bills -3.5', odds: '-110', league: 'NFL', matchup: 'Jets @ Bills', day: 'Dec 23, 2026', locked: '', status: 'OPEN', link: 'https://trustmyrecord.com/profile/?user=fan1', shown: 'trustmyrecord.com/profile/?user=fan1', file: 42 });
+    text: 'Bills -3.5', odds: '-110', league: 'NFL', matchup: 'Jets @ Bills', day: 'Dec 23, 2026', locked: '', status: 'OPEN', link: 'https://api.trustmyrecord.com/s/receipt/42', shown: 'trustmyrecord.com/profile/?user=fan1', file: 42 });
 });
 check('stakes, private flags and paid fields riding along never reach the picture, text or link', () => {
   const secret = { stake: 'SECRET1', units: 'SECRET2', units_risked: 'SECRET3', is_private: 'SECRET4', email: 'SECRET5', notes: 'SECRET6', analysis: 'SECRET7', price: 'SECRET8', roi: 'SECRET9', bankroll: 'SECRET10' };
@@ -50,7 +50,7 @@ check('hidden and direction-changing characters are removed and long text is cut
   assert.strictEqual(d.name, 'A evil B'); assert.strictEqual(d.text.length, 90);
 });
 check('links keep to TrustMyRecord and cannot be broken out of', () => {
-  const d = R.pick(card({ username: 'a&b"><script>#x' }), pick()), url = new URL(d.link);
+  const d = R.pick(card({ username: 'a&b"><script>#x' }), pick({ id: 'x"><script>' })), url = new URL(d.link);
   assert.strictEqual(url.origin, 'https://trustmyrecord.com'); assert.strictEqual(url.searchParams.get('user'), 'a&b"><script>#x'); assert.strictEqual(url.hash, '');
   const x = new URL(R.xLink(d)); assert.strictEqual(x.origin + x.pathname, 'https://x.com/intent/post'); assert.strictEqual(x.searchParams.get('url'), d.link);
   assert.match(R.fileName(d), /^trustmyrecord-[a-z0-9-]+\.png$/); assert.doesNotMatch(R.xLink(d), /["<>]/);

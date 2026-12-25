@@ -63,7 +63,7 @@ const loginUrl=()=>'/login/?next='+comeBack();
 const joinUrl=()=>'/register/?return='+comeBack();
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
-const openToAll=new Set(['home','view','team','clubs','comments','pickComments','pollComments','read','play','share','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','more','next','retry']);
+const openToAll=new Set(['home','view','team','clubs','comments','pickComments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','more','next','retry']);
 const askText={like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',call:'call today’s games',write:'post your take',sim:'post your take on this matchup'};
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
@@ -245,7 +245,7 @@ function pollCard(q){
  const id=Number(q.id),link=profile(q.username);
  return `<article class="card sitecard" id="site-poll-${id}"><div class="head"><a class="by" href="${link}">${avatar(q.username)}<div><b>${safe(q.display_name||q.username)}${speaker(q)}</b><small>${['Asked the community',clock(q.created_at,true)].filter(Boolean).join(' · ')}</small></div></a><span class="kind">${icon('chart-column')}${/fantasy poll/i.test(q.title)?'Fantasy Poll':'Poll'}</span></div>
  ${disclosure(q)}<h2 class="ask">${safe(q.title)}</h2>${q.questions>1?`<p class="closes">${/fantasy poll/i.test(q.title)?'Points on every answer':`${Number(q.questions)} questions`}</p>`:''}${q.closes_at?`<p class="closes">${labelled('Closes',clock(q.closes_at,true))}</p>`:''}<div class="poll" id="site-votes-${id}"><a${!q.vote_here&&q.questions>1?' class="makepicks"':''} href="/polls/#poll-${id}">${q.vote_here?'View poll':q.questions>1?'Make your picks':'Open this poll to vote'}</a></div>
- <div class="actions">${btn('pollComments',replies(q.comments_count),'message-circle',id)}<a href="/polls/#poll-${id}">${icon('vote')}Open poll</a></div><div class="talk" id="site-talk-${id}" hidden></div></article>`;
+ <div class="actions">${btn('pollComments',replies(q.comments_count),'message-circle',id)}${btn('sharePoll','Share','send',id)}<a href="/polls/#poll-${id}">${icon('vote')}Open poll</a></div><div class="talk" id="site-talk-${id}" hidden></div></article>`;
 }
 const playLink=(slug,label)=>`<a class="gold play" href="/trivia/#play=${encodeURIComponent(slug)}">${icon('play')}${safe(label)}</a>`;
 // "Beat it" is only for a score the viewer has not reached yet. A perfect one can only be matched.
@@ -775,10 +775,11 @@ document.addEventListener('click',async e=>{
     try{await video.play()}catch{ /* Native controls remain available if the browser blocks autoplay. */ }
     break;
    }
-   case 'share':{
-    const link=location.origin+'/root-zoo/?post='+id;
-    try{await navigator.clipboard.writeText(link);notify('Post link copied')}
-    catch{if(here()){dialog('Share this conversation','<input readonly aria-label="Post link" value="'+safe(link)+'">');popup.querySelector('input').select()}}
+   // These open through a link card, so they show a picture on X, iMessage and Discord, then land right here.
+   case 'share':case 'sharePoll':{
+    const post=a==='share',what=post?'Post':'Poll',link='https://api.trustmyrecord.com/s/'+(post?'post/':'poll/')+id;
+    try{await navigator.clipboard.writeText(link);notify(what+' link copied')}
+    catch{if(here()){dialog(post?'Share this conversation':'Share this poll','<input readonly aria-label="'+what+' link" value="'+safe(link)+'">');popup.querySelector('input').select()}}
     break;
    }
    case 'receipt':{const k=pickLines.get(id),c=pickOwners.get(id);if(k&&c)openReceipt(TMRReceipt.pick(c,k));break}
