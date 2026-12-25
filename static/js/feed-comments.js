@@ -42,6 +42,8 @@
         return Math.floor(s / 86400) + 'd';
     }
     function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+    // A page can call its conversation "reply" with data-ic-noun. The default stays "comment".
+    function many(n, noun) { return plural(n, noun).replace('replys', 'replies'); }
     function goLogin() {
         if (typeof window.openModal === 'function') return window.openModal('login');
         window.location.href = '/login/';
@@ -174,7 +176,7 @@
             '<div class="ic-main">' +
                 '<div class="ic-bubble">' +
                     '<a class="ic-name" href="/profile/?user=' + encodeURIComponent(c.username || '') + '">' + h(name) + '</a>' +
-                    (c.is_official_bot ? ' <span class="cmt-official" title="Official TrustMyRecord account"><i class="fas fa-circle-check"></i> Official</span>' : '') +
+                    (c.author_persona ? ' <span class="cmt-official ic-persona">' + h(c.author_persona.badge || 'TMR Persona') + '</span>' : c.is_official_bot ? ' <span class="cmt-official" title="Official TrustMyRecord account"><i class="fas fa-circle-check"></i> Official</span>' : '') +
                     '<div class="ic-text">' + h(c.content) + '</div>' +
                 '</div>' +
                 '<div class="ic-meta">' +
@@ -189,17 +191,17 @@
         '</div>';
     }
 
-    function composerHtml(st, parentId) {
+    function composerHtml(st, parentId, noun) {
         var u = me();
         if (!u) {
             return parentId ? '' : '<div class="ic-signin"><a href="/login/" data-ic-login="1">Log in</a> to join the conversation</div>';
         }
-        var ph = parentId ? REPLY_PREVIEW_TEXT : 'Write a comment...';
+        var ph = parentId ? REPLY_PREVIEW_TEXT : 'Write a ' + (noun || 'comment') + '...';
         return '<form class="ic-form' + (parentId ? ' ic-form--reply' : '') + '" data-ic-parent="' + h(parentId || '') + '" autocomplete="off">' +
             avatarImg(u, 'ic-av ic-av--me') +
             '<div class="ic-field">' +
                 '<input class="ic-input" type="text" maxlength="1000" placeholder="' + h(ph) + '" aria-label="' + h(ph) + '">' +
-                '<button type="submit" class="ic-send" aria-label="Post comment" disabled><i class="fas fa-paper-plane"></i></button>' +
+                '<button type="submit" class="ic-send" aria-label="Post ' + h(noun || 'comment') + '" disabled><i class="fas fa-paper-plane"></i></button>' +
             '</div>' +
         '</form>';
     }
@@ -209,6 +211,8 @@
         var el = document.getElementById('cs-' + key.replace(':', '-'));
         if (!el || !st) return;
         el.classList.add('ic-on', 'show');
+        var noun = el.getAttribute('data-ic-noun') === 'reply' ? 'reply' : 'comment';
+        var nouns = noun === 'reply' ? 'replies' : 'comments';
         var keepFocus = el.contains(document.activeElement) && document.activeElement.classList.contains('ic-input') ? document.activeElement : null;
         var keepVal = keepFocus ? keepFocus.value : '';
         var keepParent = keepFocus ? keepFocus.closest('form').getAttribute('data-ic-parent') : null;
@@ -229,11 +233,11 @@
         hiddenCount = Math.max(0, st.total - shownCount);
 
         if (st.expanded && st.total > PREVIEW) {
-            html += '<button type="button" class="ic-more ic-more--all" data-ic-collapse="1">Show fewer comments</button>';
+            html += '<button type="button" class="ic-more ic-more--all" data-ic-collapse="1">Show fewer ' + nouns + '</button>';
         } else if (!st.expanded && hiddenCount > 0) {
-            html += '<button type="button" class="ic-more ic-more--all" data-ic-expand="1">View all ' + plural(st.total, 'comment') + '</button>';
+            html += '<button type="button" class="ic-more ic-more--all" data-ic-expand="1">View all ' + many(st.total, noun) + '</button>';
         }
-        if (st.failed && !tops.length) html += '<div class="ic-note">Comments could not load. <button type="button" class="ic-act" data-ic-expand="1">Try again</button></div>';
+        if (st.failed && !tops.length) html += '<div class="ic-note">' + (noun === 'reply' ? 'Replies' : 'Comments') + ' could not load. <button type="button" class="ic-act" data-ic-expand="1">Try again</button></div>';
 
         html += '<div class="ic-list">';
         tops.forEach(function (t) {
@@ -246,14 +250,23 @@
                 html += '<div class="ic-replies">' + replies.map(function (r) { return commentHtml(st, r, true, 0); }).join('') + '</div>';
             }
             if (st.replyTo && String(st.replyTo.top) === String(t.c.id)) {
-                html += '<div class="ic-replies ic-replies--form">' + composerHtml(st, t.c.id) + '</div>';
+                html += '<div class="ic-replies ic-replies--form">' + composerHtml(st, t.c.id, noun) + '</div>';
             }
             html += '</div>';
         });
         html += '</div>';
-        html += composerHtml(st, null);
+        html += composerHtml(st, null, noun);
         html += '<div class="ic-err" role="alert" hidden></div>';
+        // Words already typed in any box here survive the redraw.
+        var typed = {};
+        el.querySelectorAll('.ic-input').forEach(function (i) {
+            if (i.value) typed[i.closest('form').getAttribute('data-ic-parent') || ''] = i.value;
+        });
         el.innerHTML = html;
+        el.querySelectorAll('.ic-form').forEach(function (f) {
+            var was = typed[f.getAttribute('data-ic-parent') || ''], box = f.querySelector('.ic-input');
+            if (was && box) { box.value = was; syncSend(box); }
+        });
 
         if (keepFocus) {
             var sel = keepParent ? 'form[data-ic-parent="' + keepParent + '"] .ic-input' : 'form[data-ic-parent=""] .ic-input';
@@ -373,6 +386,7 @@
                 st.replyTo = null;
             }
             st.at = Date.now();
+            input.value = '';
             paint(key);
             updateCountButton(st);
         }).catch(function (e) {

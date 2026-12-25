@@ -26,10 +26,12 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   const icon=()=>'',avatar=()=>'',speaker=p=>p.author_persona?'<span class="who persona">Persona</span>':'',disclosure=()=>'',profile=u=>'/profile/'+encodeURIComponent(u)+'/',card=p=>'[post '+p.id+']';
   const $=q=>els[q]||null;
   ${line('pickTab')}
+  ${line('kind')}
+  const document={addEventListener:(n,f)=>{heard['doc_'+n]=f}};let room='all';
   let view='all',team='',query='',shared='',generation=1;
   const apiCall=async u=>{calls.push(u);if(u.includes('site-activity'))return site;if(reply instanceof Error)throw reply;return reply};
   ${zoo.slice(from, to)}
-  this.api={mark,teamBtn,sportPill,likes,replies,realSidebar,featuredCard,leadPoll,loadFeatured,lead:v=>{featured=v},hold:v=>{items=v},proCard,loadTeaser,tease:v=>{proTeaser=v},teased:()=>proTeaser,owner:id=>pickOwners.get(id),score:()=>myScore,flair,topCard,topStrip,loadTop,onlyMode,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,visit:v=>{visiting=v},set:o=>{({view=view,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
+  this.api={mark,teamBtn,sportPill,likes,replies,realSidebar,featuredCard,leadPoll,loadFeatured,lead:v=>{featured=v},hold:v=>{items=v},proCard,loadTeaser,tease:v=>{proTeaser=v},teased:()=>proTeaser,owner:id=>pickOwners.get(id),score:()=>myScore,flair,topCard,topStrip,loadTop,onlyMode,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,visit:v=>{visiting=v},set:o=>{({view=view,room=room,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
 const { api } = box;
 const member = (i, extra = {}) => ({ user_id: i, day: '2026-12-20', username: 'fan' + i, display_name: 'Fan ' + i, entered: 7, open: 2, won: 3, lost: 1, push: 1,
   record: { won: 40, lost: 30, push: 2 }, picks: Array.from({ length: 5 }, (_, k) => ({ id: i * 100 + k, text: 'Over ' + k, odds: k ? 120 : -110, league: 'NFL', matchup: 'A at B', status: 'open', likes_count: 1, liked: false, comments_count: 0, tails: 2, fades: 1, reaction: null, can_react: true })), ...extra });
@@ -66,9 +68,14 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     const html = api.pickGroup(); assert.ok(html.startsWith('<details class="pickgroup"><summary>')); assert.strictEqual(cards(html), 2); assert.strictEqual(api.queue().length, 0); assert.strictEqual(api.pickGroup(), '');
   });
   await check('a repeated card is dropped', async () => { await api.loadPicks(1, true); assert.strictEqual(api.queue().length, 0); });
-  await check('team, search, shared post and saved views ask for no picks', async () => {
-    for (const o of [{ team: 'Bears' }, { team: '', query: 'x' }, { query: '', shared: '9' }, { shared: '', view: 'saved' }]) { api.set(o); box.calls.length = 0; await api.loadPicks(1, false); assert.strictEqual(box.calls.length, 0); }
-    api.set({ view: 'all' });
+  await check('search, shared post and saved views ask for no picks', async () => {
+    for (const o of [{ team: '', query: 'x' }, { query: '', shared: '9' }, { shared: '', view: 'saved' }]) { api.set(o); box.calls.length = 0; await api.loadPicks(1, false); assert.strictEqual(box.calls.length, 0); }
+    // TEAM_HUBS_20261225: a team room asks for that team's picks, except on its Posts tab.
+    for (const [room, mode] of [['all', 'all'], ['picks', 'open'], ['results', 'results'], ['posts', null]]) {
+      api.set({ view: 'all', team: 'Chicago Bears', room }); box.calls.length = 0; box.reply = { items: [], more: false }; await api.loadPicks(1, false);
+      assert.strictEqual(box.calls.length, mode ? 1 : 0, room); if (mode) { assert.match(String(box.calls[0]), new RegExp('mode=' + mode)); assert.match(String(box.calls[0]), /team=Chicago/); }
+    }
+    api.set({ view: 'all', team: '', room: 'all' });
   });
   await check('a failed or late answer leaves the posts alone', async () => {
     box.reply = new Error('down'); await api.loadPicks(1, false); assert.strictEqual(cards(api.withPicks(posts(6))), 0);
@@ -183,7 +190,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('a visitor can only read: every other button asks them to join, and both links come back here', () => {
     const allowed = [...zoo.match(/^const openToAll=new Set\(\[(.*)\]\);$/m)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
-    assert.deepStrictEqual(allowed, ['home', 'view', 'team', 'clubs', 'comments', 'pickComments', 'pollComments', 'read', 'play', 'share', 'sharePoll', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'more', 'next', 'retry']);
+    assert.deepStrictEqual(allowed, ['home', 'view', 'team', 'clubs', 'room', 'hubLeague', 'comments', 'pollComments', 'read', 'play', 'share', 'sharePoll', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'more', 'next', 'retry']);
     const gate = zoo.indexOf("if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);");
     assert.ok(gate > 0 && gate < zoo.indexOf("case 'account':return dialog"), 'the check runs before any action');
     assert.match(zoo, /const memberOnly=\['following','teams','saved','drafts'\];/);
@@ -197,13 +204,13 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     const bar = block.match(/^ \$\('#dock'\)\.innerHTML=.*$/m)[0];
     assert.deepStrictEqual([...bar.matchAll(/'(Feed|Picks|Post|More)'|\}(Join|Profile)</g)].map((m) => m[1] || m[2]), ['Feed', 'Picks', 'Join', 'More']);
   });
-  await check('the reply button keeps one state through any number of clicks', () => {
-    const classes = new Set(), attrs = {}; let asked = 0; const p = { id: 7 };
-    const host = { classList: { toggle: (c, on) => { on ? classes.add(c) : classes.delete(c); } }, hasAttribute: () => true };
+  await check('the reply button opens and folds in place, and focuses the reply box inside the tap', () => {
+    const classes = new Set(), attrs = {}; let asked = 0, focused = 0, painted = false; const p = { id: 7 };
+    const host = { classList: { toggle: (c, on) => { on ? classes.add(c) : classes.delete(c); } }, hasAttribute: () => true, querySelector: (q) => { assert.strictEqual(q, 'form[data-ic-parent=""] .ic-input'); return painted ? { focus() { assert.ok(classes.has('shown')); focused++; } } : null; } };
     box.els = { '#cs-pick-7': host, '#pacts-7 [data-a=pickComments]': { setAttribute: (k, v) => { attrs[k] = v; } } };
-    box.window.toggleComments = (id, kind) => { asked++; assert.strictEqual(kind, 'pick'); assert.ok(classes.has('shown'), 'the kit is only asked while the replies are open'); };
-    for (let i = 1; i <= 7; i++) { api.pickTalk(p); assert.strictEqual(classes.has('shown'), i % 2 === 1, 'click ' + i); assert.strictEqual(p.talk, i % 2 === 1); assert.strictEqual(attrs['aria-expanded'], String(i % 2 === 1)); }
-    assert.strictEqual(asked, 4);
+    box.window.toggleComments = (id, kind) => { asked++; assert.strictEqual(kind, 'pick'); assert.ok(classes.has('shown')); };
+    for (let i = 1; i <= 7; i++) { painted = i > 1; api.pickTalk(p); assert.strictEqual(classes.has('shown'), i % 2 === 1, 'click ' + i); assert.strictEqual(p.talk, i % 2 === 1); assert.strictEqual(attrs['aria-expanded'], String(i % 2 === 1)); }
+    assert.strictEqual(asked, 1); assert.strictEqual(focused, 3);
     api.pickTalk(p, true); assert.ok(classes.has('shown')); assert.match(api.pickActions(p), /aria-expanded="true"/);
     assert.match(api.pickActions({ id: 8 }), /aria-expanded="false"/);
   });
@@ -312,7 +319,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   const bars = (who, o) => {
     const els = {}, at = (q) => els[q] ||= { innerHTML: '', setAttribute() {}, replaceChildren() {} };
     const bar = { view: 'all', team: '', query: '', clubs: [{ team: 'Chicago Bears', joined: false }], ...o }, sandbox = { at, bar };
-    vm.runInNewContext(`const safe=v=>String(v??''),icon=()=>'',icons=()=>{},profile=u=>'/profile/'+u+'/',teamBtn=()=>'',myTeams=()=>[],joinUrl=()=>'/register/',loginUrl=()=>'/login/',$=at;let viewer=${who === 'member' ? "{id:1,username:'dana'}" : 'null'},visiting=${who === 'visitor'},{view,team,query,clubs}=bar;window={api:{baseUrl:'https://api.test'}};
+    vm.runInNewContext(`const safe=v=>String(v??''),icon=()=>'',icons=()=>{},profile=u=>'/profile/'+u+'/',teamBtn=()=>'',myTeams=()=>[],joinUrl=()=>'/register/',loginUrl=()=>'/login/',$=at;let viewer=${who === 'member' ? "{id:1,username:'dana'}" : 'null'},visiting=${who === 'visitor'},{view,team,query,clubs}=bar,hubs=bar.hubs||null,room=bar.room||'all',hubLeague='All';const document={addEventListener(){}},count=(n,o)=>n+' '+o,shown=n=>n,mark=()=>'',sportPill=l=>l||'',shortTeam=n=>n.split(' ').pop();window={api:{baseUrl:'https://api.test'}};
       ${line('btn')}\n${line('tabs')}\n${line('feeds')}\n${line('names')}\n${line('joinLinks')}\n${span('function avatar(', '// ROOT_ZOO_WELCOME')}\n${span('// ROOT_ZOO_POLISH_20261225', 'async function loadGroups(){')}\nchrome();this.avatar=avatar;this.unset=()=>{window.api.baseUrl=''}`, sandbox);
     return { bar: sandbox, html: (q) => at(q).innerHTML, all: Object.values(els).map((e) => e.innerHTML).join('\n') };
   };
@@ -335,7 +342,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   await check('the tab bar shows on the main tabs and is gone in every room with its own heading', () => {
     for (const who of ['visitor', 'member']) {
       for (const view of ['all', 'posts', 'picks', 'results']) { const h = bars(who, { view }).html('#compose'); assert.match(h, /class="views"/); assert.strictEqual((h.match(/class="on"/g) || []).length, 1, view); assert.doesNotMatch(h, /spread filter/); }
-      for (const o of [{ view: 'trending' }, { view: 'blogs' }, { view: 'saved' }, { view: 'drafts' }, { view: 'teams' }, { team: 'Chicago Bears' }]) { const h = bars(who, o).html('#compose'); assert.doesNotMatch(h, /class="views"|<div class="card"><\/div>/, JSON.stringify(o)); assert.match(h, /spread filter"><h2>[^<]+/); }
+      for (const o of [{ view: 'trending' }, { view: 'blogs' }, { view: 'saved' }, { view: 'drafts' }, { view: 'teams' }]) { const h = bars(who, o).html('#compose'); assert.doesNotMatch(h, /class="views"|<div class="card"><\/div>/, JSON.stringify(o)); assert.match(h, /spread filter"><h2>[^<]+/); }
       assert.match(bars(who, { query: 'eagles' }).html('#compose'), /class="views"/);
     }
   });

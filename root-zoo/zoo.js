@@ -30,7 +30,7 @@ const profile=u=>'/profile/?user='+encodeURIComponent(u);
 const apiCall=(path,method='GET',body)=>window.api.request(path,{method,...(body?{body}:{})});
 // ROOT_ZOO_TABS_20261224: open picks and graded results never share a tab.
 const tabs={all:'All',posts:'Posts',picks:'Picks',results:'Results',following:'Following'};
-const pickTab=()=>view==='picks'||view==='results';
+const pickTab=()=>team?room==='picks'||room==='results':view==='picks'||view==='results';
 const feeds={...tabs,teams:'My Teams',trending:'Trending'};
 const names={...feeds,saved:'Saved posts',blogs:'Member blogs',drafts:'Private drafts'};
 let videoUploads=false;
@@ -39,6 +39,8 @@ let visiting=false;
 const here=()=>Boolean(viewer||visiting);
 const memberOnly=['following','teams','saved','drafts'];
 let clubs=[],viewer=null,view='all',team='',query='',generation=0,offset=0,items=[],drafts=[],timer;
+let hubs=null,hubLeague='All',room='all';
+const kind=()=>team?room:view;
 function notify(message){
  clearTimeout(timer);$('#toast').textContent=message;
  timer=setTimeout(()=>$('#toast').textContent='',4000);
@@ -49,10 +51,10 @@ function dialog(title,html){
  icons();if(!popup.open)popup.showModal();
 }
 function resetSearch(){
- query='';team='';$('#search input').value='';
+ query='';team='';room='all';$('#search input').value='';
  clearTimeout(timer);$('#toast').replaceChildren();
 }
-const cleanViewer=()=>{resetSearch();viewer=null;visiting=false;document.body.classList.remove('visiting');topDays=[];proTeaser=null;myScore=null;pickem=null;welcome=undefined;catalog=null;league='NFL';groupsIn=false;groupsReady=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#welcome','#pickem','#stream','#dock'])$(n).replaceChildren()};
+const cleanViewer=()=>{resetSearch();viewer=null;hubs=null;hubLeague='All';for(const k of Object.keys(window.TMRInlineComments?._state||{}))delete window.TMRInlineComments._state[k];visiting=false;document.body.classList.remove('visiting');topDays=[];proTeaser=null;myScore=null;pickem=null;welcome=undefined;catalog=null;league='NFL';groupsIn=false;groupsReady=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#welcome','#pickem','#stream','#dock'])$(n).replaceChildren()};
 const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 // SIM_ZOO_BRIDGE_20261224: a simulator result waiting to be talked about. It is plain text that
@@ -68,8 +70,8 @@ const loginUrl=()=>'/login/?next='+comeBack();
 const joinUrl=()=>'/register/?return='+comeBack();
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
-const openToAll=new Set(['home','view','team','clubs','comments','pickComments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','more','next','retry']);
-const askText={like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',call:'call today’s games',write:'post your take',sim:'post your take on this matchup',tool:'post your take on this research'};
+const openToAll=new Set(['home','view','team','clubs','room','hubLeague','comments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','more','next','retry']);
+const askText={reply:'reply to this conversation',pickComments:'reply to this conversation',like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',call:'call today’s games',write:'post your take',sim:'post your take on this matchup',tool:'post your take on this research'};
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
  cleanViewer();$('#start').hidden=false;$('#start').innerHTML=`<h2>Welcome to The Root Zoo</h2><p>The TrustMyRecord sports social network for fan groups, discussions, blogs, photos, videos and polls.</p><p>${safe(message)}</p><a class="gold" href="${loginUrl()}">Sign in</a> <a href="/feed/">See TMR Activity</a>`;
@@ -199,16 +201,50 @@ async function pickTeam(name,b){
 document.addEventListener('input',e=>{if(e.target.id==='teamFind')drawTeams(true)});
 // ROOT_ZOO_POLISH_20261225: the tab bar belongs to the main feed. A room with its own heading does not show it.
 const viewTabs=list=>tabs[view]&&!team?`<div class="views">${Object.entries(list).map(([id,label],i)=>btn('view',label,['sparkles','message-circle','ticket-check','trophy','users'][i],id,id===view?'on':'')).join('')}</div>`:'';
+// TEAM_HUBS_20261225: every pro team has a room with its members, its talk, and public picks on its games.
+const hubOf=name=>hubs?.find(h=>h.team===name||h.label===name||name==='LA Clippers'&&h.team==='Los Angeles Clippers');
+const hubName=name=>{const h=hubOf(name),full=h?.label||shown(name);return h?.league?shortTeam(full,h.league):full};
+const joinedTo=name=>hubOf(name)?.joined??Boolean(clubs.find(t=>t.team===name)?.joined);
+const rooms={all:'All',posts:'Posts',picks:'Picks',results:'Results'};
+function hubHead(){
+ const h=hubOf(team),full=h?.label||shown(team),short=hubName(team),mine=joinedTo(team);
+ const stat=(n,one)=>`<span><b>${Number(n)}</b> ${Number(n)===1?one:one+'s'}</span>`;
+ return `<section class="card hub" aria-label="${safe(full)} Hub"><div class="hubtop">${mark(team,'big')}<div><h2>${safe(short)} Hub</h2><small>${sportPill(h?.league)}${safe(full)}</small></div>${btn('join',mine?'Joined':'Join',mine?'check':'users',team,mine?'sub joined':'sub').replace('<button ',`<button aria-pressed="${mine}" `)}</div>
+ ${h?`<div class="hubstats">${stat(h.members,'member')}${stat(h.posts,'post')}${stat(h.picks,'open pick')}${stat(h.results,'result')}<small>Picks and results from the last 30 days</small></div>`:''}
+ <div class="hubacts">${btn('write','Post in '+short+' Hub','plus','text','gold')}${btn('clubs','All teams','users-round','','sub')}${btn('home','Main feed','arrow-left','','sub')}</div>
+ <div class="views">${Object.entries(rooms).map(([id,label],i)=>btn('room',label,['sparkles','message-circle','ticket-check','trophy'][i],id,id===room?'on':'').replace('<button ',`<button aria-pressed="${id===room}" `)).join('')}</div></section>`;
+}
+async function loadHubs(){
+ const who=viewer,d=await apiCall('/root-zoo/team-hubs');
+ if(who!==viewer||!here())return;
+ hubs=d.hubs;
+}
+// The header never waits for the counts, and the counts never hold up the feed.
+const freshHub=()=>{const at=team;return loadHubs().then(()=>{if(at&&at===team&&here()){const back=$('#compose').contains(document.activeElement)?document.activeElement.dataset:null;chrome();if(back)$(`#compose [data-a="${back.a}"][data-v="${CSS.escape(back.v||'')}"]`)?.focus()}}).catch(()=>{})};
+function drawHubs(){
+ const list=$('#hubList');if(!list)return;
+ const find=$('#hubFind').value.trim().toLowerCase();
+ // A search looks through every league, so a fan never has to pick the league first.
+ const rows=(hubs||[]).filter(h=>find?[h.label,h.team,h.league,window.TMRTeamLogo?.initials?.(h.label)].some(t=>String(t||'').toLowerCase().includes(find)):hubLeague==='All'||h.league===hubLeague);
+ list.innerHTML=rows.map(h=>`<button type="button" data-a="team" data-v="${safe(h.team)}" class="hubrow">${mark(h.team)}<span class="hubwho"><b>${safe(h.label)}</b><small>${[h.league,count(h.members,'member'),h.activity?h.activity+' new in 30 days':'Be the first to post'].filter(Boolean).map(safe).join(' · ')}</small></span>${h.joined?`<span class="joined">${icon('check')}Joined</span>`:icon('chevron-right')}</button>`).join('')||'<p role="status">No team found.</p>';
+ for(const b of popup.querySelectorAll('[data-a=hubLeague]')){const on=!find&&b.dataset.v===hubLeague;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
+ icons();
+}
+document.addEventListener('input',e=>{if(e.target.id==='hubFind')drawHubs()});
+function openHubs(){
+ dialog('Fan groups',`<p class="muted">Every team has a hub with fan talk, verified picks and graded results. Most active first.</p><div class="hubtools"><div class="pills" role="group" aria-label="League">${['All','NFL','NBA','MLB','NHL'].map(l=>btn('hubLeague',l,'',l)).join('')}</div><input id="hubFind" type="search" autocomplete="off" maxlength="40" placeholder="Find your team" aria-label="Find your team"></div><div id="hubList"></div>`);
+ drawHubs();
+}
 function chrome(){
  if(visiting)return visitorChrome();
  drawSide();
  $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+btn('write','Post','plus','text','gold')+`<a href="${profile(viewer.username)}">${icon('user-round')}Profile</a>`+btn('more','More','menu');
  $('#account').innerHTML=avatar(viewer.username);
  $('#account').title=viewer.username;
- $('#compose').innerHTML=`<div class="card">${viewTabs(tabs)}
+ $('#compose').innerHTML=team?hubHead():`<div class="card">${viewTabs(tabs)}
  <div class="start">${avatar(viewer.username)}${btn('write','What’s your take?','','text','prompt')}</div>
  <div class="links">${btn('write','Photo','image','photo')}${btn('write','Article','newspaper','link')}${btn('write','Poll','chart-column','poll')}${btn('write','Blog','notebook-pen','blog')}${btn('write','Video','video','video')}<a href="/sportsbook/">${icon('ticket-check')}Pick</a></div></div>
- ${!tabs[view]||team||query?`<div class="spread filter"><h2>${safe(team||query||names[view])}</h2>${team?btn('join',clubs.find(t=>t.team===team)?.joined?'Leave group':'Join group','users',team,'sub'):''}${btn('home','Clear','x')}</div>`:''}`;
+ ${!tabs[view]||query?`<div class="spread filter"><h2>${safe(query||names[view])}</h2>${btn('home','Clear','x')}</div>`:''}`;
  icons();
 }
 function drawSide(){
@@ -217,14 +253,13 @@ function drawSide(){
 }
 function visitorChrome(){
  const {picks,results,all,posts}=tabs,open={all,posts,picks,results};
- const group=team&&clubs.find(t=>t.team===team);
  $('#side').innerHTML=btn('view','Feed','house','all','menu '+(tabs[view]&&!team?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+`<a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
  $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+`<a class="gold" href="${joinUrl()}">${icon('user-plus')}Join</a>`+btn('more','More','menu');
  const own=viewTabs(open);
  $('#account').innerHTML='<span class="login">Log In</span>';$('#account').setAttribute('aria-label','Log in');
- $('#compose').innerHTML=`<section class="card welcome" aria-label="Join TrustMyRecord"><div><h2>The Only Sports Feed Where Nobody Can Fake Their Record</h2><p>Every pick you see here displays that member’s full verified record right next to it — locked pre-game, graded automatically, zero cherry-picking.</p></div>${joinLinks()}</section>
+ $('#compose').innerHTML=team?hubHead():`<section class="card welcome" aria-label="Join TrustMyRecord"><div><h2>The Only Sports Feed Where Nobody Can Fake Their Record</h2><p>Every pick you see here displays that member’s full verified record right next to it — locked pre-game, graded automatically, zero cherry-picking.</p></div>${joinLinks()}</section>
  ${own?`<div class="card">${own}</div>`:''}
- ${!tabs[view]||team||query?`<div class="spread filter"><h2>${safe(team||query||names[view])}</h2>${group?btn('join','Join group','users',team,'sub'):''}${btn('home','Clear','x')}</div>`:''}`;
+ ${!tabs[view]||query?`<div class="spread filter"><h2>${safe(query||names[view])}</h2>${btn('home','Clear','x')}</div>`:''}`;
  icons();
 }
 async function loadGroups(){
@@ -312,8 +347,8 @@ function card(p){
  ${p.title?`<div class="story"><small>MEMBER BLOG · ${Math.ceil(p.body.split(/\s+/).length/210)} MIN READ</small><h2>${safe(p.title)}</h2><p>${safe(shorten(p.body,185))}</p>${btn('read','Read story','book-open',id)}</div>`:`<div class="postbody">${articleText(p)}</div>`}
  ${p.media_url&&/^\/api\/forum\/images\/[\da-f-]+\.(jpg|jpeg|png|gif|webp)$/i.test(p.media_url)?`<img class="photo" alt="Post attachment" src="${safe(new URL(p.media_url,api.baseUrl).href)}">`:''}
  ${p.poll_id?`<div id="poll-${id}" class="poll"><a href="/polls/#poll-${Number(p.poll_id)}">View poll</a></div>`:''}
- <div class="actions">${btn('like',likes(p.likes_count),'heart',id,p.liked?'active':'')}${btn('comments',replies(p.comments_count),'message-circle',id)}${btn('share','Share','send',id)}${!viewer?'':Number(p.user_id)===Number(viewer.id)?btn('remove','Remove','trash-2',id):btn('options','More','ellipsis',id)}</div>
- <div class="comments-section" id="cs-fp-${id}"></div></article>`;
+ <div class="actions">${btn('like',likes(p.likes_count),'heart',id,p.liked?'active':'')}${btn('comments',replies(p.comments_count),'message-circle',id).replace('<button ',`<button aria-expanded="${p.talk?'true':'false'}" `)}${btn('share','Share','send',id)}${!viewer?'':Number(p.user_id)===Number(viewer.id)?btn('remove','Remove','trash-2',id):btn('options','More','ellipsis',id)}</div>
+ <div class="comments-section${p.talk?' shown':''}" data-ic-noun="reply" id="cs-fp-${id}"></div></article>`;
 }
 // Picks members entered on one day, closed until tapped. Results fill in on the same card.
 let pickQueue=[],pickSeen=new Set(),pickOffset=0,pickMore=false,pickLines=new Map(),siteQueue=[];
@@ -352,15 +387,36 @@ function pickActions(p){
   :p.status==='open'&&(p.tails||p.fades)?`<span class="tf">${[p.tails?count(p.tails,'tail'):'',p.fades?count(p.fades,'fade'):''].filter(Boolean).join(' · ')}</span>`:'';
  return press('pickLike',likes(p.likes_count),'heart',p.id,p.liked)+btn('pickComments',replies(p.comments_count),'message-circle',p.id).replace('<button ',`<button aria-expanded="${p.talk?'true':'false'}" `)+votes+btn('receipt','Receipt','receipt',p.id);
 }
-// p.talk is the only record of whether a pick's replies are showing. The shared conversation kit
-// loads and paints the thread by itself, so it is asked only to focus the reply box, never to toggle.
-function pickTalk(p,open=!p.talk){
+// INLINE_REPLIES_20261225: closed, a card shows its newest one or two replies. Open, it adds the reply box and
+// everything the shared conversation kit offers. p.talk is the only record of which one it is.
+function showTalk(of,p,open){
  p.talk=open;
- const box=$('#cs-pick-'+p.id),b=$('#pacts-'+p.id+' [data-a=pickComments]');
+ const box=$('#cs-'+of+'-'+p.id),b=$(of==='pick'?'#pacts-'+p.id+' [data-a=pickComments]':'#post-'+p.id+' .actions [data-a=comments]');
  if(box)box.classList.toggle('shown',open);
  if(b)b.setAttribute('aria-expanded',String(open));
- if(open&&box&&box.hasAttribute('data-ic'))window.toggleComments(p.id,'pick');
+ return box;
 }
+// The box is focused inside the tap itself. A phone keyboard only opens for that.
+function talk(of,p,open=!p.talk){
+ const box=showTalk(of,p,open);
+ if(!open||!box||!box.hasAttribute('data-ic'))return;
+ const input=box.querySelector('form[data-ic-parent=""] .ic-input');
+ if(input)input.focus();else window.toggleComments(p.id,of==='pick'?'pick':'feed_post');
+}
+const pickTalk=(p,open)=>talk('pick',p,open);
+// The feed answer already carries each card's newest replies, so no card asks for its own.
+function seed(of,p){
+ const cache=window.TMRInlineComments?._state,r=p.replies;if(!cache||!r)return;
+ const id=Number(p.id),total=Number(r.total)||0;p.comments_count=total;
+ cache[of+':'+id]={kind:of,id:String(id),total,preview:r.comments||[],all:null,expanded:false,open:{},replyTo:null,loaded:true,at:Date.now()};
+}
+// Opening a longer thread from the preview opens the card too. Folding it brings the preview back.
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-ic-expand],[data-ic-thread],[data-ic-reply],[data-ic-collapse]'),at=b?.closest('.comments-section')?.id.match(/^cs-(fp|pick)-(\d+)$/);
+ if(!at||visiting&&b.matches('[data-ic-reply]'))return;
+ const p=at[1]==='pick'?pickLines.get(Number(at[2])):items.find(x=>Number(x.id)===Number(at[2]));
+ if(p)showTalk(at[1],p,!b.matches('[data-ic-collapse]'));
+},true);
 const pickTimes=p=>[labelled('Locked',clock(p.locked_at)),p.status!=='open'&&labelled(pickState[p.status]==='Void'?'Voided':'Graded',clock(p.graded_at))].filter(Boolean).map(x=>`<span>${x}</span>`).join(' · ');
 // The team that was picked, or both teams for a total or a player pick.
 function pickMarks(p){
@@ -372,7 +428,7 @@ function pickMarks(p){
 function pickLine(p){
  const id=Number(p.id);pickLines.set(id,p);
  return `<li id="pick-${id}"><div class="pline">${pickMarks(p)}<div><b>${safe(p.text)}${p.odds==null?'':` <span class="odds">${p.odds>0?'+':''}${p.odds}</span>`}</b><small class="pgame">${sportPill(p.league)}${safe(p.matchup||'')}</small><small class="at">${pickTimes(p)}</small></div><span class="st ${safe(p.status)}">${safe(pickState[p.status]||p.status)}</span></div>
- <div class="pacts" id="pacts-${id}">${pickActions(p)}</div><div class="comments-section${p.talk?' shown':''}" id="cs-pick-${id}"></div></li>`;
+ <div class="pacts" id="pacts-${id}">${pickActions(p)}</div><div class="comments-section${p.talk?' shown':''}" data-ic-noun="reply" id="cs-pick-${id}"></div></li>`;
 }
 function pickCard(c){
  const settled=c.won+c.lost+c.push,link=profile(c.username),name=c.display_name||c.username;
@@ -458,7 +514,8 @@ function pickGroup(){
 }
 // Holds the line between open and graded even if the answer mixes them.
 function onlyMode(c){
- return view==='results'?{...c,entered:c.won+c.lost+c.push,open:0,picks:c.picks.filter(p=>['won','lost','push'].includes(p.status))}
+ if(kind()==='all'&&team)return c;
+ return kind()==='results'?{...c,entered:c.won+c.lost+c.push,open:0,picks:c.picks.filter(p=>['won','lost','push'].includes(p.status))}
   :{...c,entered:c.open,won:0,lost:0,push:0,picks:c.picks.filter(p=>p.status==='open')};
 }
 // Winning days from the last 48 hours. The card is left out when there are none.
@@ -558,13 +615,13 @@ function callsDraft(d){
 }
 async function loadPicks(ticket,more){
  if(!more){postsShown=0;pickQueue=[];pickSeen=new Set();pickOffset=0;pickMore=true;pickLines=new Map();pickOwners=new Map()}
- if(!['all','following','picks','results'].includes(view)||team||query||shared){pickMore=false;return}
+ if(!(team?room!=='posts':['all','following','picks','results'].includes(view))||query||shared){pickMore=false;return}
  if(!pickMore||pickQueue.length>=5)return;
  try{
-  const d=await apiCall('/root-zoo/pick-activity?'+new URLSearchParams({view:view==='following'?view:'all',mode:view==='results'?'results':'open',offset:pickOffset}));
+  const d=await apiCall('/root-zoo/pick-activity?'+new URLSearchParams({view:!team&&view==='following'?view:'all',mode:team&&room==='all'?'all':kind()==='results'?'results':'open',offset:pickOffset,...(team?{team}:{})}));
   if(ticket!==generation)return;
   pickOffset+=d.items.length;pickMore=d.more===true;
-  for(const c of d.items.map(onlyMode).filter(c=>c.picks.length)){const key=c.user_id+':'+c.day;if(!pickSeen.has(key)){pickSeen.add(key);pickQueue.push(c)}}
+  for(const c of d.items.map(onlyMode).filter(c=>c.picks.length)){const key=c.user_id+':'+c.day;if(!pickSeen.has(key)){pickSeen.add(key);c.picks.forEach(p=>seed('pick',p));pickQueue.push(c)}}
  }catch(e){if(ticket===generation)pickMore=Boolean(more)&&pickTab();if(pickTab())throw e}
 }
 // Keep the reply count on a card the same as the open thread under it.
@@ -602,6 +659,17 @@ async function pollTalk(id){
  ${visiting?`<div class="ic-signin"><a href="${loginUrl()}" data-ic-login="1">Log in</a> to join the conversation</div>`:`<form class="pollreply" data-id="${id}"><input name="content" required maxlength="2000" autocomplete="off" aria-label="Your reply" placeholder="Add a reply"><button class="gold">Reply</button></form>`}`;
  host.hidden=false;
 }
+// In a team room talk leads: one pick card after every two posts, then the rest under their own heading.
+function hubRows(rows,more){
+ if(pickTab())return pickQueue.splice(0).map(pickCard).join('');
+ let html=rows.map(p=>card(p)+(++postsShown%2?'':takePick())).join('');
+ if(!more&&pickQueue.length)html+=(postsShown&&!stream.querySelector('.hubmore')?'<h3 class="hubmore">More picks and results</h3>':'')+pickQueue.splice(0).map(pickCard).join('');
+ return html;
+}
+function hubBlank(){
+ const [title,text]=room==='picks'?['No open picks right now','Verified picks on '+hubName(team)+' games show up here.']:room==='results'?['No graded picks yet','Picks on '+hubName(team)+' games show up here once they are graded.']:['Start the '+hubName(team)+' conversation','Be the first fan to post here.'];
+ return `<div class="card blank"><h2>${safe(title)}</h2><p>${safe(text)}</p>${btn('write','Post in '+hubName(team)+' Hub','plus','text','gold')}</div>`;
+}
 async function load(more=false){
  const ticket=++generation;
  if(!here())return;
@@ -618,12 +686,13 @@ async function load(more=false){
    const [data]=await Promise.all([shared==='invalid'||pickTab()?{items:[]}:apiCall('/root-zoo?'+params),loadPicks(ticket,more),loadSite(ticket,more)]);
    if(ticket!==generation)return;
    const rows=data.items.filter(p=>!items.some(x=>x.id===p.id));
-   offset+=data.items.length;items.push(...rows);
+   offset+=data.items.length;items.push(...rows);rows.forEach(p=>seed('fp',p));
    if(!more)stream.replaceChildren();
    stream.querySelector('[data-a=next]')?.remove();
-   stream.insertAdjacentHTML('beforeend',(pickTab()?pickQueue.splice(0).map(pickCard).join(''):withPicks(rows,!more)+(data.more?'':pickGroup()))+(data.more||pickTab()&&pickMore?btn('next','Load more','chevron-down','','sub'):''));
+   stream.insertAdjacentHTML('beforeend',(team?hubRows(rows,data.more):pickTab()?pickQueue.splice(0).map(pickCard).join(''):withPicks(rows,!more)+(data.more?'':pickGroup()))+(data.more||(pickTab()||team)&&pickMore?btn('next','Load more','chevron-down','','sub'):''));
    const empty=!stream.querySelector('article');
    if(empty)stream.innerHTML='<div class="card blank"><h2>'+(view==='picks'?'No open picks right now':view==='results'?'No graded picks yet':'No posts here yet')+'</h2><p>'+(view==='picks'?'Picks members enter for upcoming games show up here.':view==='results'?'Picks show up here once their games are graded.':'Start a conversation or explore the main feed.')+'</p>'+btn('home','Back to feed','house','','sub')+'</div>';
+   if(empty&&team)stream.innerHTML=hubBlank();
    if(empty&&view==='following')stream.innerHTML='<div class="card blank"><h2>No posts or picks from followed fans yet</h2><p>Choose Follow on a post in All to see more from that fan here.</p>'+btn('home','Explore All','users','','sub')+'</div>';
    if(empty&&view==='following')whoToFollow(ticket);
    if(shared){
@@ -631,7 +700,7 @@ async function load(more=false){
     stream.insertAdjacentHTML('afterbegin',btn('home','Back to feed','arrow-left','','sub'));
    }
    for(const p of rows)watchReplies($('#cs-fp-'+p.id),'fp:'+p.id,p.comments_count,n=>{
-    const b=$('#post-'+p.id+' [data-a=comments]');if(!b)return;
+    const b=$('#post-'+p.id+' .actions [data-a=comments]');if(!b)return;
     p.comments_count=n;b.lastChild.textContent=replies(n);
    });
    wake();window.TMRInlineComments.scan();
@@ -663,11 +732,11 @@ function navigate(next='all',selected='',q='',restore=false){
  }else if(!restore&&tab!==currentTab()){
   history.pushState({zooTab:tab},'','/root-zoo/');
  }
- popup.close();view=next;team=selected;query=q;$('#search input').value=q;chrome();load();scrollTo(0,0)
+ popup.close();view=next;team=selected;room='all';query=q;$('#search input').value=q;chrome();load();if(selected)freshHub();scrollTo(0,0)
 }
 function write(mode,draft){
  const label={text:'Create post',photo:'Share a photo',video:'Share a video',link:'Share an article',blog:'Write a blog',poll:'Ask the community'}[mode];
- dialog(label,`<form id="writer" class="fields" data-mode="${mode}" data-key="${draft?.id||crypto.randomUUID()}" data-revision="${draft?.revision||0}">
+ dialog(label,`<form id="writer" class="fields" data-mode="${mode}" data-hub="${safe(team)}" data-key="${draft?.id||crypto.randomUUID()}" data-revision="${draft?.revision||0}">
  ${mode==='blog'?`<input name="title" required maxlength="140" placeholder="Headline" aria-label="Headline" value="${safe(draft?.title)}">`:''}
  ${mode==='photo'?'<input required type="file" aria-label="Photo" name="image" accept="image/jpeg,image/png,image/webp,image/gif">':''}
  ${mode==='video'?'<label>Direct video link<input required type="url" name="url" placeholder="https://…/highlights.mp4" maxlength="700"></label><small>Use a public MP4 or WebM you have permission to share. Playback connects to the host only when a fan presses play.</small>':''}
@@ -766,7 +835,9 @@ async function publish(form,action){
    await apiCall('/feed','POST',payload)
   }
   if(form.dataset.sim)dropSimDraft();
-  navigate();notify('Published')
+  // A post made for the open room lands back in that room.
+  const hub=form.dataset.hub;
+  navigate('all',hub&&!['blog','poll'].includes(mode)&&String(f.get('team')||hub).trim()===hub?hub:'');notify('Published')
  }finally{delete form.dataset.busy}
 }
 function fail(error){
@@ -853,9 +924,11 @@ document.addEventListener('click',async e=>{
    case 'more':dialog('The Root Zoo',$('#side').innerHTML+(visiting?'':`<a class="menu" href="/home/">${icon('layout-dashboard')}My Dashboard</a>`)+`<a class="menu" href="/feed/">${icon('activity')}TMR Activity</a>`);break;
    case 'home':navigate();break;
    case 'view':navigate(v);break;
-   case 'clubs':await loadGroups();dialog('Fan groups','<p class="muted">Public discussions by team. Join to add a group to My Teams.</p>'+([...new Set([...(viewer?.favorite_teams||[]),...clubs.map(t=>t.team)])].map(t=>teamBtn(t,'menu',clubs.find(x=>x.team===t)?.joined?'<span class="joined">'+icon('check')+'Joined</span>':'')).join('')||'<p>Tag a team in a post to start a discussion.</p>'));break;
-   case 'join':await apiCall('/root-zoo/teams','PUT',{team:v,joined:!clubs.find(t=>t.team===v)?.joined});await loadGroups();chrome();sidebar();break;
+   case 'clubs':await loadHubs().catch(e=>{if(!hubs)throw e});openHubs();break;
+   case 'join':await apiCall('/root-zoo/teams','PUT',{team:v,joined:!joinedTo(v)});await Promise.all([loadGroups(),loadHubs().catch(()=>{hubs=null})]);chrome();sidebar();icons();break;
    case 'team':navigate('all',v);break;
+   case 'room':if(Object.hasOwn(rooms,v)&&team){room=v;chrome();$(`#compose [data-a=room][data-v=${v}]`)?.focus();load()}break;
+   case 'hubLeague':hubLeague=v;$('#hubFind').value='';drawHubs();break;
    case 'league':league=v;$('#teamFind').value='';drawTeams(true);break;
    case 'teamPick':await pickTeam(v,b);break;
    case 'suggest':await followSuggested(id);break;
@@ -888,7 +961,10 @@ document.addEventListener('click',async e=>{
     else b.outerHTML=btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'');
     icons();break;
    case 'like':await apiCall('/feed/'+id+'/like',p.liked?'DELETE':'POST');p.liked=!p.liked;p.likes_count+=p.liked?1:-1;b.outerHTML=btn('like',likes(p.likes_count),'heart',id,p.liked?'active':'');icons();break;
-   case 'comments':popup.close();$('#post-'+id).scrollIntoView({block:'center'});window.toggleComments(id,'feed_post');break;
+   case 'comments':{
+    const k=items.find(x=>Number(x.id)===id),own=b.closest('.actions');if(!k)break;
+    if(own){if(visiting)return ask('reply');talk('fp',k);break}
+    popup.close();$('#post-'+id).scrollIntoView({block:'center'});showTalk('fp',k,true);window.toggleComments(id,'feed_post');break}
    case 'pickLike':{
     const k=pickLines.get(id);if(!k)return;
     const on=!k.liked,d=await apiCall('/picks/'+id+'/like',on?'POST':'DELETE');
