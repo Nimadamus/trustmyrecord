@@ -418,6 +418,8 @@ function addNotificationDropdown() {
             .notification-icon.tone-like    { background: #FAE9E7; color: #D1495B; }
             .notification-icon.tone-follow  { background: #EBE7F9; color: #5940AE; }
             .notification-icon.tone-reply   { background: #DEF4F2; color: #07736D; }
+            .notification-icon.tone-tail    { background: #DFF3E8; color: #0B6B43; }
+            .notification-icon.tone-fade    { background: #FBF1D8; color: #8A6200; }
             .notification-icon.tone-mention { background: #E3ECFB; color: #1E5BBF; }
             .notification-icon.tone-forum   { background: #E6EDF5; color: #2E4459; }
             .notification-icon.tone-mod     { background: #FBF1D8; color: #B98505; }
@@ -831,7 +833,9 @@ function getNotifTone(type) {
     if (t === 'friend_request' || t === 'friend_accept' || t === 'follow' || t === 'profile_view' || t === 'forum_thread_follow' || t === 'follow_grade' || t === 'follow_public_pick' || t.indexOf('follow_new') !== -1) return 'follow';
     if (t.indexOf('mention') !== -1) return 'mention';
     if (t === 'forum_mod_action') return 'mod';
-    if (t.indexOf('reply') !== -1 || t.indexOf('subscription') !== -1 || t.indexOf('quote') !== -1) return 'reply';
+    if (t === 'pick_tail') return 'tail';
+    if (t === 'pick_fade') return 'fade';
+    if (t === 'comment' || t.indexOf('reply') !== -1 || t.indexOf('subscription') !== -1 || t.indexOf('quote') !== -1) return 'reply';
     if (t === 'new_message' || t === 'message') return 'message';
     if (t === 'poll_results') return 'challenge';
     if (t.indexOf('challenge') !== -1) return 'challenge';
@@ -850,6 +854,8 @@ const NOTIF_SVG = {
     follow: '<circle cx="9" cy="8" r="3.2"/><path d="M4 19c0-2.8 2.2-5 5-5s5 2.2 5 5"/><path d="M18 8v6M15 11h6"/>',
     reply:  '<path d="M21 12a7 7 0 0 1-7 7H7l-4 3V9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7z"/>',
     mention:'<circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/>',
+    tail:   '<path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8a2 2 0 0 1-2 1.7H7"/>',
+    fade:   '<path d="M17 14V3h4v11zM17 14l-4 8a3 3 0 0 1-3-3v-4H4.500a2 2 0 0 1-2-2.3l1.400-8a2 2 0 0 1 2-1.7H17"/>',
     mod:    '<path d="M12 3l7 3v5c0 4.4-3 8.3-7 9.5C8 19.3 5 15.4 5 11V6z"/><path d="M9.5 12l1.8 1.8 3.2-3.6"/>',
     message:'<path d="M4 5h16v11H8l-4 3z"/>',
     challenge:'<path d="M7 4h10v3a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M9 15h6M10 15l-.5 4h5l-.5-4"/>',
@@ -932,7 +938,7 @@ function getNotificationDestination(notification) {
     // A feed alert (like, comment, quote, mention) opens the post it is about.
     if (resourceType === 'feed_post') {
         const fid = notification?.resource_id || notification?.resourceId;
-        return fid ? '/feed/?post=' + encodeURIComponent(fid) : '/feed/';
+        return fid ? '/root-zoo/?post=' + encodeURIComponent(fid) : '/root-zoo/';
     }
     if (type === 'premium_upgrade' || type === 'premium_expired') return '/premium/';
     // Graded poll -> the permanent final results page with everyone's standings.
@@ -960,6 +966,8 @@ function getNotificationDestination(notification) {
     // handled by the forum branch above.)
     const relatedPickId = notification?.related_pick_id || notification?.relatedPickId
         || (resourceType === 'pick' ? (notification?.resource_id || notification?.resourceId) : null);
+    // MENTIONS_20261225: someone named you under a pick that may not be yours: open that pick's public card.
+    if (relatedPickId && type === 'mention') return '/root-zoo/?receipt=' + encodeURIComponent(relatedPickId);
     if (relatedPickId && (type.indexOf('pick') !== -1 || resourceType === 'pick' || type === 'like' || type === 'comment')) {
         return '/sportsbook/?pick=' + encodeURIComponent(relatedPickId) + '#mypicks';
     }

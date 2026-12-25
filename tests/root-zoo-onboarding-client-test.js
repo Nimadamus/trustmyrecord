@@ -31,9 +31,10 @@ function world({ following = 0, members = [person()], store = {}, broken = false
     ${cut('function verified(', 'const pacificDay')}
     ${line('PICKEM_TWO')}
     ${cut('function shortTeam(', 'const pickemTally')}
-    ${line('pickemHere')}
+    ${line('inRoom')}
+    const pickemHere=()=>gamesHere();
     const $=q=>host[q]||null,here=()=>Boolean(viewer||visiting),followButton=()=>'';
-    let viewer={id:1,favorite_teams:[]},visiting=false,view='all',team='',query='',shared='',clubs=[],items=[],generation=1;
+    let game='',viewer={id:1,favorite_teams:[]},visiting=false,view='all',team='',query='',shared='',clubs=[],items=[],generation=1;
     const apiCall=async(path,method='GET',body)=>{sent.push([path,method,body]);return reply(path)};
     ${cut('const LEAGUES=', 'function chrome(){')}
     groupsIn=true;
@@ -89,9 +90,9 @@ const teams = { viewer: { id: 1, favorite_teams: ['Denver Broncos'] } };
     assert.strictEqual((find('giants').match(/teamPick/g) || []).length, 2); assert.match(find('blazers'), /<span>Trail Blazers</); assert.match(find('alabama'), /No team found/);
     assert.match(find('mammoth'), /data-v="Utah Hockey Club"[^>]*aria-label="Utah Mammoth"/); assert.match(find('athletics'), /data-v="Oakland Athletics"[^>]*aria-label="Athletics"/);
   });
-  await check('units and record need two decided picks', async () => {
-    const w = world({ members: [person(), person({ user_id: 6, username: 'one', record: { won: 1, lost: 0, push: 0 }, reason: 'Active this week' })] }); await w.api.loadWelcome();
-    assert.match(w.card(), /\+7\.12u/); assert.match(w.card(), /7–3/); assert.match(w.card(), /Active this week/); assert.doesNotMatch(w.card(), /1–0/);
+  await check('units always sit next to the record, even after one graded pick', async () => {
+    const w = world({ members: [person(), person({ user_id: 6, username: 'one', record: { won: 1, lost: 0, push: 0, net_units: 0.91 }, reason: 'Active this week' })] }); await w.api.loadWelcome();
+    assert.match(w.card(), /\+7\.12u/); assert.match(w.card(), /7–3/); assert.match(w.card(), /\+0\.91u/); assert.match(w.card(), /1–0/);
   });
   await check('an empty Following tab offers people, even after the card was skipped', async () => {
     const fan = world({ ...teams, view: 'following' }); await fan.api.whoToFollow(1); assert.match(fan.stream.innerHTML, /Who to follow/);

@@ -27,9 +27,11 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   const icon=()=>'',avatar=()=>'',speaker=p=>p.author_persona?'<span class="who persona">Persona</span>':'',disclosure=()=>'',profile=u=>'/profile/'+encodeURIComponent(u)+'/',card=p=>'[post '+p.id+']';
   const $=q=>els[q]||null;
   ${line('pickTab')}
+  ${line('inRoom')}
+  ${line('gamesHere')}
   ${line('kind')}
   const document={addEventListener:(n,f)=>{heard['doc_'+n]=f}};let room='all';
-  let view='all',team='',query='',shared='',generation=1;
+  let view='all',game='',team='',query='',shared='',generation=1;
   const apiCall=async u=>{calls.push(u);if(u.includes('site-activity'))return site;if(reply instanceof Error)throw reply;return reply};
   ${zoo.slice(from, to)}
   this.api={mark,teamBtn,sportPill,likes,replies,realSidebar,featuredCard,leadPoll,loadFeatured,lead:v=>{featured=v},hold:v=>{items=v},proCard,loadTeaser,tease:v=>{proTeaser=v},teased:()=>proTeaser,owner:id=>pickOwners.get(id),score:()=>myScore,flair,topCard,topStrip,loadTop,onlyMode,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,visit:v=>{visiting=v},set:o=>{({view=view,room=room,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
@@ -191,11 +193,11 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('a visitor can only read: every other button asks them to join, and both links come back here', () => {
     const allowed = [...zoo.match(/^const openToAll=new Set\(\[(.*)\]\);$/m)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
-    assert.deepStrictEqual(allowed, ['home', 'view', 'team', 'clubs', 'room', 'hubLeague', 'comments', 'pollComments', 'read', 'play', 'share', 'sharePoll', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'more', 'next', 'retry']);
+    assert.deepStrictEqual(allowed, ['home', 'view', 'team', 'game', 'clubs', 'room', 'hubLeague', 'comments', 'pollComments', 'read', 'play', 'share', 'sharePoll', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'more', 'next', 'retry']);
     const gate = zoo.indexOf("if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);");
     assert.ok(gate > 0 && gate < zoo.indexOf("case 'account':return dialog"), 'the check runs before any action');
     assert.match(zoo, /const memberOnly=\['following','teams','saved','drafts'\];/);
-    const links = (shared) => vm.runInNewContext(`const shared=${JSON.stringify(shared)},wonPick="",simDraft="";${line('comeBack')}${line('loginUrl')}${line('joinUrl')}[loginUrl(),joinUrl()]`, { encodeURIComponent });
+    const links = (shared) => vm.runInNewContext(`const game='',roomInUrl=()=>'',shared=${JSON.stringify(shared)},wonPick="",simDraft="";${line('comeBack')}${line('loginUrl')}${line('joinUrl')}[loginUrl(),joinUrl()]`, { encodeURIComponent });
     assert.deepStrictEqual([...links('')], ['/login/?next=%2Froot-zoo%2F', '/register/?return=%2Froot-zoo%2F']);
     assert.deepStrictEqual([...links('77')], ['/login/?next=%2Froot-zoo%2F%3Fpost%3D77', '/register/?return=%2Froot-zoo%2F%3Fpost%3D77']);
   });
@@ -308,7 +310,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   await check('Top results puts units first and leaves them out when the server sends none', async () => {
     box.els = { '#right': { childElementCount: 0 } }; const d = (net_units) => ({ user_id: 1, username: 'a', display_name: 'A', day: today(), won: 4, lost: 0, push: 0, net_units });
     box.reply = { items: [d(6.4), d(null), d(-2)] }; await api.loadTop(1); const h = api.topCard();
-    assert.match(h, /<span class="up">\+6\.4u<\/span> · 4-0<\/strong> today/); assert.strictEqual((h.match(/<strong>4-0</g) || []).length, 2); assert.doesNotMatch(h, /-2u|nullu|stake/);
+    assert.match(h, /<span class="up">\+6\.40u<\/span> · 4-0<\/strong> today/); assert.strictEqual((h.match(/<strong>4-0</g) || []).length, 1); assert.match(h, /<span class="down">−2\.00u<\/span> · 4-0</); assert.doesNotMatch(h, /-2|nullu|stake/);
   });
   await check('the tighter desktop chrome keeps every other way in', () => {
     const own = span('function chrome(){', 'function visitorChrome(){'); assert.doesNotMatch(own, /Make Picks|My Dashboard/);
@@ -320,7 +322,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   const bars = (who, o) => {
     const els = {}, at = (q) => els[q] ||= { innerHTML: '', setAttribute() {}, replaceChildren() {} };
     const bar = { view: 'all', team: '', query: '', clubs: [{ team: 'Chicago Bears', joined: false }], ...o }, sandbox = { at, bar };
-    vm.runInNewContext(`const safe=v=>String(v??''),icon=()=>'',icons=()=>{},profile=u=>'/profile/'+u+'/',teamBtn=()=>'',myTeams=()=>[],joinUrl=()=>'/register/',loginUrl=()=>'/login/',$=at;let viewer=${who === 'member' ? "{id:1,username:'dana'}" : 'null'},visiting=${who === 'visitor'},{view,team,query,clubs}=bar,hubs=bar.hubs||null,room=bar.room||'all',hubLeague='All';const document={addEventListener(){}},count=(n,o)=>n+' '+o,shown=n=>n,mark=()=>'',sportPill=l=>l||'',shortTeam=n=>n.split(' ').pop();window={api:{baseUrl:'https://api.test'}};
+    vm.runInNewContext(`const safe=v=>String(v??''),icon=()=>'',icons=()=>{},profile=u=>'/profile/'+u+'/',teamBtn=()=>'',myTeams=()=>[],joinUrl=()=>'/register/',loginUrl=()=>'/login/',$=at;let game='',gameInfo=null,games=[];const inRoom=()=>false;let viewer=${who === 'member' ? "{id:1,username:'dana'}" : 'null'},visiting=${who === 'visitor'},{view,team,query,clubs}=bar,hubs=bar.hubs||null,room=bar.room||'all',hubLeague='All';const document={addEventListener(){}},count=(n,o)=>n+' '+o,shown=n=>n,mark=()=>'',sportPill=l=>l||'',shortTeam=n=>n.split(' ').pop();window={api:{baseUrl:'https://api.test'}};
       ${line('btn')}\n${line('tabs')}\n${line('feeds')}\n${line('names')}\n${line('joinLinks')}\n${span('function avatar(', '// ROOT_ZOO_WELCOME')}\n${span('// ROOT_ZOO_POLISH_20261225', 'async function loadGroups(){')}\nchrome();this.avatar=avatar;this.unset=()=>{window.api.baseUrl=''}`, sandbox);
     return { bar: sandbox, html: (q) => at(q).innerHTML, all: Object.values(els).map((e) => e.innerHTML).join('\n') };
   };

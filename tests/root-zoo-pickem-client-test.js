@@ -19,13 +19,13 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   ${line('btn')}
   ${line('count')}
   ${zoo.slice(zoo.indexOf('function mark('), zoo.indexOf("addEventListener('error'"))}
-  let strip='';const topStrip=()=>strip;
+  let strip='',game='';const inRoom=()=>Boolean(team||game);${line('gamesHere')}const topStrip=()=>strip;
   const $=q=>q==='#pickem'?host:null;
   let viewer={id:1},visiting=false,view='all',team='',query='',shared='';
   const apiCall=async(path,method='GET',body)=>{sent.push([path,method,body]);const r=typeof reply==='function'?await reply(path,method,body):reply;if(r&&r.stack)throw r;return r};
   ${zoo.slice(from, to)}
-  ${zoo.match(/^setInterval\(.*loadPickem.*$/m)[0]}
-  this.api={strip:v=>{strip=v},pickemCard,showPickem,loadPickem,makeCall,callsDraft,shortTeam,set:o=>{if('viewer'in o)viewer=o.viewer;if('visiting'in o)visiting=o.visiting;if('view'in o)view=o.view;if('team'in o)team=o.team;if('query'in o)query=o.query;if('shared'in o)shared=o.shared;if('pickem'in o)pickem=o.pickem},get:()=>pickem};`, box);
+  const freshGame=()=>{},games=[],loadGames=()=>{};${zoo.slice(zoo.indexOf('setInterval(',zoo.indexOf('if(pickem?.games?.some')-200), zoo.indexOf('},60000);',zoo.indexOf('if(pickem?.games?.some'))+9)}
+  this.api={strip:v=>{strip=v},pickemCard,showPickem,loadPickem,makeCall,callsDraft,shortTeam,set:o=>{if('viewer'in o)viewer=o.viewer;if('visiting'in o)visiting=o.visiting;if('view'in o)view=o.view;if('team'in o)team=o.team;if('game'in o)game=o.game;if('query'in o)query=o.query;if('shared'in o)shared=o.shared;if('pickem'in o)pickem=o.pickem},get:()=>pickem};`, box);
 const { api } = box, R = box.window.TMRReceipt, plain = (v) => JSON.parse(JSON.stringify(v));
 const game = (o = {}) => ({ id: 'g1', sport: 'NFL', away_team: 'Philadelphia Eagles', home_team: 'Houston Texans', starts_at: '2026-12-25T01:15:00Z', winner: null, away_score: null, home_score: null, locked: false, my_call: null, my_call_at: null, total: 25, away_pct: 64, home_pct: 36, result: null, ...o });
 const none = { wins: 0, losses: 0, pushes: 0, streak: 0 };

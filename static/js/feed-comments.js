@@ -166,6 +166,21 @@
             '<img src="' + h(avatarUrl(u)) + '" alt="" loading="lazy" width="32" height="32"></a>';
     }
 
+    // MENTIONS_20261225: escaped text; only names the server confirmed for this reader become links.
+    function textHtml(c) {
+        var text = String(c.content == null ? '' : c.content), real = {}, out = '', at = 0, m;
+        (Array.isArray(c.mentions) ? c.mentions : []).forEach(function (n) { real['@' + String(n).toLowerCase()] = String(n); });
+        var re = /(^|[^A-Za-z0-9_@])@([A-Za-z0-9_]{2,30})/g;
+        while ((m = re.exec(text))) {
+            var name = real['@' + m[2].toLowerCase()];
+            if (!name) continue;
+            var from = m.index + m[1].length;
+            out += h(text.slice(at, from)) + '<a class="mention" href="/profile/?user=' + encodeURIComponent(name) + '">@' + h(m[2]) + '</a>';
+            at = m.index + m[0].length;
+        }
+        return out + h(text.slice(at));
+    }
+
     function commentHtml(st, c, isReply, replyCount) {
         var name = c.display_name || c.username || 'Member';
         var liked = !!c.liked_by_user;
@@ -177,7 +192,7 @@
                 '<div class="ic-bubble">' +
                     '<a class="ic-name" href="/profile/?user=' + encodeURIComponent(c.username || '') + '">' + h(name) + '</a>' +
                     (c.author_persona ? ' <span class="cmt-official ic-persona">' + h(c.author_persona.badge || 'TMR Persona') + '</span>' : c.is_official_bot ? ' <span class="cmt-official" title="Official TrustMyRecord account"><i class="fas fa-circle-check"></i> Official</span>' : '') +
-                    '<div class="ic-text">' + h(c.content) + '</div>' +
+                    '<div class="ic-text">' + textHtml(c) + '</div>' +
                 '</div>' +
                 '<div class="ic-meta">' +
                     '<time datetime="' + h(c.created_at || '') + '">' + h(c._pending ? 'Posting...' : ago(c.created_at)) + '</time>' +

@@ -24,7 +24,7 @@ function world({ token = jwt(600), refresh = 'r1', member = { id: 7 }, answers =
   if (token) store.trustmyrecord_token = token;
   if (refresh) store.trustmyrecord_refresh_token = refresh;
   const table = { '/health': say(200, { status: 'ok' }), '/auth/me': say(200, ME), '/auth/refresh': say(503), '/root-zoo/teams': say(200, { teams: [] }), '/root-zoo': say(200, { items: [], more: false }),
-    '/root-zoo/pick-activity': say(200, { items: [] }), '/root-zoo/site-activity': say(200, { polls: [] }), '/root-zoo/daily-pickem': say(200, {}), '/root-zoo/top-results': say(200, { items: [] }),
+    '/root-zoo/pick-activity': say(200, { items: [] }), '/root-zoo/site-activity': say(200, { polls: [] }), '/root-zoo/daily-pickem': say(200, {}), '/root-zoo/games': say(200, { games: [] }), '/root-zoo/top-results': say(200, { items: [] }),
     '/root-zoo/pro-teaser': say(200, { show: false }), '/root-zoo/suggested-members': say(200, { members: [], following: 1 }), ...answers };
   const box = { host, said, drawn, URLSearchParams, URL, JSON, AbortSignal: { timeout: () => ({}) }, atob: (s) => Buffer.from(s, 'base64').toString(), console: { log() {}, warn() {}, error() {} },
     CONFIG: { api: { baseUrl: 'https://api.test/api' } }, CustomEvent: class { constructor(type, o) { this.type = type; this.detail = o?.detail; } },
@@ -43,8 +43,10 @@ function world({ token = jwt(600), refresh = 'r1', member = { id: 7 }, answers =
     ${line('here')}
     ${line('openToAll')}
     ${line('loginUrl')}
-    let clubs=[],viewer=null,view='all',team='',query='',generation=0,offset=0,items=[],drafts=[],timer,visiting=false,shared='',wonPick='',simDraft='',videoUploads=false,topDays=[],proTeaser=null,myScore=null,pickem=null,welcome,catalog=null,league='NFL',groupsIn=false,featured=null,siteQueue=[],pickQueue=[];
-    const comeBack=()=>'/root-zoo/',resetSearch=()=>{},currentTab=()=>'all',pickTab=()=>false,chrome=()=>drawn.push('page'),drawSide=()=>drawn.push('side'),sidebar=()=>{$('#right').innerHTML='panels';drawn.push('panels')},
+    let clubs=[],viewer=null,view='all',game='',gameInfo=null,games=[],team='',query='',generation=0,offset=0,items=[],drafts=[],timer,visiting=false,shared='',wonPick='',simDraft='',videoUploads=false,topDays=[],proTeaser=null,myScore=null,pickem=null,welcome,catalog=null,league='NFL',groupsIn=false,featured=null,siteQueue=[],pickQueue=[];
+    ${line('inRoom')}
+    ${line('gamesHere')}
+    const drawGames=()=>{},freshGame=()=>{},roomInUrl=()=>'',loadGames=()=>apiCall('/root-zoo/games').catch(()=>{}),enter=()=>load();const comeBack=()=>'/root-zoo/',resetSearch=()=>{},currentTab=()=>'all',pickTab=()=>false,chrome=()=>drawn.push('page'),drawSide=()=>drawn.push('side'),sidebar=()=>{$('#right').innerHTML='panels';drawn.push('panels')},
       showWelcome=()=>{},showPickem=()=>{},loadPickem=()=>apiCall('/root-zoo/daily-pickem').catch(()=>{}),loadWelcome=()=>apiCall('/root-zoo/suggested-members').catch(()=>{}),loadTop=()=>apiCall('/root-zoo/top-results').catch(()=>{}),loadTeaser=()=>apiCall('/root-zoo/pro-teaser').catch(()=>{}),
       loadFeatured=()=>{},loadPicks=()=>apiCall('/root-zoo/pick-activity').catch(()=>{}),loadSite=()=>apiCall('/root-zoo/site-activity').catch(()=>{}),withPicks=()=>'<article>post</article>',pickGroup=()=>'',wake=()=>{},watchReplies=()=>{},openWonPick=()=>{},openSimDraft=()=>{},ask=()=>{};
     window.TMRInlineComments={scan(){}};
@@ -102,7 +104,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   const SIDE = ['/root-zoo/teams', '/root-zoo/top-results', '/root-zoo/pro-teaser', '/root-zoo/suggested-members'];
   await check('the feed is asked for first and side panels wait until it is drawn', async () => {
     let go; const w = world({ answers: { '/root-zoo': () => new Promise((r) => { go = () => r(say(200, { items: [] })()); }) } }); w.page.start(); await settle();
-    assert.deepStrictEqual(w.asked.filter((p) => p.startsWith('/root-zoo')).sort(), ['/root-zoo', '/root-zoo/daily-pickem', '/root-zoo/pick-activity', '/root-zoo/site-activity']);
+    assert.deepStrictEqual(w.asked.filter((p) => p.startsWith('/root-zoo')).sort(), ['/root-zoo', '/root-zoo/daily-pickem', '/root-zoo/games', '/root-zoo/pick-activity', '/root-zoo/site-activity']);
     go(); await settle(); for (const p of SIDE) assert.strictEqual(w.asked.filter((x) => x === p).length, 1, p);
   });
   await check('a feed that failed does not pile on more requests', async () => { const w = await open({ answers: { '/root-zoo': say(503, '') } }); for (const p of SIDE) assert.ok(!w.asked.includes(p), p); });

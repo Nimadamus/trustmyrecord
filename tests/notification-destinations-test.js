@@ -27,10 +27,11 @@ vm.runInContext(html.slice(fs0, fe0) + '\nthis.destination = destination;', pctx
 const fallback = (raw) => pctx.destination({ type: String(raw.type || '').toLowerCase(), resourceType: String(raw.resource_type || '').toLowerCase(), username: raw.username || null, raw });
 
 const cases = [
-  [{ type: 'like', resource_type: 'feed_post', resource_id: 42 }, '/feed/?post=42'],
-  [{ type: 'comment', resource_type: 'feed_post', resource_id: 42 }, '/feed/?post=42'],
-  [{ type: 'mention', resource_type: 'feed_post', resource_id: 7 }, '/feed/?post=7'],
-  [{ type: 'quote', resource_type: 'feed_post', resource_id: 7 }, '/feed/?post=7'],
+  [{ type: 'like', resource_type: 'feed_post', resource_id: 42 }, '/root-zoo/?post=42'],
+  [{ type: 'comment', resource_type: 'feed_post', resource_id: 42 }, '/root-zoo/?post=42'],
+  [{ type: 'mention', resource_type: 'feed_post', resource_id: 7 }, '/root-zoo/?post=7'],
+  [{ type: 'mention', related_pick_id: 88 }, '/root-zoo/?receipt=88'],
+  [{ type: 'quote', resource_type: 'feed_post', resource_id: 7 }, '/root-zoo/?post=7'],
   [{ type: 'pick_tail', resource_type: 'open_pick', resource_id: 88, username: 'sam' }, '/feed/?post=openpick%3A88'],
   [{ type: 'pick_fade', resource_type: 'open_pick', resource_id: 88 }, '/feed/?post=openpick%3A88'],
   [{ type: 'pick_tail_result', resource_type: 'pick_receipt', resource_id: 91, username: 'sam' }, '/pick/?id=91'],

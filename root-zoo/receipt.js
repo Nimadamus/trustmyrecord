@@ -45,13 +45,19 @@ function trivia(member,mine,day){
 }
 // Daily Pick'em is a free game with its own score. It is never called a verified betting record.
 function pickem(member,games,day){
- const slate=Array.isArray(games)?games:[],rows=slate.filter(g=>g.my_call==='away'||g.my_call==='home').slice(0,3).map(g=>{
-  const name=s=>clean(g[s+'_short']||g[s+'_team'],40),final=['won','lost','push'].includes(g.result);
-  return {team:name(g.my_call),matchup:`${name('away')}${final?' '+Number(g.away_score):''} at ${name('home')}${final?' '+Number(g.home_score):''}`,
-   sport:clean(g.sport,10),locked:lockTime(g.my_call_at),status:final?STATUS[g.result]:'OPEN'};
- });
- const n=s=>rows.filter(x=>x.status===s).length,won=n('WON'),lost=n('LOST'),push=n('PUSH');
- return {kind:'pickem',...person(member),score:`${won}-${lost}${push?'-'+push:''}`,sweep:won>1&&won===rows.length&&won===slate.length,rows,
+// PICKEM_LINES_20261225: one game can hold a winner or spread call and a total call. Each is its own row, at the number it was made.
+ const slate=Array.isArray(games)?games:[],side=s=>s==='away'||s==='home',num=n=>typeof n==='number'&&Number.isFinite(n);
+ const made=g=>{
+  const name=s=>clean(g[s+'_short']||g[s+'_team'],40),sp=g.spread,t=g.totals;
+  const row=(team,result,at)=>{const final=['won','lost','push'].includes(result);
+   return {team,matchup:`${name('away')}${final?' '+Number(g.away_score):''} at ${name('home')}${final?' '+Number(g.home_score):''}`,sport:clean(g.sport,10),locked:lockTime(at),status:final?STATUS[result]:'OPEN'}};
+  return [side(g.my_call)&&row(name(g.my_call),g.result,g.my_call_at),
+   sp&&side(sp.my_call)&&num(sp.my_line)&&row(`${name(sp.my_call)} ${sp.my_line===0?'PK':(sp.my_line>0?'+':'-')+Math.abs(sp.my_line)}`,sp.result,sp.my_call_at),
+   t&&(t.my_call==='over'||t.my_call==='under')&&num(t.my_line)&&row(`${t.my_call==='over'?'Over':'Under'} ${t.my_line}`,t.result,t.my_call_at)].filter(Boolean);
+ };
+ const all=slate.flatMap(made),rows=all.slice(0,6);
+ const n=s=>all.filter(x=>x.status===s).length,won=n('WON'),lost=n('LOST'),push=n('PUSH');
+ return {kind:'pickem',...person(member),score:`${won}-${lost}${push?'-'+push:''}`,sweep:won>1&&won===all.length&&slate.every(g=>made(g).length),rows,
   day:longDay(day),link:SITE+'/root-zoo/',shown:'trustmyrecord.com/root-zoo/',file:0};
 }
 const daily=d=>d.score+(d.sweep?' SWEEP':'');
@@ -150,9 +156,14 @@ function draw(d){
  if(d.kind==='pickem'){
   g.fillStyle='#092342';fit(g,daily(d),l,y+144,inner-(d.day?300:0),900,150,80,HEAD);
   if(d.day){g.textAlign='right';g.fillStyle='#4d6078';font(g,700,34,HEAD);g.fillText(d.day,W-PAD-46,y+92);g.textAlign='left'}
-  const top=y+184,step=(base-top)/3;
+  const top=y+184,step=(base-top)/Math.max(3,d.rows.length),tight=d.rows.length>3;
   d.rows.forEach((x,i)=>{
    const at=top+i*step;g.fillStyle='#dde4ec';g.fillRect(l,at,inner,2);
+   if(tight){
+    const mid=at+step/2;font(g,800,32,HEAD);const w=g.measureText(x.status).width+32;g.fillStyle=TONE[x.status][0];box(g,W-PAD-46-w,mid-22,w,44,8);g.fill();g.fillStyle=TONE[x.status][1];g.fillText(x.status,W-PAD-46-w+16,mid+11);
+    g.fillStyle='#092342';fit(g,x.team,l,mid+3,inner-w-24,800,42,26,HEAD);
+    g.fillStyle='#40556b';fit(g,[x.sport,x.matchup,x.locked].filter(Boolean).join(' · '),l,mid+31,inner-w-24,600,22,14,BODY);return;
+   }
    font(g,800,40,HEAD);const w=g.measureText(x.status).width+44;g.fillStyle=TONE[x.status][0];box(g,W-PAD-46-w,at+28,w,60,10);g.fill();g.fillStyle=TONE[x.status][1];g.fillText(x.status,W-PAD-46-w+22,at+72);
    g.fillStyle='#092342';fit(g,x.team,l,at+72,inner-w-24,800,64,34,HEAD);
    g.fillStyle='#40556b';fit(g,`${x.sport} · ${x.matchup}`,l,at+110,inner,600,28,20,BODY);
