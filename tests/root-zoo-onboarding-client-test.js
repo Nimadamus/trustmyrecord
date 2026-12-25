@@ -45,11 +45,13 @@ const shows = async (o) => { const w = world(o); await w.api.loadWelcome(); retu
 const teams = { viewer: { id: 1, favorite_teams: ['Denver Broncos'] } };
 
 (async () => {
-  await check('shown with no team or nobody followed, hidden for a member who has both', async () => {
-    assert.ok(await shows()); assert.ok(await shows({ following: 3 })); assert.ok(await shows(teams));
-    const w = world({ ...teams, following: 2 }); await w.api.loadWelcome();
-    assert.strictEqual(w.card(), ''); assert.strictEqual(w.store.tmr_zoo_welcome_1, 'done');
-    assert.ok(!await shows({ clubs: [{ team: 'New York Giants', joined: true }], following: 1 }));
+  await check('All shows it only to a member with no team, whoever they follow', async () => {
+    assert.ok(await shows()); assert.ok(await shows({ following: 3 }));
+    for (const has of [teams, { clubs: [{ team: 'New York Giants', joined: true }] }]) for (const following of [0, 2]) {
+      const w = world({ ...has, following }); await w.api.loadWelcome(); w.api.showWelcome();
+      assert.strictEqual(w.card(), '', JSON.stringify([has, following])); assert.strictEqual(w.sent.length, 0);
+    }
+    assert.ok(await shows({ clubs: [{ team: 'New York Giants', joined: false }] }));
   });
   await check('a visitor never sees it and nothing is asked of the server', async () => {
     const w = world({ viewer: null, visiting: true }); await w.api.loadWelcome(); w.api.showWelcome();
@@ -91,6 +93,7 @@ const teams = { viewer: { id: 1, favorite_teams: ['Denver Broncos'] } };
     assert.match(w.card(), /\+7\.12u/); assert.match(w.card(), /7–3/); assert.match(w.card(), /Active this week/); assert.doesNotMatch(w.card(), /1–0/);
   });
   await check('an empty Following tab offers people, even after the card was skipped', async () => {
+    const fan = world({ ...teams, view: 'following' }); await fan.api.whoToFollow(1); assert.match(fan.stream.innerHTML, /Who to follow/);
     const w = world({ view: 'following', store: { tmr_zoo_welcome_1: 'done' } }); await w.api.whoToFollow(1);
     assert.match(w.stream.innerHTML, /Who to follow/); assert.match(w.stream.innerHTML, /data-a="suggest"/); assert.strictEqual(w.card(), '');
     const late = world({ view: 'following' }); await late.api.whoToFollow(0); assert.strictEqual(late.stream.innerHTML, '');

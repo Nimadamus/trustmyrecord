@@ -92,7 +92,7 @@ function startOver(){
 function avatar(username){
  return `<img class="av" alt="" src="${safe(window.api.baseUrl)}/users/${encodeURIComponent(username)}/avatar?s=96">`;
 }
-// ROOT_ZOO_WELCOME_20261224: "Personalize Your Root Zoo" for a member with no team or nobody followed yet, and
+// ROOT_ZOO_WELCOME_20261224: "Personalize Your Root Zoo" in All only for a member with no team yet, and
 // "Who to follow" in an empty Following tab. Nothing is drawn until the answers are in, so nothing flashes.
 const LEAGUES=['NFL','NBA','NHL','MLB'];
 let welcome,catalog=null,league='NFL',groupsIn=false;
@@ -102,7 +102,7 @@ const welcomeKey=()=>'tmr_zoo_welcome_'+Number(viewer.id);
 const welcomeOver=()=>{try{return localStorage.getItem(welcomeKey())==='done'}catch{return viewer.welcomeOver===true}};
 function welcomeDone(){viewer.welcomeOver=true;try{localStorage.setItem(welcomeKey(),'done')}catch{}}
 const allSet=()=>Boolean(myTeams().length&&welcome?.following>0);
-const welcomeHere=()=>Boolean(viewer)&&!visiting&&pickemHere()&&groupsIn&&!viewer.welcomeOver&&!welcomeOver();
+const welcomeHere=()=>Boolean(viewer)&&!visiting&&pickemHere()&&groupsIn&&!myTeams().length&&!viewer.welcomeOver&&!welcomeOver();
 const teamList=()=>(catalog||[]).filter(s=>LEAGUES.includes(s.label)).flatMap(s=>s.teams.map(t=>({name:String(t.name),league:s.label})));
 function teamTiles(){
  const find=($('#teamFind')?.value||'').trim().toLowerCase(),mine=new Set(clubs.filter(t=>t.joined).map(t=>t.team)),fav=new Set(favorites());
@@ -131,7 +131,7 @@ function welcomeCard(){
 }
 function showWelcome(){
  const host=$('#welcome');if(!host)return;
- const on=welcomeHere()&&Boolean(welcome&&catalog)&&welcome.following!==null&&!allSet()&&Boolean(!myTeams().length||welcome.members.length);
+ const on=welcomeHere()&&Boolean(welcome&&catalog)&&welcome.following!==null;
  if(!on)return host.replaceChildren();
  // Already up: leave it alone, so a refresh of the feed never moves the member's place in it.
  if(host.childElementCount)return;
@@ -143,7 +143,6 @@ async function loadWelcome(){
  try{
   if(!welcome){const d=await apiCall('/root-zoo/suggested-members');if(who!==viewer)return;welcome=d}
   if(welcome.following===null)return;
-  if(allSet())return welcomeDone();
   if(!catalog){const d=await apiCall('/teams/catalog');if(who!==viewer)return;catalog=d.sports}
   showWelcome();
  }catch{}
