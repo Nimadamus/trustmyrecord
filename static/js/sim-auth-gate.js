@@ -593,6 +593,7 @@
         // and the funnel's denominator has to be what people actually saw.
         stampFunnelOrigin();
         track('simulator_gate_impression', { has_context: ctxLine ? 'yes' : 'no' });
+        if (!anonFreeRunAvailable()) simLimitHit();
     }
 
     function toast(message) {
@@ -668,6 +669,20 @@
         } catch (e) { return null; }
     }
     function anonFreeRunAvailable() { return !anonFreeRunSpent(); }
+    /* PRO_FUNNEL_PEOPLE_20261225: "Free run used" shown, once per person per page (user id when signed in, a
+       random tab id when not). The server leaves out Pro members. */
+    var limitSent = false;
+    function simLimitHit() {
+        if (limitSent) return;
+        limitSent = true;
+        try {
+            var sid = sessionStorage.getItem('tmr_pro_sid');
+            if (!sid) { sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 14) + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('tmr_pro_sid', sid); }
+            var body = { event: 'sim_limit_hit', session: sid, entry: 'sim_meter', simulator: meterKey(), traffic: trafficHint() };
+            if (isLoggedIn() && window.api && typeof window.api.request === 'function') { window.api.request('/activation/pro-event', { method: 'POST', body: body }).catch(function () { }); return; }
+            fetch(apiBase() + '/activation/pro-event', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(function () { });
+        } catch (e) { }
+    }
     function reserveAnonFreeRun(meta) {
         anonHold = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), at: Date.now() };
         try { localStorage.setItem(ANON_HOLD_KEY, JSON.stringify(anonHold)); } catch (e) { }
@@ -981,6 +996,7 @@
             /* PRO_FUNNEL_20261103 */
             document.dispatchEvent(new CustomEvent('tmr:meter-offer', { detail: proBtn }));
             proPulse('view', 'sim_meter', 'pro');
+            simLimitHit();
             setTimeout(function () { try { proBtn.focus({ preventScroll: true }); } catch (e) { } }, 30);
         });
     }

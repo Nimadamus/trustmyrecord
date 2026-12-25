@@ -347,6 +347,26 @@
     #pcdKeep{background:#1E63F0;color:#fff;border:0}
     #pcdSubmit{background:#fff;color:#B42318;border:1px solid #F1B8B2}
     #pcdSubmit[disabled]{opacity:.5;cursor:not-allowed}
+    /* PRO_CANCEL_SURVEY_20261225 (packet 27) */
+    #proStatus{scroll-margin-top:96px}
+    .pm .pm-card-cancel .pm-textbtn{min-height:44px;padding:6px 14px}
+    .pro-cancel-dialog{max-height:calc(100dvh - 24px);overflow:auto}
+    .pro-cancel-dialog fieldset{padding:4px 12px 8px;min-width:0}
+    .pro-cancel-dialog .pcd-opt{min-height:44px;padding:5px 8px;margin:0 -4px;border-radius:10px;font-size:15px;line-height:1.35}
+    .pro-cancel-dialog .pcd-opt:hover{background:#F3F7FC}
+    .pro-cancel-dialog .pcd-opt:has(input:checked){background:#E8F0FE;color:#0B1B30;font-weight:600}
+    /* the shared phone styles stretch every input to full width */
+    body .pro-cancel-dialog .pcd-opt input[type="radio"]{flex:0 0 20px;width:20px !important;height:20px;min-height:20px !important;margin:0;accent-color:#1E63F0}
+    .pro-cancel-dialog textarea{font-size:16px;color:#122334;background:#fff}
+    @media (max-width:480px){.pm .pm-card #proResume{padding:0 10px !important;letter-spacing:.04em !important;font-size:14.5px !important}}
+    .pcd-pause{margin:14px 0 0;padding:14px;border:1px solid #BFD3F5;border-radius:12px;background:#F3F7FE}
+    .pcd-pause strong{display:block;margin:0 0 4px;font:700 15px/1.3 Inter,sans-serif;color:#0B1B30}
+    body.tmr-light .pm .pro-cancel-dialog .pcd-pause p{margin:0 0 10px;font-size:13.5px}
+    body.tmr-light .pm .pro-cancel-dialog .pcd-pause p:last-child{margin:0}
+    #pcdPauseBtn{width:100%;min-height:46px;padding:0 16px;border:0;border-radius:10px;background:#1E63F0;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer}
+    #pcdPauseBtn[disabled]{opacity:.6;cursor:default}
+    .pro-cancel-dialog #pcdKeep{background:#fff;color:#0B1B30;border:1px solid #C9D5E4}
+    @media (max-width:520px){.pro-cancel-dialog form{padding:18px 16px}.pcd-actions button{flex:1 1 100%}}
 
     /* ---------- responsive ---------- */
     @media (max-width:1080px){
@@ -752,7 +772,7 @@ html body.pmx .pm .pm-plans{grid-template-columns:minmax(0,1fr)!important;max-wi
 body.pmx .pm .pm-head-grid > *{min-width:0}
 .cv-renew{font:500 13px/1.5 Inter,sans-serif;color:#ccdbec;margin-top:12px}
 .is-pro-member .cv-renew,.pro-member-hint .cv-renew,.cv-renew[hidden]{display:none}
-body.pmx .pm #proHeroCta{min-height:48px;white-space:normal;text-align:center}
+body.pmx .pm #proHeroCta{height:auto !important;min-height:48px !important;white-space:normal;text-align:center}
 body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 .pm .pmo-tease .wdp-ratio small{color:#a9bdd6!important}
 @media(max-width:740px){
@@ -874,17 +894,30 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
     <dialog class="pro-cancel-dialog" id="proCancelDialog" aria-labelledby="pcdTitle">
         <form id="proCancelForm" method="dialog" novalidate>
             <h2 id="pcdTitle">Before you cancel</h2>
-            <p>You keep access through your paid period. You can cancel without answering.</p>
+            <p id="pcdLead">Tell us why, then confirm. You keep access until your paid time ends.</p>
             <div id="pcdFeedback">
-                <label for="pcdReason">Why are you canceling? (optional)</label>
-                <select id="pcdReason" style="width:100%;min-height:44px;font-size:16px;color:#122334;background:white"><option value="">No answer</option><option value="too_expensive">Too expensive</option><option value="low_value">Not enough value for the price</option><option value="unused">Rarely use it</option><option value="one_time">Only needed it for one month</option><option value="renewal_control">Prefer to renew manually</option><option value="picks">Expected different picks or coverage</option><option value="accuracy">Concerns about record accuracy</option><option value="too_complex">Difficult to use</option><option value="missing_features">Missing features</option><option value="technical">Technical problems</option><option value="other">Other</option></select>
-                <div id="pcdOther" hidden><label for="pcdComment">Tell us more (optional)</label>
-                <textarea id="pcdComment" name="comment" maxlength="500"></textarea></div>
+                <fieldset id="pcdReasons">
+                    <legend>What is the main reason?</legend>
+                    <label class="pcd-opt"><input type="radio" name="reason" value="unused"><span>Didn't use it enough / forgot to come back</span></label>
+                    <label class="pcd-opt"><input type="radio" name="reason" value="more_sports"><span>Need more sports (e.g., College Basketball, College Football, UFC)</span></label>
+                    <label class="pcd-opt"><input type="radio" name="reason" value="one_time"><span>Only needed it for a specific game or weekend</span></label>
+                    <label class="pcd-opt"><input type="radio" name="reason" value="not_expected"><span>Simulators or tools weren't what I expected</span></label>
+                    <label class="pcd-opt"><input type="radio" name="reason" value="too_expensive"><span>Price feels too high for what I'm using</span></label>
+                    <label class="pcd-opt"><input type="radio" name="reason" value="technical"><span>Technical issue or bug</span></label>
+                    <label class="pcd-opt"><input type="radio" name="reason" value="other"><span>Other</span></label>
+                </fieldset>
+                <label class="pcd-label" for="pcdComment">What specifically would have made you stay? (optional)</label>
+                <textarea id="pcdComment" name="comment" maxlength="2000" placeholder="A sport, a feature, or something that went wrong"></textarea>
+            </div>
+            <div class="pcd-pause" id="pcdPause" hidden>
+                <strong>Not using it right now?</strong>
+                <p id="pcdPauseText"></p>
+                <button type="button" id="pcdPauseBtn">Pause for 30 Days Instead</button>
             </div>
             <p class="pcd-err" id="pcdErr" role="alert"></p>
             <div class="pcd-actions">
                 <button type="button" class="pcd-keep" id="pcdKeep">Keep my membership</button>
-                <button type="submit" id="pcdSubmit">Cancel subscription</button>
+                <button type="submit" id="pcdSubmit">Confirm Cancel</button>
             </div>
         </form>
     </dialog>
@@ -1292,7 +1325,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                         <details><summary>Is there a yearly option?</summary><p>Yes. You can pay $500 once a year, about $41.67 a month, using the yearly link under the upgrade button.</p></details>
                         <details><summary>Is there a free trial?</summary><p id="proTrialFaqAnswer">Any available trial and its billing date will be shown before you subscribe. If no trial is shown, the plan bills immediately.</p></details>
                         <details><summary>How is billing handled?</summary><p>Payments run through Stripe. You enter your card on Stripe's secure checkout, never on TrustMyRecord. Manage membership opens Stripe's billing page for your card and invoices.</p></details>
-                        <details><summary>Can I cancel? What happens next?</summary><p>Yes, any time, with Cancel subscription on this page. No contract and no fee. You keep access until the end of the period you already paid for, then your account returns to the free version of each tool. Your record and picks stay exactly as they are.</p></details>
+                        <details><summary>Can I cancel? What happens next?</summary><p>Yes, any time, with Cancel subscription on this page. No contract and no fee. Monthly members can also pause for 30 days instead, once every 90 days. You keep access until the end of the period you already paid for, then your account returns to the free version of each tool. Your record and picks stay exactly as they are.</p></details>
                         <details><summary>When can I subscribe?</summary><p id="proWhenAnswer">Now. Use the upgrade button above. Checkout is handled by Stripe.</p></details>
                     </div>
                 </div>
@@ -1380,7 +1413,19 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             try { sessionStorage.setItem('tmr_pro_entry', e); } catch (x) { }
             return e;
         })();
-        setTimeout(function () { if (!document.body.classList.contains('is-pro-member')) proPulse('view', PRO_ENTRY, 'pro'); }, 3000);
+        setTimeout(function () { if (!document.body.classList.contains('is-pro-member')) proPulse('view', PRO_ENTRY, 'pro'); viewed = true; countView(); }, 3000);
+        /* PRO_FUNNEL_PEOPLE_20261225: one pricing_view per person, sent once we know this is not a member. */
+        var viewed = false, viewer = '';      // viewer: '' until known, then 'buyer' or 'member'
+        function countView() {
+            if (!viewed || viewer !== 'buyer' || confirming) return;
+            viewer = 'counted';
+            try {
+                var sid = sessionStorage.getItem('tmr_pro_sid');
+                if (!sid) { sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 14) + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('tmr_pro_sid', sid); }
+                var o = { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'pricing_view', session: sid, entry: PRO_ENTRY, traffic: navigator.webdriver ? 'qa' : undefined }) };
+                (S && S.hasTokens && S.hasTokens() ? S.authFetch(API + '/activation/pro-event', o) : fetch(API + '/activation/pro-event', o)).catch(function () { });
+            } catch (e) { }
+        }
         function saveIntent(kind) { try { localStorage.setItem(INTENT_KEY, JSON.stringify({ plan: kind, at: Date.now() })); } catch (e) { } }
         function takeIntent() {
             try {
@@ -1547,6 +1592,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 else if (busy) setButton(btn, false, busyKind === kind ? 'Opening checkout' : (trialLabel || LABEL[kind]));
                 else if (mode === 'buy' || mode === 'signin') setButton(btn, true, trialLabel || LABEL[kind]);
                 else if (mode === 'subscribed') setButton(btn, false, 'Included in your membership');
+                else if (mode === 'paused') setButton(btn, false, 'Your TMR Pro is paused');
                 else setButton(btn, false, 'Coming soon');
                 btn.hidden = mode === 'subscribed' && kind === 'annual';
             });
@@ -1569,6 +1615,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             var open = mode === 'buy' || mode === 'signin' || mode === 'subscribed';
             if (renewNote) renewNote.hidden = !open || mode === 'signin';
             if (whenAnswer && open) whenAnswer.textContent = 'Now. Use the upgrade button above. Checkout is handled by Stripe, and you can cancel any time from Cancel subscription on this page.';
+            if (whenAnswer && mode === 'paused') whenAnswer.textContent = 'Your TMR Pro is paused. Resume it any time from the membership card at the top of this page.';
             if (whenAnswer && mode === 'closed') whenAnswer.textContent = 'Checkout is not open right now. Check back soon.';
             var trialFaq = document.getElementById('proTrialFaqAnswer');
             if (trialFaq) {
@@ -1588,17 +1635,21 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         }
 
         /* PREMIUM_DASHBOARD_20261102: membership facts from /premium/me, the server's own subscription record. */
-        function paintFacts(sub, tname, when) {
+        function paintFacts(sub, tname, when, hold) {
             var box = document.getElementById('pdxFacts'); if (!box) return;
             var plan = sub.source && sub.source !== 'stripe' ? 'Complimentary' : sub.billing_period === 'yearly' ? 'Billed yearly' : sub.billing_period === 'monthly' ? 'Billed monthly' : '';
             var st, tone;
             if (sub.cancel_at_period_end) { st = 'Cancelled'; tone = 'warn'; }
+            else if (hold) { st = 'Paused'; tone = 'warn'; }
             else if (sub.status === 'past_due') { st = 'Payment failed'; tone = 'bad'; }
             else if (sub.status === 'trialing') { st = 'Free trial'; tone = 'good'; }
             else { st = 'Active'; tone = 'good'; }
             var dateLabel = sub.cancel_at_period_end || (sub.source && sub.source !== 'stripe') ? 'Access until' : sub.status === 'trialing' ? 'Trial ends' : 'Renews';
             var rows = [['Plan', tname + (plan ? '<small>' + plan + '</small>' : '')], ['Status', '<span class="pm-st pm-st-' + tone + '">' + st + '</span>']];
-            if (when) rows.push([dateLabel, when]);
+            if (hold && !sub.cancel_at_period_end) {
+                if (hold.from) rows.push([hold.started ? 'Paused since' : 'Pro until', hold.from]);
+                if (hold.next) rows.push(['Next charge', hold.next]);
+            } else if (when) rows.push([dateLabel, when]);
             box.innerHTML = rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
             box.hidden = false;
         }
@@ -1650,8 +1701,15 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             if (id === 'dashboard' || (id && (!el || !el.getClientRects().length))) window.scrollTo(0, 0);
         });
 
+        /* PRO_PAUSE_20261225: the pause as the server describes it, in words the page can print. */
+        var account = null, startNow = false;
+        function money(sub) { return '$' + (sub && sub.amount > 0 ? sub.amount / 100 : PRICE.monthly).toFixed(2); }
         function drawAccount(me) {
-            var sub = me && me.subscription;
+            var sub = me && me.subscription, pz = me && me.pause;
+            account = me; startNow = false;
+            var hold = pz && pz.paused ? { from: fmtDate(pz.paused_from), next: fmtDate(pz.next_charge_at), started: !!pz.resume_charges_today } : null;
+            viewer = sub || hold ? 'member' : viewer || 'buyer';
+            countView();
             if (sub) {
                 mode = 'subscribed';
                 reportOffer(mode);
@@ -1665,17 +1723,18 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     line = 'Complimentary ' + tname + ' membership. See your available tools below.';
                 } else if (sub.cancel_at_period_end) {
                     line = plan + ' cancelled. You keep ' + tname + ' until ' + (when || 'the end of the paid period') + ' and will not be charged again.';
+                } else if (hold) {
+                    line = 'Your next renewal is skipped. You keep ' + tname + (hold.from ? ' until ' + hold.from : ' until your paid time ends') + ', then it is off' + (hold.next ? ' until ' + hold.next + ', when it comes back at ' + money(sub) : ' for one billing month') + '. Resume now and nothing changes: no charge today.';
                 } else if (sub.status === 'past_due') {
                     line = 'Your last payment did not go through. Update your card with Manage membership to keep access.';
                 } else {
                     line = sub.tier === 'ultimate' ? 'Everything in TMR Ultimate, including all of TMR Pro, is unlocked.' : 'Everything in TMR Pro is unlocked on your account.';
                 }
                 paintStatus(tname, line, true, !!me.can_manage_billing);
-                document.getElementById('pcdFeedback').hidden = !!sub.feedback_recorded;
                 if (cancelEl) cancelEl.hidden = !(me.can_manage_billing && sub.source === 'stripe' && !sub.cancel_at_period_end);
-                if (resumeEl) resumeEl.hidden = !(me.can_manage_billing && sub.source === 'stripe' && sub.cancel_at_period_end);
+                if (resumeEl) resumeEl.hidden = !(me.can_manage_billing && sub.source === 'stripe' && (sub.cancel_at_period_end || hold));
                 if (resumeEl) resumeEl.textContent = 'Resume ' + tname;
-                paintFacts(sub, tname, when);
+                paintFacts(sub, tname, when, hold);
                 paintButtons();
                 takeIntent();
                 /* PRO_DASHBOARD_20260929: members get the member layout (starting points, tool actions). */
@@ -1697,6 +1756,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             try { localStorage.removeItem('tmr_pro_member_hint'); } catch (e) { }
             document.documentElement.classList.remove('pro-member-hint');
             setTier('free');
+            if (hold) { drawPaused(me, pz, hold); return; }
+            document.getElementById('pdxFacts').hidden = true;
             mode = me && me.checkout_open ? 'buy' : 'closed';
             reportOffer(mode);
             trialDays = (me && me.trial && me.trial.days) || 0;
@@ -1707,6 +1768,27 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             paintButtons();
             var intent = mode === 'buy' ? takeIntent() : null;
             if (intent && !purchase && !confirming) { ga('pro_intent_resumed', { plan: intent }); startCheckout(intent, 'resume'); }
+        }
+
+        /* Inside the skipped month: Pro is off, the subscription is still there. No new checkout is offered. */
+        function drawPaused(me, pz, hold) {
+            mode = 'paused';
+            memberName = 'TMR Pro';
+            startNow = !pz.ending;
+            reportOffer(mode);
+            hideRecovery();
+            takeIntent();
+            paintStatus('TMR Pro', pz.ending
+                ? 'Your TMR Pro membership is cancelled and you will not be charged again. You are on the free plan.'
+                : 'TMR Pro is paused' + (hold.next ? ' and comes back on ' + hold.next + ' at $49.99' : '') + '. To use it before then, resume now: that charges $49.99 today and starts a new paid month.',
+                false, !!me.can_manage_billing);
+            paintFacts({ source: 'stripe', billing_period: 'monthly', cancel_at_period_end: !!pz.ending }, 'TMR Pro', '', hold);
+            if (cancelEl) cancelEl.hidden = !!pz.ending;
+            if (resumeEl) { resumeEl.hidden = false; resumeEl.textContent = pz.ending ? 'Undo cancellation' : 'Resume TMR Pro for $49.99'; }
+            if (heroCta) heroCta.hidden = true;
+            if (heroPrice) heroPrice.hidden = true;
+            document.getElementById('pmoTease').hidden = true;
+            paintButtons();
         }
 
         /* SIM_RECAP_20261103: the member's own simulations next to the final scores. The recap
@@ -1926,66 +2008,150 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             var pcdSubmit = document.getElementById('pcdSubmit');
             var pcdComment = document.getElementById('pcdComment');
             var pcdErr = document.getElementById('pcdErr');
-            var reasonField = document.getElementById('pcdReason');
-            var pcdCheck = function () { pcdSubmit.disabled = false; };
-            reasonField.onchange = function () { document.getElementById('pcdOther').hidden = reasonField.value !== 'other'; };
+            var pcdPause = document.getElementById('pcdPause');
+            var pcdPauseText = document.getElementById('pcdPauseText');
+            var pcdPauseBtn = document.getElementById('pcdPauseBtn');
+            var radios = cancelForm.querySelectorAll('input[name="reason"]');
+            var pickedReason = function () { var r = cancelForm.querySelector('input[name="reason"]:checked'); return r ? r.value : ''; };
+            var working = false;
+            var setWorking = function (which) {
+                working = !!which;
+                pcdSubmit.disabled = working;
+                pcdPauseBtn.disabled = working;
+                pcdSubmit.textContent = which === 'cancel' ? 'Canceling' : 'Confirm Cancel';
+                pcdPauseBtn.textContent = which === 'pause' ? 'Pausing' : 'Pause for 30 Days Instead';
+            };
+            var fail = function (msg) {
+                setWorking('');
+                pcdErr.textContent = msg;
+                pcdErr.scrollIntoView({ block: 'nearest' });
+            };
+            var send = function (path, body) {
+                return withDeadline(S.authFetch(API + path, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                }).then(function (r) {
+                    return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; });
+                }), 30000);
+            };
+            /* The pause offer: the server says whether it is available and gives the exact dates. */
+            var paintPause = function () {
+                var pz = account && account.pause, o = pz && pz.available ? pz.offer : null;
+                pcdPauseBtn.hidden = !o;
+                pcdPause.hidden = !(o || (pz && !pz.paused && pz.next_available_at));
+                if (o) {
+                    pcdPauseText.textContent = 'Keep Pro until ' + fmtDate(o.paused_from) + '. We skip that one payment and Pro is off until ' + fmtDate(o.next_charge_at)
+                        + ', when it comes back at ' + money(account.subscription) + '. Resume or cancel any time.';
+                } else if (!pcdPause.hidden) {
+                    pcdPauseText.textContent = 'You can pause once every 90 days. Your next pause is available on ' + fmtDate(pz.next_available_at) + '.';
+                }
+            };
             document.getElementById('pcdKeep').addEventListener('click', function () { cancelDialog.close(); ga('pro_cancel_kept', {}); });
             cancelEl.addEventListener('click', function () {
                 pcdErr.textContent = '';
-                cancelForm.reset(); reasonField.onchange();
+                cancelForm.reset();
+                setWorking('');
+                document.getElementById('pcdLead').textContent = mode === 'paused'
+                    ? 'Tell us why, then confirm. Your membership ends and you will not be charged again.'
+                    : 'Tell us why, then confirm. You keep access until your paid time ends.';
+                paintPause();
                 ga('pro_cancel_open', {});
                 if (cancelDialog.showModal) cancelDialog.showModal(); else cancelDialog.setAttribute('open', '');
+                cancelDialog.scrollTop = 0;
             });
-            cancelForm.addEventListener('submit', function (ev) {
-                ev.preventDefault();
-                if (pcdSubmit.disabled) return;
-                var reason = document.getElementById('pcdFeedback').hidden ? '' : reasonField.value;
-                pcdSubmit.disabled = true;
+            pcdPauseBtn.addEventListener('click', function () {
+                if (working) return;
+                setWorking('pause');
                 pcdErr.textContent = '';
-                S.authFetch(API + '/premium/cancel', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ reason: reason, comment: reason === 'other' ? pcdComment.value.trim() : '' })
-                }).then(function (r) {
-                    return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; });
-                }).then(function (x) {
+                ga('pro_pause_click', {});
+                send('/premium/pause', { reason: pickedReason(), comment: pcdComment.value.trim() }).then(function (x) {
                     if (x.r.ok && x.b.ok) {
-                        ga('pro_cancel_done', {});
+                        ga('pro_pause_done', {});
                         cancelDialog.close();
-                        var until = x.b.access_until ? fmtDate(x.b.access_until) : '';
-                        banner('Your subscription is cancelled. You keep ' + memberName + ' until ' + (until || 'the end of the paid period') + ', and you will not be charged again.', 'good');
+                        setWorking('');
+                        banner('TMR Pro is paused. You keep it until ' + fmtDate(x.b.paused_from) + ', and your next charge is ' + fmtDate(x.b.next_charge_at) + '.', 'good');
                         loadMe().then(drawAccount).catch(function () { });
                         return;
                     }
-                    pcdErr.textContent = x.b.error || 'The cancellation did not go through. Please try again in a minute.';
-                    pcdCheck();
+                    fail(x.b.error || 'TMR Pro could not be paused right now. Nothing changed. You can still cancel below.');
                 }).catch(function () {
-                    pcdErr.textContent = 'The cancellation did not go through. Please try again in a minute.';
-                    pcdCheck();
+                    fail('We could not confirm the pause. Refresh the page to see your status, or cancel below.');
+                });
+            });
+            document.getElementById('pcdReasons').addEventListener('change', function () { pcdErr.textContent = ''; });
+            cancelForm.addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                if (working) return;
+                var reason = pickedReason();
+                if (!reason) {
+                    pcdErr.textContent = 'Pick the main reason first, then confirm.';
+                    radios[0].focus();
+                    document.getElementById('pcdReasons').scrollIntoView({ block: 'center' });
+                    return;
+                }
+                setWorking('cancel');
+                pcdErr.textContent = '';
+                send('/premium/cancel', { reason: reason, comment: pcdComment.value.trim() }).then(function (x) {
+                    if (x.r.ok && x.b.ok) {
+                        ga('pro_cancel_done', { reason: reason });
+                        cancelDialog.close();
+                        setWorking('');
+                        var until = x.b.access_until ? fmtDate(x.b.access_until) : '';
+                        banner('Your subscription is cancelled' + (until ? '. You keep ' + memberName + ' until ' + until + ', and you' : ' and you') + ' will not be charged again.', 'good');
+                        loadMe().then(drawAccount).catch(function () { });
+                        return;
+                    }
+                    fail(x.b.error || 'The cancellation did not go through. Please try again in a minute.');
+                }).catch(function () {
+                    fail('We could not confirm the cancellation. Please try again in a minute.');
                 });
             });
         }
 
         if (resumeEl) {
             resumeEl.addEventListener('click', function () {
+                var paying = startNow;
                 resumeEl.disabled = true;
                 ga('pro_resume_click', {});
-                S.authFetch(API + '/premium/resume', { method: 'POST' }).then(function (r) {
+                S.authFetch(API + '/premium/resume', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(paying ? { start_now: true } : {})
+                }).then(function (r) {
                     return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; });
                 }).then(function (x) {
                     resumeEl.disabled = false;
                     if (x.r.ok && x.b.ok) {
                         ga('pro_resume_done', {});
-                        banner('Welcome back. ' + memberName + ' will renew as normal.', 'good');
-                        loadMe().then(drawAccount).catch(function () { });
+                        if (x.b.charged) { resumeEl.disabled = true; banner('Payment received. Turning TMR Pro back on.', 'good'); waitForPro(8); return; }
+                        loadMe().then(function (me) {
+                            drawAccount(me);
+                            banner(me.pause && me.pause.paused
+                                ? 'Your cancellation is undone. TMR Pro is still paused.'
+                                : 'Welcome back. ' + memberName + ' will renew as normal.', 'good');
+                        }).catch(function () { banner('Your membership is resumed. Refresh the page to see it.', 'good'); });
                         return;
                     }
+                    /* The paid time ran out while this page was open: redraw so the button states the charge. */
+                    if (x.b.code === 'payment_needed') loadMe().then(drawAccount).catch(function () { });
                     banner(x.b.error || 'Your membership could not be resumed right now. Please try again in a minute.', 'warn');
                 }).catch(function () {
                     resumeEl.disabled = false;
-                    banner('Your membership could not be resumed right now. Please try again in a minute.', 'warn');
+                    banner('We could not confirm that. Refresh the page to see your status before trying again.', 'warn');
                 });
             });
+        }
+        /* The charge is done; Stripe tells our server a moment later. */
+        function waitForPro(tries) {
+            loadMe().then(function (me) {
+                if (me.subscription) { resumeEl.disabled = false; drawAccount(me); banner('Welcome back. TMR Pro is on again.', 'good'); return; }
+                again();
+            }).catch(again);
+            function again() {
+                if (tries > 0) { setTimeout(function () { waitForPro(tries - 1); }, 2000); return; }
+                banner('Your payment went through and TMR Pro is still switching on. Refresh this page in a few minutes. Please do not pay again.', 'warn');
+            }
         }
 
         /* Coming back from Stripe. The webhook, not this redirect, grants access, so after a
@@ -2066,6 +2232,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 
         function visitor() {
             setTier('visitor');
+            viewer = 'buyer'; countView();
             document.documentElement.classList.remove('pro-member-hint');
             var cardK = document.querySelector('.pm-card-k'); if (cardK) cardK.textContent = 'TMR Pro';
             paintStatus('Not signed in', 'The full research desk for every game. Your public record stays free either way.', false, false);

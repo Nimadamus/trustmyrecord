@@ -48,7 +48,7 @@
         try { proCount(name, p); } catch (e) { }
     }
     /* PRO_FUNNEL_20261103: anonymous counters of Pro prompts by entry point (no id, no IP). */
-    function proPulse(step, entry, plan) { try { var b = JSON.stringify({ milestone: 'pro_prompt_' + step, simulator: 'unknown', detail: entry, arm: plan || 'pro' }); fetch('https://api.trustmyrecord.com/api/activation/pulse', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: b }).catch(function () { }); } catch (e) { } }
+    function proPulse(step, entry, plan) { try { var b = JSON.stringify({ milestone: step === 'checkout_started' ? step : 'pro_prompt_' + step, simulator: 'unknown', detail: entry, arm: plan || 'pro' }); fetch('https://api.trustmyrecord.com/api/activation/pulse', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: b }).catch(function () { }); } catch (e) { } }
     function proEntry(c) {
         c = String(c || '');
         if (/^atw/.test(c)) return /\/around-the-web\/th-\d+/.test(location.pathname) ? 'handicapper_profile' : 'atw_directory';
@@ -65,7 +65,7 @@
     var pulsed = {};
     function proCount(name, p) {
         var step = (name === 'tmr_pro_impression' || name === 'watchdog_paywall_view') ? 'view'
-            : ((name === 'tmr_pro_cta_click' || name === 'watchdog_preview_click') ? 'click' : null);
+            : ((name === 'tmr_pro_cta_click' || name === 'watchdog_unlock_click') ? 'click' : null);
         if (!step) return;
         var e = name.indexOf('watchdog_') === 0 ? 'watchdog_preview' : proEntry(p && p.component);
         if (p && p.placement === 'meter') return; // The meter owns its server pulse.
@@ -75,6 +75,17 @@
     }
     var seen = {};
     function once(name, params) { if (seen[name + (params && params.component || '')]) return; seen[name + (params && params.component || '')] = 1; track(name, params); }
+
+    /* PRO_FUNNEL_PEOPLE_20261225: one row per person per step (user id when signed in, a random tab id when
+       not), so opening the preview and pressing Unlock are counted apart. The server leaves out Pro members. */
+    function proEvent(event, entry) {
+        try {
+            var sid = sessionStorage.getItem('tmr_pro_sid');
+            if (!sid) { sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 14) + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('tmr_pro_sid', sid); }
+            var o = { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: event, session: sid, entry: entry, traffic: navigator.webdriver ? 'qa' : undefined }) };
+            (signedIn() ? S().authFetch(api() + '/activation/pro-event', o) : fetch(api() + '/activation/pro-event', o)).catch(function () { });
+        } catch (e) { }
+    }
 
     /* ------------------------------------------------------------ data */
     function S() { return window.TMRSession || null; }
@@ -238,7 +249,7 @@
             '.tpf-card{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#0b1a2e;color:#dce8f5;border:1px solid rgba(140,196,255,.25);border-radius:16px;padding:22px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);font:15px/1.5 Inter,system-ui,sans-serif}',
             '.tpf-card h3{margin:0 0 6px;font:800 21px/1.2 Barlow,Inter,sans-serif;color:#fff}',
             '.tpf-k{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#F5C542}',
-            '.tpf-x{float:right;background:none;border:0;color:#9fb5cc;font-size:24px;cursor:pointer;line-height:1}',
+            '.tpf-x{float:right;background:none;border:0;color:#9fb5cc;font-size:24px;cursor:pointer;line-height:1;width:44px;height:44px;margin:-10px -12px 0 6px;padding:0}',
             '.tpf-muted{color:#9fb5cc;font-size:13px}',
             '.tpf-cap{display:block;margin:8px 0 10px;padding:10px 14px;border-radius:12px;border:1px solid rgba(140,196,255,.25);background:rgba(140,196,255,.06);color:inherit;font:500 13.5px/1.5 Inter,system-ui,sans-serif;box-sizing:border-box;max-width:100%;position:relative}',
             '.tpf-cap b{display:block;margin-bottom:6px}.tpf-cap-row{display:flex;gap:8px;flex-wrap:wrap}',
@@ -256,6 +267,8 @@
             '.tpf-stats small{display:block;color:#9fb5cc;font-size:11px;text-transform:uppercase;letter-spacing:.05em}',
             '.tpf-stats b{color:#fff;font-size:15px}',
             '.tpf-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:11px;font-weight:800;text-decoration:none;cursor:pointer;border:0;font-size:15px}',
+            '.tpf-btn[disabled]{opacity:.7;cursor:default}',
+            '.tpf-err{margin:10px 0 0;color:#ffb4b4;font-size:14px}.tpf-err[hidden]{display:none}',
             '.tpf-btn.gold{background:#F5C542!important;color:#111!important}',
             '.tpf-btn.ghost{background:transparent!important;color:#8cc4ff!important;border:1px solid rgba(140,196,255,.35)!important}',
             '.tpf-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}',
@@ -346,11 +359,70 @@
         return h ? '<div class="tpf-box">' + h + '</div>' : '';
     }
 
+    /* WATCHDOG_UNLOCK_20261225: a signed in free member goes straight to Stripe, like the "Free run used" box
+       in sim-auth-gate.js. A visitor signs up first, then Stripe opens by itself on /premium/. */
+    function wireUnlock(ov, comp) {
+        var btn = ov.querySelector('#tpfUnlock'), err = ov.querySelector('#tpfUnlockErr'), label = btn.textContent, opening = false;
+        var open = function () { return document.body.contains(ov); };
+        /* The server only sends a buyer back to these pages; anywhere else lands on the Pro picks page. */
+        var here = /^\/(around-the-web|web-watchdog|pro\/picks|pro\/board)(\/|$)/.test(location.pathname) ? location.pathname : '';
+        function ready() { opening = false; btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = label; }
+        function saveIntent() {
+            try {
+                var intent = { plan: 'monthly', at: Date.now() };
+                if (here) intent.return_to = here;
+                localStorage.setItem('tmr_pro_intent', JSON.stringify(intent));
+            } catch (e) { }
+        }
+        window.addEventListener('pageshow', function (ev) { if (ev.persisted && opening) ready(); });
+        btn.addEventListener('click', function () {
+            if (opening) return;
+            opening = true;
+            err.hidden = true;
+            btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
+            setSrc(comp);
+            track('watchdog_unlock_click', { component: comp, signed_in: signedIn() ? 'yes' : 'no' });
+            proEvent('watchdog_unlock_click', 'watchdog_preview');
+            try {
+                if (here) sessionStorage.setItem('tmr_pro_return_to', here); else sessionStorage.removeItem('tmr_pro_return_to');
+            } catch (e) { }
+            if (!signedIn()) {
+                saveIntent();
+                btn.textContent = 'Opening sign up';
+                window.location.href = '/register/?return=' + encodeURIComponent('/premium/?src=watchdog_preview') + '&plan=monthly';
+                return;
+            }
+            btn.textContent = 'Opening secure checkout';
+            var timer, late = new Promise(function (_, no) { timer = setTimeout(function () { no(new Error('timeout')); }, 30000); });
+            Promise.race([authPost('/premium/upgrade', { tier: 'pro', billing_period: 'monthly', entry: 'watchdog_preview', return_to: here || undefined }), late]).then(function (d) {
+                clearTimeout(timer);
+                if (!open()) return;           // closed while it was opening: stay on the page
+                if (d.url) {
+                    try { sessionStorage.setItem('tmr_pro_plan', 'monthly'); } catch (e) { }
+                    proPulse('checkout_started', 'watchdog_preview', 'pro');
+                    window.location.href = d.url;
+                    return;
+                }
+                if (d.__status === 401) {
+                    saveIntent();
+                    window.location.href = '/login/?next=' + encodeURIComponent('/premium/?src=watchdog_preview');
+                    return;
+                }
+                fail((d.__status === 409 || d.__status === 503) && d.error);
+            }).catch(function () { clearTimeout(timer); if (open()) fail(''); });
+        });
+        function fail(msg) {
+            ready();
+            err.textContent = msg || 'Checkout could not open. Nothing was charged. Please try again.';
+            err.hidden = false;
+        }
+    }
+
     /* opts: {game: {home, away, league, start, handicappers, picks}} or {key, name, pending} ; component */
     function preview(opts) {
         var comp = opts.component || 'unknown';
         setSrc(comp);
-        track('watchdog_preview_click', { component: comp });
         var g = opts.game, what = g ? esc(g.away) + ' at ' + esc(g.home) : esc(opts.name || 'this handicapper');
         var count = g ? g.handicappers : (opts.pending || 1);
         var head = '<div class="tpf-k">Handicapper Watchdog &middot; live</div><h3>' + what + '</h3>'
@@ -380,13 +452,16 @@
                 });
             }
             track('watchdog_paywall_view', { component: comp, signed_in: st.signedIn ? 'yes' : 'no' });
+            track('watchdog_preview_open', { component: comp, signed_in: st.signedIn ? 'yes' : 'no' });
+            proEvent('watchdog_preview_open', 'watchdog_preview');
             /* PAYWALL_20261024 (Nima): the free daily reveal is closed. Anyone without TMR Pro sees the
                counts above, locked rows and the Pro offer; the API returns no pick to them. */
             body.innerHTML = lockedRows(count)
                 + '<p><b>Unlock ' + (g ? 'every pick on this game' : 'every pick from ' + esc(opts.name || 'this handicapper')) + ' with TMR Pro.</b> See the handicapper, the exact pick and price, their graded record, units, ROI and streak, and where the tracked handicappers line up.</p>'
-                + '<div class="tpf-row">' + proCta(comp, 'Unlock with TMR Pro, $49.99/month') + '</div>'
+                + '<div class="tpf-row">' + '<button type="button" class="tpf-btn gold" id="tpfUnlock">Unlock with TMR Pro, $49.99/month</button></div>'
+                + '<p class="tpf-err" id="tpfUnlockErr" role="alert" hidden></p>'
                 + '<p class="tpf-muted" style="margin-top:10px">TMR Pro: every pending pick from every tracked handicapper, full histories and records. $49.99/month or $500/year, cancel anytime.</p>';
-            wireCtas(body);
+            wireUnlock(ov, comp);
         }).catch(function () { body.innerHTML = '<p>The Watchdog could not answer right now. Try again in a minute.</p>'; });
     }
 
