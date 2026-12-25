@@ -21,7 +21,10 @@ function mark(team,cls=''){
  return `<span class="tlogo${src?' has':''}${cls?' '+cls:''}" aria-hidden="true"><i class="alt">${letters?safe(letters):icon('shield')}</i>${src?`<img loading="lazy" decoding="async" width="24" height="24" alt="" src="${safe(src)}">`:''}</span>`;
 }
 addEventListener('error',e=>{const img=e.target;if(img?.matches?.('.tlogo img')){img.parentNode.classList.remove('has');img.remove()}},true);
-const teamBtn=(name,cls='team',tail='')=>`<button type="button" data-a="team" data-v="${safe(name)}" class="${cls}">${mark(name)}<span class="tname">${safe(name)}</span>${tail}</button>`;
+// Two clubs changed their name after the team list was made. Only the words shown change, never the saved value.
+const RENAMED={'Utah Hockey Club':'Utah Mammoth','Oakland Athletics':'Athletics'};
+const shown=name=>Object.hasOwn(RENAMED,name)?RENAMED[name]:name;
+const teamBtn=(name,cls='team',tail='')=>`<button type="button" data-a="team" data-v="${safe(name)}" class="${cls}">${mark(name)}<span class="tname">${safe(shown(name))}</span>${tail}</button>`;
 const sportPill=league=>league?`<span class="sport ${/^(nfl|nba|nhl|mlb|ncaaf|ncaab)$/i.test(league)?String(league).toLowerCase():'other'}">${safe(league)}</span>`:'';
 const profile=u=>'/profile/?user='+encodeURIComponent(u);
 const apiCall=(path,method='GET',body)=>window.api.request(path,{method,...(body?{body}:{})});
@@ -49,7 +52,7 @@ function resetSearch(){
  query='';team='';$('#search input').value='';
  clearTimeout(timer);$('#toast').replaceChildren();
 }
-const cleanViewer=()=>{resetSearch();viewer=null;visiting=false;document.body.classList.remove('visiting');topDays=[];proTeaser=null;myScore=null;pickem=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#pickem','#stream','#dock'])$(n).replaceChildren()};
+const cleanViewer=()=>{resetSearch();viewer=null;visiting=false;document.body.classList.remove('visiting');topDays=[];proTeaser=null;myScore=null;pickem=null;welcome=undefined;catalog=null;league='NFL';groupsIn=false;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#welcome','#pickem','#stream','#dock'])$(n).replaceChildren()};
 const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 // SIM_ZOO_BRIDGE_20261224: a simulator result waiting to be talked about. It is plain text that
@@ -72,11 +75,113 @@ function guest(message='Sign in with your existing TMR account to join the conve
 function avatar(username){
  return `<img class="av" alt="" src="${safe(window.api.baseUrl)}/users/${encodeURIComponent(username)}/avatar?s=96">`;
 }
+// ROOT_ZOO_WELCOME_20261224: "Personalize Your Root Zoo" for a member with no team or nobody followed yet, and
+// "Who to follow" in an empty Following tab. Nothing is drawn until the answers are in, so nothing flashes.
+const LEAGUES=['NFL','NBA','NHL','MLB'];
+let welcome,catalog=null,league='NFL',groupsIn=false;
+const favorites=()=>Array.isArray(viewer?.favorite_teams)?viewer.favorite_teams.filter(t=>typeof t==='string'&&t.length<=80):[];
+const myTeams=()=>[...new Set([...favorites(),...clubs.filter(t=>t.joined).map(t=>t.team)])];
+const welcomeKey=()=>'tmr_zoo_welcome_'+Number(viewer.id);
+const welcomeOver=()=>{try{return localStorage.getItem(welcomeKey())==='done'}catch{return viewer.welcomeOver===true}};
+function welcomeDone(){viewer.welcomeOver=true;try{localStorage.setItem(welcomeKey(),'done')}catch{}}
+const allSet=()=>Boolean(myTeams().length&&welcome?.following>0);
+const welcomeHere=()=>Boolean(viewer)&&!visiting&&pickemHere()&&groupsIn&&!viewer.welcomeOver&&!welcomeOver();
+const teamList=()=>(catalog||[]).filter(s=>LEAGUES.includes(s.label)).flatMap(s=>s.teams.map(t=>({name:String(t.name),league:s.label})));
+function teamTiles(){
+ const find=($('#teamFind')?.value||'').trim().toLowerCase(),mine=new Set(clubs.filter(t=>t.joined).map(t=>t.team)),fav=new Set(favorites());
+ return teamList().filter(t=>find?(t.name+' '+shown(t.name)).toLowerCase().includes(find):t.league===league).map(t=>{
+  const on=mine.has(t.name)||fav.has(t.name),name=shown(t.name);
+  return `<button type="button" data-a="teamPick" data-v="${safe(t.name)}" class="${on?'on':''}" aria-pressed="${on}" aria-label="${safe(name)}" title="${safe(name)}"${fav.has(t.name)?' disabled':''}>${mark(t.name)}<span>${safe(shortTeam(name))}</span>${icon('check')}</button>`;
+ }).join('')||'<p class="muted" role="status">No team found</p>';
+}
+function drawTeams(top){
+ const strip=$('#teamStrip');if(!strip)return;
+ strip.innerHTML=teamTiles();if(top)strip.scrollLeft=0;
+ const typed=Boolean($('#teamFind').value.trim());
+ for(const b of document.querySelectorAll('#welcome [data-a=league]')){const on=!typed&&b.dataset.v===league;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+ icons();
+}
+function suggestRow(m){
+ const r=m.record,on=m.is_following===true;
+ return `<li><a href="${profile(m.username)}">${avatar(m.username)}<span class="who2"><b>${safe(m.display_name||m.username)}</b>${r&&r.won+r.lost>1?verified(r):`<small>${safe(m.reason)}</small>`}</span>${m.favorite_team&&m.favorite_team_known===true?`<span class="flair static" title="${safe(shown(m.favorite_team))}">${mark(m.favorite_team)}<span class="tname">${safe(shown(m.favorite_team))}</span></span>`:''}</a><button type="button" data-a="suggest" data-v="${Number(m.user_id)}" class="follow${on?' joined':''}" aria-pressed="${on}" aria-label="Follow ${safe(m.display_name||m.username)}">${on?'Following':'Follow'}</button></li>`;
+}
+const suggestList=n=>`<ul class="picks2">${welcome.members.slice(0,n).map(suggestRow).join('')}</ul><p class="muted fine">Following someone also turns on their pick alerts.</p>`;
+function welcomeCard(){
+ return `<section class="card onb" aria-labelledby="onbTitle"><div class="onbhead"><h2 id="onbTitle">Personalize Your Root Zoo</h2>${btn('welcomeSkip',allSet()?'Done':'Skip for now','','','skip')}</div>
+ <h3>Pick your teams</h3><div class="onbtools"><div class="pills" role="group" aria-label="League">${LEAGUES.map(l=>`<button type="button" data-a="league" data-v="${l}" class="${l===league?'on':''}" aria-pressed="${l===league}">${l}</button>`).join('')}</div><input id="teamFind" type="search" autocomplete="off" maxlength="40" placeholder="Find a team" aria-label="Find a team"></div>
+ <div id="teamStrip" role="group" aria-label="Teams"></div>
+ ${welcome.members.length?`<h3>Follow active members</h3>${suggestList(4)}`:''}</section>`;
+}
+function showWelcome(){
+ const host=$('#welcome');if(!host)return;
+ const on=welcomeHere()&&Boolean(welcome&&catalog)&&welcome.following!==null&&!allSet()&&Boolean(!myTeams().length||welcome.members.length);
+ if(!on)return host.replaceChildren();
+ // Already up: leave it alone, so a refresh of the feed never moves the member's place in it.
+ if(host.childElementCount)return;
+ host.innerHTML=welcomeCard();drawTeams(true);
+}
+async function loadWelcome(){
+ if(!welcomeHere())return;
+ const who=viewer;
+ try{
+  if(!welcome){const d=await apiCall('/root-zoo/suggested-members');if(who!==viewer)return;welcome=d}
+  if(welcome.following===null)return;
+  if(allSet())return welcomeDone();
+  if(!catalog){const d=await apiCall('/teams/catalog');if(who!==viewer)return;catalog=d.sports}
+  showWelcome();
+ }catch{}
+}
+async function whoToFollow(ticket){
+ const who=viewer;
+ try{
+  const d=await apiCall('/root-zoo/suggested-members');
+  if(ticket!==generation||who!==viewer||!d.members.length)return;
+  welcome=d;
+  stream.innerHTML=`<section class="card onb" aria-labelledby="whoTitle"><div class="onbhead"><h2 id="whoTitle">Who to follow</h2></div><p class="muted">Follow a few active members. Their posts and public picks show up here.</p>${suggestList(5)}<div class="onbend">${btn('view','Show my feed','users','following','gold')}${btn('home','Explore All','house','','sub')}</div></section>`;
+  onbTally();icons();
+ }catch{}
+}
+// Keeps the buttons around the lists honest after each tap.
+function onbTally(){
+ const skip=$('#welcome .skip'),feed=stream.querySelector('.onbend [data-a=view]');
+ if(allSet())welcomeDone();
+ if(skip)skip.textContent=allSet()?'Done':'Skip for now';
+ if(feed)feed.hidden=!welcome.members.some(m=>m.is_following);
+}
+// One place for every follow change, so posts and suggestions always agree.
+function followed(user,active,person=true){
+ for(const post of items.filter(x=>Number(x.user_id)===Number(user))){
+  post.is_following=active;
+  const control=$('#post-'+post.id+' [data-a=follow]');
+  if(control)control.outerHTML=followButton(post);
+ }
+ if(!welcome||welcome.following===null)return;
+ if(person)welcome.following=Math.max(0,welcome.following+(active?1:-1));
+ const m=welcome.members.find(x=>Number(x.user_id)===Number(user));if(m)m.is_following=active;
+ for(const b of document.querySelectorAll('[data-a=suggest]'))if(Number(b.dataset.v)===Number(user)){b.textContent=active?'Following':'Follow';b.classList.toggle('joined',active);b.setAttribute('aria-pressed',active)}
+ onbTally();
+}
+async function followSuggested(user){
+ const m=welcome?.members.find(x=>Number(x.user_id)===user),who=viewer;if(!m)return;
+ const active=!m.is_following;
+ await apiCall('/social/follow/'+user,active?'POST':'DELETE');
+ if(who!==viewer)return;
+ followed(user,active);notify((active?'Following @':'Unfollowed @')+m.username);
+}
+async function pickTeam(name,b){
+ const who=viewer,joined=!clubs.find(t=>t.team===name)?.joined;
+ await apiCall('/root-zoo/teams','PUT',{team:name,joined});
+ if(who!==viewer)return;
+ const club=clubs.find(t=>t.team===name);
+ if(club)club.joined=joined;else clubs.push({team:name,posts:0,joined});
+ b.classList.toggle('on',joined);b.setAttribute('aria-pressed',joined);
+ chrome();onbTally();notify(shown(name)+(joined?' added to My Teams':' removed from My Teams'));
+}
+document.addEventListener('input',e=>{if(e.target.id==='teamFind')drawTeams(true)});
 function chrome(){
  if(visiting)return visitorChrome();
  const nav=btn('view','Feed','house','all','menu '+(tabs[view]?'on':''))+btn('view','My Teams','shield','teams','menu '+(view==='teams'?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+btn('view','Blogs','notebook-pen','blogs','menu')+btn('view','Saved','bookmark','saved','menu')+btn('view','My drafts','file-pen','drafts','menu')+`<a class="menu" href="${profile(viewer.username)}">${icon('user-round')}My profile</a><a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
- const favorites=Array.isArray(viewer.favorite_teams)?viewer.favorite_teams.filter(t=>typeof t==='string'&&t.length<=80):[];
- $('#side').innerHTML=nav+`<div class="title">My teams</div>`+[...new Set([...favorites,...clubs.filter(t=>t.joined).map(t=>t.team)])].slice(0,6).map(t=>teamBtn(t)).join('')+`<a class="team" href="${profile(viewer.username)}">Edit favorites</a>`+btn('write','Create post','plus','text','gold create');
+ $('#side').innerHTML=nav+`<div class="title">My teams</div>`+myTeams().slice(0,12).map(t=>teamBtn(t)).join('')+`<a class="team" href="${profile(viewer.username)}">Edit favorites</a>`+btn('write','Create post','plus','text','gold create');
  $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+btn('write','Post','plus','text','gold')+`<a href="${profile(viewer.username)}">${icon('user-round')}Profile</a>`+btn('more','More','menu');
  $('#account').innerHTML=avatar(viewer.username);
  $('#account').title=viewer.username;
@@ -101,7 +206,7 @@ async function loadGroups(){
  const current=viewer;
  const data=await apiCall('/root-zoo/teams');
  if(current!==viewer||!here())return;
- clubs=data.teams;
+ clubs=data.teams;groupsIn=true;
  videoUploads=data.videoUploads===true;
 }
 // ROOT_ZOO_FEATURED_POLL_20261224: takes the place of Active discussions while no post has a reply.
@@ -454,7 +559,7 @@ async function pollTalk(id){
 async function load(more=false){
  const ticket=++generation;
  if(!here())return;
- if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren();loadTop(ticket);loadTeaser(ticket);if(featured===undefined&&view!=='all'&&!pickTab())loadFeatured(ticket);showPickem();loadPickem()}
+ if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren();loadTop(ticket);loadTeaser(ticket);if(featured===undefined&&view!=='all'&&!pickTab())loadFeatured(ticket);showWelcome();loadWelcome();showPickem();loadPickem()}
  try{
   if(view==='drafts'){
    const response=await apiCall('/root-zoo/drafts');
@@ -474,6 +579,7 @@ async function load(more=false){
    const empty=!stream.querySelector('article');
    if(empty)stream.innerHTML='<div class="card blank"><h2>'+(view==='picks'?'No open picks right now':view==='results'?'No graded picks yet':'No posts here yet')+'</h2><p>'+(view==='picks'?'Picks members enter for upcoming games show up here.':view==='results'?'Picks show up here once their games are graded.':'Start a conversation or explore the main feed.')+'</p>'+btn('home','Back to feed','house','','sub')+'</div>';
    if(empty&&view==='following')stream.innerHTML='<div class="card blank"><h2>No posts or picks from followed fans yet</h2><p>Choose Follow on a post in All to see more from that fan here.</p>'+btn('home','Explore All','users','','sub')+'</div>';
+   if(empty&&view==='following')whoToFollow(ticket);
    if(shared){
     if(!items.length)stream.innerHTML='<div class="card blank"><h2>Post unavailable</h2><p>This post may have been removed or may no longer be visible to you.</p></div>';
     stream.insertAdjacentHTML('afterbegin',btn('home','Back to feed','arrow-left','','sub'));
@@ -701,6 +807,10 @@ document.addEventListener('click',async e=>{
    case 'clubs':await loadGroups();dialog('Fan groups','<p class="muted">Public discussions by team. Join to add a group to My Teams.</p>'+([...new Set([...(viewer?.favorite_teams||[]),...clubs.map(t=>t.team)])].map(t=>teamBtn(t,'menu',clubs.find(x=>x.team===t)?.joined?'<span class="joined">'+icon('check')+'Joined</span>':'')).join('')||'<p>Tag a team in a post to start a discussion.</p>'));break;
    case 'join':await apiCall('/root-zoo/teams','PUT',{team:v,joined:!clubs.find(t=>t.team===v)?.joined});await loadGroups();chrome();sidebar();break;
    case 'team':navigate('all',v);break;
+   case 'league':league=v;$('#teamFind').value='';drawTeams(true);break;
+   case 'teamPick':await pickTeam(v,b);break;
+   case 'suggest':await followSuggested(id);break;
+   case 'welcomeSkip':welcomeDone();showWelcome();$('#compose .prompt')?.focus({preventScroll:true});break;
    case 'retry':await load();break;
    case 'next':await load(true);break;
    case 'write':write(v);break;
@@ -720,11 +830,7 @@ document.addEventListener('click',async e=>{
     if(current!==viewer)return;
     if(popup.contains(b))popup.close();
     if(view==='following'&&!active){await load();break}
-    for(const post of items.filter(x=>x.user_id===p.user_id)){
-     post.is_following=active;
-     const control=$('#post-'+post.id+' [data-a=follow]');
-     if(control)control.outerHTML=followButton(post);
-    }
+    followed(p.user_id,active,!p.author_persona&&!p.author_is_official_bot);
     notify((active?'Following @':'Unfollowed @')+p.username);
     break;
    }
