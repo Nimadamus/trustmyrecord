@@ -55,12 +55,12 @@
  },
  "served": {
   "season": 2026,
-  "graded_games": 161,
+  "graded_games": 162,
   "period": {
    "first_kickoff": "2026-10-09T00:15:00.000Z",
-   "last_kickoff": "2026-12-25T01:15:00.000Z",
+   "last_kickoff": "2026-12-25T18:00:00.000Z",
    "first_pt": "Oct 8, 2026",
-   "last_pt": "Dec 24, 2026",
+   "last_pt": "Dec 25, 2026",
    "weeks": [
     5,
     6,
@@ -77,25 +77,25 @@
    ]
   },
   "model": {
-   "games": 161,
+   "games": 162,
    "brier": 0.2104,
-   "log_loss": 0.6132,
-   "winner_accuracy": 0.6541,
-   "winner_n": 159
+   "log_loss": 0.6131,
+   "winner_accuracy": 0.6563,
+   "winner_n": 160
   },
   "market_same_games": {
-   "games": 161,
-   "brier": 0.2027,
-   "log_loss": 0.5984,
-   "winner_accuracy": 0.6835,
-   "winner_n": 158
+   "games": 162,
+   "brier": 0.2024,
+   "log_loss": 0.5977,
+   "winner_accuracy": 0.6855,
+   "winner_n": 159
   },
   "model_same_games": {
-   "games": 161,
+   "games": 162,
    "brier": 0.2104,
-   "log_loss": 0.6132,
-   "winner_accuracy": 0.6541,
-   "winner_n": 159
+   "log_loss": 0.6131,
+   "winner_accuracy": 0.6563,
+   "winner_n": 160
   },
   "model_versions": [
    "nfl-sim-drive-v1"
@@ -114,7 +114,7 @@
   ],
   "sources": {
    "qb_shadow_arm_a": 57,
-   "capture": 104
+   "capture": 105
   },
   "methodology": {
    "what": "The win probability the public NFL simulator serves for each game by default (projected rosters, no what-if changes, the game's real home team), recorded before kickoff and graded against the final score.",
@@ -3177,6 +3177,25 @@
     },
     "market_home_win_prob": 0.2851,
     "minutes_before_kickoff": 71,
+    "source": "capture",
+    "model_version": "nfl-sim-drive-v1",
+    "config_hash": "sha256:abcaf39ece3fdc68",
+    "engine_commit": null,
+    "engine_version": "tmr-nfl-engine-cba55e3d9596"
+   },
+   {
+    "game_id": "espn_401873141",
+    "week": 16,
+    "kickoff_utc": "2026-12-25T18:00:00.000Z",
+    "home": "CHI",
+    "away": "GB",
+    "home_win_prob": 0.5481,
+    "final": {
+     "home": 21,
+     "away": 19
+    },
+    "market_home_win_prob": 0.6216,
+    "minutes_before_kickoff": 56,
     "source": "capture",
     "model_version": "nfl-sim-drive-v1",
     "config_hash": "sha256:abcaf39ece3fdc68",
