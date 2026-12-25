@@ -161,7 +161,7 @@
          /matchup-of-the-day/ncaaf/ is a stable door scoped to one sport: baked
          with the newest NCAAF Game File, canonicalised to it, and out of the
          sitemap so search consolidates on the article's own URL. */
-      /*FMENU ncaaf*/ ['/matchup-of-the-day/usc-ucla-visiting-offense-has-the-edge/', 'NCAAF', '/matchup-of-the-day/ncaaf/'],
+      /*FMENU ncaaf*/ ['/matchup-of-the-day/texas-georgia-two-ranked-teams-meet/', 'NCAAF', '/matchup-of-the-day/ncaaf/'],
       /* Repointed 2026-09-04 from /today/ to /matchup-of-the-day/mlb/. /today/ is
          newest-wins across every sport, so once college football started publishing
          its own Game Files this entry and the NCAAF one both landed on whichever
@@ -173,14 +173,14 @@
       /*FMENU nhl*/ ['/nhl/lightning-panthers-kucherov-vs-tkachuk/', 'NHL', '/matchup-of-the-day/nhl/'],
       /* Added 2026-09-07 with the tennis section. Same stable-door pattern:
          /matchup-of-the-day/tennis/ bakes with the newest tennis Game File. */
-      /*FMENU tennis*/ ['/matchup-of-the-day/palicova-kartal-the-games-say-something-else/', 'Tennis', '/matchup-of-the-day/tennis/'],
+      /*FMENU tennis*/ ['/matchup-of-the-day/oz-pigossi-the-games-say-something-else/', 'Tennis', '/matchup-of-the-day/tennis/'],
       /* Added 2026-09-08, the day the soccer lane published its first Game
          File. The row went in only once /matchup-of-the-day/soccer/ was baked
          and serving: a menu entry pointing at a door that does not exist yet
          is a dead link, and this one waited for the page rather than the other
          way round. Seven competitions feed it: the Premier League, LaLiga,
          Bundesliga, Serie A, Ligue 1, the Champions League and MLS. */
-      /*FMENU soccer*/ ['/matchup-of-the-day/ac-cagliari-one-attack-is-carrying-it/', 'Soccer', '/matchup-of-the-day/soccer/'],
+      /*FMENU soccer*/ ['/matchup-of-the-day/celta-vigo-barcelona-the-table-says-one-side/', 'Soccer', '/matchup-of-the-day/soccer/'],
       /* Added 2026-09-09, the day the NFL lane published its first Game File.
          Same stable-door pattern: /matchup-of-the-day/nfl/ bakes with the newest
          NFL Game File and is canonicalised to it. */
