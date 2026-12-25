@@ -237,9 +237,41 @@ const gameTime=g=>g.status==='final'?'Final':g.status==='live'?'Live':g.status==
 const gameState=(g,when=gameTime(g))=>`<span class="gstate ${safe(g.status)}">${when}</span>`;
 const gameChip=g=>`<button type="button" data-a="game" data-v="${safe(g.id)}" class="tag gamechip" aria-label="Open the ${safe(gameName(g))} Game Room">${mark(g.away.team)}${mark(g.home.team)}<span class="tname">${safe(gameName(g))}</span></button>`;
 const isFinal=g=>g.status==='final'&&g.away_score!=null&&g.home_score!=null;
+// GAME_INSIGHTS_20261225: head counts only, one per member. A missing or empty split shows nothing.
+const pair=(s,a,b)=>{const x=Number(s?.[a])||0,y=Number(s?.[b])||0;return x+y?[x,y]:null};
+function leanText(g){
+ const side=pair(g.lean?.side,'away','home'),ou=side?null:pair(g.lean?.ou,'over','under'),n=side||ou;
+ if(!n)return '';
+ const names=side?[gameTeam(g.away,g.league),gameTeam(g.home,g.league)]:['the Over','the Under'],all=n[0]+n[1];
+ return n[0]===n[1]?`Even split, ${n[0]} each`:`${Math.max(...n)} of ${all} on ${names[n[0]>n[1]?0:1]}`;
+}
+function splitBar(label,n,left,right){
+ if(!n)return '';
+ const p=Math.round(n[0]/(n[0]+n[1])*100),end=(name,c,pct)=>`<span><b>${safe(name)}</b> ${pct}% <i>(${c})</i></span>`;
+ return `<div class="split" role="group" aria-label="${safe(label)}"><div class="splitnames">${end(left,n[0],p)}${end(right,n[1],100-p)}</div><div class="splitbar" aria-hidden="true"><i style="width:${p}%"></i></div></div>`;
+}
+function splitPanel(g){
+ const teams=[gameTeam(g.away,g.league),gameTeam(g.home,g.league)];
+ const rows=s=>splitBar('Side picks',pair(s?.side,'away','home'),...teams)+splitBar('Over and under picks',pair(s?.ou,'over','under'),'Over','Under');
+ const all=rows(g.consensus?.community),sharp=rows(g.consensus?.profitable);
+ if(!all)return '';
+ return `<section class="insight" aria-label="Pick splits"><h3>${icon('users')}Community picks</h3>${all}${sharp?`<h3 class="sharp">${icon('badge-check')}+Units cappers</h3>${sharp}<p>Members with a verified career record above zero units.</p>`:''}</section>`;
+}
+const simUrl=u=>/^\/(nfl|nba|nhl|mlb)-simulator\//.test(u||'')?safe(u):'';
+function simPanel(g){
+ const s=g.simulator,to=simUrl(s?.open);
+ if(!to)return '';
+ const away=gameTeam(g.away,g.league),home=gameTeam(g.home,g.league),r=s.run,score=r?.projected_score,win=r?.win_probability,once=r?.simulated_game;
+ const nums=(x,f)=>`<span><b>${safe(away)}</b><em>${f(x.away)}</em></span><span><b>${safe(home)}</b><em>${f(x.home)}</em></span>`;
+ const body=(score?`<small>Projected score</small><div class="simscore">${nums(score,x=>Number(x).toFixed(1))}</div>`:once?`<small>One simulated game</small><div class="simscore">${nums(once,x=>Number(x))}</div>`:'')+(win?`<small>Win probability</small>${splitBar('Win probability',[Number(win.away),Number(win.home)],away,home).replace(/ <i>\([^)]*\)<\/i>/g,'')}`:'');
+ const made=r?[Number(r.n_sims)>1?Number(r.n_sims).toLocaleString('en-US')+' simulations':'',r.recorded_at?clock(r.recorded_at,true):''].filter(Boolean).join(' · '):'';
+ return `<section class="insight sim" aria-label="TMR Independent Simulator"><h3>${icon('cpu')}TMR Independent Simulator</h3><span class="zero">Zero sportsbook input</span>${body}${made?`<p>${made}</p>`:''}
+ <div class="hubacts"><a class="btn text gold" href="${to}">${body?'Open Full Simulator':`Simulate ${safe(away)} at ${safe(home)}`} →</a>${body?'':'<a class="btn sub" href="/premium/">TMR Pro</a>'}</div></section>`;
+}
 function gameTile(g){
+ const lean=leanText(g);
  const line=(t,n,other)=>`<span class="gline${isFinal(g)&&n>other?' won':''}">${mark(t.team)}<b>${safe(gameTeam(t,g.league))}</b>${isFinal(g)?`<em>${Number(n)}</em>`:''}</span>`;
- return `<button type="button" data-a="game" data-v="${safe(g.id)}" class="gtile"><span class="gtop">${sportPill(g.league)}${gameState(g,g.status==='upcoming'?clock(g.starts_at):gameTime(g))}</span>${line(g.away,g.away_score,g.home_score)}${line(g.home,g.home_score,g.away_score)}<small>${g.activity?count(g.activity,'pick or post','picks and posts'):'Open Game Room'}</small></button>`;
+ return `<button type="button" data-a="game" data-v="${safe(g.id)}" class="gtile"><span class="gtop">${sportPill(g.league)}${gameState(g,g.status==='upcoming'?clock(g.starts_at):gameTime(g))}</span>${line(g.away,g.away_score,g.home_score)}${line(g.home,g.home_score,g.away_score)}<small>${g.activity?count(g.activity,'pick or post','picks and posts'):'Open Game Room'}</small>${lean?`<small class="lean">${safe(lean)}</small>`:''}</button>`;
 }
 const gamesHere=()=>here()&&view==='all'&&!inRoom()&&!query&&!shared;
 function drawGames(){
@@ -266,13 +298,14 @@ function gameHead(){
  return `<section class="card hub gamehub" aria-label="${safe(gameName(g))} Game Room"><h2 class="gtitle">${safe(gameName(g))} <span>Game Room</span></h2>
  <div class="gmatch">${side(g.away,g.away_score)}<div class="gmid">${sportPill(g.league)}${gameState(g)}</div>${side(g.home,g.home_score)}</div>
  <div class="hubstats">${stat(g.picks,'open pick')}${stat(g.results,'result')}${stat(g.posts,'post')}</div>
+ ${splitPanel(g)}${simPanel(g)}
  <div class="hubacts">${btn('write','Post in Game Room','plus','text','gold')}${btn('home','Main feed','arrow-left','','sub')}</div>
  <div class="views">${Object.entries(rooms).map(([id,label],i)=>btn('room',label,['sparkles','message-circle','ticket-check','trophy'][i],id,id===room?'on':'').replace('<button ',`<button aria-pressed="${id===room}" `)).join('')}</div></section>`;
 }
 // Redraws the heading in place and keeps the keyboard where it was.
 function redrawHead(){
- const back=$('#compose').contains(document.activeElement)?document.activeElement.dataset:null;chrome();
- if(back)$(`#compose [data-a="${back.a}"][data-v="${CSS.escape(back.v||'')}"]`)?.focus({preventScroll:true});
+ const back=$('#compose').contains(document.activeElement)?document.activeElement:null,to=back?.getAttribute('href');chrome();
+ if(back)$(to?`#compose a[href="${CSS.escape(to)}"]`:`#compose [data-a="${back.dataset.a}"][data-v="${CSS.escape(back.dataset.v||'')}"]`)?.focus({preventScroll:true});
 }
 async function freshGame(){
  const at=game;
