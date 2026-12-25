@@ -22,6 +22,7 @@ check('windows stay inside the visible screen with a 44px close button that does
   assert.match(zoo, /dialog\{overflow:auto;overscroll-behavior:contain;[^}]*max-height:calc\(100dvh - 32px/);
   assert.match(zoo, /dialog \.circle\{flex:none;width:44px;height:44px\}/);
   assert.match(zoo, /dialog>\.stack>\.spread:first-child\{position:sticky;top:0/);
+  assert.match(polls, /\.tmr-modal-close \{ flex: none; width: 44px; height: 44px; \}/);
 });
 check('the saved message on Polls sits above Live Help and the Lock in picks bar', () => {
   assert.match(polls, /\.tmr-toast \{ left: 14px; right: 14px; bottom: calc\(108px/);
