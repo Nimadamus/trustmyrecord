@@ -50,21 +50,22 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   await check('the pill opens Winning Streaks, for a visitor too', async () => {
     for (const member of [true, false]) { const w = await open({ ...feed({ win_streak: 4 }), member }); await w.tap('.flair.hot'); assert.ok(w.calls.some(([p]) => p.startsWith('/root-zoo/streaks?mode=current'))); assert.match(w.location.search, /board=streaks/); }
   });
-  await check('the Leaderboard link opens This Week, marks your own row, and links names to profiles', async () => {
-    const w = await open({ answers: { '/root-zoo/daily-pickem/leaderboard': { window: 'week', leaders: [L(1, { display_name: EVIL, streak: 3 }), L(2, { user_id: 1, username: 'dana', pushes: 1 })], me: L(2, { user_id: 1 }) } } });
-    await w.tap('.pickem .pklead'); assert.ok(w.calls.some(([p]) => p === '/root-zoo/daily-pickem/leaderboard?window=week'));
+  const by = (w, v) => `.pkview [data-a="pickemWindow"][data-v="${v}"]`;
+  await check('the Leaderboard link opens the page on Current Streak, marks your own row, and links names to profiles', async () => {
+    const w = await open({ answers: { '/root-zoo/daily-pickem/leaderboard': { leaders: [L(1, { display_name: EVIL, streak: 3, best_streak: 5 }), L(2, { user_id: 1, username: 'dana', pushes: 1, streak: 2, best_streak: 2 })], me: L(2, { user_id: 1 }) } } });
+    await w.tap('.pickem .pklead'); assert.ok(w.calls.some(([p]) => p === '/root-zoo/daily-pickem/leaderboard?window=streak')); assert.strictEqual(w.location.search, '?board=pickem&tab=leaders');
     const rows = w.all('.pkboard li'); assert.strictEqual(rows.length, 2, 'your row is not repeated'); assert.ok(!w.q('.pkboard img[onerror]'));
-    assert.match(rows[0].textContent, /8-2 · 78% wins.*3 in a row/); assert.ok(rows[1].classList.contains('me')); assert.match(rows[1].textContent, /You.*7-2-1/); assert.match(rows[1].querySelector('a').getAttribute('href'), /dana/);
-    assert.doesNotMatch(w.q('.pkboard').textContent, /\du\b|NaN|undefined/, 'free calls carry no units');
+    assert.match(rows[0].textContent, /8-2 · Best: 5W/); assert.ok(rows[1].classList.contains('me')); assert.match(rows[1].textContent, /You.*7-2-1/); assert.match(rows[1].querySelector('a').getAttribute('href'), /dana/);
+    assert.doesNotMatch(w.q('.pkboard').textContent, /\du\b|NaN|undefined/, 'free calls carry no units'); assert.deepStrictEqual(w.errors, []);
   });
-  await check('All Time asks again, and your row is added when you are outside the list', async () => {
-    const w = await open({ answers: { '/root-zoo/daily-pickem/leaderboard': { leaders: [L(1)], me: L(41, { user_id: 1, username: 'dana', wins: 1 }) } } });
-    await w.tap('.pklead'); await w.tap('.pkboard [data-v="all"]'); assert.ok(w.calls.some(([p]) => p.endsWith('leaderboard?window=all')));
-    assert.strictEqual(w.q('.pkboard [data-v="all"]').getAttribute('aria-pressed'), 'true'); assert.strictEqual(w.q('.pkboard li.me .rank').textContent, '41');
+  await check('This Week and All-Time Best ask again, and your row is added when you are outside the list', async () => {
+    const w = await open({ url: '?board=pickem&tab=leaders', answers: { '/root-zoo/daily-pickem/leaderboard': { leaders: [L(1)], me: L(41, { user_id: 1, username: 'dana', wins: 1 }) } } });
+    for (const v of ['week', 'best']) { await w.tap(by(w, v)); assert.ok(w.calls.some(([p]) => p.endsWith('leaderboard?window=' + v))); assert.match(w.location.search, new RegExp('by=' + v)); assert.strictEqual(w.q(by(w, v)).getAttribute('aria-pressed'), 'true'); }
+    assert.strictEqual(w.q('.pkboard li.me .rank').textContent, '41');
   });
-  await check('an empty week, a failed load, and a visitor', async () => {
-    let w = await open({ member: false, answers: { '/root-zoo/daily-pickem/leaderboard': { leaders: [], me: null } } }); await w.tap('.pklead'); assert.match(w.q('.pkboard').textContent, /No graded calls yet this week/);
-    w = await open({ answers: { '/root-zoo/daily-pickem/leaderboard': () => { throw new Error('down'); } } }); await w.tap('.pklead'); assert.match(w.q('.pkboard').textContent, /did not load.*Try again/);
+  await check('an empty board, a failed load, and a visitor', async () => {
+    let w = await open({ member: false, url: '?board=pickem&tab=leaders&by=week', answers: { '/root-zoo/daily-pickem/leaderboard': { leaders: [], me: null } } }); assert.match(w.q('.pkboard').textContent, /No graded picks yet this week/);
+    w = await open({ url: '?board=pickem&tab=leaders', answers: { '/root-zoo/daily-pickem/leaderboard': () => { throw new Error('down'); } } }); assert.ok(w.q('#stream [data-a="retry"]'));
   });
   await check('replies carry the same streak link, only for real members', async () => {
     const src = read('static/js/feed-comments.js'); assert.match(src, /c\.author_persona \?[\s\S]{0,200}c\.is_official_bot \?[\s\S]{0,200}Number\(c\.win_streak\) >= 3/);

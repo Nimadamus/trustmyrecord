@@ -109,8 +109,8 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     assert.ok(!w.q('.pkline')); assert.ok(w.q('.pktotals')); await w.tap('.pkteams button:last-child'); assert.deepStrictEqual(JSON.parse(JSON.stringify(typeof made === 'string' ? JSON.parse(made) : made)), { side: 'home', game_id: 'odds:1' });
   });
   await check('a graded game shows each result, and a started one takes no more calls', async () => {
-    const s = slate().games[0], w = await open({ answers: { '/root-zoo/daily-pickem': slate({ locked: true, winner: 'away', away_score: 24, home_score: 21, spread: { ...s.spread, my_call: 'away', my_line: -3.5, my_call_at: now, result: 'lost' }, totals: { ...s.totals, my_call: 'under', my_line: 46.5, my_call_at: now, result: 'won' } }) } });
-    assert.match(w.q('.pkmine').textContent, /Packers -3\.5 Lost · Under 46\.5 Won/); assert.strictEqual(w.all('#pickem [data-a=call]:not([disabled])').length, 0);
+    const s = slate().games[0], w = await open({ url: '?board=pickem', answers: { '/root-zoo/daily-pickem': slate({ locked: true, winner: 'away', away_score: 24, home_score: 21, spread: { ...s.spread, my_call: 'away', my_line: -3.5, my_call_at: now, result: 'lost' }, totals: { ...s.totals, my_call: 'under', my_line: 46.5, my_call_at: now, result: 'won' } }) } });
+    assert.match(w.q('.pkmine').textContent, /Packers -3\.5 Lost · Under 46\.5 Won/); assert.strictEqual(w.all('#stream [data-a=call]:not([disabled])').length, 0);
   });
   console.log(`${n} passed`); process.exit(0);
 })().catch((e) => { console.error('FAIL', e); process.exit(1); });

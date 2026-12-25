@@ -19,17 +19,20 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   ${line('btn')}
   ${line('count')}
   ${zoo.slice(zoo.indexOf('function mark('), zoo.indexOf("addEventListener('error'"))}
+  ${zoo.match(/^const pacificDay=.*$|^function pacificDay[\s\S]*?\n\}/m)[0]}
+  const notes=[],notify=(m,b='')=>notes.push([m,b]),games=[],gameState=g=>'[live '+g.id+']',pickemTab='today',pickemWindow='streak';
   let strip='',game='';const inRoom=()=>Boolean(team||game);${line('gamesHere')}const topStrip=()=>strip,streakStrip=()=>'';
-  const $=q=>q==='#pickem'?host:null;
+  const $=q=>q==='#pickem'?host:null,stream={children:[]},document={querySelectorAll:()=>[],hidden:false,activeElement:null};this.doc=document;
   let viewer={id:1},visiting=false,view='all',team='',query='',shared='';
   const apiCall=async(path,method='GET',body)=>{sent.push([path,method,body]);const r=typeof reply==='function'?await reply(path,method,body):reply;if(r&&r.stack)throw r;return r};
   ${zoo.slice(from, to)}
-  const freshGame=()=>{},games=[],loadGames=()=>{};${zoo.slice(zoo.indexOf('setInterval(',zoo.indexOf('if(pickem?.games?.some')-200), zoo.indexOf('},60000);',zoo.indexOf('if(pickem?.games?.some'))+9)}
-  this.api={strip:v=>{strip=v},pickemCard,showPickem,loadPickem,makeCall,callsDraft,shortTeam,set:o=>{if('viewer'in o)viewer=o.viewer;if('visiting'in o)visiting=o.visiting;if('view'in o)view=o.view;if('team'in o)team=o.team;if('game'in o)game=o.game;if('query'in o)query=o.query;if('shared'in o)shared=o.shared;if('pickem'in o)pickem=o.pickem},get:()=>pickem};`, box);
+  const freshGame=()=>{},loadGames=()=>{};${zoo.slice(zoo.indexOf('setInterval(',zoo.indexOf('if(pickem?.games?.some')-200), zoo.indexOf('},60000);',zoo.indexOf('if(pickem?.games?.some'))+9)}
+  this.api={notes,pickemToday,pickemOpen,pickemPill,strip:v=>{strip=v},pickemCard,showPickem,loadPickem,makeCall,callsDraft,shortTeam,set:o=>{if('viewer'in o)viewer=o.viewer;if('visiting'in o)visiting=o.visiting;if('view'in o)view=o.view;if('team'in o)team=o.team;if('game'in o)game=o.game;if('query'in o)query=o.query;if('shared'in o)shared=o.shared;if('pickem'in o)pickem=o.pickem},get:()=>pickem};`, box);
 const { api } = box, R = box.window.TMRReceipt, plain = (v) => JSON.parse(JSON.stringify(v));
 const game = (o = {}) => ({ id: 'g1', sport: 'NFL', away_team: 'Philadelphia Eagles', home_team: 'Houston Texans', starts_at: '2026-12-25T01:15:00Z', winner: null, away_score: null, home_score: null, locked: false, my_call: null, my_call_at: null, total: 25, away_pct: 64, home_pct: 36, result: null, ...o });
 const none = { wins: 0, losses: 0, pushes: 0, streak: 0 };
-const day = (games, me = none) => ({ date: '2026-12-24', games, me });
+const day = (games, me = none, today = { picked: false, locked: false }) => ({ date: '2026-12-24', games, me, today });
+const picked = { picked: true, locked: false }, shut = { picked: true, locked: true };
 const done = (o = {}) => game({ locked: true, winner: 'away', away_score: 24, home_score: 17, my_call: 'away', my_call_at: '2026-12-24T19:12:30Z', result: 'won', ...o });
 let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name); };
 
@@ -40,33 +43,33 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     assert.ok(html.includes('data-v="away&#58;g1"') || html.includes('data-v="away:g1"')); assert.match(html, /\[time 2026-12-25T01:15:00Z\]/);
     assert.doesNotMatch(html, /64%|called it|Post my calls|Receipt|disabled|class="pkscore"/);
   });
-  await check('after a tap the split, the callers, the pressed team and Post my calls appear', () => {
-    const html = api.pickemCard(day([game({ my_call: 'away', my_call_at: '2026-12-24T19:12:30Z' }), game({ id: 'g2' })]));
-    assert.match(html, /<b>64%<\/b> Eagles · <b>36%<\/b> Texans/); assert.match(html, /25 fans called it/); assert.match(html, /You called Eagles/); assert.match(html, /Post my calls/);
+  await check('after a tap the split, the callers, the pressed team and Post my pick appear', () => {
+    const html = api.pickemToday(day([game({ my_call: 'away', my_call_at: '2026-12-24T19:12:30Z' }), game({ id: 'g2' })], none, picked));
+    assert.match(html, /<b>64%<\/b> Eagles · <b>36%<\/b> Texans/); assert.match(html, /25 fans called it/); assert.match(html, /You called Eagles/); assert.match(html, /Post my pick/); assert.match(html, /Today’s Pick: Eagles/); assert.match(html, /Tap another play to switch/);
     assert.strictEqual((html.match(/aria-pressed="true"/g) || []).length, 1); assert.strictEqual((html.match(/64%<\/b>/g) || []).length, 1);
   });
   await check('a started game is locked and shows the split to everyone', () => {
-    const html = api.pickemCard(day([game({ locked: true })]));
+    const html = api.pickemToday(day([game({ locked: true })]));
     assert.strictEqual((html.match(/ disabled/g) || []).length, 2); assert.match(html, /Locked at/); assert.match(html, /64%/);
   });
   await check('a visitor sees the slate and the split, with no member buttons', () => {
     api.set({ viewer: null, visiting: true }); const html = api.pickemCard({ ...day([game()]), me: null }); api.set({ viewer: { id: 1 }, visiting: false });
     assert.match(html, /64%/); assert.doesNotMatch(html, /Post my calls|Receipt|pkscore|disabled/);
-    const open = zoo.match(/^const openToAll=.*$/m)[0]; assert.doesNotMatch(open, /'call'|postCalls|pickemReceipt/); assert.match(zoo, /call:'call today’s games'/);
+    const open = zoo.match(/^const openToAll=.*$/m)[0]; assert.doesNotMatch(open, /'call'|postCalls|pickemReceipt/); assert.match(zoo, /call:'make your free daily pick'/);
   });
-  await check('nobody counted yet shows no empty bar', () => assert.doesNotMatch(api.pickemCard(day([game({ my_call: 'home', total: 0, away_pct: null, home_pct: null })])), /pksplit|null|NaN/));
+  await check('nobody counted yet shows no empty bar', () => assert.doesNotMatch(api.pickemToday(day([game({ my_call: 'home', total: 0, away_pct: null, home_pct: null })])), /pksplit|null|NaN/));
   await check('a finished game shows the score, the result, the badge and the receipt button', () => {
-    const html = api.pickemCard(day([done()], { wins: 9, losses: 3, pushes: 0, streak: 4 }));
-    assert.match(html, /Pick’em: 9-3 · 4 streak/); assert.match(html, /<em>24<\/em>/); assert.match(html, /pkresult won">Won/); assert.match(html, /Share Pick’em Receipt/);
-    assert.match(api.pickemCard(day([done()], { wins: 0, losses: 1, pushes: 1, streak: 0 })), /Pick’em: 0-1-1<\/span>/);
+    const html = api.pickemToday(day([done()], { wins: 9, losses: 3, pushes: 0, streak: 4 }, shut));
+    assert.match(html, /Pick’em: 9-3 · 4W streak/); assert.match(html, /<em>24<\/em>/); assert.match(html, /pkresult won">Won/); assert.match(html, /Share Pick’em Receipt/);
+    assert.match(api.pickemToday(day([done()], { wins: 0, losses: 1, pushes: 1, streak: 0 })), /Pick’em: 0-1-1<\/span>/);
   });
   await check('names from the server are escaped everywhere on the card', () => {
-    const bad = '"><img src=x onerror=alert(1)>', html = api.pickemCard(day([done({ id: bad, sport: bad, away_team: bad, home_team: bad, result: bad })]));
+    const bad = '"><img src=x onerror=alert(1)>', html = api.pickemToday(day([done({ id: bad, sport: bad, away_team: bad, home_team: bad, result: bad })]));
     assert.doesNotMatch(html, /<img|"><img/);
   });
   await check('both team buttons carry the real logo of their own team, picked, locked or final', () => {
     for (const g of [game(), game({ my_call: 'home', my_call_at: '2026-12-24T19:12:30Z' }), game({ locked: true }), done()]) {
-      const sides = api.pickemCard(day([g])).match(/<button[^>]*data-a="call"[\s\S]*?<\/button>/g); assert.strictEqual(sides.length, 2);
+      const sides = api.pickemToday(day([g])).match(/<button[^>]*data-a="call"[\s\S]*?<\/button>/g); assert.strictEqual(sides.length, 2);
       assert.match(sides[0], /class="tlogo has"[\s\S]*src="https:\/\/logos\.test\/phi\.png"[\s\S]*Eagles/); assert.match(sides[1], /src="https:\/\/logos\.test\/hou\.png"[\s\S]*Texans/);
     }
   });
@@ -95,6 +98,24 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     box.reply = (p, m) => m === 'POST' ? new Error('That game has started. Calls are locked.') : day([game({ locked: true })]);
     await assert.rejects(api.makeCall('away:g1'), /started/); await api.loadPickem(); assert.strictEqual(api.get().games[0].locked, true);
   });
+  await check('the box is in the feed only while a pick is left to make today', () => {
+    const show = (d) => api.pickemCard(d) !== '';
+    assert.strictEqual(show(day([game()])), true); assert.match(api.pickemCard(day([game()])), /Pick 1 Play Today/);
+    assert.strictEqual(show(day([game({ my_call: 'away' }), game({ id: 'g2' })], none, picked)), false, 'gone once picked');
+    assert.strictEqual(show(day([done(), game({ id: 'g2' })], none, shut)), false, 'gone once locked');
+    assert.strictEqual(show(day([game({ locked: true }), done({ my_call: null })])), false, 'gone once every game has started');
+    assert.strictEqual(show(day([game({ locked: true }), game({ id: 'g2' })])), true, 'one game still open');
+    api.set({ viewer: null, visiting: true }); assert.strictEqual(show({ ...day([game()]), me: null, today: null }), true, 'visitors still see it'); api.set({ viewer: { id: 1 }, visiting: false });
+  });
+  await check('a locked pick shows alone and no button can be pressed, even on a game that has not started', () => {
+    const html = api.pickemToday(day([game({ locked: true, my_call: 'away' }), game({ id: 'g2' })], none, shut));
+    assert.strictEqual((html.match(/<li>/g) || []).length, 1); assert.strictEqual((html.match(/data-a="call"/g) || []).length, (html.match(/ disabled/g) || []).length); assert.match(html, /new pick opens tomorrow/); assert.match(html, /Post my pick/);
+  });
+  await check('after the pick the toast offers one button that opens the post', async () => {
+    api.notes.length = 0; box.reply = day([game({ my_call: 'away' })], none, picked); await api.makeCall('away:g1');
+    assert.strictEqual(api.notes.length, 1); assert.match(api.notes[0][0], /You’re on Eagles/); assert.match(api.notes[0][1], /data-a="postCalls"[\s\S]*Post your pick to Root Zoo/);
+    assert.match(api.pickemPill(), />✓</); api.set({ pickem: day([], { ...none, streak: 1 }, picked) }); assert.match(api.pickemPill(), />✓ 1W</); api.set({ viewer: null }); assert.strictEqual(api.pickemPill(), ''); api.set({ viewer: { id: 1 }, pickem: null });
+  });
   await check('two quick taps are answered in order', async () => {
     let first; box.sent.length = 0;
     box.reply = (p, m, b) => b.game_id === 'g1' ? new Promise((r) => { first = () => r(day([game({ my_call: 'away' })])); }) : day([game({ my_call: 'away' }), game({ id: 'g2', my_call: 'home' })]);
@@ -111,7 +132,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     assert.strictEqual(text, 'My Daily Pick’em calls:\nEagles over Texans (NFL)\nTexans over Eagles (NFL) · Lost\n\nWho do you have?');
     const bad = api.callsDraft(day([game({ sport: 'NCAAF', away_team: 'A\u202E\u0000\n</textarea><script>x</script>', my_call: 'away' })]));
     assert.doesNotMatch(bad, /[\u202E\u0000]/); assert.strictEqual(bad.split('\n').length, 4); assert.strictEqual(api.callsDraft(day([game()])), '');
-    assert.match(zoo, /case 'postCalls':\{const body=callsDraft\(pickem\);if\(body\)write\('text',\{body\}\)/); assert.match(zoo, /<textarea required name="content"[^\n]*>\$\{safe\(draft\?\.body\)\}<\/textarea>/);
+    assert.match(zoo, /case 'postCalls':\{const body=callsDraft\(pickem\);if\(body\)\{[^\n]*write\('text',\{body\}\)/); assert.match(api.callsDraft(day([game({ my_call: 'away' })])), /^My Daily Pick’em pick:/); assert.match(zoo, /<textarea required name="content"[^\n]*>\$\{safe\(draft\?\.body\)\}<\/textarea>/);
   });
   const who = { username: 'fan1', display_name: 'Fan One', favorite_team: 'Eagles', email: 'SECRET', wins: 'SECRET', net_units: 'SECRET' };
   const three = [done(), done({ id: 'g2', sport: 'NBA', away_team: 'Boston Celtics', home_team: 'New York Knicks', away_score: 101, home_score: 99 }), done({ id: 'g3', winner: 'home', my_call: 'home' })];
@@ -135,7 +156,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   });
   await check('the refresh runs once a minute and rests when hidden or finished', () => {
     assert.strictEqual(box.tickers.length, 1); const [f, ms] = box.tickers[0]; assert.strictEqual(ms, 60000);
-    box.sent.length = 0; box.document.hidden = true; api.set({ pickem: day([game()]) }); f(); box.document.hidden = false; api.set({ pickem: day([done()]) }); f(); assert.strictEqual(box.sent.length, 0);
+    box.sent.length = 0; box.doc.hidden = true; api.set({ pickem: day([game()]) }); f(); box.doc.hidden = false; api.set({ pickem: day([done()]) }); f(); assert.strictEqual(box.sent.length, 0);
   });
   await check('the page has the card’s place and pins the files it loads', () => {
     assert.match(page, /<div id="compose"><\/div><div id="welcome"><\/div><div id="pickem"><\/div><div id="pulse" role="status"><\/div><div id="stream">/);
