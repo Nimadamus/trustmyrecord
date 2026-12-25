@@ -63,7 +63,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     const w = await open({ answers: { '/root-zoo/streaks': board([P(1), P(2)]) } }); await w.tap('.streakstrip');
     assert.strictEqual(w.location.search, '?board=streaks'); assert.match(w.q('.rules').textContent, /-135 or better, moneylines at -125 or better/); assert.ok(!w.q('.streaks')); assert.ok(!w.q('.streakstrip'));
     const li = w.all('.streakboard li'); assert.strictEqual(li.length, 2); assert.ok(li[0].classList.contains('me')); assert.ok(!li[1].classList.contains('me'));
-    assert.match(li[1].textContent, /^2U2\+7\.25u · 20–11–1 · 65% winsSince Dec 10 · Best: 9W \(Nov 1 to Nov 20\).*7W$/);
+    assert.match(li[1].textContent, /^2U2\+7\.25u · 20–11–1 · 65% winsSince Dec 10 · Best: 9W \(Nov 1 to Nov 20\).*7WShare streak$/);
     w.q('[data-v="sport:NFL"]').focus(); await w.tap('[data-v="sport:NFL"]'); await w.tap('[data-v="market:total"]'); await w.tap('[data-v="mode:best"]');
     assert.match(asked(w).at(-1), /mode=best&sport=NFL&market=total/); assert.strictEqual(w.location.search, '?board=streaks&mode=best&sport=NFL&market=total');
     assert.deepStrictEqual(w.all('.streakhead [aria-pressed=true]').map((b) => b.textContent), ['All time best', 'NFL', 'Totals']); assert.strictEqual(w.document.activeElement.dataset.v, 'sport:NFL');

@@ -65,17 +65,25 @@ const quiz=d=>/trivia$/i.test(d.category)?d.category:(d.category+' Trivia').trim
 const dare=d=>d.perfect?'Can you match it?':'Can you beat it?';
 // "@name" on X would tag a stranger who happens to use the same name there.
 const untag=text=>text.replace(/\s@\s/g,' at ').replace(/[@#]/g,'');
+// STREAK_CARD_20261225: the server draws this one, from the same count as the board, so a shared picture and
+// the preview of the shared link are always the same image.
+function streak(p,board){
+ const page='/streak/'+[encodeURIComponent(p.username),...(board.sport==='all'&&board.market==='all'?[]:[board.sport,board.market])].join('~');
+ const file=SHARE+'/og'+page+'.png',n=Number(p.net_units);
+ return {kind:'streak',username:p.username,name:p.display_name||p.username,wins:Number(p.current_streak),units:(n>0?'+':n<0?'-':'')+Math.abs(n).toFixed(2)+'u',score:`${p.won}–${p.lost}${p.push?'–'+p.push:''}`,link:SHARE+page,image:file};
+}
 function words(d){
+ if(d.kind==='streak')return untag(`${d.name} is on a ${d.wins}W Verified Streak. ${d.units}, ${d.score}. Every pick graded on TrustMyRecord.`);
  if(d.kind==='pickem')return untag(`${d.score}${d.sweep?' sweep':''} in today’s Daily Pick’em: ${d.rows.map(x=>x.team).join(', ')}. Call tomorrow’s games free in The Root Zoo.`);
  if(d.kind==='trivia')return untag(`${d.score} on ${quiz(d)}. ${dare(d)}`);
  const say={OPEN:'Open pick',WON:'Winner',LOST:'Loss',PUSH:'Push',VOID:'Void'}[d.status]||'Pick';
  return untag(`${say} from ${d.name}: ${d.text}${d.odds?` (${d.odds})`:''}${d.matchup?`, ${d.matchup}`:''}. Verified on TrustMyRecord.`);
 }
 const xLink=d=>'https://x.com/intent/post?'+new URLSearchParams({text:words(d),url:d.link});
-const alt=d=>d.kind==='pickem'?`Daily Pick’em receipt. ${d.name}, @${d.username}. ${daily(d)}. ${d.day}. ${d.rows.map(x=>[x.team,x.matchup,x.status,x.locked].filter(Boolean).join(', ')).join('. ')}. Played on TrustMyRecord.com`
+const alt=d=>d.kind==='streak'?`${d.name}, @${d.username}. ${d.wins}W Verified Streak. ${d.units}, ${d.score}. Verified on TrustMyRecord.com`:d.kind==='pickem'?`Daily Pick’em receipt. ${d.name}, @${d.username}. ${daily(d)}. ${d.day}. ${d.rows.map(x=>[x.team,x.matchup,x.status,x.locked].filter(Boolean).join(', ')).join('. ')}. Played on TrustMyRecord.com`
  :d.kind==='trivia'?`${d.name} scored ${d.score} on ${quiz(d)}. ${dare(d)} Verified on TrustMyRecord.com`
  :[`${d.name}, @${d.username}`,d.record&&`${d.record.units?d.record.units+', ':''}${d.record.score}`,`${d.text} ${d.odds}`.trim(),d.league,d.matchup,d.locked||d.day,d.status].filter(Boolean).join('. ')+'. Verified on TrustMyRecord.com';
-const fileName=d=>`trustmyrecord-${d.username.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'member'}-${['trivia','pickem'].includes(d.kind)?d.kind:d.file}.png`;
+const fileName=d=>`trustmyrecord-${d.username.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'member'}-${['trivia','pickem','streak'].includes(d.kind)?d.kind:d.file}.png`;
 
 const W=1080,H=1350,PAD=72,GOLD='#ffbd25',SOFT='#9fb6d3';
 const HEAD='"Barlow Condensed",Sport,"Arial Narrow",Arial,sans-serif',BODY='B,Inter,Arial,sans-serif';
@@ -195,9 +203,11 @@ function draw(d){
 }
 // The fonts are part of the design, but a slow font never holds the picture back for long.
 async function png(d){
+ // The streak card is the same picture the shared link shows, made by the server.
+ if(d.kind==='streak'){const r=await fetch(d.image);if(!r.ok)throw new Error('The streak card could not be made. Please try again.');return r.blob()}
  const text=[d.name,d.text||d.category||'',d.team,d.matchup||'',...(d.rows||[]).map(x=>x.team+x.matchup)].join(' ')+'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+−–/@.';
  try{await Promise.race([Promise.all([`900 80px "Barlow Condensed"`,`800 80px "Barlow Condensed"`,`700 80px "Barlow Condensed"`,'700 80px Sport','600 40px B'].map(f=>document.fonts.load(f,text))),new Promise(r=>setTimeout(r,2500))])}catch{}
  return new Promise((yes,no)=>draw(d).toBlob(b=>b?yes(b):no(new Error('The receipt could not be made. Please try again.')),'image/png'));
 }
-window.TMRReceipt={pick,trivia,pickem,words,xLink,alt,fileName,png};
+window.TMRReceipt={pick,streak,trivia,pickem,words,xLink,alt,fileName,png};
 })();

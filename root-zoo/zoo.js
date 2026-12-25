@@ -85,8 +85,8 @@ const loginUrl=()=>'/login/?next='+comeBack();
 const joinUrl=()=>'/register/?return='+comeBack();
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
-const openToAll=new Set(['home','view','team','game','streaks','streakPick','clubs','room','hubLeague','comments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','more','next','retry']);
-const askText={reply:'reply to this conversation',pickComments:'reply to this conversation',like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',call:'call today’s games',write:'post your take',sim:'post your take on this matchup',tool:'post your take on this research'};
+const openToAll=new Set(['home','view','team','game','streaks','streakPick','clubs','room','hubLeague','comments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','streakCard','more','next','retry']);
+const askText={reply:'reply to this conversation',pickComments:'reply to this conversation',like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',call:'call today’s games',write:'post your take',sim:'post your take on this matchup',quotePost:'quote this post',quotePick:'post your take on this pick',tool:'post your take on this research'};
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
  cleanViewer();$('#start').hidden=false;$('#start').innerHTML=`<h2>Welcome to The Root Zoo</h2><p>The TrustMyRecord sports social network for fan groups, discussions, blogs, photos, videos and polls.</p><p>${safe(message)}</p><a class="gold" href="${loginUrl()}">Sign in</a> <a href="/feed/">See TMR Activity</a>`;
@@ -437,9 +437,30 @@ function card(p){
  ${disclosure(p)}${p.context_team&&p.context_team!==p.favorite_team?teamBtn(p.context_team,'tag teamlink'):''}${p.game&&p.game.id!==game?gameChip(p.game):''}
  ${p.title?`<div class="story"><small>MEMBER BLOG · ${Math.ceil(p.body.split(/\s+/).length/210)} MIN READ</small><h2>${safe(p.title)}</h2><p>${safe(shorten(p.body,185))}</p>${btn('read','Read story','book-open',id)}</div>`:`<div class="postbody">${articleText(p)}</div>`}
  ${p.media_url&&/^\/api\/forum\/images\/[\da-f-]+\.(jpg|jpeg|png|gif|webp)$/i.test(p.media_url)?`<img class="photo" alt="Post attachment" src="${safe(new URL(p.media_url,api.baseUrl).href)}">`:''}
+ ${p.quoted?quoteBox(p.quoted):''}
  ${p.poll_id?`<div id="poll-${id}" class="poll"><a href="/polls/#poll-${Number(p.poll_id)}">View poll</a></div>`:''}
- <div class="actions">${btn('like',likes(p.likes_count),'heart',id,p.liked?'active':'')}${btn('comments',replies(p.comments_count),'message-circle',id).replace('<button ',`<button aria-expanded="${p.talk?'true':'false'}" `)}${btn('share','Share','send',id)}${!viewer?'':Number(p.user_id)===Number(viewer.id)?btn('remove','Remove','trash-2',id):btn('options','More','ellipsis',id)}</div>
+ <div class="actions">${btn('like',likes(p.likes_count),'heart',id,p.liked?'active':'')}${btn('comments',replies(p.comments_count),'message-circle',id).replace('<button ',`<button aria-expanded="${p.talk?'true':'false'}" `)}${quotable(p)?btn('quotePost','Quote','quote',id):''}${btn('share','Share','send',id)}${!viewer?'':Number(p.user_id)===Number(viewer.id)?btn('remove','Remove','trash-2',id):btn('options','More','ellipsis',id)}</div>
  <div class="comments-section${p.talk?' shown':''}" data-ic-noun="reply" id="cs-fp-${id}"></div></article>`;
+}
+// QUOTES_20261225: a member's take sits on top of the pick or post it is about. The server checks who may see
+// the quoted item on every read, and sends nothing but "unavailable" when it is gone, private or blocked.
+const STANCE={tail:['Tailing','thumbs-up'],fade:['Fading','thumbs-down'],quote:['Quoting','quote']};
+function quoteBox(q,open=true){
+ if(q.unavailable||!q.pick&&!q.post)return `<div class="quoted gone">${icon('lock')}<span>Quoted content unavailable</span></div>`;
+ const [word,sign]=STANCE[q.stance]||STANCE.quote,k=q.pick,t=q.post,r=q.record,graded=r&&r.won+r.lost+r.push;
+ const to=k?profile(q.username):'/root-zoo/?post='+Number(t.id),tag=open?'a':'div',at=open?` href="${to}"`:'';
+ return `<div class="quoted ${safe(q.stance||'quote')}"><${tag} class="qby"${open?` href="${profile(q.username)}"`:''}>${avatar(q.username)}<span class="qwho"><b>${safe(q.display_name||q.username)}</b><small>${graded?`${units(r.net_units)}${score(r)}<span class="vtag"> · Verified record</span>`:'@'+safe(q.username)}</small></span><span class="stance">${icon(sign)}${word}</span></${tag}>
+ <${tag} class="qbody"${at}>${k?`${pickMarks(k)}<span class="qpick"><b>${safe(k.text)}${k.odds==null?'':` <span class="odds">${k.odds>0?'+':''}${k.odds}</span>`}</b><small>${sportPill(k.league)}${safe(k.matchup||'')}</small></span><span class="st ${safe(k.status)}">${safe(pickState[k.status]||k.status)}</span>`
+  :`<span class="qtext">${t.title?`<b>${safe(t.title)}</b>`:''}${safe(t.text||'')}${t.photo?`<small>${icon('image')}Photo</small>`:''}</span>`}</${tag}></div>`;
+}
+const quotable=p=>!p.author_persona&&!p.author_is_official_bot;
+const quotePick=(k,c,stance)=>({kind:'pick',id:Number(k.id),stance,username:c.username,display_name:c.display_name,record:c.record,pick:k});
+const quotePost=p=>({kind:'post',id:Number(p.id),stance:'quote',username:p.username,display_name:p.display_name,record:p.record,post:{id:p.id,title:p.title,text:p.title?'':shorten(p.content||p.body,280),photo:Boolean(p.media_url)}});
+// Under the pick's own buttons, so that row never gets a sixth one.
+function quoteActions(p){
+ const c=pickOwners.get(Number(p.id));if(!c||!quotable(c))return '';
+ const sides=p.can_react||visiting&&p.status==='open'&&!p.started;
+ return `<div class="qacts">${sides?btn('quotePick','Tail with a take','thumbs-up',p.id+':tail')+btn('quotePick','Fade with a take','thumbs-down',p.id+':fade'):''}${btn('quotePick','Quote','quote',p.id+':quote')}</div>`;
 }
 // Picks members entered on one day, closed until tapped. Results fill in on the same card.
 let pickQueue=[],pickSeen=new Set(),pickOffset=0,pickMore=false,pickLines=new Map(),siteQueue=[];
@@ -517,7 +538,7 @@ function pickMarks(p){
 function pickLine(p){
  const id=Number(p.id);pickLines.set(id,p);
  return `<li id="pick-${id}"><div class="pline">${pickMarks(p)}<div><b>${safe(p.text)}${p.odds==null?'':` <span class="odds">${p.odds>0?'+':''}${p.odds}</span>`}</b><small class="pgame">${sportPill(p.league)}${safe(p.matchup||'')}</small><small class="at">${pickTimes(p)}</small></div><span class="st ${safe(p.status)}">${safe(pickState[p.status]||p.status)}</span></div>
- <div class="pacts" id="pacts-${id}">${pickActions(p)}</div><div class="comments-section${p.talk?' shown':''}" data-ic-noun="reply" id="cs-pick-${id}"></div></li>`;
+ <div class="pacts" id="pacts-${id}">${pickActions(p)}</div>${quoteActions(p)}<div class="comments-section${p.talk?' shown':''}" data-ic-noun="reply" id="cs-pick-${id}"></div></li>`;
 }
 function pickCard(c){
  const settled=c.won+c.lost+c.push,link=profile(c.username),name=c.display_name||c.username;
@@ -656,12 +677,13 @@ const streakSpan=(from,to)=>{if(!from||!to)return '';const a=streakDay(from),b=s
 function streakRow(p,i){
  const best=streakBoard.mode==='best',now=Number(p.current_streak),top=Number(p.best_streak),when=streakSpan(p.best_from,p.best_to);
  const side=best?[when,now>0&&now<top?`Active now: ${now}W`:now>0?'Still active':'']:[p.current_from?'Since '+streakDay(p.current_from):'',top>now?`Best: ${top}W${when?` (${when})`:''}`:'Personal best'];
- return `<li${viewer&&Number(viewer.id)===Number(p.user_id)?' class="me"':''}><a href="${profile(p.username)}"><span class="rank">${i+1}</span>${avatar(p.username)}<span class="who3"><b>${streakName(p)}</b><small class="rec3">${units(p.net_units)}${score(p)} · ${Math.round(Number(p.win_pct))}% wins</small><small>${side.filter(Boolean).join(' · ')}</small></span>${streakWins(best?top:now)}</a></li>`;
+ return `<li${viewer&&Number(viewer.id)===Number(p.user_id)?' class="me"':''}><a href="${profile(p.username)}"><span class="rank">${i+1}</span>${avatar(p.username)}<span class="who3"><b>${streakName(p)}</b><small class="rec3">${units(p.net_units)}${score(p)} · ${Math.round(Number(p.win_pct))}% wins</small><small>${side.filter(Boolean).join(' · ')}</small></span>${streakWins(best?top:now)}</a>${now>0?btn('streakCard','Share streak','share-2',p.username,'sharestreak').replace('<button ',`<button aria-label="Share ${safe(p.display_name||p.username)}’s winning streak" `):''}</li>`;
 }
+let streakRows=[];
 async function drawStreaks(ticket){
  const d=await apiCall('/root-zoo/streaks?'+new URLSearchParams(streakBoard));
  if(ticket!==generation)return;
- const rows=d.items||[],any=streakBoard.sport==='all'&&streakBoard.market==='all';
+ const rows=streakRows=d.items||[],any=streakBoard.sport==='all'&&streakBoard.market==='all';
  stream.innerHTML=`<section class="card streakboard" aria-label="Streak leaders">${d.rules?`<p class="rules">${icon('shield-check')}<span><b>What counts:</b> ${safe(d.rules)}</span></p>`:''}${rows.length?`<ol>${rows.map(streakRow).join('')}</ol>`:`<div class="blank"><h2>${streakBoard.mode==='best'?'No winning streaks here yet':'No active winning streaks here'}</h2><p>The next graded win starts one.</p>${streakBoard.mode==='current'?btn('streakPick','See all time best','trophy','mode:best','sub'):any?'':btn('streaks','See every sport','','best','sub')}</div>`}</section>`;
 }
 // TMR_PRO_TEASER_20261224: counts only. The server decides who sees it and never sends the pick itself.
@@ -911,18 +933,20 @@ function openStreaks(restore=false,mode=''){
  chrome();load();scrollTo(0,0);
 }
 function write(mode,draft){
- const label={text:'Create post',photo:'Share a photo',video:'Share a video',link:'Share an article',blog:'Write a blog',poll:'Ask the community'}[mode];
- dialog(label,`<form id="writer" class="fields" data-mode="${mode}" data-hub="${safe(team)}" data-game="${['blog','poll'].includes(mode)?'':safe(game)}" data-key="${draft?.id||crypto.randomUUID()}" data-revision="${draft?.revision||0}">
+ const quote=mode==='text'?draft?.quote:null;
+ const label=quote?{tail:'Tail with a take',fade:'Fade with a take',quote:quote.kind==='pick'?'Quote this pick':'Quote this post'}[quote.stance]:{text:'Create post',photo:'Share a photo',video:'Share a video',link:'Share an article',blog:'Write a blog',poll:'Ask the community'}[mode];
+ dialog(label,`<form id="writer" class="fields" data-mode="${mode}" data-hub="${safe(team)}" data-game="${['blog','poll'].includes(mode)?'':safe(game)}" data-key="${draft?.id||crypto.randomUUID()}" data-revision="${draft?.revision||0}"${quote?` data-quote="${quote.kind}" data-quoted="${quote.id}" data-stance="${quote.stance}"`:''}>
  ${game&&gameInfo&&!['blog','poll'].includes(mode)?`<p class="ingame">${mark(gameInfo.away.team)}${mark(gameInfo.home.team)}<span>Posting in the <b>${safe(gameName(gameInfo))}</b> Game Room</span></p>`:''}
  ${mode==='blog'?`<input name="title" required maxlength="140" placeholder="Headline" aria-label="Headline" value="${safe(draft?.title)}">`:''}
  ${mode==='photo'?'<input required type="file" aria-label="Photo" name="image" accept="image/jpeg,image/png,image/webp,image/gif">':''}
  ${mode==='video'?'<label>Direct video link<input required type="url" name="url" placeholder="https://…/highlights.mp4" maxlength="700"></label><small>Use a public MP4 or WebM you have permission to share. Playback connects to the host only when a fan presses play.</small>':''}
  ${mode==='video'&&videoUploads?'<label>Or choose your own video<input type="file" name="clip" accept="video/mp4,video/webm,video/quicktime"></label><small>Up to 200 MB and 30 minutes. Publish sends the file to TMR’s video provider. Upload only material you have permission to share.</small><p role="status" class="upload-progress"></p>':''}
  ${mode==='link'?'<input required type="url" aria-label="Article URL" name="url" placeholder="https://…" maxlength="700">':''}
- <textarea required name="content" aria-label="Content" maxlength="${mode==='blog'?30000:mode==='poll'?500:2000}" placeholder="${mode==='poll'?'Your question':'Share your perspective…'}">${safe(draft?.body)}</textarea>
+ <textarea required name="content" aria-label="Content" maxlength="${mode==='blog'?30000:mode==='poll'?500:2000}" placeholder="${mode==='poll'?'Your question':quote?{tail:'Why are you on it?',fade:'Why are you against it?',quote:'Add your take…'}[quote.stance]:'Share your perspective…'}">${safe(draft?.body)}</textarea>
+ ${quote?quoteBox(quote,false):''}
  ${mode==='poll'?[1,2,3,4].map(n=>`<input name="option" placeholder="Option ${n}" aria-label="Option ${n}" ${n<=2?'required':''} maxlength="140">`).join('')+'<small>Opinion poll · Voting closes in 24 hours</small>':''}
  ${mode==='poll'?`<a class="fantasycta" href="/polls/#create-fantasy">${icon('trophy')}<span><b>Build a Fantasy Poll</b><small>Passing yards, touchdowns, spreads and team totals. Many questions, with points on every answer.</small></span></a>`:''}
- ${mode==='text'&&!game?`<input name="team" aria-label="Team" placeholder="Team (optional)" maxlength="80" value="${safe(team)}">`:''}
+ ${mode==='text'&&!game&&!quote?`<input name="team" aria-label="Team" placeholder="Team (optional)" maxlength="80" value="${safe(team)}">`:''}
  <small>Published posts are public on TrustMyRecord.</small>
  ${mode==='blog'?'<button value="draft" class="sub">Save private draft</button>':''}<button value="publish" class="gold">Publish</button></form>`)
 }
@@ -988,7 +1012,7 @@ async function publish(form,action){
    if(answers.length<2||new Set(answers.map(x=>x.toLowerCase())).size!==answers.length)throw Error('Enter at least two distinct answers.');
    await apiCall('/polls','POST',{title:content,options:answers.map(text=>({text})),sport:'Other',poll_type:'opinion',expiresIn:86400,root_zoo:true})
    }else{
-   const payload={content,context_team:String(f.get('team')||team).trim(),context_source:'feed',...(form.dataset.game?{game_id:form.dataset.game}:{})};
+   const payload={content,context_team:String(f.get('team')||team).trim(),context_source:'feed',...(form.dataset.game?{game_id:form.dataset.game}:{}),...(form.dataset.quote?{['quote_'+form.dataset.quote+'_id']:Number(form.dataset.quoted),quote_stance:form.dataset.stance}:{})};
    if(mode==='photo'){
     const image=await window.TMRForumImages.upload(f.get('image'));
     payload.image_id=image.id;
@@ -1039,15 +1063,15 @@ function dropReceipt(){if(receipt?.url)URL.revokeObjectURL(receipt.url);receipt=
 popup.addEventListener('close',dropReceipt);
 async function openReceipt(data){
  dropReceipt();const mine=receipt={data};
- dialog(data.kind==='pickem'?'Share Pick’em Receipt':'Share Verified Receipt',`<div class="receipt"><div class="rpic" role="status">Making your receipt…</div><div class="racts">${btn('saveReceipt','Download PNG','download','','gold')}${btn('copyReceipt','Copy image','copy','','sub')}${btn('copyReceiptLink','Copy link','link','','sub')}<a class="sub" target="_blank" rel="noopener noreferrer" href="${safe(TMRReceipt.xLink(data))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>Post on X</a></div><div class="rlink"></div><p class="rsay" role="status"></p></div>`);
+ dialog(data.kind==='streak'?'Share Winning Streak':data.kind==='pickem'?'Share Pick’em Receipt':'Share Verified Receipt',`<div class="receipt${data.kind==='streak'?' wide':''}"><div class="rpic" role="status">${data.kind==='streak'?'Making the streak card':'Making your receipt'}…</div><div class="racts">${btn('saveReceipt','Download PNG','download','','gold')}${btn('copyReceipt','Copy image','copy','','sub')}${btn('copyReceiptLink','Copy link','link','','sub')}<a class="sub" target="_blank" rel="noopener noreferrer" href="${safe(TMRReceipt.xLink(data))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>Post on X</a></div><div class="rlink"></div><p class="rsay" role="status"></p></div>`);
  const wait=[...popup.querySelectorAll('[data-a=saveReceipt],[data-a=copyReceipt]')];for(const b of wait)b.disabled=true;
  try{
   const blob=await TMRReceipt.png(data);
   if(receipt!==mine||!popup.open)return;
   mine.blob=blob;mine.url=URL.createObjectURL(blob);
-  const img=new Image(1080,1350);img.alt=TMRReceipt.alt(data);img.src=mine.url;
+  const img=data.kind==='streak'?new Image(1200,630):new Image(1080,1350);img.alt=TMRReceipt.alt(data);img.src=mine.url;
   popup.querySelector('.rpic').replaceChildren(img);for(const b of wait)b.disabled=false;
- }catch(err){if(receipt===mine&&popup.open)popup.querySelector('.rpic').textContent='The receipt picture could not be made. Copy link and Post on X still work.'}
+ }catch(err){if(receipt===mine&&popup.open)popup.querySelector('.rpic').textContent=data.kind==='streak'?'The streak card could not be made. Copy link and Post on X still work.':'The receipt picture could not be made. Copy link and Post on X still work.'}
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
@@ -1197,6 +1221,9 @@ document.addEventListener('click',async e=>{
     break;
    }
    case 'receipt':{const k=pickLines.get(id),c=pickOwners.get(id);if(k&&c)openReceipt(TMRReceipt.pick(c,k));break}
+   case 'streakCard':{const k=streakRows.find(x=>x.username===v);if(k)openReceipt(TMRReceipt.streak(k,streakBoard));break}
+   case 'quotePost':if(p)write('text',{quote:quotePost(p)});break;
+   case 'quotePick':{const [n,stance]=v.split(':'),k=pickLines.get(+n),c=pickOwners.get(+n);if(k&&c)write('text',{quote:quotePick(k,c,stance)});break}
    case 'scoreReceipt':if(viewer&&myScore)openReceipt(TMRReceipt.trivia(viewer,myScore,pacificDay()));break;
    case 'call':await makeCall(v);break;
    case 'postCalls':{const body=callsDraft(pickem);if(body)write('text',{body});break}
