@@ -138,7 +138,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     box.sent.length = 0; box.document.hidden = true; api.set({ pickem: day([game()]) }); f(); box.document.hidden = false; api.set({ pickem: day([done()]) }); f(); assert.strictEqual(box.sent.length, 0);
   });
   await check('the page has the card’s place and pins the files it loads', () => {
-    assert.match(page, /<div id="compose"><\/div><div id="welcome"><\/div><div id="pickem"><\/div><div id="stream">/);
+    assert.match(page, /<div id="compose"><\/div><div id="welcome"><\/div><div id="pickem"><\/div><div id="pulse" role="status"><\/div><div id="stream">/);
     for (const f of ['zoo.js', 'receipt.js', 'zoo.css']) assert.ok(page.includes(f + '?v=' + crypto.createHash('sha256').update(read(f)).digest('hex').slice(0, 12)), f);
   });
   console.log(`ROOT_ZOO_PICKEM_CLIENT PASSED (${n} checks)`);
