@@ -32,6 +32,11 @@ body.feed-v2 .ic-name, body.feed-v2 .ic-name:visited {
     color: #5CB4FF; font-weight: 700; font-size: .84rem; text-decoration: none; line-height: 1.25;
 }
 body.feed-v2 .ic-name:hover { color: #8FCBFF; text-decoration: underline; }
+/* STREAK_FLAIR_20261225 */
+.ic-streak, .ic-streak:visited { position: relative; display: inline-block; margin-left: 4px; padding: 1px 8px; border: 1px solid #F0B489; border-radius: 20px;
+    background: #FFF1E6; color: #9A3412; font-size: .76rem; font-weight: 700; line-height: 1.35; white-space: nowrap; text-decoration: none; }
+.ic-streak::after { content: ''; position: absolute; inset: -12px -4px; }
+.ic-streak:hover { background: #FFE2CC; color: #7C2A0E; }
 .ic-text { color: var(--fv-text, #F3F7FD); font-size: .9rem; line-height: 1.42; white-space: pre-wrap; margin-top: 1px; }
 
 .ic-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; padding: 3px 0 0 12px;

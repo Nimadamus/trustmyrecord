@@ -51,7 +51,7 @@ check('names are escaped, odd user names stay inside the link', () => {
   assert.strictEqual(a.getAttribute('href'), '/profile/?user=a%26b%20%22c&sport=NFL'); assert.match(a.title, /^Bet <Legend>: verified career NFL record/);
 });
 check('every post card draws it, and the row wraps instead of overflowing', () => {
-  assert.ok(span('function card(p){', '// Remember public feed tabs only.').includes('${flair(p,recordPill(p))}'));
+  assert.ok(span('function card(p){', '// Remember public feed tabs only.').includes('${flair(p,recordPill(p)+streakPill(p))}'));
   assert.match(css, /\.fan\{flex-wrap:wrap;gap:6px 8px\}/);
 });
 console.log(n + ' passed');

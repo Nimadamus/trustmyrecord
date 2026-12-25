@@ -22,7 +22,7 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   ${span('// An action nobody has used yet','const profile=')}
   ${span('// ROOT_ZOO_FEATURED_POLL_20261224','const streamUrl=').replace('function sidebar(){','function realSidebar(){')}
   ${line('flair')}
-  const recordPill=()=>'';${line('netUnits')}
+  const recordPill=()=>'',streakPill=()=>'';${line('netUnits')}
   const names={},viewer={id:1},clubs=[];let items=[],streakTop=null,visiting=false;const here=()=>true,loginUrl=()=>'/login/?next=%2Froot-zoo%2F';let sides=0;const sidebar=()=>{sides++},icons=()=>{};
   const icon=()=>'',avatar=()=>'',speaker=p=>p.author_persona?'<span class="who persona">Persona</span>':'',disclosure=()=>'',profile=u=>'/profile/'+encodeURIComponent(u)+'/',card=p=>'[post '+p.id+']';
   const $=q=>els[q]||null;
@@ -175,7 +175,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('team flair opens that team, is escaped, sits outside the profile link and is left out when there is none', () => {
     const html = api.pickCard(member(1, { favorite_team: '<i>"Wolves', favorite_team_known: true })); assert.match(html, /class="fan"><button [^>]*data-a="team"/); assert.doesNotMatch(html, /<i>/); assert.ok(html.indexOf('</a>') < html.indexOf('class="fan"'));
-    assert.strictEqual(api.flair({ favorite_team: null }), ''); assert.doesNotMatch(api.pickCard(member(1)), /class="fan"/); assert.match(zoo.slice(zoo.indexOf('function card(p)'), zoo.indexOf('function card(p)') + 900), /\$\{flair\(p,recordPill\(p\)\)\}<\/div>/);
+    assert.strictEqual(api.flair({ favorite_team: null }), ''); assert.doesNotMatch(api.pickCard(member(1)), /class="fan"/); assert.match(zoo.slice(zoo.indexOf('function card(p)'), zoo.indexOf('function card(p)') + 900), /\$\{flair\(p,recordPill\(p\)\+streakPill\(p\)\)\}<\/div>/);
   });
   // ROOT_ZOO_PUBLIC_20261224
   await check('a team a member typed in themselves is a plain badge that opens nothing', () => {
@@ -195,7 +195,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('a visitor can only read: every other button asks them to join, and both links come back here', () => {
     const allowed = [...zoo.match(/^const openToAll=new Set\(\[(.*)\]\);$/m)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
-    assert.deepStrictEqual(allowed, ['home', 'view', 'team', 'game', 'streaks', 'streakPick', 'clubs', 'room', 'hubLeague', 'comments', 'pollComments', 'read', 'play', 'share', 'sharePoll', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'streakCard', 'more', 'next', 'retry']);
+    assert.deepStrictEqual(allowed, ['home', 'view', 'team', 'game', 'streaks', 'streakPick', 'pickemBoard', 'pickemWindow', 'clubs', 'room', 'hubLeague', 'comments', 'pollComments', 'read', 'play', 'share', 'sharePoll', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'streakCard', 'more', 'next', 'retry']);
     const gate = zoo.indexOf("if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);");
     assert.ok(gate > 0 && gate < zoo.indexOf("case 'account':return dialog"), 'the check runs before any action');
     assert.match(zoo, /const memberOnly=\['following','teams','saved','drafts'\];/);

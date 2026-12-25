@@ -85,7 +85,7 @@ const loginUrl=()=>'/login/?next='+comeBack();
 const joinUrl=()=>'/register/?return='+comeBack();
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
-const openToAll=new Set(['home','view','team','game','streaks','streakPick','clubs','room','hubLeague','comments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','streakCard','more','next','retry']);
+const openToAll=new Set(['home','view','team','game','streaks','streakPick','pickemBoard','pickemWindow','clubs','room','hubLeague','comments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','streakCard','more','next','retry']);
 const askText={reply:'reply to this conversation',pickComments:'reply to this conversation',like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',call:'call today’s games',write:'post your take',sim:'post your take on this matchup',quotePost:'quote this post',quotePick:'post your take on this pick',tool:'post your take on this research'};
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
@@ -461,12 +461,14 @@ function recordPill(p){
  const name=r.league||'Career',says=`${p.display_name||p.username}: verified career ${r.league?r.league+' ':''}record. Open full stats`;
  return `<a class="flair rec" href="${profile(p.username)}${r.league?'&amp;sport='+encodeURIComponent(r.league):''}" title="${safe(says)}">${icon('badge-check')}<span><span class="rl">${r.league?'Career ':''}</span>${safe(name)}: ${netUnits(r.net_units)}${score(r)}</span></a>`;
 }
+// STREAK_FLAIR_20261225: three verified wins in a row or more. The server only sends it for real members.
+const streakPill=p=>Number(p.win_streak)>=3&&!p.author_persona&&p.author_is_official_bot!==true?`<button type="button" class="flair hot" data-a="streaks" data-v="current" aria-label="${Number(p.win_streak)} straight verified wins. Open Winning Streaks"><span aria-hidden="true">🔥</span>${Number(p.win_streak)}W</button>`:'';
 const flair=(p,rec='')=>{const name=safe(p.favorite_team||''),inside=name&&mark(p.favorite_team)+'<span class="tname">'+name+'</span>',team=!name?'':p.favorite_team_known===true?`<button type="button" class="flair" data-a="team" data-v="${name}" title="${name}">${inside}</button>`:`<span class="flair static" title="${name}">${inside}</span>`;return rec||team?`<div class="fan">${rec}${team}</div>`:''};
 const disclosure=p=>p.author_persona?`<p class="who-note">${safe(p.author_persona.disclosure||'Community persona operated by TrustMyRecord. Posts are automated.')}</p>`:'';
 function card(p){
  const id=Number(p.id),author=profile(p.username);
  return `<article class="card conversation" id="post-${id}"><div class="head"><a class="by" href="${author}">${avatar(p.username)}<div><b>${safe(p.display_name||p.username)}${speaker(p)}</b><small>@${safe(p.username)} · ${clock(p.created_at,true)}</small></div></a>
- ${followButton(p)}${btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'')}${flair(p,recordPill(p))}</div>
+ ${followButton(p)}${btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'')}${flair(p,recordPill(p)+streakPill(p))}</div>
  ${disclosure(p)}${p.context_team&&p.context_team!==p.favorite_team?teamBtn(p.context_team,'tag teamlink'):''}${p.game&&p.game.id!==game?gameChip(p.game):''}
  ${p.title?`<div class="story"><small>MEMBER BLOG · ${Math.ceil(p.body.split(/\s+/).length/210)} MIN READ</small><h2>${safe(p.title)}</h2><p>${safe(shorten(p.body,185))}</p>${btn('read','Read story','book-open',id)}</div>`:`<div class="postbody">${articleText(p)}</div>`}
  ${p.media_url&&/^\/api\/forum\/images\/[\da-f-]+\.(jpg|jpeg|png|gif|webp)$/i.test(p.media_url)?`<img class="photo" alt="Post attachment" src="${safe(new URL(p.media_url,api.baseUrl).href)}">`:''}
@@ -581,7 +583,7 @@ function pickCard(c){
  // One pick is always in view, an open one when there is one. The rest wait behind Show.
  const lead=c.picks.find(p=>p.status==='open')||c.picks[0],rest=c.picks.filter(p=>p!==lead),more=c.entered-c.picks.length;
  const tally=`<span class="tally"><b>${c.entered} ${c.entered===1?'pick':'picks'} ${safe(when)}</b>${c.open?`<span class="st open">${c.open} open</span>`:''}${settled?`<span class="st rec">${units(c.day_units)}${score(c)}</span>`:''}${!c.open&&!settled?'<span class="st void">Void</span>':''}</span>`;
- return `<article class="card pickday"><div class="head"><a class="by" href="${link}">${avatar(c.username)}<div><b>${safe(name)}${speaker(c)}</b><small>${graded?verified(c.record):'@'+safe(c.username)}</small>${c.updated_at?`<small class="at">${labelled('Updated',clock(c.updated_at,true))}</small>`:''}</div></a><a class="full" href="${link}" aria-label="Full stats and history for ${safe(name)}">Full stats</a>${flair(c)}</div>
+ return `<article class="card pickday"><div class="head"><a class="by" href="${link}">${avatar(c.username)}<div><b>${safe(name)}${speaker(c)}</b><small>${graded?verified(c.record):'@'+safe(c.username)}</small>${c.updated_at?`<small class="at">${labelled('Updated',clock(c.updated_at,true))}</small>`:''}</div></a><a class="full" href="${link}" aria-label="Full stats and history for ${safe(name)}">Full stats</a>${flair(c,streakPill(c))}</div>
  ${disclosure(c)}${lead?`<ul>${pickLine(lead)}</ul>`:''}
  ${rest.length||more>0?`<details><summary>${tally}${toggle(rest.length?`Show ${rest.length} more`:'Show')}</summary>
  <ul>${rest.map(pickLine).join('')}</ul>
@@ -784,8 +786,27 @@ function pickemCard(d){
  if(!d?.games?.length)return '';
  const m=d.me,calls=d.games.flatMap(callsOn),played=m&&Number(m.wins)+Number(m.losses)+Number(m.pushes)>0;
  const acts=(calls.length?btn('postCalls','Post my calls','message-circle','','sub'):'')+(calls.some(c=>c.result)?btn('pickemReceipt','Share Pick’em Receipt','share-2','','gold'):'');
- return `<section class="card pickem" aria-labelledby="pickemTitle"><div class="pkhead"><span class="badge">${icon('trophy')}</span><div><h2 id="pickemTitle">Call Today’s Games</h2><small>Free Daily Pick’em</small></div>${played?`<span class="pkscore">Pick’em: ${pickemTally(m)}${Number(m.streak)>0?` · ${Number(m.streak)} streak`:''}</span>`:''}</div>
+ return `<section class="card pickem" aria-labelledby="pickemTitle"><div class="pkhead"><span class="badge">${icon('trophy')}</span><div><h2 id="pickemTitle">Call Today’s Games</h2><small>Free Daily Pick’em</small></div>${btn('pickemBoard','Leaderboard →','','week','pklead')}${played?`<span class="pkscore">Pick’em: ${pickemTally(m)}${Number(m.streak)>0?` · ${Number(m.streak)} streak`:''}</span>`:''}</div>
  <ul>${d.games.map(pickemGame).join('')}</ul>${acts?`<div class="pkacts">${acts}</div>`:''}</section>`;
+}
+// PICKEM_BOARD_20261225: free calls only. Official picks and records are never part of it.
+const PICKEM_WINDOWS={week:'This Week',all:'All Time'};
+let boardAsk=0;
+function pickemLeader(p){
+ const mine=viewer&&Number(viewer.id)===Number(p.user_id),run=Number(p.streak);
+ return `<li${mine?' class="me"':''}><a href="${profile(p.username)}"><span class="rank">${Number(p.rank)}</span>${avatar(p.username)}<span class="who3"><b>${safe(p.display_name||p.username)}${mine?' <em>You</em>':''}</b><small class="rec3">${pickemTally(p)} · ${Math.round(Number(p.win_pct))}% wins</small></span>${run>1?`<strong class="run">${run} in a row</strong>`:''}</a></li>`;
+}
+async function openPickemBoard(which){
+ const ask=++boardAsk,win=PICKEM_WINDOWS[which]?which:'week';
+ const tabs=`<div class="pills" role="group" aria-label="Time period">${Object.entries(PICKEM_WINDOWS).map(([id,label])=>btn('pickemWindow',label,'',id,id===win?'on':'').replace('<button ',`<button aria-pressed="${id===win}" `)).join('')}</div>`;
+ const show=html=>{const had=popup.open&&popup.contains(document.activeElement);dialog('Pick’em Leaderboard',`<div class="pkboard">${tabs}${html}</div>`);if(had)popup.querySelector('.pkboard .on')?.focus({preventScroll:true})};
+ if(!popup.querySelector('.pkboard')||!popup.open)show('<p class="muted" role="status">Loading…</p>');
+ let d;
+ try{d=await apiCall('/root-zoo/daily-pickem/leaderboard?window='+win)}
+ catch(e){if(ask===boardAsk&&popup.open&&popup.querySelector('.pkboard'))show(`<p class="muted" role="alert">The leaderboard did not load.</p>${btn('pickemWindow','Try again','',win,'sub')}`);return}
+ if(ask!==boardAsk||!popup.open||!popup.querySelector('.pkboard'))return;
+ const list=d.leaders||[],me=d.me&&!list.some(p=>Number(p.user_id)===Number(d.me.user_id))?d.me:null;
+ show(list.length?`<p class="muted">Free Daily Pick’em calls, ranked by wins, then win rate.</p><div class="streakboard"><ol>${list.map(pickemLeader).join('')}${me?pickemLeader(me):''}</ol></div>`:`<div class="blank"><h2>${win==='week'?'No graded calls yet this week':'No graded calls yet'}</h2><p>Call a game. The first final puts you on the board.</p></div>`);
 }
 const pickemHere=gamesHere;
 function showPickem(){
@@ -1106,6 +1127,11 @@ async function openReceipt(data){
   popup.querySelector('.rpic').replaceChildren(img);for(const b of wait)b.disabled=false;
  }catch(err){if(receipt===mine&&popup.open)popup.querySelector('.rpic').textContent=data.kind==='streak'?'The streak card could not be made. Copy link and Post on X still work.':'The receipt picture could not be made. Copy link and Post on X still work.'}
 }
+// A streak beside a name in the replies opens the board without leaving the page.
+document.addEventListener('click',e=>{
+ if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!e.target.closest('a.ic-streak'))return;
+ e.preventDefault();if(popup.open)popup.close();openStreaks(false,'current');
+});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
  const {a,v}=b.dataset,id=+v,p=items.find(x=>x.id===id);
@@ -1163,6 +1189,8 @@ document.addEventListener('click',async e=>{
    case 'team':navigate('all',v);break;
    case 'game':openGame(v);break;
    case 'streaks':openStreaks(false,v);break;
+   case 'pickemBoard':
+   case 'pickemWindow':await openPickemBoard(v);break;
    case 'streakPick':{
     const [k,x]=v.split(':');if(view!=='streaks'||!Object.hasOwn(STREAK_PICKS,k)||!Object.hasOwn(STREAK_PICKS[k],x))break;
     streakBoard={...streakBoard,[k]:x};history.replaceState(history.state,'','/root-zoo/'+boardQuery());redrawHead();load();break;

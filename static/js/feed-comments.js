@@ -191,7 +191,8 @@
             '<div class="ic-main">' +
                 '<div class="ic-bubble">' +
                     '<a class="ic-name" href="/profile/?user=' + encodeURIComponent(c.username || '') + '">' + h(name) + '</a>' +
-                    (c.author_persona ? ' <span class="cmt-official ic-persona">' + h(c.author_persona.badge || 'TMR Persona') + '</span>' : c.is_official_bot ? ' <span class="cmt-official" title="Official TrustMyRecord account"><i class="fas fa-circle-check"></i> Official</span>' : '') +
+                    (c.author_persona ? ' <span class="cmt-official ic-persona">' + h(c.author_persona.badge || 'TMR Persona') + '</span>' : c.is_official_bot ? ' <span class="cmt-official" title="Official TrustMyRecord account"><i class="fas fa-circle-check"></i> Official</span>' :
+                        Number(c.win_streak) >= 3 ? ' <a class="ic-streak" href="/root-zoo/?board=streaks" aria-label="' + Number(c.win_streak) + ' straight verified wins. Open Winning Streaks"><span aria-hidden="true">🔥</span> ' + Number(c.win_streak) + 'W</a>' : '') +
                     '<div class="ic-text">' + textHtml(c) + '</div>' +
                 '</div>' +
                 '<div class="ic-meta">' +
