@@ -440,7 +440,7 @@
       '<ul class="simc-defaults" style="margin:0 0 12px;padding-left:18px">' +
       missing.map(function (id) { var el = qs(id); var o = el && el.options ? el.options[el.selectedIndex] : null; return '<li data-setting="' + id + '"><b>' + e(names[id]) + ':</b> ' + e(o ? o.textContent.trim() : 'Default') + '</li>'; }).join('') +
       '</ul>' +
-      '<div class="simc-row"><button type="button" class="simc-btn primary" id="simcNoticeRun">Run simulation</button>' +
+      '<div class="simc-row"><button type="button" class="simc-btn primary" id="simcNoticeRun">Run Simulation</button>' +
       '<button type="button" class="simc-btn secondary" id="simcNoticeReview">Review settings</button></div>';
     main.insertBefore(box, main.firstChild);
     // Changing a default before running is reflected in the notice.

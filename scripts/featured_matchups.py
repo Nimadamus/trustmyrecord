@@ -504,6 +504,32 @@ def card_html(reg, sport, feature, root=ROOT, now=None):
          archive_html(reg, sport, now) if reg["sports"][sport].get("archive") else "", CARD_CSS, esc(runtime_src(root)), esc(sport))
 
 
+def motd_card_html(feature, root=ROOT):
+    """The lead card of /matchup-of-the-day/. MOTD_NEVER_BLANK_20261225.
+
+    The section used to show only a daily Game File and hid it when that game
+    ended, so a day without a new Game File left the section empty. It now shows
+    the next featured game of any sport, and the browser re-resolves it from the
+    same registry, so a finished game is replaced instead of hidden."""
+    f = feature or {}
+    when = " \u00b7 ".join(x for x in (f.get("matchup"), f.get("when")) if x)
+
+    def logo(key):
+        src = f.get(key)
+        return '<img data-feat-img="%s" src="%s" alt="" width="44" height="44"%s>' % (
+            key, esc(src or ""), "" if src else " hidden")
+    return (
+        '<article class="gf-card gf-card--lead" data-tmr-featured="*" data-tmr-featured-role="lead">'
+        '<p class="gf-card-kicker" data-feat="label">%s</p>'
+        '<div class="gf-card-logos">%s%s</div>'
+        '<h3><a data-feat-link href="%s"><span data-feat="headline">%s</span></a></h3>'
+        '<p class="gf-card-meta"><span data-feat="matchup_when">%s</span></p></article>'
+        '<script src="%s" defer></script>'
+    ) % (esc(f.get("label") or ""), logo("away_logo"), logo("home_logo"),
+         esc(f.get("href") or "/handicapping/"), esc(f.get("headline") or ""),
+         esc(when), esc(runtime_src(root)))
+
+
 def archive_html(reg, sport, now=None, limit=12):
     """Every finished feature of the sport, newest first. A featured article
     leaves the card when its game ends; this list keeps it one click from its

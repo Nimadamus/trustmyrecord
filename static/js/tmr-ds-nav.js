@@ -482,6 +482,15 @@
   function todayLink() {
     return '';
   }
+  /* ROOT_ZOO_TOP_LINK_20261225: The Root Zoo sits in the bar on every page. The homepage used to
+     add this link by itself, so it vanished on every tool and simulator page. */
+  function zooLink() {
+    return '<a class="ds-navitem ds-navitem--link" href="/root-zoo/"' +
+      (isCurrent('/root-zoo/') ? ' aria-current="page"' : '') + '>Root Zoo</a>';
+  }
+  /* A page listed in two places lights ONE of them: the Watchdog lights Tools, and The Root Zoo
+     lights its own link. The rows stay in both menus. */
+  var LIT_ELSEWHERE = { handicappers: ['/web-watchdog/'], community: ['/root-zoo/'] };
   /* Routes that should light the Tools trigger even though they are no longer
      rows in the menu. Collapsing the four simulators behind /sports-simulators/
      would otherwise leave a visitor on /nhl-simulator/ with no lit trigger at
@@ -495,7 +504,8 @@
      Requested 2026-08-31. */
   function menu(label, list, alsoCurrent, hideOnOwnPage, key) {
     if (hideOnOwnPage && list.length && isCurrent(list[0][0])) return '';
-    var on = flat(list).some(function (r) { return isCurrent(r[0]); }) ||
+    var elsewhere = LIT_ELSEWHERE[key || label.toLowerCase()] || [];
+    var on = flat(list).some(function (r) { return elsewhere.indexOf(r[0]) === -1 && isCurrent(r[0]); }) ||
       (alsoCurrent || []).some(function (h) { return isCurrent(h); });
     var cur = currentIn(list);
     /* data-menu names the dropdown for the stylesheet (tmr-navbar.css gives
@@ -560,6 +570,7 @@
         '<div class="ds-nav-panel">' +
           '<div class="ds-mainnav">' +
             todayLink() +
+            zooLink() +
             /* 'Picks Board', not 'Sportsbook' (2026-09-13): TrustMyRecord takes no wagers, and the
                old label implied it did. Keep visible on /sportsbook/ (NAV_CONSISTENCY_20261215) so
                Featured Matchups and Handicapping Hub stay reachable from the board itself. */

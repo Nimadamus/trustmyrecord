@@ -126,7 +126,8 @@ function tag(html, attr, name) {
   const tick = () => new Promise((r) => setImmediate(r));
   A.primeShare('nba:abc123abc123');
   A.primeShare('nba:abc123abc123');
-  await tick(); await tick();
+  ok('the first ask waits for the run to be filed', calls.length === 0 && timers.length === 1);
+  timers.shift()(); await tick(); await tick();
   ok('one request per run, however often it is primed', calls.length === 1, String(calls.length));
   ok('asks the archive by identity', /\/sim-archive\/runs\/by-uid\/nba%3Aabc123abc123$/.test(calls[0]), calls[0]);
   ok('no link while the row is still landing', A.shareUrlFor('nba:abc123abc123') === null);
@@ -137,7 +138,7 @@ function tag(html, attr, name) {
   ok('an unknown identity has no link', A.shareUrlFor('nba:other') === null && A.shareUrlFor('') === null);
   answers = [200];
   ctx.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ id: '1', path: 'https://evil.example/x' }) });
-  A.primeShare('nba:zzzzzzzzzzzz'); await tick(); await tick();
+  A.primeShare('nba:zzzzzzzzzzzz'); timers.shift()(); await tick(); await tick();
   ok('a path that is not a run page is never used', A.shareUrlFor('nba:zzzzzzzzzzzz') === null);
 
   /* ---------------- 4: every simulator's Share control ---------------- */

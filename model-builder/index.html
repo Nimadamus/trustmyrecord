@@ -203,6 +203,11 @@
         details.adv > summary::-webkit-details-marker { display: none; }
         details.adv > summary::after { content: "+"; float: right; color: var(--accent-2); font-size: 15px; line-height: 1; }
         details.adv[open] > summary::after { content: "-"; }
+        /* ONE_CARET_20261225: every other fold uses the same single + / - on the right. */
+        details:not(.adv):not(.mkt-more) > summary { list-style: none; cursor: pointer; }
+        details:not(.adv):not(.mkt-more) > summary::-webkit-details-marker { display: none; }
+        details:not(.adv):not(.mkt-more) > summary::after { content: "+"; float: right; margin-left: 10px; color: var(--accent-2); font-size: 15px; line-height: 1.2; }
+        details:not(.adv):not(.mkt-more)[open] > summary::after { content: "\2212"; }
         details.adv .adv-body { display: grid; gap: 12px; padding: 0 14px 14px; }
 
         /* ---------------- Buttons ---------------- */
@@ -557,7 +562,7 @@
                             </div>
                             <div class="form-grid">
                                 <label>Sport / league
-                                    <select id="gameSport"></select>
+                                    <select id="gameSport"><option value="basketball_nba" selected>NBA</option><option value="americanfootball_nfl">NFL</option><option value="icehockey_nhl">NHL</option><option value="baseball_mlb">MLB</option></select>
                                 </label>
                                 <label>Team perspective
                                     <select id="gameHomeAway">
@@ -728,8 +733,9 @@
   </div>
 </section>
 
-<script src="/static/js/model-builder-shell.js?v=90f77eee9b2f"></script>
+<script src="/static/js/tmr-zoo-bridge.js?v=f812216112a2"></script>
+    <script src="/static/js/model-builder-shell.js?v=f11e60de0e31"></script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.c8a33577f8aa.js"></script>
-    <script src="/static/js/tmr-live-chat.js?v=5829266e5d80"></script>
+    <script src="/static/js/tmr-live-chat.js?v=b86b2be9b7bc"></script>
 </body>
 </html>

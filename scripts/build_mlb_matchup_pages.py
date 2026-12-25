@@ -808,7 +808,7 @@ def research_rail(g, game_file):
                       esc(game_file["title"] or ("%s at %s, taken apart in full" % (away_n, home_n)))))
     else:
         items.append(("/matchup-of-the-day/", "Matchup of the Day",
-                      "One game a day taken apart in full, with every number sourced."))
+                      "One featured game taken apart in full, with every number sourced."))
     items += [
         ("/mlb-handicappers/", "Verified MLB handicappers",
          "Who is actually beating MLB, ranked on a public record rather than a claim."),

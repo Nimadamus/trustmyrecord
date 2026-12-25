@@ -1995,30 +1995,26 @@ def main():
         # /today/ handoff pointing at yesterday's piece while today's sat live
         # in the archive below it. `ordered` is already newest-first.
         motd_lead = daily[0] if daily else None
-        lead_expires = ""
         if featured_reg:
             # FEATURED_SOURCE_OF_TRUTH_20260914. Newest is not the same as
             # current: the newest piece can be a game that ended hours ago. The
             # lead is the Game File whose game is next up across every sport, by
-            # the registry's clock, and the card carries the moment its game
-            # ends so the browser drops it on time between bakes.
+            # the registry's clock.
             any_sport, any_feature = featured_matchups.resolve_any(featured_reg)
             motd_lead = next((a for a in daily if any_feature
                               and article_href(a) == any_feature.get("href")), None)
-            # Only a LIVE feature carries an expiry. When nothing is live the
-            # lead is the latest article standing in, and it must stay visible.
-            if motd_lead and featured_matchups.resolve_live(featured_reg, any_sport) is any_feature:
-                lead_expires = featured_matchups.expires_at(featured_reg, any_sport, any_feature)
         motd_rest = [a for a in daily if not motd_lead or a["slug"] != motd_lead["slug"]]
         text = read(motd_path)
-        text = replace_marker(text, "motdToday",
-                              ('<div data-tmr-expires="%s">%s</div><script src="%s" defer></script>'
-                               % (esc(lead_expires), card_html(motd_lead, lead=True),
-                                  esc(featured_matchups.runtime_src(ROOT)))
-                               if lead_expires else card_html(motd_lead, lead=True)) if motd_lead else
-                              '<p class="gf-empty">Today&rsquo;s Matchup of the Day is being '
-                              'prepared. It publishes in the morning, ahead of first pitch.</p>',
-                              motd_path)
+        # MOTD_NEVER_BLANK_20261225. With a registry the lead is always the next
+        # featured game across every sport, Game File or not, so a day without a
+        # new Game File never leaves this section empty.
+        if featured_reg and any_feature:
+            today_card = featured_matchups.motd_card_html(any_feature, ROOT)
+        elif motd_lead or daily:
+            today_card = card_html(motd_lead or daily[0], lead=True)
+        else:
+            today_card = '<p class="gf-empty">The archive starts with our first Matchup of the Day.</p>'
+        text = replace_marker(text, "motdToday", today_card, motd_path)
         text = replace_marker(text, "motdRecent",
                               "".join(card_html(a) for a in motd_rest[:40]) or
                               '<p class="gf-empty">The archive starts with our first '

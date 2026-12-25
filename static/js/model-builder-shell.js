@@ -832,6 +832,14 @@
         } else { done(); }
       });
     }
+    if (tiles && window.TMRZooBridge) {
+      var said = (state.lastDescribe || '').split('  |  ');
+      window.TMRZooBridge.tool({
+        kind: 'model', unit: 'picks', sport: said[0] || sportLabel(el('modelSport').value),
+        label: said.slice(1).join(', ') || 'custom rules', record: m.record, sample: m.sample_size,
+        roi: m.roi == null ? null : Number(m.roi)
+      }, el('resultsBody').querySelector('[data-mb-copy="1"]').parentNode);
+    }
     bindChart(res.units_series);
   }
 
@@ -1566,12 +1574,13 @@
       populateGameSports(cat);
       if (state.dataset === 'games') renderGameBadges(cat);
     }).catch(function () {
-      el('gameSport').innerHTML = '<option value="">Coverage unavailable</option>';
+      // The four major leagues are in the page itself and stay pickable when this list does not answer.
+      if (!el('gameSport').options.length) el('gameSport').innerHTML = '<option value="">Coverage unavailable</option>';
     });
   }
 
   function populateGameSports(cat) {
-    var sel = el('gameSport');
+    var sel = el('gameSport'), chosen = sel.value;
     var built = sportOptions(cat.sports || [], 'completed games');
     sel.innerHTML = built.html;
     Array.from(sel.options).forEach(function (o) {
@@ -1580,8 +1589,9 @@
     });
     if (built.first) sel.value = built.first;
     // Open on a major league, not whichever key sorts first (that was Argentine soccer).
-    ['baseball_mlb', 'basketball_nba', 'americanfootball_nfl', 'icehockey_nhl'].some(function (k) {
-      if (!sel.querySelector('option[value="' + k + '"]')) return false;
+    // Whatever was already picked while the list loaded stays picked.
+    [chosen, 'basketball_nba', 'americanfootball_nfl', 'icehockey_nhl', 'baseball_mlb'].some(function (k) {
+      if (!k || !Array.from(sel.options).some(function (o) { return o.value === k && !o.disabled; })) return false;
       sel.value = k;
       return true;
     });
@@ -1660,6 +1670,25 @@
     return '<h3 class="section-title">Recent box scores</h3>' + blocks;
   }
 
+  /* TOOL_ZOO_BRIDGE_20261225: whose record this is, in words, with every condition that shaped it. */
+  function gameTalk(res) {
+    var m = res.model, f = res.filters || {}, cm = m.closing_market || {}, tr = m.team_record, w, l, who;
+    var venue = f.home_away === 'home' ? ' at home' : f.home_away === 'away' ? ' on the road' : '';
+    if (tr) { who = tr.team_contains + venue; w = tr.wins; l = tr.losses; }
+    else if (f.home_away === 'away') { who = 'Road teams'; w = m.away_wins; l = m.home_wins; }
+    else { who = 'Home teams'; w = m.home_wins; l = m.away_wins; }
+    var bits = [who], ties = tr ? tr.ties : m.ties, ml = cm.moneyline;
+    if (!tr && f.team_contains) bits.push('games with ' + f.team_contains);
+    if (f.min_total != null) bits.push('combined score ' + f.min_total + ' or more');
+    if (f.max_total != null) bits.push('combined score ' + f.max_total + ' or less');
+    var from = f.date_from || m.first_date, to = f.date_to || m.last_date;
+    if (from && to) bits.push(String(from).slice(0, 10) + ' to ' + String(to).slice(0, 10));
+    return { kind: 'model', unit: 'games', sport: sportLabel(f.sport_key), label: bits.join(', '),
+      record: w + '-' + l + (ties ? '-' + ties : ''), sample: m.sample_size,
+      rate: w + l ? 100 * w / (w + l) : null,
+      roi: ml && ml.roi != null ? Number(ml.roi) : null, roiGames: ml ? ml.games : null };
+  }
+
   function renderGameResults(res) {
     if (!res || res.ok === false) {
       el('gameFreshness').textContent = '';
@@ -1717,6 +1746,7 @@
       + warningsHtml(res.warnings) + table
       + boxScoreBlocks(res.filters.sport_key, res.box_scores)
       + '<p class="model-meta" style="margin-top:12px">Data source: ' + esc(res.data_source) + ' &middot; ' + res.sport_games_total + ' completed games in this sport.</p>';
+    if (window.TMRZooBridge) window.TMRZooBridge.tool(gameTalk(res), el('gameResultsBody').querySelector('.metric-grid'));
   }
 
   /* MB_BLP_DATASET_20261113: results against the real closing lines, when the server sends them

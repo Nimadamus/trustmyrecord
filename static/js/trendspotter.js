@@ -229,21 +229,13 @@
   // --- league tabs ---------------------------------------------------------
   function renderLeagueTabs() {
     var available = caps ? caps.sports.map(function (s) { return s.id; }) : ['MLB'];
-    var locked = caps ? caps.unavailable_sports : [];
     el.leagueTabs.innerHTML = available.map(function (id) {
       return '<button type="button" role="tab" data-league="' + esc(id) + '"' +
         ' aria-selected="' + (state.sport === id ? 'true' : 'false') + '"' +
         ' tabindex="' + (state.sport === id ? '0' : '-1') + '">' + esc(id) + '</button>';
-    }).concat(locked.map(function (s) {
-      // aria-disabled, not disabled: a disabled button eats the click, so a
-      // visitor tapping NCAAF got no response at all. Same contract as the
-      // market tabs - unselectable, but it says why.
-      return '<button type="button" role="tab" class="ts-league-locked" data-locked-league="' + esc(s.id) + '"' +
-        ' aria-disabled="true" aria-selected="false" tabindex="-1"' +
-        ' data-locked-reason="' + esc(s.reason) + '"' +
-        ' title="' + esc(s.reason) + '"' +
-        ' aria-label="' + esc(s.id + ', not available. ' + s.reason) + '">' + esc(s.id) + '</button>';
-    })).join('');
+    }).join('');
+    // TS_NO_EMPTY_PILLS_20261225: a league or market without data is not shown at all. It
+    // appears by itself once the capabilities list carries it.
     renderLeagueNotice();
   }
 
@@ -334,28 +326,14 @@
   function renderMarketTabs() {
     var c = sportCaps();
     var supported = c ? c.markets : [];
-    var lockedReasons = {};
-    (caps ? caps.unavailable_markets : []).forEach(function (m) { lockedReasons[m.id] = m.reason; });
+    // Nothing to filter by until the capabilities list is in; then only markets with data show.
+    if (!c) return;
 
-    el.marketTabs.innerHTML = MARKET_ORDER.map(function (id) {
-      var open = supported.indexOf(id) !== -1;
-      var reason = lockedReasons[id] || (MARKET_LABELS[id] + ' is not available for ' + state.sport + ' yet.');
+    el.marketTabs.innerHTML = MARKET_ORDER.filter(function (id) { return supported.indexOf(id) !== -1; }).map(function (id) {
       var label = (id === 'spread' && c) ? c.spread_label : MARKET_LABELS[id];
-      if (open) {
-        return '<button class="ts-tab" type="button" role="tab" data-market="' + esc(id) + '"' +
-          ' aria-selected="' + (state.market === id ? 'true' : 'false') + '"' +
-          ' tabindex="' + (state.market === id ? '0' : '-1') + '">' + esc(label) + '</button>';
-      }
-      // aria-disabled rather than the disabled attribute: a disabled button
-      // swallows the click, so a visitor who taps a locked market gets no
-      // response at all and reads the whole tablist as broken. This stays
-      // unselectable but still reports why it is unavailable.
-      return '<button class="ts-tab ts-tab-locked" type="button" role="tab" data-market="' + esc(id) + '"' +
-        ' aria-disabled="true" aria-selected="false" tabindex="-1"' +
-        ' data-locked-reason="' + esc(reason) + '"' +
-        ' title="' + esc(reason) + '" aria-label="' + esc(label + ', not available. ' + reason) + '">' +
-        '<span class="ts-tab-lock" aria-hidden="true">●</span>' + esc(label) +
-        '<span class="ts-tab-tag">No data</span></button>';
+      return '<button class="ts-tab" type="button" role="tab" data-market="' + esc(id) + '"' +
+        ' aria-selected="' + (state.market === id ? 'true' : 'false') + '"' +
+        ' tabindex="' + (state.market === id ? '0' : '-1') + '">' + esc(label) + '</button>';
     }).join('');
     renderMarketNotice();
   }
@@ -2051,6 +2029,10 @@
       '<div class="ts-section">' + detailsHtml(data) + '</div>' +
       '</article>' + savedHtml();
 
+    if (window.TMRZooBridge) {
+      window.TMRZooBridge.tool({ kind: 'trend', unit: 'games', sport: q.sport, label: data.statement, record: s.record, sample: s.sample,
+        rate: s.win_rate === null ? null : winRatePct(s) }, el.resultsBody.querySelector('.ts-result-actions'));
+    }
     wireChart();
   }
 

@@ -206,32 +206,11 @@ const txt = (doc, sel) => ($(doc, sel) || {}).textContent || '';
   // Total produced literally nothing - no selection and no explanation. The
   // assertions below are the contract that change created, so they check both
   // halves of it: the tab cannot be selected, AND it answers the click.
-  await test('locked markets render locked with their real reason', async () => {
+  // TOOLS_PACKET17_20261225: Nima's order. A market or league with no data is left out, not shown locked.
+  await test('markets with no data are left out of the row', async () => {
     const { doc } = await mount(base);
-    const locked = $$(doc, '.ts-tab[aria-disabled="true"]');
-    assert(locked.length >= 2, `expected locked market tabs, got ${locked.length}`);
-    assert.strictEqual($$(doc, '.ts-tab[disabled]').length, 0,
-      'a natively disabled tab swallows the click and tells the visitor nothing; '
-      + 'locked tabs are aria-disabled so the reason can be printed');
-    locked.forEach((t) => assert.strictEqual(t.getAttribute('tabindex'), '-1',
-      'a locked tab must stay out of the tab order'));
-    const tt = locked.find((t) => /Team Total/.test(t.textContent));
-    assert(tt, 'Team Total must be shown as locked');
-    assert(/no historical team-total lines/i.test(tt.getAttribute('title')),
-      'the lock must carry the real reason, not "unsupported"');
-    assert(!/unsupported/i.test(tt.getAttribute('title')));
-  });
-
-  await test('clicking a locked market says why and changes nothing', async () => {
-    const { win, doc } = await mount(base);
-    const before = ($(doc, '.ts-tab[aria-selected="true"]') || {}).textContent;
-    const tt = $$(doc, '.ts-tab[aria-disabled="true"]').find((t) => /Team Total/.test(t.textContent));
-    tt.dispatchEvent(new win.Event('click', { bubbles: true }));
-    await new Promise((r) => win.setTimeout(r, 20));
-    assert.strictEqual(($(doc, '.ts-tab[aria-selected="true"]') || {}).textContent, before,
-      'a locked market must not become the selected market');
-    assert(/no historical team-total lines/i.test(txt(doc, '#marketNotice')),
-      'the click must print the reason under the row, not be swallowed');
+    assert.strictEqual($$(doc, '.ts-tab[aria-disabled="true"], .ts-tab[disabled]').length, 0, 'no locked market pill');
+    assert(!$$(doc, '.ts-tab').some((t) => /Team Total/.test(t.textContent)), 'Team Total has no data, so it is not shown');
   });
 
   await test('only markets the league supports are interactive', async () => {
@@ -241,16 +220,11 @@ const txt = (doc, sel) => ($(doc, sel) || {}).textContent || '';
       'MLB must expose exactly its three supported markets, with the run-line label');
   });
 
-  await test('a league with no data is offered as locked, never as a working tab', async () => {
+  await test('a league with no data is left out of the tabs', async () => {
     const { doc } = await mount(base);
-    const ncaab = $$(doc, '#leagueTabs button').find((b) => b.textContent.trim() === 'NCAAB');
-    assert(ncaab, 'NCAAB must be shown');
-    assert.strictEqual(ncaab.getAttribute('aria-disabled'), 'true', 'NCAAB must be locked');
-    assert.strictEqual(ncaab.getAttribute('tabindex'), '-1',
-      'a locked league must stay out of the tab order');
-    assert(!ncaab.hasAttribute('data-league'),
-      'a locked league must not carry data-league, or the click handler would select it');
-    assert(/no historical college basketball/i.test(ncaab.getAttribute('title')));
+    const names = $$(doc, '#leagueTabs button').map((b) => b.textContent.trim());
+    assert(names.includes('MLB') && !names.includes('NCAAB') && !names.includes('NCAAF'), names.join());
+    assert.strictEqual($$(doc, '#leagueTabs [aria-disabled="true"]').length, 0, 'no locked league pill');
   });
 
   await test('filters are conditionally rendered per market', async () => {

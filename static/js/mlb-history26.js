@@ -9,10 +9,14 @@
   const labels = { season:'Season predictions', replay:'Replay bracket', results:'Final results' };
   const style = document.createElement('style');
   style.textContent = `
-    #mlbHistory26{background:#101e31;color:#eef5ff;border:1px solid #31445c;border-radius:14px;padding:16px;margin:16px auto;font:15px/1.5 system-ui;text-align:left}
-    #mlbHistory26 summary{cursor:pointer;color:#ffda83;font-weight:700;min-height:32px}
+    #mlbHistory26{background:#101e31;color:#eef5ff;border:1px solid #31445c;border-radius:14px;padding:16px;margin:16px auto;font:15px/1.5 Inter,system-ui,sans-serif;text-align:left}
+    #mlbHistory26 summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;color:#ffda83;font-weight:700;min-height:44px}
+    #mlbHistory26 summary::-webkit-details-marker{display:none}
+    #mlbHistory26 summary::after{content:"+";flex:none;font-size:18px;line-height:1}
+    #mlbHistory26 details[open]>summary::after{content:"\\2212"}
     #mlbHistory26 .compare26{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
-    #mlbHistory26 select,#mlbHistory26 input{display:block;width:100%;box-sizing:border-box;min-height:44px;background:#081424;border:1px solid #506783;border-radius:8px;padding:8px;color:white;font:16px system-ui}
+    #mlbHistory26 select,#mlbHistory26 input{display:block;width:100%;box-sizing:border-box;min-height:44px;background:#081424;border:1px solid #506783;border-radius:8px;padding:8px;color:white;font:16px Inter,system-ui,sans-serif}
+    #mlbHistory26 select{appearance:none;-webkit-appearance:none;padding-right:36px;text-overflow:ellipsis;background:#081424 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%239fb8d6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
     #mlbHistory26 output{display:block;color:#bcd2eb;margin:10px 0}
     #mlbHistory26 strong{color:#fff;font-size:18px}
     #mlbHistory26 a{display:inline-block;color:#83e4cf;margin:8px 18px 0 0;text-decoration:underline}
@@ -152,9 +156,11 @@
           if (archive) {
             const chance=priceAt(archive,k);
             const note=document.createElement('p');
-            note.textContent=chance?'Pre-round World Series chance '+chance+' · '+archive.read+
-              '. This was the chance to win the title, not this series.':'Pre-round title estimate unavailable for this field.';
-            row.append(note);
+            if (chance) {
+              note.textContent='World Series chance before this round '+chance+' · '+archive.read+
+                '. This was the chance to win the title, not this series.';
+              row.append(note);
+            }
           }
           delta.append(row);
         });
@@ -173,25 +179,16 @@
         const body=table.createTBody();
         const sources=document.createElement('details');
         const summary=document.createElement('summary');
-        summary.textContent='Forecast dates and limitations';
+        summary.textContent='When each forecast was made';
         sources.append(summary);
-        snapshots.forEach(snap=>{
+        // Only rounds with a forecast made before that round for the clubs still in it.
+        snapshots.filter(snap=>snap.title).forEach(snap=>{
           const tr=body.insertRow();
           tr.insertCell().textContent=rounds[snap.stage];
-          if (!snap.title) {
-            const cell=tr.insertCell();
-            cell.colSpan=2;
-            cell.textContent=snap.stage==='D'?'Stale field excluded':'Unverified cutoff excluded';
-          } else {
-            selected.forEach(t=>{tr.insertCell().textContent=priceAt(snap,t.espn_abbr) || 'Unavailable';});
-          }
+          selected.forEach(t=>{tr.insertCell().textContent=priceAt(snap,t.espn_abbr) || '–';});
           const note=document.createElement('p');
           note.textContent=rounds[snap.stage]+' · '+snap.read+'.';
           sources.append(note);
-          if (snap.title && snap.revision && /^[a-f0-9]{40}$/.test(snap.revision)) {
-            note.append(' Source revision '+snap.revision.slice(0,10)+' · recorded '+new Date(snap.committed*1000).toISOString()+
-              ' · round cutoff '+snap.cutoff+'.');
-          }
         });
         const actual=body.insertRow();
         actual.insertCell().textContent='Actual finish';
@@ -201,7 +198,7 @@
           actual.insertCell().textContent=won?'Champion':last?'Lost '+rounds[last.round]:'Missed playoffs';
         });
         const limits=document.createElement('p');
-        limits.textContent='Archived TMR projections from 10,000 simulations per snapshot. The Division Series snapshot included eliminated clubs. The Wild Card archive counted 2,430 regular season games before the final count was revised to 2,429. Values retain the original rounding.';
+        limits.textContent='TMR projections from 10,000 simulations each, saved before the round began and shown exactly as they were published.';
         sources.append(limits);
         delta.append(title,table,sources);
         const stages=snapshots.filter(s=>s.title);
@@ -210,7 +207,7 @@
         priceLabel.textContent='Break-even American odds by round';
         prices.append(priceLabel);
         const explainer=document.createElement('p');
-        explainer.textContent='Approximate fair prices from rounded title probabilities. Positive prices show profit per 100 staked. Negative prices show the stake for 100 profit. No live offers. Endpoints and missing values are omitted.';
+        explainer.textContent='Approximate fair prices from rounded title probabilities. Positive prices show profit per 100 staked. Negative prices show the stake for 100 profit. These are not live offers.';
         prices.append(explainer);
         stages.forEach(s=>{
           const line=document.createElement('p');

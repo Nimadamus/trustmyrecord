@@ -60,14 +60,16 @@ let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postPara
 // WIN_RECEIPT_20261224: a winning pick's notice opens its receipt. Only a plain pick number counts.
 const receiptParam=new URLSearchParams(location.search).get('receipt');
 let wonPick=!shared&&/^[1-9]\d{0,9}$/.test(receiptParam||'')&&Number(receiptParam)<=2147483647?receiptParam:'';
-let simDraft=!shared&&new URLSearchParams(location.search).get('compose')==='sim'?window.TMRZooBridge?.take()||'':'';
-const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:wonPick?'?receipt='+wonPick:simDraft?'?compose=sim':''));
+// TOOL_ZOO_BRIDGE_20261225: a Model Builder or Trend Spotter result waits the same way under its own name.
+const composeParam=new URLSearchParams(location.search).get('compose'),draftKind=composeParam==='tool'?'tool':'sim';
+let simDraft=!shared&&composeParam===draftKind?window.TMRZooBridge?.take(draftKind)||'':'';
+const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:wonPick?'?receipt='+wonPick:simDraft?'?compose='+draftKind:''));
 const loginUrl=()=>'/login/?next='+comeBack();
 const joinUrl=()=>'/register/?return='+comeBack();
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
 const openToAll=new Set(['home','view','team','clubs','comments','pickComments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','more','next','retry']);
-const askText={like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',call:'call today’s games',write:'post your take',sim:'post your take on this matchup'};
+const askText={like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',call:'call today’s games',write:'post your take',sim:'post your take on this matchup',tool:'post your take on this research'};
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
  cleanViewer();$('#start').hidden=false;$('#start').innerHTML=`<h2>Welcome to The Root Zoo</h2><p>The TrustMyRecord sports social network for fan groups, discussions, blogs, photos, videos and polls.</p><p>${safe(message)}</p><a class="gold" href="${loginUrl()}">Sign in</a> <a href="/feed/">See TMR Activity</a>`;
@@ -991,10 +993,10 @@ async function openWonPick(){
   if(who===viewer&&here()&&!popup.open&&String(owner?.pick?.id)===id)openReceipt(TMRReceipt.pick(owner,owner.pick));
  }catch{}
 }
-function dropSimDraft(){simDraft='';window.TMRZooBridge?.clear()}
+function dropSimDraft(){simDraft='';window.TMRZooBridge?.clear(draftKind)}
 function openSimDraft(){
  if(!simDraft)return;
- if(!viewer)return ask('sim');
+ if(!viewer)return ask(draftKind);
  write('text',{body:simDraft});
  const form=popup.querySelector('#writer'),box=form.elements.content;
  form.dataset.sim='1';box.style.height=box.scrollHeight+8+'px';box.focus();box.setSelectionRange(box.value.length,box.value.length);

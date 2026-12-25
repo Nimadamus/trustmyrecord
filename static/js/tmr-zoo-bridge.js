@@ -1,5 +1,8 @@
 /* SIM_ZOO_BRIDGE_20261224: "Discuss in Root Zoo" under a finished simulation.
  *
+ * TOOL_ZOO_BRIDGE_20261225: the Model Builder and Trend Spotter use the same button for a finished
+ * backtest or trend, through TMRZooBridge.tool(). Their draft has its own key and its own checks.
+ *
  * Simulator pages: listens for the event every simulator already sends with its result, and
  * adds one button. Nothing here runs, changes or meters a simulation.
  * Root Zoo: TMRZooBridge.take() turns the saved matchup into a plain text draft.
@@ -10,6 +13,7 @@
 (function (global) {
   'use strict';
   var KEY = 'tmr_zoo_sim_draft';
+  var TOOL_KEY = 'tmr_zoo_tool_draft';
   var KEEP_MS = 24 * 60 * 60 * 1000;
   var SPORTS = { nfl: 'NFL', nba: 'NBA', nhl: 'NHL', mlb: 'MLB' };
   var MAX_TEXT = 600;
@@ -52,30 +56,65 @@
     return (SPORTS[d.sport] + ' simulation: ' + d.away + ' at ' + d.home + '\n\n' + line + '\n\nMy take: ').slice(0, MAX_TEXT);
   }
 
-  function save(d) {
-    d = clean(d);
+  /* A finished backtest or trend. The words are cut down to letters, digits, spaces and a little
+     punctuation; the record and the numbers must look exactly like a record and numbers. */
+  function words(v) {
+    if (typeof v !== 'string') return '';
+    v = v.replace(/[^\p{L}\p{M}\p{N} .,:%'’&()+·-]+/gu, ' ').replace(/\s+/g, ' ').trim();
+    return v.length > 260 ? v.slice(0, 260).replace(/ [^ ]*$/, '') : v;
+  }
+  function count(v) { return Number.isInteger(v) && v > 0 && v <= 1e7 ? v : null; }
+  function percent(v, most) { return typeof v === 'number' && isFinite(v) && Math.abs(v) <= most ? Math.round(v * 100) / 100 : null; }
+  function cleanTool(d) {
+    if (!d || typeof d !== 'object' || (d.kind !== 'model' && d.kind !== 'trend')) return null;
+    var sport = words(d.sport).slice(0, 40).trim(), label = words(d.label).replace(/[ .]+$/, ''), sample = count(d.sample);
+    if (!sport || !label || !sample) return null;
+    if (typeof d.record !== 'string' || !/^\d{1,6}-\d{1,6}(-\d{1,6})?$/.test(d.record)) return null;
+    var rate = percent(d.rate, 100);
+    return { kind: d.kind, sport: sport, label: label, sample: sample, record: d.record,
+      unit: d.unit === 'picks' ? 'picks' : 'games', rate: rate !== null && rate >= 0 ? rate : null,
+      roi: percent(d.roi, 10000), roiGames: count(d.roiGames) };
+  }
+  function toolText(raw) {
+    var d = cleanTool(raw);
+    if (!d) return '';
+    var n = d.sample.toLocaleString('en-US') + ' ' + (d.unit === 'picks' ? 'graded pick' : 'game') + (d.sample === 1 ? '' : 's');
+    var line = 'Record: ' + d.record + ' across ' + n + '.';
+    if (d.rate !== null) line += ' Win rate: ' + d.rate.toFixed(1) + '%.';
+    if (d.roi !== null) {
+      line += d.roiGames ? ' Closing moneyline ROI: ' : ' ROI: ';
+      line += (d.roi > 0 ? '+' : '') + d.roi.toFixed(2) + '%' + (d.roiGames ? ' over ' + d.roiGames.toLocaleString('en-US') + ' priced games' : '') + '.';
+    }
+    return (d.sport + (d.kind === 'model' ? ' backtest: ' : ' trend: ') + d.label + '\n\n' + line + '\n\nMy take: ').slice(0, MAX_TEXT);
+  }
+
+  function put(key, d) {
     if (!d) return false;
     d.at = Date.now();
-    try { global.localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; }
+    try { global.localStorage.setItem(key, JSON.stringify(d)); return true; } catch (e) { return false; }
   }
-  function clear() { try { global.localStorage.removeItem(KEY); } catch (e) { /* storage off */ } }
+  function save(d) { return put(KEY, clean(d)); }
+  function saveTool(d) { return put(TOOL_KEY, cleanTool(d)); }
+  function clear(what) { try { global.localStorage.removeItem(what === 'tool' ? TOOL_KEY : KEY); } catch (e) { /* storage off */ } }
   /* The saved draft as plain text, or '' when there is none, it is old or it is not ours. */
-  function take() {
+  function take(what) {
     try {
-      var raw = global.localStorage.getItem(KEY);
-      if (!raw || raw.length > 1000) { if (raw) clear(); return ''; }
+      var raw = global.localStorage.getItem(what === 'tool' ? TOOL_KEY : KEY);
+      if (!raw || raw.length > 1000) { if (raw) clear(what); return ''; }
       var d = JSON.parse(raw), age = Date.now() - d.at;
-      if (!(age >= 0 && age < KEEP_MS)) { clear(); return ''; }
-      var t = text(d);
-      if (!t) clear();
+      if (!(age >= 0 && age < KEEP_MS)) { clear(what); return ''; }
+      var t = what === 'tool' ? toolText(d) : text(d);
+      if (!t) clear(what);
       return t;
-    } catch (e) { clear(); return ''; }
+    } catch (e) { clear(what); return ''; }
   }
 
-  global.TMRZooBridge = { fromResult: fromResult, text: text, save: save, take: take, clear: clear };
+  global.TMRZooBridge = { fromResult: fromResult, text: text, save: save, take: take, clear: clear, toolText: toolText, saveTool: saveTool, tool: tool };
 
-  var host = null, current = null;
-  function build() {
+  var host = null, current = null, styled = false;
+  function style() {
+    if (styled) return;
+    styled = true;
     var css = document.createElement('style');
     css.textContent = '.tmr-zoo-bridge{margin:14px 0;text-align:center}'
       + '.tmr-zoo-bridge a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:10px;'
@@ -84,16 +123,29 @@
       + '.tmr-zoo-bridge a:focus-visible{outline:3px solid #d9a520;outline-offset:2px}'
       + '@media(max-width:480px){.tmr-zoo-bridge a{width:100%}}';
     document.head.appendChild(css);
-    host = document.createElement('div');
-    host.className = 'tmr-zoo-bridge';
+  }
+  function button(href, keep) {
+    style();
+    var box = document.createElement('div');
+    box.className = 'tmr-zoo-bridge';
     var a = document.createElement('a');
-    a.href = '/root-zoo/?compose=sim';
+    a.href = href;
     a.textContent = 'Discuss in Root Zoo';
-    var keep = function () { save(current); };
     a.addEventListener('click', keep);
     a.addEventListener('auxclick', keep);
     a.addEventListener('contextmenu', keep);
-    host.appendChild(a);
+    box.appendChild(a);
+    return box;
+  }
+  function build() { host = button('/root-zoo/?compose=sim', function () { save(current); }); }
+  /* The button for a finished backtest or trend, placed right after `after`. No button when the
+     result does not hold a real record. */
+  function tool(d, after) {
+    d = cleanTool(d);
+    if (!d || !after || !after.parentNode) return null;
+    var box = button('/root-zoo/?compose=tool', function () { saveTool(d); });
+    after.parentNode.insertBefore(box, after.nextSibling);
+    return box;
   }
   document.addEventListener('tmr:sim-result', function (e) {
     var d = (e && e.detail) || {}, next = fromResult(d);

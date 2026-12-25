@@ -67,7 +67,7 @@ TARGETS = [
      'page with odds, starters, team form and verified trends.'),
 
     ("matchup-of-the-day/index.html",
-     'We write one of these a day. Every other game on the slate still has a full research page: '
+     'Looking for the rest of the slate? Every game has a full research page: '
      '<a href="/handicapping/mlb/" %s>MLB matchups today, with odds and probable pitchers</a>.'),
 
     ("trendspotter/index.html",

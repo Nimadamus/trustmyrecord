@@ -86,6 +86,9 @@ html.simbc-game #games .game .st,html.simbc-game #games .g-sim{display:none}
 .bc-crest{width:168px;height:168px;display:flex;align-items:center;justify-content:center;transition:transform .18s;
   filter:drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 12px 20px rgba(0,0,0,.5))}
 .bc-crest:empty{border-radius:50%;border:2px dashed var(--bc-line)}
+.bc-wait :is(.bc-crest:empty,.bc-name){border-color:transparent;background:rgba(255,255,255,.07);color:transparent;border-radius:10px}
+.bc-wait .bc-crest:empty{border-radius:50%}
+.bc-wait :is(.bc-kick,.bc-at){visibility:hidden}
 .bc-crest img,.bc-crest .crest,.bc-crest .crest-fallback{width:100%;height:100%;object-fit:contain}
 .bc-crest > span{width:100% !important;height:100% !important}
 .bc-mono{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font:800 2rem/1 var(--bc-display);color:var(--bc-ink)}
@@ -284,6 +287,7 @@ html.simbc #result .panel{padding:0 18px 18px;background:var(--pm-panel);border:
 html.simbc #result .panel:not(:has(> .tabs)){padding-top:16px}
 html.simbc #result .tabs{gap:4px;margin:0 -18px 16px;padding:0 10px;border-bottom:1px solid var(--ln);overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
 html.simbc #result .tabs button{flex:0 0 auto;border-radius:0;min-height:50px;padding:12px 12px;background:transparent;border:0;font:600 1.04rem/1 var(--pm-font);letter-spacing:0;text-transform:none;color:var(--dim);transition:color .15s}
+html.simbc #result .tabs.bc-more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent)}
 html.simbc #result .tabs button:hover{color:var(--pm-ink)}
 html.simbc #result .tabs button.on{color:var(--pm-ink);box-shadow:inset 0 -3px 0 var(--pm-brand)}
 html.simbc #result .tablewrap{background:none;border:0;border-radius:0}
@@ -391,9 +395,6 @@ html.simbc #result > .disc + .disc:not(:has(b)){display:none}
 
 /* MLB */
 html.bc-idle :is(.sim-score-panel,#boxScorePanel,.bc-detail){display:none}
-html.simbc-game[data-bc="mlb"] main > :is(nav,.simds-switch){order:-3}
-html.simbc-game[data-bc="mlb"] .bc-title{order:-2}
-html.simbc-game[data-bc="mlb"] .bc-mlb-tool{order:-1}
 html.simbc-game[data-bc="mlb"] :is(.simv2-steps,.simv2-sechead,.sim-honesty-badge,.scoreboard-readout,#projectionEmptyState,.data-mode-chip){display:none}
 html.simbc-game[data-bc="mlb"] .sim-workspace{display:block;margin-top:12px}
 html.simbc-game[data-bc="mlb"] .sim-score-panel,html.simbc-game[data-bc="mlb"] .result-card{background:none;border:0;padding:0;box-shadow:none}

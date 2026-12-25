@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/tmr-ds.d4d41a955166.css">
 <link rel="stylesheet" href="/static/css/tmr-ds-header.bc2311f6625e.css">
-  <link rel="stylesheet" href="/static/css/trendspotter.css?v=b3bd22ada4db">
+  <link rel="stylesheet" href="/static/css/trendspotter.css?v=d44f2c86f93e">
   <link rel="stylesheet" href="/static/css/trendspotter-explainer.css?v=df9cd3257b70">
 <link rel="stylesheet" href="/static/css/trendspotter-dark.css?v=1c6442f8824b">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "TrendSpotter", "applicationCategory": "SportsApplication", "operatingSystem": "Web", "url": "https://trustmyrecord.com/trendspotter/", "description": "A free sports betting trends tool. Pick a team, a market and a situation, and Trend Spotter searches completed MLB, NBA, NFL and NHL games for the record, win rate, season splits and every game behind the number, graded at the line each game actually closed at. Units, ROI, average price and the profitability chart are part of TMR Pro.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["Moneyline, spread and total records for MLB, NBA, NFL and NHL", "Situational filters for favorite, underdog, after a win, after a loss, head to head and starter handedness", "Venue, date range, price range, line range and minimum sample controls", "Free: record, win rate, sample size, date range, season splits and exclusions", "Free: every qualifying game listed with its final score and result", "Free: source, dataset, games considered and games excluded shown with every result", "TMR Pro: units, ROI, average closing price, the market-implied win rate and the profitability chart"], "publisher": {"@type": "Organization", "name": "TrustMyRecord", "url": "https://trustmyrecord.com/"}}</script>
@@ -165,7 +165,7 @@ html body.ts-page .ts-modal-panel h2{line-height:1.16;margin:0 0 var(--tsp-gap-m
       <div class="ts-card-head">
         <h2 id="slateHeading">Pick a matchup</h2>
         <div class="ts-slate-tools">
-          <div class="ts-segment" role="tablist" aria-label="League" id="leagueTabs"><button type="button" role="tab" data-league="MLB" aria-selected="false" tabindex="-1">MLB</button><button type="button" role="tab" data-league="NBA" aria-selected="false" tabindex="-1">NBA</button><button type="button" role="tab" data-league="NFL" aria-selected="false" tabindex="-1">NFL</button><button type="button" role="tab" data-league="NHL" aria-selected="false" tabindex="-1">NHL</button><button type="button" role="tab" class="ts-league-locked" style="text-decoration:none;opacity:.52" data-locked-league="NCAAB" aria-disabled="true" aria-selected="false" tabindex="-1" data-locked-reason="Historical college basketball game and closing-line coverage is planned." title="Coming soon: college basketball historical coverage" aria-label="NCAAB, coming soon">NCAAB <small style="font-size:10px;opacity:.75">Soon</small></button><button type="button" role="tab" class="ts-league-locked" style="text-decoration:none;opacity:.52" data-locked-league="NCAAF" aria-disabled="true" aria-selected="false" tabindex="-1" data-locked-reason="Historical college football game and closing-line coverage is planned." title="Coming soon: college football historical coverage" aria-label="NCAAF, coming soon">NCAAF <small style="font-size:10px;opacity:.75">Soon</small></button></div>
+          <div class="ts-segment" role="tablist" aria-label="League" id="leagueTabs"><button type="button" role="tab" data-league="MLB" aria-selected="false" tabindex="-1">MLB</button><button type="button" role="tab" data-league="NBA" aria-selected="false" tabindex="-1">NBA</button><button type="button" role="tab" data-league="NFL" aria-selected="false" tabindex="-1">NFL</button><button type="button" role="tab" data-league="NHL" aria-selected="false" tabindex="-1">NHL</button></div>
           <div class="ts-search">
             <label class="ts-sr" for="teamSearch">Search for a team</label>
             <input type="search" id="teamSearch" placeholder="Or search any team&hellip;" autocomplete="off"
@@ -566,10 +566,11 @@ html body.ts-page .ts-modal-panel h2{line-height:1.16;margin:0 0 var(--tsp-gap-m
   <script src="/static/js/config.js?v=1812e2a5d8a4"></script>
   <script src="/static/js/tmr-team-logo-catalog.js?v=ee9a40965564"></script>
   <script src="/static/js/tmr-team-logo.js?v=3c857a27fcb0"></script>
-  <script src="/static/js/trendspotter.js?v=591a2f316de7"></script>
+  <script src="/static/js/tmr-zoo-bridge.js?v=f812216112a2"></script>
+    <script src="/static/js/trendspotter.js?v=71ff876bb815"></script>
   <script src="/static/js/tmr-ds-nav.c8a33577f8aa.js"></script>
 
-    <script src="/static/js/tmr-live-chat.js?v=5829266e5d80"></script>
+    <script src="/static/js/tmr-live-chat.js?v=b86b2be9b7bc"></script>
 <style id="light-text-fix-20260913">
 /* LIGHT_TEXT_ON_LIGHT_20260913: pale text on a pale surface, unreadable on phones.
    Found by the full-site mobile legibility sweep; darkened to readable ink. */

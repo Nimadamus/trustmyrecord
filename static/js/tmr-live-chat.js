@@ -144,7 +144,10 @@
     '.tmr-lc-send[disabled] { opacity: .5; cursor: default; }',
     '.tmr-lc-note { padding: 0 16px 10px; font-size: 12px; color: var(--lc-muted); }',
     '@media (max-width: 640px) { body { padding-bottom: 72px; } }',
-    '@media (max-width: 480px) { .tmr-lc-launcher.is-wide .tmr-lc-label { max-width: 0; opacity: 0; margin: 0; } .tmr-lc { right: 12px; bottom: 12px; } .tmr-lc-panel { height: calc(100vh - 96px); } }',
+    '@media (max-width: 480px) { .tmr-lc-launcher.is-wide .tmr-lc-label { max-width: 0; opacity: 0; margin: 0; } .tmr-lc { right: 12px; bottom: 12px; } ' +
+      /* LC_EDGE_TAB_20261225: on phones the closed launcher is a slim tab on the screen edge, so it
+         no longer sits on top of card text and buttons. Same 44px tap height. */
+      '.tmr-lc:not(.is-open) { right: 0; bottom: 16px; } .tmr-lc-launcher { width: auto; min-width: 0; min-height: 46px; padding: 10px 3px 10px 4px; border-radius: 14px 0 0 14px; border-right: 0; } .tmr-lc-launcher .tmr-lc-avatar { width: 22px; height: 22px; } .tmr-lc-launcher .tmr-lc-avatar svg { width: 14px; height: 14px; } .tmr-lc-launcher .tmr-lc-dot { width: 8px; height: 8px; } .tmr-lc-panel { height: calc(100vh - 96px); } }',
   ].join('\n');
 
   var state = {

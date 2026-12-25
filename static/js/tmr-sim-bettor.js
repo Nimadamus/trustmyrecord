@@ -545,6 +545,12 @@
     return box;
   }
   var boardDone = {};
+  /* The slate already lists games to play: a note about the comparison table
+     above it would only read as "nothing is on". */
+  function listsUpcoming(app) {
+    var games = (app.slate && app.slate.games) || [];
+    return games.some(function (g) { return g && g.state !== 'post' && g.state !== 'in'; });
+  }
   function mountBoard(app, attempt) {
     var sport = app && app.sport;
     if (!BOARD_KEYS[sport] || boardDone[sport]) return;
@@ -576,6 +582,15 @@
         note.appendChild(btn);
       }
       pane.insertBefore(note, pane.firstChild);
+      var cards = app.nodes && app.nodes.games;
+      note.hidden = listsUpcoming(app);
+      if (cards && global.MutationObserver) {
+        var seen = new global.MutationObserver(function () {
+          if (!note.isConnected) { seen.disconnect(); return; }
+          note.hidden = listsUpcoming(app);
+        });
+        seen.observe(cards, { childList: true });
+      }
     }
     fetch(host + '/api/' + sport + '/public/slate-bets', { headers: headers, cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })

@@ -10,7 +10,10 @@ page.fetch=async()=>({ok:true,json:async()=>data});
 page.eval(src);
 setImmediate(()=>{
  const text=page.document.querySelector('.delta26').textContent;
- assert(text.includes('Unverified cutoff excluded') && !text.includes('62%'));
- assert(!text.includes('150%') && text.includes('Unavailable'));
+ assert(!text.includes('62%'),'a forecast saved after the round began never shows');
+ assert(!text.includes('150%'),'an impossible chance never shows');
+ assert(!/excluded|stale|unverified|revision|cutoff|unavailable/i.test(text),'no internal wording');
+ const rows=[...page.document.querySelectorAll('.delta26 table tr')].map(r=>r.cells[0].textContent);
+ assert(rows.includes('Wild Card') && rows.includes('League Championship') && !rows.includes('Division Series') && !rows.includes('World Series'),rows.join());
  console.log('Late archive and impossible title chance excluded');
 });

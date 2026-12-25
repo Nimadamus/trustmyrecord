@@ -270,9 +270,9 @@
       breakdown();
     } catch {
       $('metric').disabled = true;
-      $('posts').textContent = $('monitored').textContent = '—';
+      // STAT_SNAPSHOT_20261225: the last known totals stay on the page, with their date.
       $('activity').textContent = $('clock').textContent = '';
-      $('coverage').textContent = 'Monitoring totals are temporarily unavailable.';
+      $('coverage').textContent = 'Totals shown are from '+(document.querySelector('.metrics')?.dataset.asOf || 'the last update')+'.';
       retry($('sources'),'Source feed unavailable.',stats);
     }
   }

@@ -1758,13 +1758,14 @@
   /*
    * A simulator shares the archived run's own box score page, because that is
    * the page that unfurls as this game's scoreboard. The archive writes on a
-   * queue, so the page id is asked for as soon as the game is played (and asked
-   * again while the row is still landing); by the time anyone presses Share the
+   * queue, so the page id is asked for a moment after the game is played (and
+   * asked again, less and less often, if the row is still landing); by the time anyone presses Share the
    * link is already in hand and the click stays a plain synchronous copy.
    * No link yet, or the archive is off: the caller keeps its seed link.
    */
   var shareLinks = Object.create(null);   // archive identity -> absolute run URL
   var shareAsked = Object.create(null);
+  var SHARE_FIRST_ASK_MS = 2000;
   function primeShare(uid, attempt) {
     uid = String(uid || '');
     if (!uid || shareLinks[uid]) return;
@@ -1772,9 +1773,13 @@
     if (!attempt) {
       if (shareAsked[uid]) return;
       shareAsked[uid] = true;
+      /* The result reaches the page before the server has filed the run, so an
+         immediate ask was answered 404. The first ask waits for the filing. */
+      window.setTimeout(function () { primeShare(uid, 1); }, SHARE_FIRST_ASK_MS);
+      return;
     }
     var again = function () {
-      if (attempt < 6) window.setTimeout(function () { primeShare(uid, attempt + 1); }, 500 + attempt * 400);
+      if (attempt < 5) window.setTimeout(function () { primeShare(uid, attempt + 1); }, 1500 * attempt);
       else delete shareAsked[uid];
     };
     try {

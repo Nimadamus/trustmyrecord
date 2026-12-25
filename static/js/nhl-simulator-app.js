@@ -37,8 +37,11 @@
           var gs = g.lastSeason
             ? g.lastSeason.gs + ' GS last season' + (g.currentSeason ? ', ' + g.currentSeason.gs + ' this season' : '')
             : g.gamesStarted + ' GS';
-          var o = el('option', '', g.name + ' (' + g.savePct.toFixed(3).replace(/^0/, '') + ' SV%, '
-            + gs + (g.projectedStarter ? (g.starterStatus === 'confirmed' ? ', confirmed starter' : ', projected starter') : '') + ')' + (g.replacementLevel ? ' - estimated' : ''));
+          var sv = g.savePct.toFixed(3).replace(/^0/, '');
+          var role = g.projectedStarter ? (g.starterStatus === 'confirmed' ? 'confirmed' : 'projected') : '';
+          // Short enough for a phone's closed select; the full line is the tooltip.
+          var o = el('option', '', g.name + ' · ' + sv + (role ? ' · ' + role : '') + (g.replacementLevel ? ' · est.' : ''));
+          o.title = g.name + ' (' + sv + ' SV%, ' + gs + (role ? ', ' + role + ' starter' : '') + ')' + (g.replacementLevel ? ' - estimated' : '');
           o.value = g.id;
           if (i === 0) o.selected = true;
           sel.appendChild(o);

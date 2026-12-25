@@ -362,12 +362,13 @@
     panel.append(grid,more);
   }
   function simulator(sport) {
-    const run = $('#runBtn,#runSimulationButton');
+    // The NFL page's stage carries the featured game's own button.
+    const run = (sport==='NFL' && $('#featBtn')) || $('#runBtn,#runSimulationButton');
     if (!run) return;
     const holder=node('div',null,'blg-slot');
-    (sport==='NFL' ? $('h1') : run.parentElement).after(holder);
+    run.parentElement.after(holder);
     // The simulator can move the run button into its stage after discovery loads.
-    if (sport!=='NFL' && !run.closest('.bc-stage')) {
+    if (!run.closest('.bc-stage')) {
       const initial=run.parentElement;
       const moved=new MutationObserver(()=>{
         if (!run.parentElement || run.parentElement===initial) return;
@@ -399,7 +400,7 @@
       const key=JSON.stringify([away,home]);
       if (key===last) return;
       last=key;
-      holder.replaceChildren(report('Explore the historical results · '+(away && home && away!==home ? away+' at '+home : focus[sport][1]),'simulator',sport,away,home));
+      holder.replaceChildren(report('Explore historical results · '+(away && home && away!==home ? away+' at '+home : focus[sport][1]),'simulator',sport,away,home));
     }
     update();
     let frame;

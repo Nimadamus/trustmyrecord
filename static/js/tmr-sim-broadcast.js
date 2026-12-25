@@ -68,6 +68,21 @@
 
   /* ---------- one About, one More ---------------------------------------- */
 
+  /* A tab row wider than the phone fades at its right edge until it is scrolled
+     to the end, so a half shown tab reads as "more this way". */
+  function tabCue(host) {
+    $$('.tabs', host).forEach(function (row) {
+      if (row.getAttribute('data-cue')) return;
+      row.setAttribute('data-cue', '1');
+      var set = function () {
+        row.classList.toggle('bc-more', row.scrollWidth - row.clientWidth - row.scrollLeft > 4);
+      };
+      row.addEventListener('scroll', set, { passive: true });
+      global.addEventListener('resize', set);
+      if (global.ResizeObserver) new global.ResizeObserver(set).observe(row);
+      set();
+    });
+  }
   function fold(cls, label) {
     var d = el('details', 'bc-fold ' + cls);
     d.appendChild(el('summary', '', label));
@@ -263,12 +278,15 @@
             s.b.classList.add('bc-in');
           }
         } else {
-          s.name.textContent = 'Choose team';
+          s.name.textContent = side === 'away' ? 'Pick away team' : 'Pick home team';
           s.rec.textContent = '';
           stage.style.removeProperty('--' + side);
         }
       },
       busy: function (on) { stage.classList.toggle('bc-running', !!on); },
+      /* While the next game is still loading the two slots are quiet placeholders,
+         not two prompts that are answered a moment later. */
+      wait: function (on) { stage.classList.toggle('bc-wait', !!on); },
     };
   }
 
@@ -788,6 +806,7 @@
       runBtn.disabled = !t.away || !t.home || t.away.ref === t.home.ref;
       stage.set('away', view(t.away));
       stage.set('home', view(t.home));
+      if (t.away || t.home) stage.wait(false);
       if (t.away && t.home) {
         var kNode = $('.bc-kick', stage.node);
         if (kNode && (!kNode.textContent || kNode.textContent === 'Choose a matchup')) {
@@ -859,6 +878,10 @@
       }
     }
     stage.kicker('Choose a matchup');
+    if (!app.state.away && !app.state.home) {
+      stage.wait(true);
+      global.setTimeout(function () { stage.wait(false); }, 6000);
+    }
     app.pickUpcoming = function () {
       if (app.state.away || app.state.home || !app.teams || !app.upcomingBoard) return;
       if (new URLSearchParams(global.location.search).has('away')) return;
@@ -882,6 +905,7 @@
       if (!sb || sb.getAttribute('data-bc') || !d || !d.matchup) return;
       stage.busy(false);
       sb.setAttribute('data-bc', '1');
+      tabCue(box);
       var a = d.matchup.away, h = d.matchup.home;
       sides(box, glow(a.color, a.altColor), glow(h.color, h.altColor));
       var sport = app === global.TMRNhlSim ? 'nhl' : 'nba';
@@ -966,7 +990,7 @@
       stage.set('home', h);
       stage.kicker(kicker);
       featBtn.disabled = false;
-      featBtn.textContent = 'Simulate';
+      featBtn.textContent = 'Run Simulation';
       if (runner) featBtn.onclick = runner;
     }
 
@@ -1031,7 +1055,7 @@
     }
     new global.MutationObserver(fromFeatured).observe($('#featTitle'), { childList: true });
     new global.MutationObserver(function () {
-      if (featBtn.textContent !== 'Simulate' && !featBtn.disabled) { featBtn.textContent = 'Simulate'; }
+      if (featBtn.textContent !== 'Run Simulation' && !featBtn.disabled) { featBtn.textContent = 'Run Simulation'; }
     }).observe(featBtn, { childList: true });
     fromFeatured();
 
@@ -1083,6 +1107,7 @@
       var aAbbr = g.away_abbr, hAbbr = g.home_abbr;
       sides(out, colour(aAbbr), colour(hAbbr));
       out.classList.add('bc-show');
+      tabCue(out);
 
       var one = pg.onePrediction(p, aAbbr, hAbbr);
       var logo = function (abbr) { return ESPNABBR[abbr] ? 'https://a.espncdn.com/i/teamlogos/nfl/500/' + ESPNABBR[abbr] + '.png' : ''; };
@@ -1212,7 +1237,15 @@
     var h1 = hero ? $('h1', hero) : null;
     var title = el('header', 'bc-title');
     if (h1) title.appendChild(h1);
-    main.insertBefore(title, main.firstChild);
+    /* Breadcrumb, sport switcher, title, tool: the same order the other three
+       simulators have in the page itself, not only on screen. */
+    var above = null;
+    ['nav', '.breadcrumb', '.simds-switch'].forEach(function (s) {
+      $$(':scope > ' + s, main).forEach(function (n) {
+        if (!above || (above.compareDocumentPosition(n) & 4)) above = n;
+      });
+    });
+    main.insertBefore(title, above ? above.nextSibling : main.firstChild);
 
     var tool = el('section', 'setup bc-mlb-tool');
     tool.appendChild(stage.node);
