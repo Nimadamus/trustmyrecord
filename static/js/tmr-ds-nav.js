@@ -744,7 +744,7 @@
     '/static/js/config.js?v=1812e2a5d8a4',
     '/static/js/backend-api.js?v=5195d609c9bb',
     '/static/js/auth-persistent.js?v=b0b217feaa25',
-    '/static/js/notifications.js?v=d23ab69e62cf'
+    '/static/js/notifications.js?v=7eadeecedceb'
   ];
 
   /* REALM-LEVEL LOAD REGISTRY (2026-08-06)
@@ -905,7 +905,7 @@
     document.documentElement.setAttribute('data-tmr-theme', 'light');
     if (!document.getElementById('tmrThemeLight0')) {
       var l = document.createElement('link');
-      l.rel = 'stylesheet'; l.id = 'tmrThemeLight0'; l.href = '/static/css/tmr-theme-light.css?v=d7091a8e155b';
+      l.rel = 'stylesheet'; l.id = 'tmrThemeLight0'; l.href = '/static/css/tmr-theme-light.css?v=9d19c92e1b5c';
       document.head.appendChild(l);
     }
   }
