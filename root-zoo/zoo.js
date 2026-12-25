@@ -52,7 +52,7 @@ function resetSearch(){
  query='';team='';$('#search input').value='';
  clearTimeout(timer);$('#toast').replaceChildren();
 }
-const cleanViewer=()=>{resetSearch();viewer=null;visiting=false;document.body.classList.remove('visiting');topDays=[];proTeaser=null;myScore=null;pickem=null;welcome=undefined;catalog=null;league='NFL';groupsIn=false;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#welcome','#pickem','#stream','#dock'])$(n).replaceChildren()};
+const cleanViewer=()=>{resetSearch();viewer=null;visiting=false;document.body.classList.remove('visiting');topDays=[];proTeaser=null;myScore=null;pickem=null;welcome=undefined;catalog=null;league='NFL';groupsIn=false;groupsReady=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#welcome','#pickem','#stream','#dock'])$(n).replaceChildren()};
 const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 // SIM_ZOO_BRIDGE_20261224: a simulator result waiting to be talked about. It is plain text that
@@ -71,6 +71,23 @@ const askText={like:'like posts',pickLike:'like picks',tail:'tail this pick',fad
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
  cleanViewer();$('#start').hidden=false;$('#start').innerHTML=`<h2>Welcome to The Root Zoo</h2><p>The TrustMyRecord sports social network for fan groups, discussions, blogs, photos, videos and polls.</p><p>${safe(message)}</p><a class="gold" href="${loginUrl()}">Sign in</a> <a href="/feed/">See TMR Activity</a>`;
+}
+// SESSION_RESILIENCE_20261224: only a real answer of "no" from the server ends in the sign in card. A timeout, a
+// dropped connection, a server error, or a sign in that could not be renewed right now is a delay, not a sign out.
+const turnedAway=e=>!e?.backendDown&&(e?.status===403||e?.status===401&&!(api.refreshToken&&api._rejectedRefresh!==api.refreshToken&&api.isAccessTokenExpired()));
+const slowCard=()=>`<h2>Taking longer than usual</h2><p style="margin:8px 0 16px">This page did not load in time. Check your connection, then try again.</p>${btn('retry','Retry','rotate-cw','','gold')}`;
+function slow(){
+ cleanViewer();$('#start').hidden=false;$('#start').innerHTML=slowCard();icons();
+}
+// The site's own start up check can go on for most of a minute on a bad line. Eight seconds is enough here: every
+// request below has its own time limit and says so when it runs out.
+const within=(ms,job)=>Promise.race([job,new Promise(done=>setTimeout(done,ms))]);
+const knownMember=()=>auth.currentUser||within(5000,new Promise(done=>window.addEventListener('tmr-auth-changed',done,{once:true})));
+// Starts over in place. The page address, a shared post, a receipt or a waiting draft all stay as they were.
+function startOver(){
+ $('#start').textContent='Loading The Root Zoo…';
+ if(!window.auth?.currentUser)return location.reload();
+ return start();
 }
 function avatar(username){
  return `<img class="av" alt="" src="${safe(window.api.baseUrl)}/users/${encodeURIComponent(username)}/avatar?s=96">`;
@@ -180,8 +197,7 @@ async function pickTeam(name,b){
 document.addEventListener('input',e=>{if(e.target.id==='teamFind')drawTeams(true)});
 function chrome(){
  if(visiting)return visitorChrome();
- const nav=btn('view','Feed','house','all','menu '+(tabs[view]?'on':''))+btn('view','My Teams','shield','teams','menu '+(view==='teams'?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+btn('view','Blogs','notebook-pen','blogs','menu')+btn('view','Saved','bookmark','saved','menu')+btn('view','My drafts','file-pen','drafts','menu')+`<a class="menu" href="${profile(viewer.username)}">${icon('user-round')}My profile</a><a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
- $('#side').innerHTML=nav+`<div class="title">My teams</div>`+myTeams().slice(0,12).map(t=>teamBtn(t)).join('')+`<a class="team" href="${profile(viewer.username)}">Edit favorites</a>`+btn('write','Create post','plus','text','gold create');
+ drawSide();
  $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+btn('write','Post','plus','text','gold')+`<a href="${profile(viewer.username)}">${icon('user-round')}Profile</a>`+btn('more','More','menu');
  $('#account').innerHTML=avatar(viewer.username);
  $('#account').title=viewer.username;
@@ -190,6 +206,10 @@ function chrome(){
  <div class="links">${btn('write','Photo','image','photo')}${btn('write','Article','newspaper','link')}${btn('write','Poll','chart-column','poll')}${btn('write','Blog','notebook-pen','blog')}${btn('write','Video','video','video')}<a href="/sportsbook/">${icon('ticket-check')}Pick</a></div></div>
  ${!tabs[view]||team||query?`<div class="spread filter"><h2>${safe(team||query||names[view])}</h2>${team?btn('join',clubs.find(t=>t.team===team)?.joined?'Leave group':'Join group','users',team,'sub'):''}${btn('home','Clear','x')}</div>`:''}`;
  icons();
+}
+function drawSide(){
+ const nav=btn('view','Feed','house','all','menu '+(tabs[view]?'on':''))+btn('view','My Teams','shield','teams','menu '+(view==='teams'?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+btn('view','Blogs','notebook-pen','blogs','menu')+btn('view','Saved','bookmark','saved','menu')+btn('view','My drafts','file-pen','drafts','menu')+`<a class="menu" href="${profile(viewer.username)}">${icon('user-round')}My profile</a><a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
+ $('#side').innerHTML=nav+`<div class="title">My teams</div>`+myTeams().slice(0,12).map(t=>teamBtn(t)).join('')+`<a class="team" href="${profile(viewer.username)}">Edit favorites</a>`+btn('write','Create post','plus','text','gold create');
 }
 function visitorChrome(){
  const {picks,results,all,posts}=tabs,open={all,posts,picks,results};
@@ -208,6 +228,23 @@ async function loadGroups(){
  if(current!==viewer||!here())return;
  clubs=data.teams;groupsIn=true;
  videoUploads=data.videoUploads===true;
+}
+// Fan groups fill in the side lists. The feed never waits for them.
+let groupsReady=null;
+const groupsOnce=()=>{
+ const who=viewer;
+ return groupsReady||=loadGroups().then(()=>{
+  if(who!==viewer||!here())return;
+  if(team)chrome();else if(viewer)drawSide();
+  if($('#right').childElementCount)sidebar();
+  icons();
+ }).catch(()=>{groupsReady=null;if(who&&who===viewer)notify('Fan groups unavailable. Open Fan groups to retry.')});
+};
+// Everything beside and around the feed. It starts once the feed is on the page.
+function loadRest(ticket){
+ loadTop(ticket);loadTeaser(ticket);
+ if(featured===undefined&&view!=='all'&&!pickTab())loadFeatured(ticket);
+ groupsOnce().then(()=>{if(ticket===generation)loadWelcome()});
 }
 // ROOT_ZOO_FEATURED_POLL_20261224: takes the place of Active discussions while no post has a reply.
 let featured;
@@ -519,7 +556,7 @@ async function loadPicks(ticket,more){
   if(ticket!==generation)return;
   pickOffset+=d.items.length;pickMore=d.more===true;
   for(const c of d.items.map(onlyMode).filter(c=>c.picks.length)){const key=c.user_id+':'+c.day;if(!pickSeen.has(key)){pickSeen.add(key);pickQueue.push(c)}}
- }catch(e){if(ticket===generation)pickMore=false;if(pickTab())throw e}
+ }catch(e){if(ticket===generation)pickMore=Boolean(more)&&pickTab();if(pickTab())throw e}
 }
 // Keep the reply count on a card the same as the open thread under it.
 function watchReplies(el,key,known,update){
@@ -559,7 +596,7 @@ async function pollTalk(id){
 async function load(more=false){
  const ticket=++generation;
  if(!here())return;
- if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren();loadTop(ticket);loadTeaser(ticket);if(featured===undefined&&view!=='all'&&!pickTab())loadFeatured(ticket);showWelcome();loadWelcome();showPickem();loadPickem()}
+ if(!more){offset=0;items=[];stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren();showWelcome();showPickem();loadPickem()}
  try{
   if(view==='drafts'){
    const response=await apiCall('/root-zoo/drafts');
@@ -595,11 +632,13 @@ async function load(more=false){
     if(q.querySelector('a').textContent==='View poll')votes(q.id.replace('site-votes-',''),q,()=>ticket===generation||q.isConnected);
    }
   }
-  sidebar();icons()
+  sidebar();icons();
+  if(!more)loadRest(ticket);
  }catch(e){
   if(ticket!==generation)return;
-  if(e.status===401||e.status===403)return guest(viewer?'Your session or access changed. Sign in again.':undefined);
-  stream.innerHTML='<div class="card pad">Unable to load this view. '+btn('retry','Try again')+'</div>';
+  if(turnedAway(e))return guest(viewer?'Your session or access changed. Sign in again.':undefined);
+  if(more)return notify('Taking longer than usual. Tap Load more to try again.');
+  stream.innerHTML='<div class="card pad" role="status">'+slowCard()+'</div>';icons();
  }
 }
 // Remember public feed tabs only. Never store searches, drafts or account data.
@@ -757,6 +796,7 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
  const {a,v}=b.dataset,id=+v,p=items.find(x=>x.id===id);
  if(a==='close')return popup.close();
+ if(a==='retry'&&!here()){b.disabled=true;return startOver()}
  if(!viewer&&(!visiting||a==='account')){location.href=loginUrl();return}
  if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);
  b.disabled=true;
@@ -813,7 +853,7 @@ document.addEventListener('click',async e=>{
    case 'welcomeSkip':welcomeDone();showWelcome();$('#compose .prompt')?.focus({preventScroll:true});break;
    case 'retry':await load();break;
    case 'next':await load(true);break;
-   case 'write':write(v);break;
+   case 'write':if(v==='video')await groupsOnce();write(v);break;
    case 'draft':write('blog',drafts.find(x=>x.id===v));break;
    case 'read':dialog(p.title,`<p class="article">${safe(p.body)}</p>${btn('comments','Discuss','message-circle',id,'dark')}`);break;
    case 'follow':{
@@ -958,24 +998,26 @@ async function visit(){
  // Poll votes and replies use the site's shared kits, which ask for this when nobody is signed in.
  window.openModal=()=>ask();
  $('#start').hidden=true;
- try{await loadGroups()}catch{}
- if(!visiting)return;
  view=currentTab();chrome();await load();
  if(visiting){openWonPick();openSimDraft()}
 }
 async function start(){
  icons();
  try{
-  await window.api.ready;
+  await within(8000,window.api.ready);
   if(!api.isLoggedIn())return await visit();
   const data=await api.getCurrentUser(),user=data.user||data;
-  if(!user.id||!user.username||String(auth.currentUser?.id)!==String(user.id))return guest();
+  await knownMember();
+  if(!user.id||!user.username||!auth.currentUser)return slow();
+  if(String(auth.currentUser.id)!==String(user.id))return guest();
   viewer=user;$('#start').hidden=true;
-  try{await loadGroups()}catch{notify('Fan groups unavailable. Open Fan groups to retry.')}
-  if(viewer!==user)return;
   view=currentTab();chrome();await load();
   if(viewer===user){openWonPick();openSimDraft()}
- }catch{if(!api.isLoggedIn())return visit();guest('We could not verify your session. Please sign in again.')}
+ }catch(e){
+  if(!api.isLoggedIn())return visit();
+  if(turnedAway(e))return guest('We could not verify your session. Please sign in again.');
+  slow();
+ }
 }
 // Keeps start times, community calls and final scores current while the card is on screen.
 setInterval(()=>{if(!document.hidden&&pickem?.games?.some(g=>!g.winner))loadPickem()},60000);
