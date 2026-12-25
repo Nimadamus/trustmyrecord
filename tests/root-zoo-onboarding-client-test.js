@@ -26,6 +26,7 @@ function world({ following = 0, members = [person()], store = {}, broken = false
     ${line('btn')}
     ${line('RENAMED')}
     ${line('shown')}
+    ${line('netUnits')}
     ${line('score')}
     ${cut('function verified(', 'const pacificDay')}
     ${line('PICKEM_TWO')}

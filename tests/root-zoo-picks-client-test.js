@@ -22,6 +22,7 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   ${span('// An action nobody has used yet','const profile=')}
   ${span('// ROOT_ZOO_FEATURED_POLL_20261224','const streamUrl=').replace('function sidebar(){','function realSidebar(){')}
   ${line('flair')}
+  const recordPill=()=>'';${line('netUnits')}
   const names={},viewer={id:1},clubs=[];let items=[],visiting=false;const here=()=>true,loginUrl=()=>'/login/?next=%2Froot-zoo%2F';let sides=0;const sidebar=()=>{sides++},icons=()=>{};
   const icon=()=>'',avatar=()=>'',speaker=p=>p.author_persona?'<span class="who persona">Persona</span>':'',disclosure=()=>'',profile=u=>'/profile/'+encodeURIComponent(u)+'/',card=p=>'[post '+p.id+']';
   const $=q=>els[q]||null;
@@ -170,7 +171,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('team flair opens that team, is escaped, sits outside the profile link and is left out when there is none', () => {
     const html = api.pickCard(member(1, { favorite_team: '<i>"Wolves', favorite_team_known: true })); assert.match(html, /class="fan"><button [^>]*data-a="team"/); assert.doesNotMatch(html, /<i>/); assert.ok(html.indexOf('</a>') < html.indexOf('class="fan"'));
-    assert.strictEqual(api.flair({ favorite_team: null }), ''); assert.doesNotMatch(api.pickCard(member(1)), /class="fan"/); assert.match(zoo.slice(zoo.indexOf('function card(p)'), zoo.indexOf('function card(p)') + 900), /\$\{flair\(p\)\}<\/div>/);
+    assert.strictEqual(api.flair({ favorite_team: null }), ''); assert.doesNotMatch(api.pickCard(member(1)), /class="fan"/); assert.match(zoo.slice(zoo.indexOf('function card(p)'), zoo.indexOf('function card(p)') + 900), /\$\{flair\(p,recordPill\(p\)\)\}<\/div>/);
   });
   // ROOT_ZOO_PUBLIC_20261224
   await check('a team a member typed in themselves is a plain badge that opens nothing', () => {

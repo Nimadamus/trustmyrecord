@@ -337,12 +337,20 @@ function speaker(p){
 }
 // ROOT_ZOO_FLAIR_20261224: the member's first favorite team. A real team or fan group opens its feed.
 // Anything else a member typed is a plain badge, so it can never open an empty feed.
-const flair=p=>{if(!p.favorite_team)return '';const name=safe(p.favorite_team),inside=mark(p.favorite_team)+'<span class="tname">'+name+'</span>';return `<div class="fan">${p.favorite_team_known===true?`<button type="button" class="flair" data-a="team" data-v="${name}" title="${name}">${inside}</button>`:`<span class="flair static" title="${name}">${inside}</span>`}</div>`};
+// POST_RECORDS_20261225: the author's verified career record, in the post's sport when the server matched one.
+// No record from the server (nothing graded, a persona, an official account) means no pill at all.
+const netUnits=n=>typeof n==='number'&&Number.isFinite(n)?`<b class="net ${n>0?'up':n<0?'down':''}">${n>0?'+':n<0?'−':''}${Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}u</b> · `:'';
+function recordPill(p){
+ const r=p.record;if(!r||!(r.won+r.lost+r.push)||p.author_persona||p.author_is_official_bot===true)return '';
+ const name=r.league||'Career',says=`${p.display_name||p.username}: verified career ${r.league?r.league+' ':''}record. Open full stats`;
+ return `<a class="flair rec" href="${profile(p.username)}${r.league?'&amp;sport='+encodeURIComponent(r.league):''}" title="${safe(says)}">${icon('badge-check')}<span><span class="rl">${r.league?'Career ':''}</span>${safe(name)}: ${netUnits(r.net_units)}${score(r)}</span></a>`;
+}
+const flair=(p,rec='')=>{const name=safe(p.favorite_team||''),inside=name&&mark(p.favorite_team)+'<span class="tname">'+name+'</span>',team=!name?'':p.favorite_team_known===true?`<button type="button" class="flair" data-a="team" data-v="${name}" title="${name}">${inside}</button>`:`<span class="flair static" title="${name}">${inside}</span>`;return rec||team?`<div class="fan">${rec}${team}</div>`:''};
 const disclosure=p=>p.author_persona?`<p class="who-note">${safe(p.author_persona.disclosure||'Community persona operated by TrustMyRecord. Posts are automated.')}</p>`:'';
 function card(p){
  const id=Number(p.id),author=profile(p.username);
  return `<article class="card conversation" id="post-${id}"><div class="head"><a class="by" href="${author}">${avatar(p.username)}<div><b>${safe(p.display_name||p.username)}${speaker(p)}</b><small>@${safe(p.username)} · ${clock(p.created_at,true)}</small></div></a>
- ${followButton(p)}${btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'')}${flair(p)}</div>
+ ${followButton(p)}${btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'')}${flair(p,recordPill(p))}</div>
  ${disclosure(p)}${p.context_team&&p.context_team!==p.favorite_team?teamBtn(p.context_team,'tag teamlink'):''}
  ${p.title?`<div class="story"><small>MEMBER BLOG · ${Math.ceil(p.body.split(/\s+/).length/210)} MIN READ</small><h2>${safe(p.title)}</h2><p>${safe(shorten(p.body,185))}</p>${btn('read','Read story','book-open',id)}</div>`:`<div class="postbody">${articleText(p)}</div>`}
  ${p.media_url&&/^\/api\/forum\/images\/[\da-f-]+\.(jpg|jpeg|png|gif|webp)$/i.test(p.media_url)?`<img class="photo" alt="Post attachment" src="${safe(new URL(p.media_url,api.baseUrl).href)}">`:''}
@@ -373,9 +381,7 @@ const pickState={open:'Open',won:'Won',lost:'Lost',push:'Push',void:'Void',cance
 const score=r=>`${r.won}–${r.lost}${r.push?'–'+r.push:''}`;
 // The server sends the same public net units the member's own profile shows. Nothing is worked out here.
 function verified(r){
- const n=r.net_units,sign=n>0?'+':n<0?'−':'';
- const units=typeof n==='number'&&Number.isFinite(n)?`<b class="net ${n>0?'up':n<0?'down':''}">${sign}${Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}u</b> · `:'';
- return `<span class="vrec">${icon('badge-check')}<span>${units}${score(r)}</span><span class="vtag">Verified record</span></span>`;
+ return `<span class="vrec">${icon('badge-check')}<span>${netUnits(r.net_units)}${score(r)}</span><span class="vtag">Verified record</span></span>`;
 }
 const pacificDay=(at=new Date())=>at.toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
 const dayName=day=>day===pacificDay()?'today':new Date(day+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
