@@ -292,7 +292,7 @@
     box.appendChild(el('strong', '',
       f.is_current ? 'Data' : (f.status === 'stale' ? 'Out of date' : 'Ageing data')));
     var tail = ' ' + f.label;
-    if (d.meta.data_source) tail += '. Source: ' + d.meta.data_source;
+    if (d.meta.data_source) tail = tail.replace(/\.$/, '') + '. Source: ' + d.meta.data_source;
     if (d.meta.season) tail += '. Season ' + d.meta.season;
     else if (d.meta.stats_season) tail += d.meta.inputs_basis === 'blend' && d.meta.current_season
       ? '. Stats: ' + d.meta.stats_season + ' blended with ' + d.meta.current_season + ' so far'

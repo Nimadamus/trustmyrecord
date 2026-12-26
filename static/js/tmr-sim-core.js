@@ -969,7 +969,7 @@
       if (typeof retry === 'function') {
         var b = el('button', 'retry', 'Try again');
         b.type = 'button';
-        b.style.cssText = 'margin-left:12px;font:inherit;font-weight:700;padding:6px 12px;border-radius:9px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer';
+        b.style.cssText = 'margin-left:12px;font:inherit;font-weight:700;min-height:44px;padding:6px 16px;border-radius:9px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer';
         b.addEventListener('click', retry);
         e.appendChild(b);
       }

@@ -102,6 +102,10 @@ html.simbc .bc-run button,html.simbc .bc-run .sim-button.primary{display:inline-
 html.simbc .bc-run button:hover{filter:brightness(1.08)}
 .bc-run button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .bc-other{all:unset;cursor:pointer;display:inline-block;margin-top:10px;padding:6px 10px;font:600 .95rem/1 var(--bc-display);letter-spacing:.06em;color:var(--bc-mut)}
+.bc-fail{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;max-width:560px;margin:14px auto 0;padding:12px 16px;border:1px solid #f0806a;border-radius:12px;background:#3a1512;color:#ffe3dc;font:inherit;font-weight:600;line-height:1.4;text-align:center}
+.bc-fail button{all:unset;box-sizing:border-box;min-height:44px;padding:0 18px;display:inline-flex;align-items:center;border:1px solid currentColor;border-radius:9px;font:inherit;font-weight:700;cursor:pointer}
+html.simbc .bc-stage a.blg-link{font-family:inherit}
+.bc-fail button:focus-visible{outline:2px solid var(--bc-cyan)}
 .bc-other:hover{color:var(--bc-ink)}
 .bc-other:focus-visible{outline:2px solid var(--bc-cyan);border-radius:6px}
 .bc-in{animation:bc-in .36s cubic-bezier(.2,.8,.2,1) both}
@@ -928,6 +932,8 @@ html.simbc-run body .sa-winbar-track span{display:flex;align-items:center;justif
   html.simbc main details:not([class]) > summary{min-height:44px;box-sizing:border-box;padding-top:11px;padding-bottom:11px}
   html.simbc .faq details > summary{min-height:44px;box-sizing:border-box;padding-top:11px;padding-bottom:11px}
   html.simbc .src-x{min-width:44px;min-height:44px}
+  html.simbc :is(.tmr-take,#_tks) .tmr-take-opt.tmr-take-opt{min-height:44px!important}
+  html.simbc .tmr-take-tag button{min-width:44px;min-height:44px;margin:-8px -12px -8px 0;font-size:16px}
   html.simbc #copyBoxScoreButton,html.simbc #saveBoxScoreButton{min-height:44px!important}
   html.simbc td > a:only-child,html.simbc p > a[href="/mlb-season-simulator/"]:only-child,html.simbc a[href="#modelAccuracy"],html.simbc a[href^="/mlb-simulator/teams/"],html.simbc div[style*="minmax("] > a[style*="inline-flex"]{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
   html.simbc :is(.simlive-cell > a,.simcta > a.more){display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}

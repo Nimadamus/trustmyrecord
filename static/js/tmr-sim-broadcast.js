@@ -258,6 +258,24 @@
       /* While the next game is still loading the two slots are quiet placeholders,
          not two prompts that are answered a moment later. */
       wait: function (on) { stage.classList.toggle('bc-wait', !!on); },
+      /* SIM_FAIL_AT_BUTTON_20261226: a run that fails says so under the button that
+         was pressed. The result box sits screens below, so it looked like nothing
+         had happened. */
+      fail: function (message, retry) {
+        var old = $('.bc-fail', stage);
+        if (old) old.remove();
+        if (!message) return;
+        var f = el('div', 'bc-fail');
+        f.setAttribute('role', 'alert');
+        f.appendChild(el('span', '', message));
+        if (typeof retry === 'function') {
+          var b = el('button', '', 'Try again');
+          b.type = 'button';
+          b.addEventListener('click', retry);
+          f.appendChild(b);
+        }
+        runRow.parentNode.insertBefore(f, runRow.nextSibling);
+      },
     };
   }
 
@@ -943,6 +961,17 @@
       goTo(box);
     }
     new global.MutationObserver(dress).observe(box, { childList: true });
+    var setState = app.setState;
+    app.setState = function (kind, message, retry) {
+      if (kind === 'error') {
+        setState.call(app, 'idle');
+        box.style.minHeight = '';
+        stage.fail(!message || message === 'Request failed' ? 'The simulation did not finish.' : message, retry);
+        return;
+      }
+      stage.fail(null);
+      setState.apply(app, arguments);
+    };
     var run = app.run;
     app.run = function () {
       stage.busy(true);
