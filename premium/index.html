@@ -1615,7 +1615,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             var open = mode === 'buy' || mode === 'signin' || mode === 'subscribed';
             if (renewNote) renewNote.hidden = !open || mode === 'signin';
             if (whenAnswer && open) whenAnswer.textContent = 'Now. Use the upgrade button above. Checkout is handled by Stripe, and you can cancel any time from Cancel subscription on this page.';
-            if (whenAnswer && mode === 'paused') whenAnswer.textContent = 'Your TMR Pro is paused. Resume it any time from the membership card at the top of this page.';
+            if (whenAnswer && mode === 'paused') whenAnswer.textContent = account && account.pause && account.pause.ending ? 'Your TMR Pro is cancelled. You can undo that from the membership card at the top of this page.' : 'Your TMR Pro is paused and restarts automatically on the date shown in the membership card at the top of this page. You can cancel any time.';
             if (whenAnswer && mode === 'closed') whenAnswer.textContent = 'Checkout is not open right now. Check back soon.';
             var trialFaq = document.getElementById('proTrialFaqAnswer');
             if (trialFaq) {
@@ -1702,12 +1702,12 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         });
 
         /* PRO_PAUSE_20261225: the pause as the server describes it, in words the page can print. */
-        var account = null, startNow = false;
+        var account = null;
         function money(sub) { return '$' + (sub && sub.amount > 0 ? sub.amount / 100 : PRICE.monthly).toFixed(2); }
         function drawAccount(me) {
             var sub = me && me.subscription, pz = me && me.pause;
-            account = me; startNow = false;
-            var hold = pz && pz.paused ? { from: fmtDate(pz.paused_from), next: fmtDate(pz.next_charge_at), started: !!pz.resume_charges_today } : null;
+            account = me;
+            var hold = pz && pz.paused ? { from: fmtDate(pz.paused_from), next: fmtDate(pz.next_charge_at), started: !!pz.skipped_month_started } : null;
             viewer = sub || hold ? 'member' : viewer || 'buyer';
             countView();
             if (sub) {
@@ -1723,6 +1723,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     line = 'Complimentary ' + tname + ' membership. See your available tools below.';
                 } else if (sub.cancel_at_period_end) {
                     line = plan + ' cancelled. You keep ' + tname + ' until ' + (when || 'the end of the paid period') + ' and will not be charged again.';
+                } else if (hold && hold.started) {
+                    line = pausedLine(hold);
                 } else if (hold) {
                     line = 'Your next renewal is skipped. You keep ' + tname + (hold.from ? ' until ' + hold.from : ' until your paid time ends') + ', then it is off' + (hold.next ? ' until ' + hold.next + ', when it comes back at ' + money(sub) : ' for one billing month') + '. Resume now and nothing changes: no charge today.';
                 } else if (sub.status === 'past_due') {
@@ -1732,7 +1734,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 }
                 paintStatus(tname, line, true, !!me.can_manage_billing);
                 if (cancelEl) cancelEl.hidden = !(me.can_manage_billing && sub.source === 'stripe' && !sub.cancel_at_period_end);
-                if (resumeEl) resumeEl.hidden = !(me.can_manage_billing && sub.source === 'stripe' && (sub.cancel_at_period_end || hold));
+                if (resumeEl) resumeEl.hidden = !(me.can_manage_billing && sub.source === 'stripe' && (sub.cancel_at_period_end || (hold && !hold.started)));
                 if (resumeEl) resumeEl.textContent = 'Resume ' + tname;
                 paintFacts(sub, tname, when, hold);
                 paintButtons();
@@ -1770,21 +1772,24 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             if (intent && !purchase && !confirming) { ga('pro_intent_resumed', { plan: intent }); startCheckout(intent, 'resume'); }
         }
 
-        /* Inside the skipped month: Pro is off, the subscription is still there. No new checkout is offered. */
+        function pausedLine(hold) {
+            return 'TMR Pro is paused for this billing month, with no charge. Billing restarts automatically on ' + (hold.next || 'your next billing date') + ' at $49.99, and Pro comes back then. You can cancel any time before that.';
+        }
+        /* Inside the skipped month: Pro is off, the subscription is still there. No new checkout is offered,
+           and there is nothing to resume by hand: it restarts by itself. Only a cancellation can be undone. */
         function drawPaused(me, pz, hold) {
             mode = 'paused';
             memberName = 'TMR Pro';
-            startNow = !pz.ending;
             reportOffer(mode);
             hideRecovery();
             takeIntent();
             paintStatus('TMR Pro', pz.ending
                 ? 'Your TMR Pro membership is cancelled and you will not be charged again. You are on the free plan.'
-                : 'TMR Pro is paused' + (hold.next ? ' and comes back on ' + hold.next + ' at $49.99' : '') + '. To use it before then, resume now: that charges $49.99 today and starts a new paid month.',
+                : pausedLine(hold),
                 false, !!me.can_manage_billing);
             paintFacts({ source: 'stripe', billing_period: 'monthly', cancel_at_period_end: !!pz.ending }, 'TMR Pro', '', hold);
             if (cancelEl) cancelEl.hidden = !!pz.ending;
-            if (resumeEl) { resumeEl.hidden = false; resumeEl.textContent = pz.ending ? 'Undo cancellation' : 'Resume TMR Pro for $49.99'; }
+            if (resumeEl) { resumeEl.hidden = !pz.ending; resumeEl.textContent = 'Undo cancellation'; }
             if (heroCta) heroCta.hidden = true;
             if (heroPrice) heroPrice.hidden = true;
             document.getElementById('pmoTease').hidden = true;
@@ -2042,7 +2047,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 pcdPause.hidden = !(o || (pz && !pz.paused && pz.next_available_at));
                 if (o) {
                     pcdPauseText.textContent = 'Keep Pro until ' + fmtDate(o.paused_from) + '. We skip that one payment and Pro is off until ' + fmtDate(o.next_charge_at)
-                        + ', when it comes back at ' + money(account.subscription) + '. Resume or cancel any time.';
+                        + ', when it comes back at ' + money(account.subscription) + '. You can resume before the pause starts, and cancel any time.';
                 } else if (!pcdPause.hidden) {
                     pcdPauseText.textContent = 'You can pause once every 90 days. Your next pause is available on ' + fmtDate(pz.next_available_at) + '.';
                 }
@@ -2111,20 +2116,18 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 
         if (resumeEl) {
             resumeEl.addEventListener('click', function () {
-                var paying = startNow;
                 resumeEl.disabled = true;
                 ga('pro_resume_click', {});
                 S.authFetch(API + '/premium/resume', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(paying ? { start_now: true } : {})
+                    body: '{}'
                 }).then(function (r) {
                     return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; });
                 }).then(function (x) {
                     resumeEl.disabled = false;
                     if (x.r.ok && x.b.ok) {
                         ga('pro_resume_done', {});
-                        if (x.b.charged) { resumeEl.disabled = true; banner('Payment received. Turning TMR Pro back on.', 'good'); waitForPro(8); return; }
                         loadMe().then(function (me) {
                             drawAccount(me);
                             banner(me.pause && me.pause.paused
@@ -2133,25 +2136,14 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                         }).catch(function () { banner('Your membership is resumed. Refresh the page to see it.', 'good'); });
                         return;
                     }
-                    /* The paid time ran out while this page was open: redraw so the button states the charge. */
-                    if (x.b.code === 'payment_needed') loadMe().then(drawAccount).catch(function () { });
+                    /* The paid time ran out while this page was open: redraw so it shows the restart date. */
+                    if (x.b.code === 'pause_started') loadMe().then(drawAccount).catch(function () { });
                     banner(x.b.error || 'Your membership could not be resumed right now. Please try again in a minute.', 'warn');
                 }).catch(function () {
                     resumeEl.disabled = false;
                     banner('We could not confirm that. Refresh the page to see your status before trying again.', 'warn');
                 });
             });
-        }
-        /* The charge is done; Stripe tells our server a moment later. */
-        function waitForPro(tries) {
-            loadMe().then(function (me) {
-                if (me.subscription) { resumeEl.disabled = false; drawAccount(me); banner('Welcome back. TMR Pro is on again.', 'good'); return; }
-                again();
-            }).catch(again);
-            function again() {
-                if (tries > 0) { setTimeout(function () { waitForPro(tries - 1); }, 2000); return; }
-                banner('Your payment went through and TMR Pro is still switching on. Refresh this page in a few minutes. Please do not pay again.', 'warn');
-            }
         }
 
         /* Coming back from Stripe. The webhook, not this redirect, grants access, so after a

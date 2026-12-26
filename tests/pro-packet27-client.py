@@ -23,7 +23,7 @@ SHOTS = Path(sys.argv[sys.argv.index("--shots") + 1]) if "--shots" in sys.argv e
 PAID_TO, BACK_ON = "2027-01-20T18:00:00.000Z", "2027-02-20T18:00:00.000Z"
 OFFER = {"paused_from": PAID_TO, "resumes_at": "2027-02-20T17:00:00.000Z", "next_charge_at": BACK_ON}
 NO_PAUSE = {"paused": False, "paused_from": None, "resumes_at": None, "next_charge_at": None,
-            "resume_charges_today": False, "available": True, "offer": OFFER, "next_available_at": None}
+            "skipped_month_started": False, "available": True, "offer": OFFER, "next_available_at": None}
 PAUSED = {**NO_PAUSE, **OFFER, "paused": True, "available": False, "offer": None}
 USER = {"id": 7, "username": "fixture", "display_name": "Fixture"}
 state, log = {}, []
@@ -53,10 +53,13 @@ def api(method, path, body):
     if path == "/premium/resume":
         if s and s["cancel_at_period_end"]:
             s["cancel_at_period_end"] = False
-            return 200, {"ok": True, "charged": False}
-        charged = not s
+            return 200, {"ok": True}
+        if not s:
+            if not (p and p.pop("ending", None)):
+                return 409, {"error": "Your skipped month has started.", "code": "pause_started"}
+            return 200, {"ok": True}
         state.update(sub=sub(), pause={**NO_PAUSE, "available": False, "offer": None, "next_available_at": BACK_ON})
-        return 200, {"ok": True, "charged": charged}
+        return 200, {"ok": True}
     if path == "/premium/upgrade":
         return 200, {"url": "/__stripe", "session_id": "cs_fixture"}
     if path == "/pro/watchdog/reveal":
@@ -255,7 +258,7 @@ def pause_flow(b, n, w):
     t.shot(3, "paused-membership")
     p.click("#proResume")
     until(lambda: sent("/premium/resume"), "resume request", p)
-    assert "start_now" not in sent("/premium/resume")[0]
+    assert sent("/premium/resume")[0] == {}
     p.wait_for_selector("#proResume", state="hidden")
     # Already used: the offer becomes a date, and cancel is still there.
     p.click("#proCancel")
@@ -278,25 +281,38 @@ def pause_error_never_blocks(b, n, w):
 
 
 def skipped_month(b, n, w):
-    t = Tab(b, n, w, True, pause={**PAUSED, "resume_charges_today": True})
+    t = Tab(b, n, w, True, pause={**PAUSED, "skipped_month_started": True})
     p = t.go("/premium/")
-    p.wait_for_selector("#proResume:visible")
-    assert "$49.99" in p.inner_text("#proResume")
+    p.wait_for_selector("#proCancel:visible")
+    assert not p.is_visible("#proResume"), "nothing to resume by hand once the skipped month has started"
+    card = p.inner_text("#proStatus")
+    assert "restarts automatically" in card and re.search(r"Feb\w* 20, 2027", card) and "cancel any time" in card, card
+    assert "resume" not in card.lower(), card
     assert not p.is_visible("#proHeroCta") and not p.is_visible("#proHeroPrice")
     t.layout(CARD)
     p.evaluate("document.getElementById('proStatus').scrollIntoView()")
     t.shot(4, "paused-pro-off")
     p.wait_for_timeout(3300)
     assert not sent("/premium/upgrade") and not events("pricing_view")
+    assert not sent("/premium/resume")
+    t.close()
+
+
+def pause_starts_while_open(b, n, w):
+    """The paid time runs out with the page open: the old button is refused and the page redraws."""
+    t = Tab(b, n, w, True, sub=sub(), pause=dict(PAUSED))
+    p = t.go("/premium/")
+    p.wait_for_selector("#proResume:visible")
+    state.update(sub=None, pause={**PAUSED, "skipped_month_started": True})
     p.click("#proResume")
-    until(lambda: sent("/premium/resume"), "paid resume", p)
-    assert sent("/premium/resume")[0]["start_now"] is True
-    p.wait_for_function("document.body.classList.contains('is-pro-member')")
+    p.wait_for_selector("#proResume", state="hidden")
+    assert "restarts automatically" in p.inner_text("#proStatus") and p.is_visible("#proCancel")
+    t.errors = [e for e in t.errors if "409" not in e]
     t.close()
 
 
 def skipped_month_cancel(b, n, w):
-    t = Tab(b, n, w, True, pause={**PAUSED, "resume_charges_today": True})
+    t = Tab(b, n, w, True, pause={**PAUSED, "skipped_month_started": True})
     p = open_survey(t)
     assert not p.is_visible("#pcdPause")
     p.click("#pcdReasons .pcd-opt >> nth=0")
@@ -304,6 +320,10 @@ def skipped_month_cancel(b, n, w):
     until(lambda: sent("/premium/cancel"), "cancel while paused", p)
     p.wait_for_selector("#proCancel", state="hidden")
     assert "Invalid Date" not in p.inner_text("body")
+    assert "Undo cancellation" == p.inner_text("#proResume").strip()
+    p.click("#proResume")
+    p.wait_for_selector("#proResume", state="hidden")
+    assert "restarts automatically" in p.inner_text("#proStatus")
     t.close()
 
 
@@ -407,7 +427,7 @@ def sim_limit(b, n, w):
     t.close()
 
 
-CASES = [cancel_flow, pause_flow, pause_error_never_blocks, skipped_month, skipped_month_cancel, unlock_signed_in, unlock_failure,
+CASES = [cancel_flow, pause_flow, pause_error_never_blocks, skipped_month, pause_starts_while_open, skipped_month_cancel, unlock_signed_in, unlock_failure,
          unlock_signed_out, signup_continues_to_stripe, pro_member_preview, pricing_view, sim_limit]
 only = [a for a in sys.argv[1:] if a in {c.__name__ for c in CASES}]
 
