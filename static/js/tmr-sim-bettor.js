@@ -477,6 +477,20 @@
     if (p != null && Math.abs(m.margin) < 0.5 && (p >= 0.5) !== (m.margin > 0)) return 'Even';
     return (m.margin > 0 ? n.H : n.A) + ' -' + Math.abs(m.margin).toFixed(1);
   }
+  /* The market is quoted for the same team the model names, so the two columns read straight across. */
+  function marketWin(g) {
+    var ml = (g.betting && g.betting.moneyline) || {}; var n = abbrs(g); var p = ml.sim_home_win_prob;
+    var home = p == null || p >= 0.5; var q = ml.book_novig_home_prob;
+    var price = home ? ml.book_home_price : ml.book_away_price;
+    if (price == null) return 'Not posted';
+    return (home ? n.H : n.A) + ' ' + am(price) + (q != null ? ' · ' + pct(home ? q : 1 - q) : '');
+  }
+  function marketSpread(g, none) {
+    var sp = (g.betting && g.betting.spread) || {}; var n = abbrs(g);
+    if (sp.home_line == null) return none;
+    var said = g.locked ? '' : modelSpread(g); var away = said.indexOf(n.A + ' ') === 0;
+    return (away ? n.A : n.H) + ' ' + line(away && sp.home_line ? -sp.home_line : sp.home_line);
+  }
   function modelTotal(g) { var m = modelLine(g); return m ? Number(m.total).toFixed(1) : '–'; }
   function gameHref(sport, g) {
     if (g.ref) return '?ref=' + encodeURIComponent(g.ref);
@@ -496,7 +510,7 @@
       var b = g.betting || {}; var ml = b.moneyline || {}; var sp = b.spread || {}; var t = b.total || {};
       var H = (g.home && (g.home.abbr || g.home.key)) || ''; var A = (g.away && (g.away.abbr || g.away.key)) || '';
       var when = startText(g.commence_time);
-      var book = [am(ml.book_away_price) + ' / ' + am(ml.book_home_price), sp.home_line != null ? H + ' ' + line(sp.home_line) : '–', t.line != null ? String(t.line) : '–'];
+      var book = [am(ml.book_away_price) + ' / ' + am(ml.book_home_price), marketSpread(g, '–'), t.line != null ? String(t.line) : '–'];
       if (g.locked) return [A + ' @ ' + H, when].concat(book, ['TMR Pro', '', '']);
       return [A + ' @ ' + H, when].concat(book, [winText(g), modelSpread(g), modelTotal(g)]);
     });
@@ -522,12 +536,14 @@
     // Phones: one card per game, every number on screen (the table needs 720px).
     var cards = el('div', 'tb-cards');
     // Two locked cards show what Pro opens; the rest wait behind one tap so the phone page stays short.
-    var OPEN_LOCKED = 2, lockedSeen = 0;
+    var OPEN_LOCKED = 2, OPEN_READ = 4, lockedSeen = 0, readSeen = 0;
     var lockedAll = (data.games || []).filter(function (g) { return !!g.locked; }).length;
+    var readAll = (data.games || []).length - lockedAll;
+    var foldRead = readAll > OPEN_READ + 1, foldLocked = lockedAll > OPEN_LOCKED + 1;
     var rest = null;
-    if (lockedAll > OPEN_LOCKED + 1) {
+    if (foldRead || foldLocked) {
       rest = el('details', 'tb-rest');
-      rest.appendChild(el('summary', '', 'Show ' + (lockedAll - OPEN_LOCKED) + ' more games'));
+      rest.appendChild(el('summary', '', 'Show ' + ((foldRead ? readAll - OPEN_READ : 0) + (foldLocked ? lockedAll - OPEN_LOCKED : 0)) + ' more games'));
     }
     (data.games || []).forEach(function (g) {
       var b = g.betting || {}; var ml = b.moneyline || {}; var sp = b.spread || {}; var t = b.total || {};
@@ -556,12 +572,12 @@
         var lr = el('div', 'tb-grow tb-glock'); lr.appendChild(lk); c.appendChild(lr);
       } else {
         row('', 'Market', 'Model');
-        row('Win', H + ' ' + am(ml.book_home_price) + (ml.book_novig_home_prob != null ? ' · ' + pct(ml.book_novig_home_prob) : ''), winText(g));
-        row('Spread', sp.home_line != null ? H + ' ' + line(sp.home_line) : 'Not posted', modelSpread(g));
+        row('Win', marketWin(g), winText(g));
+        row('Spread', marketSpread(g, 'Not posted'), modelSpread(g));
         row('Total', t.line != null ? String(t.line) : 'Not posted', modelTotal(g));
       }
-      if (g.locked) lockedSeen++;
-      (rest && g.locked && lockedSeen > OPEN_LOCKED ? rest : cards).appendChild(c);
+      if (g.locked) lockedSeen++; else readSeen++;
+      ((g.locked ? foldLocked && lockedSeen > OPEN_LOCKED : foldRead && readSeen > OPEN_READ) ? rest : cards).appendChild(c);
     });
     if (rest) cards.appendChild(rest);
     box.appendChild(cards);
