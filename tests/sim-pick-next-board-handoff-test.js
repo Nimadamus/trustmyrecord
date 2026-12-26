@@ -238,11 +238,10 @@ r = boot({
 });
 assert.strictEqual(r.sb.state.picks.length, 1, 'a logged out visitor still sees the pick');
 const lockHandler = nextSrc.match(/if \(!loggedIn\(\)\) \{[^\n]*\n/)[0];
-assert.ok(!/\/login\/\?return=/.test(lockHandler), 'the login page ignores ?return=, so Lock must not send it');
+assert.ok(!/\/login\/\?return=/.test(lockHandler), 'Lock sends ?next=, the name both auth pages share');
 const login = fs.readFileSync(path.join(ROOT, 'login', 'index.html'), 'utf8');
 const register = fs.readFileSync(path.join(ROOT, 'register', 'index.html'), 'utf8');
 assert.ok(/params\.get\('next'\)/.test(login), 'login reads ?next=');
-assert.ok(!/params\.get\('return'\)/.test(login), 'login does not read ?return=');
 assert.ok(/returnParams\.get\('return'\)/.test(register), 'register reads ?return=');
 assert.ok(/id="registerToLogin"/.test(register) && /'\/login\/\?next=' \+ encodeURIComponent/.test(register),
     'someone with an account can leave the sign up page without losing the way back');
@@ -250,11 +249,11 @@ const auth = nextSrc.match(/function sendToAuth\(\) \{[\s\S]*?\n    \}\n/);
 assert.ok(auth, 'sendToAuth exists');
 const loc = { pathname: '/sportsbook/', search: '?simpick=1' };
 const win = { location: {} };
-vm.runInNewContext('(' + auth[0].trim() + ')()', { announce() {}, encodeURIComponent, window: win, location: loc });
-assert.strictEqual(win.location.href, '/register/?return=%2Fsportsbook%2F%3Fsimpick%3D1');
+vm.runInNewContext('(' + auth[0].trim() + ')()', { announce() {}, rememberSlip() {}, URLSearchParams, state: { sport: 'NFL' }, encodeURIComponent, window: win, location: loc });
+assert.strictEqual(win.location.href, '/register/?return=' + encodeURIComponent('/sportsbook/?simpick=1&sport=NFL'));
 const win2 = { location: {} };
-vm.runInNewContext('(' + auth[0].trim() + ')()', { announce() {}, encodeURIComponent, window: win2, location: { pathname: '/sportsbook/', search: '' } });
-assert.strictEqual(win2.location.href, '/login/?next=%2Fsportsbook%2F');
+vm.runInNewContext('(' + auth[0].trim() + ')()', { announce() {}, rememberSlip() {}, URLSearchParams, state: { sport: 'NFL' }, encodeURIComponent, window: win2, location: { pathname: '/sportsbook/', search: '' } });
+assert.strictEqual(win2.location.href, '/login/?next=' + encodeURIComponent('/sportsbook/?sport=NFL'));
 
 // the funnel event: once, after a saved pick, and the intent is spent
 r = boot({

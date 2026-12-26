@@ -25,8 +25,10 @@ const { nextStepPanel } = require('../scripts/build_league_sim_pages.js');
 });
 
 const gate = read('static/js/sim-auth-gate.js');
-assert.ok(gate.includes(PRO.replace(/&amp;/g, '&')), 'same link as the game page meter');
-assert.ok(/Unlimited runs on every simulator/.test(gate), 'same wording as the game page meter');
+/* Since the 12/24 Pro conversion the game page meter opens checkout itself and
+   carries the same entry name instead of linking to /premium/. */
+assert.ok(gate.includes("entry: 'sim_meter'"), 'same entry name as the game page meter');
+assert.ok(/One free run a day on every simulator, unlimited with TMR Pro/i.test(gate), 'the meter makes the same promise');
 assert.ok(/sim_meter:\s*'sim_meter'/.test(read('premium/index.html')), '/premium/ knows this source');
 
 const league = read('scripts/build_league_sim_pages.js');
@@ -41,7 +43,8 @@ console.log('sim-season-next-step-test: ok');
 
 // One spelling per table: the playoff odds table prints small odds the way the season table does.
 const UI = require('../static/js/league-season-sim.js');
-assert.strictEqual(UI.pct(0.001), '&lt;1%');
+assert.strictEqual(UI.pct(0.001), '0.1%');
+assert.strictEqual(UI.pct(0.0004), '&lt;0.1%');
 const oddsRow = league.split('\n').find((l) => l.includes('const row = (slot, a) =>'));
 assert.ok(oddsRow.includes('UI.pct(proj[a].playoffs)') && oddsRow.includes('UI.pct(proj[a].champion)'));
 assert.ok(!oddsRow.includes('pctText('), 'prose wording stays out of the table');
