@@ -859,7 +859,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 </style>
 <link rel="stylesheet" href="/static/css/studio.css?v=f86cb5616284">
 </head>
-<body data-studio="premium" class="tmr-site-shell tmr-ds-shell tmr-light pro-page pmx" data-tier="visitor">
+<body data-studio="premium" class="tmr-site-shell tmr-ds-shell tmr-light pro-page pmx" data-tier="visitor"><noscript data-tmr-nav><nav aria-label="Main" style="padding:12px 16px;background:#fff;line-height:2.6"><a href="/" style="color:#0b3d75;margin-right:16px">TrustMyRecord</a> <a href="/root-zoo/" style="color:#0b3d75;margin-right:16px">The Root Zoo</a> <a href="/sportsbook/" style="color:#0b3d75;margin-right:16px">Make a Pick</a> <a href="/handicappers/" style="color:#0b3d75;margin-right:16px">Handicappers</a> <a href="/handicapping/" style="color:#0b3d75;margin-right:16px">Handicapping Hub</a> <a href="/sports-simulators/" style="color:#0b3d75;margin-right:16px">Simulators</a> <a href="/premium/" style="color:#0b3d75;margin-right:16px">TMR Pro</a></nav></noscript>
     <!-- Sitewide global nav is injected by tmr-sitewide.js -->
 
     <!-- PREMIUM_REDESIGN_20261102. A div, not a header: tmr-ds-nav hides every legacy <header>. -->
@@ -2012,7 +2012,10 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         function firstTouch() { try { return JSON.parse(localStorage.getItem('tmr_first_touch')); } catch (e) { return null; } }
         function referrer() {
             var ok = function (v) { v = String(v || '').trim(); return /^[A-Za-z0-9_.-]{2,40}$/.test(v) ? v : undefined; };
-            return ok(new URLSearchParams(window.location.search).get('ref'));
+            var own = ok(new URLSearchParams(window.location.search).get('ref')), kept = null;
+            if (own) return own;
+            try { kept = JSON.parse(localStorage.getItem('tmr_ref')); } catch (e) { /* private browsing */ }
+            return kept && Date.now() - kept.at < 30 * 864e5 ? ok(kept.u) : undefined;
         }
         function keepSession(b) {
             var u = b.user || {}, a = b.accessToken || b.access_token, r = b.refreshToken || b.refresh_token;

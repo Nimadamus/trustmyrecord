@@ -87,12 +87,62 @@ let pickemTab='today',pickemWindow='streak';
 const pickemQuery=()=>'?board=pickem'+(pickemTab==='today'?'':'&tab='+pickemTab)+(pickemTab==='leaders'&&pickemWindow!=='streak'?'&by='+pickemWindow:'');
 const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:view==='streaks'?boardQuery():view==='pickem'?pickemQuery():boardInUrl()?location.search:game||roomInUrl()?'?game='+(game||roomInUrl()):wonPick?'?receipt='+wonPick:simDraft?'?compose='+draftKind:''));
 const loginUrl=()=>'/login/?next='+comeBack();
-const joinUrl=()=>'/register/?return='+comeBack();
+// REFERRAL_20261226: a shared link carries ?ref=<who shared it>. It is kept for 30 days, so it still counts when the
+// visitor looks around first and joins later.
+const refOk=v=>/^[A-Za-z0-9_.-]{2,40}$/.test(v||'')?v:'';
+{const by=refOk(new URLSearchParams(location.search).get('ref'));if(by)try{localStorage.setItem('tmr_ref',JSON.stringify({u:by,at:Date.now()}))}catch{ /* private browsing */ }}
+const cameFrom=()=>{try{const r=JSON.parse(localStorage.getItem('tmr_ref'));return Date.now()-r.at<30*864e5?refOk(r.u):''}catch{return ''}};
+const joinUrl=()=>'/register/?return='+comeBack()+(cameFrom()?'&ref='+encodeURIComponent(cameFrom()):'');
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
-const openToAll=new Set(['home','view','team','game','streaks','streakPick','pickemView','pickemWindow','clubs','room','hubLeague','comments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','streakCard','more','next','fresh','retry','customize','prefToggle','prefSport','prefReset']);
+const openToAll=new Set(['call','home','view','team','game','streaks','streakPick','pickemView','pickemWindow','clubs','room','hubLeague','comments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','streakCard','more','next','fresh','retry','customize','prefToggle','prefSport','prefReset']);
 const askText={reply:'reply to this conversation',pickComments:'reply to this conversation',like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',call:'make your free daily pick',write:'post your take',sim:'post your take on this matchup',quotePost:'quote this post',quotePick:'post your take on this pick',tool:'post your take on this research'};
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
+// HOLD_THE_PICK_20261226: a visitor taps their pick or poll choice first. It is kept in this browser, and sent once
+// they have joined or logged in. Nothing is counted before that.
+const HELD='tmr.rootZoo.held';
+let held=null;
+try{held=JSON.parse(localStorage.getItem(HELD))}catch{ /* nothing kept */ }
+if(!held||typeof held!=='object'||!(Date.now()-held.at<864e5))held=null;
+function hold(what){held=what;try{if(what)localStorage.setItem(HELD,JSON.stringify(what));else localStorage.removeItem(HELD)}catch{ /* private browsing */ }}
+const savePrompt=text=>`<div class="savepick" role="status"><b>${text}</b>${joinLinks()}</div>`;
+function callBody(value){
+ const at=value.indexOf(':'),lined=/^(spread|total)\|(away|home|over|under)\|(-?\d+(?:\.\d+)?)\|(.+)$/.exec(value);
+ return lined?{game_id:lined[4],side:lined[2],market_type:lined[1],line:Number(lined[3])}:{side:value.slice(0,at),game_id:value.slice(at+1)};
+}
+const heldCall=g=>{
+ if(!visiting||held?.kind!=='call'||typeof held.v!=='string'||held.day!==pickem?.date)return null;
+ const body=callBody(held.v);return body.game_id===String(g.id)?body:null;
+};
+function holdCall(value){hold({kind:'call',v:value,day:pickem?.date||pacificDay(),at:Date.now()});showPickem();document.querySelector('.savepick')?.scrollIntoView({block:'nearest'})}
+document.addEventListener('click',e=>{
+ const option=visiting&&e.target.closest?.('.tmrp-opt[data-option-id]'),poll=option&&option.closest('[data-poll-id]');
+ if(!poll||poll.dataset.closed==='1'||poll.dataset.closed==='true'||option.getAttribute('aria-disabled')==='true')return;
+ e.preventDefault();e.stopPropagation();
+ for(const o of poll.querySelectorAll('.tmrp-opt'))o.classList.toggle('is-selected',o===option);
+ hold({kind:'poll',poll:poll.dataset.pollId,option:option.dataset.optionId,at:Date.now()});
+ for(const old of document.querySelectorAll('.savepick.vote'))old.remove();
+ poll.insertAdjacentHTML('afterend',savePrompt('Save your vote &amp; join the conversation').replace('savepick','savepick vote'));
+ poll.nextElementSibling.scrollIntoView({block:'nearest'});
+},true);
+// Sends what this person tapped before joining. A choice already on the account is never replaced.
+async function sendHeld(){
+ const kept=held;if(!kept)return '';hold(null);
+ try{
+  if(kept.kind==='poll'){
+   const id=Number(kept.poll),d=await apiCall('/polls/'+id),poll=d.poll||d;
+   if(poll.user_vote!=null)return '';
+   await apiCall('/polls/'+id+'/vote','POST',{option_id:Number(kept.option)});
+   return 'Your vote is in.';
+  }
+  if(kept.kind!=='call'||typeof kept.v!=='string')return '';
+  if(kept.day!==pacificDay())return 'Your pick was for yesterday’s games. Today’s games are ready.';
+  const body=callBody(kept.v),g=(await apiCall('/root-zoo/daily-pickem')).games?.find(x=>String(x.id)===body.game_id);
+  if(!g||(body.market_type?g[body.market_type==='total'?'totals':'spread']?.my_call:g.my_call))return '';
+  const now=await apiCall('/root-zoo/daily-pickem/pick','POST',body),mine=now.games?.find(x=>String(x.id)===body.game_id),call=mine&&callsOn(mine).at(-1);
+  return call?`Your pick is saved. You’re on ${call.what}.`:'Your pick is saved.';
+ }catch(err){return err?.status>=400&&err.status<500?'Your pick could not be saved: '+(err.message||'please try again.'):'Your pick could not be saved. Please tap it again.'}
+}
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
  cleanViewer();$('#start').hidden=false;$('#start').innerHTML=`<h2>Welcome to The Root Zoo</h2><p>The TrustMyRecord sports social network for fan groups, discussions, blogs, photos, videos and polls.</p><p>${safe(message)}</p><a class="gold" href="${loginUrl()}">Sign in</a> <a href="/feed/">See TMR Activity</a>`;
 }
@@ -198,16 +248,34 @@ function followed(user,active,person=true){
  }
  if(!welcome||welcome.following===null)return;
  if(person)welcome.following=Math.max(0,welcome.following+(active?1:-1));
- const m=welcome.members.find(x=>Number(x.user_id)===Number(user));if(m)m.is_following=active;
+ const m=welcome.members?.find(x=>Number(x.user_id)===Number(user));if(m)m.is_following=active;
  for(const b of document.querySelectorAll('[data-a=suggest]'))if(Number(b.dataset.v)===Number(user)){b.textContent=active?'Following':'Follow';b.classList.toggle('joined',active);b.setAttribute('aria-pressed',active)}
  onbTally();
 }
 async function followSuggested(user){
  const m=welcome?.members.find(x=>Number(x.user_id)===user),who=viewer;if(!m)return;
  const active=!m.is_following;
- await apiCall('/social/follow/'+user,active?'POST':'DELETE');
- if(who!==viewer)return;
- followed(user,active);notify((active?'Following @':'Unfollowed @')+m.username);
+ await atOnce('follow'+user,()=>followed(user,active),()=>followed(user,!active),()=>apiCall('/social/follow/'+user,active?'POST':'DELETE'),
+  ()=>notify((active?'Following @':'Unfollowed @')+m.username));
+}
+// ONE_TAP_20261226: Follow, Like, Tail and Fade change on the screen at once and are put back if the server says no.
+// A second tap on the same thing waits for the first answer.
+const inFlight=new Set();
+async function atOnce(key,show,undo,send,then){
+ if(inFlight.has(key))return;
+ inFlight.add(key);const who=viewer;
+ try{
+  show();
+  let d;
+  try{d=await send()}catch(err){if(who===viewer)undo(err);throw err}
+  if(who===viewer)await then?.(d);
+ }finally{inFlight.delete(key)}
+}
+function drawLike(p){
+ const old=$('#post-'+p.id+' .actions [data-a=like]');if(!old)return;
+ const on=old===document.activeElement,box=old.parentElement;
+ old.outerHTML=btn('like',likes(p.likes_count),'heart',p.id,p.liked?'active':'');icons();
+ if(on)box.querySelector('[data-a=like]')?.focus({preventScroll:true});
 }
 async function pickTeam(name,b){
  const who=viewer,joined=!clubs.find(t=>t.team===name)?.joined;
@@ -526,8 +594,10 @@ function followButton(p){
 }
 // Official accounts and TMR operated personas always say who is speaking.
 function speaker(p){
- if(p.author_persona)return ` <span class="who persona">${safe(p.author_persona.badge||'TMR Persona')}</span>`;
- return p.author_is_official_bot===true?' <span class="who">Official</span>':'';
+ // ON_SIDE_20261226: in a Game Room, the side of the author's own public pick on this game, when there is one.
+ const side=p.on_side?` <span class="who side">On ${safe(p.on_side)}</span>`:'';
+ if(p.author_persona)return ` <span class="who persona">${safe(p.author_persona.badge||'TMR Persona')}</span>`+side;
+ return (p.author_is_official_bot===true?' <span class="who">Official</span>':'')+side;
 }
 // ROOT_ZOO_FLAIR_20261224: the member's first favorite team. A real team or fan group opens its feed.
 // Anything else a member typed is a plain badge, so it can never open an empty feed.
@@ -831,16 +901,16 @@ function callsOn(g){
  return out;
 }
 function pickemGame(g,frozen=false){
- const name={away:shortTeam(g.away_team,g.sport),home:shortTeam(g.home_team,g.sport)},final=!!g.winner,closed=frozen===true||g.locked||final,live=!final&&g.locked&&games.find(x=>x.id===g.id&&x.status==='live');
+ const name={away:shortTeam(g.away_team,g.sport),home:shortTeam(g.home_team,g.sport)},final=!!g.winner,closed=frozen===true||g.locked||final,kept=closed?null:heldCall(g),live=!final&&g.locked&&games.find(x=>x.id===g.id&&x.status==='live');
  const side=s=>{
   const full=String(g[s+'_team']||''),city=full.slice(0,full.length-name[s].length).trim(),sp=g.spread,mine=(sp?sp.my_call:g.my_call)===s;
   // A made call shows the number it was made at, even after the posted line moves.
-  const line=sp?Number(mine?sp.my_line:sp[s]):null;
-  return `<button type="button" data-a="call" data-v="${safe((sp?`spread|${s}|${Number(sp[s])}|`:s+':')+g.id)}" aria-pressed="${mine}" aria-label="${safe(full)} ${sp?safe(signed(line)):'to win'}" class="${mine?'mine':''}${final&&g.winner===s?' winner':''}"${closed?' disabled':''}>${mark(full)}<span class="pkname"><small>${safe(city||(s==='away'?'Away':'Home'))}</small><b>${safe(name[s])}${sp?` <span class="pkline">${signed(line)}</span>`:''}</b></span>${final?`<em>${Number(g[s+'_score'])}</em>`:mine?icon('circle-check'):''}</button>`;
+  const line=sp?Number(mine?sp.my_line:sp[s]):null,on=mine||Boolean(kept&&kept.side===s&&(kept.market_type||'')===(sp?'spread':''));
+  return `<button type="button" data-a="call" data-v="${safe((sp?`spread|${s}|${Number(sp[s])}|`:s+':')+g.id)}" aria-pressed="${on}" aria-label="${safe(full)} ${sp?safe(signed(line)):'to win'}" class="${on?'mine':''}${final&&g.winner===s?' winner':''}"${closed?' disabled':''}>${mark(full)}<span class="pkname"><small>${safe(city||(s==='away'?'Away':'Home'))}</small><b>${safe(name[s])}${sp?` <span class="pkline">${signed(line)}</span>`:''}</b></span>${final?`<em>${Number(g[s+'_score'])}</em>`:on?icon('circle-check'):''}</button>`;
  };
  const pill=s=>{
-  const t=g.totals,mine=t.my_call===s,line=Number(mine?t.my_line:t.line);
-  return `<button type="button" data-a="call" data-v="${safe(`total|${s}|${Number(t.line)}|${g.id}`)}" aria-pressed="${mine}" aria-label="${s==='over'?'Over':'Under'} ${line} total points, ${safe(g.away_team+' at '+g.home_team)}" class="${mine?'mine':''}"${closed?' disabled':''}>${mine?icon('circle-check'):''}${totalCall(s,line)}</button>`;
+  const t=g.totals,mine=t.my_call===s,on=mine||Boolean(kept&&kept.market_type==='total'&&kept.side===s),line=Number(mine?t.my_line:t.line);
+  return `<button type="button" data-a="call" data-v="${safe(`total|${s}|${Number(t.line)}|${g.id}`)}" aria-pressed="${on}" aria-label="${s==='over'?'Over':'Under'} ${line} total points, ${safe(g.away_team+' at '+g.home_team)}" class="${on?'mine':''}"${closed?' disabled':''}>${on?icon('circle-check'):''}${totalCall(s,line)}</button>`;
  };
  const seen=(m,mine)=>Number(m?.total)>0&&(mine||closed||visiting);
  const split=(m,a,x,b,y)=>`<p class="pkvotes"><span><b>${Number(m[x])}%</b> ${safe(a)} · <b>${Number(m[y])}%</b> ${safe(b)}</span><span>${count(m.total,'fan','fans')} called it</span></p>`;
@@ -850,7 +920,7 @@ function pickemGame(g,frozen=false){
  <div class="pkteams" role="group" aria-label="${safe(g.away_team+' at '+g.home_team)}">${side('away')}<i>at</i>${side('home')}</div>
  ${open?`<div class="pksplit" aria-hidden="true"><i style="width:${Number(vote.away_pct)}%"></i></div>${split(vote,name.away,'away_pct',name.home,'home_pct')}`:''}
  ${g.totals?`<div class="pktotals" role="group" aria-label="Total points">${pill('over')}${pill('under')}</div>${seen(g.totals,g.totals.my_call)?split(g.totals,'Over','over_pct','Under','under_pct'):''}`:''}
- ${calls.length?`<p class="pkmine">You called ${calls.map(c=>safe(c.what)+(c.kind==='winner'&&g.spread?' to win':'')+(mixed&&c.result?` <b class="pkr ${safe(c.result)}">${pickemWord[c.result]||''}</b>`:'')).join(' · ')}${calls.at(-1).at?' · '+clock(calls.at(-1).at):''}</p>`:''}</li>`;
+ ${calls.length?`<p class="pkmine">You called ${calls.map(c=>safe(c.what)+(c.kind==='winner'&&g.spread?' to win':'')+(mixed&&c.result?` <b class="pkr ${safe(c.result)}">${pickemWord[c.result]||''}</b>`:'')).join(' · ')}${calls.at(-1).at?' · '+clock(calls.at(-1).at):''}</p>`:''}${kept?savePrompt('Save your pick &amp; join today’s leaderboard'):''}</li>`;
 }
 const pickemScore=m=>m&&Number(m.wins)+Number(m.losses)+Number(m.pushes)>0?`<span class="pkscore">Pick’em: ${pickemTally(m)}${Number(m.streak)>0?` · ${Number(m.streak)}W streak`:''}</span>`:'';
 const pickemTitle=(title,small,extra)=>`<div class="pkhead"><span class="badge">${icon('trophy')}</span><div><h2 id="pickemTitle">${title}</h2>${small}</div>${extra}</div>`;
@@ -976,8 +1046,7 @@ function pickemAsk(path,method,body){
 }
 const loadPickem=always=>always||!pickem||pickemHere()||$('#pickemNow')?pickemAsk('/root-zoo/daily-pickem').catch(()=>{}):Promise.resolve();
 async function makeCall(value){
- const at=value.indexOf(':'),lined=/^(spread|total)\|(away|home|over|under)\|(-?\d+(?:\.\d+)?)\|(.+)$/.exec(value);
- try{await pickemAsk('/root-zoo/daily-pickem/pick','POST',lined?{game_id:lined[4],side:lined[2],market_type:lined[1],line:Number(lined[3])}:{side:value.slice(0,at),game_id:value.slice(at+1)})}
+ try{await pickemAsk('/root-zoo/daily-pickem/pick','POST',callBody(value))}
  catch(err){loadPickem();throw err}
  const calls=(pickem?.games||[]).flatMap(callsOn);
  if(calls.length&&here())notify(`You’re on ${calls.at(-1).what}.`,btn('postCalls','Post your pick to Root Zoo','message-circle','','gold'));
@@ -1345,6 +1414,8 @@ const tell=message=>{const host=popup.querySelector('.rsay');if(host)host.textCo
 function dropReceipt(){if(receipt?.url)URL.revokeObjectURL(receipt.url);receipt=null}
 popup.addEventListener('close',dropReceipt);
 async function openReceipt(data){
+ // The link says who shared it, so a friend who joins from it is credited to them.
+ data={...data,link:TMRReceipt.withRef(data.link,viewer?.username)};
  dropReceipt();const mine=receipt={data};
  dialog(data.kind==='streak'?'Share Winning Streak':data.kind==='pickem'?'Share Pick’em Receipt':'Share Verified Receipt',`<div class="receipt${data.kind==='streak'?' wide':''}"><div class="rpic" role="status">${data.kind==='streak'?'Making the streak card':'Making your receipt'}…</div><div class="racts">${btn('saveReceipt','Download PNG','download','','gold')}${btn('copyReceipt','Copy image','copy','','sub')}${btn('copyReceiptLink','Copy link','link','','sub')}<a class="sub" target="_blank" rel="noopener noreferrer" href="${safe(TMRReceipt.xLink(data))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>Post on X</a></div><div class="rlink"></div><p class="rsay" role="status"></p></div>`);
  const wait=[...popup.querySelectorAll('[data-a=saveReceipt],[data-a=copyReceipt]')];for(const b of wait)b.disabled=true;
@@ -1443,45 +1514,44 @@ document.addEventListener('click',async e=>{
    case 'read':dialog(p.title,`<p class="article">${safe(p.body)}</p>${btn('comments','Discuss','message-circle',id,'dark')}`);break;
    case 'follow':{
     if(!p)return;
-    const text=p.is_following?'This removes the follow and its alerts across TMR.':'Their posts will appear in Following. TMR enables pick alerts by default for new follows. This member may receive a notification.';
-    dialog((p.is_following?'Unfollow @':'Follow @')+p.username+'?', '<p>'+text+'</p>'+btn(p.is_following?'unfollowMember':'followMember',p.is_following?'Unfollow':'Follow','',''+id,'gold')+btn('close','Cancel'));
-    break;
-   }
-   case 'followMember':
-   case 'unfollowMember':{
-    if(!p)return;
-    const active=a==='followMember',current=viewer;
-    await apiCall('/social/follow/'+Number(p.user_id),active?'POST':'DELETE');
-    if(current!==viewer)return;
-    if(popup.contains(b))popup.close();
-    if(view==='following'&&!active){await load();break}
-    followed(p.user_id,active,!p.author_persona&&!p.author_is_official_bot);
-    notify((active?'Following @':'Unfollowed @')+p.username);
+    const active=!p.is_following,member=!p.author_persona&&!p.author_is_official_bot,user=Number(p.user_id);
+    await atOnce('follow'+user,()=>followed(user,active,member),()=>followed(user,!active,member),()=>apiCall('/social/follow/'+user,active?'POST':'DELETE'),async()=>{
+     if(view==='following'&&!active)await load();
+     notify((active?'Following @':'Unfollowed @')+p.username);
+    });
     break;
    }
    case 'bookmark':await apiCall('/root-zoo/bookmarks/'+id,p.saved?'DELETE':'PUT');p.saved=!p.saved;
     if(view==='saved'&&!p.saved){$('#post-'+id).remove();items=items.filter(x=>x!==p);offset--;if(!items.length)await load();else sidebar()}
     else b.outerHTML=btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'');
     icons();break;
-   case 'like':await apiCall('/feed/'+id+'/like',p.liked?'DELETE':'POST');p.liked=!p.liked;p.likes_count+=p.liked?1:-1;b.outerHTML=btn('like',likes(p.likes_count),'heart',id,p.liked?'active':'');icons();break;
+   case 'like':{
+    if(!p)return;
+    const was=p.liked,flip=on=>{p.liked=on;p.likes_count=Math.max(0,Number(p.likes_count)+(on?1:-1));drawLike(p)};
+    await atOnce('like'+id,()=>flip(!was),()=>flip(was),()=>apiCall('/feed/'+id+'/like',was?'DELETE':'POST'));break;
+   }
    case 'comments':{
     const k=items.find(x=>Number(x.id)===id),own=b.closest('.actions');if(!k)break;
     if(own){if(visiting)return ask('reply');talk('fp',k);break}
     popup.close();$('#post-'+id).scrollIntoView({block:'center'});showTalk('fp',k,true);window.toggleComments(id,'feed_post');break}
    case 'pickLike':{
     const k=pickLines.get(id);if(!k)return;
-    const on=!k.liked,d=await apiCall('/picks/'+id+'/like',on?'POST':'DELETE');
-    k.liked=on;k.likes_count=Number(d?.likeCount??Math.max(0,k.likes_count+(on?1:-1)));drawPick(k,a);break;
+    const was={liked:k.liked,likes_count:k.likes_count},on=!k.liked;
+    await atOnce('pickLike'+id,()=>{k.liked=on;k.likes_count=Math.max(0,Number(k.likes_count)+(on?1:-1));drawPick(k,a)},()=>{Object.assign(k,was);drawPick(k,a)},
+     ()=>apiCall('/picks/'+id+'/like',on?'POST':'DELETE'),d=>{const n=Number(d?.likeCount??k.likes_count);if(n!==k.likes_count){k.likes_count=n;drawPick(k,a)}});
+    break;
    }
    case 'pickComments':{const k=pickLines.get(id);if(k)pickTalk(k);break}
    case 'tail':
    case 'fade':{
     const k=pickLines.get(id);if(!k)return;
+    const was={reaction:k.reaction,tails:k.tails,fades:k.fades},want=k.reaction===a?null:a,moved=x=>(want===x)-(was.reaction===x);
     try{
-     const d=await apiCall('/feed/open-pick/'+id+'/reaction','PUT',{reaction:k.reaction===a?null:a});
-     k.reaction=d.viewer_reaction||null;k.tails=Number(d.tails_count)||0;k.fades=Number(d.fades_count)||0;
-    }catch(err){if(err.status!==409)throw err;k.can_react=false;notify('That game has started. Tail and Fade are closed.')}
-    drawPick(k,a);break;
+     await atOnce('side'+id,()=>{k.reaction=want;k.tails=Math.max(0,Number(was.tails)+moved('tail'));k.fades=Math.max(0,Number(was.fades)+moved('fade'));drawPick(k,a)},
+      err=>{Object.assign(k,was);if(err.status===409)k.can_react=false;drawPick(k,a)},()=>apiCall('/feed/open-pick/'+id+'/reaction','PUT',{reaction:want}),
+      d=>{k.reaction=d.viewer_reaction||null;k.tails=Number(d.tails_count)||0;k.fades=Number(d.fades_count)||0;drawPick(k,a)});
+    }catch(err){if(err.status!==409)throw err;notify('That game has started. Tail and Fade are closed.')}
+    break;
    }
    case 'pollComments':{
     const host=$('#site-talk-'+id);
@@ -1511,7 +1581,7 @@ document.addEventListener('click',async e=>{
    }
    // These open through a link card, so they show a picture on X, iMessage and Discord, then land right here.
    case 'share':case 'sharePoll':{
-    const post=a==='share',what=post?'Post':'Poll',link='https://api.trustmyrecord.com/s/'+(post?'post/':'poll/')+id;
+    const post=a==='share',what=post?'Post':'Poll',link=TMRReceipt.withRef('https://api.trustmyrecord.com/s/'+(post?'post/':'poll/')+id,viewer?.username);
     try{await navigator.clipboard.writeText(link);notify(what+' link copied')}
     catch{if(here()){dialog(post?'Share this conversation':'Share this poll','<input readonly aria-label="'+what+' link" value="'+safe(link)+'">');popup.querySelector('input').select()}}
     break;
@@ -1521,7 +1591,7 @@ document.addEventListener('click',async e=>{
    case 'quotePost':if(p)write('text',{quote:quotePost(p)});break;
    case 'quotePick':{const [n,stance]=v.split(':'),k=pickLines.get(+n),c=pickOwners.get(+n);if(k&&c)write('text',{quote:quotePick(k,c,stance)});break}
    case 'scoreReceipt':if(viewer&&myScore)openReceipt(TMRReceipt.trivia(viewer,myScore,pacificDay()));break;
-   case 'call':await makeCall(v);break;
+   case 'call':if(visiting)holdCall(v);else await makeCall(v);break;
    case 'postCalls':{const body=callsDraft(pickem);if(body){clearTimeout(timer);$('#toast').replaceChildren();write('text',{body})}break}
    case 'pickemReceipt':if(viewer&&pickem)openReceipt(TMRReceipt.pickem(viewer,pickem.games.map(g=>({...g,away_short:shortTeam(g.away_team,g.sport),home_short:shortTeam(g.home_team,g.sport)})),pickem.date));break;
    case 'saveReceipt':{
@@ -1671,8 +1741,10 @@ async function start(){
   if(!user.id||!user.username||!auth.currentUser)return slow();
   if(String(auth.currentUser.id)!==String(user.id))return guest();
   viewer=user;$('#start').hidden=true;
+  const sent=held?await Promise.race([sendHeld(),new Promise(done=>setTimeout(done,8000,''))]):'';
+  if(viewer!==user)return;
   await enter();
-  if(viewer===user){openWonPick();openSimDraft()}
+  if(viewer===user){openWonPick();openSimDraft();if(sent)notify(sent)}
  }catch(e){
   if(!api.isLoggedIn())return visit();
   if(turnedAway(e))return guest('We could not verify your session. Please sign in again.');

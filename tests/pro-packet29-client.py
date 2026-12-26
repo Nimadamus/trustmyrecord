@@ -1,4 +1,5 @@
-"""Packet 29 browser test: Customize My Feed for members and guests, sport filter, and the monthly contest card.
+"""Packet 29 browser test: Customize My Feed for members and guests, sport filter, the monthly contest card,
+one tap actions, choices a visitor makes before joining, referral links and the side badge.
 
 Run: python -B tests/pro-packet29-client.py [--shots DIR] [case names]
 """
@@ -10,7 +11,7 @@ NOW = datetime.now(timezone.utc)
 CONTROLS = ".tune, .quick button, .quick a, .tabbar button, .prefs button"
 DEFAULT = {"posts": True, "picks": True, "polls": False, "games": True, "pickem": False, "sport": "all"}
 CONTEST = {"title": "Monthly Contest", "sponsor": "TrustMyRecord", "sponsorUrl": "", "logo": "",
-           "headline": "Longest Verified Streak This Month Wins", "prize": "1 Free Month of TMR Pro ($49.99 value)",
+           "headline": "Longest Verified Streak Wins", "prize": "1 Free Month of TMR Pro ($49.99 value)",
            "note": "Free to play."}
 
 
@@ -232,7 +233,7 @@ def contest_card(b, n, w):
         p = t.go("/root-zoo/?board=" + board)
         p.wait_for_selector(".contest")
         text = " ".join(p.text_content(".contest").split())
-        for part in ("Monthly Contest · Presented by TrustMyRecord", "Longest Verified Streak This Month Wins 1 Free Month of TMR Pro ($49.99 value).", "Free to play."):
+        for part in ("Monthly Contest · Presented by TrustMyRecord", "Longest Verified Streak Wins 1 Free Month of TMR Pro ($49.99 value).", "Free to play."):
             assert part in text, (part, text)
         assert p.locator(".contest").count() == 1
         p.wait_for_timeout(600)
@@ -268,4 +269,135 @@ def routes_logo(t):
     t.page.route("**/static/img/tmr-logo.png", lambda r: r.fulfill(status=200, content_type="image/svg+xml", body=svg))
 
 
-run([calm_default, member_customizes, sport_filter, guest_keeps_choices, save_fails_quietly, contest_card, contest_sponsor])
+def fails(t, part):
+    """The server's own error lines are expected in this case."""
+    t.errors[:] = [e for e in t.errors if part not in e]
+
+
+def one_tap(b, n, w):
+    t = Tab(b, n, w, True)
+    zoo()
+    calls = []
+
+    def answer(name, code, body):
+        def go(_):
+            calls.append(name)
+            return code, body
+        return go
+    routes[("POST", "/feed/1/like")] = answer("like", 200, {"ok": True})
+    routes[("DELETE", "/feed/1/like")] = answer("unlike", 500, {"error": "down"})
+    routes[("POST", "/social/follow/101")] = answer("follow", 200, {"ok": True})
+    routes[("DELETE", "/social/follow/101")] = answer("unfollow", 500, {"error": "down"})
+    p = t.go("/root-zoo/")
+    ready(p)
+    like = "#post-1 .actions [data-a=like]"
+    first = p.text_content(like)
+    p.click(like)
+    until(lambda: calls == ["like"] and "3" in p.text_content(like), "liked with one tap", p)
+    p.click(like)
+    until(lambda: calls == ["like", "unlike"] and "3" in p.text_content(like), "a refused change goes back", p)
+    assert first != p.text_content(like)
+    follow = "#post-1 [data-a=follow]"
+    p.click(follow)
+    until(lambda: "follow" in calls, "followed with one tap ", p)
+    assert not p.locator("dialog[open] [data-a=confirmFollow]").count() and "Follow this member" not in p.text_content("body")
+    until(lambda: "Following @marcus" in p.text_content("body"), "says so", p)
+    fails(t, "/feed/1/like")
+    fails(t, "500")
+    t.close()
+
+
+def guest_pick_kept(b, n, w):
+    t = Tab(b, n, w, False)
+    zoo()
+    p = t.go("/root-zoo/?board=pickem")
+    side = '[data-a=call][data-v="away:g2"]'
+    p.wait_for_selector(side)
+    p.click(side)
+    p.wait_for_selector(".savepick")
+    assert "Save your pick & join today\u2019s leaderboard" in p.text_content(".savepick")
+    assert p.get_attribute(side, "aria-pressed") == "true"
+    assert not [x for x in list(log) if x[1] == "/root-zoo/daily-pickem/pick"], "nothing is sent for a guest"
+    assert p.locator('.savepick a[href*="/register/"]').count() and p.locator('.savepick a[href*="/login/"]').count()
+    t.layout(".savepick a")
+    t.shot(8, "guest-pick-kept")
+    kept = p.evaluate("localStorage.getItem('tmr.rootZoo.held')")
+    t.close()
+    # They joined: the pick is sent once, then forgotten.
+    t = Tab(b, n, w, True)
+    zoo()
+    got = []
+
+    def pick(body):
+        got.append({k: v for k, v in body.items() if k != "_auth"})
+        board = json.loads(json.dumps(routes[("GET", "/root-zoo/daily-pickem")][1]))
+        board["games"][0].update(my_call="away", my_call_at=NOW.isoformat())
+        return 200, board
+    routes[("POST", "/root-zoo/daily-pickem/pick")] = pick
+    t.page.add_init_script("if(!sessionStorage.seeded){sessionStorage.seeded=1;localStorage.setItem('tmr.rootZoo.held',%s)}" % json.dumps(kept))
+    p = t.go("/root-zoo/?board=pickem")
+    until(lambda: got == [{"side": "away", "game_id": "g2"}], "the kept pick is sent once " + str(got), p)
+    until(lambda: "Your pick is saved" in p.text_content("body"), "says it is saved", p)
+    assert p.evaluate("localStorage.getItem('tmr.rootZoo.held')") is None
+    t.close()
+
+
+def guest_vote_kept(b, n, w):
+    t = Tab(b, n, w, False)
+    zoo()
+    routes[("GET", "/root-zoo/site-activity")][1]["polls"][0]["vote_here"] = True
+    routes[("GET", "/polls/77")] = (200, {"poll": {
+        "id": 77, "title": "Who wins the NFL late game?", "status": "active", "closed": False, "category": "Game Predictions",
+        "closes_at": (NOW + timedelta(days=2)).isoformat()}, "user_vote": None, "total_votes": 0,
+        "options": [{"id": 1, "option_text": "Bengals", "text": "Bengals", "vote_count": 0, "votes": 0},
+                    {"id": 2, "option_text": "Colts", "text": "Colts", "vote_count": 0, "votes": 0}]})
+    p = t.go("/root-zoo/")
+    ready(p)
+    p.click(".tune")
+    flip(p, "polls")
+    p.click(".prefs [data-a=close]")
+    p.wait_for_selector(".tmrp-opt[data-option-id]")
+    p.locator(".tmrp-opt[data-option-id]").first.click()
+    p.wait_for_selector(".savepick")
+    assert "Save your vote & join the conversation" in p.text_content(".savepick")
+    assert "/root-zoo/" in p.url and not [x for x in list(log) if x[1].endswith("/vote")]
+    t.layout(".savepick a")
+    t.shot(9, "guest-vote-kept")
+    t.close()
+
+
+def referral_kept(b, n, w):
+    t = Tab(b, n, w, False)
+    zoo()
+    p = t.go("/root-zoo/?ref=marcus")
+    ready(p)
+    assert p.evaluate("JSON.parse(localStorage.getItem('tmr_ref')).u") == "marcus"
+    p.wait_for_selector('a[href*="/register/"][href*="ref=marcus"]', state="attached")
+    # The share cards: the sharer's name goes on, an odd name never does.
+    link = p.evaluate("""() => [TMRReceipt.withRef('https://api.trustmyrecord.com/s/pick/5', 'Dana'),
+      TMRReceipt.withRef('https://api.trustmyrecord.com/s/pick/5?x=1', 'Dana'), TMRReceipt.withRef('https://api.trustmyrecord.com/s/pick/5', '')]""")
+    assert link[0].endswith("/s/pick/5?ref=Dana") and link[1].endswith("?x=1&ref=Dana") and "ref=" not in link[2], link
+    t.close()
+    t = Tab(b, n, w, False)
+    p = t.go("/premium/")
+    p.evaluate("localStorage.setItem('tmr_ref', JSON.stringify({u:'marcus',at:Date.now()}))")
+    t.close()
+
+
+def side_badge(b, n, w):
+    t = Tab(b, n, w, True)
+    zoo()
+    row = routes[("GET", "/root-zoo")][1]["items"][0]
+    row["on_side"] = "Colts +8.5"
+    p = t.go("/root-zoo/")
+    ready(p)
+    until(lambda: "On Colts +8.5" in p.text_content("#post-1"), "the badge", p)
+    assert "On Colts" not in p.text_content("#post-2")
+    t.layout(CONTROLS)
+    t.page.locator("#post-1").scroll_into_view_if_needed()
+    t.shot(10, "on-side-badge")
+    t.close()
+
+
+run([calm_default, member_customizes, sport_filter, guest_keeps_choices, save_fails_quietly, contest_card, contest_sponsor,
+     one_tap, guest_pick_kept, guest_vote_kept, referral_kept, side_badge])

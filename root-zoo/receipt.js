@@ -6,6 +6,12 @@
 const SITE='https://trustmyrecord.com';
 // A shared pick opens through its link card, then lands on the receipt here. See routes/sharePreview.js on the server.
 const SHARE='https://api.trustmyrecord.com/s';
+// REFERRAL_20261226: ?ref= says which member shared the link, the same way their own invite link does.
+const withRef=(link,username)=>{
+ if(!/^[A-Za-z0-9_.-]{2,40}$/.test(username||''))return link;
+ const [,main,hash]=/^([^#]*)(#.*)?$/.exec(link);
+ return main+(main.includes('?')?'&':'?')+'ref='+encodeURIComponent(username)+(hash||'');
+};
 const STATUS={open:'OPEN',won:'WON',lost:'LOST',push:'PUSH',void:'VOID',cancelled:'VOID'};
 // Hidden and direction-changing characters could make a receipt read as something it is not.
 const clean=(value,max=80)=>{
@@ -209,5 +215,5 @@ async function png(d){
  try{await Promise.race([Promise.all([`900 80px "Barlow Condensed"`,`800 80px "Barlow Condensed"`,`700 80px "Barlow Condensed"`,'700 80px Sport','600 40px B'].map(f=>document.fonts.load(f,text))),new Promise(r=>setTimeout(r,2500))])}catch{}
  return new Promise((yes,no)=>draw(d).toBlob(b=>b?yes(b):no(new Error('The receipt could not be made. Please try again.')),'image/png'));
 }
-window.TMRReceipt={pick,streak,trivia,pickem,words,xLink,alt,fileName,png};
+window.TMRReceipt={pick,streak,trivia,pickem,words,xLink,alt,fileName,png,withRef};
 })();

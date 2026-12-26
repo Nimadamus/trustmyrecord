@@ -129,7 +129,7 @@ class H(BaseHTTPRequestHandler):
         if path == "/__stripe":
             return self.out(200, b"<!doctype html><title>stripe</title>checkout", "text/html")
         f = REPO / path.lstrip("/")
-        if f.is_dir():
+        if f.is_dir() or path.endswith("/"):
             f = f / "index.html"
         # Pages load a published copy with a hash in its name; serve the source being tested instead.
         src = f.with_name(re.sub(r"\.[0-9a-f]{12}\.js$", ".js", f.name))

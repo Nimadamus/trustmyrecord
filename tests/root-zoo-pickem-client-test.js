@@ -26,7 +26,7 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   let viewer={id:1},visiting=false,view='all',team='',query='',shared='';
   const apiCall=async(path,method='GET',body)=>{sent.push([path,method,body]);const r=typeof reply==='function'?await reply(path,method,body):reply;if(r&&r.stack)throw r;return r};
   ${zoo.slice(from, to)}
-  const freshGame=()=>{},loadGames=()=>{};${zoo.slice(zoo.indexOf('setInterval(',zoo.indexOf('if(pickem?.games?.some')-200), zoo.indexOf('},60000);',zoo.indexOf('if(pickem?.games?.some'))+9)}
+  const freshGame=()=>{},loadGames=()=>{};let held=null;const hold=v=>{held=v},joinLinks=()=>'<a href="/register/">Join free</a>';${zoo.slice(zoo.indexOf('const savePrompt='), zoo.indexOf("document.addEventListener('click',e=>{", zoo.indexOf('function holdCall(')))}${zoo.slice(zoo.indexOf('setInterval(',zoo.indexOf('if(pickem?.games?.some')-200), zoo.indexOf('},60000);',zoo.indexOf('if(pickem?.games?.some'))+9)}
   this.api={notes,pickemToday,pickemOpen,pickemPill,want:v=>{prefs.pickem=v},pickemCard,showPickem,loadPickem,makeCall,callsDraft,shortTeam,set:o=>{if('viewer'in o)viewer=o.viewer;if('visiting'in o)visiting=o.visiting;if('view'in o)view=o.view;if('team'in o)team=o.team;if('game'in o)game=o.game;if('query'in o)query=o.query;if('shared'in o)shared=o.shared;if('pickem'in o)pickem=o.pickem},get:()=>pickem};`, box);
 const { api } = box, R = box.window.TMRReceipt, plain = (v) => JSON.parse(JSON.stringify(v));
 const game = (o = {}) => ({ id: 'g1', sport: 'NFL', away_team: 'Philadelphia Eagles', home_team: 'Houston Texans', starts_at: '2026-12-25T01:15:00Z', winner: null, away_score: null, home_score: null, locked: false, my_call: null, my_call_at: null, total: 25, away_pct: 64, home_pct: 36, result: null, ...o });
@@ -55,7 +55,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   await check('a visitor sees the slate and the split, with no member buttons', () => {
     api.set({ viewer: null, visiting: true }); const html = api.pickemCard({ ...day([game()]), me: null }); api.set({ viewer: { id: 1 }, visiting: false });
     assert.match(html, /64%/); assert.doesNotMatch(html, /Post my calls|Receipt|pkscore|disabled/);
-    const open = zoo.match(/^const openToAll=.*$/m)[0]; assert.doesNotMatch(open, /'call'|postCalls|pickemReceipt/); assert.match(zoo, /call:'make your free daily pick'/);
+    const open = zoo.match(/^const openToAll=.*$/m)[0]; assert.doesNotMatch(open, /postCalls|pickemReceipt/); assert.match(zoo, /case 'call':if\(visiting\)holdCall\(v\);else await makeCall\(v\);break;/, 'a visitor tap is kept, never sent'); assert.match(zoo, /call:'make your free daily pick'/);
   });
   await check('nobody counted yet shows no empty bar', () => assert.doesNotMatch(api.pickemToday(day([game({ my_call: 'home', total: 0, away_pct: null, home_pct: null })])), /pksplit|null|NaN/));
   await check('a finished game shows the score, the result, the badge and the receipt button', () => {
