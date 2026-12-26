@@ -40102,7 +40102,7 @@
    "away": "TBL",
    "cache": {
     "goalies": {
-     "at": "2026-12-26T14:50:01Z",
+     "at": "2026-12-26T15:50:00Z",
      "data": {
       "away": {
        "profile": null,
@@ -40325,232 +40325,121 @@
        "status": "unknown"
       },
       "home": {
-       "profile": null,
-       "reported_at": null,
-       "roster": [
-        {
-         "career": {
-          "gaa": 2.72898,
-          "gp": 601,
-          "record": "279-236-66",
-          "so": 27,
-          "sv": 0.906322
-         },
-         "catches": "L",
-         "current": {
-          "ga": 59,
-          "gaa": 2.6286,
-          "gp": 23,
-          "record": "15-5-2",
-          "sa": 594,
-          "so": 2,
-          "sv": 0.90067
-         },
-         "current_label": "2026-27",
-         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/FLA/8474593.png",
-         "home": {
-          "ga": 33,
-          "gaa": 3.0488,
-          "gp": 11,
-          "record": "7-4-0",
-          "sa": 272,
-          "so": 1,
-          "sv": 0.87868
-         },
-         "id": 8474593,
-         "last_label": "2025-26",
-         "last_name": "Markstrom",
-         "last_season": {
-          "ga": 130,
-          "gaa": 3.066,
-          "gp": 44,
-          "record": "23-19-1",
-          "sa": 1113,
-          "so": 1,
-          "sv": 0.8832
-         },
-         "name": "Jacob Markstrom",
-         "recent": [
-          {
-           "date": "2026-12-21",
-           "dec": "L",
-           "ga": 6,
-           "ha": "H",
-           "opp": "STL",
-           "sa": 28,
-           "sv": 0.785714
-          },
-          {
-           "date": "2026-12-19",
-           "dec": "W",
-           "ga": 1,
-           "ha": "H",
-           "opp": "CGY",
-           "sa": 31,
-           "sv": 0.967742
-          },
-          {
-           "date": "2026-12-15",
-           "dec": "O",
-           "ga": 4,
-           "ha": "R",
-           "opp": "BOS",
-           "sa": 36,
-           "sv": 0.888889
-          },
-          {
-           "date": "2026-12-12",
-           "dec": "W",
-           "ga": 4,
-           "ha": "R",
-           "opp": "DET",
-           "sa": 39,
-           "sv": 0.897436
-          },
-          {
-           "date": "2026-12-10",
-           "dec": "W",
-           "ga": 0,
-           "ha": "H",
-           "opp": "PIT",
-           "sa": 25,
-           "sv": 1.0
-          }
-         ],
-         "road": {
-          "ga": 26,
-          "gaa": 2.2373,
-          "gp": 12,
-          "record": "8-1-2",
-          "sa": 322,
-          "so": 1,
-          "sv": 0.91925
-         },
-         "split_label": "2026-27",
-         "vs": {
-          "ga": 16,
-          "gaa": 3.8552,
-          "gp": 5,
-          "record": "2-2-0",
-          "sa": 104,
-          "so": 0,
-          "sv": 0.84615
-         },
-         "vs_span": "2024-25 through 2026-27"
+       "name": "Jacob Markstrom",
+       "profile": {
+        "career": {
+         "gaa": 2.72898,
+         "gp": 601,
+         "record": "279-236-66",
+         "so": 27,
+         "sv": 0.906322
         },
-        {
-         "career": {
-          "gaa": 2.705443,
-          "gp": 96,
-          "record": "38-33-13",
-          "so": 3,
-          "sv": 0.896286
+        "catches": "L",
+        "current": {
+         "ga": 59,
+         "gaa": 2.6286,
+         "gp": 23,
+         "record": "15-5-2",
+         "sa": 594,
+         "so": 2,
+         "sv": 0.90067
+        },
+        "current_label": "2026-27",
+        "headshot": "https://assets.nhle.com/mugs/nhl/20262027/FLA/8474593.png",
+        "home": {
+         "ga": 33,
+         "gaa": 3.0488,
+         "gp": 11,
+         "record": "7-4-0",
+         "sa": 272,
+         "so": 1,
+         "sv": 0.87868
+        },
+        "id": 8474593,
+        "last_label": "2025-26",
+        "last_name": "Markstrom",
+        "last_season": {
+         "ga": 130,
+         "gaa": 3.066,
+         "gp": 44,
+         "record": "23-19-1",
+         "sa": 1113,
+         "so": 1,
+         "sv": 0.8832
+        },
+        "name": "Jacob Markstrom",
+        "recent": [
+         {
+          "date": "2026-12-21",
+          "dec": "L",
+          "ga": 6,
+          "ha": "H",
+          "opp": "STL",
+          "sa": 28,
+          "sv": 0.785714
          },
-         "catches": "L",
-         "current": {
-          "ga": 40,
-          "gaa": 2.9152,
-          "gp": 14,
-          "record": "6-5-3",
-          "sa": 348,
-          "so": 0,
-          "sv": 0.88506
+         {
+          "date": "2026-12-19",
+          "dec": "W",
+          "ga": 1,
+          "ha": "H",
+          "opp": "CGY",
+          "sa": 31,
+          "sv": 0.967742
          },
-         "current_label": "2026-27",
-         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/FLA/8481033.png",
-         "home": {
-          "ga": 10,
-          "gaa": 2.5297,
-          "gp": 4,
-          "record": "3-1-0",
-          "sa": 91,
-          "so": 0,
-          "sv": 0.89011
+         {
+          "date": "2026-12-15",
+          "dec": "O",
+          "ga": 4,
+          "ha": "R",
+          "opp": "BOS",
+          "sa": 36,
+          "sv": 0.888889
          },
-         "id": 8481033,
-         "last_label": "2025-26",
-         "last_name": "Schmid",
-         "last_season": {
-          "ga": 85,
-          "gaa": 2.5944,
-          "gp": 34,
-          "record": "16-10-6",
-          "sa": 791,
-          "so": 2,
-          "sv": 0.89254
+         {
+          "date": "2026-12-12",
+          "dec": "W",
+          "ga": 4,
+          "ha": "R",
+          "opp": "DET",
+          "sa": 39,
+          "sv": 0.897436
          },
-         "name": "Akira Schmid",
-         "recent": [
-          {
-           "date": "2026-12-14",
-           "dec": "O",
-           "ga": 3,
-           "ha": "R",
-           "opp": "PHI",
-           "sa": 19,
-           "sv": 0.842105
-          },
-          {
-           "date": "2026-12-05",
-           "dec": "L",
-           "ga": 3,
-           "ha": "R",
-           "opp": "MTL",
-           "sa": 29,
-           "sv": 0.896552
-          },
-          {
-           "date": "2026-11-28",
-           "dec": "L",
-           "ga": 2,
-           "ha": "H",
-           "opp": "TBL",
-           "sa": 21,
-           "sv": 0.904762
-          },
-          {
-           "date": "2026-11-15",
-           "dec": "O",
-           "ga": 2,
-           "ha": "R",
-           "opp": "DAL",
-           "sa": 22,
-           "sv": 0.909091
-          },
-          {
-           "date": "2026-11-12",
-           "dec": "W",
-           "ga": 4,
-           "ha": "H",
-           "opp": "DET",
-           "sa": 28,
-           "sv": 0.857143
-          }
-         ],
-         "road": {
-          "ga": 30,
-          "gaa": 3.0711,
-          "gp": 10,
-          "record": "3-4-3",
-          "sa": 257,
-          "so": 0,
-          "sv": 0.88327
-         },
-         "split_label": "2026-27",
-         "vs": {
-          "ga": 2,
-          "gaa": 2.101,
-          "gp": 1,
-          "record": "0-1-0",
-          "sa": 21,
-          "so": 0,
-          "sv": 0.90476
-         },
-         "vs_span": "2024-25 through 2026-27"
-        }
-       ],
-       "source": null,
-       "status": "unknown"
+         {
+          "date": "2026-12-10",
+          "dec": "W",
+          "ga": 0,
+          "ha": "H",
+          "opp": "PIT",
+          "sa": 25,
+          "sv": 1.0
+         }
+        ],
+        "road": {
+         "ga": 26,
+         "gaa": 2.2373,
+         "gp": 12,
+         "record": "8-1-2",
+         "sa": 322,
+         "so": 1,
+         "sv": 0.91925
+        },
+        "split_label": "2026-27",
+        "vs": {
+         "ga": 16,
+         "gaa": 3.8552,
+         "gp": 5,
+         "record": "2-2-0",
+         "sa": 104,
+         "so": 0,
+         "sv": 0.84615
+        },
+        "vs_span": "2024-25 through 2026-27"
+       },
+       "reported_at": "2026-12-26T15:33:45.381Z",
+       "roster": [],
+       "source": "Daily Faceoff, citing Florida Panthers",
+       "status": "confirmed"
       }
      }
     },
@@ -40612,7 +40501,7 @@
      }
     },
     "model": {
-     "at": "2026-12-26T13:50:01Z",
+     "at": "2026-12-26T15:50:00Z",
      "data": {
       "drivers": [
        {
@@ -40640,21 +40529,23 @@
        "away": "Andrei Vasilevskiy",
        "home": "Jacob Markstrom"
       },
-      "named_goalies": {},
-      "ot": 0.232,
+      "named_goalies": {
+       "home": "Jacob Markstrom"
+      },
+      "ot": 0.235,
       "puckline": {
-       "away_minus_1_5": 0.266,
-       "home_minus_1_5": 0.323
+       "away_minus_1_5": 0.263,
+       "home_minus_1_5": 0.324
       },
       "score": {
-       "away": 2.95,
+       "away": 2.96,
        "home": 3.17
       },
       "sims": 10000,
-      "so": 0.101,
+      "so": 0.103,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6.11,
+       "mean": 6.13,
        "p10": 3,
        "p25": 5,
        "p50": 6,
@@ -40663,40 +40554,40 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.464,
-       "home": 0.536
+       "away": 0.465,
+       "home": 0.535
       }
      }
     },
     "odds": {
-     "at": "2026-12-26T15:20:03Z",
+     "at": "2026-12-26T15:50:00Z",
      "data": {
       "book": "DraftKings",
       "ml": {
-       "away": 105,
-       "home": -120
+       "away": -105,
+       "home": -115
       },
       "pl": {
        "away": {
         "point": 1.5,
-        "price": -250
+        "price": -265
        },
        "home": {
         "point": -1.5,
-        "price": 200
+        "price": 225
        }
       },
       "total": {
-       "over": -132,
+       "over": -134,
        "point": 5.5,
-       "under": 108
+       "under": 110
       }
      }
     }
    },
    "date": "2026-12-26",
    "et_time": "6:00 PM",
-   "hash": "cd91c721853c9522",
+   "hash": "ea14cb4c8a0e5ac2",
    "headline": "Lightning vs. Panthers Preview, Prediction, Stats and Trends",
    "home": "FLA",
    "logos": {
@@ -40714,23 +40605,23 @@
    "odds": {
     "book": "DraftKings",
     "ml": {
-     "away": 105,
-     "home": -120
+     "away": -105,
+     "home": -115
     },
     "pl": {
      "away": {
       "point": 1.5,
-      "price": -250
+      "price": -265
      },
      "home": {
       "point": -1.5,
-      "price": 200
+      "price": 225
      }
     },
     "total": {
-     "over": -132,
+     "over": -134,
      "point": 5.5,
-     "under": 108
+     "under": 110
     }
    },
    "pt_time": "3:00 PM",
@@ -40834,7 +40725,7 @@
    "state": "FUT",
    "teaser": "The Lightning are 3-4-3 in their last 10 games, with 24 goals for and 32 against.",
    "title": "Lightning vs. Panthers Prediction, Odds & Preview (Dec 26, 2026)",
-   "updated": "2026-12-26T15:20:03Z",
+   "updated": "2026-12-26T15:50:00Z",
    "validation": null
   }
  }
