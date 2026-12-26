@@ -1713,6 +1713,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             var y = 0;
             try { y = +sessionStorage.getItem(KEY_Y) || 0; } catch (e) { }
             if (y > 0) window.scrollTo(0, y);
+            /* The live spot appears above the reader a moment later: put the page back where it was. */
+            document.addEventListener('tmr:spot-shown', function () { if (y > 0 && !userMoved) window.scrollTo(0, y); }, { once: true });
         }
         function settleScroll() {
             restoreY();
@@ -2433,7 +2435,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
           radarEl.innerHTML = '<div class="wdp-spots">' + spots.slice(0, 6).map(card).join('') + '</div>';
           var tease = document.getElementById('pmoTease');
           var best = spots.filter(function (s) { return depth(s) > 0 && agree(s) >= 0.65; })[0];
-          if (tease && best) { document.getElementById('pmoSpot').innerHTML = card(best); tease.hidden = false; }
+          if (tease && best) { document.getElementById('pmoSpot').innerHTML = card(best); tease.hidden = false; document.dispatchEvent(new Event('tmr:spot-shown')); }
         } else {
           radarEl.innerHTML = '<p class="wdp-empty">Live pregame consensus updates continuously as tracked handicappers post before tipoff. '
             + (sm.pending_picks ? ('Currently tracking <b>' + n0(sm.pending_picks) + ' pending picks</b> across <b>' + n0(sm.handicappers) + ' handicappers</b>.') : '')
