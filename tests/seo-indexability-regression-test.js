@@ -659,6 +659,8 @@ console.log('\ninternal link integrity');
       if (p.includes(U_FALLBACK_PLACEHOLDER)) continue;
       // Cloudflare injects its own /cdn-cgi/ assets at the edge.
       if (p.startsWith('/cdn-cgi/')) continue;
+      // Root Zoo team pages are built by the API and served here by the Cloudflare Worker (Packet 31), not from a file.
+      if (/^\/root-zoo\/teams\/(nfl|nba|mlb|nhl)\/[a-z0-9-]+\/$/.test(p)) continue;
       checked += 1;
       if (!resolves(p)) {
         if (!bad.has(p)) bad.set(p, []);
