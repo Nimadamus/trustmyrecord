@@ -133,6 +133,10 @@ def calm_default(b, n, w):
 def member_customizes(b, n, w):
     t = Tab(b, n, w, True)
     store = zoo()
+    busy = set()
+    t.page.on("request", lambda r: busy.add(r))
+    t.page.on("requestfinished", lambda r: busy.discard(r))
+    t.page.on("requestfailed", lambda r: busy.discard(r))
     p = t.go("/root-zoo/")
     ready(p)
     draft = p.locator("#compose textarea")
@@ -165,6 +169,8 @@ def member_customizes(b, n, w):
     until(lambda: store["prefs"]["posts"] is True, "last save", p)
     # A new device: nothing in this browser, the account's choices come back.
     p.evaluate("for (const k of Object.keys(localStorage)) if (k.startsWith('tmr_zoo_prefs')) localStorage.removeItem(k)")
+    # A reload cancels a request still on its way, and Safari's engine logs that as an error.
+    until(lambda: not [r for r in busy if "/api/" in r.url], "requests settle", p)
     p.reload(wait_until="domcontentloaded")
     p.wait_for_selector("#stream article")
     shows(p, {"polls": True, "pickem": True, "games": 0, "posts": True}, "saved choices")
