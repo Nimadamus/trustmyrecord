@@ -262,6 +262,144 @@ def lock_signed_out(b, n, w):
     t.ctx.close()
 
 
-run([checkout("monthly"), checkout("annual"), signed_out("monthly"), signed_out("annual"), offer_unreadable, member_never_sees_prices,
+OPT = [{"key": "slate_pass_7d", "name": "7 Day Slate Pass", "amount": "$9.99", "unit": "for 7 days", "blurb": "Everything in TMR Pro for one week.", "cta": "Get 7 days"},
+       {"key": "sim_monthly", "name": "Simulator Pass", "amount": "$14.99", "unit": "a month", "blurb": "Unlimited simulator runs.", "cta": "Get the Simulator Pass"},
+       {"key": "pro_annual_349", "name": "TMR Pro Yearly", "amount": "$349", "unit": "a year", "blurb": "Everything in TMR Pro for a year.", "cta": "Go yearly"}]
+
+
+def email_checkout(plan):
+    def case(b, n, w):
+        t = Tab(b, n, w, False, offer={"email_checkout": True})
+        p = t.go("/premium/?ref=Marcus")
+        p.wait_for_function("/Enter your email/.test(document.querySelector('#proSigninHow').textContent)")
+        if plan == "annual":
+            p.click("[data-hero-plan=annual]")
+        p.click("#proHeroCta")
+        p.wait_for_selector("#proEmailDialog[open]")
+        assert {"monthly": "$49.99", "annual": "$500"}[plan] in p.inner_text("#pedPlan"), p.inner_text("#pedPlan")
+        t.layout("#pedEmail, #pedGo, #pedLogin, #pedClose")
+        t.shot(40, "checkout-first-" + plan)
+        p.fill("#pedEmail", "buyer@gmail.con")
+        p.click("#pedGo")
+        p.wait_for_selector("#pedMsg button:visible")
+        assert "buyer@gmail.com" in p.inner_text("#pedMsg") and not sent("/auth/pro-start")
+        p.click("#pedMsg button")
+        assert p.input_value("#pedEmail") == "buyer@gmail.com"
+        p.click("#pedGo")
+        p.wait_for_url("**/__stripe")
+        s = sent("/auth/pro-start")
+        assert len(s) == 1 and s[0]["email"] == "buyer@gmail.com" and s[0]["referredByUsername"] == "Marcus" and s[0]["company_website"] == "", s
+        u = sent("/premium/upgrade")
+        assert len(u) == 1 and u[0]["_auth"] and u[0]["billing_period"] == {"monthly": "monthly", "annual": "yearly"}[plan], u
+        assert p.evaluate("localStorage.tmr_pro_setup") == "91"
+        t.close()
+    case.__name__ = "email_checkout_" + plan
+    return case
+
+
+def email_checkout_refused(b, n, w):
+    # An address that already has an account signs in and keeps the plan. A closed door falls back to the ordinary sign up.
+    t = Tab(b, n, w, False, offer={"email_checkout": True}, fail={"/auth/pro-start": (409, {"error": "x", "code": "ACCOUNT_EXISTS"})})
+    p = t.go("/premium/")
+    p.wait_for_function("/Enter your email/.test(document.querySelector('#proSigninHow').textContent)")
+    p.click("#proHeroCta")
+    p.fill("#pedEmail", "buyer@example.com")
+    p.click("#pedGo")
+    p.wait_for_selector("#pedMsg button:visible")
+    assert "already has an account" in p.inner_text("#pedMsg") and not sent("/premium/upgrade")
+    state["fail"]["/auth/pro-start"] = (409, {"error": "x", "code": "USE_SIGNUP"})
+    p.click("#pedGo")
+    p.wait_for_url("**/register/**", wait_until="commit")
+    assert "plan=monthly" in p.url and not sent("/premium/upgrade"), p.url
+    t.ctx.close()
+
+
+def optional_plans(b, n, w):
+    t = Tab(b, n, w, True)
+    p = t.go("/premium/")
+    until(lambda: any(x[1] == "/premium/checkout-status" for x in list(log)), "plan list read", p)
+    p.wait_for_timeout(400)
+    assert not p.locator("#pmOptPlans").is_visible()
+    t.close()
+    t = Tab(b, n, w, True, offer={"optional_plans": OPT})
+    p = t.go("/premium/")
+    p.wait_for_selector("[data-opt-plan]:visible")
+    assert p.locator("[data-opt-plan]").count() == 3
+    t.layout("[data-opt-plan]")
+    p.locator("#pmOptPlans").scroll_into_view_if_needed()
+    t.shot(41, "optional-plans")
+    p.click("[data-opt-plan=slate_pass_7d]")
+    p.wait_for_url("**/__stripe")
+    assert sent("/premium/upgrade")[0]["plan"] == "slate_pass_7d", sent("/premium/upgrade")
+    t.close()
+
+
+def finish_account(b, n, w):
+    t = Tab(b, n, w, False)
+    p = t.go("/account/finish/")
+    p.wait_for_selector("#finLogin:visible")
+    assert not p.locator("#finForm").is_visible()
+    t.close()
+    t = Tab(b, n, w, True)
+    t.ctx.add_init_script("localStorage.tmr_pro_setup = '7'")
+    p = t.go("/account/finish/?next=" + "https%3A%2F%2Fevil.example%2Fx")
+    p.wait_for_selector("#finForm:visible")
+    t.layout("#finName, #finPass, #finShow, #finGo, #finLater")
+    t.shot(42, "finish-account")
+    p.fill("#finName", "no spaces")
+    p.click("#finGo")
+    assert "3 to 50" in p.inner_text("#finMsg") and not sent("/auth/pro-start/finish")
+    p.fill("#finName", "Marcus_1")
+    p.fill("#finPass", "long enough 1")
+    p.click("#finShow")
+    assert p.get_attribute("#finPass", "type") == "text"
+    state["fail"] = {"/auth/pro-start/finish": (409, {"error": "That username is taken. Try another.", "code": "USERNAME_TAKEN"})}
+    p.click("#finGo")
+    p.wait_for_function("/taken/.test(document.querySelector('#finMsg').textContent)")
+    t.shot(43, "finish-name-taken")
+    state.pop("fail")
+    t.errors[:] = [e for e in t.errors if "409" not in e]
+    p.click("#finGo")
+    p.wait_for_url("**/premium/", wait_until="commit")
+    assert p.url.startswith(ORIGIN), p.url
+    assert sent("/auth/pro-start/finish")[-1]["username"] == "Marcus_1"
+    p.wait_for_load_state("domcontentloaded")
+    assert p.evaluate("JSON.parse(localStorage.currentUser).username") == "Marcus_1"
+    t.close()
+
+
+def unit_calculator(b, n, w):
+    t = Tab(b, n, w, False)
+    p = t.go("/premium/")
+    p.wait_for_selector("#proHeroPrice .pmo-opt:visible")
+    p.click(".cost-check summary")
+    for stake in ("10", "25", "50", "100", "250"):
+        p.click("[data-unit-btn='%s']" % stake)
+        note = p.inner_text("#pmUnitNote").lower()
+        assert "free" not in note and "\u2014" not in note and len(note) > 40, note
+        if stake == "10":
+            assert p.inner_text("#pmUnitMo").startswith("5.00")
+            p.locator("#pmValueCalc").scroll_into_view_if_needed()
+            t.shot(44, "unit-calculator")
+    t.layout("#pmValueCalc [data-unit-btn], #pmUnitInput")
+    t.close()
+
+
+def card_link(b, n, w):
+    t = Tab(b, n, w, True, sub=sub())
+    p = t.go("/premium/?card=updated")
+    p.wait_for_function("/Your card is updated/.test(document.body.innerText)")
+    t.close()
+    t = Tab(b, n, w, True, sub=sub())
+    p = t.go("/premium/?card=update")
+    p.wait_for_function("/last payment did not go through/.test(document.body.innerText)")
+    routes[("POST", "/premium/portal")] = (200, {"url": "/__stripe"})
+    p.click("text=Update my card")
+    p.wait_for_url("**/__stripe")
+    t.close()
+
+
+run([email_checkout("monthly"), email_checkout("annual"), email_checkout_refused, optional_plans, finish_account, unit_calculator, card_link,
+     checkout("monthly"), checkout("annual"), signed_out("monthly"), signed_out("annual"), offer_unreadable, member_never_sees_prices,
      register_form, typo_can_be_kept, home_sim_button, anon_gate, failed_run_is_not_spent, lock_member,
      lock_price_moved, lock_never_after_start, lock_signed_out])
