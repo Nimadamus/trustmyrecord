@@ -10,13 +10,16 @@ const root = path.resolve(__dirname, '..');
 const proof = fs.readFileSync(path.join(root, 'scripts', 'tools-live-browser-proof.js'), 'utf8');
 const gate = fs.readFileSync(path.join(root, 'static', 'js', 'sim-auth-gate.js'), 'utf8');
 
-const block = gate.match(/var headline = \(cfg && cfg\.gateHeadline\) \|\| \(anonFreeRunAvailable\(\)\s*\? '([^']+)'\s*: '([^']+)'\)/);
-assert.ok(block, 'gate headlines not found in sim-auth-gate.js');
+const block = gate.match(/var headline = \(cfg && cfg\.gateHeadline\) \|\| \(anonFreeRunAvailable\(\)\s*\? '([^']+)'\s*: anonUsedHeadline\(\)\)/);
+const used = gate.match(/function anonUsedHeadline\(\) \{[\s\S]*?\n    \}/);
+assert.ok(block && used, 'gate headlines not found in sim-auth-gate.js');
+const usedLines = [...used[0].matchAll(/return ([^;]+);/g)].map((m) => m[1].replace(/' \+ String\(r\.label\)\.slice\(0, 40\) \+ '/, 'NFL').replace(/^'|'$/g, ''));
+assert.strictEqual(usedLines.length, 2);
 
 const m = proof.match(/const GATE_FREE_ACCOUNT_COPY = (\/.+\/i);/);
 assert.ok(m, 'proof must define GATE_FREE_ACCOUNT_COPY');
 const re = new Function('return ' + m[1])();
-for (const headline of [block[1], block[2]]) assert.ok(re.test(headline), 'proof rejects gate headline: ' + headline);
+for (const headline of [block[1], ...usedLines]) assert.ok(re.test(headline), 'proof rejects gate headline: ' + headline);
 assert.ok(!/\/free TrustMyRecord account\/i\.test\(gateText\)/.test(proof), 'old single headline check is gone');
 
 console.log('mlb-live-proof-gate-copy-test ok');

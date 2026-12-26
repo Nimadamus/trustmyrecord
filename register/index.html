@@ -11,7 +11,7 @@
     <meta http-equiv="Expires" content="0">
     <title>TrustMyRecord Register</title>
     <meta name="description" content="Create a free TrustMyRecord account and build a verified sports betting record with locked, automatically graded picks.">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="noindex, follow">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -388,7 +388,7 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
 }
 </style>
 </head>
-<body class="tmr-theme-a tmr-ds-shell">
+<body class="tmr-theme-a tmr-ds-shell"><noscript data-tmr-nav><nav aria-label="Main" style="padding:12px 16px;background:#fff;line-height:2.6"><a href="/" style="color:#0b3d75;margin-right:16px">TrustMyRecord</a> <a href="/root-zoo/" style="color:#0b3d75;margin-right:16px">The Root Zoo</a> <a href="/sportsbook/" style="color:#0b3d75;margin-right:16px">Make a Pick</a> <a href="/handicappers/" style="color:#0b3d75;margin-right:16px">Handicappers</a> <a href="/handicapping/" style="color:#0b3d75;margin-right:16px">Handicapping Hub</a> <a href="/sports-simulators/" style="color:#0b3d75;margin-right:16px">Simulators</a> <a href="/premium/" style="color:#0b3d75;margin-right:16px">TMR Pro</a></nav></noscript>
     <div class="shell">
         <aside class="side">
             <div class="brand">
@@ -981,7 +981,14 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                     try {
                         var refOk = function (v) { v = String(v || '').trim(); return /^[A-Za-z0-9_.-]{2,40}$/.test(v) ? v : null; };
                         referredByUsername = refOk(new URLSearchParams(window.location.search).get('ref'));
-                        if (!referredByUsername && signupSource && typeof signupSource.landing === 'string' && /^\/(register|signup)\//.test(signupSource.landing)) {
+                        /* REFERRAL_20261226: a shared Root Zoo link keeps who shared it for 30 days (root-zoo/zoo.js). */
+                        if (!referredByUsername) {
+                            try {
+                                var keptRef = JSON.parse(localStorage.getItem('tmr_ref'));
+                                if (keptRef && Date.now() - keptRef.at < 30 * 864e5) referredByUsername = refOk(keptRef.u);
+                            } catch (error) {}
+                        }
+                        if (!referredByUsername && signupSource && typeof signupSource.landing === 'string' && /^\/(register|signup|root-zoo|polls|profile|u|premium)\//.test(signupSource.landing)) {
                             referredByUsername = refOk(new URL(signupSource.landing, window.location.origin).searchParams.get('ref'));
                         }
                     } catch (error) {}
@@ -1128,7 +1135,7 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
         })();
     </script>
 <script src="/static/js/analytics.js?v=5c0948e49032"></script>
-<script src="/static/js/tmr-ds-nav.8051a7c4f5ef.js"></script>
+<script src="/static/js/tmr-ds-nav.f8966d846f82.js"></script>
     <script src="/static/js/tmr-live-chat.js?v=b86b2be9b7bc"></script>
 </body>
 </html>

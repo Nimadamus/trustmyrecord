@@ -50,7 +50,7 @@ const EVIL = '<img src=x onerror="window.pwned=1"><script>window.pwned=1</scr' +
   await check('one button under the result, reused on every rerun', () => {
     const w = simPage(); result(w); result(w); result(w, { away_wp: 0.7, home_wp: 0.3, winner: 'away' });
     const all = w.document.querySelectorAll('.tmr-zoo-bridge a'); assert.strictEqual(all.length, 1);
-    assert.strictEqual(all[0].textContent, 'Discuss in Root Zoo'); assert.strictEqual(all[0].getAttribute('href'), '/root-zoo/?compose=sim');
+    assert.strictEqual(all[0].textContent, 'Join the Game Room Debate →'); assert.strictEqual(all[0].getAttribute('href'), '/root-zoo/?compose=sim');
     assert.strictEqual(w.document.getElementById('box').nextSibling.className, 'tmr-zoo-bridge');
     press(w); assert.match(w.TMRZooBridge.take(), /gives the Houston Texans a 70% chance/);
   });

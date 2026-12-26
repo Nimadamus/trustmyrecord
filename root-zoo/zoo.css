@@ -211,3 +211,5 @@ dialog:has(.receipt.wide){width:min(760px,95vw)}.receipt.wide{grid-template-colu
 @media(max-width:500px){.quick{padding-inline:12px;scroll-padding:12px}}
 .card>.tmrc-total,li>.tmrc-total{display:flex;margin:4px 0 10px}.card>.tmrc-total{margin:4px 21px 10px}@media(max-width:650px){.card>.tmrc-total{margin:0 14px 10px}}
 @media(max-width:650px){.comments-section .ic-act{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}}
+/* REFERRAL AND ONE TAP 20261226 */.by .who.side,.said .who.side,.ic-side{color:#0b5a33;background:#e5f6ec}.ic-side{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:20px;font-size:12px;font-weight:700;line-height:1.5}.savepick{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:12px 0 4px;padding:12px 14px;border:1px solid #e3c878;border-radius:10px;background:#fff9e8;color:#092342;font-size:15px;line-height:1.35}.savepick b{flex:1 1 190px}.savepick{scroll-margin:90px 0 110px}
+@media(max-width:650px){.savepick .joinrow{width:100%}.savepick .joinrow a{flex:1}}

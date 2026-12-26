@@ -897,9 +897,9 @@
 <link rel="stylesheet" href="/static/css/tmr-hc-electric.css?v=620455984bb9">
 <link rel="stylesheet" href="/static/css/tmr-hc-hero.css?v=d1ed435599d1">
 
-<link rel="preload" as="fetch" href="/around-the-web/atw-board.json?v=cac84de6a8e6" crossorigin>
+<link rel="preload" as="fetch" href="/around-the-web/atw-board.json?v=76e6067546aa" crossorigin>
 </head>
-<body class="tmr-ds">
+<body class="tmr-ds"><noscript data-tmr-nav><nav aria-label="Main" style="padding:12px 16px;background:#fff;line-height:2.6"><a href="/" style="color:#0b3d75;margin-right:16px">TrustMyRecord</a> <a href="/root-zoo/" style="color:#0b3d75;margin-right:16px">The Root Zoo</a> <a href="/sportsbook/" style="color:#0b3d75;margin-right:16px">Make a Pick</a> <a href="/handicappers/" style="color:#0b3d75;margin-right:16px">Handicappers</a> <a href="/handicapping/" style="color:#0b3d75;margin-right:16px">Handicapping Hub</a> <a href="/sports-simulators/" style="color:#0b3d75;margin-right:16px">Simulators</a> <a href="/premium/" style="color:#0b3d75;margin-right:16px">TMR Pro</a></nav></noscript>
 <main class="hm-page wdd">
   <!-- WEB_WATCHDOG_20261111: approved design. Paginated, URL state, back restores the view. -->
   <header class="wdd-hero" aria-labelledby="wddTitle">
@@ -1271,7 +1271,7 @@ var WD_ADJ=["Amber","Arctic","Ashen","Atlantic","Autumn","Azure","Birch","Bronze
     if (scrollToTable) { var t = document.getElementById("wddTable"); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: "start" }); }
   }
   function load(){
-    fetch("/around-the-web/atw-board.json?v=cac84de6a8e6").then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function(d){ window.__ATW_DATA = d;
+    fetch("/around-the-web/atw-board.json?v=76e6067546aa").then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function(d){ window.__ATW_DATA = d;
       DATA = d;
       var t = d.totals || {};
       var put = function(id, v){ var el = document.getElementById(id); if (el) el.textContent = v; };
@@ -1318,6 +1318,6 @@ var WD_ADJ=["Amber","Arctic","Ashen","Atlantic","Autumn","Azure","Birch","Bronze
   document.addEventListener("DOMContentLoaded", load);
 })();
 </script>
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.8051a7c4f5ef.js"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.f8966d846f82.js"></script>
 </body>
 </html>

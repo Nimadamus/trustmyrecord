@@ -202,6 +202,8 @@
                     '<a class="ic-name" href="/profile/?user=' + encodeURIComponent(c.username || '') + '">' + h(name) + '</a>' +
                     (c.author_persona ? ' <span class="cmt-official ic-persona">' + h(c.author_persona.badge || 'TMR Persona') + '</span>' : c.is_official_bot ? ' <span class="cmt-official" title="Official TrustMyRecord account"><i class="fas fa-circle-check"></i> Official</span>' :
                         Number(c.win_streak) >= 3 ? ' <a class="ic-streak" href="/root-zoo/?board=streaks" aria-label="' + Number(c.win_streak) + ' straight verified wins. Open Winning Streaks"><span aria-hidden="true">🔥</span> ' + Number(c.win_streak) + 'W</a>' : '') +
+                    /* ON_SIDE_20261226: their own public pick on this game, sent by the server only when there is one. */
+                    (c.on_side ? ' <span class="ic-side">On ' + h(c.on_side) + '</span>' : '') +
                     '<div class="ic-text">' + textHtml(c) + '</div>' +
                 '</div>' +
                 '<div class="ic-meta">' +

@@ -3,6 +3,7 @@
 A test sets `state[...]`, may add `routes[(METHOD, path)] = (code, body) or fn(body)`, and drives `Tab`.
 Nothing leaves this machine: every other host goes to a dead proxy.
 """
+import base64
 import json
 import re
 import subprocess
@@ -14,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from mimetypes import guess_type
 from pathlib import Path
 from urllib.parse import urlsplit
+from urllib.request import urlopen
 
 from playwright.sync_api import sync_playwright
 
@@ -25,6 +27,7 @@ NO_PAUSE = {"paused": False, "paused_from": None, "resumes_at": None, "next_char
             "skipped_month_started": False, "available": True, "offer": OFFER, "next_available_at": None}
 PAUSED = {**NO_PAUSE, **OFFER, "paused": True, "available": False, "offer": None}
 USER = {"id": 7, "username": "fixture", "display_name": "Fixture"}
+TOKEN = "x." + base64.b64encode(b'{"exp":4102444800,"userId":91}').decode() + ".x"
 state, log, routes = {}, [], {}
 
 
@@ -63,7 +66,15 @@ def api(method, path, body):
         state.update(sub=sub(), pause={**NO_PAUSE, "available": False, "offer": None, "next_available_at": BACK_ON})
         return 200, {"ok": True}
     if path == "/premium/checkout-status":
-        return 200, {"open_to_public": True, "pro_monthly_trial_days": 0}
+        return 200, {"open_to_public": True, "pro_monthly_trial_days": 0, **state.get("offer", {})}
+    if path == "/auth/pro-start":
+        return 201, {"user": {"id": 91, "username": "member_0123456789", "display_name": "member_0123456789"},
+                     "accessToken": TOKEN, "refreshToken": TOKEN, "setupPending": True}
+    if path == "/auth/pro-start/status":
+        return 200, {"pending": state.get("pending", True)}
+    if path == "/auth/pro-start/finish":
+        state["name"] = body.get("username")
+        return 200, {"ok": True, "username": body.get("username")}
     if path == "/premium/upgrade":
         return 200, {"url": "/__stripe", "session_id": "cs_fixture"}
     if path == "/pro/watchdog/reveal":
@@ -73,7 +84,7 @@ def api(method, path, body):
     if path == "/simulator-runs/status":
         return 200, {"metered": True, "freeAvailable": False, "remaining": 0, "cost": 5, "balance": 0}
     if path == "/auth/me":
-        return 200, {"user": USER}
+        return 200, {"user": {**USER, "username": state["name"]} if state.get("name") else USER}
     if path in ("/activation/pro-event", "/activation/pulse", "/activation/milestone"):
         return 202, {"ok": True}
     return 200, {}
@@ -118,7 +129,7 @@ class H(BaseHTTPRequestHandler):
         if path == "/__stripe":
             return self.out(200, b"<!doctype html><title>stripe</title>checkout", "text/html")
         f = REPO / path.lstrip("/")
-        if f.is_dir():
+        if f.is_dir() or path.endswith("/"):
             f = f / "index.html"
         # Pages load a published copy with a hash in its name; serve the source being tested instead.
         src = f.with_name(re.sub(r"\.[0-9a-f]{12}\.js$", ".js", f.name))
@@ -146,6 +157,19 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 results = []
 
 
+logos = {}
+
+
+def logo(route):
+    url = route.request.url
+    try:
+        if url not in logos:
+            logos[url] = urlopen(url, timeout=8).read()
+        route.fulfill(body=logos[url], content_type="image/png")
+    except Exception:
+        route.abort()
+
+
 class Tab:
     def __init__(self, browser, name, width, member, **st):
         state.clear()
@@ -159,6 +183,8 @@ class Tab:
                 localStorage.setItem(k, 'x.' + btoa(JSON.stringify({exp: 4102444800, userId: 7})) + '.x');
               for (const k of ['currentUser','trustmyrecord_session','tmr_current_user'])
                 localStorage.setItem(k, '%s'); }""" % json.dumps({**USER, "user": USER}))
+        if SHOTS:  # team logos only, so a review picture looks like the real page
+            self.ctx.route("https://a.espncdn.com/**", logo)
         self.page, self.name, self.width, self.errors = self.ctx.new_page(), name, width, []
         self.page.on("pageerror", lambda e: self.errors.append("pageerror " + str(e)))
         self.page.on("console", self.seen)
