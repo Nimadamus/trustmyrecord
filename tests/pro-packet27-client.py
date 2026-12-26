@@ -258,7 +258,7 @@ def pause_flow(b, n, w):
     t.shot(3, "paused-membership")
     p.click("#proResume")
     until(lambda: sent("/premium/resume"), "resume request", p)
-    assert sent("/premium/resume")[0] == {}
+    assert sent("/premium/resume")[0] == {"_auth": True}, "resume sends nothing but the sign in"
     p.wait_for_selector("#proResume", state="hidden")
     # Already used: the offer becomes a date, and cancel is still there.
     p.click("#proCancel")
@@ -320,7 +320,7 @@ def skipped_month_cancel(b, n, w):
     until(lambda: sent("/premium/cancel"), "cancel while paused", p)
     p.wait_for_selector("#proCancel", state="hidden")
     assert "Invalid Date" not in p.inner_text("body")
-    assert "Undo cancellation" == p.inner_text("#proResume").strip()
+    assert p.text_content("#proResume").strip() == "Undo cancellation", p.text_content("#proResume")
     p.click("#proResume")
     p.wait_for_selector("#proResume", state="hidden")
     assert "restarts automatically" in p.inner_text("#proStatus")
