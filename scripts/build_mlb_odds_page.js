@@ -630,6 +630,7 @@ ${H.NAV_RESERVE}
       <a href="${URL}">MLB Playoff Odds<small>${done ? `All 30 teams, final ${inp.season}` : 'All 30 teams, live'}</small></a>
       <a href="/mlb-playoff-simulator/">MLB Playoff Simulator<small>${done ? `The ${inp.season} postseason bracket` : 'Build and lock your bracket'}</small></a>
       <a href="/handicapping/mlb/">MLB Matchups Today<small>Today's board</small></a>
+      <a href="/root-zoo/teams/mlb/${slug(t)}/">${esc(t.short)} Fan Hub<small>Posts, picks and results in The Root Zoo</small></a>
     </div>
   </section>
   <section class="lsim-copy">

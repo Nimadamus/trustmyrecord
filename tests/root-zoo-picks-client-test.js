@@ -34,7 +34,7 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   ${line('kind')}
   const tabs={all:1,posts:1,picks:1,results:1,following:1};${line('PREFS')}let prefs={...PREFS,polls:true};${span('const PREF_SPORTS=','let prefs=')}${span('const mainFeed=','const customizeBtn=')}
   const stream={children:[]},document={querySelectorAll:()=>[],addEventListener:(n,f)=>{heard['doc_'+n]=f}};let room='all';
-  let view='all',game='',team='',query='',shared='',generation=1;
+  const pageWords=()=>{};let view='all',game='',team='',query='',shared='',generation=1;
   const apiCall=async u=>{calls.push(u);if(u.includes('site-activity'))return site;if(reply instanceof Error)throw reply;return reply};
   ${zoo.slice(from, to)}
   this.api={mark,teamBtn,sportPill,likes,replies,realSidebar,featuredCard,leadPoll,loadFeatured,lead:v=>{featured=v},hold:v=>{items=v},proCard,loadTeaser,tease:v=>{proTeaser=v},teased:()=>proTeaser,owner:id=>pickOwners.get(id),score:()=>myScore,flair,topCard,prefer:o=>{prefs={...PREFS,...o}},loadTop,onlyMode,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,visit:v=>{visiting=v},set:o=>{({view=view,room=room,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
@@ -196,11 +196,11 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('a visitor can only read: every other button asks them to join, and both links come back here', () => {
     const allowed = [...zoo.match(/^const openToAll=new Set\(\[(.*)\]\);$/m)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
-    assert.deepStrictEqual(allowed, ['call', 'home', 'view', 'team', 'game', 'streaks', 'streakPick', 'pickemView', 'pickemWindow', 'clubs', 'room', 'hubLeague', 'comments', 'pollComments', 'read', 'play', 'share', 'sharePoll', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'streakCard', 'more', 'next', 'fresh', 'retry', 'customize', 'prefToggle', 'prefSport', 'prefReset']);
+    assert.deepStrictEqual(allowed, ['call', 'home', 'view', 'team', 'game', 'streaks', 'streakPick', 'pickemView', 'pickemWindow', 'clubs', 'room', 'hubLeague', 'comments', 'pollComments', 'play', 'share', 'sharePoll', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'streakCard', 'more', 'next', 'fresh', 'retry', 'customize', 'prefToggle', 'prefSport', 'prefReset']);
     const gate = zoo.indexOf("if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);");
     assert.ok(gate > 0 && gate < zoo.indexOf("case 'account':return dialog"), 'the check runs before any action');
     assert.match(zoo, /const memberOnly=\['following','teams','saved','drafts'\];/);
-    const links = (shared) => vm.runInNewContext(`const game='',view='all',roomInUrl=()=>'',boardInUrl=()=>false,shared=${JSON.stringify(shared)},wonPick="",simDraft="";${line('comeBack')}${line('loginUrl')}const cameFrom=()=>'';${line('joinUrl')}[loginUrl(),joinUrl()]`, { encodeURIComponent });
+    const links = (shared) => vm.runInNewContext(`const game='',team='',view='all',roomInUrl=()=>'',boardInUrl=()=>false,teamInUrl=()=>'',shared=${JSON.stringify(shared)},wonPick="",simDraft="";${line('comeBack')}${line('loginUrl')}const cameFrom=()=>'';${line('joinUrl')}[loginUrl(),joinUrl()]`, { encodeURIComponent });
     assert.deepStrictEqual([...links('')], ['/login/?next=%2Froot-zoo%2F', '/register/?return=%2Froot-zoo%2F']);
     assert.deepStrictEqual([...links('77')], ['/login/?next=%2Froot-zoo%2F%3Fpost%3D77', '/register/?return=%2Froot-zoo%2F%3Fpost%3D77']);
   });

@@ -89,7 +89,7 @@ const feed = (items) => ({ '/root-zoo?': { items, more: false } });
     assert.strictEqual(w.all('.streakboard .sharestreak').length, 1); const got = []; w.fetch = async (u) => { got.push(u); return { ok: true, blob: async () => new w.Blob(['x'], { type: 'image/png' }) }; };
     w.URL.createObjectURL = () => 'blob:x'; w.URL.revokeObjectURL = () => {}; await w.tap('.sharestreak'); await settle(60);
     assert.match(got[0], /\/s\/og\/streak\/u1~NFL~spread\.png$/); const i = w.q('.rpic img'); assert.deepStrictEqual([i.width, i.height], [1200, 630]); assert.match(i.alt, /7W Verified Streak\. \+7\.25u, 20–11–1/);
-    assert.match(decodeURIComponent(w.q('.racts a').href), /\/s\/streak\/u1~NFL~spread/);
+    assert.match(decodeURIComponent(w.q('.racts a').href), /trustmyrecord\.com\/root-zoo\/streak\/u1~NFL~spread\//);
   });
   console.log(`${n} passed`); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

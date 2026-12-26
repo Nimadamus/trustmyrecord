@@ -15,7 +15,7 @@ const head = cut("const postParam=", 'const loginUrl='), opener = cut('async fun
 function page(search, reply, extra = {}) {
   const box = { URLSearchParams, encodeURIComponent, location: { search, pathname: '/root-zoo/', hash: '#picks' }, calls: [], urls: [], opened: [], window: {},
     history: { state: null, replaceState: (s, t, u) => box.urls.push(u) }, popup: { open: !!extra.dialog }, on: true, reply };
-  vm.runInNewContext(`${head}
+  vm.runInNewContext(`const asked=()=>new URLSearchParams(location.search);var team='';${head}
     let viewer={id:1},game='',view='all';const here=()=>on,TMRReceipt={pick:(o,p)=>({o,p})},openReceipt=r=>opened.push(r);
     const apiCall=async u=>{calls.push(u);if(leave)viewer={id:2};if(reply instanceof Error)throw reply;return reply};
     ${opener}

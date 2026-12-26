@@ -43,7 +43,7 @@ function world({ token = jwt(600), refresh = 'r1', member = { id: 7 }, answers =
     ${line('here')}
     ${line('openToAll')}
     ${line('loginUrl')}
-    let clubs=[],viewer=null,view='all',game='',gameInfo=null,games=[],team='',query='',generation=0,offset=0,items=[],drafts=[],timer,visiting=false,shared='',wonPick='',simDraft='',videoUploads=false,topDays=[],proTeaser=null,myScore=null,pickem=null,welcome,catalog=null,league='NFL',groupsIn=false,featured=null,siteQueue=[],pickQueue=[],streakTop=null;
+    const pageWords=()=>{};let clubs=[],viewer=null,view='all',game='',gameInfo=null,games=[],team='',query='',generation=0,offset=0,items=[],drafts=[],timer,visiting=false,shared='',wonPick='',simDraft='',videoUploads=false,topDays=[],proTeaser=null,myScore=null,pickem=null,welcome,catalog=null,league='NFL',groupsIn=false,featured=null,siteQueue=[],pickQueue=[],streakTop=null;
     ${line('inRoom')}
     ${line('gamesHere')}
     ${line('PREFS')}let prefs={...PREFS};const wants=()=>true,sportOn=()=>false,mainFeed=()=>false,fitPosts=r=>r,openPrefs=()=>{},freshPrefs=()=>{},loadContest=()=>{};

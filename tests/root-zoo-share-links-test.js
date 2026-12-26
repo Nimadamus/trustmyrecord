@@ -27,17 +27,17 @@ const card = { user_id: 5, username: 'RailBird', display_name: 'Rail Bird', reco
 let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name); };
 
 (async () => {
-  await check('Share on a post copies its link card address', async () => { await api.share('share', 321); assert.deepStrictEqual([box.copied.pop(), box.said.pop()], ['https://api.trustmyrecord.com/s/post/321', 'Post link copied']); });
+  await check('Share on a post copies its link card address', async () => { await api.share('share', 321); assert.deepStrictEqual([box.copied.pop(), box.said.pop()], ['https://trustmyrecord.com/root-zoo/post/321/', 'Post link copied']); });
   await check('a member’s share carries their name so a new member is credited to them', async () => { api.as({ username: 'RailBird' }); await api.share('share', 321); assert.ok(box.copied.pop().endsWith('?ref=RailBird')); box.said.pop(); api.as(null); });
   await check('polls and fantasy polls have a Share button that does the same', async () => {
     for (const title of ['Week 16 Fantasy Poll', 'Who wins?']) assert.match(api.pollCard({ id: 77, title, username: 'RailBird', questions: 5 }), /<button data-action="sharePoll" data-id="77">Share</);
-    await api.share('sharePoll', 77); assert.deepStrictEqual([box.copied.pop(), box.said.pop()], ['https://api.trustmyrecord.com/s/poll/77', 'Poll link copied']);
+    await api.share('sharePoll', 77); assert.deepStrictEqual([box.copied.pop(), box.said.pop()], ['https://trustmyrecord.com/root-zoo/poll/77/', 'Poll link copied']);
   });
   await check('visitors may share too', () => { for (const a of ['share', 'sharePoll', 'copyReceiptLink']) assert.ok(api.openToAll.has(a), a); });
-  await check('with no clipboard the link is shown to copy', async () => { box.deny = true; await api.share('sharePoll', 77); assert.match(box.opened.pop(), /Share this poll .*value="https:\/\/api\.trustmyrecord\.com\/s\/poll\/77"/); });
+  await check('with no clipboard the link is shown to copy', async () => { box.deny = true; await api.share('sharePoll', 77); assert.match(box.opened.pop(), /Share this poll .*value="https:\/\/trustmyrecord\.com\/root-zoo\/poll\/77\/"/); });
   await check('a pick receipt shares its link card, on X as well', () => {
     const d = R.pick(card, { id: 45, text: 'Over 41.5', odds: -110, status: 'won' });
-    assert.strictEqual(d.link, 'https://api.trustmyrecord.com/s/receipt/45'); assert.strictEqual(new URL(R.xLink(d)).searchParams.get('url'), d.link);
+    assert.strictEqual(d.link, 'https://trustmyrecord.com/root-zoo/pick/45/'); assert.strictEqual(new URL(R.xLink(d)).searchParams.get('url'), d.link);
     for (const id of ['1/../../x', 0, -4, '1e3', undefined, '"><script>']) assert.strictEqual(R.pick(card, { id, text: 'x', status: 'open' }).link, 'https://trustmyrecord.com/profile/?user=RailBird');
   });
   await check('Daily Pick’em and trivia still link to the Root Zoo', () => { const src = fs.readFileSync(path.join(__dirname, '..', 'root-zoo', 'receipt.js'), 'utf8'); assert.strictEqual((src.match(/link:SITE\+'\/root-zoo\/'/g) || []).length, 2); });

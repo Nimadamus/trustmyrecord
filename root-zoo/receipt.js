@@ -43,7 +43,7 @@ function pick(card,p){
  return {kind:'pick',...who,record:record(card.record),text:clean(p.text,90),
   odds:p.odds==null||p.odds===''||!Number.isFinite(odds)?'':(odds>0?'+':'')+odds,
   league:clean(p.league,24),matchup:clean(p.matchup,80),day:longDay(card.day),locked:lockTime(p.locked_at),status:STATUS[p.status]||'',
-  link:/^[1-9]\d{0,9}$/.test(p.id)?SHARE+'/receipt/'+p.id:SITE+'/profile/?user='+encodeURIComponent(card.username),shown:'trustmyrecord.com/profile/?user='+who.username,file:Number(p.id)||0};
+  link:/^[1-9]\d{0,9}$/.test(p.id)?SITE+'/root-zoo/pick/'+p.id+'/':SITE+'/profile/?user='+encodeURIComponent(card.username),shown:'trustmyrecord.com/profile/?user='+who.username,file:Number(p.id)||0};
 }
 function trivia(member,mine,day){
  return {kind:'trivia',...person(member),category:clean(mine.category,40),score:`${Number(mine.correct)}/${Number(mine.total)}`,perfect:Number(mine.correct)>=Number(mine.total),
@@ -76,7 +76,7 @@ const untag=text=>text.replace(/\s@\s/g,' at ').replace(/[@#]/g,'');
 function streak(p,board){
  const page='/streak/'+[encodeURIComponent(p.username),...(board.sport==='all'&&board.market==='all'?[]:[board.sport,board.market])].join('~');
  const file=SHARE+'/og'+page+'.png',n=Number(p.net_units);
- return {kind:'streak',username:p.username,name:p.display_name||p.username,wins:Number(p.current_streak),units:(n>0?'+':n<0?'-':'')+Math.abs(n).toFixed(2)+'u',score:`${p.won}–${p.lost}${p.push?'–'+p.push:''}`,link:SHARE+page,image:file};
+ return {kind:'streak',username:p.username,name:p.display_name||p.username,wins:Number(p.current_streak),units:(n>0?'+':n<0?'-':'')+Math.abs(n).toFixed(2)+'u',score:`${p.won}–${p.lost}${p.push?'–'+p.push:''}`,link:SITE+'/root-zoo'+page+'/',image:file};
 }
 function words(d){
  if(d.kind==='streak')return untag(`${d.name} is on a ${d.wins}W Verified Streak. ${d.units}, ${d.score}. Every pick graded on TrustMyRecord.`);
