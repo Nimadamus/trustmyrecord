@@ -1347,7 +1347,7 @@
           "event_id": "401873143",
           "away": "LAR",
           "home": "SEA",
-          "game_state": "in_progress",
+          "game_state": "final",
           "article": "research"
         },
         {
@@ -1401,6 +1401,25 @@
           "away_logo": "",
           "home_logo": "",
           "kickoff_utc": "2026-12-25T21:30:00Z"
+        },
+        {
+          "id": "nfl-event:401873155",
+          "source": "rotation",
+          "status": "active",
+          "href": "/handicapping/nfl/detroit-won-9-last-10-vs-giants/",
+          "headline": "New York Giants vs Detroit Lions: Detroit Has Won 9 of Its Last 10",
+          "matchup": "Giants at Lions",
+          "when": "Monday, December 28 · Week 16 · 8:15pm ET",
+          "label": "Monday Night Football",
+          "cta": "Full Breakdown & Odds",
+          "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/nyg.png&h=96&w=96",
+          "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/det.png&h=96&w=96",
+          "kickoff_utc": "2026-12-29T01:15:00Z",
+          "event_id": "401873155",
+          "away": "NYG",
+          "home": "DET",
+          "game_state": "scheduled",
+          "article": "research"
         }
       ],
       "grace_minutes": 360,
