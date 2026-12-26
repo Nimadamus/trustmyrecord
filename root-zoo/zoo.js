@@ -58,7 +58,7 @@ function resetSearch(){
  query='';team='';game='';gameInfo=null;room='all';$('#search input').value='';
  clearTimeout(timer);$('#toast').replaceChildren();
 }
-const cleanViewer=()=>{resetSearch();viewer=null;hubs=null;hubLeague='All';for(const k of Object.keys(window.TMRInlineComments?._state||{}))delete window.TMRInlineComments._state[k];visiting=false;document.body.classList.remove('visiting');topDays=[];streakTop=null;games=[];drawGames();proTeaser=null;myScore=null;pickem=null;pastCalls=null;welcome=undefined;catalog=null;league='NFL';groupsIn=false;groupsReady=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#welcome','#pickem','#stream','#dock'])$(n).replaceChildren()};
+const cleanViewer=()=>{resetSearch();viewer=null;prefs={...PREFS};hubs=null;hubLeague='All';for(const k of Object.keys(window.TMRInlineComments?._state||{}))delete window.TMRInlineComments._state[k];visiting=false;document.body.classList.remove('visiting');topDays=[];streakTop=null;games=[];drawGames();proTeaser=null;myScore=null;pickem=null;pastCalls=null;welcome=undefined;catalog=null;league='NFL';groupsIn=false;groupsReady=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#welcome','#pickem','#stream','#dock'])$(n).replaceChildren()};
 const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 // SIM_ZOO_BRIDGE_20261224: a simulator result waiting to be talked about. It is plain text that
@@ -90,7 +90,7 @@ const loginUrl=()=>'/login/?next='+comeBack();
 const joinUrl=()=>'/register/?return='+comeBack();
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
-const openToAll=new Set(['home','view','team','game','streaks','streakPick','pickemView','pickemWindow','clubs','room','hubLeague','comments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','streakCard','more','next','fresh','retry']);
+const openToAll=new Set(['home','view','team','game','streaks','streakPick','pickemView','pickemWindow','clubs','room','hubLeague','comments','pollComments','read','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','streakCard','more','next','fresh','retry','customize','prefToggle','prefSport','prefReset']);
 const askText={reply:'reply to this conversation',pickComments:'reply to this conversation',like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan group',trivia:'play daily trivia',call:'make your free daily pick',write:'post your take',sim:'post your take on this matchup',quotePost:'quote this post',quotePick:'post your take on this pick',tool:'post your take on this research'};
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 function guest(message='Sign in with your existing TMR account to join the conversation.'){
@@ -221,6 +221,76 @@ async function pickTeam(name,b){
 document.addEventListener('input',e=>{if(e.target.id==='teamFind')drawTeams(true)});
 // ROOT_ZOO_POLISH_20261225: the tab bar belongs to the main feed. A room with its own heading does not show it.
 const viewTabs=list=>tabs[view]&&!inRoom()?`<div class="views">${Object.entries(list).map(([id,label],i)=>btn('view',label,['sparkles','message-circle','ticket-check','trophy','users'][i],id,id===view?'on':'')).join('')}</div>`:'';
+// CUSTOMIZE_20261226: what this reader wants in the feed. The server keeps a member's choices; this browser keeps
+// a copy so the feed opens right the first time, and it is the only copy for somebody signed out.
+const PREFS={posts:true,picks:true,polls:false,games:true,pickem:false,sport:'all'};
+const PREF_ROWS=[['posts','Posts & Takes','message-circle'],['picks','Verified Picks & Results','ticket-check'],['polls','Polls & Daily Trivia','chart-column'],['games','Today’s Games Strip','calendar-days'],['pickem','Daily Pick’em Card','trophy']];
+const PREF_SPORTS={all:'All',NFL:'NFL',NBA:'NBA',MLB:'MLB',NHL:'NHL',College:'College'};
+let prefs={...PREFS},prefLine=Promise.resolve(),prefEdits=0;
+const prefsKey=()=>'tmr_zoo_prefs_'+(viewer?Number(viewer.id):'guest');
+const cleanPrefs=v=>Object.fromEntries(Object.entries(PREFS).map(([k,d])=>[k,k==='sport'?Object.hasOwn(PREF_SPORTS,v?.sport)?v.sport:d:typeof v?.[k]==='boolean'?v[k]:d]));
+function keepPrefs(){try{localStorage.setItem(prefsKey(),JSON.stringify(prefs))}catch{}}
+function openPrefs(){
+ prefEdits=0;prefs={...PREFS};
+ try{const own=localStorage.getItem(prefsKey())||localStorage.getItem('tmr_zoo_prefs_guest');if(own)prefs=cleanPrefs(JSON.parse(own))}catch{}
+}
+const samePrefs=(a,b)=>Object.keys(PREFS).every(k=>a[k]===b[k]);
+// Another device may have changed them. The feed never waits for this answer, and a tap made meanwhile wins.
+async function freshPrefs(){
+ const who=viewer;if(!who)return;
+ try{
+  const d=await apiCall('/root-zoo/preferences');
+  if(who!==viewer||prefEdits||!d.saved)return;
+  const was=prefs;prefs=cleanPrefs(d.prefs);keepPrefs();
+  if(!samePrefs(was,prefs))applyPrefs(was);
+ }catch{}
+}
+// The switches shape All; polls and trivia also show on Posts and Following. The sport covers every main tab.
+const mainFeed=()=>Boolean(tabs[view])&&!inRoom()&&!query&&!shared;
+const wants=k=>!mainFeed()||(k==='polls'||view==='all'?prefs[k]:true);
+const sportOn=()=>prefs.sport!=='all'&&mainFeed();
+const inSport=league=>!sportOn()||(prefs.sport==='College'?/^(NCAA|CFB|CBB|College)/i.test(league||''):String(league||'').toUpperCase()===prefs.sport);
+const fitPosts=rows=>rows.filter(p=>inSport(p.sport));
+function fitPicks(c){
+ const picks=c.picks.filter(p=>inSport(p.league));if(picks.length===c.picks.length)return c;
+ const n=s=>picks.filter(p=>p.status===s).length;
+ return {...c,picks,entered:picks.length,open:n('open'),won:n('won'),lost:n('lost'),push:n('push'),day_units:null};
+}
+const customizeBtn=()=>btn('customize',prefs.sport==='all'?'Customize':'Customize · '+prefs.sport,'sliders-horizontal','','tune').replace('<button ',`<button aria-haspopup="dialog" aria-label="Customize my feed${prefs.sport==='all'?'':', showing '+prefs.sport}" `);
+const tabBar=list=>{const row=viewTabs(list);return row?`<div class="tabbar">${row}${customizeBtn()}</div>`:''};
+// The extras stay one tap away without taking up the feed. Wide screens have them in the side menu.
+const quickLinks=()=>tabs[view]&&!inRoom()&&!query?`<nav class="quick" aria-label="More in The Root Zoo">${prefs.sport==='all'?'':btn('prefSport',prefs.sport+' only','x','all','only').replace('<button ',`<button aria-label="Showing ${prefs.sport} only. Show all sports" `)}${btn('pickemView','Daily Pick’em','trophy','today')}${btn('streaks','Winning streaks','flame')}${btn('clubs','Fan groups','users-round')}<a href="/polls/">${icon('chart-column')}Polls</a><a href="/trivia/">${icon('brain')}Daily trivia</a></nav>`:'';
+function prefsBody(){
+ return PREF_ROWS.map(([k,label,i])=>btn('prefToggle',label,i,k,'swrow').replace('<button ',`<button role="switch" aria-checked="${prefs[k]}" `).replace('</button>','<span class="sw" aria-hidden="true"></span></button>')).join('')
+ +`<h3 id="prefSportName">Sport</h3><div class="pills prefsport" role="group" aria-labelledby="prefSportName">${Object.entries(PREF_SPORTS).map(([id,label])=>btn('prefSport',label,'',id,prefs.sport===id?'on':'').replace('<button ',`<button aria-pressed="${prefs.sport===id}" `)).join('')}</div>
+ <div class="prefend">${btn('prefReset','Reset','rotate-ccw','','sub')}${btn('close','Done','','','gold').replace(' aria-label="Close dialog"','')}</div>`;
+}
+const customize=()=>dialog('Customize My Feed',`<div class="prefs">${prefsBody()}</div>`);
+// `from` is the control just used: it is drawn again, so the keyboard goes back to it.
+function setPrefs(change,from){
+ const was=prefs,who=viewer;prefs=cleanPrefs({...prefs,...change});
+ const changed=Object.fromEntries(Object.entries(prefs).filter(([k,v])=>v!==was[k]));
+ if(!Object.keys(changed).length)return;
+ prefEdits++;keepPrefs();
+ const box=popup.querySelector('.prefs');
+ if(box){box.innerHTML=prefsBody();if(from)box.querySelector(`[data-a="${from.a}"][data-v="${CSS.escape(from.v)}"]`)?.focus({preventScroll:true})}
+ applyPrefs(was);
+ if(who)prefLine=prefLine.then(()=>who===viewer?apiCall('/root-zoo/preferences','PUT',changed):null).catch(()=>{if(who===viewer)notify('Saved on this device. We could not reach your account just now.')});
+}
+// Only what changed is drawn again. The posts on screen stay until the new list is ready.
+function applyPrefs(was){
+ redrawHead();
+ drawGames();showPickem();
+ if(mainFeed()&&['posts','picks','polls','sport'].some(k=>was[k]!==prefs[k]))load(false,true);
+}
+popup.addEventListener('close',()=>{if(popup.querySelector('.prefs'))$('#compose [data-a=customize]')?.focus({preventScroll:true})});
+// The monthly contest card on Daily Pick'em and Winning Streaks. The server's setting names the sponsor and the prize.
+let contest;
+const contestCard=()=>contest?`<section class="card contest" aria-label="${safe(contest.title)}">${contest.logo?`<img src="${safe(contest.logo)}" alt="${safe(contest.sponsor)}" height="44">`:`<span class="cup">${icon('trophy')}</span>`}<div><small>${safe(contest.title)} · Presented by ${contest.sponsorUrl?`<a href="${safe(contest.sponsorUrl)}" target="_blank" rel="sponsored noopener">${safe(contest.sponsor)}</a>`:safe(contest.sponsor)}</small> <h2>${safe(contest.headline)} <span>${safe(contest.prize)}.</span></h2> <p>${safe(contest.note)}</p></div></section>`:'';
+async function loadContest(){
+ if(contest!==undefined)return;
+ try{contest=(await apiCall('/root-zoo/contest')).contest||null;if(contest&&(view==='streaks'||view==='pickem'))redrawHead()}catch{}
+}
 // TEAM_HUBS_20261225: every pro team has a room with its members, its talk, and public picks on its games.
 const hubOf=name=>hubs?.find(h=>h.team===name||h.label===name||name==='LA Clippers'&&h.team==='Los Angeles Clippers');
 const hubName=name=>{const h=hubOf(name),full=h?.label||shown(name);return h?.league?shortTeam(full,h.league):full};
@@ -281,9 +351,10 @@ function gameTile(g){
 const gamesHere=()=>here()&&view==='all'&&!inRoom()&&!query&&!shared;
 function drawGames(){
  const host=$('#games');if(!host)return;
- if(!gamesHere()||!games.length){host.replaceChildren();return}
+ const list=games.filter(g=>inSport(g.league));
+ if(!gamesHere()||!prefs.games||!list.length){host.replaceChildren();return}
  const held=host.contains(document.activeElement)?document.activeElement.dataset.v:'',left=host.querySelector('.gamerow')?.scrollLeft||0;
- host.innerHTML=`<section class="card gamestrip" aria-labelledby="gamesTitle"><h2 id="gamesTitle">${icon('calendar-days')}Today’s Games</h2><div class="gamerow">${games.map(gameTile).join('')}</div></section>`;
+ host.innerHTML=`<section class="card gamestrip" aria-labelledby="gamesTitle"><h2 id="gamesTitle">${icon('calendar-days')}Today’s Games</h2><div class="gamerow">${list.map(gameTile).join('')}</div></section>`;
  icons();host.querySelector('.gamerow').scrollLeft=left;
  if(held)host.querySelector(`[data-v="${CSS.escape(held)}"]`)?.focus({preventScroll:true});
 }
@@ -350,9 +421,10 @@ function chrome(){
  $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+btn('write','Post','plus','text','gold')+`<a href="${profile(viewer.username)}">${icon('user-round')}Profile</a>`+btn('more','More','menu');
  $('#account').innerHTML=avatar(viewer.username);
  $('#account').title=viewer.username;
- $('#compose').innerHTML=view==='streaks'?streakHead():view==='pickem'?pickemHead():game?gameHead():team?hubHead():`<div class="card">${viewTabs(tabs)}
+ $('#compose').innerHTML=view==='streaks'?streakHead():view==='pickem'?pickemHead():game?gameHead():team?hubHead():`<div class="card">${tabBar(tabs)}
  <div class="start">${avatar(viewer.username)}${btn('write','What’s your take?','','text','prompt')}</div>
  <div class="links">${btn('write','Photo','image','photo')}${btn('write','Article','newspaper','link')}${btn('write','Poll','chart-column','poll')}${btn('write','Blog','notebook-pen','blog')}${btn('write','Video','video','video')}<a href="/sportsbook/">${icon('ticket-check')}Pick</a></div></div>
+ ${quickLinks()}
  ${!tabs[view]||query?`<div class="spread filter"><h2>${safe(query||names[view])}</h2>${btn('home','Clear','x')}</div>`:''}`;
  icons();
 }
@@ -364,10 +436,11 @@ function visitorChrome(){
  const {picks,results,all,posts}=tabs,open={all,posts,picks,results};
  $('#side').innerHTML=btn('view','Feed','house','all','menu '+(tabs[view]&&!inRoom()?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan groups','users-round','','menu')+btn('streaks','Winning streaks','flame','','menu '+(view==='streaks'?'on':''))+pickemNav()+`<a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
  $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+`<a class="gold" href="${joinUrl()}">${icon('user-plus')}Join</a>`+btn('more','More','menu');
- const own=viewTabs(open);
+ const own=tabBar(open);
  $('#account').innerHTML='<span class="login">Log In</span>';$('#account').setAttribute('aria-label','Log in');
  $('#compose').innerHTML=view==='streaks'?streakHead():view==='pickem'?pickemHead():game?gameHead():team?hubHead():`<section class="card welcome" aria-label="Join TrustMyRecord"><div><h2>The Only Sports Feed Where Nobody Can Fake Their Record</h2><p>Every pick you see here displays that member’s full verified record right next to it — locked pre-game, graded automatically, zero cherry-picking.</p></div>${joinLinks()}</section>
  ${own?`<div class="card">${own}</div>`:''}
+ ${quickLinks()}
  ${!tabs[view]||query?`<div class="spread filter"><h2>${safe(query||names[view])}</h2>${btn('home','Clear','x')}</div>`:''}`;
  icons();
 }
@@ -419,7 +492,7 @@ const trustCard=()=>`<section class="card pad trust"><div class="title"><h2>${ic
 function sidebar(){
  const hot=items.slice().sort((a,b)=>b.comments_count-a.comments_count).filter(p=>p.comments_count>0).slice(0,4);
  $('#right').innerHTML=`${topCard()}${streakCard()}${proCard()}${pickTab()?'':hot.length?`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map(p=>btn('comments',shorten(p.title||p.content,70),'',p.id,'trend')).join('')}</section>`:featuredCard()}
- <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan groups</h2></div>${clubs.slice(0,4).map(t=>teamBtn(t.team)).join('')}${btn('clubs','Browse groups →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="/polls/">${icon('chart-column')}Community polls</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}TMR Activity</a></section>${trustCard()}`;
+ <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan groups</h2></div>${clubs.slice(0,4).map(t=>teamBtn(t.team)).join('')}${btn('clubs','Browse groups →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="/polls/">${icon('chart-column')}Community polls</a><a class="menu" href="/trivia/">${icon('brain')}Daily trivia</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}TMR Activity</a></section>${trustCard()}`;
 }
 const streamUrl=url=>url.origin==='https://iframe.cloudflarestream.com'&&/^\/[0-9a-f]{32}$/i.test(url.pathname)&&!url.search&&!url.hash&&!url.username&&!url.password;
 const clipUrl=url=>streamUrl(url)||url.protocol==='https:'&&!url.username&&!url.password&&/\.(mp4|webm)$/i.test(url.pathname);
@@ -623,7 +696,7 @@ async function loadSite(ticket,more){
  try{
   const d=await apiCall('/root-zoo/site-activity?'+new URLSearchParams({view}));
   if(ticket!==generation)return;
-  siteQueue=[...(d.trivia?[{trivia:d.trivia}]:[]),...(d.polls||[]).map(poll=>({poll}))];
+  if(wants('polls'))siteQueue=[...(d.trivia&&!sportOn()?[{trivia:d.trivia}]:[]),...(d.polls||[]).filter(q=>inSport(q.sport)).map(poll=>({poll}))];
   if(view==='all')featured=leadPoll(d.polls||[]);
  }catch{}
 }
@@ -644,7 +717,7 @@ function leadCard(rows){
 }
 function withPicks(all,first=false){
  const rows=[...all];
- if(first&&pickemHere())return leadCard(rows)+feedRows(rows,first);
+ if(first&&pickemHere()&&prefs.polls)return leadCard(rows)+feedRows(rows,first);
  return feedRows(rows,first);
 }
 function feedRows(rows,first){
@@ -674,19 +747,16 @@ let topDays=[];
 // UNITS_ALWAYS_20261225: every record on screen shows its units, a 1-0 day included.
 const units=n=>n!=null&&Number.isFinite(Number(n))?`<span class="${Number(n)>0?'up':Number(n)<0?'down':''}">${Number(n)>0?'+':Number(n)<0?'−':''}${Math.abs(Number(n)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}u</span> · `:'';
 const topCard=()=>topDays.length?`<section class="card pad top-days"><div class="title"><h2>${icon('trophy')}Top results</h2></div>${topDays.map(d=>`<a href="${profile(d.username)}">${avatar(d.username)}<b>${safe(d.display_name||d.username)}</b><span><strong>${units(d.net_units)}${score(d).replace(/–/g,'-')}</strong> ${safe(dayName(d.day))}</span></a>`).join('')}${view==='results'?'':btn('view','See all results →','','results','more')}</section>`:'';
-// The same winning days as a strip under Call Today's Games, for screens without the right rail.
-const topStrip=()=>topDays.length?`<section class="card topstrip" aria-labelledby="topStripTitle"><div class="tshead"><h2 id="topStripTitle">${icon('trophy')}Top results</h2>${btn('view','See all →','','results')}</div><div class="tsrow">${topDays.map(d=>`<a href="${profile(d.username)}">${avatar(d.username)}<span><b>${safe(d.display_name||d.username)}</b><small><strong>${units(d.net_units)}${score(d).replace(/–/g,'-')}</strong> ${safe(dayName(d.day))}</small></span></a>`).join('')}</div></section>`:'';
 async function loadTop(ticket){
  try{
   const d=await apiCall('/root-zoo/top-results');
   if(ticket!==generation||!here())return;
   topDays=(d.items||[]).slice(0,4);
-  showPickem();
   if($('#right').childElementCount){sidebar();icons()}
  }catch{}
 }
 // WIN_STREAKS_20261225: the server decides who is listed, which picks count and what the rule says. This only draws it.
-// The side card and the phone strip lead with active runs. With no run of two or more they show the longest ever.
+// The side card leads with active runs. With no run of two or more they show the longest ever.
 const streakWins=n=>`<strong class="fire"><span aria-hidden="true">🔥</span> ${Number(n)}W</strong>`;
 const streakName=p=>safe(p.display_name||p.username);
 function streakCard(){
@@ -694,24 +764,18 @@ function streakCard(){
  const best=streakTop.mode==='best';
  return `<section class="card pad top-days streaks"><div class="title"><h2>${icon('flame')}${best?'Longest win streaks':'Winning Streaks'}</h2></div>${streakTop.items.map(p=>`<a href="${profile(p.username)}">${avatar(p.username)}<b>${streakName(p)}</b><span>${streakWins(best?p.best_streak:p.current_streak)} ${units(p.net_units)}${score(p)}${!best&&p.best_streak>p.current_streak?` · <span class="nw">Best: ${Number(p.best_streak)}W</span>`:''}</span></a>`).join('')}${btn('streaks','Full streak board →','',streakTop.mode,'more')}</section>`;
 }
-function streakStrip(){
- const p=streakTop?.items[0];if(!p)return '';
- const best=streakTop.mode==='best';
- return `<button type="button" class="card streakstrip" data-a="streaks" data-v="${streakTop.mode}" aria-label="Open the winning streak board">${avatar(p.username)}<span><b>${best?'Longest win streak':'Winning Streaks'}</b><small>${streakName(p)} · ${units(p.net_units)}${score(p)}</small></span>${streakWins(best?p.best_streak:p.current_streak)}${icon('chevron-right')}</button>`;
-}
 async function loadStreaks(ticket){
  try{
   let mode='current',d=await apiCall('/root-zoo/streaks?limit=5');
   if(!(d.items?.[0]?.current_streak>=2)){mode='best';d=await apiCall('/root-zoo/streaks?mode=best&limit=5')}
   if(ticket!==generation||!here())return;
   streakTop={mode,items:(d.items||[]).slice(0,5)};
-  showPickem();
   if($('#right').childElementCount){sidebar();icons()}
  }catch{}
 }
 function streakHead(){
  const row=(k,name)=>`<div class="pills ${k}" role="group" aria-label="${name}">${Object.entries(STREAK_PICKS[k]).map(([id,label])=>btn('streakPick',label,'',k+':'+id,streakBoard[k]===id?'on':'').replace('<button ',`<button aria-pressed="${streakBoard[k]===id}" `)).join('')}</div>`;
- return `<section class="card streakhead" aria-labelledby="streakTitle"><div class="spread"><h2 id="streakTitle">${icon('flame')}Winning Streaks</h2>${btn('home','Main feed','arrow-left','','sub')}</div>${row('mode','Streak type')}${row('sport','Sport')}${row('market','Bet type')}</section>`;
+ return `${contestCard()}<section class="card streakhead" aria-labelledby="streakTitle"><div class="spread"><h2 id="streakTitle">${icon('flame')}Winning Streaks</h2>${btn('home','Main feed','arrow-left','','sub')}</div>${row('mode','Streak type')}${row('sport','Sport')}${row('market','Bet type')}</section>`;
 }
 const streakDay=at=>{const d=new Date(at),year=d.getFullYear()!==new Date().getFullYear();return d.toLocaleDateString('en-US',{month:'short',day:'numeric',...(year?{year:'numeric'}:{})})};
 const streakSpan=(from,to)=>{if(!from||!to)return '';const a=streakDay(from),b=streakDay(to);return a===b?a:a+' to '+b};
@@ -808,7 +872,7 @@ function drawPill(){
 }
 function pickemHead(){
  const row=(cls,label,choices,on,act)=>`<div class="pills ${cls}" role="group" aria-label="${label}">${Object.entries(choices).map(([id,name])=>btn(act,name,'',id,id===on?'on':'').replace('<button ',`<button aria-pressed="${id===on}" `)).join('')}</div>`;
- return `<section class="card streakhead pkview" aria-labelledby="pickemViewTitle"><div class="spread"><h2 id="pickemViewTitle">${icon('trophy')}Daily Pick’em</h2>${btn('home','Main feed','arrow-left','','sub')}</div>${row('mode','Daily Pick’em pages',PICKEM_TABS,pickemTab,'pickemView')}${pickemTab==='leaders'?row('by','Rank by',PICKEM_WINDOWS,pickemWindow,'pickemWindow'):''}</section>`;
+ return `${contestCard()}<section class="card streakhead pkview" aria-labelledby="pickemViewTitle"><div class="spread"><h2 id="pickemViewTitle">${icon('trophy')}Daily Pick’em</h2>${btn('home','Main feed','arrow-left','','sub')}</div>${row('mode','Daily Pick’em pages',PICKEM_TABS,pickemTab,'pickemView')}${pickemTab==='leaders'?row('by','Rank by',PICKEM_WINDOWS,pickemWindow,'pickemWindow'):''}</section>`;
 }
 function pickemToday(d){
  if(!d?.games?.length)return '<section class="card blank"><h2>No games to call right now</h2><p>The next slate shows up here on game day.</p></section>';
@@ -891,12 +955,7 @@ function showPickem(){
  drawPill();
  const now=view==='pickem'?$('#pickemNow'):null;
  if(now&&pickem)paint(now,pickemToday(pickem));
- // With the box gone, posts sit right under the composer: the phone strips move below the second one.
- const on=pickemHere(),card=on?pickemCard(pickem):'',after=on&&!card&&[...stream.children].filter(e=>e.matches('article')).slice(0,2).pop();
- const host=$('#pickem');if(host)paint(host,on&&!after?streakStrip()+card+topStrip():'');
- let slot=$('#strips');if(!after)return slot?.remove();
- if(!slot){slot=document.createElement('div');slot.id='strips';after.after(slot)}
- paint(slot,streakStrip()+topStrip());
+ const host=$('#pickem');if(host)paint(host,pickemHere()&&prefs.pickem?pickemCard(pickem):'');
 }
 function paint(host,html){
  if(host.dataset.shown===html&&host.childElementCount)return;
@@ -933,14 +992,17 @@ function callsDraft(d){
 }
 async function loadPicks(ticket,more){
  if(!more){postsShown=0;pickQueue=[];pickSeen=new Set();pickOffset=0;pickMore=true;pickLines=new Map();pickOwners=new Map()}
- if(!(inRoom()?room!=='posts':['all','following','picks','results'].includes(view))||query||shared){pickMore=false;return}
+ if(!(inRoom()?room!=='posts':['all','following','picks','results'].includes(view))||query||shared||!wants('picks')){pickMore=false;return}
  if(!pickMore||pickQueue.length>=5)return;
  try{
+  // One sport may need a few pages before it fills a screen.
+  for(let page=0;page<(sportOn()?4:1)&&pickMore&&pickQueue.length<5;page++){
   const d=await apiCall('/root-zoo/pick-activity?'+new URLSearchParams({view:!inRoom()&&view==='following'?view:'all',mode:inRoom()&&room==='all'?'all':kind()==='results'?'results':'open',offset:pickOffset,...(game?{game}:team?{team}:{})}));
   if(ticket!==generation)return;
-  if(!more)readAt(d.as_of);
+  if(!more&&!page)readAt(d.as_of);
   pickOffset+=d.items.length;pickMore=d.more===true;
-  for(const c of d.items.map(onlyMode).filter(c=>c.picks.length)){const key=cardKey(c);if(!pickSeen.has(key)){pickSeen.add(key);c.picks.forEach(p=>seed('pick',p));pickQueue.push(c)}}
+  for(const c of d.items.map(onlyMode).map(fitPicks).filter(c=>c.picks.length)){const key=cardKey(c);if(!pickSeen.has(key)){pickSeen.add(key);c.picks.forEach(p=>seed('pick',p));pickQueue.push(c)}}
+  }
  }catch(e){if(ticket===generation)pickMore=Boolean(more)&&pickTab();if(pickTab())throw e}
 }
 // Keep the reply count on a card the same as the open thread under it.
@@ -1008,7 +1070,8 @@ function wakePosts(rows){
 const PULSE=50000,PULSE_MAX=600000;
 let pulseMark=0,pulseWait=PULSE,pulseTimer,pulseLast=Date.now(),freshCount=0,freshBusy=false;
 const readAt=t=>{if(Number(t)>0)pulseMark=pulseMark?Math.min(pulseMark,Number(t)):Number(t)};
-const pulseHere=()=>here()&&pulseMark>0&&!query&&!shared&&(game?room!=='results':view==='all'&&!team);
+const skipPosts=()=>game?room==='picks':!wants('posts'),skipPicks=()=>game?room==='posts':!wants('picks');
+const pulseHere=()=>here()&&pulseMark>0&&!query&&!shared&&(game?room!=='results':view==='all'&&!team&&!sportOn());
 const typing=()=>popup.open||Boolean(document.activeElement?.matches?.('textarea,input,select,[contenteditable=true]'));
 function setFresh(n){freshCount=n;drawFresh()}
 function drawFresh(){
@@ -1026,7 +1089,7 @@ async function checkPulse(){
   try{
    const d=await apiCall('/root-zoo/pulse?'+new URLSearchParams({since:mark,...(game?{game}:{})}));
    pulseWait=PULSE;
-   if(ticket===generation&&mark===pulseMark)setFresh((game&&room==='picks'?0:Number(d.posts)||0)+(game&&room==='posts'?0:Number(d.picks)||0));
+   if(ticket===generation&&mark===pulseMark)setFresh((skipPosts()?0:Number(d.posts)||0)+(skipPicks()?0:Number(d.picks)||0));
   }catch(e){pulseWait=Math.min(pulseWait*2,PULSE_MAX)}
  }
  nextPulse();
@@ -1037,8 +1100,8 @@ async function showNew(){
  freshBusy=true;
  const ticket=generation,mark=pulseMark,where=game?{game}:{};
  try{
-  const [data,cards]=await Promise.all([game&&room==='picks'?{items:[]}:apiCall('/root-zoo?'+new URLSearchParams({view:'all',since:mark,...where})),
-   game&&room==='posts'?{items:[]}:apiCall('/root-zoo/pick-activity?'+new URLSearchParams({view:'all',mode:game&&room==='all'?'all':'open',offset:0,...where}))]);
+  const [data,cards]=await Promise.all([skipPosts()?{items:[]}:apiCall('/root-zoo?'+new URLSearchParams({view:'all',since:mark,...where})),
+   skipPicks()?{items:[]}:apiCall('/root-zoo/pick-activity?'+new URLSearchParams({view:'all',mode:game&&room==='all'?'all':'open',offset:0,...where}))]);
   if(ticket!==generation)return;
   const isNew=c=>c.picks.some(p=>new Date(p.locked_at)>=mark),late=cards.items.map(onlyMode).filter(isNew);
   // More than one page of news, or nothing on screen yet: read the whole list again.
@@ -1060,10 +1123,10 @@ async function showNew(){
   if(shown.length&&first){first.tabIndex=-1;first.focus({preventScroll:true});scrollTo(0,Math.max(0,scrollY+first.getBoundingClientRect().top-70))}
  }finally{freshBusy=false}
 }
-async function load(more=false){
+async function load(more=false,quiet=false){
  const ticket=++generation;
  if(!here())return;
- if(!more){offset=0;items=[];pulseMark=0;setFresh(0);stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren();showWelcome();drawGames();showPickem();if(gamesHere())loadGames();if(view!=='pickem')loadPickem();if(view!=='streaks')loadStreaks(ticket)}
+ if(!more){offset=0;items=[];pulseMark=0;setFresh(0);if(!quiet){stream.innerHTML='<div class="card pad" role="status">Loading…</div>';$('#right').replaceChildren()}showWelcome();drawGames();showPickem();if(gamesHere()&&!quiet)loadGames();if(view!=='pickem'&&!quiet)loadPickem();if(view!=='streaks')loadStreaks(ticket);if(view==='streaks'||view==='pickem')loadContest()}
  try{
   if(view==='streaks'||view==='pickem'){await(view==='pickem'?drawPickem(ticket):drawStreaks(ticket));if(ticket!==generation)return}else
   if(view==='drafts'){
@@ -1075,19 +1138,27 @@ async function load(more=false){
    const params=new URLSearchParams({view,team,q:query,offset});
    if(shared)params.set('post',shared);
    if(game)params.set('game',game);
-   const [data]=await Promise.all([shared==='invalid'||pickTab()?{items:[]}:apiCall('/root-zoo?'+params),loadPicks(ticket,more),loadSite(ticket,more)]);
+   const noPosts=pickTab()||!wants('posts');
+   let [data]=await Promise.all([shared==='invalid'||noPosts?{items:[]}:apiCall('/root-zoo?'+params),loadPicks(ticket,more),loadSite(ticket,more)]);
    if(ticket!==generation)return;
-   const rows=data.items.filter(p=>!items.some(x=>x.id===p.id));
    if(!more)readAt(data.as_of);
-   offset+=data.items.length;items.push(...rows);rows.forEach(p=>seed('fp',p));
+   const rows=[];
+   for(let page=1;;page++){
+    rows.push(...fitPosts(data.items).filter(p=>![...items,...rows].some(x=>x.id===p.id)));offset+=data.items.length;
+    if(!sportOn()||!data.more||rows.length>4||page>3)break;
+    params.set('offset',offset);data=await apiCall('/root-zoo?'+params);
+    if(ticket!==generation)return;
+   }
+   items.push(...rows);rows.forEach(p=>seed('fp',p));
    if(!more)stream.replaceChildren();
    stream.querySelector('[data-a=next]')?.remove();
-   stream.insertAdjacentHTML('beforeend',(inRoom()?hubRows(rows,data.more):pickTab()?pickQueue.splice(0).map(pickCard).join(''):withPicks(rows,!more)+(data.more?'':pickGroup()))+(data.more||(pickTab()||inRoom())&&pickMore?btn('next','Load more','chevron-down','','sub'):''));
-   const empty=!stream.querySelector('article');
+   stream.insertAdjacentHTML('beforeend',(inRoom()?hubRows(rows,data.more):noPosts?siteQueue.splice(0).map(siteCard).join('')+pickQueue.splice(0).map(pickCard).join(''):withPicks(rows,!more)+(data.more?'':pickGroup()))+(data.more||(noPosts||inRoom())&&pickMore?btn('next','Load more','chevron-down','','sub'):''));
+   const empty=!stream.querySelector('article'),quietTab=mainFeed()&&(sportOn()||!wants('posts')||!wants('picks'));
    if(empty)stream.innerHTML='<div class="card blank"><h2>'+(view==='picks'?'No open picks right now':view==='results'?'No graded picks yet':'No posts here yet')+'</h2><p>'+(view==='picks'?'Picks members enter for upcoming games show up here.':view==='results'?'Picks show up here once their games are graded.':'Start a conversation or explore the main feed.')+'</p>'+btn('home','Back to feed','house','','sub')+'</div>';
+   if(empty&&quietTab)stream.innerHTML=tunedBlank()+(data.more||pickMore?btn('next','Load more','chevron-down','','sub'):'');
    if(empty&&inRoom())stream.innerHTML=hubBlank();
-   if(empty&&view==='following')stream.innerHTML='<div class="card blank"><h2>No posts or picks from followed fans yet</h2><p>Choose Follow on a post in All to see more from that fan here.</p>'+btn('home','Explore All','users','','sub')+'</div>';
-   if(empty&&view==='following')whoToFollow(ticket);
+   if(empty&&!quietTab&&view==='following')stream.innerHTML='<div class="card blank"><h2>No posts or picks from followed fans yet</h2><p>Choose Follow on a post in All to see more from that fan here.</p>'+btn('home','Explore All','users','','sub')+'</div>';
+   if(empty&&!quietTab&&view==='following')whoToFollow(ticket);
    if(shared){
     if(!items.length)stream.innerHTML='<div class="card blank"><h2>Post unavailable</h2><p>This post may have been removed or may no longer be visible to you.</p></div>';
     stream.insertAdjacentHTML('afterbegin',btn('home','Back to feed','arrow-left','','sub'));
@@ -1106,6 +1177,11 @@ async function load(more=false){
   if(more)return notify('Taking longer than usual. Tap Load more to try again.');
   stream.innerHTML='<div class="card pad" role="status">'+slowCard()+'</div>';icons();
  }
+}
+// Nothing to show because of the reader's own choices: say so and offer the way back.
+function tunedBlank(){
+ const one=prefs.sport!=='all',what=!wants('posts')&&!wants('picks')?'':view==='results'?'results':view==='picks'||!wants('posts')?'open picks':view==='posts'||!wants('picks')?'posts':'posts or picks';
+ return `<div class="card blank"><h2>${what?`No ${one?prefs.sport+' ':''}${what} right now`:'Posts and picks are turned off'}</h2><p>${what?one?'Show every sport, or change what your feed shows.':'Turn on more of the feed to see what members are up to.':'Turn one back on to fill your feed.'}</p><div class="blankacts">${one&&what?btn('prefSport','Show all sports','','all','gold'):''}${btn('customize','Customize','sliders-horizontal','','sub')}</div></div>`;
 }
 // Remember public feed tabs only. Never store searches, drafts or account data.
 function currentTab(){
@@ -1343,6 +1419,10 @@ document.addEventListener('click',async e=>{
    case 'game':openGame(v);break;
    case 'streaks':openStreaks(false,v);break;
    case 'fresh':await showNew();break;
+   case 'customize':customize();break;
+   case 'prefToggle':if(typeof PREFS[v]==='boolean')setPrefs({[v]:!prefs[v]},b.dataset);break;
+   case 'prefSport':setPrefs({sport:v},b.dataset);break;
+   case 'prefReset':setPrefs(PREFS,b.dataset);break;
    case 'pickemView':openPickem(v);break;
    case 'pickemWindow':if(view==='pickem'&&Object.hasOwn(PICKEM_WINDOWS,v)){pickemWindow=v;history.replaceState(history.state,'','/root-zoo/'+pickemQuery());redrawHead();load()}break;
    case 'pickemMore':await morePast();break;
@@ -1568,6 +1648,7 @@ document.addEventListener('click',e=>{
 popup.addEventListener('close',atClose);
 // Opens the room named in the address, or the tab this page was on.
 async function enter(){
+ openPrefs();freshPrefs();
  game=roomInUrl();view=game?'all':boardInUrl()||currentTab();if(view==='streaks')streakBoard=boardChoices();if(view==='pickem'){view='all';return openPickem('',true)}chrome();
  if(game)freshGame();
  await load();

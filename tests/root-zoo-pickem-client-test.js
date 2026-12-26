@@ -21,13 +21,13 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   ${zoo.slice(zoo.indexOf('function mark('), zoo.indexOf("addEventListener('error'"))}
   ${zoo.match(/^const pacificDay=.*$|^function pacificDay[\s\S]*?\n\}/m)[0]}
   const notes=[],notify=(m,b='')=>notes.push([m,b]),games=[],gameState=g=>'[live '+g.id+']',pickemTab='today',pickemWindow='streak';
-  let strip='',game='';const inRoom=()=>Boolean(team||game);${line('gamesHere')}const topStrip=()=>strip,streakStrip=()=>'';
+  const prefs={pickem:true};let game='';const inRoom=()=>Boolean(team||game);${line('gamesHere')}
   const $=q=>q==='#pickem'?host:null,stream={children:[]},document={querySelectorAll:()=>[],hidden:false,activeElement:null};this.doc=document;
   let viewer={id:1},visiting=false,view='all',team='',query='',shared='';
   const apiCall=async(path,method='GET',body)=>{sent.push([path,method,body]);const r=typeof reply==='function'?await reply(path,method,body):reply;if(r&&r.stack)throw r;return r};
   ${zoo.slice(from, to)}
   const freshGame=()=>{},loadGames=()=>{};${zoo.slice(zoo.indexOf('setInterval(',zoo.indexOf('if(pickem?.games?.some')-200), zoo.indexOf('},60000);',zoo.indexOf('if(pickem?.games?.some'))+9)}
-  this.api={notes,pickemToday,pickemOpen,pickemPill,strip:v=>{strip=v},pickemCard,showPickem,loadPickem,makeCall,callsDraft,shortTeam,set:o=>{if('viewer'in o)viewer=o.viewer;if('visiting'in o)visiting=o.visiting;if('view'in o)view=o.view;if('team'in o)team=o.team;if('game'in o)game=o.game;if('query'in o)query=o.query;if('shared'in o)shared=o.shared;if('pickem'in o)pickem=o.pickem},get:()=>pickem};`, box);
+  this.api={notes,pickemToday,pickemOpen,pickemPill,want:v=>{prefs.pickem=v},pickemCard,showPickem,loadPickem,makeCall,callsDraft,shortTeam,set:o=>{if('viewer'in o)viewer=o.viewer;if('visiting'in o)visiting=o.visiting;if('view'in o)view=o.view;if('team'in o)team=o.team;if('game'in o)game=o.game;if('query'in o)query=o.query;if('shared'in o)shared=o.shared;if('pickem'in o)pickem=o.pickem},get:()=>pickem};`, box);
 const { api } = box, R = box.window.TMRReceipt, plain = (v) => JSON.parse(JSON.stringify(v));
 const game = (o = {}) => ({ id: 'g1', sport: 'NFL', away_team: 'Philadelphia Eagles', home_team: 'Houston Texans', starts_at: '2026-12-25T01:15:00Z', winner: null, away_score: null, home_score: null, locked: false, my_call: null, my_call_at: null, total: 25, away_pct: 64, home_pct: 36, result: null, ...o });
 const none = { wins: 0, losses: 0, pushes: 0, streak: 0 };
@@ -77,10 +77,10 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     const none = api.pickemCard(day([game({ away_team: 'Boise State', home_team: '' })])); assert.doesNotMatch(none, /<img/); assert.match(none, /<i class="alt">BS<\/i>/);
     box.window.TMRTeamLogo = undefined; try { const html = api.pickemCard(day([game()])); assert.doesNotMatch(html, /<img/); assert.strictEqual((html.match(/class="tlogo"/g) || []).length, 2); assert.match(html, /Eagles/); } finally { box.window.TMRTeamLogo = kit; }
   });
-  await check('the Top results strip sits under the card, on All only, and still shows on an off day', async () => {
-    api.strip('[strip]'); box.reply = day([game()]); await api.loadPickem(); assert.match(host.innerHTML, /<\/section>\[strip\]$/);
+  await check('the card shows on All only, stays away on an off day, and waits for the member to ask for it', async () => {
+    box.reply = day([game()]); await api.loadPickem(); assert.match(host.innerHTML, /<\/section>$/); api.want(false); api.showPickem(); assert.strictEqual(host.innerHTML, ''); api.want(true); api.showPickem(); assert.match(host.innerHTML, /<\/section>$/);
     api.set({ view: 'results' }); api.showPickem(); assert.strictEqual(host.innerHTML, ''); api.set({ view: 'all' });
-    box.reply = day([]); await api.loadPickem(); assert.strictEqual(host.innerHTML, '[strip]'); api.strip('');
+    box.reply = day([]); await api.loadPickem(); assert.strictEqual(host.innerHTML, '');
   });
   await check('short names keep two word teams whole and colleges in full', () => {
     const say = (t, s) => api.shortTeam(t, s);

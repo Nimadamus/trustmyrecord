@@ -95,6 +95,12 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         self.go("POST")
 
+    def do_PUT(self):
+        self.go("PUT")
+
+    def do_DELETE(self):
+        self.go("DELETE")
+
     def do_GET(self):
         self.go("GET")
 
@@ -207,7 +213,7 @@ def run(cases, widths=(1440, 430, 390, 375)):
     widths = [w for w in widths if str(w) in sys.argv] or widths
     with sync_playwright() as pw:
         for engine in [e for e in ("chromium", "webkit") if e in sys.argv] or ("chromium", "webkit"):
-            browser = getattr(pw, engine).launch(headless=True, proxy={"server": "http://127.0.0.1:9", "bypass": "127.0.0.1"})
+            browser = getattr(pw, engine).launch(headless=True, proxy={"server": "http://127.0.0.1:9", "bypass": "127.0.0.1" + (",a.espncdn.com" if SHOTS else "")})
             for width in widths:
                 for case in cases:
                     if only and case.__name__ not in only:

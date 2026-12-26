@@ -19,7 +19,7 @@ async function open({ member = true, url = '', answers = {} } = {}) {
   const table = { '/root-zoo/games': { games: [G('nfl1'), G('nba1', { league: 'NBA', status: 'final', away: { team: 'Boston Celtics', label: 'Boston Celtics' }, home: { team: 'New York Knicks', label: 'New York Knicks' }, away_score: 101, home_score: 99, activity: 0 })] },
     '/root-zoo/game?': { game: G('nfl1') }, '/root-zoo/pick-activity': { items: [], more: false }, '/root-zoo/daily-pickem': slate(), '/root-zoo/top-results': { items: [] }, '/root-zoo/site-activity': { polls: [] }, '/root-zoo/suggested-members': { members: [], following: 9 }, '/root-zoo/teams': { teams: [] },
     '/feed/mention-search': { members: [{ id: 2, username: 'big_mike', display_name: EVIL, avatar_url: null }, { id: 3, username: 'bigsal', display_name: 'Sal', avatar_url: null }] }, '/root-zoo?': { items: [], more: false }, ...answers };
-  w.calls = [];
+  w.calls = []; w.localStorage.setItem('tmr_zoo_prefs_guest', '{"pickem":true}');
   const P = w.HTMLElement.prototype; P.scrollIntoView = () => {}; w.scrollTo = () => {}; w.CSS = { escape: (s) => s.replace(/["\\]/g, '\\$&') }; w.matchMedia = () => ({ matches: false, addEventListener() {} });
   w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); }; w.HTMLDialogElement.prototype.close = function () { if (this.hasAttribute('open')) { this.removeAttribute('open'); this.dispatchEvent(new w.Event('close')); } };
   w.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} }; w.AbortSignal.timeout ||= () => new w.AbortController().signal;
@@ -52,11 +52,11 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     assert.match(w.q('#toast').textContent, /You’re on Packers -3\.5/); await w.tap('#toast [data-a="postCalls"]');
     assert.match(w.q('dialog[open] textarea').value, /^My Daily Pick’em pick:\nPackers -3\.5/); assert.strictEqual(w.q('#toast').textContent, ''); assert.deepStrictEqual(w.errors, []);
   });
-  await check('after the pick, posts come first and the phone strips sit below the second one', async () => {
+  await check('after the pick, posts come first and no strips are mixed into the feed', async () => {
     const feed = { '/root-zoo?': { items: [1, 2, 3, 4].map((i) => post(i)), more: false }, '/root-zoo/top-results': { items: [{ user_id: 5, username: 'pat', display_name: 'Pat', day: today, won: 2, lost: 0, push: 0, net_units: 1.8 }] } };
-    let w = await open({ answers: { '/root-zoo/daily-pickem': card(), ...feed } }); assert.ok(w.q('#pickem .topstrip')); assert.ok(!w.q('#strips'));
+    let w = await open({ answers: { '/root-zoo/daily-pickem': card(), ...feed } }); assert.ok(w.q('#pickem .pickem')); assert.ok(!w.q('.topstrip'));
     w = await open({ answers: { '/root-zoo/daily-pickem': picked(), ...feed } });
-    assert.strictEqual(w.q('#pickem').textContent, ''); assert.strictEqual(w.q('#stream').children[0].id, 'post-1'); assert.strictEqual(w.q('#stream').children[2].id, 'strips'); assert.strictEqual(w.all('.topstrip').length, 1); assert.deepStrictEqual(w.errors, []);
+    assert.strictEqual(w.q('#pickem').textContent, ''); assert.strictEqual(w.q('#stream').children[0].id, 'post-1'); assert.strictEqual(w.q('#stream').children[2].id, 'post-3'); assert.strictEqual(w.all('.topstrip, #strips').length, 0); assert.deepStrictEqual(w.errors, []);
   });
   await check('the menu opens Today: your pick first, the rest of the slate still open to switch, and Back returns', async () => {
     const w = await open({ answers: { '/root-zoo/daily-pickem': picked() } });

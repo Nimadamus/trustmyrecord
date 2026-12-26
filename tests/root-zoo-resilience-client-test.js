@@ -46,6 +46,7 @@ function world({ token = jwt(600), refresh = 'r1', member = { id: 7 }, answers =
     let clubs=[],viewer=null,view='all',game='',gameInfo=null,games=[],team='',query='',generation=0,offset=0,items=[],drafts=[],timer,visiting=false,shared='',wonPick='',simDraft='',videoUploads=false,topDays=[],proTeaser=null,myScore=null,pickem=null,welcome,catalog=null,league='NFL',groupsIn=false,featured=null,siteQueue=[],pickQueue=[],streakTop=null;
     ${line('inRoom')}
     ${line('gamesHere')}
+    ${line('PREFS')}let prefs={...PREFS};const wants=()=>true,sportOn=()=>false,mainFeed=()=>false,fitPosts=r=>r,openPrefs=()=>{},freshPrefs=()=>{},loadContest=()=>{};
     let pulseMark=0;const readAt=()=>{},setFresh=()=>{},wakePosts=()=>{};const drawGames=()=>{},freshGame=()=>{},roomInUrl=()=>'',boardInUrl=()=>false,loadStreaks=()=>{},drawStreaks=()=>{},openStreaks=()=>{},loadGames=()=>apiCall('/root-zoo/games').catch(()=>{}),enter=()=>load();const comeBack=()=>'/root-zoo/',resetSearch=()=>{},currentTab=()=>'all',pickTab=()=>false,chrome=()=>drawn.push('page'),drawSide=()=>drawn.push('side'),sidebar=()=>{$('#right').innerHTML='panels';drawn.push('panels')},
       showWelcome=()=>{},showPickem=()=>{},loadPickem=()=>apiCall('/root-zoo/daily-pickem').catch(()=>{}),loadWelcome=()=>apiCall('/root-zoo/suggested-members').catch(()=>{}),loadTop=()=>apiCall('/root-zoo/top-results').catch(()=>{}),loadTeaser=()=>apiCall('/root-zoo/pro-teaser').catch(()=>{}),
       loadFeatured=()=>{},loadPicks=()=>apiCall('/root-zoo/pick-activity').catch(()=>{}),loadSite=()=>apiCall('/root-zoo/site-activity').catch(()=>{}),withPicks=()=>'<article>post</article>',pickGroup=()=>'',wake=()=>{},watchReplies=()=>{},openWonPick=()=>{},openSimDraft=()=>{},ask=()=>{};
@@ -53,7 +54,7 @@ function world({ token = jwt(600), refresh = 'r1', member = { id: 7 }, answers =
     ${line('cleanViewer')}
     ${cut('function guest(', 'function avatar(')}
     ${cut('async function loadGroups(){', '// ROOT_ZOO_FEATURED_POLL')}
-    ${cut('async function load(more=false){', '// Remember public feed tabs only')}
+    ${cut('async function load(more=false,quiet=false){', '// Remember public feed tabs only')}
     ${cut("document.addEventListener('click',async e=>{", " b.disabled=true;\n try{")} if(a==='retry')await load()});
     ${cut('async function visit(){', '// Keeps start times')}
     this.page={start,load,get viewer(){return viewer},get visiting(){return visiting}};
