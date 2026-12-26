@@ -40341,7 +40341,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-26T22:50:04Z",
+     "at": "2026-12-26T23:20:01Z",
      "data": {
       "away": [
        {
@@ -40379,6 +40379,14 @@
       ],
       "home": [
        {
+        "date": "2026-12-26",
+        "name": "Sandis Vilmanis",
+        "pos": "LW",
+        "return": "2026-12-28",
+        "status": "Out",
+        "type": "Undisclosed"
+       },
+       {
         "date": "2026-11-19",
         "name": "Jonah Gadjovich",
         "pos": "LW",
@@ -40390,7 +40398,7 @@
      }
     },
     "model": {
-     "at": "2026-12-26T21:50:04Z",
+     "at": "2026-12-26T23:20:01Z",
      "data": {
       "drivers": [
        {
@@ -40406,7 +40414,7 @@
         "label": "Goaltending"
        },
        {
-        "detail": "Florida Panthers run a 21.6% power play against a 80% kill; Tampa Bay Lightning run 19.6% against 81.7%. Roughly 4.8 and 4.1 power plays are expected.",
+        "detail": "Florida Panthers run a 21.6% power play against a 80% kill; Tampa Bay Lightning run 19.6% against 81.7%. Roughly 4.8 and 4.3 power plays are expected.",
         "label": "Special teams"
        },
        {
@@ -40422,20 +40430,20 @@
        "away": "Andrei Vasilevskiy",
        "home": "Jacob Markstrom"
       },
-      "ot": 0.231,
+      "ot": 0.232,
       "puckline": {
-       "away_minus_1_5": 0.321,
-       "home_minus_1_5": 0.28
+       "away_minus_1_5": 0.309,
+       "home_minus_1_5": 0.287
       },
       "score": {
-       "away": 3.28,
-       "home": 3.11
+       "away": 3.24,
+       "home": 3.13
       },
       "sims": 10000,
-      "so": 0.099,
+      "so": 0.095,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6.39,
+       "mean": 6.37,
        "p10": 3,
        "p25": 5,
        "p50": 6,
@@ -40444,8 +40452,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.532,
-       "home": 0.468
+       "away": 0.519,
+       "home": 0.481
       }
      }
     },
@@ -40477,7 +40485,7 @@
    },
    "date": "2026-12-26",
    "et_time": "6:00 PM",
-   "hash": "adbc9b57495566d8",
+   "hash": "ba26bf8a72007e6f",
    "headline": "Lightning vs. Panthers Preview, Prediction, Stats and Trends",
    "home": "FLA",
    "logos": {
@@ -40492,28 +40500,7 @@
     "home": "Florida Panthers",
     "home_common": "Panthers"
    },
-   "odds": {
-    "book": "DraftKings",
-    "ml": {
-     "away": -113,
-     "home": -107
-    },
-    "pl": {
-     "away": {
-      "point": -1.5,
-      "price": 225
-     },
-     "home": {
-      "point": 1.5,
-      "price": -278
-     }
-    },
-    "total": {
-     "over": 110,
-     "point": 6.5,
-     "under": -133
-    }
-   },
+   "odds": null,
    "pt_time": "3:00 PM",
    "published": "2026-12-23T06:50:05Z",
    "records": {
@@ -40612,10 +40599,10 @@
    },
    "slug": "lightning-panthers-kucherov-vs-tkachuk",
    "start": "2026-12-26T23:00:00Z",
-   "state": "PRE",
+   "state": "LIVE",
    "teaser": "The Lightning are 3-4-3 in their last 10 games, with 24 goals for and 32 against.",
    "title": "Lightning vs. Panthers Prediction, Odds & Preview (Dec 26, 2026)",
-   "updated": "2026-12-26T22:50:04Z",
+   "updated": "2026-12-26T23:20:01Z",
    "validation": null
   }
  }
