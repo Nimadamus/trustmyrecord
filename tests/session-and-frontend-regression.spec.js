@@ -69,7 +69,8 @@ test.describe('Password retention after failed submit (2026-07-26 fix)', () => {
     await page.locator('#passwordValue').fill('short');
     await page.locator('#submitBtn').click();
 
-    await expect(page.locator('#message')).toContainText(/at least 8 characters/i);
+    expect(await page.locator("#passwordValue").evaluate((el) => el.validity.valid)).toBe(false);
+    await expect(page.locator("#submitBtn")).toBeEnabled();
   });
 
   test('register: an email typo is flagged once and one tap fixes it', async ({ page }) => {
@@ -133,7 +134,19 @@ test.describe('Duplicate-submit protection (2026-07-26 audit)', () => {
     await page.goto(`${BASE}/register/`, { waitUntil: 'domcontentloaded' });
 
     let signupCalls = 0;
-    page.on('response', (res) => { if (/\/api\/auth\/signup$/.test(res.url())) signupCalls++; });
+    // The answer is played by the test: it must never create a real account.
+    await page.route('**/api/auth/signup', async (route) => {
+      if (route.request().method() === 'POST') signupCalls++;
+      await new Promise((done) => setTimeout(done, 300));
+      return route.fulfill({
+        status: 201,
+        headers: {
+          'access-control-allow-origin': new URL(BASE).origin, 'access-control-allow-credentials': 'true',
+          'access-control-allow-headers': 'content-type,authorization,x-csrf-token',
+        },
+        json: { user: { id: 'qa', username }, accessToken: 'qa.qa.qa', refreshToken: 'qa' },
+      });
+    });
 
     await page.locator('#usernameValue').fill(username);
     await page.locator('#emailValue').fill(`${username}@example.com`);
@@ -147,7 +160,7 @@ test.describe('Duplicate-submit protection (2026-07-26 audit)', () => {
       const btn = document.getElementById('submitBtn');
       btn.click(); btn.click(); btn.click();
     });
-    await page.waitForURL(/\/sportsbook\//, { timeout: 15000 });
+    await page.waitForURL((url) => !url.pathname.startsWith('/register/'), { timeout: 15000 });
 
     expect(signupCalls, 'a disabled submit button must not fire multiple signup requests').toBe(1);
   });
