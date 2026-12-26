@@ -429,7 +429,7 @@
             '.tsg-overlay .tsg-cost b{font-weight:800 !important;color:#7FE9DC !important;',
             '-webkit-text-fill-color:#7FE9DC !important;}',
             '.tsg-overlay .tsg-actions{display:flex;flex-direction:column;gap:11px;}',
-            '.tsg-overlay .tsg-bonus{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);}.tsg-overlay .tsg-bonus[hidden]{display:none;}',
+            '.tsg-overlay .tsg-bonus{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);}',
             '.tsg-overlay .tsg-card p.tsg-bonus-say{margin:8px auto 0 !important;text-align:center;font-size:.88rem !important;}',
             '.tsg-overlay .tsg-card p.tsg-bonus-terms{margin:9px 0 0 !important;font-size:.75rem !important;line-height:1.5 !important;max-width:none;}',
             '.tsg-overlay .tsg-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;',

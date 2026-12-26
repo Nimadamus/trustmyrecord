@@ -26,7 +26,7 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   const names={},viewer={id:1},clubs=[];let items=[],streakTop=null,visiting=false;const here=()=>true,loginUrl=()=>'/login/?next=%2Froot-zoo%2F';let sides=0;const sidebar=()=>{sides++},icons=()=>{};
   const icon=()=>'',avatar=()=>'',speaker=p=>p.author_persona?'<span class="who persona">Persona</span>':'',disclosure=()=>'',profile=u=>'/profile/'+encodeURIComponent(u)+'/',card=p=>'[post '+p.id+']';
   const $=q=>els[q]||null;
-  ${line('quotable')}
+  ${line('quotable')} ${line('tipButton')} ${line('tipTotal')}
   ${span('function quoteActions(p){','// Picks members entered on one day')}
   ${line('pickTab')}
   ${line('inRoom')}
