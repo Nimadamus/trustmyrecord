@@ -194,6 +194,7 @@
             color: #d7ffff;
         }
 
+        input, select, button { font-family: Inter, system-ui, sans-serif; }
         .av-row { display: flex; gap: 14px; align-items: center; }
         .av-preview {
             width: 68px; height: 68px; flex: 0 0 68px; border-radius: 50%;
@@ -335,7 +336,7 @@
         }
   </style>
 <link rel="stylesheet" href="/static/css/tmr-linkhub.css?v=f8ffa7072382">
-<script defer src="/static/js/tmr-linkhub.js?v=0581b04b2683"></script>
+<script defer src="/static/js/tmr-linkhub.js?v=f5a0fcd185a9"></script>
 <!-- The one approved navbar: the shared header component (tmr-ds-nav.js)
      plus the homepage's own navbar rules, so every page renders the same bar. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
@@ -362,18 +363,28 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
 /* CHECKOUT_UX_20261223: password visibility toggle + keep CTA above fold in Pro checkout while preserving full policy disclosure */
 .pw-wrap { position: relative; }
 .pw-wrap input { padding-right: 76px; }
-.pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: rgba(16, 22, 37, 0.12); color: #101625; border-radius: 10px; padding: 6px 10px; font: 800 11.5px/1 Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: rgba(16, 22, 37, 0.12); color: #101625; border-radius: 10px; min-width: 60px; min-height: 44px; padding: 6px 10px; font: 800 12px/1 Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
 .pw-toggle:hover { background: rgba(16, 22, 37, 0.22); }
-.pw-match-hint { display: block; margin-top: 6px; font-size: 12px; min-height: 16px; color: var(--muted); }
-.pw-match-hint.is-ok { color: #5ee0a6; }
-.pw-match-hint.is-bad { color: #ff9c9c; }
+.pw-toggle:focus-visible, .email-typo:focus-visible { outline: 3px solid #54e6ff; outline-offset: 2px; }
+/* REGISTER_SHORT_FORM_20261225: one password box, a one tap fix for a mistyped email, form and button on the first phone screen. */
+.reg-hint { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.4; opacity: .85; }
+.email-typo { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 9px 13px; border: 1px solid #f5c84c; border-radius: 10px; background: rgba(245, 200, 76, 0.12); color: #ffe39a; font: 600 14px/1.4 Inter, sans-serif; text-align: left; cursor: pointer; }
+.email-typo b { color: #fff; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.email-typo[hidden] { display: none; }
 body.is-pro-checkout-reg #direct-register-form { display: flex; flex-direction: column; }
 body.is-pro-checkout-reg #direct-register-form .reg-integrity-note { order: 20; margin: 14px 0 0; }
 body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
 @media (max-width: 760px) {
   .shell { padding-top: 10px !important; }
   .side { order: 2; padding: 18px !important; }
-  .content { order: 1; padding: 18px 16px !important; }
+  .content { order: 1; padding: 14px 16px 18px !important; }
+  .content h1 { margin: 0 0 4px !important; }
+  .content > .sub { margin: 0 0 10px !important; font-size: 14px !important; line-height: 1.4 !important; }
+  #direct-register-form { display: flex; flex-direction: column; }
+  #direct-register-form .field { margin-bottom: 10px; }
+  #direct-register-form .field > label { margin-bottom: 5px; }
+  #direct-register-form #heardAboutWrap { order: 22; margin: 18px 0 0; }
+  #direct-register-form .reg-integrity-note { order: 23; margin: 14px 0 0; }
 }
 </style>
 </head>
@@ -399,32 +410,25 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                 <a class="pro-reg-login" id="proRegLoginTop" href="/login/">Already a member? Sign in &rarr;</a>
             </div>
             <h1 id="regHeading">Create Your <span class="accent">Free Account</span></h1>
-            <p class="sub" id="regSub">Username, email, and password. Build a permanent verified record and unlock daily research tools.</p>
+            <p class="sub" id="regSub">Free, and it takes under a minute. Your picks, your verified record.</p>
 
             <form id="direct-register-form">
                 <div class="field">
                     <label for="usernameValue">Username</label>
                     <input id="usernameValue" type="text" autocomplete="nickname" autocapitalize="off" spellcheck="false" maxlength="50" required aria-describedby="usernameHint">
-                    <small id="usernameHint" style="display:block;margin-top:6px;font-size:12.5px;opacity:.85">Your public name, not your email. Letters, numbers and underscores, 3 to 50 characters.</small>
+                    <small id="usernameHint" class="reg-hint">Your public name, not your email. Letters, numbers, underscores.</small>
                 </div>
                 <div class="field">
                     <label for="emailValue">Email</label>
-                    <input id="emailValue" type="email" autocomplete="email" required>
+                    <input id="emailValue" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required aria-describedby="emailTypo">
+                    <button type="button" class="email-typo" id="emailTypo" hidden>Did you mean <b></b>?</button>
                 </div>
                 <div class="field">
                     <label for="passwordValue">Password</label>
                     <div class="pw-wrap">
-                        <input id="passwordValue" type="password" autocomplete="new-password" required>
+                        <input id="passwordValue" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
                         <button type="button" class="pw-toggle" data-pw-toggle="passwordValue" aria-label="Show password">Show</button>
                     </div>
-                </div>
-                <div class="field">
-                    <label for="confirmValue">Confirm Password</label>
-                    <div class="pw-wrap">
-                        <input id="confirmValue" type="password" autocomplete="new-password" required>
-                        <button type="button" class="pw-toggle" data-pw-toggle="confirmValue" aria-label="Show confirm password">Show</button>
-                    </div>
-                    <small id="pwMatchHint" class="pw-match-hint" aria-live="polite"></small>
                 </div>
                 <div class="field" id="heardAboutWrap">
                     <label for="heardAboutValue">How did you hear about us? <span style="text-transform:none;letter-spacing:0;font-weight:600;opacity:.7">(optional)</span></label>
@@ -625,7 +629,7 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                             ? 'TMR Pro Annual · $500 billed yearly · Renews annually until canceled'
                             : 'TMR Pro Monthly · $49.99/month · Renews monthly until canceled';
                         if (h1) h1.innerHTML = 'Create Account to <span class="accent">Continue</span>';
-                        if (sub) sub.textContent = 'Username, email, and password — then confirm your subscription on Stripe.';
+                        if (sub) sub.textContent = 'Username, email and password. You confirm your subscription on Stripe next.';
                         if (btn) btn.textContent = 'CONTINUE TO SECURE CHECKOUT';
                         if (!isAnnual) {
                             fetch('https://api.trustmyrecord.com/api/premium/checkout-status', { cache: 'no-store' })
@@ -837,7 +841,7 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                 setTimeout(drawAssigned, 800);
             }());
 
-            /* CHECKOUT_UX_20261223: accessible password visibility toggles & live match check */
+            /* CHECKOUT_UX_20261223: accessible password visibility toggle */
             document.querySelectorAll('[data-pw-toggle]').forEach(function(btn) {
                 btn.addEventListener('click', function() {
                     var inp = document.getElementById(btn.getAttribute('data-pw-toggle'));
@@ -845,26 +849,47 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                     var show = inp.type === 'password';
                     inp.type = show ? 'text' : 'password';
                     btn.textContent = show ? 'Hide' : 'Show';
-                    btn.setAttribute('aria-label', (show ? 'Hide ' : 'Show ') + (inp.id === 'confirmValue' ? 'confirm password' : 'password'));
+                    btn.setAttribute('aria-label', (show ? 'Hide ' : 'Show ') + 'password');
                 });
             });
-            (function wireMatchHint() {
-                var pw = document.getElementById('passwordValue'), cf = document.getElementById('confirmValue'), h = document.getElementById('pwMatchHint');
-                if (!pw || !cf || !h) return;
-                function sync() {
-                    if (!cf.value) { h.textContent = ''; h.className = 'pw-match-hint'; return; }
-                    if (pw.value === cf.value) { h.textContent = 'Passwords match.'; h.className = 'pw-match-hint is-ok'; }
-                    else { h.textContent = 'Passwords do not match yet.'; h.className = 'pw-match-hint is-bad'; }
-                }
-                pw.addEventListener('input', sync); cf.addEventListener('input', sync);
-            })();
+            /* EMAIL_TYPO_20261225: a wrong address means the confirmation email never arrives.
+               Only well known misspellings are flagged, and the visitor always decides. */
+            var EMAIL_DOMAIN_FIX = {
+                'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.om': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmail': 'gmail.com', 'gmailcom': 'gmail.com',
+                'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yhoo.com': 'yahoo.com', 'yahoo.co': 'yahoo.com', 'yahoo.cm': 'yahoo.com', 'yahoo': 'yahoo.com',
+                'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'hotmail': 'hotmail.com',
+                'outlok.com': 'outlook.com', 'outloook.com': 'outlook.com', 'outlook.co': 'outlook.com', 'iclod.com': 'icloud.com', 'icloud.co': 'icloud.com', 'icoud.com': 'icloud.com'
+            };
+            function suggestEmail(value) {
+                var at = value.lastIndexOf('@');
+                if (at < 1) return '';
+                var domain = value.slice(at + 1).toLowerCase();
+                var fixed = domain.replace(/\.(con|cmo|ocm|vom|xom|cim|conm|comm|coom)$/, '.com');
+                fixed = EMAIL_DOMAIN_FIX[fixed] || fixed;
+                return fixed === domain ? '' : value.slice(0, at + 1) + fixed;
+            }
+            var emailEl = document.getElementById('emailValue'), typoEl = document.getElementById('emailTypo');
+            var typoWarnedFor = '';
+            function checkEmailTypo() {
+                var value = emailEl.value.trim(), better = suggestEmail(value);
+                typoEl.hidden = !better;
+                if (better) { typoEl.querySelector('b').textContent = better.slice(better.lastIndexOf('@') + 1); typoEl.dataset.fix = better; }
+                return better;
+            }
+            emailEl.addEventListener('blur', checkEmailTypo);
+            emailEl.addEventListener('input', function() { if (!typoEl.hidden) checkEmailTypo(); });
+            typoEl.addEventListener('click', function() {
+                emailEl.value = typoEl.dataset.fix || emailEl.value;
+                checkEmailTypo();
+                setMessage('', '');
+                document.getElementById('passwordValue').focus();
+            });
 
             document.getElementById('direct-register-form').addEventListener('submit', async function(event) {
                 event.preventDefault();
                 const username = String(document.getElementById('usernameValue').value || '').trim();
                 const email = String(document.getElementById('emailValue').value || '').trim();
                 const password = document.getElementById('passwordValue').value || '';
-                const confirm = document.getElementById('confirmValue').value || '';
                 const submitBtn = document.getElementById('submitBtn');
                 const defaultSubmitText = submitBtn.getAttribute('data-default-label') || submitBtn.textContent || 'CREATE ACCOUNT';
                 submitBtn.setAttribute('data-default-label', defaultSubmitText);
@@ -889,16 +914,15 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                     uEl.focus();
                     return;
                 }
-                if (password.length < 8) {
-                    setMessage('Use a password of at least 8 characters.', 'error');
-                    document.getElementById('passwordValue').focus();
+                /* Stop once on a likely typo. Pressing the button again keeps the address as typed. */
+                if (checkEmailTypo() && typoWarnedFor !== email) {
+                    typoWarnedFor = email;
+                    setMessage('Please check your email address, then press the button again.', 'error');
+                    typoEl.focus();
                     return;
                 }
-
-                if (password !== confirm) {
-                    setMessage('Passwords do not match.', 'error');
-                    document.getElementById('passwordValue').value = '';
-                    document.getElementById('confirmValue').value = '';
+                if (password.length < 8) {
+                    setMessage('Use a password of at least 8 characters.', 'error');
                     document.getElementById('passwordValue').focus();
                     return;
                 }
@@ -1080,14 +1104,13 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                     if (error && error.code === 'ACCOUNT_BANNED') {
                         setBanMessage(error.data || {});
                         document.getElementById('passwordValue').value = '';
-                        document.getElementById('confirmValue').value = '';
                         return; // finally{} still restores the button
                     }
                     var friendlyMessage = (error instanceof TypeError)
                         ? "Couldn't reach the server. Check your connection and try again."
                         : (error && error.message) || 'Registration failed.';
                     setMessage(friendlyMessage, 'error');
-                    /* Preserve password fields on username/email/network errors so buyers do not retype twice. */
+                    /* Preserve password fields on username/email/network errors so buyers do not retype them. */
                 } finally {
                     submitBtn.disabled = false;
                     submitBtn.textContent = defaultSubmitText;

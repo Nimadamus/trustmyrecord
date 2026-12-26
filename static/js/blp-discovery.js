@@ -72,7 +72,10 @@
     let target;
     const route = () => {
       const member = window.api?.isLoggedIn?.() || window.TMRSession?.hasTokens?.();
-      a.href = member ? target+'#matchup' : '/login/?next=' + encodeURIComponent(target);
+      a.href = member ? target+'#matchup'
+        // A visitor on a simulator has no account yet: offer the sign up page, which keeps the matchup and links to log in.
+        : placement === 'simulator' ? '/register/?return=' + encodeURIComponent(target+'#matchup')
+        : '/login/?next=' + encodeURIComponent(target);
     };
     a.setResearch = (league, key, name) => {
       sport = league;
@@ -400,7 +403,7 @@
       const key=JSON.stringify([away,home]);
       if (key===last) return;
       last=key;
-      holder.replaceChildren(report('Explore historical results · '+(away && home && away!==home ? away+' at '+home : focus[sport][1]),'simulator',sport,away,home));
+      holder.replaceChildren(report('Explore historical results'+(away && home && away!==home ? ' · '+away+' at '+home : ''),'simulator',sport,away,home));
     }
     update();
     let frame;
@@ -445,7 +448,7 @@
   function init() {
     const css=node('link');
     css.rel='stylesheet';
-    css.href='/static/css/blp-discovery.css?v=ec1a484d5216';
+    css.href='/static/css/blp-discovery.css?v=c13c666dd114';
     document.head.append(css);
     if (analyticsSrc && !document.querySelector('script[src*="tmr-analytics.js"],script[src*="googletagmanager.com/gtag/js"]')) {
       const tracker=node('script');

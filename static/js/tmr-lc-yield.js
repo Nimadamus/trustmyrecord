@@ -11,7 +11,7 @@
  */
 (function () {
     'use strict';
-    var AVOID = '#ssList, .ss-toolbar, .ss-head, .ss-more-wrap, .ss-follow, #simSavedBanner, #simSavedBanner ~ *, #simSavedCard, #simcSavedCard';
+    var AVOID = '#ssList, .ss-toolbar, .ss-head, .ss-more-wrap, .ss-follow, #simSavedBanner, #simSavedBanner ~ *, #simSavedCard, #simcSavedCard, #games .game';
     var queued = false;
 
     var style = document.createElement('style');

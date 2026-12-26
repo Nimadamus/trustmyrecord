@@ -442,9 +442,15 @@
             '.tsg-overlay .tsg-btn.is-ghost{background:rgba(0,174,255,.07) !important;color:#BFE6FF !important;',
             '-webkit-text-fill-color:#BFE6FF !important;border:1px solid rgba(0,174,255,.45) !important;',
             'font-weight:700 !important;box-shadow:none;}',
+            '.tsg-overlay a.tsg-pro{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px;min-height:46px;',
+            'margin:8px 0 0;font:500 .86rem/1.4 Inter,system-ui,sans-serif !important;text-align:center;text-decoration:none !important;',
+            'color:#A7BAD4 !important;-webkit-text-fill-color:#A7BAD4 !important;}',
+            '.tsg-overlay a.tsg-pro b{font-weight:700;color:#FFD166 !important;-webkit-text-fill-color:#FFD166 !important;text-decoration:underline;text-underline-offset:3px;}',
+            '.tsg-overlay a.tsg-pro:focus-visible{outline:2px solid #7FE9DC;outline-offset:2px;}',
+            '.tsg-overlay a.tsg-pro + .tsg-later{margin-top:2px;}',
             '.tsg-overlay .tsg-later{display:block;margin:14px auto 0;background:none;border:none;',
             'font:700 .88rem/1 Inter,system-ui,sans-serif !important;color:#A7BAD4 !important;',
-            '-webkit-text-fill-color:#A7BAD4 !important;cursor:pointer;padding:11px 14px;border-radius:9px;width:auto;',
+            '-webkit-text-fill-color:#A7BAD4 !important;cursor:pointer;padding:11px 14px;border-radius:9px;width:auto;min-height:46px;',
             'text-decoration:underline;text-decoration-color:rgba(167,186,212,.45);text-underline-offset:3px;}',
             '.tsg-overlay .tsg-later:hover{color:#E7F1FF !important;-webkit-text-fill-color:#E7F1FF !important;',
             'background:rgba(255,255,255,.05);}',
@@ -454,9 +460,9 @@
                it and the small print rendered at body size. */
             '.tsg-overlay .tsg-card p.tsg-note{margin:16px auto 0 !important;max-width:36ch;font-size:.78rem !important;',
             'line-height:1.55 !important;color:#7E91AC !important;-webkit-text-fill-color:#7E91AC !important;text-align:center;}',
-            '.tsg-overlay .tsg-x{position:absolute;top:14px;right:14px;background:none;border:none;',
+            '.tsg-overlay .tsg-x{position:absolute;top:8px;right:8px;background:none;border:none;',
             'color:#8496B0 !important;-webkit-text-fill-color:#8496B0 !important;',
-            'font:400 1.45rem/1 Inter,system-ui,sans-serif !important;cursor:pointer;padding:5px 11px;border-radius:9px;}',
+            'font:400 1.45rem/1 Inter,system-ui,sans-serif !important;cursor:pointer;padding:5px 11px;border-radius:9px;min-width:46px;min-height:46px;}',
             '.tsg-overlay .tsg-x:hover{color:#fff !important;-webkit-text-fill-color:#fff !important;',
             'background:rgba(255,255,255,.07);}',
             '.tsg-overlay .tsg-x:focus-visible{outline:2px solid #7FE9DC;outline-offset:2px;}',
@@ -521,7 +527,7 @@
 
         var headline = (cfg && cfg.gateHeadline) || (anonFreeRunAvailable()
             ? 'Create a free TrustMyRecord account to run your simulation and save your results.'
-            : 'You used your free simulation. Run this one with a free account.');
+            : anonUsedHeadline());
         var label = (cfg && cfg.label) || 'simulation';
 
         var overlay = document.createElement('div');
@@ -552,6 +558,7 @@
             '<button type="button" class="tsg-btn is-primary" id="tsgSignup">Create Free Account &amp; Run It</button>' +
             '<a class="tsg-btn is-ghost" id="tsgLogin" href="#">I already have an account, log in</a>' +
             '</div>' +
+            '<a class="tsg-pro" id="tsgPro" href="/premium/">Want unlimited runs? <b>TMR Pro ' + PRO_PRICE + '/mo &middot; $500/yr</b></a>' +
             '<button type="button" class="tsg-later" id="tsgLater">Not right now</button>' +
             '<p class="tsg-note">No credit card. No spam. Your picks stay yours.</p>' +
             '</div>';
@@ -581,6 +588,10 @@
             leaveFor(loginHref, 'login');
         });
         qs('tsgSignup').addEventListener('click', function () { leaveFor(signupHref, 'register'); });
+        qs('tsgPro').addEventListener('click', function () {
+            try { sessionStorage.setItem('tmr_pro_entry', 'sim_meter'); } catch (e) { }
+            track('simulator_pro_clicked', { from: 'free_account_card' });
+        });
         qs('tsgClose').addEventListener('click', function () { closeModal('close_button'); });
         qs('tsgLater').addEventListener('click', function () { closeModal('not_now'); });
         overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal('backdrop'); });
@@ -669,6 +680,24 @@
         } catch (e) { return null; }
     }
     function anonFreeRunAvailable() { return !anonFreeRunSpent(); }
+    /* SIM_FIRST_RUN_20261225: the one free run is shared by every simulator, so the
+       record says where it went and the card can say so. Before this, someone who used
+       it on one simulator met "You used your free simulation" on their first click of
+       another one with nothing to explain it. Records written before are a bare time. */
+    function anonFreeRunRecord() {
+        try {
+            var r = JSON.parse(localStorage.getItem(ANON_FREE_KEY) || 'null');
+            return r && typeof r === 'object' ? r : null;
+        } catch (e) { return null; }
+    }
+    function anonUsedHeadline() {
+        var r = anonFreeRunRecord();
+        var here = cfg && cfg.simulator;
+        if (r && r.sim && r.label && here && r.sim !== here) {
+            return 'You used your free simulation on the ' + String(r.label).slice(0, 40) + ' simulator. Run this one with a free account.';
+        }
+        return 'You used your free simulation. Run this one with a free account.';
+    }
     /* PRO_FUNNEL_PEOPLE_20261225: "Free run used" shown, once per person per page (user id when signed in, a
        random tab id when not). The server leaves out Pro members. */
     var limitSent = false;
@@ -702,7 +731,7 @@
         if (!anonHold) return;
         clearAnonHold();
         if (anonFreeRunSpent()) return;
-        try { localStorage.setItem(ANON_FREE_KEY, String(Date.now())); } catch (e) { }
+        try { localStorage.setItem(ANON_FREE_KEY, JSON.stringify({ at: Date.now(), sim: (cfg && cfg.simulator) || '', label: (cfg && cfg.label) || '' })); } catch (e) { }
         track('simulator_anon_free_run', {});
     }
     /* The reserved run failed: it is not spent and no longer in flight. The

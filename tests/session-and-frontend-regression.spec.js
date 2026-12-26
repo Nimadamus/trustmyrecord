@@ -61,17 +61,25 @@ test.describe('Infinite pick-list polling loop (2026-07-26 fix)', () => {
 });
 
 test.describe('Password retention after failed submit (2026-07-26 fix)', () => {
-  test('register: password fields are cleared after a mismatch error', async ({ page }) => {
+  test('register: one password field, a short password is refused before any request', async ({ page }) => {
     await page.goto(`${BASE}/register/`, { waitUntil: 'domcontentloaded' });
     await page.locator('#usernameValue').fill(uniqueName('qa_pwtest'));
     await page.locator('#emailValue').fill(`${uniqueName('qa_pwtest')}@example.com`);
-    await page.locator('#passwordValue').fill('Test1234!');
-    await page.locator('#confirmValue').fill('Different999!');
+    await expect(page.locator('#confirmValue')).toHaveCount(0);
+    await page.locator('#passwordValue').fill('short');
     await page.locator('#submitBtn').click();
 
-    await expect(page.locator('#message')).toContainText(/do not match/i);
-    await expect(page.locator('#passwordValue')).toHaveValue('');
-    await expect(page.locator('#confirmValue')).toHaveValue('');
+    await expect(page.locator('#message')).toContainText(/at least 8 characters/i);
+  });
+
+  test('register: an email typo is flagged once and one tap fixes it', async ({ page }) => {
+    await page.goto(`${BASE}/register/`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#emailValue').fill('sample.person@gmail.con');
+    await page.locator('#passwordValue').focus();
+    await expect(page.locator('#emailTypo')).toContainText('Did you mean gmail.com?');
+    await page.locator('#emailTypo').click();
+    await expect(page.locator('#emailValue')).toHaveValue('sample.person@gmail.com');
+    await expect(page.locator('#emailTypo')).toBeHidden();
   });
 
   test('login: password field is cleared after invalid credentials', async ({ page }) => {
@@ -91,7 +99,6 @@ test.describe('Friendly network-error message (2026-07-26 fix)', () => {
     await page.locator('#usernameValue').fill(uniqueName('qa_regtest'));
     await page.locator('#emailValue').fill(`${uniqueName('qa_regtest')}@example.com`);
     await page.locator('#passwordValue').fill('Test1234!');
-    await page.locator('#confirmValue').fill('Test1234!');
     await page.locator('#submitBtn').click();
 
     const msg = page.locator('#message');
@@ -131,7 +138,6 @@ test.describe('Duplicate-submit protection (2026-07-26 audit)', () => {
     await page.locator('#usernameValue').fill(username);
     await page.locator('#emailValue').fill(`${username}@example.com`);
     await page.locator('#passwordValue').fill('Test1234!');
-    await page.locator('#confirmValue').fill('Test1234!');
 
     // Raw synchronous DOM clicks, not Playwright's page.click() -- that API
     // waits for actionability (visible/enabled/stable) between each attempt,
