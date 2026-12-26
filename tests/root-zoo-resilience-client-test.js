@@ -31,7 +31,7 @@ function world({ token = jwt(600), refresh = 'r1', member = { id: 7 }, answers =
     $: (q) => host[q] ||= el(), localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
     sessionStorage: { v: {}, getItem(k) { return this.v[k] ?? null; }, setItem(k, v) { this.v[k] = v; } },
     location: { search: '', pathname: '/root-zoo/', hash: '', reloads: 0, reload() { this.reloads++; } }, history: { replaceState() {} },
-    document: { body: { classList: { add() {}, remove() {} } }, addEventListener: (t, f) => { listeners.push(f); } },
+    document: { body: { classList: { add() {}, remove() {} } }, querySelectorAll: () => [], addEventListener: (t, f) => { listeners.push(f); } },
     setTimeout: (f, ms) => { waits.push([f, ms]); return waits.length; }, clearTimeout() {},
     addEventListener() {}, fetch: async (url) => { const p = new URL(url).pathname.replace('/api', ''); asked.push(p); const a = table[p]; assert.ok(a, 'unexpected ' + p); return a(); } };
   box.window = box.globalThis = box; box.auth = { currentUser: member };
