@@ -151,7 +151,7 @@ class Tab:
         state.clear()
         state.update(st)
         log.clear()
-        self.ctx = browser.new_context(viewport={"width": width, "height": 844 if width < 800 else 900},
+        self.ctx = browser.new_context(device_scale_factor=2 if SHOTS else 1, viewport={"width": width, "height": 844 if width < 800 else 900},
                                        has_touch=width < 800, service_workers="block")
         if member:
             self.ctx.add_init_script("""if (!sessionStorage.fx) { sessionStorage.fx = 1;

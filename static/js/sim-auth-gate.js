@@ -429,6 +429,9 @@
             '.tsg-overlay .tsg-cost b{font-weight:800 !important;color:#7FE9DC !important;',
             '-webkit-text-fill-color:#7FE9DC !important;}',
             '.tsg-overlay .tsg-actions{display:flex;flex-direction:column;gap:11px;}',
+            '.tsg-overlay .tsg-bonus{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);}.tsg-overlay .tsg-bonus[hidden]{display:none;}',
+            '.tsg-overlay .tsg-card p.tsg-bonus-say{margin:8px auto 0 !important;text-align:center;font-size:.88rem !important;}',
+            '.tsg-overlay .tsg-card p.tsg-bonus-terms{margin:9px 0 0 !important;font-size:.75rem !important;line-height:1.5 !important;max-width:none;}',
             '.tsg-overlay .tsg-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;',
             'box-sizing:border-box;text-align:center;text-decoration:none !important;cursor:pointer;border:none;',
             'border-radius:13px;padding:14px 20px;font:800 1rem/1.2 Inter,system-ui,sans-serif !important;',
@@ -845,7 +848,7 @@
             .then(function (d) {
                 openRun = d && d.metered && d.runId ? { id: d.runId, isFree: !!d.isFree, cost: d.cost, at: Date.now() } : null;
                 if (d && d.metered && d.isFree) {
-                    toast(freeRunNote(label, d.freeRunsLeft));
+                    toast(d.isBonus ? 'Bonus ' + label + ' run started.' : freeRunNote(label, d.freeRunsLeft));
                 }
                 track('simulator_run_metered', { charged: d && d.metered && !d.isFree ? 'yes' : 'no', simulator: meterKey() });
                 return true;
@@ -902,6 +905,42 @@
             '</div>';
     }
 
+    /* COIN_COMMUNITY_20261226: a member's own TMR Coins buy one extra run. The coin terms are shown
+       word for word as the server sends them, and nothing is offered until they have loaded. */
+    function offerBonus(st, start) {
+        var el = qs('tsgBonus'), offer = st && st.bonusRun;
+        if (!el || !offer) return;
+        meterRequest('/coins/terms').then(function (t) {
+            if (!t || !t.summary || !el.isConnected) return;
+            var line = 'Have ' + fmtTmr(offer.cost) + '+ TMR Coins? Redeem 1 bonus run';
+            var short = Number(st.balance) < Number(offer.cost);
+            el.innerHTML = (offer.canRedeem
+                ? '<button type="button" class="tsg-btn is-ghost" id="tsgBonusBtn">' + line + '</button><p class="tsg-bonus-say">You have ' + fmtTmr(st.balance) + ' TMR.</p>'
+                : short ? '<a class="tsg-btn is-ghost" href="/wallet/rewards/">' + line + '</a><p class="tsg-bonus-say">You have ' + fmtTmr(st.balance) + ' TMR.</p>'
+                : '<p class="tsg-bonus-say">You already redeemed today\'s bonus run. The next one opens at midnight Pacific.</p>') +
+                '<p class="tsg-err" id="tsgBonusErr" role="alert" hidden></p><p class="tsg-bonus-terms">' + esc(t.summary) + '</p>';
+            el.hidden = false;
+            var btn = qs('tsgBonusBtn');
+            if (!btn) return;
+            var key = 'bonus_' + newRunKey(), err = qs('tsgBonusErr');
+            btn.addEventListener('click', function () {
+                if (btn.disabled) return;
+                btn.disabled = true; err.hidden = true; btn.textContent = 'Redeeming';
+                meterRequest('/coins/catalog/bonus_sim_run/redeem', { method: 'POST', body: { idempotencyKey: key } }).then(function (r) {
+                    track('simulator_bonus_run_redeemed', { simulator: meterKey() });
+                    if (window.TMRCoins && r) window.TMRCoins.setBalance(r.balance_after);
+                    else if (r && r.balance_after != null && qs('navCoinBalance')) qs('navCoinBalance').textContent = fmtTmr(r.balance_after);
+                    start();
+                }, function (e) {
+                    if (e && e.status === 409) return start();   /* one is already waiting, use it */
+                    btn.disabled = false; btn.textContent = line;
+                    err.textContent = (e && e.data && e.data.error) || 'That did not go through. Please try again.';
+                    err.hidden = false;
+                });
+            });
+        }, function () { });
+    }
+
     function askToPay(st) {
         return new Promise(function (resolve) {
             if (modalEl) closeModal(null);
@@ -929,6 +968,7 @@
                 (canAfford
                     ? '<div class="tsg-actions"><button type="button" class="tsg-btn is-ghost" id="tsgMeterPay">Or run it for ' + METER_COST + ' TMR from your balance</button></div>'
                     : '') +
+                (st && st.bonusRun ? '<div class="tsg-bonus" id="tsgBonus" hidden></div>' : '') +
                 '<button type="button" class="tsg-later" id="tsgMeterLater">Not right now</button>' +
                 '</div>';
             document.body.appendChild(overlay);
@@ -951,6 +991,7 @@
                 closeModal(null);
                 resolve(chargeRun());
             });
+            offerBonus(st, function () { if (settled) return; settled = true; window.removeEventListener('pageshow', onBack); closeModal(null); resolve(chargeRun()); });
             qs('tsgMeterLater').addEventListener('click', function () { finish(false, 'not_now'); });
 
             var proBtn = qs('tsgMeterPro');
@@ -1034,7 +1075,7 @@
         if (meterAutoPay) return chargeRun();
         return meterRequest('/simulator-runs/status?sim=' + encodeURIComponent(meterKey()))
             .then(function (st) {
-                if (!st || !st.metered || st.freeAvailable) return chargeRun();
+                if (!st || !st.metered || st.freeAvailable || st.bonusRunHeld) return chargeRun();
                 if (TMR_RUNS && st.isFrozen) { toast('Your TMR wallet is frozen, so extra runs are unavailable. Contact support.'); return false; }
                 return askToPay(st);
             }, function (e) {

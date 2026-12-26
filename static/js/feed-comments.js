@@ -181,6 +181,15 @@
         return out + h(text.slice(at));
     }
 
+    /* COIN_COMMUNITY_20261226: Tip shows only where tmr-coins.js is loaded, and never on your own
+       reply, an official account or a persona. */
+    function tipHtml(st, c) {
+        if (!window.TMRCoins) return '';
+        var u = me(), type = st.kind === 'pick' ? 'pick_comment' : 'feed_comment';
+        var can = u && c.user_id && String(c.user_id) !== String(u.id) && !c.author_persona && !c.is_official_bot;
+        return (can ? '<button type="button" class="ic-act" data-ic-tip="' + h(c.id) + '">Tip</button>' : '') + window.TMRCoins.total(type, c.id);
+    }
+
     function commentHtml(st, c, isReply, replyCount) {
         var name = c.display_name || c.username || 'Member';
         var liked = !!c.liked_by_user;
@@ -199,7 +208,7 @@
                     '<time datetime="' + h(c.created_at || '') + '">' + h(c._pending ? 'Posting...' : ago(c.created_at)) + '</time>' +
                     (c._pending ? '' :
                     '<button type="button" class="ic-act ic-like' + (liked ? ' is-liked' : '') + '" data-ic-like="' + h(cid) + '" aria-pressed="' + liked + '">Like</button>' +
-                    '<button type="button" class="ic-act" data-ic-reply="' + h(cid) + '">Reply</button>' +
+                    '<button type="button" class="ic-act" data-ic-reply="' + h(cid) + '">Reply</button>' + tipHtml(st, c) +
                     (likes ? '<span class="ic-likes" title="' + plural(likes, 'like') + '"><i class="fas fa-thumbs-up"></i> ' + likes + '</span>' : '')) +
                 '</div>' +
                 (!isReply && replyCount ? '<button type="button" class="ic-more ic-more--replies" data-ic-thread="' + h(cid) + '"><i class="fas fa-reply fa-rotate-180"></i> View ' + plural(replyCount, 'reply').replace('replys', 'replies') + '</button>' : '') +
@@ -283,6 +292,8 @@
             var was = typed[f.getAttribute('data-ic-parent') || ''], box = f.querySelector('.ic-input');
             if (was && box) { box.value = was; syncSend(box); }
         });
+
+        if (window.TMRCoins) window.TMRCoins.fill();
 
         if (keepFocus) {
             var sel = keepParent ? 'form[data-ic-parent="' + keepParent + '"] .ic-input' : 'form[data-ic-parent=""] .ic-input';
@@ -479,6 +490,12 @@
         var b;
         if ((b = t.closest('[data-ic-like]'))) { e.preventDefault(); return toggleLike(b); }
         if ((b = t.closest('[data-ic-reply]'))) { e.preventDefault(); return startReply(b); }
+        if ((b = t.closest('[data-ic-tip]'))) {
+            e.preventDefault();
+            var ct = stateFor(b), who = ct && ct.st && findComment(ct.st, b.getAttribute('data-ic-tip'))[0];
+            if (who && window.TMRCoins) window.TMRCoins.openTip({ type: ct.st.kind === 'pick' ? 'pick_comment' : 'feed_comment', id: who.id, name: who.username, from: b });
+            return;
+        }
         if ((b = t.closest('[data-ic-thread]'))) { e.preventDefault(); return openThread(b); }
         if ((b = t.closest('[data-ic-expand]'))) { e.preventDefault(); var c1 = stateFor(b); if (c1) expand(c1.key, false); return; }
         if ((b = t.closest('[data-ic-collapse]'))) {

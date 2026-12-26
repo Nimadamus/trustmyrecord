@@ -33,7 +33,7 @@
         .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
         .catalog-card { border: 1px solid var(--line); border-radius: 10px; padding: 20px; background: var(--panel); position: relative; }
         .catalog-card .badge { position: absolute; top: 14px; right: 14px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 999px; background: rgba(7,24,42,0.019); color: var(--muted); }
-        .catalog-card h3 { margin: 0 0 8px; font-size: 17px; }
+        .catalog-card h3 { margin: 0 0 8px; padding-right: 92px; font-size: 17px; }
         .catalog-card p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
         .catalog-cost { font-weight: 800; color: var(--gold); font-size: 14px; }
         #catalogEmpty, #catalogError { padding: 30px; text-align: center; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
@@ -43,6 +43,9 @@
         .catalog-card .badge.is-owned { background: rgba(11, 79, 168,0.14); color: #0B4FA8; }
         .catalog-actions { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .redeem-btn { min-height: 34px; padding: 0 13px; border-radius: 7px; border: 1px solid rgba(185,133,5,.30); background: rgba(185,133,5,0.1); color: var(--gold); font-weight: 800; font-size: 12.5px; cursor: pointer; }
+        html:not(.tmr-theme-light) .disclaimer { color: #DCC68C; }
+        .coin-terms { display: block; margin-top: 8px; font-weight: 500; } .coin-terms[hidden] { display: none; }
+        @media (max-width: 760px) { .redeem-btn { min-height: 44px; } .rewards-head .btn { min-height: 44px; } }
         .redeem-btn:disabled { opacity: .5; cursor: not-allowed; }
         .redeem-status { font-size: 12.5px; color: var(--muted); }
         .redeem-status.is-error { color: #BC372E; }
@@ -72,7 +75,7 @@
             <a class="btn" href="/how-tmr-coin-works/">How It Works</a>
         </header>
 
-        <div class="disclaimer" id="disclaimerText">Catalog items are paid for with site credits, the balance in your TrustMyRecord wallet. Every new member receives 25 credits on sign up, and more can be earned from a first pick and forum threads. Other earning rules, including referrals, are paused. Card purchases of credits are closed, and credits cannot be withdrawn, cashed out or converted into the TMR Coin token.</div>
+        <div class="disclaimer" id="disclaimerText">Catalog items are paid for with site credits, the balance in your TrustMyRecord wallet. Every new member receives 25 credits on sign up, and more can be earned by taking part. Referral rewards are paused. Card purchases of credits are closed, and credits cannot be withdrawn, cashed out or converted into the TMR Coin token.<span class="coin-terms" id="coinTerms" hidden></span></div>
 
         <div id="catalogGrid" class="catalog-grid" hidden></div>
         <div id="catalogEmpty" hidden>No catalog items yet. Check back soon.</div>
@@ -81,6 +84,7 @@
 
     <script src="/static/js/config.js?v=1812e2a5d8a4"></script>
     <script src="/static/js/backend-api.js?v=5195d609c9bb"></script>
+    <script src="/static/js/tmr-coins.js?v=65fe1afe91b1"></script>
     <script>
     (function () {
         var isLoggedIn = typeof isUserLoggedIn === 'function' ? isUserLoggedIn() : (!!localStorage.getItem('accessToken') || !!localStorage.getItem('token'));
@@ -92,6 +96,13 @@
             });
         }
 
+        /* COIN_COMMUNITY_20261226: a bonus run waits in the wallet until a simulator uses it. */
+        function ownedHtml(key) {
+            return key === 'bonus_sim_run'
+                ? '<span class="redeem-status is-ok">Your bonus run is ready.</span><a class="redeem-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="/sports-simulators/">Open a simulator</a>'
+                : '<span class="redeem-status is-ok">You already have this.</span>';
+        }
+
         function cardHtml(item) {
             var owned = !!ownedKeys[item.key];
             var badge = owned
@@ -99,7 +110,7 @@
                 : (item.is_available ? '<span class="badge is-available">Available</span>' : '<span class="badge">Coming Soon</span>');
             var actions = '';
             if (owned) {
-                actions = '<div class="catalog-actions"><span class="redeem-status is-ok">You already have this.</span></div>';
+                actions = '<div class="catalog-actions">' + ownedHtml(item.key) + '</div>';
             } else if (item.is_available && isLoggedIn) {
                 actions = '<div class="catalog-actions">' +
                     '<button type="button" class="redeem-btn" data-catalog-key="' + esc(item.key) + '" data-cost="' + Number(item.coins_cost) + '" onclick="tmrRedeemItem(this)">Redeem</button>' +
@@ -160,23 +171,28 @@
             btn.disabled = true;
             var idemKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('redeem-' + Date.now() + '-' + Math.random().toString(36).slice(2));
             try {
-                await window.api.request('/coins/catalog/' + encodeURIComponent(key) + '/redeem', {
+                var done = await window.api.request('/coins/catalog/' + encodeURIComponent(key) + '/redeem', {
                     method: 'POST',
                     body: { idempotencyKey: idemKey },
                 });
                 if (statusEl) { statusEl.className = 'redeem-status is-ok'; statusEl.textContent = 'Redeemed!'; }
                 btn.closest('.catalog-card').querySelector('.badge').outerHTML = '<span class="badge is-owned">Active</span>';
                 var actionsEl = btn.closest('.catalog-actions');
-                if (actionsEl) actionsEl.innerHTML = '<span class="redeem-status is-ok">You already have this.</span>';
+                if (actionsEl) actionsEl.innerHTML = ownedHtml(key);
+                if (done && window.TMRCoins) window.TMRCoins.setBalance(done.balance_after);
             } catch (err) {
                 var msg = (err && err.data && err.data.available != null)
                     ? ('Insufficient balance: needs ' + err.data.required + ' TMR, you have ' + err.data.available + '.')
-                    : ((err && err.message) || 'Failed to redeem.');
+                    : ((err && err.data && err.data.error) || (err && err.message) || 'Failed to redeem.');
                 if (statusEl) { statusEl.className = 'redeem-status is-error'; statusEl.textContent = msg; }
                 btn.disabled = false;
             }
         };
 
+        window.TMRCoins.terms().then(function (text) {
+            var el = document.getElementById('coinTerms');
+            el.textContent = text; el.hidden = false;
+        }, function () {});
         boot();
     })();
     </script>

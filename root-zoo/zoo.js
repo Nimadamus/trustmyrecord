@@ -58,7 +58,7 @@ function resetSearch(){
  query='';team='';game='';gameInfo=null;room='all';$('#search input').value='';
  clearTimeout(timer);$('#toast').replaceChildren();
 }
-const cleanViewer=()=>{resetSearch();viewer=null;prefs={...PREFS};hubs=null;hubLeague='All';for(const k of Object.keys(window.TMRInlineComments?._state||{}))delete window.TMRInlineComments._state[k];visiting=false;document.body.classList.remove('visiting');topDays=[];streakTop=null;games=[];drawGames();proTeaser=null;myScore=null;pickem=null;pastCalls=null;welcome=undefined;catalog=null;league='NFL';groupsIn=false;groupsReady=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#welcome','#pickem','#stream','#dock'])$(n).replaceChildren()};
+const cleanViewer=()=>{resetSearch();window.TMRCoins?.reset();viewer=null;prefs={...PREFS};hubs=null;hubLeague='All';for(const k of Object.keys(window.TMRInlineComments?._state||{}))delete window.TMRInlineComments._state[k];visiting=false;document.body.classList.remove('visiting');topDays=[];streakTop=null;games=[];drawGames();proTeaser=null;myScore=null;pickem=null;pastCalls=null;welcome=undefined;catalog=null;league='NFL';groupsIn=false;groupsReady=null;videoUploads=false;clubs=[];$('#account').replaceChildren();$('#account').removeAttribute('title');generation++;items=[];drafts=[];popup.close();popup.replaceChildren();window.TMRPoll?.closeVoters();for(const n of ['#side','#right','#compose','#welcome','#pickem','#stream','#dock'])$(n).replaceChildren()};
 const postParam=new URLSearchParams(location.search).get('post');
 let shared=postParam===null?'':/^[1-9]\d{0,9}$/.test(postParam)&&Number(postParam)<=2147483647?postParam:'invalid';
 // SIM_ZOO_BRIDGE_20261224: a simulator result waiting to be talked about. It is plain text that
@@ -552,7 +552,7 @@ function card(p){
  ${p.media_url&&/^\/api\/forum\/images\/[\da-f-]+\.(jpg|jpeg|png|gif|webp)$/i.test(p.media_url)?`<img class="photo" alt="Post attachment" src="${safe(new URL(p.media_url,api.baseUrl).href)}">`:''}
  ${p.quoted?quoteBox(p.quoted):''}
  ${p.poll_id?`<div id="poll-${id}" class="poll"><a href="/polls/#poll-${Number(p.poll_id)}">View poll</a></div>`:''}
- <div class="actions">${btn('like',likes(p.likes_count),'heart',id,p.liked?'active':'')}${btn('comments',replies(p.comments_count),'message-circle',id).replace('<button ',`<button aria-expanded="${p.talk?'true':'false'}" `)}${quotable(p)?btn('quotePost','Quote','quote',id):''}${btn('share','Share','send',id)}${!viewer?'':Number(p.user_id)===Number(viewer.id)?btn('remove','Remove','trash-2',id):btn('options','More','ellipsis',id)}</div>
+ ${tipTotal('feed_post',id)}<div class="actions">${btn('like',likes(p.likes_count),'heart',id,p.liked?'active':'')}${btn('comments',replies(p.comments_count),'message-circle',id).replace('<button ',`<button aria-expanded="${p.talk?'true':'false'}" `)}${quotable(p)?btn('quotePost','Quote','quote',id):''}${tipButton(p,'feed_post',id)}${btn('share','Share','send',id)}${!viewer?'':Number(p.user_id)===Number(viewer.id)?btn('remove','Remove','trash-2',id):btn('options','More','ellipsis',id)}</div>
  <div class="comments-section${p.talk?' shown':''}" data-ic-noun="reply" id="cs-fp-${id}"></div></article>`;
 }
 // QUOTES_20261225: a member's take sits on top of the pick or post it is about. The server checks who may see
@@ -567,13 +567,16 @@ function quoteBox(q,open=true){
   :`<span class="qtext">${t.title?`<b>${safe(t.title)}</b>`:''}${safe(t.text||'')}${t.photo?`<small>${icon('image')}Photo</small>`:''}</span>`}</${tag}></div>`;
 }
 const quotable=p=>!p.author_persona&&!p.author_is_official_bot;
+// COIN_COMMUNITY_20261226: members tip members. Never your own post, never an official account or a persona.
+const tipButton=(p,type,id)=>window.TMRCoins&&viewer&&Number(p.user_id)!==Number(viewer.id)&&quotable(p)?btn('tip','Tip','coins',type+':'+id):'';
+const tipTotal=(type,id)=>window.TMRCoins?TMRCoins.total(type,id):'';
 const quotePick=(k,c,stance)=>({kind:'pick',id:Number(k.id),stance,username:c.username,display_name:c.display_name,record:c.record,pick:k});
 const quotePost=p=>({kind:'post',id:Number(p.id),stance:'quote',username:p.username,display_name:p.display_name,record:p.record,post:{id:p.id,title:p.title,text:p.title?'':shorten(p.content||p.body,280),photo:Boolean(p.media_url)}});
 // Under the pick's own buttons, so that row never gets a sixth one.
 function quoteActions(p){
  const c=pickOwners.get(Number(p.id));if(!c||!quotable(c))return '';
  const sides=p.can_react||visiting&&p.status==='open'&&!p.started;
- return `<div class="qacts">${sides?btn('quotePick','Tail with a take','thumbs-up',p.id+':tail')+btn('quotePick','Fade with a take','thumbs-down',p.id+':fade'):''}${btn('quotePick','Quote','quote',p.id+':quote')}</div>`;
+ return `<div class="qacts">${sides?btn('quotePick','Tail with a take','thumbs-up',p.id+':tail')+btn('quotePick','Fade with a take','thumbs-down',p.id+':fade'):''}${btn('quotePick','Quote','quote',p.id+':quote')}${tipButton(c,'pick',Number(p.id))}</div>${tipTotal('pick',Number(p.id))}`;
 }
 // Picks members entered on one day, closed until tapped. Results fill in on the same card.
 let pickQueue=[],pickSeen=new Set(),pickOffset=0,pickMore=false,pickLines=new Map(),siteQueue=[];
@@ -1022,6 +1025,7 @@ function drawPick(p,action){
 }
 // Hook up whatever was just drawn: live reply counts on picks, and the vote buttons on polls.
 function wake(){
+ window.TMRCoins?.fill();
  for(const [id,p] of pickLines){
   const el=$('#cs-pick-'+id);if(!el||el.dataset.awake)continue;
   el.dataset.awake='1';
@@ -1518,6 +1522,9 @@ document.addEventListener('click',async e=>{
    }
    case 'receipt':{const k=pickLines.get(id),c=pickOwners.get(id);if(k&&c)openReceipt(TMRReceipt.pick(c,k));break}
    case 'streakCard':{const k=streakRows.find(x=>x.username===v);if(k)openReceipt(TMRReceipt.streak(k,streakBoard));break}
+   case 'tip':{
+    const [type,n]=v.split(':'),to=type==='pick'?pickOwners.get(+n):items.find(x=>Number(x.id)===+n);
+    if(to&&window.TMRCoins)TMRCoins.openTip({type,id:+n,name:to.username,from:b});break}
    case 'quotePost':if(p)write('text',{quote:quotePost(p)});break;
    case 'quotePick':{const [n,stance]=v.split(':'),k=pickLines.get(+n),c=pickOwners.get(+n);if(k&&c)write('text',{quote:quotePick(k,c,stance)});break}
    case 'scoreReceipt':if(viewer&&myScore)openReceipt(TMRReceipt.trivia(viewer,myScore,pacificDay()));break;
