@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from mimetypes import guess_type
 from pathlib import Path
 from urllib.parse import urlsplit
+from urllib.request import urlopen
 
 from playwright.sync_api import sync_playwright
 
@@ -140,6 +141,19 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 results = []
 
 
+logos = {}
+
+
+def logo(route):
+    url = route.request.url
+    try:
+        if url not in logos:
+            logos[url] = urlopen(url, timeout=8).read()
+        route.fulfill(body=logos[url], content_type="image/png")
+    except Exception:
+        route.abort()
+
+
 class Tab:
     def __init__(self, browser, name, width, member, **st):
         state.clear()
@@ -153,6 +167,8 @@ class Tab:
                 localStorage.setItem(k, 'x.' + btoa(JSON.stringify({exp: 4102444800, userId: 7})) + '.x');
               for (const k of ['currentUser','trustmyrecord_session','tmr_current_user'])
                 localStorage.setItem(k, '%s'); }""" % json.dumps({**USER, "user": USER}))
+        if SHOTS:  # team logos only, so a review picture looks like the real page
+            self.ctx.route("https://a.espncdn.com/**", logo)
         self.page, self.name, self.width, self.errors = self.ctx.new_page(), name, width, []
         self.page.on("pageerror", lambda e: self.errors.append("pageerror " + str(e)))
         self.page.on("console", self.seen)
