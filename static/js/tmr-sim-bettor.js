@@ -5,9 +5,9 @@
  * simulated probability, the simulator's fair price and the difference. Plus an
  * alternate line calculator priced from the exact simulated distribution.
  *
- * Rules it keeps: a run that started from the sportsbook line says so, every
- * market says whether its number is the book's or the model's, and nothing is
- * ever called an edge. Hidden entirely when the API sends no betting block, so
+ * Rules it keeps: every projection is our own model and the book is only printed
+ * beside it, every market says whether its number is the book's or the model's,
+ * and nothing is ever called an edge. Hidden entirely when the API sends no betting block, so
  * an older API simply shows the page as before.
  */
 (function () {
@@ -76,19 +76,23 @@
     '.tmr-bet .tb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}' +
     '.tmr-bet .tb-props table{min-width:560px}' +
     '.tmr-bet .tb-boardtbl{min-width:720px}' +
+    '.tmr-bet .tb-captured{font-size:11px;opacity:.72;font-weight:400}' +
+    '.tmr-bet .tb-rest>summary{min-height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;border:1px solid var(--line,#24405f);border-radius:12px;margin:4px 0 12px;list-style:none}' +
+    '.tmr-bet .tb-rest>summary::-webkit-details-marker{display:none}' +
+    '.tmr-bet .tb-rest[open]>summary{display:none}' +
     '.tmr-bet .tb-boardtbl td:first-child a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}' +
-    '.tmr-bet .tb-lock{color:#f2c14e;font-weight:600;text-decoration:none}' +
+    '.tmr-bet .tb-lock{color:#f2c14e;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}' +
     '.tmr-bet td.tb-lockcell{text-align:center}' +
     '.tmr-bet .tb-cards{display:none}' +
     '.tmr-bet .tb-gcard{margin-top:8px;padding:10px 12px}' +
     '.tmr-bet .tb-ghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:.9rem}' +
-    '.tmr-bet .tb-ghead a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}' +
+    '.tmr-bet .tb-ghead a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}' +
     '.tmr-bet .tb-ghead span{font-size:.78rem;opacity:.75}' +
     '.tmr-bet .tb-grow{display:grid;grid-template-columns:78px 1fr auto;gap:6px;font-size:.82rem;padding:3px 0;font-variant-numeric:tabular-nums;border-top:1px solid rgba(255,255,255,.05)}' +
     '.tmr-bet .tb-glabel{opacity:.7}.tmr-bet .tb-gsim{font-weight:700;text-align:right}' +
     '.tmr-bet .tb-glock{grid-template-columns:1fr;text-align:center;padding-top:6px}' +
     '@media (max-width:640px){.tmr-bet .tb-board-scroll,.tmr-bet.tb-board .tb-scroll{display:none}.tmr-bet .tb-cards{display:block}body:has(.tmr-bet.tb-board) .tmr-lc:not(.is-open){position:relative;inset:auto;margin:12px 16px 24px auto;width:fit-content}}' +
-    '.tmr-bet .tb-more{margin-top:8px;background:transparent;color:inherit;border:1px solid var(--line,#24344d);border-radius:8px;padding:8px 12px;font-size:.82rem;cursor:pointer}' +
+    '.tmr-bet .tb-more{margin-top:8px;background:transparent;color:inherit;border:1px solid var(--line,#24344d);border-radius:8px;padding:8px 12px;min-height:44px;font-size:.82rem;cursor:pointer}' +
     '.tmr-bet .tb-ev-pos{color:#4ade80;font-weight:700}.tmr-bet .tb-ev-neg{color:#94a3b8;font-weight:600}' +
     '.tmr-bet .tb-kelly{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:.74rem;font-weight:700;background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.32)}' +
     '.tmr-bet .tb-kelly.pass{background:rgba(148,163,184,.1);color:#94a3b8;border-color:rgba(148,163,184,.22)}' +
@@ -120,7 +124,7 @@
     return t;
   }
 
-  function basisText(b) { return b === 'market' ? 'From the book' : (b === 'market margin' ? 'Around the book' : 'Model'); }
+  function basisText() { return 'Model'; }
 
   function card(title, basis, rows) {
     var c = el('div', 'tb-card');
@@ -165,8 +169,8 @@
       : 'Simulator fair prices';
     left.appendChild(el('div', 'tb-src', src));
     top.appendChild(left);
-    var badge = el('span', 'tb-badge ' + (b.basis && b.basis.kind === 'market' ? 'market' : 'model'), (b.basis && b.basis.label) || 'Model');
-    badge.title = (b.basis && b.basis.note) || '';
+    var badge = el('span', 'tb-badge ' + 'model', 'Our own model');
+    badge.title = 'Every projected number comes from our own simulation. The book line is shown beside it and never changes it.';
     top.appendChild(badge);
     box.appendChild(top);
 
@@ -307,7 +311,7 @@
     calc();
     box.appendChild(alt);
 
-    box.appendChild(el('p', 'tb-note', ((b.basis && b.basis.note) ? b.basis.note + ' ' : '')
+    box.appendChild(el('p', 'tb-note', 'Every projected number comes from our own simulation. '
       + 'Priced from the model projection. ' + (b.disclaimer || '')));
     return box;
   }
@@ -452,38 +456,60 @@
     if (!Number.isFinite(d.getTime())) return 'time unavailable';
     return (d.toDateString() === new Date().toDateString() ? todayFormat : laterFormat).format(d);
   }
+  // SIM_BOARD_MODEL_20261226: the model's own win chance, spread and total. Finished before a price is read.
+  function abbrs(g) { return { H: (g.home && (g.home.abbr || g.home.key)) || '', A: (g.away && (g.away.abbr || g.away.key)) || '' }; }
+  function modelLine(g) {
+    if (g.model_line) return g.model_line;
+    var s = g.projected_score;
+    return s && isFinite(s.home) && isFinite(s.away) ? { margin: s.home - s.away, total: Number(s.home) + Number(s.away) } : null;
+  }
+  function winText(g) {
+    var ml = (g.betting && g.betting.moneyline) || {}; var n = abbrs(g); var p = ml.sim_home_win_prob;
+    if (p == null) return '–';
+    return p >= 0.5 ? n.H + ' ' + pct(p) : n.A + ' ' + pct(1 - p);
+  }
+  function modelSpread(g) {
+    var m = modelLine(g); var n = abbrs(g);
+    if (!m) return '–';
+    if (Math.abs(m.margin) < 0.05) return 'Even';
+    /* a coin flip: the average margin and the share of wins may lean opposite ways, so name neither side */
+    var p = ((g.betting && g.betting.moneyline) || {}).sim_home_win_prob;
+    if (p != null && Math.abs(m.margin) < 0.5 && (p >= 0.5) !== (m.margin > 0)) return 'Even';
+    return (m.margin > 0 ? n.H : n.A) + ' -' + Math.abs(m.margin).toFixed(1);
+  }
+  function modelTotal(g) { var m = modelLine(g); return m ? Number(m.total).toFixed(1) : '–'; }
+  function gameHref(sport, g) {
+    if (g.ref) return '?ref=' + encodeURIComponent(g.ref);
+    var n = abbrs(g);
+    return '?away=' + encodeURIComponent(n.A.toLowerCase()) + '&home=' + encodeURIComponent(n.H.toLowerCase());
+  }
   function boardTable(sport, data) {
     var box = el('section', 'tmr-bet tb-board');
-    box.setAttribute('aria-label', 'Upcoming games: simulation against the sportsbook');
+    box.setAttribute('aria-label', 'Upcoming games: model projection beside the market');
     var top = el('div', 'tb-top');
     var left = el('div');
-    left.appendChild(el('h3', '', 'Upcoming games'));
-    left.appendChild(el('div', 'tb-src', 'Sim vs. no-vig market · Updated ' + startText(data.generated_at)));
+    left.appendChild(el('h3', '', 'Model Projection vs. Market'));
+    left.appendChild(el('div', 'tb-src', 'Upcoming games · Updated ' + startText(data.generated_at)));
     top.appendChild(left);
     box.appendChild(top);
     var rows = (data.games || []).map(function (g) {
       var b = g.betting || {}; var ml = b.moneyline || {}; var sp = b.spread || {}; var t = b.total || {};
       var H = (g.home && (g.home.abbr || g.home.key)) || ''; var A = (g.away && (g.away.abbr || g.away.key)) || '';
-      var when = startText(g.commence_time) + ' · ' + priceTime(b);
-      if (g.locked) {
-        return [A + ' @ ' + H, when, am(ml.book_home_price), sp.home_line != null ? H + ' ' + line(sp.home_line) : '–', t.line != null ? String(t.line) : '–', 'TMR Pro', '', ''];
-      }
-      return [A + ' @ ' + H, when, am(ml.book_home_price),
-        sp.home_line != null ? H + ' ' + line(sp.home_line) : '–',
-        t.line != null ? String(t.line) : '–',
-        H + ' ' + pct(ml.sim_home_win_prob) + ' (' + am(ml.fair_home_price) + ')',
-        sp.home_cover_ex_push != null ? pct(sp.home_cover_ex_push) + (sp.book_novig_home_prob != null ? ' · book ' + pct(sp.book_novig_home_prob) : '') : '–',
-        t.over_ex_push != null ? pct(t.over_ex_push) + (t.book_novig_over_prob != null ? ' · book ' + pct(t.book_novig_over_prob) : '') + (t.basis === 'model' ? '*' : '') : '–'];
+      var when = startText(g.commence_time);
+      var book = [am(ml.book_away_price) + ' / ' + am(ml.book_home_price), sp.home_line != null ? H + ' ' + line(sp.home_line) : '–', t.line != null ? String(t.line) : '–'];
+      if (g.locked) return [A + ' @ ' + H, when].concat(book, ['TMR Pro', '', '']);
+      return [A + ' @ ' + H, when].concat(book, [winText(g), modelSpread(g), modelTotal(g)]);
     });
     var scroll = el('div', 'tb-scroll');
-    var tbl = table(['Game', 'Start', 'Home ML', 'Spread', 'Total', 'Sim win (fair)', 'Home covers', 'Over'], rows);
+    var tbl = table(['Game', 'Start', 'Market moneyline', 'Market spread', 'Market total', 'Model win', 'Model spread', 'Model total'], rows);
     tbl.className = 'tb-boardtbl';
     // Each game opens the simulator with that matchup selected.
     Array.prototype.forEach.call(tbl.querySelectorAll ? tbl.querySelectorAll('tbody tr') : [], function (tr, i) {
       var g = data.games[i]; if (!g) return;
       var a = el('a', '', tr.firstChild.textContent);
-      a.href = '?away=' + encodeURIComponent((g.away.abbr || g.away.key || '').toLowerCase()) + '&home=' + encodeURIComponent((g.home.abbr || g.home.key || '').toLowerCase());
+      a.href = gameHref(sport, g);
       tr.firstChild.textContent = ''; tr.firstChild.appendChild(a);
+      if (g.betting) tr.children[1].appendChild(el('div', 'tb-captured', priceTime(g.betting)));
       if (g.locked) {
         var retQ = encodeURIComponent(global.location.pathname + global.location.search);
         var lk = el('a', 'tb-lock', 'Unlock with TMR Pro'); lk.href = '/premium/?entry=sim_board&return_to=' + retQ;
@@ -495,13 +521,21 @@
     box.appendChild(scroll);
     // Phones: one card per game, every number on screen (the table needs 720px).
     var cards = el('div', 'tb-cards');
+    // Two locked cards show what Pro opens; the rest wait behind one tap so the phone page stays short.
+    var OPEN_LOCKED = 2, lockedSeen = 0;
+    var lockedAll = (data.games || []).filter(function (g) { return !!g.locked; }).length;
+    var rest = null;
+    if (lockedAll > OPEN_LOCKED + 1) {
+      rest = el('details', 'tb-rest');
+      rest.appendChild(el('summary', '', 'Show ' + (lockedAll - OPEN_LOCKED) + ' more games'));
+    }
     (data.games || []).forEach(function (g) {
       var b = g.betting || {}; var ml = b.moneyline || {}; var sp = b.spread || {}; var t = b.total || {};
       var H = (g.home && (g.home.abbr || g.home.key)) || ''; var A = (g.away && (g.away.abbr || g.away.key)) || '';
       var c = el('div', 'tb-card tb-gcard');
       var hd = el('div', 'tb-ghead');
       var a = el('a', '', A + ' @ ' + H);
-      a.href = '?away=' + encodeURIComponent(A.toLowerCase()) + '&home=' + encodeURIComponent(H.toLowerCase());
+      a.href = gameHref(sport, g);
       hd.appendChild(a);
       hd.appendChild(el('span', '', startText(g.commence_time)));
       c.appendChild(hd);
@@ -521,23 +555,19 @@
         var lk = el('a', 'tb-lock', 'Unlock the sim read with TMR Pro'); lk.href = '/premium/?entry=sim_board&return_to=' + retQ;
         var lr = el('div', 'tb-grow tb-glock'); lr.appendChild(lk); c.appendChild(lr);
       } else {
-        row('Moneyline', H + ' ' + am(ml.book_home_price) + (ml.book_novig_home_prob != null ? ' · ' + pct(ml.book_novig_home_prob) : ''),
-          'Sim ' + pct(ml.sim_home_win_prob) + ' (' + am(ml.fair_home_price) + ')');
-        if (sp.home_line != null) row('Spread', H + ' ' + line(sp.home_line) + (sp.book_novig_home_prob != null ? ' · ' + pct(sp.book_novig_home_prob) : ''),
-          'Sim ' + pct(sp.home_cover_ex_push));
-        if (t.line != null) row('Over ' + t.line, t.book_novig_over_prob != null ? pct(t.book_novig_over_prob) : '–',
-          'Sim ' + pct(t.over_ex_push) + (t.basis === 'model' ? '*' : ''));
+        row('', 'Market', 'Model');
+        row('Win', H + ' ' + am(ml.book_home_price) + (ml.book_novig_home_prob != null ? ' · ' + pct(ml.book_novig_home_prob) : ''), winText(g));
+        row('Spread', sp.home_line != null ? H + ' ' + line(sp.home_line) : 'Not posted', modelSpread(g));
+        row('Total', t.line != null ? String(t.line) : 'Not posted', modelTotal(g));
       }
-      cards.appendChild(c);
+      if (g.locked) lockedSeen++;
+      (rest && g.locked && lockedSeen > OPEN_LOCKED ? rest : cards).appendChild(c);
     });
+    if (rest) cards.appendChild(rest);
     box.appendChild(cards);
     var gamesList = (data && data.games) || [];
     var lockedCount = gamesList.filter(function (g) { return !!g.locked; }).length;
-    var notes = 'Book is the sportsbook’s own chance with the vig removed.';
-    if (gamesList.some(function (g) { return !g.locked && g.betting && g.betting.moneyline && g.betting.moneyline.basis === 'market'; })) {
-      notes += ' The simulation starts from the no-vig moneyline for market-based forecasts. Small differences can come from random variation.';
-    }
-    if (gamesList.some(function (g) { return g.betting && g.betting.total && g.betting.total.basis === 'model'; })) notes += ' * Total is the simulator’s own (not anchored to the book).';
+    var notes = 'The model columns come from our own simulation, run before any market price is read. The market columns are shown beside it for comparison only.';
     if (!data.pro && data.free_games && lockedCount > 0) {
       notes += ' The first ' + data.free_games + ' games are open to everyone; ' + lockedCount + ' more ' + (lockedCount === 1 ? 'game is' : 'games are') + ' unlocked with TMR Pro.';
     }
@@ -549,11 +579,12 @@
      above it would only read as "nothing is on". */
   function listsUpcoming(app) {
     var games = (app.slate && app.slate.games) || [];
+    if (app.slateHost) return !!document.querySelector(app.listSelector || '#games .game,#games button');
     return games.some(function (g) { return g && g.state !== 'post' && g.state !== 'in'; });
   }
   function mountBoard(app, attempt) {
     var sport = app && app.sport;
-    if (!BOARD_KEYS[sport] || boardDone[sport]) return;
+    if (['nba', 'nhl', 'nfl'].indexOf(sport) < 0 || boardDone[sport]) return;
     var pane = app.nodes && (app.nodes.schedulePane || app.nodes.result);
     if (!pane) return;
     boardDone[sport] = true;
@@ -688,6 +719,16 @@
     }());
     return true;
   }
-  global.TMRSimBettor = { build: build, evSummary: evSummary, mount: mount, mountNfl: mountNfl, split: split, fairAmerican: fairAmerican, propRows: propRows, propsSection: propsSection, overOf: overOf, boardTable: boardTable };
+  /* SIM_SLATE_HOST_20261226: pages without the league app (NFL) name the place for the
+     board with <div id="slateBoard" data-sport="nfl">. */
+  function hostBoard() {
+    var host = document.getElementById('slateBoard');
+    var sport = host && host.getAttribute('data-sport');
+    if (sport !== 'nfl') return;
+    try { mountBoard({ sport: sport, slateHost: true, nodes: { schedulePane: host, games: document.getElementById('games') } }); } catch (e) { /* the page works without it */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hostBoard);
+  else hostBoard();
+  global.TMRSimBettor = { mountBoard: mountBoard, injectCss: injectCss, build: build, evSummary: evSummary, mount: mount, mountNfl: mountNfl, split: split, fairAmerican: fairAmerican, propRows: propRows, propsSection: propsSection, overOf: overOf, boardTable: boardTable };
   if (!hook()) document.addEventListener('DOMContentLoaded', hook);
 }());

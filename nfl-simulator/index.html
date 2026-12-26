@@ -385,23 +385,23 @@
      header that matched nothing else on the site. -->
 <link rel="stylesheet" href="/static/css/tmr-ds.d4d41a955166.css">
 <link rel="stylesheet" href="/static/css/tmr-ds-header.bc2311f6625e.css">
-<link rel="stylesheet" href="/static/css/tmr-sim-archive.css?v=d19a17046b57">
-<script defer src="/static/js/tmr-sim-archive.js?v=3cec7ab0b1fc"></script>
+<link rel="stylesheet" href="/static/css/tmr-sim-archive.css?v=e1abf9979b5e">
+<script defer src="/static/js/tmr-sim-archive.js?v=62ff0bd2d875"></script>
 <link rel="stylesheet" href="/static/css/tmr-light-surface.css?v=3bb2788875de">
 <!-- The one approved navbar: the shared header component (tmr-ds-nav.js)
      plus the homepage's own navbar rules, so every page renders the same bar. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
-<link rel="stylesheet" href="/static/css/tmr-nfl-game.css?v=81fb64936b44">
+<link rel="stylesheet" href="/static/css/tmr-nfl-game.css?v=063924d0f226">
 
 <!-- TMR_SIM_SHARE -->
 <link rel="stylesheet" href="/static/css/tmr-sim-share.css?v=ecfba9b06d6f">
 <script defer src="/static/js/tmr-sim-share.js?v=6a1ffd5a2bc8"></script>
-<!--SIM_UX--><link rel="stylesheet" href="/static/css/tmr-sim-ux.css?v=f70e7f2b899b"><script defer src="/static/js/tmr-sim-ux.js?v=701abf8a8268"></script><!--/SIM_UX-->
-<!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=fd5d8c2dbb14"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nfl');function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-broadcast.js?v=a95614328dd4"></script><!--/SIM_BC-->
 
-<!--SIM_A11Y--><style>.simux-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}html.simbc :is(a,button,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid #2fe0ff;outline-offset:2px}html.simbc main :is(p,li) a:not([class]){text-decoration:underline;text-underline-offset:2px}html.simbc .simcrumb,html.simbc main>nav[aria-label="Breadcrumb"]{opacity:.9}</style><script defer src="/static/js/tmr-sim-a11y.js?v=0e86cff426c8"></script><!--/SIM_A11Y-->
 <link rel="stylesheet" href="/static/css/tmr-research.css?v=265339cf2854">
+<!--SIM_UX--><link rel="stylesheet" href="/static/css/tmr-sim-ux.css?v=f70e7f2b899b"><script defer src="/static/js/tmr-sim-ux.js?v=a6b5734a24be"></script><!--/SIM_UX-->
+<!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=477d9f67e8b1"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nfl');var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,500;1,700;1,800;1,900&family=Montserrat:ital,wght@1,800&display=swap';document.head.appendChild(l);function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-lineups.js?v=403374a3cc2e"></script><script defer src="/static/js/tmr-sim-broadcast.js?v=b3956ac15d3b"></script><!--/SIM_BC-->
+<!--SIM_A11Y--><style>.simux-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}html.simbc :is(a,button,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid #2fe0ff;outline-offset:2px}html.simbc main :is(p,li) a:not([class]){text-decoration:underline;text-underline-offset:2px}html.simbc .simcrumb,html.simbc main>nav[aria-label="Breadcrumb"]{opacity:.9}</style><script defer src="/static/js/tmr-sim-a11y.js?v=0e86cff426c8"></script><!--/SIM_A11Y-->
 </head>
 <body class="tmr-ds-shell tmr-ds--dark"><a class="simux-skip" href="#simux-main">Skip to main content</a>
 <!-- NFL_SIM_CLS_20261030: tmr-ds-nav.js inserts the shared header as body.firstChild from a
@@ -511,6 +511,7 @@
   <p class="sr-only" id="simStatus" role="status" aria-live="polite"></p>
   <div id="result"></div>
   <p id="boardAimNote"></p>
+  <div id="slateBoard" data-sport="nfl"></div>
   <div id="games" class="games"></div>
 
   <!-- NFL_SIM_CLS_20261030: below the grid; it expands when the roster API answers. -->
@@ -1411,6 +1412,8 @@ async function aimAtLiveBoard(){
   const feat=featReg&&window.TMRFeatured&&typeof window.TMRFeatured.resolveLive==='function'
     ? (window.TMRFeatured.resolveLive(featReg,'nfl',Date.now())||window.TMRFeatured.resolve(featReg,'nfl',Date.now()))
     : (featReg&&featReg.sports&&featReg.sports.nfl&&(featReg.sports.nfl.features||[]).filter(f=>f&&(f.status||'active')==='active'&&f.kickoff_utc&&Date.parse(f.kickoff_utc)>=Date.now()-3.5*60*60*1000).sort((a,b)=>Date.parse(a.kickoff_utc)-Date.parse(b.kickoff_utc))[0]);
+  /* The visitor may have picked their own game or switched to Custom Matchup while the board loaded. */
+  if(STATE.mode!=='weekly'||STATE.selRef||STATE.lastRun)return;
   const hit=simPickBoardTarget(STATE.games,boardGames,feat);
   if(!hit)return;
   const g=hit.sim;
@@ -1463,8 +1466,7 @@ function guardSame(changed){
 function swapCustom(){
   const a=STATE.t1;STATE.t1=STATE.t2;STATE.t2=a;
   $('#t1').value=STATE.t1;$('#t2').value=STATE.t2;
-  // swap which side is host too, so "swap home/away" is intuitive
-  if(STATE.venue==='team1')STATE.venue='team2';else if(STATE.venue==='team2')STATE.venue='team1';
+  // the venue stays with its slot, so the other team now hosts
   relabelVenue();updateChips();rerunIfShown();
 }
 
@@ -1609,8 +1611,6 @@ function simAfterRender(out,d){
   // A shared link runs before the gate is installed; the conversion block still belongs under the headline.
   try{if(!$('#simConvertPanel',out))simRenderConversion(out,d)}catch(e){}
   /* SIM_BETTOR_NFL_20261121: book vs sim, no-vig, fair prices and any-line pricing (static/js/tmr-sim-bettor.js). */
-  /* NFL_WX_PANEL_20261206: typed weather moves the run off the book, so the note says so. */
-  try{const bb=d.betting&&d.betting.basis,gw=d.environment&&d.environment.game_weather;if(bb&&bb.kind==='market'&&gw&&gw.source==='user'&&gw.applied)bb.note="This run starts from the sportsbook's no-vig moneyline, then moves for the weather you entered, so it can differ from the book."}catch(e){}
   try{if(window.TMRSimBettor&&window.TMRSimBettor.mountNfl)window.TMRSimBettor.mountNfl(out,d)}catch(e){}
   const u=shareUrl();
   if(u&&!onSnap()){try{history.replaceState(history.state,'',u)}catch(e){}simCacheWrite(d)}
@@ -1667,6 +1667,7 @@ function nextGameOf(gs){
 }
 function renderFeatured(o){
   const box=$('#featured');if(!box)return;
+  STATE.feat=o||null;
   if(!o){box.hidden=true;return}
   let a,h,aN,hN,when='',btn='Run Simulation';
   if(o.kind==='game'){const g=o.g;a=g.away_abbr;h=g.home_abbr;aN=g.away;hN=g.home;when=kickoffPT(g.kickoff_utc)}
@@ -1966,17 +1967,35 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
     if(!bx||bx.unavailable||!bx.projections){body.appendChild(Object.assign(el('div','unavail'),{textContent:'Player projections unavailable for this matchup.'}));return}
     const pctTxt=(v)=>v==null?'':(v<=0?'':(v*100).toFixed(0)+'%');
     const one=onePrediction(d.projection,aAbbr,hAbbr);
-    const sheet=el('div','boxsheet boxwide');
-    // A column appears when anybody in the game has that stat, so both teams' tables line up.
-    const all=[].concat(bx.projections.away||[],bx.projections.home||[]);
-    const cols=[['pass_yards','Pass yds'],['rush_yards','Rush yds'],['rec_yards','Rec yds']].filter(c=>all.some(r=>r[c[0]]&&(r[c[0]].mean>0||r[c[0]].p90>0)));
-    const mile=[['p300_pass','300+ pass'],['p2_pass_td','2+ pass TD'],['p100_rush','100+ rush'],['p100_rec','100+ rec'],['anytime_td','Any TD']]
-      .filter(m=>all.some(r=>r.milestones&&r.milestones[m[0]]>0));
-    const showRec=all.some(r=>r.rec>0);
+    const sheet=el('div','boxsheet nflsheet');
+    // SIM_S1_FULL_LINE_20261226: passing, rushing and receiving the way a box score prints them,
+    // attempts, touchdowns and turnovers from the same games as the yards.
+    const n1=v=>v>=0.05?(Math.round(v*10)/10).toFixed(1):'0';
+    const whole=v=>String(Math.round(v||0));
+    const line=(r,k)=>r.line&&Number.isFinite(+r.line[k])?+r.line[k]:null;
+    const avg=(k)=>r=>{const v=line(r,k);return v==null?'':n1(v)};
+    const cnt=(k)=>r=>{const v=line(r,k);return v==null?'':whole(v)};
+    const yds=(k)=>r=>r[k]?whole(r[k].mean):'';
+    const mile=(k)=>r=>pctTxt(r.milestones&&r.milestones[k])||'0%';
+    const has=(r,k)=>!!(r[k]&&(r[k].mean>=0.5||r[k].p90>0));
+    const GROUPS=[
+      {title:'Passing',on:r=>has(r,'pass_yards'),by:r=>r.pass_yards.mean,cols:[
+        ['C/ATT',r=>line(r,'pass_att')==null?'':whole(line(r,'pass_comp'))+'-'+whole(line(r,'pass_att')),(t)=>t&&t.pass_att!=null?whole(t.pass_comp)+'-'+whole(t.pass_att):''],
+        ['YDS',yds('pass_yards'),(t,side)=>teamYards(d,side,'pass_yards')],
+        ['TD',avg('pass_td'),t=>t?n1(t.pass_td):''],['INT',avg('pass_int'),t=>t?n1(t.pass_int):''],['SACK',avg('sacks'),t=>t?n1(t.sacks):''],
+        ['300+',mile('p300_pass'),()=>''],['2+ TD',mile('p2_pass_td'),()=>'']]},
+      {title:'Rushing',on:r=>has(r,'rush_yards')&&(line(r,'carries')==null||line(r,'carries')>=0.5),by:r=>r.rush_yards.mean,cols:[
+        ['CAR',cnt('carries'),t=>t?whole(t.rush_att):''],['YDS',yds('rush_yards'),(t,side)=>teamYards(d,side,'rush_yards')],
+        ['TD',avg('rush_td'),t=>t?n1(t.rush_td):''],['100+',mile('p100_rush'),()=>'']]},
+      {title:'Receiving',on:r=>has(r,'rec_yards'),by:r=>r.rec_yards.mean,cols:[
+        ['TGT',cnt('targets'),()=>''],['REC',r=>whole(r.rec),t=>t?whole(t.pass_comp):''],['YDS',yds('rec_yards'),()=>''],
+        ['TD',avg('rec_td'),()=>''],['100+',mile('p100_rec'),()=>''],['Any TD',mile('anytime_td'),()=>'']]}
+    ];
+    const TA=bx.team_averages||{};
     for(const [side,abbr,name] of [['away',aAbbr,g.away],['home',hAbbr,g.home]]){
       const rows=bx.projections[side];
       if(!rows||!rows.length)continue;
-      const sec=el('section','nflbx boxteam ml'+mile.length);
+      const sec=el('section','nflbx boxteam');
       sec.setAttribute('data-side',side);
       sec.setAttribute('aria-label',name+' projected box score');
       const hd=el('div','teamhead');
@@ -1984,31 +2003,31 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
       hd.appendChild(Object.assign(el('div','nm'),{textContent:name}));
       if(one[side]!=null)hd.appendChild(Object.assign(el('div','bxscore'+(one.winner===side?' lead':'')),{textContent:one[side]}));
       sec.appendChild(hd);
-      const head=['Player','Pos'].concat(cols.map(c=>c[1]),showRec?['Rec']:[],mile.map(m=>m[1]));
-      const body2=rows.map(r=>{
-        const line=[r.name,r.pos];
-        cols.forEach(c=>{
-          const v=r[c[0]]||{};
-          // A quarterback has no receiving line and a receiver has no passing
-          // one. Printing 0 for those reads as a projection of
-          // zero rather than as "this player does not do this".
-          const none=!(v.p90>0)&&!(v.mean>0);
-          line.push(none?'':String(Math.round(v.mean)));
-        });
-        if(showRec)line.push(r.rec>0?String(Math.round(r.rec)):'');
-        mile.forEach(m=>line.push(pctTxt(r.milestones&&r.milestones[m[0]])));
-        return line;
+      const t=TA[side]||null,opp=TA[side==='away'?'home':'away']||null;
+      if(t){
+        const dl=el('dl','nflteam');
+        [['First downs',whole(t.first_downs)],['Turnovers',n1(t.turnovers)],['Sacks made',opp?n1(opp.sacks):''],['Penalties',whole(t.penalties)]]
+          .forEach(([k,v])=>{if(v==='')return;const c=el('div');c.append(Object.assign(el('dt'),{textContent:k}),Object.assign(el('dd'),{textContent:v}));dl.appendChild(c)});
+        sec.appendChild(dl);
+      }
+      GROUPS.forEach(G=>{
+        const list=rows.filter(G.on).sort((x,y)=>G.by(y)-G.by(x));
+        if(!list.length)return;
+        const cols=G.cols.filter(c=>rows.some(r=>r.line)||!/^(C\/ATT|TD|INT|SACK|CAR|TGT)$/.test(c[0]));
+        const posOf={};list.forEach(r=>{posOf[r.name]=r.pos});
+        const table=sortableTable([G.title].concat(cols.map(c=>c[0])),list.map(r=>[r.name].concat(cols.map(c=>c[1](r)))),1,
+          G.title==='Receiving'?null:['Team'].concat(cols.map(c=>c[2](t,side))),n=>avatar(n,espnIdFor(d,n),30),n=>posOf[n]);
+        table.classList.add('nfl-'+G.title.toLowerCase());
+        sec.appendChild(table);
+        const odds=(k,what)=>{const l=list.filter(r=>r.milestones&&r.milestones[k]>=0.005).sort((x,y)=>y.milestones[k]-x.milestones[k]).slice(0,3);
+          return l.length?what+': '+l.map(r=>r.name+' '+pctTxt(r.milestones[k])).join(', ')+'.':''};
+        const more=G.title==='Passing'?[odds('p300_pass','300+ yards'),odds('p2_pass_td','2+ touchdown passes')]:G.title==='Receiving'?[odds('p100_rec','100+ yards')]:[];
+        if(more.join(''))sec.appendChild(Object.assign(el('p','nflchance'),{textContent:more.filter(Boolean).join(' ')}));
       });
-      // The team's yards, the same two numbers the scoreboard shows.
-      const total=cols.length?['Team',''].concat(cols.map(c=>c[0]==='rec_yards'?'':teamYards(d,side,c[0])),showRec?['']:[],mile.map(()=>'')):null;
-      // Sortable. Eight players and fourteen columns is a table people want to
-      // reorder -- who catches the most, who is likeliest to score -- and
-      // re-sorting is cheaper than making them read it twice.
-      sec.appendChild(sortableTable(head,body2,2,total,n=>avatar(n,espnIdFor(d,n),30)));
       sheet.appendChild(sec);
     }
     body.appendChild(sheet);
-    body.appendChild(Object.assign(el('p','boxnote'),{textContent:'Percentages are the chance of reaching that mark. A player who is ruled out is left out.'}));
+    body.appendChild(Object.assign(el('p','boxnote'),{textContent:'Averages across the simulated games. SACK is times sacked. Percentages are the chance of reaching that mark: 300+ and 100+ are yards, Any TD is a rushing or receiving touchdown. A player who is ruled out is left out.'}));
     return;
   }
 }
@@ -2020,7 +2039,7 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
  * are read by their leading number, and an em-dash sorts last in either
  * direction rather than jumping to the top as a zero would.
  */
-function sortableTable(headers,rows,firstNumeric,total,photo){
+function sortableTable(headers,rows,firstNumeric,total,photo,tag){
   const w=el('div','tablewrap');
   const numOf=(v)=>{
     if(v==null)return null;
@@ -2052,7 +2071,9 @@ function sortableTable(headers,rows,firstNumeric,total,photo){
     w.innerHTML=`<table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
     if(photo)w.querySelectorAll('tbody tr:not(.groupsplit) td:first-child').forEach(td=>{
       const s=el('span','bxp');
-      s.append(photo(td.textContent),Object.assign(el('span','bxn'),{textContent:td.textContent}));
+      const who=td.textContent;
+      s.append(photo(who),Object.assign(el('span','bxn'),{textContent:who}));
+      if(tag&&tag(who))s.append(Object.assign(el('span','bxpos'),{textContent:tag(who)}));
       td.replaceChildren(s);
     });
     w.querySelectorAll('th').forEach(h=>{
@@ -2372,15 +2393,6 @@ function installSimGate(){
     const r=_renderResult(out,d);
     try{
       if(d&&!d.unavailable){
-        /* SIM_MARKET_DISCLOSURE_20261215: disclose market-anchored NFL runs right above the scoreboard. */
-        const ma=d.projection&&d.projection.market_anchor;
-        if(ma&&out&&!out.querySelector('.nfl-market-basis-bar')){
-          const bar=document.createElement('div');
-          bar.className='nfl-market-basis-bar';
-          bar.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(15,34,64,0.85);border:1px solid rgba(90,169,255,0.32);font-size:13px;line-height:1.45;color:#dbe9fa;';
-          bar.innerHTML='<strong style="color:#54e6ff;font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;">Market-based simulation</strong><span>Starting win probability and total are anchored to the sportsbook’s no-vig line. Use injury, weather and venue what-ifs below to explore scenario shifts.</span>';
-          out.insertBefore(bar,out.firstChild);
-        }
         simDone++;
         window.TMRSimGate.markCompleted({simulation_type:'nfl_game',simulations:d.meta&&d.meta.simulations});
         simAutoSave(d);
@@ -2618,8 +2630,6 @@ function weatherPanel(d,ctx){
     const fetched=Date.parse(w.forecast.fetched_at);
     why+=' '+(Number.isFinite(fetched)?'Forecast retrieved '+new Date(fetched).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})+'.':'Forecast retrieval time unavailable.');
   }
-  const ma=d.projection&&d.projection.market_anchor,anch=w.applied&&!w.indoor&&w.source==='forecast'&&ma&&ma.market_total!=null;
-  if(anch)why+=' The sportsbook total already includes the forecast, so it is not subtracted twice.';
   p.innerHTML=`<div class="top"><div><h3 id="nflWxH">${esc(title)}</h3><div class="sub">${esc(w.stadium||'')}</div></div></div>${facts.length?`<div class="facts">${facts.join('')}</div>`:''}<p class="why">${esc(why)}</p>`;
   if(w.roof==='fixed')return p;                       // a fixed dome has nothing to change
   const s=STATE.wx||{},retract=w.roof==='retractable',f=w.forecast||{};
@@ -2968,9 +2978,9 @@ function nflUpgradeRender(out,d,ctx){
    auto-resume never fires against empty selectors. */
 boot().then(installSimGate,installSimGate);
 </script>
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=94833f5ee14d"></script><script src="/static/js/tmr-zoo-bridge.js?v=f812216112a2"></script><script src="/static/js/tmr-ds-nav.f8966d846f82.js"></script>
-  <script defer src="/static/js/sim-board-match.js?v=ff17b76659d9"></script>
-  <script defer src="/static/js/tmr-nfl-game.js?v=20529215367b"></script><script defer src="/static/js/tmr-sim-bettor.js?v=6bb622244e7d"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=94833f5ee14d"></script><script src="/static/js/tmr-zoo-bridge.js?v=8d287a5246a0"></script><script src="/static/js/tmr-ds-nav.f8966d846f82.js"></script>
+  <script defer src="/static/js/sim-board-match.js?v=811f7dbd0170"></script>
+  <script defer src="/static/js/tmr-nfl-game.js?v=20529215367b"></script><script defer src="/static/js/tmr-sim-bettor.js?v=2f8af7b25ccb"></script>
 
   <script defer src="/static/js/pick-progress-nudge.js?v=2b97a09bbd5f"></script>
   <script defer src="/static/js/first-pick-onboarding.js?v=73dc762988a9"></script>

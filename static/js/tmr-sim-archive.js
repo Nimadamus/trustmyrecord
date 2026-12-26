@@ -1066,6 +1066,10 @@
     fouledOut: 'FO', efgPct: 'eFG%', teamRebounds: 'Team REB',
     pointsOffTurnovers: 'Pts off TO', secondChancePoints: '2nd chance',
 
+    /* football */
+    pass_att: 'ATT', pass_comp: 'CMP', pass_yards: 'YDS', pass_td: 'TD', pass_int: 'INT', sacks: 'SCK',
+    carries: 'CAR', rush_yards: 'YDS', rush_td: 'TD', targets: 'TGT', rec: 'REC', rec_yards: 'YDS', rec_td: 'TD',
+
     /* hockey -- skaters */
     g: 'G', a: 'A', p: 'PTS', shots: 'SOG', attempts: 'ATT',
     hits: 'HT', blocks: 'BS', pim: 'PIM', giveaways: 'GV', takeaways: 'TK',
@@ -1176,7 +1180,8 @@
     'evenSaves', 'powerPlaySaves', 'shortHandedSaves', 'emptyNetGoalsAgainst', 'decision',
     // football
     'comp', 'att', 'yards', 'ypa', 'td', 'tds', 'int', 'ints', 'rating',
-    'pass_yards', 'rush_yards', 'rec_yards', 'carries', 'ypc', 'rec', 'targets', 'ypr', 'long', 'fumbles', 'sacks',
+    'pass_comp', 'pass_att', 'pass_yards', 'pass_td', 'pass_int', 'carries', 'rush_yards', 'ypc', 'rush_td',
+    'targets', 'rec', 'rec_yards', 'ypr', 'rec_td', 'long', 'fumbles', 'sacks',
   ];
   var COLUMN_RANK = {};
   COLUMN_ORDER.forEach(function (k, i) { COLUMN_RANK[k] = i; });
@@ -1186,7 +1191,7 @@
   SKATER_RANK.pts = COLUMN_RANK.a + 0.5;
 
   /* Made and attempted read as one column, 7-15, the way a basketball box score prints them. */
-  var PAIRS = [['fgm', 'fga', 'FG'], ['tpm', 'tpa', '3PT'], ['ftm', 'fta', 'FT']];
+  var PAIRS = [['fgm', 'fga', 'FG'], ['tpm', 'tpa', '3PT'], ['ftm', 'fta', 'FT'], ['pass_comp', 'pass_att', 'C/ATT']];
 
   /**
    * A pitching line shares its column NAMES with a batting line (r, h, hr, bb,
@@ -1310,6 +1315,123 @@
     return String(k).replace(/_/g, ' ').replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
   }
 
+  /*
+   * SIM_S1_RUN_PAGE_20261226: a football box is read as passing, rushing and receiving. A run
+   * saved before the full line was stored has yards and catches only; its empty columns drop out.
+   */
+  var FOOTBALL = [
+    ['Passing', ['pass_comp', 'pass_att', 'pass_yards', 'pass_td', 'pass_int', 'sacks']],
+    ['Rushing', ['carries', 'rush_yards', 'rush_td']],
+    ['Receiving', ['targets', 'rec', 'rec_yards', 'rec_td']]
+  ];
+  function footballSplit(out, rows, team, projected) {
+    if (!rows.some(function (r) { return r && ('pass_yards' in r || 'rush_yards' in r || 'rec_yards' in r); })) return false;
+    FOOTBALL.forEach(function (part) {
+      var lead = part[1].filter(function (k) { return /_yards$/.test(k); })[0];
+      var list = rows.filter(function (r) {
+        return r && part[1].some(function (k) { return k !== 'sacks' && Number(r[k]) > 0; });
+      }).map(function (r) {
+        var o = { name: r.name, pos: r.pos || r.position };
+        part[1].forEach(function (k) { if (r[k] !== undefined) o[k] = r[k]; });
+        return o;
+      }).sort(function (a, b) { return (Number(b[lead]) || 0) - (Number(a[lead]) || 0); });
+      var t = playerTable(list, team + ' ' + part[0], projected);
+      if (t) out.push(t);
+    });
+    return true;
+  }
+
+  /** The model's own numbers for a saved run: chance to win, average margin (home minus away) and average total. */
+  function modelLine(run) {
+    var d = run.details || {}, p = d.projection || {}, ts = d.team_stats || {};
+    var w = p.win_probability || ts.win_probability, x = ts.expected_runs, s = p.projected_score;
+    var n = function (v) { return v === null || v === undefined || v === '' ? null : num(v); };
+    var margin = n(p.margin), total = n(p.projected_total);
+    if (margin === null && p.spread) margin = n(p.spread.home);
+    [x, s].forEach(function (pair) {
+      if (!pair || n(pair.home) === null || n(pair.away) === null) return;
+      if (margin === null) margin = n(pair.home) - n(pair.away);
+      if (total === null && !p.total) total = n(pair.home) + n(pair.away);
+    });
+    if (total === null && p.total) total = n(p.total.mean);
+    var win = w && n(w.away) !== null && n(w.home) !== null ? { away: n(w.away), home: n(w.home) } : null;
+    return { win: win, margin: margin, total: total };
+  }
+
+  function appendModel(body, run, model) {
+    if (model.win) {
+      var draw = 1 - model.win.away - model.win.home;
+      var parts = [{ pct: model.win.away * 100, label: run.away.abbr, className: 'sa-winbar-a' }];
+      if (draw > 0.0005) parts.push({ pct: draw * 100, label: 'Tie', className: 'sa-winbar-t' });
+      parts.push({ pct: model.win.home * 100, label: run.home.abbr, className: 'sa-winbar-b' });
+      var box = el('div', 'sa-model');
+      box.appendChild(el('div', 'sa-stat-label', 'Chance to win'));
+      box.appendChild(winBar(parts));
+      body.appendChild(box);
+    }
+    var unit = { mlb: 'runs', nhl: 'goals' }[run.sport] || 'points';
+    var grid = el('div', 'sa-statgrid');
+    if (model.margin !== null) {
+      var m = Math.round(Math.abs(model.margin) * 10) / 10;
+      grid.appendChild(statCell('Model spread', m ? (model.margin > 0 ? run.home.abbr : run.away.abbr) + ' -' + m.toFixed(1) : 'Even', 'Average margin'));
+    }
+    if (model.total !== null) grid.appendChild(statCell('Model total', model.total.toFixed(1), 'Average ' + unit));
+    if (grid.children.length) body.appendChild(grid);
+  }
+
+  /** Share, discuss, lock: the same three next steps as a live result. */
+  function runActions(run, model, id) {
+    var row = el('div', 'sa-acts');
+    var g = window;
+    var sides = { away: run.away, home: run.home };
+    var winner = run.is_tie ? null : run.winner_abbr === run.home.abbr ? 'home' : 'away';
+    function act(tag, cls, label, fn) {
+      var b = el(tag, 'sa-cta sa-act ' + cls, label);
+      if (tag === 'button') b.type = 'button';
+      b.addEventListener('click', fn);
+      row.appendChild(b);
+      return b;
+    }
+    function team(k) { return sides[k].name || sides[k].abbr; }
+    if (g.TMRSimShare) act('button', '', 'Share Result Card', function () {
+      var pc = function (v) { return Math.round(v * 1000) / 10; };
+      var side = function (k) {
+        return { name: team(k), abbr: sides[k].abbr, logo: sides[k].logo, score: sides[k].score, winProb: model.win ? pc(model.win[k]) : null };
+      };
+      g.TMRSimShare.open({
+        kind: 'game', sport: run.sport, title: team('away') + ' at ' + team('home'),
+        away: side('away'), home: side('home'),
+        projected: { away: run.away.score, home: run.home.score },
+        projTotal: model.total, margin: model.margin,
+        one: {
+          winner: winner, away: String(run.away.score), home: String(run.home.score),
+          win: model.win ? { away: pc(model.win.away).toFixed(1), home: pc(model.win.home).toFixed(1) } : null,
+          margin: model.margin === null ? null : Math.abs(model.margin).toFixed(1),
+          total: model.total === null ? null : model.total.toFixed(1)
+        },
+        archiveUrl: g.location.origin + g.location.pathname + '?id=' + encodeURIComponent(id),
+        page: g.location.pathname + '?id=' + encodeURIComponent(id)
+      });
+    });
+    var draft = g.TMRZooBridge && model.win && g.TMRZooBridge.fromResult({
+      sport: run.sport, away: { name: team('away') }, home: { name: team('home') },
+      away_wp: model.win.away, home_wp: model.win.home, winner: winner
+    });
+    if (draft) {
+      var keep = function () { g.TMRZooBridge.save(draft); };
+      var a = act('a', 'is-ghost', 'Discuss in Root Zoo', keep);
+      a.href = '/root-zoo/?compose=sim';
+      a.addEventListener('auxclick', keep);
+      a.addEventListener('contextmenu', keep);
+    }
+    if (g.TMRSimBoard && g.TMRSimBoard.lock && winner && run.scope !== 'historical') {
+      act('button', 'is-lock', 'Lock as Verified Pick', function () {
+        g.TMRSimBoard.lock({ sport: run.sport, pick: team(winner), away: team('away'), home: team('home'), source: run.sport + '-sim-run' });
+      });
+    }
+    return row.children.length ? row : null;
+  }
+
   function playerSections(details, run) {
     var out = [];
     var box = details.box_score || {};
@@ -1323,6 +1445,7 @@
         var value = data[listKey];
         if (!Array.isArray(value) || !value.length) return;
         if (typeof value[0] !== 'object') return;
+        if (footballSplit(out, value, side.name || side.abbr, run.projected)) return;
         pushSplit(out, value, (side.name || side.abbr) + ' ' + listTitle(listKey), run.projected);
       });
     });
@@ -1395,7 +1518,7 @@
     mlb: ['runs', 'hits', 'errors', 'at_bats', 'doubles', 'triples', 'home_runs', 'rbi', 'walks', 'strikeouts', 'stolen_bases', 'left_on_base'],
     nba: ['points', 'fgm', 'fga', 'fg3m', 'fg3a', 'ftm', 'fta', 'reb', 'rebounds', 'ast', 'assists', 'stl', 'steals', 'blk', 'blocks', 'tov', 'turnovers', 'pf'],
     nhl: ['goals', 'shots', 'shots_on_goal', 'power_play_goals', 'power_plays', 'hits', 'pim', 'penalty_minutes', 'faceoff_pct', 'saves', 'save_pct'],
-    nfl: ['first_downs', 'total_yards', 'pass_yards', 'passing_yards', 'rush_yards', 'rushing_yards', 'touchdowns', 'field_goals', 'sacks', 'interceptions', 'fumbles_lost', 'penalties', 'third_down_pct', 'time_of_possession', 'plays']
+    nfl: ['first_downs', 'total_yards', 'pass_yards', 'passing_yards', 'rush_yards', 'rushing_yards', 'touchdowns', 'field_goals', 'turnovers', 'sacks', 'interceptions', 'fumbles_lost', 'penalties', 'third_down_pct', 'time_of_possession', 'plays']
   };
 
   function teamStatsTable(details, run) {
@@ -1518,7 +1641,11 @@
           statCell((meta.starter_label || 'Starter') + ', ' + run.home.abbr, run.home.starter || 'n/a'));
         board.body.appendChild(starters);
       }
+      var model = modelLine(run);
+      appendModel(board.body, run, model);
       container.appendChild(board.root);
+      var acts = runActions(run, model, id);
+      if (acts) container.appendChild(acts);
 
       /* team stats */
       var tsTable = teamStatsTable(details, run);

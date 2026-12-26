@@ -72,7 +72,7 @@
     this.running = false;
   }
 
-  SimApp.prototype.api = function (path) {
+  SimApp.prototype.api = function (path, retried) {
     // SIM_ATTRIBUTION_20261001: a signed-in visitor's simulations carry their
     // token so the run archive credits them (attribution only). Other reads
     // stay simple requests with no preflight.
@@ -81,7 +81,18 @@
       var tok = /^\/simulate/.test(path) && window.api && window.api.token;
       if (tok) headers.Authorization = 'Bearer ' + tok;
     } catch (e) { /* anonymous */ }
-    return fetch(this.base + path, { headers: headers })
+    // SIM_TIMEOUT_20261226: a request that stalls used to leave the page on
+    // "Simulating the game" for as long as the browser allowed. Give up after
+    // 20 seconds with a retry, and when the server says every slot is taken,
+    // wait a moment and ask once more before showing anything.
+    var self = this;
+    var isRun = /^\/simulate/.test(path);
+    var ctl = global.AbortController ? new global.AbortController() : null;
+    var timedOut = false;
+    var timer = ctl ? global.setTimeout(function () { timedOut = true; ctl.abort(); }, 20000) : null;
+    var opts = { headers: headers };
+    if (ctl) opts.signal = ctl.signal;
+    return fetch(this.base + path, opts)
       .then(function (r) {
         return r.json().then(function (body) {
           if (!r.ok) {
@@ -93,9 +104,21 @@
           return body;
         });
       })
-      .catch(function (e) {
+      .then(function (body) {
+        global.clearTimeout(timer);
+        return body;
+      }, function (e) {
+        global.clearTimeout(timer);
+        if (isRun && !retried && e && e.code === 'sim_busy') {
+          return new Promise(function (go) { global.setTimeout(go, 1500); })
+            .then(function () { return self.api(path, true); });
+        }
+        // An aborted fetch carries a numeric legacy code, so this comes first.
+        var err = new Error(timedOut
+          ? 'That took too long, so we stopped waiting. Please try again.'
+          : 'Network error. Please try again.');
+        if (timedOut) { err.code = 'timeout'; throw err; }
         if (e && e.code) throw e;
-        var err = new Error('Network error. Please try again.');
         err.code = 'network';
         throw err;
       });
@@ -1022,7 +1045,7 @@
         });
       }
     }).catch(function (e) {
-      self.setState('error', e.message || 'The simulation could not be run.');
+      self.setState('error', e.message || 'The simulation could not be run.', function () { self.run(opts); });
     }).then(function () {
       self.running = false;
       self.nodes.run.disabled = false;
@@ -1073,30 +1096,6 @@
       ));
       wrap.appendChild(el('p', cmp.meaningful ? 'note' : 'note warn', cmp.note));
       box.appendChild(wrap);
-    }
-
-    /* SIM_MARKET_DISCLOSURE_20261215: disclose market-based win probability directly above
-       the scoreboard so visitors never confuse market-anchored odds with an independent edge. */
-    var isMarketAnchored = !!(
-      (d && d.meta && (d.meta.market_anchor || d.meta.anchor_basis === 'market')) ||
-      (d && d.betting && d.betting.moneyline && d.betting.moneyline.basis === 'market')
-    );
-    if (isMarketAnchored) {
-      var mBar = el('div', 'sim-basis-pill');
-      mBar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(15,34,64,0.85);border:1px solid rgba(90,169,255,0.32);font-size:13px;line-height:1.45;color:#dbe9fa;';
-      var tag = el('strong', '', 'Market-based simulation');
-      tag.style.cssText = 'color:#54e6ff;font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;';
-      var rawTs = (d && d.meta && (d.meta.odds_updated_at || d.meta.market_as_of || d.meta.generated_at)) || '';
-      var tsNote = '';
-      if (rawTs && Number.isFinite(Date.parse(rawTs))) {
-        try {
-          tsNote = ' (odds as of ' + new Date(rawTs).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) + ')';
-        } catch (_) {}
-      }
-      var note = el('span', '', 'Starting win probability matches the sportsbook’s no-vig odds' + tsNote + '. Explore score ranges, alternate lines, and lineup what-ifs below — small differences between reruns reflect Monte Carlo sampling.');
-      mBar.appendChild(tag);
-      mBar.appendChild(note);
-      box.appendChild(mBar);
     }
 
     this.cfg.render(this, d, box);

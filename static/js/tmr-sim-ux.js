@@ -201,7 +201,7 @@
   var SPORTS = [['mlb', 'MLB', 'var(--simds-mlb)'], ['nfl', 'NFL', 'var(--simds-nfl)'], ['nba', 'NBA', 'var(--simds-nba)'], ['nhl', 'NHL', 'var(--simds-nhl)']];
   function simHref(sport, mode) {
     if (mode === 'season') return '/' + sport + '-season-simulator/';
-    if (mode === 'playoff') return sport === 'mlb' ? '/mlb-playoff-odds/' : '/' + sport + '-playoff-simulator/';
+    if (mode === 'playoff') return '/' + sport + '-playoff-simulator/';
     return '/' + sport + '-simulator/';
   }
   function switcher() {

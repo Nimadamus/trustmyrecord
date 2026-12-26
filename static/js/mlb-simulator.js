@@ -11121,6 +11121,8 @@
         loadLiveContext: loadLiveContext,
         selectedLiveContext: selectedLiveContext,
         pitcherOptionsFor: pitcherOptionsFor,
+        // Same preparation a run does, for the slate board (mlb-slate-board.js).
+        loadForBoard: function (away, home) { return Promise.all([fetchLeagueSeasonStrength(), fetchBullpenWorkload(away), fetchBullpenWorkload(home)]); },
         runSimulation: runSimulation,
         simulate: simulate,
         simWeatherConditions: SIM_WEATHER_CONDITIONS,
