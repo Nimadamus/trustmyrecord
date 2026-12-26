@@ -14,7 +14,7 @@ const sec = hub.slice(hub.indexOf('<h2 id="accuracy">'), hub.indexOf('<h2>Limita
 assert.ok(sec.length > 500, 'accuracy section found');
 assert.ok(!/across four seasons/.test(hub), '3,701 games are three seasons, not four');
 assert.ok(!/calibrated<\/b>, not simply counted/.test(hub), 'the game simulator reports a share of simulated wins');
-for (const want of ['nba-forecast-v1', 'tmr-nba-sim-1.1.0', 'backtest', '1,231', '2025-26', 'id="nbaLiveRecord"']) assert.ok(sec.includes(want), 'accuracy section names ' + want);
+for (const want of ['nba-forecast-v1', 'nba-forecast-v2', '2,939', 'tmr-nba-sim-1.1.0', 'backtest', '1,231', '2025-26', 'id="nbaLiveRecord"']) assert.ok(sec.includes(want), 'accuracy section names ' + want);
 const ld = [...hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 const faq = ld.flatMap((x) => (x['@type'] === 'FAQPage' ? x.mainEntity : [])).find((q) => /How accurate/.test(q.name));
 const det = (hub.match(/<details><summary>How accurate is the NBA simulator\?<\/summary><p>([\s\S]*?)<\/p><\/details>/) || [])[1];
