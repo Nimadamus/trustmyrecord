@@ -29,7 +29,11 @@ for (const bad of ['3,939 NHL games across four seasons', 'across four seasons',
 const L = data.live;
 assert.ok(html.includes(Number(L.games).toLocaleString('en-US') + ' games'), 'live game count from the data file');
 assert.ok(html.includes(Number(L.model_brier).toFixed(4)) && html.includes(Number(L.market_brier).toFixed(4)), 'model and market Brier from the data file');
-assert.ok(html.includes(Number(data.backtest.all.games).toLocaleString('en-US') + ' games'), 'backtest count from the data file');
+const shown = data.current_forecast || data.backtest.all;
+assert.ok(html.includes(Number(shown.games).toLocaleString('en-US') + ' games'), 'backtest count from the data file');
+if (data.current_forecast && !data.current_forecast.live_from) {
+  assert.ok(html.includes('grade the earlier version of the forecast'), 'live record is not credited to the new forecast');
+}
 assert.ok(/Opening week[^<]*not backfilled/.test(html), 'opening week gap stated');
 
 for (const p of ['nhl-season-simulator', 'nhl-playoff-simulator']) {
