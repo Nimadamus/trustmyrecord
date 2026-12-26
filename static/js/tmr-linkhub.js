@@ -910,7 +910,7 @@
         !String(new URLSearchParams(location.search).get('next') || new URLSearchParams(location.search).get('return')).startsWith('/betlegend-pro/app/')) return;
     if (document.querySelector('script[src^="/static/js/blp-discovery.js?v=7a2108d993d3"]')) return;
     var script = document.createElement('script');
-    script.dataset.analyticsSrc = '/static/js/tmr-analytics.js?v=b62c18e0783f';
+    script.dataset.analyticsSrc = '/static/js/tmr-analytics.js?v=f99d44b4f6ae';
     script.src = '/static/js/blp-discovery.js?v=7a2108d993d3';
     document.head.appendChild(script);
 })();
