@@ -32,6 +32,7 @@ function world({ following = 0, members = [person()], store = {}, broken = false
     ${line('PICKEM_TWO')}
     ${cut('function shortTeam(', 'const pickemTally')}
     ${line('inRoom')}
+    const popup={addEventListener(){},querySelector:()=>null};
     const pickemHere=()=>gamesHere();
     const $=q=>host[q]||null,here=()=>Boolean(viewer||visiting),followButton=()=>'';
     let game='',viewer={id:1,favorite_teams:[]},visiting=false,view='all',team='',query='',shared='',clubs=[],items=[],generation=1;
@@ -100,7 +101,7 @@ const teams = { viewer: { id: 1, favorite_teams: ['Denver Broncos'] } };
     assert.match(w.stream.innerHTML, /Who to follow/); assert.match(w.stream.innerHTML, /data-a="suggest"/); assert.strictEqual(w.card(), '');
     const late = world({ view: 'following' }); await late.api.whoToFollow(0); assert.strictEqual(late.stream.innerHTML, '');
     const none = world({ view: 'following', members: [] }); await none.api.whoToFollow(1); assert.strictEqual(none.stream.innerHTML, '');
-    assert.match(zoo, /if\(empty&&view==='following'\)whoToFollow\(ticket\)/);
+    assert.match(zoo, /if\(empty&&!quietTab&&view==='following'\)whoToFollow\(ticket\)/);
   });
   await check('names, teams and reasons are escaped', async () => {
     const bad = '"><img src=x onerror=alert(1)>', w = world({ members: [person({ username: bad, display_name: bad, favorite_team: bad, reason: bad, user_id: bad }), person({ display_name: bad, record: { won: 0, lost: 0, push: 0 }, reason: bad })] });

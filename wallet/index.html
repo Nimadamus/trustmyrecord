@@ -14,7 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/tmr-sitewide.css?v=859cacfb660e">
     <script defer src="/static/js/tmr-terminology.js?v=366f6ce637b4"></script>
-    <script defer src="/static/js/tmr-sitewide.js?v=8dadff7b77c1"></script>
+    <script defer src="/static/js/tmr-sitewide.js?v=05075f7172a2"></script>
     <style>
         :root {
             --page-bg: #02050A;
@@ -161,6 +161,7 @@
         .wallet-page .wallet-kicker { font-size: 12px !important; color: var(--gold) !important; }
         .wallet-page .wallet-subtitle { font-size: 14.5px !important; color: var(--muted) !important; }
         .wallet-page .disclaimer { font-size: 13px !important; color: #8A6206 !important; }
+        html:not(.tmr-theme-light) .wallet-page .disclaimer { color: #DCC68C !important; }
         .wallet-page .balance-value { font-size: clamp(34px, 5vw, 52px) !important; color: var(--gold) !important; }
         .wallet-page .balance-card.sub .balance-value { font-size: clamp(24px, 3.4vw, 32px) !important; color: var(--text) !important; }
         .wallet-page .balance-label { font-size: 11px !important; color: var(--muted) !important; }
@@ -206,7 +207,7 @@
 <link rel="stylesheet" href="/static/css/tmr-aplus.css?v=8b894834b70c">
 <script defer src="/static/js/tmr-aplus.js?v=642522ce8b7c"></script>
 </head>
-<body class="tmr-ds-shell tmr-dark tmr-aplus" data-aplus="coin">
+<body class="tmr-ds-shell tmr-dark tmr-aplus" data-aplus="coin"><noscript data-tmr-nav><nav aria-label="Main" style="padding:12px 16px;background:#fff;line-height:2.6"><a href="/" style="color:#0b3d75;margin-right:16px">TrustMyRecord</a> <a href="/root-zoo/" style="color:#0b3d75;margin-right:16px">The Root Zoo</a> <a href="/sportsbook/" style="color:#0b3d75;margin-right:16px">Make a Pick</a> <a href="/handicappers/" style="color:#0b3d75;margin-right:16px">Handicappers</a> <a href="/handicapping/" style="color:#0b3d75;margin-right:16px">Handicapping Hub</a> <a href="/sports-simulators/" style="color:#0b3d75;margin-right:16px">Simulators</a> <a href="/premium/" style="color:#0b3d75;margin-right:16px">TMR Pro</a></nav></noscript>
     <main class="wallet-page">
         <header class="wallet-head">
             <div>
@@ -224,6 +225,7 @@
 
         <p class="disclaimer">
             Your TMR credits are site credits recorded in TrustMyRecord's ledger. They are not the <a href="/tmr-coin/">TMR Coin token on Base</a>, and nothing converts one into the other in either direction. Credits cannot be withdrawn, and card purchases of credits are currently closed. Credits are not offered as an investment.
+            <span id="coinTerms" style="display:block;margin-top:8px" hidden></span>
         </p>
 
         <section id="loadingSkeleton" class="skeleton" aria-hidden="true">
@@ -435,6 +437,11 @@
                 <h2>Spend TMR</h2>
                 <p class="lead">What TMR credits are for. Anything not live is marked.</p>
                 <ul class="spend-list">
+                    <li id="spendBonusRun" hidden>
+                        <div class="earn-item-head"><span class="earn-coins" id="spendBonusCost"></span><span class="earn-title">Bonus simulator run</span></div>
+                        <p class="earn-desc">One extra run on any TMR simulator after your free run is used. One per day.</p>
+                        <a class="btn btn-sm" href="/wallet/rewards/">Redeem a run</a>
+                    </li>
                     <li>
                         <div class="earn-item-head"><span class="earn-title">BetLegend Pro inquiries</span></div>
                         <p class="earn-desc">One free handicap inquiry a day, then pay in TMR for extra ones.</p>
@@ -442,8 +449,8 @@
                     </li>
                     <li>
                         <div class="earn-item-head"><span class="earn-title">Tips</span></div>
-                        <p class="earn-desc">Reward the handicappers whose work you actually use.</p>
-                        <a class="btn btn-sm" href="/forum/">Go to the forum</a>
+                        <p class="earn-desc">Tip 5, 10 or 25 TMR on posts, picks and replies you like.</p>
+                        <a class="btn btn-sm" href="/root-zoo/">Open The Root Zoo</a>
                     </li>
                     <li>
                         <div class="earn-item-head"><span class="earn-title">Rewards catalog</span></div>
@@ -483,6 +490,7 @@
 
     <script src="/static/js/config.js?v=1812e2a5d8a4"></script>
     <script src="/static/js/backend-api.js?v=5195d609c9bb"></script>
+    <script src="/static/js/tmr-coins.js?v=65fe1afe91b1"></script>
     <script>
     (function () {
         'use strict';
@@ -927,11 +935,37 @@
                 showLoadError(false);
             }
         }
+        /* COIN_COMMUNITY_20261226: the daily rewards and the bonus run are listed only while they are switched on. */
+        var DAILY = {
+            pick_first_daily: ['First pick of the day', 'Your first verified pick each day.', '/sportsbook/', 'Make a pick'],
+            pickem_entry: ["Daily Pick'em entry", 'Make your free calls for the day.', '/root-zoo/', 'Make a call'],
+            pickem_win: ["Winning Pick'em day", 'Paid after the games are final.', '', ''],
+            trivia_session_completed: ['Daily trivia', 'Finish a trivia session.', '/trivia/', 'Play trivia'],
+            poll_vote_daily: ['First poll vote of the day', 'Vote in any community poll.', '/polls/', 'Vote'],
+            feed_post_daily: ['First Root Zoo post of the day', 'Share a take with the community.', '/root-zoo/', 'Post a take']
+        };
+        function loadCoinPerks() {
+            window.TMRCoins.terms().then(function (text) { el('coinTerms').textContent = text; el('coinTerms').hidden = false; }, function () {});
+            window.api.request('/coins/rewards').then(function (d) {
+                var on = {};
+                (d.rewards || []).forEach(function (r) { if (DAILY[r.key] && Number(r.coins) > 0) on[r.key] = Number(r.coins); });
+                el('earnList').insertAdjacentHTML('afterbegin', Object.keys(DAILY).filter(function (k) { return on[k]; }).map(function (k) {
+                    var t = DAILY[k];
+                    return '<li data-daily="' + k + '"><div class="earn-item-head"><span class="earn-coins">+' + on[k] + '</span><span class="earn-title">' + t[0] + '</span></div><p class="earn-desc">' + t[1] + ' Once a day.</p>' +
+                        (t[2] ? '<a class="btn btn-sm" href="' + t[2] + '">' + t[3] + '</a>' : '') + '</li>';
+                }).join(''));
+            }, function () {});
+            window.api.getCoinCatalog().then(function (d) {
+                var run = (d.items || []).filter(function (i) { return i.key === 'bonus_sim_run' && i.is_available; })[0];
+                if (run) { el('spendBonusCost').textContent = Number(run.coins_cost) + ' TMR'; el('spendBonusRun').hidden = false; }
+            }, function () {});
+        }
+        loadCoinPerks();
         el('authRetryBtn').addEventListener('click', function () { attempt = 0; boot(); });
         boot();
     })();
     </script>
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.f8966d846f82.js"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.2434ac65579f.js"></script>
     <script src="/static/js/tmr-live-chat.js?v=b86b2be9b7bc"></script>
 <style id="member-dark-text-fix-20260914">
 /* MEMBER_PAGE_DARK_TEXT_20260914: found by the logged-in check. Navy text on a

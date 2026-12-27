@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8"><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=9d19c92e1b5c'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
+    <meta charset="utf-8"><script>/* ROOT_ZOO_PAGES_20261226: a Root Zoo page address the server did not answer opens the same thing in the feed. */(function(l){var m=l.pathname.match(/^\/root-zoo\/(post|stories|pick|streaks|streak|daily-pickem|teams|games|poll)(?:\/(.*?))?\/?$/);if(!m)return;var r=m[2]||'',id=(m[1]==='stories'?r.match(/(\d+)$/):r.match(/^(\d+)/)),q=new URLSearchParams(),ref=new URLSearchParams(l.search).get('ref');if((m[1]==='post'||m[1]==='stories')&&id)q.set('post',id[1]);else if(m[1]==='pick'&&id)q.set('receipt',id[1]);else if(m[1]==='streaks'||m[1]==='streak'){q.set('board','streaks');if(m[1]==='streaks'&&/^[a-z]{2,6}$/i.test(r))q.set('sport',r.toUpperCase())}else if(m[1]==='daily-pickem')q.set('board','pickem');else if(m[1]==='teams'&&/^[a-z]+\/[a-z0-9-]+$/.test(r)){var s=r.split('/')[1],own={'la-clippers':'Los Angeles Clippers','athletics':'Oakland Athletics','utah-mammoth':'Utah Hockey Club'};q.set('team',own[s]||s.split('-').map(function(w){return w==='st'?'St.':w.charAt(0).toUpperCase()+w.slice(1)}).join(' '))}if(ref)q.set('ref',ref);var t=q.toString();l.replace('/root-zoo/'+(t?'?'+t:''))})(location);</script><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=9d19c92e1b5c'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-V5MCVXS2HE"></script>
@@ -15,7 +15,7 @@
     <script src="/static/js/analytics.js?v=5c0948e49032"></script>
     <link rel="icon" type="image/png" href="/static/favicon.png">
 <link rel="stylesheet" href="/static/css/tmr-sitewide.css?v=859cacfb660e">
-<script defer src="/static/js/tmr-sitewide.js?v=8dadff7b77c1"></script>
+<script defer src="/static/js/tmr-sitewide.js?v=05075f7172a2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -215,8 +215,8 @@
         // pretty-URL routers (/profile/<user>, /embed/<user>, legacy aliases),
         // not 404 concealment. Owner rule: never redirect a nonexistent public URL.
     </script>
-<link rel="stylesheet" href="/static/css/tmr-linkhub.css?v=f8ffa7072382">
-<script defer src="/static/js/tmr-linkhub.js?v=0581b04b2683"></script>
+<link rel="stylesheet" href="/static/css/tmr-linkhub.css?v=fd80143fb1d2">
+<script defer src="/static/js/tmr-linkhub.js?v=93f2d1344c82"></script>
 <link rel="stylesheet" href="/static/css/tmr-ds.d4d41a955166.css">
 <!-- The one approved navbar: the shared header component (tmr-ds-nav.js)
      plus the homepage's own navbar rules, so every page renders the same bar. -->
@@ -228,7 +228,7 @@
 <link rel="stylesheet" href="/static/css/tmr-aplus.css?v=8b894834b70c">
 <script defer src="/static/js/tmr-aplus.js?v=642522ce8b7c"></script>
 </head>
-<body class="tmr-ds-shell tmr-dark tmr-aplus" data-aplus="info">
+<body class="tmr-ds-shell tmr-dark tmr-aplus" data-aplus="info"><noscript data-tmr-nav><nav aria-label="Main" style="padding:12px 16px;background:#fff;line-height:2.6"><a href="/" style="color:#0b3d75;margin-right:16px">TrustMyRecord</a> <a href="/root-zoo/" style="color:#0b3d75;margin-right:16px">The Root Zoo</a> <a href="/sportsbook/" style="color:#0b3d75;margin-right:16px">Make a Pick</a> <a href="/handicappers/" style="color:#0b3d75;margin-right:16px">Handicappers</a> <a href="/handicapping/" style="color:#0b3d75;margin-right:16px">Handicapping Hub</a> <a href="/sports-simulators/" style="color:#0b3d75;margin-right:16px">Simulators</a> <a href="/premium/" style="color:#0b3d75;margin-right:16px">TMR Pro</a></nav></noscript>
     <div class="redirect-shell">
         <div class="redirect-kicker">Page not found</div>
         <h1>We couldn&#39;t find that page.</h1>
@@ -242,7 +242,7 @@
             <a href="/sportsbook/">Sportsbook</a>
         </p>
     </div>
-<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.f8966d846f82.js"></script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.2434ac65579f.js"></script>
     <script src="/static/js/tmr-live-chat.js?v=b86b2be9b7bc"></script>
 </body>
 </html>

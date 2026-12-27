@@ -198,6 +198,7 @@ function teamPage(d, t, proj, all, shellAssets) {
       <a href="/nfl-season-simulator/">NFL Season Simulator<small>All 32 teams, projected</small></a>
       <a href="/nfl-playoff-simulator/">NFL Playoff Simulator<small>Pick the games, build the bracket</small></a>
       <a href="/betlegend-pro/nfl/${teamSlug(t)}/">${esc(t.name)} betting history<small>ATS, totals and every opponent</small></a>
+      <a href="/root-zoo/teams/nfl/${teamSlug(t)}/">${esc(t.nickname)} Fan Hub<small>Posts, picks and results in The Root Zoo</small></a>
     </div>
   </section>`;
   const faqs = [

@@ -395,6 +395,7 @@ ${links.length ? `    <ul class="linklist">
 ${links.map((l) => `      <li><a href="${l.href}">${esc(l.label)}</a></li>`).join(NL)}
     </ul>` : '    <p class="dim">Build any matchup from the simulator itself.</p>'}
     <p><a class="btn" href="/nba-simulator/?home=${esc(t.slug)}">Open the simulator with the ${esc(t.nickname)} at home</a></p>
+    <p><a href="/root-zoo/teams/nba/${esc(t.slug)}/">${esc(t.nickname)} Fan Hub</a>: posts, verified picks and results from ${esc(t.nickname)} fans in The Root Zoo.</p>
   </section>`;
 
     out.push({
@@ -566,6 +567,7 @@ ${links.length ? `    <ul class="linklist">
 ${links.map((l) => `      <li><a href="${l.href}">${esc(l.label)}</a></li>`).join(NL)}
     </ul>` : '    <p class="dim">Build any matchup from the simulator itself.</p>'}
     <p><a class="btn" href="/nhl-simulator/?home=${esc(t.slug)}">Open the simulator with the ${esc(t.nickname)} at home</a></p>
+    <p><a href="/root-zoo/teams/nhl/${esc(t.slug)}/">${esc(t.nickname)} Fan Hub</a>: posts, verified picks and results from ${esc(t.nickname)} fans in The Root Zoo.</p>
   </section>`;
 
     out.push({

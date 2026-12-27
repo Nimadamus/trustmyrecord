@@ -28,6 +28,7 @@
   var EMAIL_ONLY = [
     { key: 'likes', t: 'Likes', s: 'When someone likes your post or pick.' },
     { key: 'following', t: 'People you follow', s: 'New picks, threads, posts and grades from cappers and threads you follow.' },
+    { key: 'root_zoo', t: 'The Root Zoo', s: 'When someone fades or quotes your pick, mentions or replies to you, or your Daily Pick’em call wins.' },
     { key: 'daily_quiz', t: 'Daily quiz', s: 'When a new daily quiz is ready.' },
     { key: 'gaming', t: 'Challenges and gaming', s: 'Challenges you get or send, match results and league results.' },
     { key: 'marketplace', t: 'Purchases, wallet and payouts', s: 'New picks from passes you bought, sales, tips, transfers, wallet updates and contest prizes.' },

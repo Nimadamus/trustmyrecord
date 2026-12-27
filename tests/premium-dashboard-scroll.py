@@ -57,7 +57,8 @@ def check(name, ok, detail=''):
 
 
 def ctx_for(br, state, vp):
-    ctx = br.new_context(viewport=vp, is_mobile=vp['width'] < 500, has_touch=vp['width'] < 500)
+    ctx = br.new_context(viewport=vp, is_mobile=vp['width'] < 500, has_touch=vp['width'] < 500,
+                         service_workers='block')  # the site's worker would answer a reload with the live page
     if '--offline' in sys.argv:
         if LIVE:
             raise ValueError('Choose either --offline or --live')

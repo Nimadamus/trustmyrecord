@@ -44,12 +44,12 @@ const board = (rows) => (p) => ({ sport: 'all', market: 'all', mode: 'current', 
 const asked = (w) => w.calls.filter(([p]) => p.startsWith('/root-zoo/streaks')).map(([p]) => p);
 let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name); };
 (async () => {
-  await check('the card and phone strip show leaders, units beside the record, and a longer best run', async () => {
+  await check('the card shows leaders, units beside the record, and a longer best run', async () => {
     const w = await open({ answers: { '/root-zoo/streaks': board([P(1), P(2, { current_streak: 1, best_streak: 1, won: 1, lost: 0, push: 0, net_units: 0.91 }), P(3, { display_name: EVIL, current_streak: 3, best_streak: 3, net_units: -1.2 })]) } });
     const c = w.q('#right .streaks'), a = [...c.querySelectorAll('a')]; assert.strictEqual(a.length, 3);
     assert.match(a[0].textContent, /U1.*7W.*\+7\.25u · 20–11–1 · Best: 9W/); assert.strictEqual(a[0].getAttribute('href'), '/profile/?user=u1');
     assert.match(a[1].textContent, /1W.*\+0\.91u · 1–0$/); assert.match(a[2].textContent, /−1\.20u/); assert.ok(!w.q('img[src=x]'));
-    assert.match(w.q('#pickem .streakstrip').textContent, /Winning Streaks.*U1 · \+7\.25u · 20–11–1.*7W/); assert.deepStrictEqual(asked(w), ['/root-zoo/streaks?limit=5']);
+    assert.ok(!w.q('.streakstrip')); assert.ok(w.q('.quick [data-a="streaks"]')); assert.deepStrictEqual(asked(w), ['/root-zoo/streaks?limit=5']);
   });
   await check('with no active run of two, the card shows the longest streaks ever and opens that board', async () => {
     const w = await open({ answers: { '/root-zoo/streaks': board((q) => q.get('mode') === 'best' ? [P(4, { current_streak: 0, current_from: null })] : [P(5, { current_streak: 1 })]) } });
@@ -57,11 +57,11 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     await w.tap('#right .streaks [data-a=streaks]'); assert.match(w.location.search, /mode=best/); assert.match(w.q('.streakboard li').textContent, /9W/);
   });
   await check('no streaks at all, or a failed request, leaves nothing behind and the feed still loads', async () => {
-    for (const a of [board([]), () => { throw new Error('down'); }]) { const w = await open({ answers: { '/root-zoo/streaks': a, '/root-zoo?': { items: [post(1)], more: false } } }); assert.ok(!w.q('.streaks')); assert.ok(!w.q('.streakstrip')); assert.ok(w.q('#post-1')); }
+    for (const a of [board([]), () => { throw new Error('down'); }]) { const w = await open({ answers: { '/root-zoo/streaks': a, '/root-zoo?': { items: [post(1)], more: false } } }); assert.ok(!w.q('.streaks')); assert.ok(w.q('#post-1')); }
   });
   await check('the full board: rules line, filters, address, keyboard place, and Main feed leaves it', async () => {
-    const w = await open({ answers: { '/root-zoo/streaks': board([P(1), P(2)]) } }); await w.tap('.streakstrip');
-    assert.strictEqual(w.location.search, '?board=streaks'); assert.match(w.q('.rules').textContent, /-135 or better, moneylines at -125 or better/); assert.ok(!w.q('.streaks')); assert.ok(!w.q('.streakstrip'));
+    const w = await open({ answers: { '/root-zoo/streaks': board([P(1), P(2)]) } }); await w.tap('.quick [data-a="streaks"]');
+    assert.strictEqual(w.location.search, '?board=streaks'); assert.match(w.q('.rules').textContent, /-135 or better, moneylines at -125 or better/); assert.ok(!w.q('.streaks'));
     const li = w.all('.streakboard li'); assert.strictEqual(li.length, 2); assert.ok(li[0].classList.contains('me')); assert.ok(!li[1].classList.contains('me'));
     assert.match(li[1].textContent, /^2U2\+7\.25u · 20–11–1 · 65% winsSince Dec 10 · Best: 9W \(Nov 1 to Nov 20\).*7WShare streak$/);
     w.q('[data-v="sport:NFL"]').focus(); await w.tap('[data-v="sport:NFL"]'); await w.tap('[data-v="market:total"]'); await w.tap('[data-v="mode:best"]');
@@ -70,7 +70,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     await w.tap('.streakhead [data-a=home]'); assert.ok(!w.q('.streakhead')); assert.strictEqual(w.location.search, ''); assert.ok(w.q('#right .streaks'));
   });
   await check('Back returns to the feed and Forward to the board', async () => {
-    const w = await open({ answers: { '/root-zoo/streaks': board([P(1)]) } }); await w.tap('.streakstrip'); assert.ok(w.q('.streakhead'));
+    const w = await open({ answers: { '/root-zoo/streaks': board([P(1)]) } }); await w.tap('.quick [data-a="streaks"]'); assert.ok(w.q('.streakhead'));
     w.history.back(); await settle(80); assert.ok(!w.q('.streakhead')); w.history.forward(); await settle(80); assert.ok(w.q('.streakhead'));
   });
   await check('a visitor can open a shared board link, and logging in comes back to it; bad choices are ignored', async () => {

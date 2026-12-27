@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=9d19c92e1b5c'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finish Your Account - TrustMyRecord</title>
+    <meta name="description" content="Choose the username and password for your TrustMyRecord account.">
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+<link rel="stylesheet" href="/static/css/tmr-sitewide.css?v=859cacfb660e">
+<link rel="stylesheet" href="/static/css/tmr-page-polish.css?v=dcde044bca53">
+<script defer src="/static/js/tmr-sitewide.js?v=05075f7172a2"></script>
+    <link rel="stylesheet" href="/static/css/style.css?v=a98213a1dfa6">
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background:
+                radial-gradient(circle at 12% 0%, rgba(11, 79, 168,0.12), transparent 28%),
+                linear-gradient(180deg, #FFFFFF, #FFFFFF) !important;
+            color: #07182A;
+            font-family: 'Inter', sans-serif;
+        }
+        /* NAV_IN_GRID_BODY_20261120: body is a centred grid with 24px padding, and the shared
+           navbar is injected as one of its items. The single auto column grew to the
+           navbar's full natural width, so the navbar sat 24px in from the left, ran off the
+           right edge (a sideways scrollbar on desktop) and on phones the card itself was cut
+           off at the right. One column that cannot outgrow the page; navbar edge to edge. */
+        body { grid-template-columns: minmax(0, 1fr); }
+        body > .ds-nav { justify-self: stretch !important; min-width: 0 !important; width: auto !important; max-width: none !important; margin: -24px -24px 0 !important; }
+        body { padding-top: 0 !important; align-content: start; }
+        body > .ds-nav { align-self: start !important; margin-top: 0 !important; }
+        body > .tmr-global-footer { min-width: 0 !important; max-width: 100% !important; }
+
+        .reset-container {
+            width: min(520px, 100%);
+            margin: 0 auto;
+            padding: 34px;
+            background:
+                linear-gradient(180deg, rgba(7,24,42,0.02), rgba(7,24,42,0.02)),
+                #FFFFFF;
+            border: 1px solid #D2DEEA;
+            border-radius: 22px;
+            box-shadow: 0 24px 60px rgba(7,24,42,0.1);
+        }
+        .reset-title {
+            margin: 0 0 10px;
+            font-family: 'Barlow', sans-serif;
+            font-size: clamp(2rem, 5vw, 2.55rem);
+            line-height: 0.96;
+            letter-spacing: -0.03em;
+            color: #07182A;
+            text-align: center;
+        }
+        .reset-subtitle {
+            font-size: 0.94rem;
+            color: #2E4459;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.72rem;
+            color: #2E4459;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 800;
+        }
+        .form-group input {
+            width: 100%;
+            min-height: 46px;
+            padding: 0 15px;
+            border: 1px solid #D2DEEA;
+            border-radius: 14px;
+            background: rgba(7,24,42,0.02);
+            color: #07182A;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: rgba(11, 79, 168,.28);
+            box-shadow: 0 0 0 3px rgba(7,24,42,0.041);
+        }
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #DEF4F2, #DEF4F2);
+            color: #06120f;
+            border: none;
+            min-height: 48px;
+            border-radius: 999px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 38px rgba(7,24,42,0.075);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .message {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .message.success {
+            background: rgba(11, 79, 168,0.12);
+            border: 1px solid rgba(11, 79, 168,.28);
+            color: #07182A;
+        }
+        .message.error {
+            background: rgba(188,55,46,0.12);
+            border: 1px solid rgba(188,55,46,.28);
+            color: #BC372E;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            color: #2E4459;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-link:hover {
+            color: #07182A;
+        }
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(11, 79, 168,.28);
+            border-top-color: rgba(11, 79, 168,.28);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .hidden { display: none; }
+        .btn-primary { background: #14C8B0; }
+        #finGo:hover { transform: none !important; }
+        .pw-row { position: relative; }
+        .pw-row input { padding-right: 78px; }
+        .pw-show { position: absolute; right: 2px; top: 1px; min-width: 64px; height: 44px; border: 0; background: none; color: inherit; font: 700 14px Inter, sans-serif; cursor: pointer; }
+        .later { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 0; background: none; color: inherit; font: 600 15px Inter, sans-serif; text-decoration: underline; cursor: pointer; }
+        .form-group input { font-size: 16px !important; border-color: rgba(148,163,184,.45) !important; }
+        #finBox::before, #finBox::after { content: none !important; }
+        #finBox .ap-emblem { visibility: hidden !important; }
+        .tmr-breadcrumbs, .tmr-crumbs { display: none; }
+        .password-requirements {
+            font-size: 12px;
+            color: #2E4459;
+            margin-top: 6px;
+        }
+        .password-requirements.valid {
+            color: #07182A;
+        }
+        @media (max-width: 640px) {
+            .reset-container { padding: 24px 20px; }
+        }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V5MCVXS2HE"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-V5MCVXS2HE');
+    </script>
+<link rel="stylesheet" href="/static/css/tmr-ds.d4d41a955166.css">
+<link rel="stylesheet" href="/static/css/tmr-ds-header.bc2311f6625e.css">
+<!-- The one approved navbar: the shared header component (tmr-ds-nav.js)
+     plus the homepage's own navbar rules, so every page renders the same bar. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
+<link rel="stylesheet" href="/static/css/tmr-dark-finish.css?v=7af688e4057c">
+<!-- SITEWIDE_APLUS_20261113 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap">
+<link rel="stylesheet" href="/static/css/tmr-aplus.css?v=8b894834b70c">
+<script defer src="/static/js/tmr-aplus.js?v=642522ce8b7c"></script>
+</head>
+<body class="tmr-ds-shell tmr-polished-page tmr-dark tmr-aplus" data-aplus="info"><noscript data-tmr-nav><nav aria-label="Main" style="padding:12px 16px;background:#fff;line-height:2.6"><a href="/" style="color:#0b3d75;margin-right:16px">TrustMyRecord</a> <a href="/root-zoo/" style="color:#0b3d75;margin-right:16px">The Root Zoo</a> <a href="/sportsbook/" style="color:#0b3d75;margin-right:16px">Make a Pick</a> <a href="/handicappers/" style="color:#0b3d75;margin-right:16px">Handicappers</a> <a href="/handicapping/" style="color:#0b3d75;margin-right:16px">Handicapping Hub</a> <a href="/sports-simulators/" style="color:#0b3d75;margin-right:16px">Simulators</a> <a href="/premium/" style="color:#0b3d75;margin-right:16px">TMR Pro</a></nav></noscript>
+    <main class="reset-container" id="finBox">
+        <h1 class="reset-title">Finish your account</h1>
+        <p class="reset-subtitle" id="finSub">Choose the name people will see on your record, and a password for next time.</p>
+        <div id="finMsg" role="alert"></div>
+        <form id="finForm" class="hidden" novalidate>
+            <div class="form-group">
+                <label for="finName">Username</label>
+                <input type="text" id="finName" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="50" required>
+                <div class="password-requirements">3 to 50 letters, numbers or underscores</div>
+            </div>
+            <div class="form-group">
+                <label for="finPass">Password</label>
+                <div class="pw-row">
+                    <input type="password" id="finPass" autocomplete="new-password" required>
+                    <button type="button" class="pw-show" id="finShow" aria-controls="finPass" aria-pressed="false">Show</button>
+                </div>
+                <div class="password-requirements">At least 8 characters</div>
+            </div>
+            <button type="submit" class="btn-primary" id="finGo">Save and continue</button>
+            <button type="button" class="later" id="finLater">Do this later</button>
+        </form>
+        <a class="back-link hidden" id="finLogin" href="/login/">Log in</a>
+    </main>
+    <script src="/static/js/tmr-session.66e52858e490.js"></script>
+    <script>
+    (function () {
+        var S = window.TMRSession, KEY = 'tmr_pro_setup', $ = function (id) { return document.getElementById(id); };
+        var API = (S && S.api) || 'https://api.trustmyrecord.com/api';
+        // Only a path on this site may follow. A full address or //host goes to the Pro page instead.
+        var next = new URLSearchParams(location.search).get('next') || '/premium/';
+        try {
+            var to = new URL(next, location.origin);
+            next = next.charAt(0) === '/' && to.origin === location.origin ? to.pathname + to.search + to.hash : '/premium/';
+        } catch (e) { next = '/premium/'; }
+        if (next.charAt(1) === '/') next = '/premium/';
+
+        function say(text, good) {
+            $('finMsg').className = text ? 'message ' + (good ? 'success' : 'error') : '';
+            $('finMsg').textContent = text || '';
+        }
+        function leave() { location.replace(next); }
+        function done() { try { localStorage.removeItem(KEY); } catch (e) {} }
+        function signIn() {
+            $('finForm').classList.add('hidden');
+            $('finSub').textContent = 'Log in to finish setting up your account. No password yet? Use Forgot password with the email you paid with.';
+            $('finLogin').href = '/login/?return=' + encodeURIComponent(location.pathname + location.search);
+            $('finLogin').classList.remove('hidden');
+        }
+        if (!S || (!S.getAccessToken() && !S.getRefreshToken())) return signIn();
+
+        $('finShow').onclick = function () {
+            var on = $('finPass').type === 'password';
+            $('finPass').type = on ? 'text' : 'password';
+            this.textContent = on ? 'Hide' : 'Show';
+            this.setAttribute('aria-pressed', String(on));
+        };
+        $('finLater').onclick = leave;
+
+        S.authFetch(API + '/auth/pro-start/status').then(function (r) {
+            if (r.status === 401 || r.status === 403) return signIn();
+            return r.json().then(function (d) {
+                if (r.ok && d.pending === false) { done(); return leave(); }
+                $('finForm').classList.remove('hidden');
+            });
+        }).catch(function () { $('finForm').classList.remove('hidden'); });
+
+        $('finForm').onsubmit = function (e) {
+            e.preventDefault();
+            var name = $('finName').value.trim(), pass = $('finPass').value;
+            if (!/^[A-Za-z0-9_]{3,50}$/.test(name)) { say('Choose a username with 3 to 50 letters, numbers or underscores.'); return $('finName').focus(); }
+            if (pass.length < 8) { say('Use at least 8 characters for your password.'); return $('finPass').focus(); }
+            say(''); $('finGo').disabled = true; $('finGo').textContent = 'Saving...';
+            S.authFetch(API + '/auth/pro-start/finish', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: name, password: pass })
+            }).then(function (r) {
+                return r.json().catch(function () { return {}; }).then(function (d) {
+                    if (r.ok) {
+                        var u = S.getCachedUser() || {};
+                        if (!u.display_name || u.display_name === u.username) u.display_name = d.username || name;
+                        u.username = d.username || name;
+                        S.cacheUser(u); done(); return leave();
+                    }
+                    if (d.code === 'ALREADY_FINISHED') { done(); return leave(); }
+                    if (r.status === 401) return signIn();
+                    say(d.error || 'That did not save. Try again.');
+                    if (d.code === 'USERNAME_TAKEN' || d.code === 'BAD_USERNAME') $('finName').focus();
+                    if (d.code === 'BAD_PASSWORD') $('finPass').focus();
+                });
+            }).catch(function () { say('Could not reach TrustMyRecord. Check your connection and try again.'); })
+              .then(function () { $('finGo').disabled = false; $('finGo').textContent = 'Save and continue'; });
+        };
+    })();
+    </script>
+
+<script src="/static/js/tmr-ds-nav.2434ac65579f.js"></script>
+    <script src="/static/js/tmr-live-chat.js?v=b86b2be9b7bc"></script>
+</body>
+</html>
+
+

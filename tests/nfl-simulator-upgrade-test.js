@@ -21,7 +21,8 @@ const block = html.slice(html.lastIndexOf('/*', start), end);
 
 t('upgrade block is present and placed before the gate install', () => {
   assert.ok(start > 0 && end > start);
-  assert.ok(/boot\(\)\.then\(installSimGate,installSimGate\)/.test(html.slice(end)));
+  assert.ok(/boot\(\)\.then\(ready,ready\)/.test(html.slice(end)));
+  assert.ok(/runScheduled=rawScheduled;runCustom=rawCustom;\s*try\{installSimGate\(\)/.test(html.slice(end)));
 });
 
 t('SEO surface unchanged: one h1, title, canonical, robots, JSON-LD blocks', () => {

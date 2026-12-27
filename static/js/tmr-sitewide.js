@@ -29,10 +29,10 @@
         // its full name because that lane is a weekly deep dive and the name is
         // the product.
         ["@sub", "Featured Matchups", [
-            /*FMENU nfl-gotw*/ ["/handicapping/nfl/washington-commanders-vs-minnesota-vikings-291061/", "NFL Game of the Week", "/nfl-game-of-the-week/"],
+            /*FMENU nfl-gotw*/ ["/handicapping/nfl/jacksonville-won-7-last-10-vs-cowboys/", "NFL Game of the Week", "/nfl-game-of-the-week/"],
             /*FMENU ncaaf*/ ["/matchup-of-the-day/texas-georgia-two-ranked-teams-meet/", "NCAAF", "/matchup-of-the-day/ncaaf/"],
             /*FMENU mlb*/ ["/matchup-of-the-day/rays-brewers-bats-feast-on-righties/", "MLB", "/matchup-of-the-day/mlb/"],
-            /*FMENU nhl*/ ["/nhl/lightning-panthers-kucherov-vs-tkachuk/", "NHL", "/matchup-of-the-day/nhl/"],
+            /*FMENU nhl*/ ["/nhl/oilers-blue-jackets-draisaitl-vs-nichushkin/", "NHL", "/matchup-of-the-day/nhl/"],
             /*FMENU tennis*/ ["/matchup-of-the-day/oz-pigossi-the-games-say-something-else/", "Tennis", "/matchup-of-the-day/tennis/"],
             /*FMENU soccer*/ ["/matchup-of-the-day/celta-vigo-barcelona-the-table-says-one-side/", "Soccer", "/matchup-of-the-day/soccer/"]
         ]],
@@ -1815,9 +1815,9 @@
 /* BetLegend discovery is scoped to research entry points. */
 (function () {
     if (!new RegExp('^/betlegend-pro(?:/app)?/?$').test(location.pathname.replace(/index\.html$/, ''))) return;
-    if (document.querySelector('script[src^="/static/js/blp-discovery.js?v=67e4c93936d8"]')) return;
+    if (document.querySelector('script[src^="/static/js/blp-discovery.js?v=7a2108d993d3"]')) return;
     var script = document.createElement('script');
-    script.dataset.analyticsSrc = '/static/js/tmr-analytics.js?v=b62c18e0783f';
-    script.src = '/static/js/blp-discovery.js?v=67e4c93936d8';
+    script.dataset.analyticsSrc = '/static/js/tmr-analytics.js?v=f99d44b4f6ae';
+    script.src = '/static/js/blp-discovery.js?v=7a2108d993d3';
     document.head.appendChild(script);
 })();

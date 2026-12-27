@@ -6,6 +6,12 @@
 const SITE='https://trustmyrecord.com';
 // A shared pick opens through its link card, then lands on the receipt here. See routes/sharePreview.js on the server.
 const SHARE='https://api.trustmyrecord.com/s';
+// REFERRAL_20261226: ?ref= says which member shared the link, the same way their own invite link does.
+const withRef=(link,username)=>{
+ if(!/^[A-Za-z0-9_.-]{2,40}$/.test(username||''))return link;
+ const [,main,hash]=/^([^#]*)(#.*)?$/.exec(link);
+ return main+(main.includes('?')?'&':'?')+'ref='+encodeURIComponent(username)+(hash||'');
+};
 const STATUS={open:'OPEN',won:'WON',lost:'LOST',push:'PUSH',void:'VOID',cancelled:'VOID'};
 // Hidden and direction-changing characters could make a receipt read as something it is not.
 const clean=(value,max=80)=>{
@@ -37,7 +43,7 @@ function pick(card,p){
  return {kind:'pick',...who,record:record(card.record),text:clean(p.text,90),
   odds:p.odds==null||p.odds===''||!Number.isFinite(odds)?'':(odds>0?'+':'')+odds,
   league:clean(p.league,24),matchup:clean(p.matchup,80),day:longDay(card.day),locked:lockTime(p.locked_at),status:STATUS[p.status]||'',
-  link:/^[1-9]\d{0,9}$/.test(p.id)?SHARE+'/receipt/'+p.id:SITE+'/profile/?user='+encodeURIComponent(card.username),shown:'trustmyrecord.com/profile/?user='+who.username,file:Number(p.id)||0};
+  link:/^[1-9]\d{0,9}$/.test(p.id)?SITE+'/root-zoo/pick/'+p.id+'/':SITE+'/profile/?user='+encodeURIComponent(card.username),shown:'trustmyrecord.com/profile/?user='+who.username,file:Number(p.id)||0};
 }
 function trivia(member,mine,day){
  return {kind:'trivia',...person(member),category:clean(mine.category,40),score:`${Number(mine.correct)}/${Number(mine.total)}`,perfect:Number(mine.correct)>=Number(mine.total),
@@ -70,7 +76,7 @@ const untag=text=>text.replace(/\s@\s/g,' at ').replace(/[@#]/g,'');
 function streak(p,board){
  const page='/streak/'+[encodeURIComponent(p.username),...(board.sport==='all'&&board.market==='all'?[]:[board.sport,board.market])].join('~');
  const file=SHARE+'/og'+page+'.png',n=Number(p.net_units);
- return {kind:'streak',username:p.username,name:p.display_name||p.username,wins:Number(p.current_streak),units:(n>0?'+':n<0?'-':'')+Math.abs(n).toFixed(2)+'u',score:`${p.won}–${p.lost}${p.push?'–'+p.push:''}`,link:SHARE+page,image:file};
+ return {kind:'streak',username:p.username,name:p.display_name||p.username,wins:Number(p.current_streak),units:(n>0?'+':n<0?'-':'')+Math.abs(n).toFixed(2)+'u',score:`${p.won}–${p.lost}${p.push?'–'+p.push:''}`,link:SITE+'/root-zoo'+page+'/',image:file};
 }
 function words(d){
  if(d.kind==='streak')return untag(`${d.name} is on a ${d.wins}W Verified Streak. ${d.units}, ${d.score}. Every pick graded on TrustMyRecord.`);
@@ -209,5 +215,5 @@ async function png(d){
  try{await Promise.race([Promise.all([`900 80px "Barlow Condensed"`,`800 80px "Barlow Condensed"`,`700 80px "Barlow Condensed"`,'700 80px Sport','600 40px B'].map(f=>document.fonts.load(f,text))),new Promise(r=>setTimeout(r,2500))])}catch{}
  return new Promise((yes,no)=>draw(d).toBlob(b=>b?yes(b):no(new Error('The receipt could not be made. Please try again.')),'image/png'));
 }
-window.TMRReceipt={pick,streak,trivia,pickem,words,xLink,alt,fileName,png};
+window.TMRReceipt={pick,streak,trivia,pickem,words,xLink,alt,fileName,png,withRef};
 })();

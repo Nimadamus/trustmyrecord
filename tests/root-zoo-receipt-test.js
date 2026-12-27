@@ -14,7 +14,7 @@ const pick = (o = {}) => ({ id: 42, text: 'Bills -3.5', odds: -110, league: 'NFL
 
 check('a pick receipt has the public fields and nothing else', () => {
   assert.deepStrictEqual(plain(R.pick(card(), pick())), { kind: 'pick', username: 'fan1', name: 'Fan One', team: 'Buffalo Bills', badge: '', record: { score: '27–12–3', units: '+30.46u', up: true, down: false },
-    text: 'Bills -3.5', odds: '-110', league: 'NFL', matchup: 'Jets @ Bills', day: 'Dec 23, 2026', locked: '', status: 'OPEN', link: 'https://api.trustmyrecord.com/s/receipt/42', shown: 'trustmyrecord.com/profile/?user=fan1', file: 42 });
+    text: 'Bills -3.5', odds: '-110', league: 'NFL', matchup: 'Jets @ Bills', day: 'Dec 23, 2026', locked: '', status: 'OPEN', link: 'https://trustmyrecord.com/root-zoo/pick/42/', shown: 'trustmyrecord.com/profile/?user=fan1', file: 42 });
 });
 check('stakes, private flags and paid fields riding along never reach the picture, text or link', () => {
   const secret = { stake: 'SECRET1', units: 'SECRET2', units_risked: 'SECRET3', is_private: 'SECRET4', email: 'SECRET5', notes: 'SECRET6', analysis: 'SECRET7', price: 'SECRET8', roi: 'SECRET9', bankroll: 'SECRET10' };

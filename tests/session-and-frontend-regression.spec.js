@@ -61,17 +61,26 @@ test.describe('Infinite pick-list polling loop (2026-07-26 fix)', () => {
 });
 
 test.describe('Password retention after failed submit (2026-07-26 fix)', () => {
-  test('register: password fields are cleared after a mismatch error', async ({ page }) => {
+  test('register: one password field, a short password is refused before any request', async ({ page }) => {
     await page.goto(`${BASE}/register/`, { waitUntil: 'domcontentloaded' });
     await page.locator('#usernameValue').fill(uniqueName('qa_pwtest'));
     await page.locator('#emailValue').fill(`${uniqueName('qa_pwtest')}@example.com`);
-    await page.locator('#passwordValue').fill('Test1234!');
-    await page.locator('#confirmValue').fill('Different999!');
+    await expect(page.locator('#confirmValue')).toHaveCount(0);
+    await page.locator('#passwordValue').fill('short');
     await page.locator('#submitBtn').click();
 
-    await expect(page.locator('#message')).toContainText(/do not match/i);
-    await expect(page.locator('#passwordValue')).toHaveValue('');
-    await expect(page.locator('#confirmValue')).toHaveValue('');
+    expect(await page.locator("#passwordValue").evaluate((el) => el.validity.valid)).toBe(false);
+    await expect(page.locator("#submitBtn")).toBeEnabled();
+  });
+
+  test('register: an email typo is flagged once and one tap fixes it', async ({ page }) => {
+    await page.goto(`${BASE}/register/`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#emailValue').fill('sample.person@gmail.con');
+    await page.locator('#passwordValue').focus();
+    await expect(page.locator('#emailTypo')).toContainText('Did you mean gmail.com?');
+    await page.locator('#emailTypo').click();
+    await expect(page.locator('#emailValue')).toHaveValue('sample.person@gmail.com');
+    await expect(page.locator('#emailTypo')).toBeHidden();
   });
 
   test('login: password field is cleared after invalid credentials', async ({ page }) => {
@@ -91,7 +100,6 @@ test.describe('Friendly network-error message (2026-07-26 fix)', () => {
     await page.locator('#usernameValue').fill(uniqueName('qa_regtest'));
     await page.locator('#emailValue').fill(`${uniqueName('qa_regtest')}@example.com`);
     await page.locator('#passwordValue').fill('Test1234!');
-    await page.locator('#confirmValue').fill('Test1234!');
     await page.locator('#submitBtn').click();
 
     const msg = page.locator('#message');
@@ -126,12 +134,23 @@ test.describe('Duplicate-submit protection (2026-07-26 audit)', () => {
     await page.goto(`${BASE}/register/`, { waitUntil: 'domcontentloaded' });
 
     let signupCalls = 0;
-    page.on('response', (res) => { if (/\/api\/auth\/signup$/.test(res.url())) signupCalls++; });
+    // The answer is played by the test: it must never create a real account.
+    await page.route('**/api/auth/signup', async (route) => {
+      if (route.request().method() === 'POST') signupCalls++;
+      await new Promise((done) => setTimeout(done, 300));
+      return route.fulfill({
+        status: 201,
+        headers: {
+          'access-control-allow-origin': new URL(BASE).origin, 'access-control-allow-credentials': 'true',
+          'access-control-allow-headers': 'content-type,authorization,x-csrf-token',
+        },
+        json: { user: { id: 'qa', username }, accessToken: 'qa.qa.qa', refreshToken: 'qa' },
+      });
+    });
 
     await page.locator('#usernameValue').fill(username);
     await page.locator('#emailValue').fill(`${username}@example.com`);
     await page.locator('#passwordValue').fill('Test1234!');
-    await page.locator('#confirmValue').fill('Test1234!');
 
     // Raw synchronous DOM clicks, not Playwright's page.click() -- that API
     // waits for actionability (visible/enabled/stable) between each attempt,
@@ -141,7 +160,7 @@ test.describe('Duplicate-submit protection (2026-07-26 audit)', () => {
       const btn = document.getElementById('submitBtn');
       btn.click(); btn.click(); btn.click();
     });
-    await page.waitForURL(/\/sportsbook\//, { timeout: 15000 });
+    await page.waitForURL((url) => !url.pathname.startsWith('/register/'), { timeout: 15000 });
 
     expect(signupCalls, 'a disabled submit button must not fire multiple signup requests').toBe(1);
   });

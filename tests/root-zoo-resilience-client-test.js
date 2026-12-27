@@ -31,7 +31,7 @@ function world({ token = jwt(600), refresh = 'r1', member = { id: 7 }, answers =
     $: (q) => host[q] ||= el(), localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
     sessionStorage: { v: {}, getItem(k) { return this.v[k] ?? null; }, setItem(k, v) { this.v[k] = v; } },
     location: { search: '', pathname: '/root-zoo/', hash: '', reloads: 0, reload() { this.reloads++; } }, history: { replaceState() {} },
-    document: { body: { classList: { add() {}, remove() {} } }, addEventListener: (t, f) => { listeners.push(f); } },
+    document: { body: { classList: { add() {}, remove() {} } }, querySelectorAll: () => [], addEventListener: (t, f) => { listeners.push(f); } },
     setTimeout: (f, ms) => { waits.push([f, ms]); return waits.length; }, clearTimeout() {},
     addEventListener() {}, fetch: async (url) => { const p = new URL(url).pathname.replace('/api', ''); asked.push(p); const a = table[p]; assert.ok(a, 'unexpected ' + p); return a(); } };
   box.window = box.globalThis = box; box.auth = { currentUser: member };
@@ -43,17 +43,18 @@ function world({ token = jwt(600), refresh = 'r1', member = { id: 7 }, answers =
     ${line('here')}
     ${line('openToAll')}
     ${line('loginUrl')}
-    let clubs=[],viewer=null,view='all',game='',gameInfo=null,games=[],team='',query='',generation=0,offset=0,items=[],drafts=[],timer,visiting=false,shared='',wonPick='',simDraft='',videoUploads=false,topDays=[],proTeaser=null,myScore=null,pickem=null,welcome,catalog=null,league='NFL',groupsIn=false,featured=null,siteQueue=[],pickQueue=[],streakTop=null;
+    const pageWords=()=>{};let clubs=[],viewer=null,view='all',game='',gameInfo=null,games=[],team='',query='',generation=0,offset=0,items=[],drafts=[],timer,visiting=false,shared='',wonPick='',simDraft='',videoUploads=false,topDays=[],proTeaser=null,myScore=null,pickem=null,welcome,catalog=null,league='NFL',groupsIn=false,featured=null,siteQueue=[],pickQueue=[],streakTop=null;
     ${line('inRoom')}
     ${line('gamesHere')}
+    ${line('PREFS')}let prefs={...PREFS};const wants=()=>true,sportOn=()=>false,mainFeed=()=>false,fitPosts=r=>r,openPrefs=()=>{},freshPrefs=()=>{},loadContest=()=>{};
     let pulseMark=0;const readAt=()=>{},setFresh=()=>{},wakePosts=()=>{};const drawGames=()=>{},freshGame=()=>{},roomInUrl=()=>'',boardInUrl=()=>false,loadStreaks=()=>{},drawStreaks=()=>{},openStreaks=()=>{},loadGames=()=>apiCall('/root-zoo/games').catch(()=>{}),enter=()=>load();const comeBack=()=>'/root-zoo/',resetSearch=()=>{},currentTab=()=>'all',pickTab=()=>false,chrome=()=>drawn.push('page'),drawSide=()=>drawn.push('side'),sidebar=()=>{$('#right').innerHTML='panels';drawn.push('panels')},
       showWelcome=()=>{},showPickem=()=>{},loadPickem=()=>apiCall('/root-zoo/daily-pickem').catch(()=>{}),loadWelcome=()=>apiCall('/root-zoo/suggested-members').catch(()=>{}),loadTop=()=>apiCall('/root-zoo/top-results').catch(()=>{}),loadTeaser=()=>apiCall('/root-zoo/pro-teaser').catch(()=>{}),
-      loadFeatured=()=>{},loadPicks=()=>apiCall('/root-zoo/pick-activity').catch(()=>{}),loadSite=()=>apiCall('/root-zoo/site-activity').catch(()=>{}),withPicks=()=>'<article>post</article>',pickGroup=()=>'',wake=()=>{},watchReplies=()=>{},openWonPick=()=>{},openSimDraft=()=>{},ask=()=>{};
+      loadFeatured=()=>{},loadPicks=()=>apiCall('/root-zoo/pick-activity').catch(()=>{}),loadSite=()=>apiCall('/root-zoo/site-activity').catch(()=>{}),withPicks=()=>'<article>post</article>',pickGroup=()=>'',wake=()=>{},watchReplies=()=>{},openWonPick=()=>{},openSimDraft=()=>{},ask=()=>{},held=null,sendHeld=async()=>'';
     window.TMRInlineComments={scan(){}};
     ${line('cleanViewer')}
     ${cut('function guest(', 'function avatar(')}
     ${cut('async function loadGroups(){', '// ROOT_ZOO_FEATURED_POLL')}
-    ${cut('async function load(more=false){', '// Remember public feed tabs only')}
+    ${cut('async function load(more=false,quiet=false){', '// Remember public feed tabs only')}
     ${cut("document.addEventListener('click',async e=>{", " b.disabled=true;\n try{")} if(a==='retry')await load()});
     ${cut('async function visit(){', '// Keeps start times')}
     this.page={start,load,get viewer(){return viewer},get visiting(){return visiting}};

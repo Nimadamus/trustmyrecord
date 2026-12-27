@@ -41,8 +41,17 @@ const SITE = 'https://trustmyrecord.com';
    to the box score); he approved allowlisting it 2026-11-28. Without this every Watchdog publish failed from 11/28.
    /pro/dashboard/: old Pro dashboard address, now a redirect stub to /pro/picks/ (noindex follow, canonical to /pro/picks/).
    Nima approved allowlisting it and keeping its noindex 2026-12-12 (chat: "Use Option B, the approved-list route.
-   Preserve existing noindex directives."). Without this every Watchdog publish failed from 2026-12-11 4:59 PM PST. */
-const OWNER_APPROVED_NOINDEX_STUBS = new Set([SITE + '/trustmyrecord-tools/', SITE + '/g/', SITE + '/pro/dashboard/']);
+   Preserve existing noindex directives."). Without this every Watchdog publish failed from 2026-12-11 4:59 PM PST.
+   /signin/ and /signup/: redirect stubs to the login and register pages. Site owner ordered these allowed 2026-12-26
+   (Packet 28, with the other sign in pages in ALLOW_NOINDEX below). */
+const OWNER_APPROVED_NOINDEX_STUBS = new Set([SITE + '/trustmyrecord-tools/', SITE + '/g/', SITE + '/pro/dashboard/',
+  SITE + '/signin/', SITE + '/signup/']);
+/* Around the Web handicapper pages with a thin record (under 100 graded picks) carry exactly "noindex, follow", written by
+   the Watchdog generator (app/atw_seo.py). Site owner ordered them allowed 2026-12-26. One level only: the
+   /around-the-web/ hub never matches and must stay indexable. */
+const ATW_PROFILE_URL = new RegExp('^' + SITE.replace(/\./g, '\\.') + '/around-the-web/[^/]+/$');
+const isAllowedAtwNoindex = (url, robots) =>
+  ATW_PROFILE_URL.test(url) && robots.replace(/\s+/g, '') === 'noindex,follow';
 // Kept in lockstep with EDGE_PLACEHOLDER in scripts/build_profile_pages.py and
 // U_PLACEHOLDER in workers/home-ssr/worker.mjs.
 const U_FALLBACK_PLACEHOLDER = '__TMR_USERNAME__';
@@ -303,15 +312,29 @@ console.log('\nnoindex allowlist');
     // Badge grab page committed 10-19 as STAGING (TMR Pro sales push, awaiting
     // Nima's approval); it stays noindex until he approves it, then comes off this list.
     SITE + '/verified-badge/',
+    // Sign in pages, noindex on the site owner's order 2026-12-26 (Packet 28). /signin/ and /signup/ are redirect
+    // stubs, so they sit in OWNER_APPROVED_NOINDEX_STUBS instead.
+    SITE + '/login/',
+    SITE + '/register/',
+    SITE + '/reset-password/',
   ]);
+  let atwNoindex = 0;
   for (const file of htmlFiles) {
     const html = read(file);
-    if (!metaRobots(html).includes('noindex')) continue;
+    const robots = metaRobots(html);
+    if (!robots.includes('noindex')) continue;
     const url = urlFor(file);
+    if (isAllowedAtwNoindex(url, robots)) { atwNoindex += 1; continue; }
     if (!ALLOW_NOINDEX.has(url) && !OWNER_APPROVED_NOINDEX_STUBS.has(url))
       fail('unexpected noindex: ' + url + ' (owner rule: never noindex anything)');
   }
-  ok('no noindex outside the ' + ALLOW_NOINDEX.size + ' allowlisted private pages');
+  ok('no noindex outside the ' + ALLOW_NOINDEX.size + ' allowlisted private pages and ' +
+     atwNoindex + ' thin Around the Web profiles');
+
+  const atwHub = path.join(ROOT, 'around-the-web', 'index.html');
+  if (!fs.existsSync(atwHub)) fail('Around the Web hub is missing');
+  else if (/noindex|none/.test(metaRobots(read(atwHub)))) fail('Around the Web hub is noindex');
+  else ok('Around the Web hub is indexable');
 }
 
 /* --------------------------------- 8. /u/ profiles: the soft-404 guard */
@@ -636,6 +659,8 @@ console.log('\ninternal link integrity');
       if (p.includes(U_FALLBACK_PLACEHOLDER)) continue;
       // Cloudflare injects its own /cdn-cgi/ assets at the edge.
       if (p.startsWith('/cdn-cgi/')) continue;
+      // Root Zoo team pages are built by the API and served here by the Cloudflare Worker (Packet 31), not from a file.
+      if (/^\/root-zoo\/teams\/(nfl|nba|mlb|nhl)\/[a-z0-9-]+\/$/.test(p)) continue;
       checked += 1;
       if (!resolves(p)) {
         if (!bad.has(p)) bad.set(p, []);

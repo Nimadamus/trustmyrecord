@@ -126,26 +126,26 @@
       + '@media(max-width:480px){.tmr-zoo-bridge a{width:100%}}';
     document.head.appendChild(css);
   }
-  function button(href, keep) {
+  function button(href, keep, label) {
     style();
     var box = document.createElement('div');
     box.className = 'tmr-zoo-bridge';
     var a = document.createElement('a');
     a.href = href;
-    a.textContent = 'Discuss in Root Zoo';
+    a.textContent = label;
     a.addEventListener('click', keep);
     a.addEventListener('auxclick', keep);
     a.addEventListener('contextmenu', keep);
     box.appendChild(a);
     return box;
   }
-  function build() { host = button('/root-zoo/?compose=sim', function () { save(current); }); }
+  function build() { host = button('/root-zoo/?compose=sim', function () { save(current); }, 'Join the Game Room Debate →'); }
   /* The button for a finished backtest or trend, placed right after `after`. No button when the
      result does not hold a real record. */
   function tool(d, after) {
     d = cleanTool(d);
     if (!d || !after || !after.parentNode) return null;
-    var box = button('/root-zoo/?compose=tool', function () { saveTool(d); });
+    var box = button('/root-zoo/?compose=tool', function () { saveTool(d); }, 'Discuss in Root Zoo');
     after.parentNode.insertBefore(box, after.nextSibling);
     return box;
   }
