@@ -247,7 +247,7 @@ async function check(browser, sport, url, apiPort) {
     // lists each man's season minutes from the team feed, which a scenario does
     // not touch and never should -- his average is not what changed. What
     // changed is the game, so the game is what gets checked.
-    await openTab(page, 'Projected Box Score');
+    await openTab(page, 'Box Score');
     const nowMin = await page.evaluate((name) => {
       const host = document.querySelector('#result .tabs').nextElementSibling;
       const row = [...host.querySelectorAll('tbody tr')]
@@ -263,8 +263,8 @@ async function check(browser, sport, url, apiPort) {
   }
 
   /* 4. THE HELD-OUT PLAYER IS ACTUALLY ABSENT from the game that was played. */
-  await openTab(page, 'Projected Box Score');
-  // The projected box lists the men expected to play. A held-out man gets no line;
+  await openTab(page, 'Box Score');
+  // The box is the game just played. A held-out man gets no line;
   // step 3 already checked that the page says what holding him out changed.
   const boxState = await page.evaluate((name) => {
     const host = document.querySelector('#result .tabs').nextElementSibling;
@@ -274,26 +274,23 @@ async function check(browser, sport, url, apiPort) {
   }, held);
   assert.ok(!boxState.played, sport + ' held ' + held + ' out and then played him anyway');
 
-  /* 5. ONE PREDICTION. No single played-out game is offered or shown. */
-  const one = await page.evaluate(() => {
+  /* 5. TWO LAYERS, each named: the game just played, then the 10,000-game average. */
+  const two = await page.evaluate(() => {
     const r = document.querySelector('#result');
     return {
       single: !!document.querySelector('#simSeg button[data-sims="1"]'),
-      tabs: [...r.querySelectorAll('.tabs button')].map((b) => b.textContent.trim()),
       text: r.textContent,
+      again: [...r.querySelectorAll('button')].some((b) => /Play Another Game/i.test(b.textContent)),
     };
   });
-  assert.ok(!one.single, sport + ' still offers a single-game run');
-  for (const gone of ['Full box score', 'Game summary']) {
-    assert.ok(one.tabs.indexOf(gone) < 0, sport + ' still offers "' + gone + '"');
-  }
-  assert.ok(/Projected\s*(score|final)/i.test(one.text), sport + ' does not label the projected score');
-  assert.ok(!/One game, played out|Simulated final/i.test(one.text),
-    sport + ' shows a played-out game beside the projection');
+  assert.ok(!two.single, sport + ' offers a run size of one game, which has no average behind it');
+  assert.ok(/Simulated/i.test(two.text), sport + ' does not name the simulated game');
+  assert.ok(/10,000-Game Average/i.test(two.text), sport + ' does not name the 10,000-game average');
+  assert.ok(two.again, sport + ' has no Play Another Game button');
 
   assert.deepStrictEqual(errors, [], sport + ' threw in the browser: ' + errors.join(' | '));
   console.log('  ok  ' + sport + ': ranges answer a typed line, ' + held
-    + ' held out and absent from the box score, one prediction shown');
+    + ' held out and absent from the box score, simulated game and average both named');
   await page.close();
   await ctx.close();
 }
