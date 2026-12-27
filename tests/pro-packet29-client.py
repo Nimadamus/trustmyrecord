@@ -12,7 +12,7 @@ from client_harness import *  # noqa: F401,F403
 NOW = datetime.now(timezone.utc)
 TODAY = NOW.astimezone(ZoneInfo("America/Los_Angeles")).date().isoformat()  # the board runs on the Pacific day
 CONTROLS = ".tune, .quick button, .quick a, .tabbar button, .prefs button"
-DEFAULT = {"posts": True, "picks": True, "polls": False, "games": True, "pickem": False, "daily": True, "sport": "all"}
+DEFAULT = {"posts": True, "picks": True, "polls": True, "games": True, "pickem": False, "daily": True, "sport": "all"}
 CONTEST = {"title": "Monthly Contest", "sponsor": "TrustMyRecord", "sponsorUrl": "", "logo": "",
            "headline": "Longest Verified Streak Wins", "prize": "1 Free Month of TMR Pro ($49.99 value)",
            "note": "Free to play."}
@@ -130,7 +130,7 @@ def calm_default(b, n, w):
         zoo()
         p = t.go("/root-zoo/")
         ready(p)
-        shows(p, {"posts": True, "nba": True, "picks": True, "nbaPick": True, "polls": False, "games": 3, "daily": True}, "calm feed")
+        shows(p, {"posts": True, "nba": True, "picks": True, "nbaPick": True, "polls": True, "games": 3, "daily": True}, "calm feed")
         assert p.locator(".tune").count() == 1
         for link in ("pickemView", "streaks", "clubs"):  # the extras are one tap away at every width
             assert p.locator('[data-a=%s]:visible' % link).count(), link
@@ -158,8 +158,8 @@ def member_customizes(b, n, w):
     t.layout(CONTROLS)
     t.shot(2, "customize-dialog")
     flip(p, "polls")
-    shows(p, {"polls": True}, "polls on")
-    assert p.evaluate("document.activeElement.dataset.v") == "polls:show", "focus left the switch"
+    shows(p, {"polls": False}, "polls off")
+    assert p.evaluate("document.activeElement.dataset.v") == "polls:hide", "focus left the switch"
     flip(p, "daily")
     shows(p, {"daily": False}, "daily off")
     flip(p, "games")
@@ -167,14 +167,14 @@ def member_customizes(b, n, w):
     flip(p, "posts")
     shows(p, {"posts": False, "picks": True}, "posts off")
     until(lambda: len(puts()) == 4, "four saves", p)
-    assert puts() == [{"polls": True}, {"daily": False}, {"games": False}, {"posts": False}], puts()
+    assert puts() == [{"polls": False}, {"daily": False}, {"games": False}, {"posts": False}], puts()
     flip(p, "posts")
     shows(p, {"posts": True}, "posts back on")
     p.click(".prefs [data-a=close]")
     until(lambda: p.evaluate("document.activeElement.dataset.a") == "customize", "focus returns to Customize", p)
     if draft.count():
         assert draft.first.input_value() == "Half written take", "the draft was lost"
-    t.shot(3, "feed-with-polls-no-daily")
+    t.shot(3, "feed-no-polls-no-daily")
     until(lambda: store["prefs"]["posts"] is True, "last save", p)
     # A new device: nothing in this browser, the account's choices come back.
     p.evaluate("for (const k of Object.keys(localStorage)) if (k.startsWith('tmr_zoo_prefs')) localStorage.removeItem(k)")
@@ -182,11 +182,11 @@ def member_customizes(b, n, w):
     until(lambda: not [r for r in busy if "/api/" in r.url], "requests settle", p)
     p.reload(wait_until="domcontentloaded")
     p.wait_for_selector("#stream article")
-    shows(p, {"polls": True, "daily": False, "games": 0, "posts": True}, "saved choices")
+    shows(p, {"polls": False, "daily": False, "games": 0, "posts": True}, "saved choices")
     p.click(".tune")
     p.click(".prefs [data-a=prefResetAsk]")
     p.click(".prefs [data-a=prefReset]")
-    shows(p, {"polls": False, "daily": True, "games": 3}, "reset")
+    shows(p, {"polls": True, "daily": True, "games": 3}, "reset")
     until(lambda: store["prefs"] == DEFAULT, "reset saved", p)
     t.close()
 
@@ -372,9 +372,6 @@ def guest_vote_kept(b, n, w):
                     {"id": 2, "option_text": "Colts", "text": "Colts", "vote_count": 0, "votes": 0}]})
     p = t.go("/root-zoo/")
     ready(p)
-    p.click(".tune")
-    flip(p, "polls")
-    p.click(".prefs [data-a=close]")
     p.wait_for_selector(".tmrp-opt[data-option-id]")
     p.locator(".tmrp-opt[data-option-id]").first.click()
     p.wait_for_selector(".savepick")

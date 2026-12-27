@@ -49,6 +49,10 @@ body>header{position:static}aside{top:104px;max-height:calc(100vh - 112px)}
 .pickgroup{margin-bottom:18px}.pickgroup>summary{border:1px solid var(--l);border-radius:12px;background:#fff}.pickgroup[open]>summary{margin-bottom:14px}
 @media(max-width:480px){.pickday summary,.pickgroup>summary{padding:6px 14px}.pickday ul{padding:0 14px}.pickday .allpicks{margin:0 14px}}
 @media(prefers-reduced-motion:reduce){.toggle svg{transition:none}}
+/* REAL_CONTENT_FIRST_20261227: a graded day in one line, and hidden open picks as a count. */
+.recap{margin:0;padding:2px 21px 14px;font-size:20px;line-height:1.35;color:var(--n);overflow-wrap:anywhere}.recap small{font-size:14px;color:#4a5d72;white-space:nowrap}.recap .up{color:#0b5d3b}.recap .down{color:#a02323}
+.lockline{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 8px 4px 21px;margin-bottom:10px}.lockline>svg{flex:none;width:18px;height:18px;color:#4a5d72}.lockline p{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.4;color:var(--n);overflow-wrap:anywhere}.lockline small{font-size:13px;color:#4a5d72}.lockline small{display:inline;white-space:nowrap}.lockline small::before{content:'· '}.lockline .dots{align-self:center;margin-top:0}
+@media(max-width:480px){.recap{padding-inline:14px;font-size:18px}.lockline{padding-left:14px}.lockline small{display:block}.lockline small::before{content:none}}
 .pacts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px -10px 0}.pacts button{min-height:44px;gap:7px;padding:0 10px;border-radius:8px;font-size:14px;color:#44566c;font-variant-numeric:tabular-nums}.pacts button:hover{background:#eaf0f6}.pacts svg{width:18px;height:18px}.pacts .tf{padding:0 10px;font-size:14px;color:#4a5d72}
 .pickday .sole{padding:10px 21px 14px;border-top:1px solid var(--l);color:var(--n)}.pickday li .comments-section{margin:0 -10px;padding:0 10px 10px}
 .pacts button:focus-visible,.sitecard a:focus-visible,.sitecard button:focus-visible{outline:3px solid #1564ab;outline-offset:-2px}

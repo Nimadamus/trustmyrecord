@@ -28,7 +28,7 @@ const teamBtn=(name,cls='team',tail='')=>`<button type="button" data-a="team" da
 const sportPill=league=>league?`<span class="sport ${/^(nfl|nba|nhl|mlb|ncaaf|ncaab)$/i.test(league)?String(league).toLowerCase():'other'}">${safe(league)}</span>`:'';
 const profile=u=>'/profile/?user='+encodeURIComponent(u);
 const apiCall=(path,method='GET',body)=>window.api.request(path,{method,...(body?{body}:{})});
-// ROOT_ZOO_TABS_20261224: open picks and graded results never share a tab.
+// ROOT_ZOO_TABS_20261224: open picks and graded results have a tab each. REAL_CONTENT_FIRST_20261227: All carries both.
 const tabs={all:'All',posts:'Posts',picks:'Picks',results:'Results',following:'Following'};
 // GAME_ROOMS_20261225: a team hub and a game room both have their own All, Posts, Picks and Results.
 const inRoom=()=>Boolean(team||game);
@@ -309,7 +309,7 @@ document.addEventListener('input',e=>{if(e.target.id==='teamFind')drawTeams(true
 const viewTabs=list=>tabs[view]&&!inRoom()?`<div class="views">${Object.entries(list).map(([id,label],i)=>btn('view',label,['sparkles','message-circle','ticket-check','trophy','users'][i],id,id===view?'on':'')).join('')}</div>`:'';
 // CUSTOMIZE_20261226: what this reader wants in the feed. Everyone starts calm. A member's choices follow the account,
 // a visitor's stay in this browser.
-const PREFS={posts:true,picks:true,polls:false,games:true,daily:true,sport:'all'};
+const PREFS={posts:true,picks:true,polls:true,games:true,daily:true,sport:'all'};
 const PREF_ROWS=[['posts','Posts & Takes','message-circle'],['picks','Verified Picks & Results','ticket-check'],['polls','Polls & Daily Trivia','chart-column'],['games','Today’s Games Strip','calendar-days'],['daily','Daily Pick’em Card','trophy'],['streaks','Streak Alerts','flame']];
 const PREF_SPORTS=['all','NFL','NBA','MLB','NHL','College'];
 let prefs={...PREFS},prefLine=Promise.resolve(),prefEdits=0,saving=0;
@@ -537,7 +537,7 @@ function undoStep(body,step,at){
 async function cardDo(v,keys){
  const c=about;if(!c)return;closeMenu();
  const {key,by,who,type,sport,el}=c,kind=key.split(':')[0];
- const label=shorten((el.querySelector('.postbody,.story h2,.pcpick,h2,.pline b,.gtile')?.textContent||HIDE_ONE[kind]).replace(/\s+/g,' ').trim(),90);
+ const label=shorten((el.querySelector('.recap b,.lockline p,.postbody,.story h2,.pcpick,h2,.pline b,.gtile')?.textContent||HIDE_ONE[kind]).replace(/\s+/g,' ').trim(),90);
  const name=(who?'@'+who+': ':'')+label;
  if(v==='report')return viewer?reportCard({...c,label:name}):ask('report');
  if(v==='block')return askBlock(Number(by),who);
@@ -1085,7 +1085,7 @@ function quoteActions(p){
  return `<div class="qacts">${sides?btn('quotePick','Tail with a take','thumbs-up',p.id+':tail')+btn('quotePick','Fade with a take','thumbs-down',p.id+':fade'):''}${btn('quotePick','Quote','quote',p.id+':quote')}${tipButton(c,'pick',Number(p.id))}</div>${tipTotal('pick',Number(p.id))}`;
 }
 // Picks members entered on one day, closed until tapped. Results fill in on the same card.
-let pickQueue=[],pickSeen=new Set(),pickOffset=0,pickMore=false,pickLines=new Map(),siteQueue=[];
+let pickQueue=[],pickSeen=new Set(),pickOffset=0,pickMore=false,pickLines=new Map(),siteQueue=[],lockedDays=[];
 let pickOwners=new Map();
 // STAMPS_20261224: one clock for everything here, in the reader's own time zone. The day is left out when
 // it is today, unless asked for. The full date and time is in the tooltip. No time known, nothing shown.
@@ -1163,17 +1163,36 @@ function pickLine(p){
  <div class="pacts" id="pacts-${id}">${pickActions(p)}</div>${quoteActions(p)}<div class="comments-section${p.talk?' shown':''}" data-ic-noun="reply" id="cs-pick-${id}"></div></li>`;
 }
 const cardKey=c=>c.user_id+':'+c.day;
+// REAL_CONTENT_FIRST_20261227: on All, a day whose picks are all graded is one line, and the plays wait behind Show.
+const isRecap=c=>kind()==='all'&&!inRoom()&&!c.open&&c.won+c.lost+c.push>1;
+function recapLine(c){
+ const same=c.picks.length===c.entered&&new Set(c.picks.map(p=>p.league)).size===1,league=c.league||(same?c.picks[0].league:''),net=units(c.day_units).replace(' · ','');
+ return `<p class="recap"><b>@${safe(c.username)} went ${score(c)}${net?` (${net})`:''}${league?' on '+safe(league):''}</b> <small>${safe(dayName(c.day).replace(/^t/,'T'))}</small></p>`;
+}
+// One line per member per day for the open picks they keep hidden. The server sends a count and nothing else.
+function lockLine(c){
+ const n=Number(c.picks),when=dayName(c.day);
+ return `<article class="card lockline"${tagged(dayKey(c),c.user_id,c.username,'picks')}>${icon('lock')}<p><a href="${profile(c.username)}"><b>@${safe(c.username)}</b></a>${speaker(c)} locked ${n} verified ${n===1?'pick':'picks'} ${when==='today'?when:'on '+safe(when)} <small>Details reveal once graded</small></p>${dots('locked picks by @'+c.username)}</article>`;
+}
+const LOCKS=4;
+// The Picks tab: two cards anyone can read, then the locked lines, then the rest.
+function picksList(cards,first){
+ const locks=first&&view==='picks'&&!inRoom()&&!sportOn()?lockedDays.filter(c=>!dayGone(c)):[],more=locks.slice(LOCKS);
+ return cards.slice(0,2).map(pickCard).join('')+locks.slice(0,LOCKS).map(lockLine).join('')
+  +(more.length?`<details class="pickgroup lockgroup"><summary><b>More locked picks</b>${toggle('Show '+more.length)}</summary>${more.map(lockLine).join('')}</details>`:'')
+  +cards.slice(2).map(pickCard).join('');
+}
 function pickCard(c){
  const settled=c.won+c.lost+c.push,link=profile(c.username),name=c.display_name||c.username;
  for(const p of c.picks)pickOwners.set(Number(p.id),c);
  const when=dayName(c.day);
  const graded=c.record&&c.record.won+c.record.lost+c.record.push;
  // One pick is always in view, an open one when there is one. The rest wait behind Show.
- const lead=c.picks.find(p=>p.status==='open')||c.picks[0],rest=c.picks.filter(p=>p!==lead),more=c.entered-c.picks.length;
- const tally=`<span class="tally"><b>${c.entered} ${c.entered===1?'pick':'picks'} ${safe(when)}</b>${c.open?`<span class="st open">${c.open} open</span>`:''}${settled?`<span class="st rec">${units(c.day_units)}${score(c)}</span>`:''}${!c.open&&!settled?'<span class="st void">Void</span>':''}</span>`;
+ const recap=isRecap(c),lead=recap?null:c.picks.find(p=>p.status==='open')||c.picks[0],rest=c.picks.filter(p=>p!==lead),more=c.entered-c.picks.length;
+ const tally=recap?`<b>${c.entered} graded picks</b>`:`<span class="tally"><b>${c.entered} ${c.entered===1?'pick':'picks'} ${safe(when)}</b>${c.open?`<span class="st open">${c.open} open</span>`:''}${settled?`<span class="st rec">${units(c.day_units)}${score(c)}</span>`:''}${!c.open&&!settled?'<span class="st void">Void</span>':''}</span>`;
  return `<article class="card pickday" data-card="${safe(cardKey(c))}"${tagged(dayKey(c),c.user_id,c.username,'picks',new Set(c.picks.map(p=>p.league)).size===1?c.picks[0].league:'')}><div class="head"><a class="by" href="${link}">${avatar(c.username)}<div><b>${safe(name)}${speaker(c)}</b><small>${graded?verified(c.record):'@'+safe(c.username)}</small>${c.updated_at?`<small class="at">${labelled('Updated',clock(c.updated_at,true))}</small>`:''}</div></a><a class="full" href="${link}" aria-label="Full stats and history for ${safe(name)}">Full stats</a>${helpBtn}${dots('picks by @'+c.username)}${flair(c,streakPill(c))}</div>
- ${disclosure(c)}${lead?`<ul>${pickLine(lead)}</ul>`:''}
- ${rest.length||more>0?`<details><summary>${tally}${toggle(rest.length?`Show ${rest.length} more`:'Show')}</summary>
+ ${disclosure(c)}${recap?recapLine(c):''}${lead?`<ul>${pickLine(lead)}</ul>`:''}
+ ${rest.length||more>0?`<details><summary>${tally}${toggle(recap?'Show plays':rest.length?`Show ${rest.length} more`:'Show')}</summary>
  <ul>${rest.map(pickLine).join('')}</ul>
  <a class="allpicks" href="${link}">${more>0?`${more} more, plus full stats and history`:'Full stats and history'}</a></details>`:`<div class="sole">${tally}</div>`}</article>`;
 }
@@ -1206,7 +1225,12 @@ async function loadSite(ticket,more){
   const d=await apiCall('/root-zoo/site-activity?'+new URLSearchParams({view}));
   if(ticket!==generation)return;
   if(wants('polls'))siteQueue=[...(d.trivia&&!sportOn()?[{trivia:d.trivia}]:[]),...(d.polls||[]).filter(q=>inSport(q.sport)).map(poll=>({poll}))].filter(x=>!siteGone(x)).sort((a,b)=>siteLow(a)-siteLow(b));
-  if(view==='all')featured=leadPoll(d.polls||[]);
+  if(view==='all'){
+   featured=leadPoll(d.polls||[]);
+   // The poll people can play right now is the first site card, unless they asked for fewer.
+   const next=siteQueue.find(x=>x.poll===leadPoll(siteQueue.filter(x=>x.poll).map(x=>x.poll)));
+   if(next&&!siteLow(next))siteQueue=[next,...siteQueue.filter(x=>x!==next)];
+  }
  }catch{}
 }
 const siteCard=x=>x.trivia?triviaCard(x.trivia):pollCard(x.poll);
@@ -1216,43 +1240,32 @@ const siteLow=x=>Number(less(x.trivia?'trivia':'polls')||Boolean(x.poll)&&lessSp
 const takeFrom=(list,off,draw)=>{while(list.length){const x=list.shift();if(!off(x))return draw(x)}return ''};
 const takePick=()=>takeFrom(pickQueue,dayGone,pickCard),takeSite=()=>takeFrom(siteQueue,siteGone,siteCard);
 const restPicks=()=>pickQueue.splice(0).filter(c=>!dayGone(c)),restSite=()=>siteQueue.splice(0).filter(x=>!siteGone(x)).map(siteCard).join('');
-// Posts come first: at most one pick card and one poll or trivia card for every three posts.
-// Whatever is left when the posts run out waits in a single closed group.
+// Posts come first: at most one pick card for every three posts, and one poll or trivia card for every six.
+// Up to three cards left when the posts run out are shown. More than that wait in a single closed group.
 let postsShown=0;
 const DAY=864e5,QUIET=3;
 const recentHuman=p=>!p.author_persona&&p.author_is_official_bot!==true&&Date.now()-new Date(p.created_at)<DAY;
-// The All tab opens with the poll people can play right now, or the official game day thread.
-function leadCard(rows){
- const q=leadPoll(siteQueue.filter(x=>x.poll).map(x=>x.poll));
- if(q){siteQueue=siteQueue.filter(x=>x.poll!==q);return pollCard(q)}
- const at=rows.findIndex(p=>p.author_is_official_bot===true&&/game day thread/i.test((p.title||'')+' '+(p.content||'')));
- return at<0?'':card(rows.splice(at,1)[0]);
-}
-function withPicks(all,first=false){
- const rows=[...all];
- if(first&&gamesHere()&&prefs.polls)return leadCard(rows)+feedRows(rows,first);
- return feedRows(rows,first);
-}
-function feedRows(rows,first){
- const pickEvery=less('picks')?6:3,siteEvery=less('polls')||less('trivia')?6:3;
- const flow=list=>list.map(p=>{const n=++postsShown;return card(p)+(n%siteEvery===2?takeSite():n%pickEvery===0?takePick():'')}).join('');
+// REAL_CONTENT_FIRST_20261227: people lead. A poll, trivia or the game day thread never opens the feed ahead of them.
+function withPicks(rows,first=false){
+ const pickEvery=less('picks')?6:3,siteEvery=less('polls')||less('trivia')?12:6;
+ const flow=list=>list.map(p=>{const n=++postsShown;return card(p)+(n%siteEvery===5?takeSite():n%pickEvery===0?takePick():'')}).join('');
  const talk=first&&['all','following'].includes(view)&&!inRoom()&&!query&&!shared?rows.filter(recentHuman):null;
  if(!talk||talk.length>=QUIET)return flow(rows);
  // A quiet day: the few new posts lead, then the latest picks, polls and trivia, then older posts.
  const fresh=pickQueue.filter(c=>Date.now()-new Date(c.day+'T12:00:00')<3*DAY&&!dayGone(c)).slice(0,less('picks')?1:3);
  pickQueue=pickQueue.filter(c=>!fresh.includes(c));
  let lively='';
- for(let i=0;i<3;i++)lively+=(fresh[i]?pickCard(fresh[i]):'')+(i<2?takeSite():'');
+ fresh.forEach((c,i)=>{lively+=pickCard(c)+(i===1?takeSite():'')});
  return talk.map(card).join('')+lively+flow(rows.filter(p=>!talk.includes(p)));
 }
 function pickGroup(){
  const site=restSite(),left=restPicks();
- if(left.length<2)return site+left.map(pickCard).join('');
+ if(left.length<4)return site+left.map(pickCard).join('');
  return site+`<details class="pickgroup"><summary><b>More picks from members</b>${toggle('Show '+left.length)}</summary>${left.map(pickCard).join('')}</details>`;
 }
-// Holds the line between open and graded even if the answer mixes them.
+// Holds the line between open and graded on the other tabs even if the answer mixes them. All leaves out voided picks.
 function onlyMode(c){
- if(kind()==='all'&&inRoom())return c;
+ if(kind()==='all')return inRoom()?c:{...c,entered:c.open+c.won+c.lost+c.push,picks:c.picks.filter(p=>['open','won','lost','push'].includes(p.status))};
  return kind()==='results'?{...c,entered:c.won+c.lost+c.push,open:0,picks:c.picks.filter(p=>['won','lost','push'].includes(p.status))}
   :{...c,entered:c.open,won:0,lost:0,push:0,picks:c.picks.filter(p=>p.status==='open')};
 }
@@ -1638,21 +1651,29 @@ async function postPick(){
   notify('Your pick is on the feed.',done>0?`<a class="sub" href="${postLink(done)}">View post</a>`:'');
  }finally{mine.sending=false;quickBusy();for(const b of popup.querySelectorAll('#sharePick button'))b.disabled=false}
 }
+const pickMode=()=>kind()==='all'?'all':kind()==='results'?'results':'open';
+// On All an open day and a graded slate take turns, so results are seen while games are still open. Newest and best slates first.
+function mixed(list){
+ const graded=list.filter(isRecap).sort((a,b)=>pickLow(a)-pickLow(b)||String(b.day).localeCompare(String(a.day))||(Number(b.day_units)||0)-(Number(a.day_units)||0)),open=list.filter(c=>!isRecap(c)),out=[];
+ while(open.length||graded.length){if(open.length)out.push(open.shift());if(graded.length)out.push(graded.shift())}
+ return out;
+}
 const pickLow=c=>Number(c.picks.every(p=>lessSport(p.league)));
 async function loadPicks(ticket,more){
- if(!more){postsShown=0;pickQueue=[];pickSeen=new Set();pickOffset=0;pickMore=true;pickLines=new Map();pickOwners=new Map()}
+ if(!more){postsShown=0;pickQueue=[];lockedDays=[];pickSeen=new Set();pickOffset=0;pickMore=true;pickLines=new Map();pickOwners=new Map()}
  if(!(inRoom()?room!=='posts':['all','following','picks','results'].includes(view))||query||shared||!wants('picks')){pickMore=false;return}
  if(!pickMore||pickQueue.length>=5)return;
  try{
   // One sport may need a few pages before it fills a screen.
   for(let page=0;page<(sportOn()?4:1)&&pickMore&&pickQueue.length<5;page++){
-  const d=await apiCall('/root-zoo/pick-activity?'+new URLSearchParams({view:!inRoom()&&view==='following'?view:'all',mode:inRoom()&&room==='all'?'all':kind()==='results'?'results':'open',offset:pickOffset,...((more||page)&&picksAsOf?{until:picksAsOf}:{}),...(game?{game}:team?{team}:{})}));
+  const d=await apiCall('/root-zoo/pick-activity?'+new URLSearchParams({view:!inRoom()&&view==='following'?view:'all',mode:pickMode(),offset:pickOffset,...((more||page)&&picksAsOf?{until:picksAsOf}:{}),...(game?{game}:team?{team}:{})}));
   if(ticket!==generation)return;
-  if(!more&&!page){readAt(d.as_of);picksAsOf=Number(d.as_of)||0}
+  if(!more&&!page){lockedDays=d.locked||[];readAt(d.as_of);picksAsOf=Number(d.as_of)||0}
   pickOffset+=d.items.length;pickMore=d.more===true;
   for(const c of d.items.map(onlyMode).map(fitPicks).filter(c=>c.picks.length&&!dayGone(c))){const key=cardKey(c);if(!pickSeen.has(key)){pickSeen.add(key);c.picks.forEach(p=>seed('pick',p));pickQueue.push(c)}}
   }
   pickQueue.sort((a,b)=>pickLow(a)-pickLow(b));
+  if(kind()==='all'&&!inRoom())pickQueue=mixed(pickQueue);
  }catch(e){if(ticket===generation)pickMore=Boolean(more)&&pickTab();if(pickTab())throw e}
 }
 // Keep the reply count on a card the same as the open thread under it.
@@ -1752,7 +1773,7 @@ async function showNew(){
  const ticket=generation,mark=pulseMark,where=game?{game}:{};
  try{
   const [data,cards]=await Promise.all([skipPosts()?{items:[]}:apiCall('/root-zoo?'+new URLSearchParams({view:'all',since:mark,...where})),
-   skipPicks()?{items:[]}:apiCall('/root-zoo/pick-activity?'+new URLSearchParams({view:'all',mode:game&&room==='all'?'all':'open',offset:0,...where}))]);
+   skipPicks()?{items:[]}:apiCall('/root-zoo/pick-activity?'+new URLSearchParams({view:'all',mode:pickMode(),offset:0,...where}))]);
   if(ticket!==generation)return;
   const isNew=c=>c.picks.some(p=>new Date(p.locked_at)>=mark),late=cards.items.map(onlyMode).filter(c=>isNew(c)&&!dayGone(c));
   // More than one page of news, or nothing on screen yet: read the whole list again.
@@ -1811,7 +1832,7 @@ async function load(more=false,quiet=false){
    items.push(...rows);rows.forEach(p=>seed('fp',p));
    if(!more)stream.replaceChildren();
    stream.querySelector('[data-a=next]')?.remove();
-   stream.insertAdjacentHTML('beforeend',(inRoom()?hubRows(rows,data.more):noPosts?restSite()+restPicks().map(pickCard).join(''):withPicks(rows,!more)+(data.more?'':pickGroup()))+(data.more||(noPosts||inRoom())&&pickMore?btn('next','Load more','chevron-down','','sub'):''));
+   stream.insertAdjacentHTML('beforeend',(inRoom()?hubRows(rows,data.more):noPosts?restSite()+picksList(restPicks(),!more):withPicks(rows,!more)+(data.more?'':pickGroup()))+(data.more||(noPosts||inRoom())&&pickMore?btn('next','Load more','chevron-down','','sub'):''));
    const empty=!stream.querySelector('article'),quietTab=mainFeed()&&(sportOn()||!wants('posts')||!wants('picks')||ctrl.types.length>0);
    if(empty)stream.innerHTML='<div class="card blank"><h2>'+(view==='picks'?'No open picks right now':view==='results'?'No graded picks yet':'No posts here yet')+'</h2><p>'+(view==='picks'?'Picks members enter for upcoming games show up here.':view==='results'?'Picks show up here once their games are graded.':'Drop a game take, a prediction or a rivalry question, or explore the main feed.')+'</p>'+btn('home','Back to feed','house','','sub')+'</div>';
    if(empty&&quietTab)stream.innerHTML=tunedBlank()+(data.more||pickMore?btn('next','Load more','chevron-down','','sub'):'');

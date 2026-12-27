@@ -39,7 +39,7 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   const pageWords=()=>{};let view='all',game='',team='',query='',shared='',generation=1;
   const apiCall=async u=>{calls.push(u);if(u.includes('site-activity'))return site;if(reply instanceof Error)throw reply;return reply};
   ${zoo.slice(from, to)}
-  this.api={mark,teamBtn,sportPill,likes,replies,realSidebar,featuredCard,leadPoll,loadFeatured,lead:v=>{featured=v},hold:v=>{items=v},proCard,loadTeaser,tease:v=>{proTeaser=v},teased:()=>proTeaser,owner:id=>pickOwners.get(id),score:()=>myScore,flair,topCard,prefer:o=>{prefs={...PREFS,...o}},loadTop,onlyMode,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,visit:v=>{visiting=v},set:o=>{({view=view,room=room,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
+  this.api={mark,teamBtn,sportPill,likes,replies,realSidebar,featuredCard,leadPoll,loadFeatured,lead:v=>{featured=v},hold:v=>{items=v},proCard,loadTeaser,tease:v=>{proTeaser=v},teased:()=>proTeaser,owner:id=>pickOwners.get(id),score:()=>myScore,flair,topCard,prefer:o=>{prefs={...PREFS,...o}},loadTop,onlyMode,picksList,verified,sides:()=>sides,pickCard,withPicks,pickGroup,loadPicks,loadSite,pickLine,pickActions,pollCard,triviaCard,shorten,pickTalk,dare,pollTalk,queue:()=>pickQueue,visit:v=>{visiting=v},set:o=>{({view=view,room=room,team=team,query=query,shared=shared,generation=generation}=o)}};`, box);
 const { api } = box;
 const member = (i, extra = {}) => ({ user_id: i, day: '2026-12-20', username: 'fan' + i, display_name: 'Fan ' + i, entered: 7, open: 2, won: 3, lost: 1, push: 1,
   record: { won: 40, lost: 30, push: 2 }, picks: Array.from({ length: 5 }, (_, k) => ({ id: i * 100 + k, text: 'Over ' + k, odds: k ? 120 : -110, league: 'NFL', matchup: 'A at B', status: 'open', likes_count: 1, liked: false, comments_count: 0, tails: 2, fades: 1, reaction: null, can_react: true })), ...extra });
@@ -72,8 +72,11 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     const first = api.withPicks(posts(15)); assert.strictEqual(cards(first), 5); assert.ok(first.startsWith('[post 0][post 1][post 2]<article'));
     assert.strictEqual(cards(api.withPicks(posts(2, 15))), 0); assert.strictEqual(cards(api.withPicks(posts(1, 17))), 1);
   });
-  await check('what is left when posts run out is one closed group', () => {
-    const html = api.pickGroup(); assert.ok(html.startsWith('<details class="pickgroup"><summary>')); assert.strictEqual(cards(html), 2); assert.strictEqual(api.queue().length, 0); assert.strictEqual(api.pickGroup(), '');
+  await check('what is left when posts run out: up to three cards stay open, more is one closed group', async () => {
+    let html = api.pickGroup(); assert.doesNotMatch(html, /<details class="pickgroup"/); assert.strictEqual(cards(html), 2); assert.strictEqual(api.queue().length, 0); assert.strictEqual(api.pickGroup(), '');
+    box.reply = { items: [1, 2, 3, 4].map((i) => member(i)), more: false }; await api.loadPicks(1, false);
+    html = api.pickGroup(); assert.ok(html.startsWith('<details class="pickgroup"><summary>')); assert.strictEqual(cards(html), 4);
+    box.reply = { items: [1, 2].map((i) => member(i)), more: false };
   });
   await check('a repeated card is dropped', async () => { await api.loadPicks(1, true); assert.strictEqual(api.queue().length, 0); });
   await check('search, shared post and saved views ask for no picks', async () => {
@@ -119,13 +122,42 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     await Promise.all([api.loadPicks(1, false), api.loadSite(1, false)]);
     const rows = [{ id: 1, created_at: now() }, { id: 2, created_at: now(), author_persona: { key: 'x' } }, ...posts(6, 10).map((p) => ({ ...p, created_at: '2026-01-01' }))];
     const html = api.withPicks(rows, true), lead = html.slice(0, html.indexOf('[post 2]'));
-    assert.ok(html.indexOf('site-poll-5') < html.indexOf('[post 1]')); assert.ok(html.includes('[post 1]<article')); assert.strictEqual(cards(lead), 3); assert.strictEqual((lead.match(/sitecard/g) || []).length, 3); assert.strictEqual((html.match(/id="site-poll-5"/g) || []).length, 1);
+    assert.ok(html.startsWith('[post 1]<article class="card pickday"')); assert.ok(html.indexOf('site-poll-5') > html.indexOf('class="card pickday"')); assert.strictEqual(cards(lead), 3); assert.strictEqual((lead.match(/sitecard/g) || []).length, 1); assert.strictEqual((html.match(/id="site-poll-5"/g) || []).length, 1);
     for (const p of rows) assert.strictEqual(html.split('[post ' + p.id + ']').length, 2);
   });
-  await check('a busy day keeps posts first: no more than one pick and one poll or trivia card per three posts', async () => {
+  await check('a busy day keeps posts first: one pick card per three posts and one poll or trivia card per six', async () => {
     await Promise.all([api.loadPicks(1, false), api.loadSite(1, false)]);
     const html = api.withPicks(posts(6).map((p) => ({ ...p, created_at: now() })), true);
-    assert.ok(html.indexOf('site-poll-5') < html.indexOf('[post 0]')); assert.ok(html.includes('[post 0][post 1]<article')); assert.strictEqual(cards(html), 2); assert.strictEqual((html.match(/sitecard/g) || []).length, 3);
+    assert.ok(html.startsWith('[post 0][post 1][post 2]<article class="card pickday"')); assert.match(html, /\[post 4\]<article class="card sitecard" id="site-poll-5"/); assert.strictEqual(cards(html), 2); assert.strictEqual((html.match(/sitecard/g) || []).length, 1);
+  });
+  // REAL_CONTENT_FIRST_20261227
+  await check('with no new post and no fresh pick, a member post still comes before any poll or trivia', async () => {
+    box.reply = { items: [], more: false }; await Promise.all([api.loadPicks(1, false), api.loadSite(1, false)]);
+    assert.ok(api.withPicks(posts(6).map((p) => ({ ...p, created_at: '2026-01-01' })), true).startsWith('[post 0][post 1][post 2][post 3][post 4]<article class="card sitecard" id="site-poll-5"'));
+  });
+  await check('All shows a graded day as one line with the plays closed, and only settled numbers', () => {
+    const won = (id, status = 'won', league = 'NFL') => ({ id, text: 'Side ' + id, odds: -110, league, matchup: 'A at B', status, likes_count: 0, comments_count: 0 });
+    const day = { user_id: 5, username: 'BetLegend', display_name: 'Bet Legend', day: '2026-12-20', entered: 5, open: 0, won: 4, lost: 1, push: 0, day_units: 3.2, league: 'NFL', picks: [won(1), won(2), won(3), won(4), won(5, 'lost')] };
+    const html = api.pickCard(day), closed = html.slice(0, html.indexOf('<details>'));
+    assert.match(closed, /@BetLegend went 4–1 \(<span class="up">\+3\.20u<\/span>\) on NFL<\/b> <small>Dec 20/); assert.doesNotMatch(closed, /<li /); assert.strictEqual((html.match(/<li /g) || []).length, 5); assert.match(html, /Show plays/);
+    assert.doesNotMatch(api.pickCard({ ...day, league: null, picks: [won(1), won(2), won(3), won(4), won(5, 'lost', 'NBA')] }), / on N/);
+    assert.match(api.pickCard({ ...day, day_units: null }), /went 4–1 on NFL</); assert.match(api.pickCard({ ...day, username: '<i>x' }), /@&#60;i&#62;x went/);
+    const one = api.pickCard({ ...day, entered: 1, won: 1, lost: 0, picks: [won(1)] }); assert.doesNotMatch(one, /class="recap"/); assert.match(one, /<li /);
+    const mix = api.pickCard({ ...day, entered: 6, open: 1 }); assert.doesNotMatch(mix, /class="recap"/);
+    api.set({ view: 'results' }); assert.doesNotMatch(api.pickCard(day), /class="recap"/); api.set({ view: 'all' });
+  });
+  await check('hidden open picks are one line per member and day on Picks, a count only, and never on All', async () => {
+    const lock = (i, picks = 8) => ({ user_id: i, username: 'sharpe' + i, display_name: 'S', day: today(), picks, sport: 'NFL', text: 'Chiefs -3', odds: -110 });
+    for (const view of ['picks', 'all', 'following', 'results']) {
+      api.set({ view }); box.reply = { items: [member(1), member(2), member(3)], more: false, locked: [lock(11), lock(12, 1), lock(13), lock(14), lock(15), lock(16)] }; await api.loadPicks(1, false);
+      const html = api.picksList(api.queue(), true), lines = (html.match(/class="card lockline"/g) || []).length;
+      if (view !== 'picks') { assert.strictEqual(lines, 0, view); continue; }
+      assert.strictEqual(lines, 6); assert.strictEqual((html.match(/class="pickgroup lockgroup"/g) || []).length, 1); assert.match(html, /Show 2</);
+      assert.match(html, /@sharpe11<\/b><\/a> locked 8 verified picks today <small>Details reveal once graded</); assert.match(html, /@sharpe12<\/b><\/a> locked 1 verified pick today/);
+      assert.doesNotMatch(html, /Chiefs|Locked a pick/); assert.ok(html.indexOf('lockline') > html.indexOf('fan2')); assert.ok(html.indexOf('lockline') < html.indexOf('fan3'));
+      assert.doesNotMatch(api.picksList(api.queue(), false), /lockline/);
+    }
+    api.set({ view: 'all' });
   });
   await check('poll and trivia cards are escaped, link to their own pages and label personas', () => {
     const html = api.pollCard(poll(5)); assert.doesNotMatch(html, /<b>Who/); assert.match(html, /href="\/polls\/#poll-5"/); assert.match(html, /data-a="pollComments"/);
@@ -142,8 +174,8 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     assert.match(zoo, /^const tabs=\{all:'All',posts:'Posts',picks:'Picks',results:'Results',following:'Following'\};$/m);
     assert.match(zoo, /const feeds=\{\.\.\.tabs,teams:'My Teams',trending:'Trending'\}/); assert.doesNotMatch(zoo, /params\.set\('view','all'\)/);
   });
-  await check('All, Picks and Following ask for open picks and show no graded card, even from an older server', async () => {
-    for (const view of ['all', 'picks', 'following']) {
+  await check('Picks and Following ask for open picks and show no graded card, even from an older server', async () => {
+    for (const view of ['picks', 'following']) {
       api.set({ view }); box.calls.length = 0; box.reply = { items: mixed(), more: false }; await api.loadPicks(1, false);
       assert.match(box.calls[0], new RegExp('view=' + (view === 'following' ? 'following' : 'all') + '&mode=open'));
       const q = api.queue(); assert.deepStrictEqual([...q].map((c) => c.user_id), [1, 3]); const html = q.map(api.pickCard).join('');
@@ -159,10 +191,13 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     api.set({ view: 'posts' }); box.calls.length = 0; box.site = { polls: [poll(5)], trivia: null }; await api.loadPicks(1, false); await api.loadSite(1, false);
     assert.deepStrictEqual([...box.calls], ['/root-zoo/site-activity?view=posts']); const html = api.withPicks(posts(6), true) + api.pickGroup(); assert.strictEqual(cards(html), 0); assert.match(html, /site-poll-5/); api.set({ view: 'all' });
   });
-  await check('a quiet All never leads with a graded card', async () => {
-    box.site = { polls: [], trivia: null }; box.reply = { items: [member(2, { day: today(), open: 0, picks: [{ id: 21, text: 'Under 5', status: 'lost' }] }), member(3, { day: today() })], more: false };
-    await Promise.all([api.loadPicks(1, false), api.loadSite(1, false)]); const html = api.withPicks(posts(3), true) + api.pickGroup(); assert.strictEqual(cards(html), 1); assert.doesNotMatch(html, /Under 5/);
+  await check('All asks for open and graded picks together and leaves out voided ones', async () => {
+    api.set({ view: 'all' }); box.calls.length = 0; box.site = { polls: [], trivia: null };
+    box.reply = { items: [member(2, { day: today(), entered: 1, open: 0, won: 0, lost: 1, push: 0, picks: [{ id: 21, text: 'Under 5', status: 'lost' }] }), member(3, { day: today(), entered: 1, open: 0, won: 0, lost: 0, push: 0, picks: [{ id: 31, text: 'Over 9', status: 'void' }] })], more: false };
+    await Promise.all([api.loadPicks(1, false), api.loadSite(1, false)]); assert.ok(box.calls.some((u) => /view=all&mode=all/.test(u)));
+    const html = api.withPicks(posts(3), true) + api.pickGroup(); assert.strictEqual(cards(html), 1); assert.match(html, /Under 5/); assert.doesNotMatch(html, /Over 9/);
   });
+
   await check('Top results shows at most four days with a way to Results, and nothing when empty or failed', async () => {
     box.els = { '#right': { childElementCount: 1 } }; const day = (i) => ({ user_id: i, username: 'fan' + i, display_name: '<b>Fan', day: today(), won: 20, lost: 13, push: 0 });
     box.reply = null; await api.loadTop(1); assert.strictEqual(api.topCard(), '');
@@ -304,13 +339,13 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     api.lead(undefined); api.realSidebar(); assert.doesNotMatch(right.innerHTML, /Featured|Active discussions/);
     api.hold([{ id: 1, comments_count: 2, title: 'Talk' }]); api.lead(q); api.realSidebar(); assert.match(right.innerHTML, /Active discussions/); assert.doesNotMatch(right.innerHTML, /Featured/); api.hold([]);
   });
-  await check('with polls switched on, the lead poll is the official Fantasy Poll, only on All, and Posts carries none', async () => {
+  await check('with polls switched on, the first poll is the official Fantasy Poll, after five posts, only on All, and Posts carries none', async () => {
     const fan = { ...poll(1), title: 'Fan Fantasy Poll', author_is_official_bot: false }, own = { ...poll(2), title: 'NFL Fantasy Poll', author_is_official_bot: true };
     assert.strictEqual(api.leadPoll([poll(3), fan, own]).id, 2); assert.strictEqual(api.leadPoll([poll(3), fan]).id, 1); assert.strictEqual(api.leadPoll([]), null);
-    box.site = { polls: [poll(3), fan, own], trivia: null }; api.set({ view: 'all' }); api.prefer({}); await api.loadSite(1, false); assert.doesNotMatch(api.withPicks(posts(6), true), /sitecard/); api.prefer({ polls: true }); await api.loadSite(1, false); assert.ok(api.withPicks(posts(3), true).startsWith('<article class="card sitecard" id="site-poll-2"'));
-    for (const other of [{ view: 'posts' }, { view: 'following' }]) { api.set(other); await api.loadSite(1, false); assert.ok(!api.withPicks(posts(3), true).startsWith('<article class="card sitecard" id="site-poll-2"')); }
+    box.site = { polls: [poll(3), fan, own], trivia: null }; api.set({ view: 'all' }); api.prefer({ polls: false }); await api.loadSite(1, false); assert.doesNotMatch(api.withPicks(posts(6), true), /sitecard/); api.prefer({}); box.reply = { items: [], more: false }; await api.loadPicks(1, false); await api.loadSite(1, false); assert.ok(api.withPicks(posts(6), true).startsWith('[post 0][post 1][post 2][post 3][post 4]<article class="card sitecard" id="site-poll-2"'));
+    for (const other of [{ view: 'posts' }, { view: 'following' }]) { api.set(other); await api.loadSite(1, false); assert.ok(!api.withPicks(posts(6), true).includes('id="site-poll-2"')); }
     api.set({ view: 'all' }); box.site = { polls: [], trivia: null }; await api.loadSite(1, false);
-    const talk = { id: 77, author_is_official_bot: true, title: 'NFL game day thread: A at B' }; assert.ok(api.withPicks([{ id: 1 }, talk], true).startsWith('[post 77]')); api.prefer({}); assert.ok(api.withPicks([{ id: 1 }, talk], true).startsWith('[post 1]')); api.prefer({ polls: true });
+    const talk = { id: 77, author_is_official_bot: true, title: 'NFL game day thread: A at B' }; assert.ok(api.withPicks([{ id: 1 }, talk], true).startsWith('[post 1]')); api.prefer({}); assert.ok(api.withPicks([{ id: 1 }, talk], true).startsWith('[post 1]')); api.prefer({ polls: true });
   });
   await check('Top results puts units first and leaves them out when the server sends none', async () => {
     box.els = { '#right': { childElementCount: 0 } }; const d = (net_units) => ({ user_id: 1, username: 'a', display_name: 'A', day: today(), won: 4, lost: 0, push: 0, net_units });

@@ -161,7 +161,7 @@ def five_actions(b, n, w):
     menu(p, "post:3")
     act(p, "type")
     toast(p, "Posts hidden")
-    until(lambda: order(p) == [day], "only the picks are left", p)
+    until(lambda: day in order(p) and not [k for k in order(p) if k.startswith("post:")], "no post is left, the picks are", p)
     undo(p, before)
     until(lambda: store["prefs"] == DEFAULT, "the kind is back on the account", p)
     names = menu(p, day)
