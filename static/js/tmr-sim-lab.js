@@ -447,12 +447,12 @@
     var sport = adapter.sport, teams = adapter.teams, id = 'tsl' + (++uid);
     var root = el('section', 'tsl');
     root.setAttribute('aria-labelledby', id);
-    var h = el('h3', 'tsl-h', 'What-If Lab'), tag = el('span', 'tsl-tag', 'Premium');
+    var h = el('h3', 'tsl-h', 'What-If Lab'), tag = el('span', 'tsl-tag', 'Premium'), layer = el('span', 'tsl-tag tsl-layer', '10,000-Game Average');
     h.id = id;
     var levers = el('div', 'tsl-levers'), status = el('div', 'tsl-status'), result = el('div', 'tsl-result'), more = el('div', 'tsl-more');
     status.setAttribute('role', 'status');
-    add(root, add(el('div', 'tsl-top'), h, tag),
-      el('p', 'tsl-p', 'Change who plays or where, then replay this same game and see what moves.'),
+    add(root, add(el('div', 'tsl-top'), h, layer, tag),
+      el('p', 'tsl-p', 'Change who plays or where, then see how the average of the simulated games moves.'),
       levers, status, result, more);
     host.appendChild(root);
 
@@ -590,6 +590,7 @@
         return;
       }
       if (!base || !base.joint) { add(more, el('p', 'tsl-note', base === false ? 'The deeper numbers did not load.' : 'Loading the deeper numbers')); if (base === false) add(more, button('Try again', 'tsl-b', loadBase)); return; }
+      if (base.runs) layer.textContent = base.runs.toLocaleString('en-US') + '-Game Average';
       var bar = el('div', 'tsl-tabs'), body = el('div', 'tsl-body');
       bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'What-If Lab views');
       body.id = id + 'b'; body.setAttribute('role', 'tabpanel');
@@ -620,7 +621,7 @@
         return [f[0], share(shareOf(base, test))].concat(scen ? [share(shareOf(scen, test))] : []);
       })));
       add(box, el('p', 'tsl-note', 'Counted from ' + perRun() + '.' + (chart.outside > 0 ? ' ' + share(chart.outside) + ' of games land outside the chart.' : '')
-        + (Math.abs(raw - base.win_prob) > 0.005 ? ' ' + teams.home.abbr + ' wins ' + pct(raw) + ' of these raw games. The headline ' + pct(base.win_prob) + ' also includes a correction learned from past seasons.' : '')));
+        + (Math.abs(raw - base.win_prob) > 0.005 ? ' ' + teams.home.abbr + ' wins ' + pct(raw) + ' of these raw games. The ' + pct(base.win_prob) + ' win chance above also includes a correction learned from past seasons.' : '')));
       var step = {}, n = cells(base), rows = [];
       counts(base, 0).forEach(function (c) { step[c[0]] = [c[1] / n, 0]; });
       if (scen) { var k = cells(scen); counts(scen, 0).forEach(function (c) { (step[c[0]] = step[c[0]] || [0, 0])[1] = c[1] / k; }); }

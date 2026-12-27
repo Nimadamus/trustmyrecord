@@ -412,7 +412,7 @@
 
 <link rel="stylesheet" href="/static/css/tmr-research.css?v=265339cf2854">
 <!--SIM_UX--><link rel="stylesheet" href="/static/css/tmr-sim-ux.css?v=f70e7f2b899b"><script defer src="/static/js/tmr-sim-ux.js?v=a6b5734a24be"></script><!--/SIM_UX-->
-<link rel="stylesheet" href="/static/css/tmr-sim-lab.css?v=b575ecf99ebf"><!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=9aad1c849791"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nfl');var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,500;1,700;1,800;1,900&family=Montserrat:ital,wght@1,800&display=swap';document.head.appendChild(l);function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-lineups.js?v=403374a3cc2e"></script><script defer src="/static/js/tmr-sim-broadcast.js?v=233e6522e26d"></script><!--/SIM_BC-->
+<link rel="stylesheet" href="/static/css/tmr-sim-lab.css?v=b575ecf99ebf"><!--SIM_BC--><link rel="stylesheet" href="/static/css/tmr-sim-broadcast.css?v=735376096eca"><script>(function(r){r.classList.add('simbc','simbc-game');r.setAttribute('data-bc','nfl');var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,500;1,700;1,800;1,900&family=Montserrat:ital,wght@1,800&display=swap';document.head.appendChild(l);function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script><script defer src="/static/js/tmr-sim-lineups.js?v=403374a3cc2e"></script><script defer src="/static/js/tmr-sim-broadcast.js?v=233e6522e26d"></script><!--/SIM_BC-->
 <!--SIM_A11Y--><style>.simux-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}html.simbc :is(a,button,select,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid #2fe0ff;outline-offset:2px}html.simbc main :is(p,li) a:not([class]){text-decoration:underline;text-underline-offset:2px}html.simbc .simcrumb,html.simbc main>nav[aria-label="Breadcrumb"]{opacity:.9}</style><script defer src="/static/js/tmr-sim-a11y.js?v=0e86cff426c8"></script><!--/SIM_A11Y-->
 </head>
 <body class="tmr-ds-shell tmr-ds--dark"><noscript data-tmr-nav><nav aria-label="Main" style="padding:12px 16px;background:#fff;line-height:2.6"><a href="/" style="color:#0b3d75;margin-right:16px">TrustMyRecord</a> <a href="/root-zoo/" style="color:#0b3d75;margin-right:16px">The Root Zoo</a> <a href="/sportsbook/" style="color:#0b3d75;margin-right:16px">Make a Pick</a> <a href="/handicappers/" style="color:#0b3d75;margin-right:16px">Handicappers</a> <a href="/handicapping/" style="color:#0b3d75;margin-right:16px">Handicapping Hub</a> <a href="/sports-simulators/" style="color:#0b3d75;margin-right:16px">Simulators</a> <a href="/premium/" style="color:#0b3d75;margin-right:16px">TMR Pro</a></nav></noscript><a class="simux-skip" href="#simux-main">Skip to main content</a>
@@ -569,7 +569,7 @@
     <li>Choose <b>Weekly Schedule</b> and tap a game, or choose <b>Custom Matchup</b> and pick any two teams.</li>
     <li>Set your <b>venue / home field</b>, and <b>kickoff window</b>.</li>
     <li>Read the <b>projected score</b>, <b>win probability</b>, model spread and projected total.</li>
-    <li>Open the <b>Projected Box Score</b> tab for player statistics, and the <b>Rosters &amp; injuries</b> tab to see expected starters and inactives.</li>
+    <li>Open the <b>Box Score</b> tab for the full stats of the game you just played, <b>Average Player Lines</b> for player averages, and the <b>Rosters &amp; injuries</b> tab to see expected starters and inactives.</li>
     <li>Press <b>Play Another Game</b> to play a brand new game with the same teams, venue and kickoff window. The 10,000-Game Average under it is the forecast.</li>
   </ol>
 
@@ -1723,7 +1723,7 @@ function simulateAgain(){
 
 /* ============================ SVG chart helpers (from real sim data) ============================ */
 /* The average projection to one decimal: the mean total of the simulated games split by the
-   calibrated margin, so the two teams add up to the total and agree with the win chance. */
+   average margin, so the two teams add up to the total and agree with the win chance. */
 function avgProjection(p){
   const m=p.score_simulated_mean,r1=v=>Math.round(v*10)/10;
   if(!m||!isFinite(m.away)||!isFinite(m.home)||m.away==null||m.home==null||p.margin==null||!isFinite(p.margin))return {away:p.score.away,home:p.score.home,total:Number(p.score.away)+Number(p.score.home)};
@@ -1998,7 +1998,7 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
     if(!bx||bx.unavailable){body.appendChild(Object.assign(el('div','unavail'),{textContent:(bx&&bx.reason)||'Box score unavailable for this matchup.'}));return}
     const rep=bx.representative;
     if(!rep){body.appendChild(Object.assign(el('div','unavail'),{textContent:'Box score unavailable for this matchup.'}));return}
-    body.appendChild(Object.assign(el('p','muted'),{textContent:'The full box score of this simulated game. Run it again for a different game.'}));
+    body.appendChild(Object.assign(el('p','muted'),{textContent:'The full box score of this simulated game. Play another game for a new score and new stats.'}));
     const block=(title,tbl)=>{const b=el('div','statblock');b.appendChild(Object.assign(el('h3',null,title)));b.appendChild(tbl);return b};
     const grp=(a,bl)=>{const w=el('div','grp');w.appendChild(a);if(bl)w.appendChild(bl);return w};
     /* NFL_BOX_1105: the story first (scoring), then one table for both teams, then the players. */
@@ -2188,6 +2188,18 @@ function sortableTable(headers,rows,firstNumeric,total,photo,tag){
   return w;
 }
 
+function mkTable(headers,rows){
+  const w=el('div','tablewrap');
+  const th=headers.map(h=>`<th>${esc(h)}</th>`).join('');
+  const cell=(c)=>{
+    if(c==null)return '<td></td>';
+    if(typeof c==='object'&&'fin'in c)return `<td class="fin">${esc(c.fin)}</td>`;
+    return `<td>${esc(c)}</td>`;
+  };
+  const tb=rows.map(r=>`<tr>${r.map(cell).join('')}</tr>`).join('');
+  w.innerHTML=`<table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
+  return w;
+}
 function abbrOf(name){
   const g=STATE.games.find(x=>x.home===name||x.away===name);
   if(g)return g.home===name?g.home_abbr:g.away_abbr;
@@ -3104,7 +3116,7 @@ function nflUpgradeRender(out,d,ctx){
 </script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-take.js?v=94833f5ee14d"></script><script src="/static/js/tmr-zoo-bridge.js?v=a20aebe73c57"></script><script src="/static/js/tmr-ds-nav.2434ac65579f.js"></script>
   <script defer src="/static/js/sim-board-match.js?v=811f7dbd0170"></script>
-  <script defer src="/static/js/tmr-nfl-game.js?v=20529215367b"></script><script defer src="/static/js/tmr-sim-bettor.js?v=825158e4b0ad"></script><script defer src="/static/js/tmr-sim-lab.js?v=3072aaec9275"></script>
+  <script defer src="/static/js/tmr-nfl-game.js?v=20529215367b"></script><script defer src="/static/js/tmr-sim-bettor.js?v=825158e4b0ad"></script><script defer src="/static/js/tmr-sim-lab.js?v=4f68bda9d4a6"></script>
 
   <script defer src="/static/js/pick-progress-nudge.js?v=2b97a09bbd5f"></script>
   <script defer src="/static/js/first-pick-onboarding.js?v=73dc762988a9"></script>

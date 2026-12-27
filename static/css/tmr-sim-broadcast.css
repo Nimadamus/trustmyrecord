@@ -237,8 +237,6 @@ html.simbc .bcr-actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr
 html.simbc .bcr-actions > *{grid-column:span 2}
 html.simbc .bcr-actions > :is(.bcr-again,.bcr-next){grid-column:span 3}
 html.simbc .bcr-actions > .bcr-zoo:not(:has(.tmr-zoo-bridge:not([hidden]))){display:none}
-html.simbc .bcr-actions:not(:has(.tmr-zoo-bridge:not([hidden]))) > :is(.tmr-ss-launch,.bcr-lock){grid-column:span 3}
-html.simbc .bcr-actions:not(:has(.bcr-lock)) > :is(.tmr-ss-launch,.bcr-zoo){grid-column:span 3}
 html.simbc .bcr-zoo .tmr-zoo-bridge{margin:0;height:100%}
 html.simbc .bcr-zoo .tmr-zoo-bridge a{display:flex;width:100%;height:100%;min-height:clamp(46px,4.5cqw,50px);padding:0 12px;border-radius:12px;border-color:#d9a520;background:var(--pm-panel2);color:var(--pm-ink);font:700 clamp(1.06rem,1.7cqw,1.16rem)/1.1 var(--pm-font);text-align:center}
 html.simbc .bcr-zoo .tmr-zoo-bridge a:hover{background:var(--pm-panel3)}
