@@ -278,6 +278,7 @@ def customize_tabs(b, n, w):
     t.layout(TAP)
     p.click("[role=tab][data-v=teams]")
     p.wait_for_selector(".teamrow")
+    t.shot(5, "customize-teams")
     p.fill("#prefTeamFind", "bulldog")
     assert p.locator(".teamrow").count() == 1
     p.click(".teamrow")
@@ -332,6 +333,7 @@ def guest(b, n, w):
     menu(p, "post:2")
     act(p, "hide")
     toast(p, "Post hidden")
+    p.wait_for_load_state("networkidle")
     p.reload(wait_until="domcontentloaded")
     ready(p)
     until(lambda: "post:2" not in order(p) and "post:1" in order(p), "kept in this browser", p)
