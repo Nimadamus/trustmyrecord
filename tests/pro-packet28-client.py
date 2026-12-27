@@ -201,7 +201,7 @@ def lock_member(b, n, w):
         if sport == "nfl":
             # the price line sits under the actions and the 10,000-game average, never right under the score
             assert p.evaluate("""() => { const y = q => document.querySelector(q).getBoundingClientRect(), lock = y('#simLockPick').top;
-                return lock >= y('.bcr-actions').bottom && lock >= y('.bcr-avg').bottom }"""), "not below the model breakdown"
+                return lock >= y('.bcr-actions').bottom && lock >= y(document.querySelector('.bcr-avg') ? '.bcr-avg' : '.bcr-prob').bottom }"""), "not below the model breakdown"
             p.evaluate("document.querySelector('#simHeadline').scrollIntoView()")
             t.shot(20, "lock-pick")
         p.click("#simLockPick button")
