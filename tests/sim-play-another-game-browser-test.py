@@ -76,6 +76,10 @@ def read(g, sport):
     cells = [[c for c in row[1:] if re.fullmatch(r'\d+', c)] for row in d['rows']]
     # the total comes before the team stats that close the row (R H E, T REB AST TO, T SOG HIT PIM, T PASS RUSH)
     d['score'] = tuple(int(c[{'mlb': -3, 'nba': -4, 'nhl': -4, 'nfl': -3}[sport]]) for c in cells)
+    tail = {'mlb': 3, 'nba': 4, 'nhl': 4, 'nfl': 3}[sport]
+    for row, total in zip(d['rows'], d['score']):
+        parts = [int(c) for c in row[1:-tail] if re.fullmatch(r'\d+', c)]
+        assert sum(parts) == total, f'{sport}: the line score does not add up {row}'
     assert len(d['box']) > 300, f'{sport}: the box score is empty'
     return d
 

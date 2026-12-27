@@ -17,6 +17,7 @@ html.simbc #simConvertPanel .cv-sign{margin:0;flex:1 1 100%}
 #simTabPanel .board-mid *{font-size:max(11px,1em)}
 .grp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}
 .grp3 .statblock{min-width:0}
+.bxsum :is(th,td):nth-child(4){text-align:left}
 .bxteam td:nth-child(n+2),.bxteam th:nth-child(n+2){text-align:right}
 
 /* No text under 11px */
@@ -33,6 +34,8 @@ html.simbc #simux-main:not(:has(.simds-switch))::before{content:"";display:block
 html.simbc .setup .bc-fold{width:100%}
 
 @media (max-width:640px){
+  .bxsum :is(th,td){padding-left:5px !important;padding-right:5px !important}
+  .bxsum :is(th,td):nth-child(4){text-align:left !important;white-space:normal !important;min-width:120px}
   html.simbc #result{scroll-margin-top:0}
   html.simbc #simConvertPanel{display:block}
   html.simbc #simConvertPanel .cv-sign{margin-top:12px}

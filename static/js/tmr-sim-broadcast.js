@@ -554,8 +554,11 @@
   /* SIM_EVERY_RUN_NEW_GAME_20261227: the played game by quarter or period, then its totals.
      line is {away: [..], home: [..]}; anything past the regulation count is overtime. */
   function gameCols(line, game, rest) {
-    if (!game || !line || !line.away || !line.home || !line.away.length || line.away.length !== line.home.length) return null;
-    var reg = SPORT === 'nhl' ? 3 : 4, extra = line.away.length - reg;
+    if (!game || !line || !line.away || !line.home || !line.away.length || !line.home.length) return null;
+    /* the engine lists overtime only for a team that scored in it */
+    var reg = SPORT === 'nhl' ? 3 : 4, len = Math.max(line.away.length, line.home.length, game.ot ? reg + 1 : 0), extra = len - reg;
+    var full = function (a) { a = a.slice(); while (a.length < len) a.push(0); return a; };
+    line = { away: full(line.away), home: full(line.home) };
     return line.away.map(function (v, i) {
       var h = i < reg ? String(i + 1) : 'OT' + (extra > 1 ? i - reg + 1 : '');
       return { h: h, title: i < reg ? (SPORT === 'nhl' ? 'Period ' : 'Quarter ') + h : 'Overtime', away: v, home: line.home[i] };
