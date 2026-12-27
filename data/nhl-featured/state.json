@@ -41240,23 +41240,23 @@
      }
     },
     "model": {
-     "at": "2026-12-27T06:20:01Z",
+     "at": "2026-12-27T07:20:00Z",
      "data": {
       "drivers": [
        {
-        "detail": "Edmonton Oilers scored 0.7 more goals a game.",
+        "detail": "Edmonton Oilers scored 0.68 more goals a game.",
         "label": "Scoring"
        },
        {
-        "detail": "Edmonton Oilers allowed 0.3 fewer goals a game.",
+        "detail": "Edmonton Oilers allowed 0.35 fewer goals a game.",
         "label": "Defence"
        },
        {
-        "detail": "Jet Greaves (0.9) against Devon Levi (0.899). The two starters graded within half a percentage point of each other.",
+        "detail": "Cam Talbot (0.892) against Devon Levi (0.899). Devon Levi carries the better save percentage, which is worth about 0.04 of a goal in this projection.",
         "label": "Goaltending"
        },
        {
-        "detail": "Columbus Blue Jackets run a 18.6% power play against a 79.4% kill; Edmonton Oilers run 29.5% against 76.1%. Roughly 2.7 and 2.5 power plays are expected.",
+        "detail": "Columbus Blue Jackets run a 18.2% power play against a 79.4% kill; Edmonton Oilers run 29.5% against 75.7%. Roughly 2.7 and 2.5 power plays are expected.",
         "label": "Special teams"
        },
        {
@@ -41266,23 +41266,23 @@
       ],
       "goalies": {
        "away": "Devon Levi",
-       "home": "Jet Greaves"
+       "home": "Cam Talbot"
       },
       "named_goalies": {},
-      "ot": 0.236,
+      "ot": 0.225,
       "puckline": {
-       "away_minus_1_5": 0.36,
-       "home_minus_1_5": 0.225
+       "away_minus_1_5": 0.429,
+       "home_minus_1_5": 0.174
       },
       "score": {
-       "away": 3.26,
-       "home": 2.74
+       "away": 3.4,
+       "home": 2.44
       },
       "sims": 10000,
-      "so": 0.099,
+      "so": 0.096,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6,
+       "mean": 5.84,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -41291,13 +41291,13 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.585,
-       "home": 0.415
+       "away": 0.659,
+       "home": 0.341
       }
      }
     },
     "odds": {
-     "at": "2026-12-27T06:50:03Z",
+     "at": "2026-12-27T07:20:00Z",
      "data": {
       "book": "DraftKings",
       "ml": {
@@ -41311,7 +41311,7 @@
        },
        "home": {
         "point": 1.5,
-        "price": -188
+        "price": -185
        }
       },
       "total": {
@@ -41324,7 +41324,7 @@
    },
    "date": "2026-12-27",
    "et_time": "6:00 PM",
-   "hash": "c94f0dcefc126182",
+   "hash": "0a8db5f9b0c4f9fe",
    "headline": "Oilers vs. Blue Jackets Preview, Prediction, Stats and Trends",
    "home": "CBJ",
    "logos": {
@@ -41352,7 +41352,7 @@
      },
      "home": {
       "point": 1.5,
-      "price": -188
+      "price": -185
      }
     },
     "total": {
@@ -41442,7 +41442,7 @@
    "state": "FUT",
    "teaser": "The Oilers are 9-1-0 in their last 10 games, with 32 goals for and 17 against.",
    "title": "Oilers vs. Blue Jackets Prediction, Odds & Preview (Dec 27, 2026)",
-   "updated": "2026-12-27T06:50:03Z",
+   "updated": "2026-12-27T07:20:00Z",
    "validation": null
   }
  }
