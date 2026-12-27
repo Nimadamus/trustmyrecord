@@ -517,8 +517,8 @@
         b.type = 'button';
         b.appendChild(crestOf(t));
         b.appendChild(el('span', 'bxsw-n', brief ? t.abbr : names[side === 'away' ? 0 : 1]));
-        b.setAttribute('aria-label', t.name + ' ' + host._box.one[side]);
-        b.appendChild(el('b', '', host._box.one[side]));
+        b.setAttribute('aria-label', t.name + ' ' + (host._box.game || host._box.one)[side]);
+        b.appendChild(el('b', '', (host._box.game || host._box.one)[side]));
         b.setAttribute('aria-pressed', String(host.getAttribute('data-show') === side));
         b.addEventListener('click', function () {
           host.setAttribute('data-show', side);
@@ -551,11 +551,26 @@
     return cols.concat((rest || []).filter(function (x) { return !/^(PTS|G|GOALS?|T)$/i.test(x.h); }));
   }
 
+  /* SIM_EVERY_RUN_NEW_GAME_20261227: the played game by quarter or period, then its totals.
+     line is {away: [..], home: [..]}; anything past the regulation count is overtime. */
+  function gameCols(line, game, rest) {
+    if (!game || !line || !line.away || !line.home || !line.away.length || line.away.length !== line.home.length) return null;
+    var reg = SPORT === 'nhl' ? 3 : 4, extra = line.away.length - reg;
+    return line.away.map(function (v, i) {
+      var h = i < reg ? String(i + 1) : 'OT' + (extra > 1 ? i - reg + 1 : '');
+      return { h: h, title: i < reg ? (SPORT === 'nhl' ? 'Period ' : 'Quarter ') + h : 'Overtime', away: v, home: line.home[i] };
+    }).concat([{ h: 'T', title: 'Final', away: game.away, home: game.home }], rest || []);
+  }
+
   function board(o) {
-    var one = o.one, won = one.winner, win = one.win;
-    var scored = one.away != null && one.away !== '' && one.home != null && one.home !== '';
+    /* SIM_EVERY_RUN_NEW_GAME_20261227: o.game is the game this run played out. The tiles, the
+       winner and the line score are that game; the chance, the spread and the total are the
+       averages of every run and say so. */
+    var one = o.one, won = one.winner, win = one.win, game = o.game || null;
+    var pts = game || one, took = game ? game.winner : won;
+    var scored = pts.away != null && pts.away !== '' && pts.home != null && pts.home !== '';
     var c = sideColours(o.away.colors, o.home.colors);
-    var root2 = el('section', 'bcr' + (won ? ' bcr-won-' + won : ''));
+    var root2 = el('section', 'bcr' + (took ? ' bcr-won-' + took : ''));
     root2.style.setProperty('--ca', c.away);
     root2.style.setProperty('--ch', c.home);
     root2.style.setProperty('--ta', inkOf(c.away));
@@ -565,7 +580,7 @@
     root2.style.setProperty('--fa', onFill(c.away));
     root2.style.setProperty('--fh', onFill(c.home));
     root2.setAttribute('aria-label', scored ?
-      'Projected final: ' + o.away.name + ' ' + one.away + ', ' + o.home.name + ' ' + one.home :
+      (game ? 'Simulated final: ' : 'Projected final: ') + o.away.name + ' ' + pts.away + ', ' + o.home.name + ' ' + pts.home :
       o.away.name + ' at ' + o.home.name);
 
     var head = el('div', 'bcr-head');
@@ -588,7 +603,7 @@
     function team(side) {
       var t = o[side], name = String(t.name || ''), nk = t.nick || nick(name);
       var city = name.length > nk.length && name.slice(-nk.length) === nk ? name.slice(0, -nk.length).trim() : '';
-      var cell = el('div', 'bcr-team bcr-' + side + (won === side ? ' bcr-win' : ''));
+      var cell = el('div', 'bcr-team bcr-' + side + (took === side ? ' bcr-win' : ''));
       cell.appendChild(crestOf(t));
       var id = el('div', 'bcr-id');
       if (city) id.appendChild(el('div', 'bcr-city', city));
@@ -596,7 +611,7 @@
       id.appendChild(nickEl);
       if (t.rec) id.appendChild(el('div', 'bcr-rec', '(' + t.rec + ')'));
       cell.appendChild(id);
-      var text = scored ? one[side] : (win ? win[side] + '%' : '');
+      var text = scored ? pts[side] : (win ? win[side] + '%' : '');
       if (text !== '') {
         var tile = el('div', 'bcr-tile' + (String(text).length > 2 ? ' bcr-wide' : ''), text);
         tiles.push(tile);
@@ -612,16 +627,17 @@
     }, 1));
     score.appendChild(team('away'));
     var mid = el('div', 'bcr-mid');
-    mid.appendChild(el('span', '', scored ? 'Projected' : 'Chance'));
-    mid.appendChild(el('b', '', scored ? 'Final' : 'To win'));
+    mid.appendChild(el('span', '', game ? 'Simulated' : scored ? 'Projected' : 'Chance'));
+    mid.appendChild(el('b', '', scored ? (game && game.ot ? 'Final/OT' : 'Final') : 'To win'));
     score.appendChild(mid);
     score.appendChild(team('home'));
     frame.appendChild(score);
 
     var body = el('div', 'bcr-body');
+    var runs = Number(o.sims) > 1 ? Number(o.sims).toLocaleString('en-US') : '';
     if (win) {
       var prob = el('div', 'bcr-prob');
-      prob.appendChild(el('div', 'bcr-cap', 'Win probability'));
+      prob.appendChild(el('div', 'bcr-cap', game && runs ? 'Win probability across ' + runs + ' games' : 'Win probability'));
       var row = el('div', 'bcr-probrow');
       row.appendChild(el('span', 'bcr-pc bcr-away' + (won === 'away' ? ' bcr-win' : ''), win.away + '%'));
       var bar = el('div', 'bcr-bar');
@@ -653,14 +669,15 @@
     /* The margin belongs to the projected final; the spread and total are averages. Each says which. */
     var unit = { mlb: 'run', nhl: 'goal' }[SPORT] || 'point';
     var gap = scored ? Math.abs(Number(one.away) - Number(one.home)) : 0;
-    card('bcr-pick', 'trophy', 'Predicted winner', won ? teamName(o[won]) : 'Even game',
-      won && gap ? 'Projected margin: ' + gap + ' ' + unit + (gap === 1 ? '' : 's') : '');
+    card('bcr-pick', 'trophy', game ? 'Model favorite' : 'Predicted winner', won ? teamName(o[won]) : 'Even game',
+      game ? (won && win ? 'Wins ' + win[won] + '% of games' : '') : won && gap ? 'Projected margin: ' + gap + ' ' + unit + (gap === 1 ? '' : 's') : '');
     card('', 'scales', 'Model spread', one.spread, 'Average margin');
     card('', 'rise', 'Projected total', one.total, 'Average ' + unit + 's');
     body.appendChild(cards);
 
     var line = el('div', 'bcr-row');
     var cols = (o.cols || []).filter(function (x) { return x.away != null && x.home != null && x.away !== '' && x.home !== ''; });
+    if (game && !o.lineScore) cols = [];
     /* the scoreboard already shows the score: the line below carries only the other totals */
     if (!o.lineScore && scored && cols.length && String(cols[0].away) === String(one.away) && String(cols[0].home) === String(one.home)) cols = cols.slice(1);
     if (cols.length) {
@@ -682,7 +699,7 @@
       table.appendChild(thead);
       var tbody = el('tbody', '');
       ['away', 'home'].forEach(function (side) {
-        var r = el('tr', 'bcr-' + side + (won === side ? ' bcr-win' : ''));
+        var r = el('tr', 'bcr-' + side + (took === side ? ' bcr-win' : ''));
         var th = el('th', '');
         th.scope = 'row';
         var wrap = el('span', 'bcr-tn');
@@ -709,7 +726,7 @@
       acts.appendChild(zoo);
     }
     if (won && !o.past && global.TMRSimBoard && global.TMRSimBoard.lock) {
-      acts.appendChild(button('bcr-lock', 'lock', 'Lock as Verified Pick', function () {
+      acts.appendChild(button('bcr-lock', 'lock', game ? 'Lock ' + (o[won].abbr || nick(o[won].name)) + ' as Verified Pick' : 'Lock as Verified Pick', function () {
         global.TMRSimBoard.lock({ sport: SPORT, pick: o[won].name, away: o.away.name, home: o.home.name });
       }));
     }
@@ -1184,6 +1201,8 @@
       };
     }
 
+    /* the played game's box score, or the projected one when there is none */
+    function boxTabOf(out) { return $('#simTab_box', out) || $('#simTab_proj', out); }
     function dress(out, d) {
       var mh = $('#simHeadline', out);
       if (!mh || !d || !d.game) return;
@@ -1201,16 +1220,26 @@
         return { h: h, title: title, away: pg.teamYards(d, 'away', key), home: pg.teamYards(d, 'home', key) };
       };
       var totals = [yards('PASS', 'Projected passing yards', 'pass_yards'), yards('RUSH', 'Projected rushing yards', 'rush_yards')];
+      var rep = d.box_score && !d.box_score.unavailable && d.box_score.representative || null;
+      var game = pg.simGame ? pg.simGame(rep) : null;
+      var stat = function (h, title, key) {
+        var a = rep.away.summary, b = rep.home.summary;
+        return { h: h, title: title, away: a && a[key], home: b && b[key] };
+      };
+      var played = game && rep.away && rep.home ? gameCols({ away: rep.away.line, home: rep.home.line }, game,
+        [stat('PASS', 'Net passing yards', 'net_pass_yards'), stat('RUSH', 'Rushing yards', 'rush_yards')]) : null;
       var info = {
+        game: game,
+        sims: d.meta && d.meta.simulations,
         away: { name: g.away, abbr: aAbbr, logo: logo(aAbbr), colors: [col(aAbbr), NFL_ALT[aAbbr]] },
         home: { name: g.home, abbr: hAbbr, logo: logo(hAbbr), colors: [col(hAbbr), NFL_ALT[hAbbr]] },
         one: one,
         /* a game already played cannot be locked as a pick */
         past: !!(g.final || (g.kickoff_utc && Date.parse(g.kickoff_utc) < Date.now()) || /final|completed|played/i.test(g.status || '')),
-        lineScore: !!periodCols(p, one),
-        cols: periodCols(p, one, totals) || [{ h: 'PTS', title: 'Projected points', away: one.away, home: one.home }].concat(totals),
-        box: $('#simTab_proj', out) ? function () {
-          var tab = $('#simTab_proj', out);
+        lineScore: !!(game ? played : periodCols(p, one)),
+        cols: played || periodCols(p, one, totals) || [{ h: 'PTS', title: 'Projected points', away: one.away, home: one.home }].concat(totals),
+        box: boxTabOf(out) ? function () {
+          var tab = boxTabOf(out);
           var f = tab.closest('details');
           if (f) f.open = true;
           tab.click();
@@ -1235,7 +1264,7 @@
         fc.body.appendChild(sharePanel);
       }
       /* The box score comes straight after the scoreboard, as on the other sports. */
-      var boxTab = $('#simTab_proj', out);
+      var boxTab = boxTabOf(out);
       var tabsPanel = boxTab ? boxTab.closest('.panel') : null;
       if (boxTab) boxTab.click();
       if (tabsPanel) {

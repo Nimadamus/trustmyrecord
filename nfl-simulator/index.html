@@ -523,9 +523,9 @@
   <p class="sr-only" id="simStatus" role="status" aria-live="polite"></p>
   <div id="result"></div>
   <p id="boardAimNote"></p>
-  <div id="slateBoard" data-sport="nfl"></div>
   <p class="g-cue" id="gamesCue" hidden><b>Games this week</b><span>Swipe for more &rarr;</span></p>
   <div id="games" class="games"></div>
+  <details class="panel" id="slateCompare"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Compare our projections with sportsbook lines</summary><div id="slateBoard" data-sport="nfl"></div></details>
 
   <!-- NFL_SIM_CLS_20261030: below the grid; it expands when the roster API answers. -->
   <p class="roster-clock" data-roster-clock="nfl" role="status">Roster times: checking the live status.</p>
@@ -1755,21 +1755,29 @@ function shareReady(){
 }
 
 /* ============================ render result ============================ */
+/* The one game this run played out: {away,home,winner,ot}. */
+function simGame(rep){
+  if(!rep||rep.away_score==null||rep.home_score==null)return null;
+  const a=+rep.away_score,h=+rep.home_score;
+  return {away:a,home:h,winner:a>h?'away':h>a?'home':'',ot:!!rep.ot};
+}
 function renderResult(out,d){
   out.innerHTML='';
   if(d.unavailable){out.appendChild(Object.assign(el('div','unavail'),{textContent:d.reason||'This matchup cannot be simulated yet.'}));return}
   const g=d.game,p=d.projection,env=d.environment;
   const hAbbr=g.home_abbr||abbrOf(g.home),aAbbr=g.away_abbr||abbrOf(g.away);
   const homeWP=p.win_probability.home,awayWP=p.win_probability.away;
-  /* SIM_ONE_PREDICTION_20261207: the headline, the score, the win probability, the spread and the
-     total are one prediction. The sampled game in the response is only used to check that a
-     replayed link is the same run. */
+  /* SIM_EVERY_RUN_NEW_GAME_20261227 (Nima: "the same numbers every time"): the headline and the
+     score are the game THIS run played out, so every click is a new game. The win probability,
+     the spread and the total are the averages of all the runs and are labelled that way.
+     Never put the average back as the headline score. */
   const rep=(d.box_score&&!d.box_score.unavailable&&d.box_score.representative)||null;
   const one=onePrediction(p,aAbbr,hAbbr);
   /* SHARE_YOUR_TAKE_20260927: static/js/tmr-take.js places its composer after this container. */
   try{document.dispatchEvent(new CustomEvent('tmr:sim-result',{detail:{sport:'nfl',away:{name:g.away,abbr:aAbbr},home:{name:g.home,abbr:hAbbr},away_wp:one.win.away/100,home_wp:one.win.home/100,winner:one.winner,simulations:d.meta&&d.meta.simulations,game_id:g.id||g.game_id||null,anchor:out}}))}catch(e){}
-  const favAbbr=one.abbr||hAbbr;
-  const headTxt=!one.abbr?'Even game':`Predicted winner: ${one.abbr}${one.margin?' by '+one.margin:''}`;
+  const game=simGame(rep);
+  const favAbbr=game?(game.winner==='away'?aAbbr:hAbbr):(one.abbr||hAbbr);
+  const headTxt=game?(game.winner?`Simulated final: ${favAbbr} by ${Math.abs(game.away-game.home)}${game.ot?' in overtime':''}`:'Simulated final: tie game'):!one.abbr?'Even game':`Predicted winner: ${one.abbr}${one.margin?' by '+one.margin:''}`;
   const mh=el('section','mh');mh.id='simHeadline';mh.setAttribute('aria-labelledby','resultHeading');
   mh.style.borderTop=`2px solid ${col(favAbbr)}`;
   const hh=el('h2','hl-h',headTxt);hh.id='resultHeading';hh.tabIndex=-1;
@@ -1787,15 +1795,15 @@ function renderResult(out,d){
     return s;
   };
   const neutral=env&&env.neutral;
-  grid.appendChild(side(aAbbr,g.away,neutral?'Team A':'Away',one.away,one.win.away,one.winner?one.winner==='away':null));
+  grid.appendChild(side(aAbbr,g.away,neutral?'Team A':'Away',game?game.away:one.away,one.win.away,(game||one).winner?(game||one).winner==='away':null));
   const mid=el('div','mh-mid');
-  mid.innerHTML=`<div class="mh-scorelabel" data-sim-score-label>Projected score</div><div class="at">${neutral?'vs':'at'}</div>`;
+  mid.innerHTML=`<div class="mh-scorelabel" data-sim-score-label>${game?'Simulated final':'Projected score'}</div><div class="at">${neutral?'vs':'at'}</div>`;
   /* SIM_SHARE_FULLPAGE_20261206 (Nima: "Share Results beside the projected final score, not buried"):
      a gold Share Results button sits in the score block itself and opens the same card as the one below. */
   const shareTop=el('button','btn tmr-ss-launch tmr-ss-score','Share Results');shareTop.type='button';
   shareTop.onclick=()=>{const b=mh.querySelector('.tmr-ss-main');if(b)b.click()};
   grid.appendChild(mid);
-  grid.appendChild(side(hAbbr,g.home,neutral?'Team B':'Home',one.home,one.win.home,one.winner?one.winner==='home':null));
+  grid.appendChild(side(hAbbr,g.home,neutral?'Team B':'Home',game?game.home:one.home,one.win.home,(game||one).winner?(game||one).winner==='home':null));
   mh.appendChild(grid);
   {const sr=el('div','tmr-ss-row');sr.style.cssText='display:flex;justify-content:center;margin-top:10px';sr.appendChild(shareTop);mh.appendChild(sr)}
   if(g.final){mh.appendChild(Object.assign(el('div','hl-final'),{textContent:`Actual final: ${aAbbr} ${g.final.away}, ${hAbbr} ${g.final.home}`}))}
@@ -1850,7 +1858,7 @@ function renderResult(out,d){
     copyShare(shareAll);
   };
   rerun.appendChild(shareAll);
-  rerun.appendChild(Object.assign(el('span','dim'),{textContent:'Simulate again runs a fresh projection with the same teams, venue and kickoff.'}));
+  rerun.appendChild(Object.assign(el('span','dim'),{textContent:'Simulate again plays a brand new game with the same teams, venue and kickoff.'}));
   mh.appendChild(rerun);
   out.appendChild(mh);
 
@@ -1861,18 +1869,24 @@ function renderResult(out,d){
     one.spread?`<div class="kpi"><div class="k">Model spread</div><div class="v">${esc(one.spread)}</div><div class="s">projected margin</div></div>`:'',
     `<div class="kpi"><div class="k">Projected total</div><div class="v">${nz(one.total)}</div><div class="s">combined points</div></div>`,
     env?`<div class="kpi"><div class="k">Venue</div><div class="v" style="font-size:1.05rem">${esc(env.neutral?'Neutral':(hAbbr+' home'))}</div><div class="s">${esc(env.kickoff_window_label)} · ${env.indoor?'indoor':'outdoor'}</div></div>`:'',
+    ].filter(Boolean),bookCards=[
     d.market&&d.market.spread?(()=>{const hl=d.market.spread.home_line!=null?d.market.spread.home_line:-d.market.spread.line;return `<div class="kpi"><div class="k">${esc(hAbbr)} covers ${hl>0?'+':''}${hl}</div><div class="v">${pct(d.market.spread.home_cover_prob)}</div><div class="s">vs ${d.market.source==='current'?'current line'+(d.market.book?' ('+esc(d.market.book)+')':''):'closing line'}</div></div>`})():'',
     d.market&&d.market.total?`<div class="kpi"><div class="k">Over ${d.market.total.line}</div><div class="v">${pct(d.market.total.over_prob)}</div><div class="s">model total ${nz(one.total)} vs ${d.market.source==='current'?'current':'closing'} ${d.market.total.line}</div></div>`:'',
     d.market&&d.market.moneyline&&d.market.moneyline.market_home_win_prob!=null?`<div class="kpi"><div class="k">Model vs market</div><div class="v" style="font-size:1.05rem">${one.win.home}% vs ${pct(d.market.moneyline.market_home_win_prob)}</div><div class="s">${esc(hAbbr)} win chance, model vs no vig moneyline${d.market.as_of?' · odds '+esc(new Date(d.market.as_of).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' PT':''}${Math.abs(d.market.moneyline.model_home_win_prob-d.market.moneyline.market_home_win_prob)>=.1?'<span class="mkt-gap">Gaps this wide: the market side has won about 2 of 3 graded games.</span>':''}</div></div>`:'',
   ].filter(Boolean);
   k.innerHTML=cards.join('');
   out.appendChild(k);
+  if(bookCards.length){
+    const bk=el('details','panel');bk.id='bookCompare';
+    bk.innerHTML='<summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Compare with sportsbook lines</summary><p class="muted" style="font-size:.86rem;margin:0">For comparison only. The simulator never uses these lines.</p><div class="kpis">'+bookCards.join('')+'</div>';
+    out.appendChild(bk);
+  }
 
   /* ---- tabs ---- */
   const tp=el('div','panel');
   const tabs=el('div','tabs');
   const body=el('div');body.style.marginTop='8px';
-  const TABS=[['proj','Projected Box Score'],['overview','Overview'],['props','Player Props'],['roster','Rosters & Injuries'],['why','Why the model moved']];
+  const TABS=[...(rep?[['box','Box Score']]:[]),['proj','Projected Box Score'],['overview','Overview'],['props','Player Props'],['roster','Rosters & Injuries'],['why','Why the model moved']];
   tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Result sections');
   body.id='simTabPanel';body.setAttribute('role','tabpanel');
   const setTab=(id)=>{
@@ -1973,6 +1987,76 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
       if(r.major_inactives.length){const s2=el('div','list');for(const pl of r.major_inactives){const li=el('div','li');li.appendChild(Object.assign(el('span'),{textContent:pl.name}));if(pl.pos)li.appendChild(Object.assign(el('span','role'),{textContent:pl.pos}));if(pl.status)li.appendChild(Object.assign(el('span','role'),{textContent:pl.status}));s2.appendChild(li)}sec.appendChild(s2)}
       else sec.appendChild(Object.assign(el('div','dim'),{textContent:'No inactives were ingested for this game. An empty list means the inactive feed had no names for this game.'}));
       body.appendChild(sec);
+    }
+    return;
+  }
+  /* SIM_EVERY_RUN_NEW_GAME_20261227: the box score of the simulated game on the scoreboard. */
+  if(id==='box'){
+    const bx=d.box_score;
+    if(!bx||bx.unavailable){body.appendChild(Object.assign(el('div','unavail'),{textContent:(bx&&bx.reason)||'Box score unavailable for this matchup.'}));return}
+    const rep=bx.representative;
+    if(!rep){body.appendChild(Object.assign(el('div','unavail'),{textContent:'Box score unavailable for this matchup.'}));return}
+    body.appendChild(Object.assign(el('p','muted'),{textContent:'The full box score of this simulated game. Run it again for a different game.'}));
+    const block=(title,tbl)=>{const b=el('div','statblock');b.appendChild(Object.assign(el('h3',null,title)));b.appendChild(tbl);return b};
+    const grp=(a,bl)=>{const w=el('div','grp');w.appendChild(a);if(bl)w.appendChild(bl);return w};
+    /* NFL_BOX_1105: the story first (scoring), then one table for both teams, then the players. */
+    const scoreRows=list=>{const o=[];for(const x of list){const l=o[o.length-1];if((x.type==='XP'||x.type==='2PT')&&l&&l.type==='TD'&&l.team===x.team){l.pts+=x.pts||0;l.away_score=x.away_score;l.home_score=x.home_score}else o.push(Object.assign({},x))}return o};
+    if(rep.scoring&&rep.scoring.length){
+      const s=el('div','bxscore');s.appendChild(Object.assign(el('div','sechead'),{textContent:'Scoring summary'}));
+      s.appendChild(mkTable(['Qtr','Clock','Team','Play','Pts',aAbbr+'-'+hAbbr],scoreRows(rep.scoring).map(x=>[typeof x.quarter==='number'?('Q'+x.quarter):x.quarter,x.clock||'',x.team,x.detail||x.type,x.pts,`${x.away_score}-${x.home_score}`])));
+      body.appendChild(s);
+    }
+    {
+      const A=rep.away.summary,H=rep.home.summary,row=(l,f)=>[l,f(A),f(H)];
+      const t=el('div','bxteam');t.appendChild(Object.assign(el('div','sechead'),{textContent:'Team stats'}));
+      t.appendChild(mkTable(['',aAbbr,hAbbr],[
+        row('Total yards',x=>x.total_yards),row('Passing (net)',x=>x.net_pass_yards),row('Rushing',x=>x.rush_yards),
+        row('Yards / play',x=>x.yards_per_play),row('First downs',x=>x.first_downs),row('Third down',x=>x.third),
+        row('Fourth down',x=>x.fourth),row('Red zone (TD/trip)',x=>x.red_zone),row('Turnovers',x=>x.turnovers),
+        row('Sacks allowed',x=>x.sacks_allowed),row('Penalties',x=>`${x.penalties}-${x.penalty_yards}`),row('Time of possession',x=>x.top),
+        row('Drives',x=>x.drives),row('Plays',x=>x.plays),
+      ]));
+      body.appendChild(t);
+    }
+    for(const [side,abbr,name,score,sd] of [[rep.away,aAbbr,g.away,rep.away_score,'away'],[rep.home,hAbbr,g.home,rep.home_score,'home']]){
+      const wrap=el('div');wrap.style.marginTop='22px';
+      const th=el('div','teamhead');th.appendChild(teamMark(abbr,30));th.appendChild(Object.assign(el('span','nm'),{textContent:name}));th.appendChild(Object.assign(el('span','rec'),{textContent:'simulated '+score+' pts'}));
+      wrap.appendChild(th);
+      const passT=mkTable(['Passing','C/ATT','Yds','Y/A','TD','INT','Rtg'],side.passing.map(pp=>[pp.name,`${pp.comp}/${pp.att}`,pp.yards,pp.ypa,pp.td,pp.int,pp.rating]));
+      wrap.appendChild(block('',passT));
+      /* NFL_LATE_GAME_20261030: a quarterback who left this simulated game (hurt, or rested in a blowout); both lines are above. */
+      for(const c of (rep.qb_changes||[]).filter(x=>x.side===sd)){
+        const n=el('p','dim qbchange');n.style.margin='6px 0 0';
+        n.textContent=c.reason==='injury'?`Quarterback change: ${c.out} was hurt (${c.quarter}, ${c.clock}) and ${c.in} played the rest of the game.`:`Quarterback change: ${c.in} replaced ${c.out} with the game decided (${c.quarter}, ${c.clock}).`;
+        wrap.appendChild(n);
+      }
+      const rushT=mkTable(['Rushing','Car','Yds','TD','Y/C','Lng','FUM'],side.rushing.map(pp=>[pp.name,pp.carries,pp.yards,pp.td,pp.ypc,pp.long,pp.fumbles]));
+      const recT=mkTable(['Receiving','Rec/Tgt','Yds','TD','Y/R','Lng'],side.receiving.map(pp=>[pp.name,`${pp.rec}/${pp.targets}`,pp.yards,pp.td,pp.ypr,pp.long]));
+      wrap.appendChild(grp(block('',rushT),block('',recT)));
+      /* NFL_SKILL_INJURY_20261030: a back, receiver or tight end hurt and out of this simulated game; his line stops there and the men behind him took his work. */
+      for(const c of (rep.injuries||[]).filter(x=>x.side===sd&&(!x.unit||x.unit==='SKILL'))){
+        const n=el('p','dim injnote');n.style.margin='6px 0 0';
+        n.textContent=`Injury: ${c.out} (${c.pos}) was hurt (${c.quarter}, ${c.clock}) and did not return${c.next?`; ${c.next} and the other ${c.pos==='RB'?'backs':(c.pos==='TE'?'tight ends':'receivers')} took his snaps`:''}.`;
+        wrap.appendChild(n);
+      }
+      /* NFL_UNIT_INJURY_20261031: an offensive lineman or defender hurt and out of this simulated game, the depth-chart player who replaced him, and what it cost the unit. */
+      for(const c of (rep.injuries||[]).filter(x=>x.side===sd&&(x.unit==='OL'||x.unit==='DEF'))){
+        const n=el('p','dim injnote unitinj');n.style.margin='6px 0 0';
+        const e=c.effect||{};const pc=v=>`${v>0?'+':''}${v}%`;
+        const cost=c.unit==='OL'
+          ?((e.sack_rate_pct||e.run_ypc_pct)?` (sack rate ${pc(e.sack_rate_pct||0)}, run yards ${pc(e.run_ypc_pct||0)})`:'')
+          :(['opp_sack_rate_pct','opp_completion_pct','opp_run_ypc_pct'].some(k=>e[k])?` (opponent sack rate ${pc(e.opp_sack_rate_pct||0)}, completions ${pc(e.opp_completion_pct||0)}, run yards ${pc(e.opp_run_ypc_pct||0)})`:'');
+        n.textContent=`Injury: ${c.out} (${c.pos}) was hurt (${c.quarter}, ${c.clock}) and did not return${c.next?`; ${c.next} took over${cost}`:''}.`;
+        wrap.appendChild(n);
+      }
+      const defT=side.defense?mkTable(['Defense (team)','Value'],[['Sacks',side.defense.sacks],['Interceptions',side.defense.interceptions],['Fumble recoveries',side.defense.fumble_recoveries],['Takeaways',side.defense.takeaways],['Defensive TD',side.defense.defensive_tds],['Safeties',side.defense.safeties]]):null;
+      const st=side.special_teams;
+      const g3=el('div','grp3');
+      if(defT)g3.appendChild(block('',defT));
+      g3.appendChild(block('',mkTable(['Kicking',''],[['Field goals',st.fg],['FG distances',(st.fg_distances&&st.fg_distances.length)?st.fg_distances.join(', '):'None'],['Extra points',st.xp],['Two-point',st.two_pt||'0/0']])));
+      g3.appendChild(block('',mkTable(['Punting',''],[['Punts',st.punts],['Average',st.punt_avg],['Inside 20',st.punts_i20]])));
+      wrap.appendChild(g3);
+      body.appendChild(wrap);
     }
     return;
   }
@@ -2212,8 +2296,8 @@ function simAutoSave(d){
   /* SAVED_SIMS_REDESIGN_20260913. Saves made before this stored only the
      rounded ensemble average under awayScore/homeScore, and saves before
      SIM_ONE_PREDICTION_20261207 one simulated game. A save now records the
-     projected score the page shows (scoreKind 'projected'), and the run's seed,
-     sampled game and averages, so View result can recognise an exact replay. */
+     simulated game the page shows (scoreKind 'simulated'), and the run's seed
+     and averages, so View result can recognise an exact replay. */
   const rep=(d.box_score&&!d.box_score.unavailable&&d.box_score.representative)||null;
   const avgA=p&&p.score?String(p.score.away):null,avgH=p&&p.score?String(p.score.home):null;
   const shown=p&&p.score&&p.win_probability?onePrediction(p,g.away_abbr||abbrOf(g.away),g.home_abbr||abbrOf(g.home)):null;   // the score on the board
@@ -2221,8 +2305,8 @@ function simAutoSave(d){
   const summarized={
     awayTeam:g.away,homeTeam:g.home,
     awayAbbr:g.away_abbr||abbrOf(g.away),homeAbbr:g.home_abbr||abbrOf(g.home),
-    scoreKind:shown?'projected':rep?'simulated':'average',
-    awayScore:shown?shown.away:rep?String(rep.away_score):avgA,homeScore:shown?shown.home:rep?String(rep.home_score):avgH,
+    scoreKind:rep?'simulated':shown?'projected':'average',
+    awayScore:rep?String(rep.away_score):shown?shown.away:avgA,homeScore:rep?String(rep.home_score):shown?shown.home:avgH,
     simulatedAwayScore:rep?String(rep.away_score):null,simulatedHomeScore:rep?String(rep.home_score):null,
     simulatedOt:rep?!!rep.ot:null,
     lineAway:rep&&rep.away&&Array.isArray(rep.away.line)?rep.away.line:null,
@@ -2479,7 +2563,7 @@ function simMarkSavedView(out,saved){
   b.style.cssText='border-color:rgba(56,189,248,.45);background:linear-gradient(180deg,rgba(29,127,232,.12),transparent)';
   b.innerHTML='<div style="font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)">Saved result</div>'+
     '<h3 style="margin:4px 0 2px">'+esc(saved.name||'Saved simulation')+'</h3>'+
-    '<div class="muted" style="font-size:.88rem">Saved '+esc(simSavedWhen(saved))+'. The projection below is the result you saved.</div>';
+    '<div class="muted" style="font-size:.88rem">Saved '+esc(simSavedWhen(saved))+'. The game below is the result you saved.</div>';
   simSavedActions(b,saved);
   out.insertBefore(b,out.firstChild);
 }
