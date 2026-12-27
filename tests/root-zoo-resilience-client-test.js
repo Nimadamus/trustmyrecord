@@ -47,6 +47,7 @@ function world({ token = jwt(600), refresh = 'r1', member = { id: 7 }, answers =
     ${line('inRoom')}
     ${line('gamesHere')}
     ${line('PREFS')}let prefs={...PREFS};const wants=()=>true,sportOn=()=>false,mainFeed=()=>false,fitPosts=r=>r,openPrefs=()=>{},freshPrefs=()=>{},loadContest=()=>{};
+    const noCtrl=()=>({on:true,hidden:[],types:[],fewer:[],sports:[],muted:[]});let ctrl=noCtrl(),undoLast=null,mgr=null,about=null,feedAsOf=0,picksAsOf=0;const stepped=new Set(),closeMenu=()=>{},openCtrl=()=>{},freshCtrl=()=>{},less=()=>false,sweep=()=>{},SKELETON='';let saving=0,prefLine;
     let pulseMark=0;const readAt=()=>{},setFresh=()=>{},wakePosts=()=>{};const drawGames=()=>{},freshGame=()=>{},roomInUrl=()=>'',boardInUrl=()=>false,loadStreaks=()=>{},drawStreaks=()=>{},openStreaks=()=>{},loadGames=()=>apiCall('/root-zoo/games').catch(()=>{}),enter=()=>load();const comeBack=()=>'/root-zoo/',resetSearch=()=>{},currentTab=()=>'all',pickTab=()=>false,chrome=()=>drawn.push('page'),drawSide=()=>drawn.push('side'),sidebar=()=>{$('#right').innerHTML='panels';drawn.push('panels')},
       showWelcome=()=>{},showPickem=()=>{},loadPickem=()=>apiCall('/root-zoo/daily-pickem').catch(()=>{}),loadWelcome=()=>apiCall('/root-zoo/suggested-members').catch(()=>{}),loadTop=()=>apiCall('/root-zoo/top-results').catch(()=>{}),loadTeaser=()=>apiCall('/root-zoo/pro-teaser').catch(()=>{}),
       loadFeatured=()=>{},loadPicks=()=>apiCall('/root-zoo/pick-activity').catch(()=>{}),loadSite=()=>apiCall('/root-zoo/site-activity').catch(()=>{}),withPicks=()=>'<article>post</article>',pickGroup=()=>'',wake=()=>{},watchReplies=()=>{},openWonPick=()=>{},openSimDraft=()=>{},ask=()=>{},held=null,sendHeld=async()=>'';
@@ -111,7 +112,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   await check('a feed that failed does not pile on more requests', async () => { const w = await open({ answers: { '/root-zoo': say(503, '') } }); for (const p of SIDE) assert.ok(!w.asked.includes(p), p); });
   await check('slow or failing fan groups never hold the feed, and are asked for again next time', async () => {
     assert.match((await open({ answers: { '/root-zoo/teams': () => new Promise(() => {}) } })).all(), /<article>/);
-    const w = await open({ answers: { '/root-zoo/teams': say(503, '') } }); assert.match(w.said.join(), /Fan groups unavailable/);
+    const w = await open({ answers: { '/root-zoo/teams': say(503, '') } }); assert.match(w.said.join(), /Fan hubs unavailable/);
     w.table['/root-zoo/teams'] = say(200, { teams: [] }); await w.page.load(); await settle(); assert.ok(w.drawn.includes('side'));
   });
   await check('a visitor still gets the open page, with no session check', async () => {

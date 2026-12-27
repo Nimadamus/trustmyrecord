@@ -22,6 +22,8 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   ${span('// An action nobody has used yet','const profile=')}
   ${span('// ROOT_ZOO_FEATURED_POLL_20261224','const streamUrl=').replace('function sidebar(){','function realSidebar(){')}
   ${line('flair')}
+  // Packet 32: nothing hidden or turned down here; the card menu has its own test.
+  const helpBtn='',tagged=()=>'',dots=()=>'',closeMenu=()=>{};const stepped=new Set();let picksAsOf=0,feedAsOf=0;let ctrl={on:true,hidden:[],types:[],fewer:[],sports:[],muted:[]};
   const recordPill=()=>'',streakPill=()=>'';${line('netUnits')}
   const names={},viewer={id:1},clubs=[];let items=[],streakTop=null,visiting=false;const here=()=>true,loginUrl=()=>'/login/?next=%2Froot-zoo%2F';let sides=0;const sidebar=()=>{sides++},icons=()=>{};
   const icon=()=>'',avatar=()=>'',speaker=p=>p.author_persona?'<span class="who persona">Persona</span>':'',disclosure=()=>'',profile=u=>'/profile/'+encodeURIComponent(u)+'/',card=p=>'[post '+p.id+']';
@@ -176,7 +178,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('team flair opens that team, is escaped, sits outside the profile link and is left out when there is none', () => {
     const html = api.pickCard(member(1, { favorite_team: '<i>"Wolves', favorite_team_known: true })); assert.match(html, /class="fan"><button [^>]*data-a="team"/); assert.doesNotMatch(html, /<i>/); assert.ok(html.indexOf('</a>') < html.indexOf('class="fan"'));
-    assert.strictEqual(api.flair({ favorite_team: null }), ''); assert.doesNotMatch(api.pickCard(member(1)), /class="fan"/); assert.match(zoo.slice(zoo.indexOf('function card(p)'), zoo.indexOf('function card(p)') + 900), /\$\{flair\(p,recordPill\(p\)\+streakPill\(p\)\)\}<\/div>/);
+    assert.strictEqual(api.flair({ favorite_team: null }), ''); assert.doesNotMatch(api.pickCard(member(1)), /class="fan"/); assert.match(zoo.slice(zoo.indexOf('function card(p)'), zoo.indexOf('function card(p)') + 900), /\$\{flair\(p,\(x=>x&&x\+helpBtn\)\(recordPill\(p\)\)\+streakPill\(p\)\)\}<\/div>/);
   });
   // ROOT_ZOO_PUBLIC_20261224
   await check('a team a member typed in themselves is a plain badge that opens nothing', () => {
@@ -196,7 +198,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('a visitor can only read: every other button asks them to join, and both links come back here', () => {
     const allowed = [...zoo.match(/^const openToAll=new Set\(\[(.*)\]\);$/m)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
-    assert.deepStrictEqual(allowed, ['call', 'home', 'view', 'team', 'game', 'streaks', 'streakPick', 'pickemView', 'pickemWindow', 'clubs', 'room', 'hubLeague', 'comments', 'pollComments', 'play', 'share', 'sharePoll', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'streakCard', 'more', 'next', 'fresh', 'retry', 'customize', 'prefToggle', 'prefSport', 'prefReset']);
+    assert.deepStrictEqual(allowed, ['call', 'home', 'view', 'team', 'game', 'streaks', 'streakPick', 'pickemView', 'pickemWindow', 'clubs', 'room', 'hubLeague', 'comments', 'pollComments', 'play', 'share', 'sharePoll', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'streakCard', 'more', 'next', 'fresh', 'retry', 'customize', 'menu', 'cardDo', 'undoCtrl', 'explain', 'explainEnd', 'gamesAll', 'prefTab', 'prefMode', 'prefSport', 'prefResetAsk', 'prefResetNo', 'prefReset', 'unrule']);
     const gate = zoo.indexOf("if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);");
     assert.ok(gate > 0 && gate < zoo.indexOf("case 'account':return dialog"), 'the check runs before any action');
     assert.match(zoo, /const memberOnly=\['following','teams','saved','drafts'\];/);
@@ -291,7 +293,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     assert.match(api.pollCard({ ...poll(5), comments_count: 0 }), />Reply</); assert.doesNotMatch(zoo, /\+' likes'|' replies'\)/);
   });
   await check('trivia with no scores yet is an invitation', () => {
-    const t = api.triviaCard({ today: { slug: 'nfl', name: 'NFL' }, mine: null, scores: [] }); assert.ok(t.includes('Today’s NFL Trivia is live — set the score to beat!')); assert.doesNotMatch(t, /Nobody has posted/);
+    const t = api.triviaCard({ today: { slug: 'nfl', name: 'NFL' }, mine: null, scores: [] }); assert.ok(t.includes('Today’s NFL Trivia is live. Set the score to beat!')); assert.doesNotMatch(t, /Nobody has posted/);
     assert.ok(api.triviaCard({ today: { slug: 'x', name: 'NBA Trivia' }, mine: null, scores: [] }).includes('Today’s NBA Trivia is live'));
   });
   await check('Active discussions gives its place to the featured poll while nobody has replied', () => {
@@ -317,15 +319,15 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('the tighter desktop chrome keeps every other way in', () => {
     const own = span('function chrome(){', 'function visitorChrome(){'); assert.doesNotMatch(own, /Make Picks|My Dashboard/);
-    for (const t of ['Feed', 'My Teams', 'Trending', 'Fan groups', 'Saved', 'My drafts', 'My profile', 'Forums', 'Create post']) assert.ok(own.includes(t), t);
+    for (const t of ['Feed', 'My Teams', 'Trending', 'Fan hubs', 'Saved', 'My drafts', 'My profile', 'Forums', 'Create post']) assert.ok(own.includes(t), t);
     const css = fs.readFileSync(path.join(__dirname, '..', 'root-zoo', 'zoo.css'), 'utf8'); assert.match(css, /@media\(min-width:900px\)\{body:not\(\.visiting\) \.top \.tools #account\{display:none\}\}/);
-    assert.match(zoo, /case 'options':[\s\S]{0,420}btn\('blocked','Blocked members'/);
+    assert.match(zoo, /part\('Blocked members'/); // Packet 32: the list lives in Customize, under Manage
   });
   // ROOT_ZOO_POLISH_20261225
   const bars = (who, o) => {
     const els = {}, at = (q) => els[q] ||= { innerHTML: '', setAttribute() {}, replaceChildren() {} };
     const bar = { view: 'all', team: '', query: '', clubs: [{ team: 'Chicago Bears', joined: false }], ...o }, sandbox = { at, bar };
-    vm.runInNewContext(`const safe=v=>String(v??''),icon=()=>'',icons=()=>{},profile=u=>'/profile/'+u+'/',teamBtn=()=>'',myTeams=()=>[],joinUrl=()=>'/register/',loginUrl=()=>'/login/',$=at;const popup={addEventListener(){},querySelector(){return null}};let game='',gameInfo=null,games=[];const inRoom=()=>false,pickemNav=()=>'';let viewer=${who === 'member' ? "{id:1,username:'dana'}" : 'null'},visiting=${who === 'visitor'},{view,team,query,clubs}=bar,hubs=bar.hubs||null,room=bar.room||'all',hubLeague='All';const document={addEventListener(){}},count=(n,o)=>n+' '+o,shown=n=>n,mark=()=>'',sportPill=l=>l||'',shortTeam=n=>n.split(' ').pop();window={api:{baseUrl:'https://api.test'}};
+    vm.runInNewContext(`const safe=v=>String(v??''),icon=()=>'',icons=()=>{},profile=u=>'/profile/'+u+'/',teamBtn=()=>'',myTeams=()=>[],joinUrl=()=>'/register/',loginUrl=()=>'/login/',$=at;const addEventListener=()=>{},MutationObserver=class{observe(){}},stream={};const popup={addEventListener(){},querySelector(){return null}};let game='',gameInfo=null,games=[];const inRoom=()=>false,pickemNav=()=>'';let viewer=${who === 'member' ? "{id:1,username:'dana'}" : 'null'},visiting=${who === 'visitor'},{view,team,query,clubs}=bar,hubs=bar.hubs||null,room=bar.room||'all',hubLeague='All';const document={addEventListener(){}},count=(n,o)=>n+' '+o,shown=n=>n,mark=()=>'',sportPill=l=>l||'',shortTeam=n=>n.split(' ').pop();window={api:{baseUrl:'https://api.test'}};
       ${line('btn')}\n${line('tabs')}\n${line('feeds')}\n${line('names')}\n${line('joinLinks')}\n${span('function avatar(', '// ROOT_ZOO_WELCOME')}\n${span('// ROOT_ZOO_POLISH_20261225', 'async function loadGroups(){')}\nchrome();this.avatar=avatar;this.unset=()=>{window.api.baseUrl=''}`, sandbox);
     return { bar: sandbox, html: (q) => at(q).innerHTML, all: Object.values(els).map((e) => e.innerHTML).join('\n') };
   };
@@ -334,11 +336,11 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     assert.doesNotMatch(b.html('#side'), /login|register|Join|Blogs/); assert.match(b.html('#side'), /Forums/); assert.match(b.html('#dock'), /register[\s\S]*Join/); assert.match(b.html('#account'), /Log In/); assert.ok(fs.readFileSync(path.join(__dirname, '..', 'root-zoo', 'zoo.css'), 'utf8').includes('@media(min-width:651px){.visiting .top .tools #account{display:none}}'), 'the second Log In shows only on phones, where the banner has none');
   });
   await check('the signed out banner leads with the verified record, and the trust card closes the right rail for everyone', () => {
-    const h = bars('visitor').html('#compose'); assert.match(h, /<h2>The Only Sports Feed Where Nobody Can Fake Their Record<\/h2><p>Every pick you see here displays that member’s full verified record right next to it — locked pre-game, graded automatically, zero cherry-picking\.<\/p>/);
+    const h = bars('visitor').html('#compose'); assert.match(h, /<h2>The Only Sports Feed Where Nobody Can Fake Their Record<\/h2><p>Every pick shows the member’s full verified record right beside it: locked before the game, graded automatically, no deleted losses\./); assert.match(h, /No betting needed/);
     assert.doesNotMatch(bars('member').html('#compose'), /Nobody Can Fake/);
     const card = vm.runInNewContext(`const icon=n=>'<i data-lucide="'+n+'"></i>';${line('trustCard')};trustCard()`);
-    assert.match(card, /Why The Root Zoo\?/); assert.strictEqual((card.match(/data-lucide="check"/g) || []).length, 3);
-    for (const t of ['Full verified record shown on every pick', 'Locked before kickoff — never edited', 'Graded automatically — zero deleted losses']) assert.ok(card.includes(`<span>${t}</span>`), t);
+    assert.match(card, /Why The Root Zoo\?/); assert.strictEqual((card.match(/data-lucide="check"/g) || []).length, 4);
+    for (const t of ['Full verified record shown on every pick', 'Locked before kickoff, never edited', 'Graded automatically, zero deleted losses', 'No betting needed to post, vote or play']) assert.ok(card.includes(`<span>${t}</span>`), t);
     assert.match(span('function sidebar(){', 'const streamUrl='), /TMR Activity<\/a><\/section>\$\{trustCard\(\)\}`;/);
   });
   await check('members keep every other room in the rail and the Blog option in the composer', () => {

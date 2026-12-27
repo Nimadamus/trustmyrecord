@@ -15,7 +15,8 @@ const LOGOS = { 'Philadelphia Eagles': 'phi', 'Houston Texans': 'hou' };
 const kit = { urlLight: (n) => LOGOS[n] ? 'https://logos.test/' + LOGOS[n] + '.png' : null, initials: (n) => n.split(' ').map((w) => w[0]).join('') };
 const box = { window: { TMRTeamLogo: kit }, URLSearchParams, Intl, host, sent: [], reply: null, tickers: [], document: { hidden: false, activeElement: null }, setInterval: (f, ms) => box.tickers.push([f, ms]) };
 vm.runInNewContext(read('receipt.js'), box);
-vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');const icon=()=>'',icons=()=>{},clock=v=>'[time '+v+']',here=()=>true;
+vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');/* Packet 32: the card menu and its rules are covered by pro-packet32-client.py; here nothing is hidden. */ const tagged=()=>'',dots=()=>'',helpBtn='',dayKey=c=>'day:'+c.user_id,postType=()=>'posts',gone=()=>false,postGone=()=>false,dayGone=()=>false,less=()=>false,lessSport=()=>false,ctrl={on:true,hidden:[],types:[],fewer:[],sports:[],muted:[]},closeMenu=()=>{},sweep=()=>{},quietReplies=()=>{};
+  const icon=()=>'',icons=()=>{},clock=v=>'[time '+v+']',here=()=>true;
   ${line('btn')}
   ${line('count')}
   ${zoo.slice(zoo.indexOf('function mark('), zoo.indexOf("addEventListener('error'"))}
