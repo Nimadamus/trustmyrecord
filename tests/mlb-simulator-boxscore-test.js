@@ -453,9 +453,9 @@ function assertDecisionRules(simulator) {
     const shown = simulator.state.simulation;
     const players = elements.playerBoxScoreContent.innerHTML;
     const text = simulator.boxScoreText(shown);
-    assert(/PROJECTED/.test(elements.boxScoreMatchupCard.innerHTML) && !/FINAL/.test(elements.boxScoreMatchupCard.innerHTML), mode + ' scoreboard card is the projection');
+    assert(/SIMULATED/.test(elements.boxScoreMatchupCard.innerHTML) && !/PROJECTED|FINAL/.test(elements.boxScoreMatchupCard.innerHTML), mode + ' scoreboard card is the simulated game');
     assert(/not official MLB stats/.test(elements.boxScoreMatchupCard.innerHTML), mode + ' renders honest projection label');
-    assert(/Projected player lines from TrustMyRecord/.test(players), mode + ' labels player lines as projected');
+    assert(/One simulated game, not official MLB stats/.test(elements.boxScoreMatchupCard.innerHTML), mode + ' says the box is one simulated game');
     // MLB_ESPN_BOX_20261209: when the shown game is the simulated game that ended on the projected
     // final, the box is that game's ESPN style box (notes, decisions, LOB belong to it).
     const played = /class="bx-lede"/.test(players);
@@ -471,19 +471,20 @@ function assertDecisionRules(simulator) {
     }
     // The R on the Team rows is the featured score.
     const score = [...elements.boxScoreMatchupCard.innerHTML.matchAll(/<strong>(\d+)<\/strong>/g)].map((m) => m[1]);
-    assert.strictEqual(score.length, 2, mode + ' card shows one projected score');
+    assert.strictEqual(score.length, 2, mode + ' card shows one score');
+    assert.deepStrictEqual(score.map(Number), [shown.boxScore.away.runs, shown.boxScore.home.runs], mode + ' card shows the game that was played');
     const pitchingTeams = [...players.slice(pitchAt).matchAll(/<tr class="totals-row"><th scope="row">Team<\/th><td>[\d.]+<\/td><td>[\d.]+<\/td><td>([\d.]+)<\/td>/g)].map((m) => m[1]);
-    assert.deepStrictEqual(pitchingTeams, [score[1], score[0]], mode + ' runs allowed equal the projected score');
-    ['Starting Pitchers:', 'Projected score:', 'Predicted winner:', 'Win probability:', 'Model spread:', 'Projected total:', 'Matchup notes:', 'Projection notice: Simulation-based estimate'].forEach((label) => {
+    assert.deepStrictEqual(pitchingTeams, [score[1], score[0]], mode + ' runs allowed equal the simulated final');
+    ['Starting Pitchers:', 'Simulated final:', '-Game Average:', 'Model favorite:', 'Win probability:', 'Model spread:', 'Projected total:', 'Matchup notes:', 'Projection notice: Simulation-based estimate'].forEach((label) => {
       assert(text.includes(label), mode + ' export includes ' + label);
     });
     assert(/Generated: \d{4}-\d{2}-\d{2}T/.test(text), mode + ' export includes generated timestamp');
     assert(text.includes(score[0]) && text.includes(score[1]), mode + ' export carries the featured score');
-    assert(!/Simulated final:|Expected runs:/.test(text) && (played || !/LOB/.test(text)), mode + ' export has no competing score');
+    assert(!/Projected score:|Expected runs:/.test(text) && (played || !/LOB/.test(text)), mode + ' export has no competing score');
   }
   simulator.copyBoxScore();
   await Promise.resolve();
-  assert(/TrustMyRecord MLB Simulator Projected Box Score/.test(clipboard), 'copy action writes box score text');
+  assert(/TrustMyRecord MLB Simulator Box Score/.test(clipboard), 'copy action writes box score text');
   simulator.saveBoxScore();
   assert(/^trustmyrecord-mlb-simulator-box-score-.*-\d{4}-\d{2}-\d{2}\.txt$/.test(savedFilename), 'save action downloads a clean dated text filename');
   console.log('mlb-simulator-boxscore-test: ok');

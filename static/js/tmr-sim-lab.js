@@ -843,7 +843,7 @@
     if (!last || !seed) return null;
     var start = blank(), names = null;
     // Holds the place now, so a slow player list can never land under a later result.
-    var host = el('div');
+    var host = el('div', 'tsl-host');
     out.appendChild(host);
     start.neutral = last.venue === 'neutral';
     var wx = last.wx || {};
@@ -904,7 +904,7 @@
     if (old) old.remove();
     var info = sim && sim.lab && sim.lab.info();
     if (!info || !panel) return null;
-    var host = el('div'), start = blank(), usual = info.usual;
+    var host = el('div', 'tsl-host'), start = blank(), usual = info.usual;
     host.id = 'tmrSimLab';
     panel.parentNode.insertBefore(host, panel.nextSibling);
     ['away', 'home'].forEach(function (s) { start.starter[s] = info.teams[s].starter == null ? '' : String(info.teams[s].starter); });

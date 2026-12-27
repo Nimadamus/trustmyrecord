@@ -12,12 +12,12 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let n = 0;
 const ok = (name, cond) => { assert.ok(cond, name); n += 1; };
 
-/* SIM_ONE_PREDICTION_20261207: one result view, built from the averages. No tab shows
-   one sampled game beside the projection. */
+/* SIM_LIVE_GAME_20261227: two layers that never mix. The box score is the simulated game
+   that was just played; the averages of every run live under their own name. */
 for (const f of ['static/js/nba-simulator-app.js', 'static/js/nhl-simulator-app.js']) {
   const s = read(f);
-  for (const label of ['Projected Box Score', 'Player ranges']) ok(`${f} keeps ${label}`, s.includes(`label: '${label}'`));
-  ok(`${f} has no sampled game view`, !/function renderBroadcast|label: '(Box score|Play by play|Scoring|Likely scores)'/i.test(s));
+  for (const label of ['Box Score', 'Average Player Lines', 'Player ranges']) ok(`${f} keeps ${label}`, s.includes(`label: '${label}'`));
+  ok(`${f} has no sampled game view`, !/function renderBroadcast|label: '(Play by play|Scoring|Likely scores)'/i.test(s));
 }
 
 /* tmr-linkhub.js remounts breadcrumbs every 400 ms when none are visible, so

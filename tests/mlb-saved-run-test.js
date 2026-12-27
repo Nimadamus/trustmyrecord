@@ -49,19 +49,20 @@ for (let i = 0; i < 8; i++) {
   const one = M.onePrediction(result);
   const box = M.projectedBox(result, one);
   const p = plain(ctx.buildPayloadForTest(result));
-  assert.deepStrictEqual([p.away_score, p.home_score], [Number(one.away), Number(one.home)]);
-  assert.strictEqual(p.team_stats.record, 'projected');
-  assert.strictEqual(p.extra_innings, false);
-  assert(!('walk_off' in p.team_stats) && !('innings' in p.team_stats.away), 'a projected final has no innings');
+  // SIM_LIVE_GAME_20261227: what is saved is the game that was played, innings included.
+  assert.deepStrictEqual([p.away_score, p.home_score], [result.boxScore.away.runs, result.boxScore.home.runs]);
+  assert.strictEqual(p.team_stats.record, undefined);
+  assert.strictEqual(p.extra_innings, !!result.boxScore.extraInnings);
+  assert.strictEqual(p.team_stats.away.innings.reduce((a, v) => a + v, 0), p.away_score, 'innings add to the final');
   for (const side of ['away', 'home']) {
     const t = p.team_stats[side], b = p.player_stats[side].batters, arms = p.player_stats[side].pitchers;
     const other = p.team_stats[side === 'away' ? 'home' : 'away'];
     assert.deepStrictEqual([t.runs, t.hits, t.errors], [box[side].team.r, box[side].team.h, box[side].team.e]);
-    assert(Number.isInteger(t.errors), 'errors are the projected ones');
+    assert(Number.isInteger(t.errors), 'errors are whole');
     if (bare) continue;
     assert.deepStrictEqual([sum(b, 'r'), sum(b, 'h'), sum(b, 'hr')], [t.runs, t.hits, t.home_runs]);
     assert.deepStrictEqual([sum(arms, 'r'), sum(arms, 'h')], [other.runs, other.hits]);
-    assert(b.length === 9 && b.every((x) => x.name && !/\(/.test(x.name) && x.pos), side + ' batter names and positions');
+    assert(b.length >= 9 && b.every((x) => x.name && !/\(/.test(x.name) && x.pos), side + ' batter names and positions');
     assert(arms.every((x) => x.name && /^\d+\.[012]$/.test(x.ip)), side + ' pitchers');
   }
   if (backend) {
@@ -71,7 +72,7 @@ for (let i = 0; i < 8; i++) {
     assert.deepStrictEqual(checked.invalid, []);
     assert.deepStrictEqual(checked.warnings, bare ? ['away_batters_missing', 'home_batters_missing'] : []);
   }
-  if (p.away_score !== result.boxScore.away.runs || p.home_score !== result.boxScore.home.runs) differed++;
+  if (p.away_score !== Number(one.away) || p.home_score !== Number(one.home)) differed++;
   // A result saved before averages were kept is recorded as it was played.
   const old = plain(ctx.buildPayloadForTest(Object.assign({}, result, { averages: null })));
   assert.deepStrictEqual([old.away_score, old.home_score, old.team_stats.record], [result.boxScore.away.runs, result.boxScore.home.runs, undefined]);

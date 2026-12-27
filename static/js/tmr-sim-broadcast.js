@@ -571,6 +571,13 @@
     } catch (e) { /* the next run still draws its own seed */ }
   }
 
+  /** The What-If Lab (same 10,000 games as the average) follows the game just played, on every sport. */
+  function labAfter(root, anchor) {
+    var host = $('.tsl-host', root) || $('.tsl', root);
+    if (!host) return;
+    anchor.parentNode.insertBefore(host, anchor.nextSibling);
+  }
+
   function board(o) {
     /* SIM_EVERY_RUN_NEW_GAME_20261227: o.game is the game this run played out. The tiles, the
        winner and the line score are that game; the chance, the spread and the total are the
@@ -1002,6 +1009,7 @@
       /* Then the box score; where the data came from closes the page. */
       var sheet = $('.tabs', box), fresh = $('.freshness', box);
       if (sheet) box.insertBefore(sheet.closest('.panel') || sheet, up.nextSibling);
+      labAfter(box, sheet ? sheet.closest('.panel') || sheet : up);
       if (fresh) box.appendChild(fresh);
 
       box.classList.add('bc-show');
@@ -1307,6 +1315,7 @@
         mh.parentNode.insertBefore(tabsPanel, mh.nextSibling);
         var take = $('#simConvertPanel', out);
         if (take) tabsPanel.parentNode.insertBefore(take, tabsPanel.nextSibling);
+        labAfter(out, tabsPanel);
       }
       goTo(box);
     }

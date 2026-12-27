@@ -99,7 +99,10 @@ const canonicalOf = (html) => (html.match(/<link rel="canonical"[^>]*>/g) || [])
     const x = new URL(intents.x);
     ok(sport + ': the X post carries exactly the short link', x.searchParams.get('url') === link.url);
     const want = PROJ[sport], aw = NICK[sport][0], hm = NICK[sport][1], favored = game.home.abbr;
-    ok(sport + ': the X text is the one projection', x.searchParams.get('text') === `${sport.toUpperCase()} projected score: ${aw} ${want.said[0]}, ${hm} ${want.said[1]}
+    const winner = game.home.score > game.away.score ? [game.home, game.away] : [game.away, game.home];
+    const played = 'Simulated game: ' + winner.map((t) => t.name + ' ' + t.score).join(', ');
+    ok(sport + ': the X text names the played game as one simulated game, then the projection', x.searchParams.get('text') === played + `
+${sport.toUpperCase()} projected score: ${aw} ${want.said[0]}, ${hm} ${want.said[1]}
 Predicted winner: ${hm} (${want.wp[1]}% win probability)
 Spread: ${favored} -${want.line} | Total: ${want.total.toFixed(1)}`, x.searchParams.get('text'));
     ok(sport + ': facebook, reddit and whatsapp carry it too', ['facebook', 'reddit', 'whatsapp'].every((k) => decodeURIComponent(intents[k]).indexOf(link.url) > 0));
@@ -135,8 +138,8 @@ Spread: ${favored} -${want.line} | Total: ${want.total.toFixed(1)}`, x.searchPar
     ok(sport + ': the card has the projected score, win odds, spread and total', [...want.said, want.wp[0] + '%', want.wp[1] + '%', want.line, want.total.toFixed(1)].every((v) => said.indexOf(v) >= 0) && /PROJECTED SCORE/.test(said) && /PREDICTED WINNER/.test(said), said);
     const desc = metaOf(html, 'og:description')[0];
     ok(sport + ': the preview says the same', [`Predicted winner: ${hm}, ${want.wp[1]}% win probability.`, `Model spread: ${favored} -${want.line}.`, `Projected total: ${want.total.toFixed(1)}.`].every((v) => desc.indexOf(v) >= 0), desc);
-    const everywhere = [words, said, metas(html).map((m) => m.replace(/https?:[^"]*/, '')).join(' ')].join(' ');
-    ok(sport + ': the sampled game is nowhere', !/simulated final|one simulated game|average|avg/i.test(everywhere) && !new RegExp(`${aw} ${game.away.score}\b(?!\.)`).test(everywhere), everywhere);
+    const preview = [said, metas(html).map((m) => m.replace(/https?:[^"]*/, '')).join(' ')].join(' ');
+    ok(sport + ': the preview card is the projection, never the sampled game', !/simulated final|simulated game|average|avg/i.test(preview) && !new RegExp(`${aw} ${game.away.score}\\b(?!\\.)`).test(preview), preview);
     ok(sport + ': both clubs come with a real logo', Object.values(cards.logoUrls(drawn[drawn.length - 1])).filter((u) => /^https:\/\//.test(u) && u.indexOf('example.com') < 0).length === 2);
     ok(sport + ': the card prints no run count', !COUNT.test(said), said);
   }

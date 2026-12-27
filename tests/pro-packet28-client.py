@@ -199,8 +199,9 @@ def lock_member(b, n, w):
         t.layout("#simLockPick button")
         assert not sent("/picks"), "nothing is saved before the click"
         if sport == "nfl":
-            assert p.evaluate("""() => document.querySelector('#simLockPick').getBoundingClientRect().top
-                - document.querySelector('.bcr-prob').getBoundingClientRect().bottom""") < 60, "not right under the score"
+            # the price line sits under the actions and the 10,000-game average, never right under the score
+            assert p.evaluate("""() => { const y = q => document.querySelector(q).getBoundingClientRect(), lock = y('#simLockPick').top;
+                return lock >= y('.bcr-actions').bottom && lock >= y('.bcr-avg').bottom }"""), "not below the model breakdown"
             p.evaluate("document.querySelector('#simHeadline').scrollIntoView()")
             t.shot(20, "lock-pick")
         p.click("#simLockPick button")
