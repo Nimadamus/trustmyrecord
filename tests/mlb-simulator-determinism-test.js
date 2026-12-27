@@ -117,11 +117,17 @@ const unseededB = A.simulate(away, home, {}, null, false, null);
 check('an unseeded run still varies, so Run Again keeps working',
   fingerprint(unseededA) !== fingerprint(unseededB));
 
+// STEADY_AVERAGE_20261227: the season prior pilot is one stream per matchup. Salted with the click
+// seed, its sampling error moved all 10,000 games behind it, 3 points of win % between two clicks.
+check('the 10,000 game average does not move with a per click pilot',
+  /var pilotKey = away\.abbr \+ '@' \+ home\.abbr;/.test(source)
+  && !/seededHash\('pilot\|' \+ seedSalt\)/.test(source));
+
 // Reproducibility is worthless if the reproduced game is not a legal one.
 check('the reproduced box score still reconciles',
   first.boxScore.away.runs === (first.boxScore.away.innings || []).reduce((s, x) => s + Number(x || 0), 0)
   && first.boxScore.home.runs === (first.boxScore.home.innings || []).reduce((s, x) => s + Number(x || 0), 0));
 
 process.stdout.write('\nmlb-simulator-determinism-test: '
-  + (failures ? failures + ' FAILED' : '5 passed') + '\n');
+  + (failures ? failures + ' FAILED' : '6 passed') + '\n');
 process.exit(failures ? 1 : 0);

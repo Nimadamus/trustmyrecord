@@ -8831,10 +8831,17 @@
         var seasonPrior = seasonPriorHomeWin(away, home);
         var priorInRuns = seasonPrior != null && !(requestedSamples && requestedSamples < 50);
         if (priorInRuns) {
-            var seeded = !(seedSalt === undefined || seedSalt === null || seedSalt === '');
-            var pilotWin = clamp(eventWinProbability(eventInputs, state.simulationCount > 1 ? 100 : 600, null,
-                seeded ? seededRandom(seededHash('pilot|' + seedSalt)) : Math.random,
-                seeded ? seededRandom(seededHash('bbpilot|' + seedSalt)) : Math.random), 0.05, 0.95);
+            // STEADY_AVERAGE_20261227: the pilot used to be drawn fresh from every click's seed, and
+            // its 600 game sampling error moved the inputs of all 10,000 games behind it, so the
+            // average wandered up to 3 points between runs of the same matchup. It is now the same
+            // stream for a matchup on every run, and deeper, so runs differ only by their own games.
+            var pilotKey = away.abbr + '@' + home.abbr;
+            var pilotGames = state.simulationCount > 1 ? 100
+                : (requestedSamples || Number(state.wpSamples) || 2000) >= 2000 ? 2000 : 600;
+            if (state.simulationCount > 1) pilotKey += '|' + seedSalt;
+            var pilotWin = clamp(eventWinProbability(eventInputs, pilotGames, null,
+                seededRandom(seededHash('pilot|' + pilotKey)),
+                seededRandom(seededHash('bbpilot|' + pilotKey))), 0.05, 0.95);
             var targetWin = pilotWin * 0.70 + seasonPrior * 0.30;
             var marginShift = (logOdds(targetWin) - logOdds(pilotWin)) / LOG_ODDS_PER_RUN;
             awayRuns = clamp(awayRuns - marginShift / 2, 1.6, 9.4);
