@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-27T04:26:46.524Z",
+ "fetched_at": "2026-12-27T14:00:06.324Z",
  "source": {
   "live": "/api/nhl/ledger/report",
   "backtest": "/api/nhl/public/accuracy (report)"
@@ -8,27 +8,27 @@
   "definition_version": "nhl-ledger-v1",
   "from": "2026-10-07",
   "to": "2026-12-26",
-  "games": 506,
-  "model_brier": 0.234503,
-  "market_brier": 0.229506,
-  "market_games": 506,
-  "gap": 0.004997,
-  "brier": 0.234503,
-  "log_loss": 0.66102,
-  "winner_accuracy": 0.596838,
-  "home_won": 0.519763,
+  "games": 509,
+  "model_brier": 0.234535,
+  "market_brier": 0.229705,
+  "market_games": 509,
+  "gap": 0.00483,
+  "brier": 0.234535,
+  "log_loss": 0.661081,
+  "winner_accuracy": 0.59725,
+  "home_won": 0.522593,
   "goalie_accuracy": {
-   "sides": 1010,
-   "correct": 816,
-   "rate": 0.807921
+   "sides": 1018,
+   "correct": 824,
+   "rate": 0.80943
   },
   "goalie_accuracy_at_close": {
-   "sides": 686,
-   "correct": 666,
-   "rate": 0.970845,
+   "sides": 694,
+   "correct": 674,
+   "rate": 0.971182,
    "confirmed": {
-    "sides": 641,
-    "correct": 641,
+    "sides": 649,
+    "correct": 649,
     "rate": 1
    },
    "projected": {
@@ -57,7 +57,7 @@
    "tmr-nhl-engine-021f1fbb4bae",
    "tmr-nhl-engine-4270d954643c"
   ],
-  "fingerprints": 254,
+  "fingerprints": 255,
   "first_game_utc": "2026-10-07T23:30:00.000Z",
   "team_vs_market": [
    {
@@ -72,8 +72,8 @@
    },
    {
     "abbr": "UTA",
-    "games": 32,
-    "model_minus_market": -0.048474
+    "games": 33,
+    "model_minus_market": -0.048686
    },
    {
     "abbr": "TOR",
@@ -82,13 +82,13 @@
    },
    {
     "abbr": "SJS",
-    "games": 35,
-    "model_minus_market": -0.031907
+    "games": 36,
+    "model_minus_market": -0.03167
    },
    {
     "abbr": "VGK",
-    "games": 31,
-    "model_minus_market": -0.02679
+    "games": 32,
+    "model_minus_market": -0.025223
    },
    {
     "abbr": "TBL",
@@ -101,14 +101,14 @@
     "model_minus_market": -0.01798
    },
    {
-    "abbr": "LAK",
-    "games": 28,
-    "model_minus_market": -0.016976
+    "abbr": "VAN",
+    "games": 34,
+    "model_minus_market": -0.0147
    },
    {
-    "abbr": "VAN",
-    "games": 33,
-    "model_minus_market": -0.01331
+    "abbr": "LAK",
+    "games": 29,
+    "model_minus_market": -0.014478
    },
    {
     "abbr": "CHI",
@@ -166,11 +166,6 @@
     "model_minus_market": 0.011289
    },
    {
-    "abbr": "CGY",
-    "games": 32,
-    "model_minus_market": 0.013356
-   },
-   {
     "abbr": "NSH",
     "games": 32,
     "model_minus_market": 0.01378
@@ -179,6 +174,11 @@
     "abbr": "WSH",
     "games": 30,
     "model_minus_market": 0.013793
+   },
+   {
+    "abbr": "CGY",
+    "games": 33,
+    "model_minus_market": 0.014787
    },
    {
     "abbr": "OTT",
