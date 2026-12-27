@@ -508,6 +508,8 @@
    * missing fingerprint is a true statement and a guessed one is not.
    */
   function engineBuildHash() {
+    // MLB_SPLIT_20261226: the built page file carries the hash of the source it was built from.
+    if (/^[0-9a-f]{12}$/.test(window.TMR_MLB_ENGINE_BUILD || '')) return window.TMR_MLB_ENGINE_BUILD;
     try {
       var tags = document.querySelectorAll('script[src*="mlb-simulator"]');
       for (var i = 0; i < tags.length; i += 1) {

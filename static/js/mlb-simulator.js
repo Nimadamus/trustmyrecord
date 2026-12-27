@@ -3012,9 +3012,14 @@
         return EV_PA_PER_GAME * (EV_LW.b1 * v.b1 + EV_LW.b2 * v.b2 + EV_LW.b3 * v.b3 + EV_LW.hr * v.hr + EV_LW.bb * v.bb + EV_LW.out * (v.out + v.so));
     }
     // projected rates already average over a start: keep the shape of the times through effect, mean 1 over 22 batters
+    // MLB_TTO_FIT_20261226: refit on every regular season plate appearance against a starter,
+    // 2022-24 (about 316,000), each season scored on the other two. Relief arms keep the old table.
+    function nrTtoFit(n) {
+        return n <= 1 ? { so: 1.141, hr: 0.946, hit: 0.961, bb: 1.034 } : n === 2 ? { so: 1, hr: 1, hit: 1, bb: 1 } : { so: 0.953, hr: 1.074, hit: 1.038, bb: 1.014 };
+    }
     function nrTto(p, n) {
-        var m = evTtoMultipliers(n); if (!nrOf() || p.role !== 'SP') return m;
-        var a = evTtoMultipliers(1), b = evTtoMultipliers(2), c = evTtoMultipliers(3), o = {};
+        if (!nrOf() || p.role !== 'SP') return evTtoMultipliers(n);
+        var m = nrTtoFit(n), a = nrTtoFit(1), b = nrTtoFit(2), c = nrTtoFit(3), o = {};
         for (var k in m) o[k] = m[k] * 22 / (9 * a[k] + 9 * b[k] + 4 * c[k]);
         return o;
     }
@@ -3441,7 +3446,7 @@
     }
     function evApplyTto(v, m) {
         if (!m) return v;
-        return evNormalize({ bb: v.bb, so: v.so * m.so, hr: v.hr * m.hr, b3: v.b3 * m.hit, b2: v.b2 * m.hit, b1: v.b1 * m.hit, out: Math.max(0.02, v.out) });
+        return evNormalize({ bb: v.bb * (m.bb || 1), so: v.so * m.so, hr: v.hr * m.hr, b3: v.b3 * m.hit, b2: v.b2 * m.hit, b1: v.b1 * m.hit, out: Math.max(0.02, v.out) });
     }
     // Target-aware correction between the linear-weights anchor target and the
     // realized simulated mean. The engine tracks low/medium targets near unity but
@@ -3618,7 +3623,7 @@
         // fatigue needs no separate term: the existing times-through-order penalty
         // already degrades any reliever left in to face the lineup again. Fail-open to
         // the prior 3-slot team-profile pen (RP + CL) when real arms are unavailable.
-        var arms = evRelieverArms(roster, ownStarter, !!postseasonOpts);
+        var arms = evRelieverArms(roster, ownStarter, !!postseasonOpts, team);
         var pitchers = [
             { name: staffNames[0] || (ownStarter && ownStarter.name) || (team.abbreviation + ' SP'), vec: starterVec, acc: evNewPit(), role: 'SP', hand: ownStarter && ownStarter.mlbId ? pitchHandOf(ownStarter.mlbId) : null, gbShare: bbShareOf('pitchers', ownStarter && ownStarter.mlbId), seasonEra: seasonEraOf(ownStarter && ownStarter.mlbId), mlbId: (ownStarter && ownStarter.mlbId) || null }
         ];
@@ -3656,7 +3661,7 @@
         var benchPool = roster ? evBuildBench(team, roster, parkHr) : [];
         if (postseasonOpts) pitchers.forEach(function (p) { p._postseason = true; });
         var builtSide = { pitchers: pitchers, team: team };
-        evApplyBullpenLedger(builtSide);
+        evApplyBullpenLedger(builtSide, !!postseasonOpts);
         return {
             ledgerNote: builtSide.ledgerNote || null,
             reservePen: (arms && arms.reserve) || [],
@@ -3692,7 +3697,15 @@
     }
     // Layer 1: choose real bullpen arms from verified roster + cached season stats.
     // Returns null (fail-open) unless two qualified relievers are available.
-    function evRelieverArms(roster, ownStarter, postseason) {
+    // MLB_PEN_REST_20261226: how soon a reliever is likely to be used, from his days of rest.
+    // 0 = 2 to 6 days (most likely), 1 = pitched yesterday or idle a week or more, 2 = worked
+    // too hard in the last three days (the ledger calls him limited or unavailable).
+    function evRestTier(w) {
+        if (!w) return 1;
+        if (w.availability !== 'available') return 2;
+        return w.daysRest !== null && w.daysRest >= 2 && w.daysRest < 7 ? 0 : 1;
+    }
+    function evRelieverArms(roster, ownStarter, postseason, team) {
         var players = roster && Array.isArray(roster.players) ? roster.players : [];
         var starterKey = ownStarter && ownStarter.name ? normalizeName(ownStarter.name) : '';
         var arms = players.filter(function (p) {
@@ -3764,7 +3777,19 @@
             // team-games (8.3% in games decided by four or fewer).
             // SETUP_BY_HOLDS_20261031: same depth whoever the setup man is (rest[0]
             // was always inside the slice before, so this is identical when he is).
-            var depth = rest.filter(function (a) { return a !== setup; }).slice(0, (postseason ? 5 : 4) - 1).reverse(); // worst ERA first, best last
+            var middle = rest.filter(function (a) { return a !== setup; }), room = (postseason ? 5 : 4) - 1;
+            // MLB_PEN_REST_20261226: with a workload ledger the middle arms are the rested ones
+            // first, then by ERA. On 2022-26 real games this names the relievers who really
+            // pitched more often than ERA alone in every season. A tired closer or setup man is replaced by one
+            // more middle arm. Regular season only; without a ledger the order is unchanged.
+            var pen = !postseason && team && state.liveContext && state.liveContext.bullpenWorkload && state.liveContext.bullpenWorkload[team.abbreviation];
+            if (pen && pen.count) {
+                var tier = function (a) { return evRestTier(bullpenWorkloadOf(team, a.mlbId)); };
+                middle.sort(function (a, b) { return (tier(a) - tier(b)) || (a.era - b.era); });
+                room += (tier(setup) === 2 ? 1 : 0) + (tier(closer) === 2 ? 1 : 0);
+                middle = middle.slice(0, room).sort(function (a, b) { return a.era - b.era; });
+            }
+            var depth = middle.slice(0, room).reverse(); // worst ERA first, best last
             for (var di = 0; di < depth.length; di++) {
                 if (depth[di] !== setup) ordered.push(depth[di]);
             }
@@ -6931,6 +6956,25 @@
     var AVG_BAT = ['ab', 'r', 'h', 'hr', 'rbi', 'bb', 'so', 'b2', 'b3', 'sb', 'cs', 'sf', 'hbp', 'gidp', 'lob'];
     var AVG_PIT = ['outs', 'h', 'r', 'er', 'bb', 'so', 'hr', 'bf', 'pitches', 'strikes', 'gb', 'fb', 'ir', 'irs', 'wp', 'hbp'];
     var AVG_SIDE = ['teamLob', 'rispAb', 'rispHits', 'dp'];
+    // MLB_PROPS_20261226: how often each count came up in the same simulated games, so a
+    // chance such as "1+ hit" is counted from plate appearances, never guessed from an average.
+    // Reads the finished game only and draws no random numbers.
+    var DIST_BAT = ['h', 'tb', 'hr', 'rbi', 'r', 'sb', 'bb', 'so'], DIST_PIT = ['so', 'outs', 'er', 'h', 'bb'];
+    function distAdd(row, acc, keys) {
+        var d = row.dist || (row.dist = {});
+        keys.forEach(function (k) {
+            var v = k === 'tb' ? (acc.h || 0) + (acc.b2 || 0) + 2 * (acc.b3 || 0) + 3 * (acc.hr || 0) : (acc[k] || 0), c = d[k] || (d[k] = []);
+            while (c.length <= v) c.push(0);
+            c[v]++;
+        });
+    }
+    // Share of simulated games with at least `need`.
+    function distAtLeast(row, key, need) {
+        var c = row && row.dist && row.dist[key], all = 0, hit = 0;
+        if (!c) return null;
+        c.forEach(function (n, v) { all += n; if (v >= need) hit += n; });
+        return all ? hit / all : null;
+    }
     function averagesAdd(sums, side, inn) {
         function add(row, acc, keys) { keys.forEach(function (k) { row[k] = (row[k] || 0) + Number(acc[k] || 0); }); }
         (side.lineupSlots || []).forEach(function (men, slot) {
@@ -6940,11 +6984,13 @@
                     mlbId: (/^id(\d+)$/.exec(String(first.pid || '')) || [null, null])[1] };
             }
             add(sums.batters[slot], first.acc, AVG_BAT);
+            distAdd(sums.batters[slot], first.acc, DIST_BAT);
             men.forEach(function (b) { add(sums.team, b.acc, AVG_BAT); });
         });
         side.pitchers.forEach(function (p, i) {
             if (i === 0 && !sums.starter.name) sums.starter.name = p.name;
             add(i === 0 ? sums.starter : sums.bullpen, p.acc, AVG_PIT);
+            if (i === 0) distAdd(sums.starter, p.acc, DIST_PIT);
             add(sums.staff, p.acc, AVG_PIT);
         });
         sums.team.e = (sums.team.e || 0) + Number(side.gameErrors || 0);
@@ -8126,7 +8172,7 @@
     // Mark the staff from the ledger. Never leaves a club with fewer than two
     // available relievers (the least-used come back first), and never touches
     // tonight's starter. Returns a short note for the inputs panel.
-    function evApplyBullpenLedger(side) {
+    function evApplyBullpenLedger(side, postseason) {
         if (!workloadV2()) return null;
         var out = [], lim = [];
         side.pitchers.forEach(function (p, i) {
@@ -8144,8 +8190,14 @@
             out.slice().sort(function (a, b) { return (a._ledger.pitchesLast3d || 0) - (b._ledger.pitchesLast3d || 0); })
                 .slice(0, 2 - free.length).forEach(function (p) { p.unavailable = false; p._ledgerUnavailable = false; p.limited = true; });
         }
+        // MLB_PEN_REST_20261226: a limited arm really pitches about 1 game in 20, so he sits
+        // when at least four arms with no limit are free. He is still listed as limited.
+        var easy = side.pitchers.filter(function (p, i) { return i > 0 && !p.unavailable && !p.limited; });
+        if (easy.length >= 4 && !postseason) {
+            side.pitchers.forEach(function (p, i) { if (i > 0 && p.limited) p.unavailable = true; });
+        }
         side.ledgerNote = (out.length || lim.length) ? {
-            unavailable: out.filter(function (p) { return p.unavailable; }).map(function (p) { return p.name; }),
+            unavailable: out.filter(function (p) { return p._ledgerUnavailable; }).map(function (p) { return p.name; }),
             limited: side.pitchers.filter(function (p, i) { return i > 0 && p.limited; }).map(function (p) { return p.name; })
         } : null;
         return side.ledgerNote;
@@ -8631,7 +8683,7 @@
             if (!n) return;
             var parts = [];
             if (n.unavailable.length) parts.push('unavailable after recent heavy use: ' + n.unavailable.join(', '));
-            if (n.limited.length) parts.push('limited to about an inning: ' + n.limited.join(', '));
+            if (n.limited.length) parts.push('worked hard lately, about an inning at most and only if needed: ' + n.limited.join(', '));
             if (parts.length) liveFactors.push(pair[0].name + ' bullpen (recent workload, MLB game logs): ' + parts.join('; ') + '.');
         });
         if (simOpts.postseason) {
@@ -9351,7 +9403,7 @@
         if (box) box.innerHTML = '<p class="ps-loading" role="status">Simulating ' + nSeries.toLocaleString() + ' series game by game...</p>';
         panel.setAttribute('data-ps-state', 'running');
         var baseSeed = (result.boxScore && result.boxScore.seedSalt) || ('series-' + Date.now());
-        setTimeout(function () {
+        var play = function () {
             try {
                 state.postseasonResult = simulatePostseasonSeries(result.away, result.home, useFeed ? series : null, {
                     round: round, higher: higher, lower: lower, winsHigher: wH, winsLower: wL, nSeries: nSeries,
@@ -9363,6 +9415,10 @@
                 if (box) box.innerHTML = '<p class="ps-empty">The series simulation could not run: ' + escapeHtml(err && err.message || 'unknown error') + '</p>';
                 panel.setAttribute('data-ps-state', 'error');
             }
+        };
+        setTimeout(function () {
+            // A result kept from before a refresh can be open before the engine file is here.
+            if (window.TMR_MLB_ENGINE_LOADER) engineReady().then(play, play); else play();
         }, 30);
     }
 
@@ -10124,13 +10180,45 @@
             '<tbody>' + teamRow('away') + teamRow('home') + '</tbody></table></div>' +
             '<div class="bx-model-src">Simulated: the box score above and these averages. Historical: season AVG, OBP, SLG and ERA in the tables.</div></section>';
     }
+    // MLB_PROPS_20261226: player chances counted from the simulated games. Saved results
+    // from before this table have no counts and show nothing here.
+    function propChances(result) {
+        var avg = result && result.averages, sides = ['away', 'home'];
+        if (!avg || !sides.some(function (s) { return avg[s] && avg[s].batters && avg[s].batters.some(function (b) { return b.dist; }); })) return '';
+        function pct(row, key, need) {
+            var v = distAtLeast(row, key, need);
+            return '<td>' + (v === null ? '' : v > 0 && v < 0.005 ? '&lt;1%' : Math.round(v * 100) + '%') + '</td>';
+        }
+        function num(v) { return '<td>' + (v != null && isFinite(Number(v)) ? Number(v).toFixed(1) : '') + '</td>'; }
+        function head(cells) { return '<thead><tr>' + cells.map(function (c) { return '<th' + (c[1] ? ' title="' + c[1] + '"' : '') + '>' + c[0] + '</th>'; }).join('') + '</tr></thead>'; }
+        // The two starters sit side by side, one line per number, so the table fits a phone without swiping.
+        var arms = sides.map(function (s) { var p = avg[s] && avg[s].pitchers && avg[s].pitchers[0]; return p && p.dist ? p : null; }).filter(Boolean);
+        var lines = [['Avg strikeouts', 'so'], ['5+ strikeouts', 'so', 5], ['6+ strikeouts', 'so', 6], ['7+ strikeouts', 'so', 7], ['Avg outs', 'outs'], ['18+ outs', 'outs', 18], ['Avg earned runs', 'er'], ['3+ earned runs', 'er', 3]];
+        var pit = arms.length ? lines.map(function (l) {
+            return '<tr' + (l[2] ? '' : ' class="bx-avg"') + '><th scope="row">' + l[0] + '</th>' + arms.map(function (p) { return l[2] ? pct(p, l[1], l[2]) : num(p[l[1]]); }).join('') + '</tr>';
+        }).join('') : '';
+        var bat = sides.map(function (s) {
+            var rows = (avg[s] && avg[s].batters || []).filter(function (b) { return b.dist; }).map(function (b) {
+                var n = String(b.playerName || b.name || '');
+                return '<tr><th scope="row" title="' + escapeHtml(n) + '">' + escapeHtml(n.replace(/^(\S)\S*\s+/, '$1. ')) + '</th>' + pct(b, 'h', 1) + pct(b, 'h', 2) + pct(b, 'tb', 2) + pct(b, 'hr', 1) + pct(b, 'rbi', 1) + pct(b, 'r', 1) + '</tr>';
+            }).join('');
+            return rows ? '<div class="player-table-wrap"><table class="player-box-table bx-model-table bx-prop-table">' +
+                head([[escapeHtml(result[s].abbreviation || result[s].name)], ['1+ H', 'At least one hit'], ['2+ H', 'At least two hits'], ['2+ TB', 'At least two total bases'], ['HR', 'Hits a home run'], ['RBI', 'At least one run batted in'], ['Run', 'Scores at least one run']]) +
+                '<tbody>' + rows + '</tbody></table></div>' : '';
+        }).join('');
+        return '<section class="bx-model bx-props" data-prop-chances><div class="bx-nh">Player chances (simulated)</div>' +
+            '<div class="bx-prop-grid">' + (pit ? '<div class="player-table-wrap"><table class="player-box-table bx-model-table bx-prop-table bx-prop-arms">' +
+                head([['Starters']].concat(arms.map(function (p) { var n = String(p.name || ''); return [escapeHtml(n.replace(/^\S+\s+/, '')), escapeHtml(n)]; }))) +
+                '<tbody>' + pit + '</tbody></table></div>' : '') + bat + '</div>' +
+            '<div class="bx-model-src">Each percent is how often it happened across all the simulated games for this matchup. 6+ strikeouts is the same as over 5.5. No sportsbook numbers are used.</div></section>';
+    }
     function renderPlayedBox(result, one, lines) {
         var notes = playedNotes(result, lines), dec = playedDecisions(result.boxScore);
         return '<div class="bx-lede">Projected player lines from TrustMyRecord: one simulated game, played pitch by pitch, that ended on the projected final. Not official MLB stats.</div>' +
             espnHitting(result, 'away', lines, one, notes) + espnHitting(result, 'home', lines, one, notes) +
             espnPitching(result, 'away', lines, dec) + espnPitching(result, 'home', lines, dec) +
             '<section class="bx-gamenotes">' + noteBlock('Pitching', notes.pitching) + '</section>' +
-            modelProjectionBlock(result, one) + reconciliationPanel(result);
+            modelProjectionBlock(result, one) + propChances(result) + reconciliationPanel(result);
     }
     // Development diagnostic: shows the reconciliation result between the folded
     // event log and the engine accumulators. Hidden unless ?simdiag=1 is present,
@@ -10170,7 +10258,7 @@
         content.innerHTML = '<p class="player-source-note box-score-disclaimer">Projected player lines from TrustMyRecord, matched to the projected score. Not official MLB stats.</p>' +
             (batting ? '<h4>Batting</h4>' + batting : '') +
             '<h4>Pitching</h4>' + pitchingTableSection(result, 'away', lines) + pitchingTableSection(result, 'home', lines) +
-            reconciliationPanel(result);
+            propChances(result) + reconciliationPanel(result);
     }
     // TOP_SCOREBOARD_20260603: the projected score at the top of the result card.
     function renderTopScoreboard(result) {
@@ -10665,6 +10753,13 @@
         renderResult(null);
     }
 
+    // MLB_SPLIT_20261226: the page downloads the game engine as a second file after it has
+    // drawn (scripts/build_mlb_sim_bundle.cjs). Read as one file, as the tests do, there is
+    // no loader and the engine is already here.
+    function engineReady() {
+        return window.TMR_MLB_ENGINE_LOADER ? window.TMR_MLB_ENGINE_LOADER() : Promise.resolve();
+    }
+
     function runSimulation() {
         var away = findTeamInPool(state.awayTeamId, state.awayPool);
         var home = findTeamInPool(state.homeTeamId, state.homePool);
@@ -10692,7 +10787,7 @@
                 ensureRostersForTeams(away, home),
                 fetchBackendProjectionStatus(state.activeLiveContext),
                 fetchLeagueSeasonStrength(),
-                fetchBullpenWorkload(away), fetchBullpenWorkload(home),
+                fetchBullpenWorkload(away), fetchBullpenWorkload(home), engineReady(),
                 // POSTSEASON_MODE_20261001: resolves null outside late Sep to Nov
                 // and on any failure, so it can never block a regular season run.
                 (away.era === 'current' && home.era === 'current') ? fetchPostseasonSeries() : Promise.resolve(null)
@@ -10720,6 +10815,11 @@
             renderResult(state.simulation);
             saveLastResult();
             return state.simulation;
+        }).catch(function (err) {
+            if (!err || err.engineMissing !== true) throw err;
+            renderResult(null);
+            setText('projectionNotice', 'The game engine did not finish downloading. Check your connection and press Run again.');
+            return null;
         });
     }
     // MLB_RESULT_RESTORE_20261105: a refresh or Back keeps the result the visitor already
@@ -11122,7 +11222,7 @@
         selectedLiveContext: selectedLiveContext,
         pitcherOptionsFor: pitcherOptionsFor,
         // Same preparation a run does, for the slate board (mlb-slate-board.js).
-        loadForBoard: function (away, home) { return Promise.all([fetchLeagueSeasonStrength(), fetchBullpenWorkload(away), fetchBullpenWorkload(home)]); },
+        loadForBoard: function (away, home) { return Promise.all([fetchLeagueSeasonStrength(), fetchBullpenWorkload(away), fetchBullpenWorkload(home), engineReady()]); },
         runSimulation: runSimulation,
         simulate: simulate,
         simWeatherConditions: SIM_WEATHER_CONDITIONS,
@@ -11180,7 +11280,7 @@
             starterPitchLimit: starterPitchLimit,
             evDefPitcher: evDefPitcher,
             MOP_UP_FACTOR: MOP_UP_FACTOR,
-            evRelieverArms: evRelieverArms,
+            evRelieverArms: evRelieverArms, evApplyBullpenLedger: evApplyBullpenLedger, distAtLeast: distAtLeast, propChances: propChances,
             parkHrFactor: parkHrFactor,
             starterResidualRunAdjustment: starterResidualRunAdjustment,
             starterResidual: starterResidual,
@@ -11221,4 +11321,9 @@
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
+    if (window.TMR_MLB_ENGINE_LOADER) {
+        var fetchEngineEarly = function () { engineReady().catch(function () {}); };
+        if (document.readyState === 'complete') fetchEngineEarly();
+        else window.addEventListener('load', fetchEngineEarly);
+    }
 })();
