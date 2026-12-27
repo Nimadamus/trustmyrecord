@@ -100,6 +100,27 @@ def graded_day_is_one_line(b, n, w):
     t.close()
 
 
+def recap_on_a_busy_day(b, n, w):
+    """The first eight cards are all open: the next page is read, so a graded slate still shows near the top."""
+    busy = [picks(80 + i, "Busy%d" % i, [("Team %d +3.5" % i, "Spread", "NFL", "Away at Home")]) for i in range(8)]
+    asks = []
+
+    def pages(_):
+        asks.append((asked.q.get("offset"), asked.q.get("mode")))
+        at = int(asked.q.get("offset") or 0)
+        got = busy if at == 0 else [graded(64, "Betty", ["won", "won", "lost", "won", "won"])] if at == 8 else [graded(65, "Late", ["won", "won"])]
+        return 200, {"items": json.loads(json.dumps(got)), "more": True, "as_of": 1}
+    t, p = real(b, n, w, feed=[post(i, "Fan%d" % i, "Take number %d for today." % i, None) for i in range(1, 10)])
+    routes[("GET", "/root-zoo/pick-activity")] = pages
+    p.reload()
+    p.wait_for_selector("#stream article")
+    p.wait_for_timeout(500)
+    assert asks == [("0", "all"), ("8", "all")], asks
+    assert p.locator("#stream .recap").count() == 1, order(p)
+    t.layout(CONTROLS)
+    t.close()
+
+
 def locked_is_one_line(b, n, w):
     t, p = real(b, n, w)
     tab(p, "picks")
@@ -167,6 +188,6 @@ def quiet_day(b, n, w):
     t.close()
 
 
-CASES = [all_is_readable, graded_day_is_one_line, locked_is_one_line, many_lines_fold, only_locked, line_menu, visitor, quiet_day]
+CASES = [all_is_readable, graded_day_is_one_line, recap_on_a_busy_day, locked_is_one_line, many_lines_fold, only_locked, line_menu, visitor, quiet_day]
 if "--no-run" not in sys.argv:
     run(CASES)

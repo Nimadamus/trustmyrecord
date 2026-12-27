@@ -1664,8 +1664,10 @@ async function loadPicks(ticket,more){
  if(!(inRoom()?room!=='posts':['all','following','picks','results'].includes(view))||query||shared||!wants('picks')){pickMore=false;return}
  if(!pickMore||pickQueue.length>=5)return;
  try{
-  // One sport may need a few pages before it fills a screen.
-  for(let page=0;page<(sportOn()?4:1)&&pickMore&&pickQueue.length<5;page++){
+  // One sport may need a few pages before it fills a screen. RECAP_ON_BUSY_DAYS_20261227: when the first cards on All
+  // are all still open, the next pages are read too, until a graded slate turns up.
+  const fill=sportOn()?4:1,recapDue=()=>!more&&view==='all'&&!inRoom()&&!pickQueue.some(isRecap);
+  for(let page=0;page<4&&pickMore&&(page<fill&&pickQueue.length<5||recapDue());page++){
   const d=await apiCall('/root-zoo/pick-activity?'+new URLSearchParams({view:!inRoom()&&view==='following'?view:'all',mode:pickMode(),offset:pickOffset,...((more||page)&&picksAsOf?{until:picksAsOf}:{}),...(game?{game}:team?{team}:{})}));
   if(ticket!==generation)return;
   if(!more&&!page){lockedDays=d.locked||[];readAt(d.as_of);picksAsOf=Number(d.as_of)||0}
