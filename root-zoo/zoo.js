@@ -2238,3 +2238,4 @@ popup.addEventListener('close',()=>setTimeout(drawFresh));
 nextPulse();
 start();
 })();
+/* PACKET32_LIVE_20261226 */

@@ -367,3 +367,4 @@ dialog:has(.receipt.wide){width:min(760px,95vw)}.receipt.wide{grid-template-colu
 @keyframes skel{to{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.skel i{animation:none}}
 @media(max-width:650px){#cardMenu[role=dialog]{width:auto;max-width:none;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}.start .prompt{text-align:left}.links a{flex:1}.gtop .gstate{font-size:12.5px;white-space:nowrap}.tagpick button{min-height:44px}.gbar .sub{min-height:44px}.brief{padding:14px}.gamehub .gmatch{padding:14px 4px;gap:4px}.gamehub .gside em{font-size:32px}.gmid{max-width:126px}.gmid strong{font-size:15px}.scorecall{flex-wrap:wrap;gap:8px}.scorecall>b{flex:1 0 100%;line-height:1.3}.scorecall label{flex:1}.scorecall input{width:100%}.scorecall .gold{flex:1.3}.chips .chip{flex:1 1 auto;justify-content:center;padding:0 10px}}
+/* PACKET32_LIVE_20261226 */
