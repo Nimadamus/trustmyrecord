@@ -4,6 +4,7 @@ for casual fans, post tags and the Game Room in every state. Reuses the packet 2
 Run: python -B tests/pro-packet32-client.py [--shots DIR] [engine] [width] [case names]
 """
 import re
+import time
 from pathlib import Path
 
 _src = (Path(__file__).with_name("pro-packet29-client.py")).read_text(encoding="utf-8")
@@ -100,8 +101,27 @@ def undo(p, before):
     until(lambda: order(p) == before, "Undo puts everything back in place " + str(before), p)
 
 
+def watch(p):
+    """Keep a list of this site's requests still waiting for an answer, from before the page opens."""
+    p.waiting = set()
+    p.on("request", lambda r: p.waiting.add(r) if r.url.startswith(ORIGIN) else None)
+    p.on("requestfinished", lambda r: p.waiting.discard(r))
+    p.on("requestfailed", lambda r: p.waiting.discard(r))
+
+
+def quiet(p):
+    """Every answer is in, and stays in for a moment. WebKit logs a request as failed when a reload cuts it off."""
+    since, end = time.time(), time.time() + 20
+    while time.time() - since < .7:
+        assert time.time() < end, [r.url for r in p.waiting]
+        p.wait_for_timeout(50)
+        if p.waiting:
+            since = time.time()
+
+
 def opened(b, n, w, member=True, path="/root-zoo/", **start):
     t = Tab(b, n, w, member)
+    watch(t.page)
     kept = account(**start)
     p = t.go(path)
     ready(p)
@@ -159,7 +179,7 @@ def every_kind(b, n, w):
     store["prefs"].update(polls=True, pickem=True)
     store["saved"] = True
     p.evaluate("for (const k of Object.keys(localStorage)) if (k.startsWith('tmr_zoo_prefs')) localStorage.removeItem(k)")
-    p.wait_for_load_state("networkidle")
+    quiet(p)
     p.reload(wait_until="domcontentloaded")
     ready(p)
     shows(p, {"polls": True, "pickem": True}, "all cards on")
@@ -313,7 +333,7 @@ def another_device(b, n, w):
     menu(p, "post:1")
     act(p, "hide")
     until(lambda: len(s["hidden"]) == 1, "saved", p)
-    p.wait_for_load_state("networkidle")
+    quiet(p)
     p.evaluate("for (const k of Object.keys(localStorage)) if (k.startsWith('tmr_zoo_')) localStorage.removeItem(k)")
     p.reload(wait_until="domcontentloaded")
     ready(p)
@@ -333,7 +353,7 @@ def guest(b, n, w):
     menu(p, "post:2")
     act(p, "hide")
     toast(p, "Post hidden")
-    p.wait_for_load_state("networkidle")
+    quiet(p)
     p.reload(wait_until="domcontentloaded")
     ready(p)
     until(lambda: "post:2" not in order(p) and "post:1" in order(p), "kept in this browser", p)
