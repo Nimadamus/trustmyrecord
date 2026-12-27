@@ -10170,7 +10170,7 @@
         function teamRow(side) {
             var t = avg && avg[side] && avg[side].team || {};
             function f(k) { return t[k] != null && isFinite(Number(t[k])) ? Number(t[k]).toFixed(1) : ''; }
-            return '<tr><th scope="row">' + escapeHtml(X[side].name) + '</th><td>' + one.win[side] + '%</td><td>' + fairMoneyline(one.win[side]) + '</td>' +
+            return '<tr><th scope="row"><span class="bx-tn">' + escapeHtml(X[side].name) + '</span><span class="bx-ta">' + escapeHtml(X[side].abbreviation || X[side].abbr || X[side].name) + '</span></th><td>' + one.win[side] + '%</td><td>' + fairMoneyline(one.win[side]) + '</td>' +
                 '<td>' + Number(result[side + 'Runs']).toFixed(1) + '</td><td>' + f('h') + '</td><td>' + f('hr') + '</td><td>' + f('bb') + '</td><td>' + f('so') + '</td></tr>';
         }
         return '<section class="bx-model"><div class="bx-nh">Model projection (simulated)</div>' +

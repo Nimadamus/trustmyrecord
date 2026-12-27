@@ -546,6 +546,15 @@ html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-kpis{displ
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-kpis span{display:block;font:500 .84rem/1.2 var(--pm-font);color:var(--dim) !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-kpis b{display:block;font:700 1.15rem/1.25 var(--pm-font);color:var(--pm-ink) !important}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-table :is(td,th){width:52px}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-table .bx-ta{display:none}
+@media(max-width:640px){
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-table:not(.bx-prop-table) .bx-tn{display:none}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-table:not(.bx-prop-table) .bx-ta{display:inline}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-table:not(.bx-prop-table){width:100%;min-width:0 !important;table-layout:fixed}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-table:not(.bx-prop-table) :is(td,th):not(:first-child){width:auto;padding-left:0 !important;padding-right:2px !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-table:not(.bx-prop-table) :is(td,th):first-child{width:15% !important;min-width:0 !important;max-width:none !important}
+html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-model-table:not(.bx-prop-table) :is(td,th):nth-child(3){width:17%}
+}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-prop-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 26px;margin:8px 0 0;align-items:start}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-prop-table{width:100%;min-width:0 !important;table-layout:fixed}
 html.simbc-game[data-bc="mlb"] #boxScorePanel#boxScorePanel .bx-prop-table :is(td,th):not(:first-child){width:auto;padding-left:0 !important;padding-right:2px !important;text-align:right !important;font-size:.9rem !important;font-variant-numeric:tabular-nums}
