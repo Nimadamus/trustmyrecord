@@ -791,10 +791,12 @@ function simPanel(g){
  return `<section class="insight sim" aria-label="TMR Independent Simulator"><h3>${icon('cpu')}TMR Independent Simulator</h3><span class="zero">Zero sportsbook input</span>${body}${made?`<p>${made}</p>`:''}
  <div class="hubacts"><a class="btn text gold" href="${to}">${body?'Open Full Simulator':`Simulate ${safe(away)} at ${safe(home)}`} →</a>${body?'':'<a class="btn sub" href="/premium/">TMR Pro</a>'}</div></section>`;
 }
+// TILE_CLOCK_20261227: a tile is narrow, so its clock is short ("Q2 · 2:00", "P3 · 9:56", "End Q1"). The Game Room keeps the full words.
+const tileTime=g=>gameTime(g).replace(/^End of /,'End ').replace(/([1-4])(?:st|nd|rd|th) (quarter|period)/,(_,n,part)=>(part==='period'?'P':'Q')+n);
 function gameTile(g){
  const lean=leanText(g);
  const s=scoreOf(g),line=(t,i)=>`<span class="gline${s&&gameOver(g)&&s[i]>s[1-i]?' won':''}">${mark(t.team)}<b>${safe(gameTeam(t,g.league))}</b>${s?`<em>${s[i]}</em>`:''}</span>`;
- return `<div class="gwrap"${tagged('game:'+g.id,0,'','games',g.league)}><button type="button" data-a="game" data-v="${safe(g.id)}" class="gtile"><span class="gtop">${sportPill(g.league)}${gameState(g,g.status==='upcoming'&&!ticking(g)?clock(g.starts_at):gameTime(g))}</span>${line(g.away,0)}${line(g.home,1)}<small>${g.activity?count(g.activity,'pick or post','picks and posts'):'Open Game Room'}</small>${lean?`<small class="lean">${safe(lean)}</small>`:''}</button>${dots(gameName(g))}</div>`;
+ return `<div class="gwrap"${tagged('game:'+g.id,0,'','games',g.league)}><button type="button" data-a="game" data-v="${safe(g.id)}" class="gtile"><span class="gtop">${sportPill(g.league)}${gameState(g,g.status==='upcoming'&&!ticking(g)?clock(g.starts_at):tileTime(g))}</span>${line(g.away,0)}${line(g.home,1)}<small>${g.activity?count(g.activity,'pick or post','picks and posts'):'Open Game Room'}</small>${lean?`<small class="lean">${safe(lean)}</small>`:''}</button>${dots(gameName(g))}</div>`;
 }
 const gamesHere=()=>here()&&view==='all'&&!inRoom()&&!query&&!shared;
 function drawGames(){

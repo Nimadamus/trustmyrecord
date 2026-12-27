@@ -240,6 +240,7 @@ dialog:has(.receipt.wide){width:min(760px,95vw)}.receipt.wide{grid-template-colu
 .gwrap .dots svg{width:17px;height:17px}
 .gwrap .gtile{height:100%;box-sizing:border-box}
 .gwrap .gtile>small{padding-right:22px}
+.gtile .gtop{min-width:0}.gtile .gtop .sport{flex:none}.gtile .gtop .gstate{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .gamerow>.sub{flex:none;align-self:center;min-height:44px;white-space:nowrap}
 #menuShade{display:none}
 #cardMenu{position:absolute;z-index:60;box-sizing:border-box;width:320px;max-width:calc(100vw - 16px);max-height:min(520px,80vh);overflow:auto;padding:6px;border:1px solid #cfdbe7;border-radius:14px;background:#fff;box-shadow:0 14px 36px rgba(16,34,56,.2);color:var(--n);outline:0}
