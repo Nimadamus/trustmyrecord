@@ -19,7 +19,7 @@ async function open({ member = true, url = '', answers = {} } = {}) {
   const table = { '/root-zoo/games': { games: [G('nfl1'), G('nba1', { league: 'NBA', status: 'final', away: { team: 'Boston Celtics', label: 'Boston Celtics' }, home: { team: 'New York Knicks', label: 'New York Knicks' }, away_score: 101, home_score: 99, activity: 0 })] },
     '/root-zoo/game?': { game: G('nfl1') }, '/root-zoo/pick-activity': { items: [], more: false }, '/root-zoo/daily-pickem': slate(), '/root-zoo/top-results': { items: [] }, '/root-zoo/site-activity': { polls: [] }, '/root-zoo/suggested-members': { members: [], following: 9 }, '/root-zoo/teams': { teams: [] },
     '/feed/mention-search': { members: [{ id: 2, username: 'big_mike', display_name: EVIL, avatar_url: null }, { id: 3, username: 'bigsal', display_name: 'Sal', avatar_url: null }] }, '/root-zoo?': { items: [], more: false }, ...answers };
-  w.calls = []; w.localStorage.setItem('tmr_zoo_prefs_guest', '{"pickem":true}');
+  w.calls = []; w.localStorage.setItem('tmr_zoo_prefs_guest', '{"daily":true}');
   const P = w.HTMLElement.prototype; P.scrollIntoView = () => {}; w.scrollTo = () => {}; w.CSS = { escape: (s) => s.replace(/["\\]/g, '\\$&') }; w.matchMedia = () => ({ matches: false, addEventListener() {} });
   w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); }; w.HTMLDialogElement.prototype.close = function () { if (this.hasAttribute('open')) { this.removeAttribute('open'); this.dispatchEvent(new w.Event('close')); } };
   w.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} }; w.AbortSignal.timeout ||= () => new w.AbortController().signal;
@@ -53,7 +53,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   const by = (w, v) => `.pkview [data-a="pickemWindow"][data-v="${v}"]`;
   await check('the Leaderboard link opens the page on Current Streak, marks your own row, and links names to profiles', async () => {
     const w = await open({ answers: { '/root-zoo/daily-pickem/leaderboard': { leaders: [L(1, { display_name: EVIL, streak: 3, best_streak: 5 }), L(2, { user_id: 1, username: 'dana', pushes: 1, streak: 2, best_streak: 2 })], me: L(2, { user_id: 1 }) } } });
-    await w.tap('.pickem .pklead'); assert.ok(w.calls.some(([p]) => p === '/root-zoo/daily-pickem/leaderboard?window=streak')); assert.strictEqual(w.location.search, '?board=pickem&tab=leaders');
+    await w.tap('#pickemRail .pklead'); assert.ok(w.calls.some(([p]) => p === '/root-zoo/daily-pickem/leaderboard?window=streak')); assert.strictEqual(w.location.search, '?board=pickem&tab=leaders');
     const rows = w.all('.pkboard li'); assert.strictEqual(rows.length, 2, 'your row is not repeated'); assert.ok(!w.q('.pkboard img[onerror]'));
     assert.match(rows[0].textContent, /8-2 · Best: 5W/); assert.ok(rows[1].classList.contains('me')); assert.match(rows[1].textContent, /You.*7-2-1/); assert.match(rows[1].querySelector('a').getAttribute('href'), /dana/);
     assert.doesNotMatch(w.q('.pkboard').textContent, /\du\b|NaN|undefined/, 'free calls carry no units'); assert.deepStrictEqual(w.errors, []);

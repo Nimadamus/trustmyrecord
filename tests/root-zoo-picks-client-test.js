@@ -35,7 +35,7 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   ${line('gamesHere')}
   ${line('kind')}
   const tabs={all:1,posts:1,picks:1,results:1,following:1};${line('PREFS')}let prefs={...PREFS,polls:true};${span('const PREF_SPORTS=','let prefs=')}${span('const mainFeed=','const customizeBtn=')}
-  const stream={children:[]},document={querySelectorAll:()=>[],addEventListener:(n,f)=>{heard['doc_'+n]=f}};let room='all';
+  const stream={children:[]},document={querySelectorAll:()=>[],createElement:()=>({contains:()=>false,dataset:{},childElementCount:0}),addEventListener:(n,f)=>{heard['doc_'+n]=f}};let room='all';
   const pageWords=()=>{};let view='all',game='',team='',query='',shared='',generation=1;
   const apiCall=async u=>{calls.push(u);if(u.includes('site-activity'))return site;if(reply instanceof Error)throw reply;return reply};
   ${zoo.slice(from, to)}
@@ -198,7 +198,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('a visitor can only read: every other button asks them to join, and both links come back here', () => {
     const allowed = [...zoo.match(/^const openToAll=new Set\(\[(.*)\]\);$/m)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
-    assert.deepStrictEqual(allowed, ['call', 'home', 'view', 'team', 'game', 'streaks', 'streakPick', 'pickemView', 'pickemWindow', 'clubs', 'room', 'hubLeague', 'comments', 'pollComments', 'play', 'share', 'sharePoll', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'streakCard', 'more', 'next', 'fresh', 'retry', 'customize', 'menu', 'cardDo', 'undoCtrl', 'explain', 'explainEnd', 'gamesAll', 'prefTab', 'prefMode', 'prefSport', 'prefResetAsk', 'prefResetNo', 'prefReset', 'unrule']);
+    assert.deepStrictEqual(allowed, ['call', 'quickPick', 'quickRetry', 'home', 'view', 'team', 'game', 'streaks', 'streakPick', 'pickemView', 'pickemWindow', 'clubs', 'room', 'hubLeague', 'comments', 'pollComments', 'play', 'share', 'sharePoll', 'receipt', 'scoreReceipt', 'saveReceipt', 'copyReceipt', 'copyReceiptLink', 'streakCard', 'more', 'next', 'fresh', 'retry', 'customize', 'menu', 'cardDo', 'undoCtrl', 'explain', 'explainEnd', 'gamesAll', 'prefTab', 'prefMode', 'prefSport', 'prefResetAsk', 'prefResetNo', 'prefReset', 'unrule']);
     const gate = zoo.indexOf("if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);");
     assert.ok(gate > 0 && gate < zoo.indexOf("case 'account':return dialog"), 'the check runs before any action');
     assert.match(zoo, /const memberOnly=\['following','teams','saved','drafts'\];/);
@@ -297,7 +297,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     assert.ok(api.triviaCard({ today: { slug: 'x', name: 'NBA Trivia' }, mine: null, scores: [] }).includes('Today’s NBA Trivia is live'));
   });
   await check('Active discussions gives its place to the featured poll while nobody has replied', () => {
-    const right = { innerHTML: '' }; box.els = { '#right': right }; const q = { ...poll(9), title: 'NFL Fantasy Poll: <3 games', questions: 6, author_is_official_bot: true };
+    const right = { innerHTML: '', prepend() {} }; box.els = { '#right': right }; const q = { ...poll(9), title: 'NFL Fantasy Poll: <3 games', questions: 6, author_is_official_bot: true };
     api.hold([{ id: 1, comments_count: 0, title: 'x' }]); api.lead(q); api.realSidebar();
     assert.doesNotMatch(right.innerHTML, /Active discussions|Start the conversation/); assert.match(right.innerHTML, /Featured Fantasy Poll/); assert.match(right.innerHTML, /href="\/polls\/#poll-9">Make your picks/); assert.doesNotMatch(right.innerHTML, /<3/);
     api.lead(null); api.realSidebar(); assert.match(right.innerHTML, /href="\/polls\/#create-fantasy"/);

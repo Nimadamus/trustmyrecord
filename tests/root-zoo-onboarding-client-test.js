@@ -109,7 +109,7 @@ const teams = { viewer: { id: 1, favorite_teams: ['Denver Broncos'] } };
   });
   await check('phone sizes, the page slot and sign out clean up', () => {
     assert.match(css, /#teamFind\{[^}]*height:44px[^}]*font-size:16px/); assert.match(css, /\.picks2 \.follow\{[^}]*min-height:44px/); assert.match(css, /\.pills button\{[^}]*min-height:44px/);
-    assert.match(page, /<div id="welcome"><\/div><div id="pickem">/); assert.match(line('cleanViewer'), /welcome=undefined.*'#welcome'/);
+    assert.match(page, /<div id="daily"><\/div><div id="compose"><\/div><div id="welcome"><\/div>/); assert.match(line('cleanViewer'), /welcome=undefined.*'#welcome'/);
   });
   console.log(`\n${n} passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

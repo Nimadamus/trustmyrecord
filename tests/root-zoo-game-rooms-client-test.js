@@ -22,7 +22,7 @@ async function open({ member = true, url = '', answers = {} } = {}) {
   const table = { '/root-zoo/games': { games: [G('nfl1'), G('nba1', { league: 'NBA', status: 'final', away: { team: 'Boston Celtics', label: 'Boston Celtics' }, home: { team: 'New York Knicks', label: 'New York Knicks' }, away_score: 101, home_score: 99, activity: 0 })] },
     '/root-zoo/game?': { game: G('nfl1') }, '/root-zoo/pick-activity': { items: [], more: false }, '/root-zoo/daily-pickem': slate(), '/root-zoo/top-results': { items: [] }, '/root-zoo/site-activity': { polls: [] }, '/root-zoo/suggested-members': { members: [], following: 9 }, '/root-zoo/teams': { teams: [] },
     '/feed/mention-search': { members: [{ id: 2, username: 'big_mike', display_name: EVIL, avatar_url: null }, { id: 3, username: 'bigsal', display_name: 'Sal', avatar_url: null }] }, '/root-zoo?': { items: [], more: false }, ...answers };
-  w.calls = []; w.localStorage.setItem('tmr_zoo_prefs_guest', '{"pickem":true}');
+  w.calls = []; w.localStorage.setItem('tmr_zoo_prefs_guest', '{"daily":true}');
   const P = w.HTMLElement.prototype; P.scrollIntoView = () => {}; w.scrollTo = () => {}; w.CSS = { escape: (s) => s.replace(/["\\]/g, '\\$&') }; w.matchMedia = () => ({ matches: false, addEventListener() {} });
   w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); }; w.HTMLDialogElement.prototype.close = function () { if (this.hasAttribute('open')) { this.removeAttribute('open'); this.dispatchEvent(new w.Event('close')); } };
   w.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} }; w.AbortSignal.timeout ||= () => new w.AbortController().signal;
@@ -96,16 +96,16 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     const box = w.q('#post-1 .ic-input'); assert.ok(box); await w.type(box, '@bi'); assert.ok(w.q('#post-1 .ic-field .atlist.above')); w.key(box, 'Enter'); assert.strictEqual(box.value, '@big_mike ');
   });
   await check('each game shows its spread in the team buttons and its total underneath, and both can be called', async () => {
-    let made; const w = await open({ answers: { '/root-zoo/daily-pickem/pick': (p, o) => { made = o.body; return slate({ spread: { ...slate().games[0].spread, away: -4.5, home: 4.5, my_call: 'away', my_line: -3.5, my_call_at: now }, totals: { ...slate().games[0].totals, my_call: 'over', my_line: 46.5, my_call_at: now } }); } } });
-    assert.match(w.q('#pickem').textContent, /Packers −?-?3\.5/); assert.match(w.q('#pickem').textContent, /Bears \+3\.5/); assert.match(w.q('.pktotals').textContent, /Over 46\.5Under 46\.5/); assert.doesNotMatch(w.q('#pickem').textContent, /60%|75%/);
+    let made; const w = await open({ url: '?board=pickem', answers: { '/root-zoo/daily-pickem/pick': (p, o) => { made = o.body; return slate({ spread: { ...slate().games[0].spread, away: -4.5, home: 4.5, my_call: 'away', my_line: -3.5, my_call_at: now }, totals: { ...slate().games[0].totals, my_call: 'over', my_line: 46.5, my_call_at: now } }); } } });
+    assert.match(w.q('#stream').textContent, /Packers −?-?3\.5/); assert.match(w.q('#stream').textContent, /Bears \+3\.5/); assert.match(w.q('.pktotals').textContent, /Over 46\.5Under 46\.5/); assert.doesNotMatch(w.q('#stream').textContent, /60%|75%/);
     await w.tap('.pkteams button'); assert.deepStrictEqual(JSON.parse(JSON.stringify(typeof made === 'string' ? JSON.parse(made) : made)), { game_id: 'odds:1', side: 'away', market_type: 'spread', line: -3.5 });
-    assert.match(w.q('#pickem').textContent, /60%/); assert.match(w.q('#pickem').textContent, /75%/); assert.match(w.q('.pkmine').textContent, /You called Packers -3\.5 · Over 46\.5/);
+    assert.match(w.q('#stream').textContent, /60%/); assert.match(w.q('#stream').textContent, /75%/); assert.match(w.q('.pkmine').textContent, /You called Packers -3\.5 · Over 46\.5/);
     assert.match(w.q('.pkteams button').textContent, /-3\.5/, 'the button keeps the number the call was made at');
     await w.tap('.pktotals button:last-child'); assert.deepStrictEqual(JSON.parse(JSON.stringify(typeof made === 'string' ? JSON.parse(made) : made)), { game_id: 'odds:1', side: 'under', market_type: 'total', line: 46.5 });
-    await w.tap('[data-a=postCalls]'); assert.match(w.q('#writer textarea').value, /Packers -3\.5[\s\S]*Over 46\.5/);
+    assert.ok(w.q('#toast [data-a=sharePick]'), 'the toast offers to share');
   });
   await check('a game with no spread stays a winner call, and a total can still show', async () => {
-    let made; const w = await open({ answers: { '/root-zoo/daily-pickem': slate({ spread: null }), '/root-zoo/daily-pickem/pick': (p, o) => { made = o.body; return slate({ spread: null, my_call: 'home' }); } } });
+    let made; const w = await open({ url: '?board=pickem', answers: { '/root-zoo/daily-pickem': slate({ spread: null }), '/root-zoo/daily-pickem/pick': (p, o) => { made = o.body; return slate({ spread: null, my_call: 'home' }); } } });
     assert.ok(!w.q('.pkline')); assert.ok(w.q('.pktotals')); await w.tap('.pkteams button:last-child'); assert.deepStrictEqual(JSON.parse(JSON.stringify(typeof made === 'string' ? JSON.parse(made) : made)), { side: 'home', game_id: 'odds:1' });
   });
   await check('a graded game shows each result, and a started one takes no more calls', async () => {

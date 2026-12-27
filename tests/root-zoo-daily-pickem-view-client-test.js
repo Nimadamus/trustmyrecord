@@ -19,7 +19,7 @@ async function open({ member = true, url = '', answers = {} } = {}) {
   const table = { '/root-zoo/games': { games: [G('nfl1'), G('nba1', { league: 'NBA', status: 'final', away: { team: 'Boston Celtics', label: 'Boston Celtics' }, home: { team: 'New York Knicks', label: 'New York Knicks' }, away_score: 101, home_score: 99, activity: 0 })] },
     '/root-zoo/game?': { game: G('nfl1') }, '/root-zoo/pick-activity': { items: [], more: false }, '/root-zoo/daily-pickem': slate(), '/root-zoo/top-results': { items: [] }, '/root-zoo/site-activity': { polls: [] }, '/root-zoo/suggested-members': { members: [], following: 9 }, '/root-zoo/teams': { teams: [] },
     '/feed/mention-search': { members: [{ id: 2, username: 'big_mike', display_name: EVIL, avatar_url: null }, { id: 3, username: 'bigsal', display_name: 'Sal', avatar_url: null }] }, '/root-zoo?': { items: [], more: false }, ...answers };
-  w.calls = []; w.localStorage.setItem('tmr_zoo_prefs_guest', '{"pickem":true}');
+  w.calls = []; w.localStorage.setItem('tmr_zoo_prefs_guest', '{"daily":true}');
   const P = w.HTMLElement.prototype; P.scrollIntoView = () => {}; w.scrollTo = () => {}; w.CSS = { escape: (s) => s.replace(/["\\]/g, '\\$&') }; w.matchMedia = () => ({ matches: false, addEventListener() {} });
   w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); }; w.HTMLDialogElement.prototype.close = function () { if (this.hasAttribute('open')) { this.removeAttribute('open'); this.dispatchEvent(new w.Event('close')); } };
   w.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} }; w.AbortSignal.timeout ||= () => new w.AbortController().signal;
@@ -37,31 +37,31 @@ async function open({ member = true, url = '', answers = {} } = {}) {
 }
 let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name); };
 (async () => {
-  const base = slate().games[0], me = { wins: 0, losses: 0, pushes: 0, streak: 0, best_streak: 0 };
+  const base = { ...slate().games[0], starts_at: new Date(Date.now() + 36e5).toISOString() }, me = { wins: 0, losses: 0, pushes: 0, streak: 0, best_streak: 0 };
   // The page treats a different Pacific date as a new day, so the pretend server uses today's.
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const card = (games = [base, { ...base, id: 'odds:2', away_team: 'Dallas Cowboys', home_team: 'New York Giants' }], o = {}) => ({ date: today, me, today: { picked: false, locked: false }, games, ...o });
   const mine = { ...base, spread: { ...base.spread, my_call: 'away', my_line: -3.5, my_call_at: now } };
-  const picked = (o = {}) => card([mine, card().games[1]], { today: { picked: true, locked: false }, me: { ...me, wins: 1, streak: 1, best_streak: 1 }, ...o });
+  const picked = (o = {}) => card([mine, card().games[1]], { today: { picked: true, locked: false }, me: { ...me, wins: 3, streak: 3, best_streak: 3 }, ...o });
   const nav = '#side button.menu[data-a="pickemView"]';
-  await check('making the pick takes the box out of the feed, puts a check in the menu and offers the post', async () => {
+  await check('the quick window saves the pick, then asks before anything is posted', async () => {
     const w = await open({ answers: { '/root-zoo/daily-pickem': card(), '/root-zoo/daily-pickem/pick': picked() } });
-    assert.match(w.q('#pickem .pickem').textContent, /Pick 1 Play Today/); assert.ok(!w.q(nav + ' .navpill'));
-    await w.tap('#pickem [data-v="spread|away|-3.5|odds:1"]');
-    assert.ok(!w.q('#pickem .pickem'), 'the box is gone'); assert.strictEqual(w.q(nav + ' .navpill').textContent, '✓ 1W');
-    assert.match(w.q('#toast').textContent, /You’re on Packers -3\.5/); await w.tap('#toast [data-a="postCalls"]');
-    assert.match(w.q('dialog[open] textarea').value, /^My Daily Pick’em pick:\nPackers -3\.5/); assert.strictEqual(w.q('#toast').textContent, ''); assert.deepStrictEqual(w.errors, []);
+    assert.match(w.q('#pickemRail').textContent, /Make Today’s Pick/); assert.match(w.q('#daily').textContent, /Make Today’s Pick/); await w.tap('#pickemRail [data-a="quickPick"]'); assert.match(w.q('dialog[open]').textContent, /Pick 1 play today/); assert.ok(!w.q(nav + ' .navpill'));
+    await w.tap('dialog [data-v="spread|away|-3.5|odds:1"]');
+    assert.match(w.q('#pickemRail').textContent, /Packers -3\.5/); assert.strictEqual(w.q(nav + ' .navpill').textContent, '✓ 3W'); assert.match(w.q('dialog[open]').textContent, /You’re on Packers -3\.5.*3 wins in a row/s);
+    assert.strictEqual(w.q('#toast').textContent, ''); await w.tap('dialog [data-a="sharePick"]'); assert.ok(!w.calls.some(([p, m]) => p === '/feed' && m === 'POST'), 'nothing is posted yet');
+    assert.match(w.q('dialog .pcard').textContent, /Packers -3\.5/); await w.tap('dialog [data-a="quickDone"]'); await w.tap('dialog [data-a="close"]'); assert.ok(!w.q('dialog[open]')); assert.ok(!w.calls.some(([p, m]) => p === '/feed' && m === 'POST'), 'leaving never posts'); assert.deepStrictEqual(w.errors, []);
   });
   await check('after the pick, posts come first and no strips are mixed into the feed', async () => {
     const feed = { '/root-zoo?': { items: [1, 2, 3, 4].map((i) => post(i)), more: false }, '/root-zoo/top-results': { items: [{ user_id: 5, username: 'pat', display_name: 'Pat', day: today, won: 2, lost: 0, push: 0, net_units: 1.8 }] } };
-    let w = await open({ answers: { '/root-zoo/daily-pickem': card(), ...feed } }); assert.ok(w.q('#pickem .pickem')); assert.ok(!w.q('.topstrip'));
+    let w = await open({ answers: { '/root-zoo/daily-pickem': card(), ...feed } }); assert.strictEqual(w.q('main .pickem'), null, 'no large box above the posts'); assert.ok(!w.q('.topstrip'));
     w = await open({ answers: { '/root-zoo/daily-pickem': picked(), ...feed } });
-    assert.strictEqual(w.q('#pickem').textContent, ''); assert.strictEqual(w.q('#stream').children[0].id, 'post-1'); assert.strictEqual(w.q('#stream').children[2].id, 'post-3'); assert.strictEqual(w.all('.topstrip, #strips').length, 0); assert.deepStrictEqual(w.errors, []);
+    assert.strictEqual(w.q('#stream').children[0].id, 'post-1'); assert.strictEqual(w.q('#stream').children[2].id, 'post-3'); assert.strictEqual(w.all('.topstrip, #strips').length, 0); assert.deepStrictEqual(w.errors, []);
   });
   await check('the menu opens Today: your pick first, the rest of the slate still open to switch, and Back returns', async () => {
     const w = await open({ answers: { '/root-zoo/daily-pickem': picked() } });
     await w.tap(nav); assert.strictEqual(w.location.search, '?board=pickem'); assert.match(w.q('#stream .pickem').textContent, /Today’s Pick: Packers -3\.5.*Tap another play to switch/s);
-    assert.strictEqual(w.all('#stream .pickem li').length, 2); assert.strictEqual(w.all('#stream [data-a="call"]:disabled').length, 0); assert.ok(!w.q('#pickem .pickem')); assert.ok(w.q('#stream [data-a="postCalls"]'));
+    assert.strictEqual(w.all('#stream .pickem li').length, 2); assert.strictEqual(w.all('#stream [data-a="call"]:disabled').length, 0); assert.strictEqual(w.q('#pickemRail').textContent, ''); assert.ok(w.q('#stream [data-a="sharePick"]'));
     w.history.back(); await settle(80); assert.ok(!w.q('.pkview')); assert.strictEqual(w.location.search, '');
   });
   await check('a locked pick stands alone with every button off', async () => {
@@ -84,7 +84,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   await check('no games, and every game already started', async () => {
     let w = await open({ url: '?board=pickem', answers: { '/root-zoo/daily-pickem': card([]) } }); assert.match(w.q('#stream').textContent, /No games to call right now/);
     w = await open({ url: '?board=pickem', answers: { '/root-zoo/daily-pickem': card([{ ...base, locked: true }]) } }); assert.match(w.q('#stream').textContent, /Every game has started/);
-    w = await open({ answers: { '/root-zoo/daily-pickem': card([{ ...base, locked: true }]) } }); assert.ok(!w.q('#pickem .pickem'));
+    w = await open({ answers: { '/root-zoo/daily-pickem': card([{ ...base, locked: true }]) } }); assert.match(w.q('#pickemRail').textContent, /Today’s games are locked/); assert.ok(!w.q('[data-a="quickPick"]'));
   });
   await check('Best: 9W never splits across two lines', () => {
     assert.strictEqual((zoo.match(/<span class="nw">Best: /g) || []).length, 2); assert.match(read('root-zoo/zoo.css'), /\.nw\{white-space:nowrap\}/);
