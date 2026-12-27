@@ -5,9 +5,12 @@ Run: python -B tests/pro-packet29-client.py [--shots DIR] [case names]
 """
 from datetime import datetime, timedelta, timezone
 
+from zoneinfo import ZoneInfo
+
 from client_harness import *  # noqa: F401,F403
 
 NOW = datetime.now(timezone.utc)
+TODAY = NOW.astimezone(ZoneInfo("America/Los_Angeles")).date().isoformat()  # the board runs on the Pacific day
 CONTROLS = ".tune, .quick button, .quick a, .tabbar button, .prefs button"
 DEFAULT = {"posts": True, "picks": True, "polls": False, "games": True, "pickem": False, "sport": "all"}
 CONTEST = {"title": "Monthly Contest", "sponsor": "TrustMyRecord", "sponsorUrl": "", "logo": "",
@@ -59,6 +62,8 @@ def zoo(saved=None, contest=CONTEST):
             post(2, "Renee", "Lakers bench has to win its minutes tonight.", "NBA"),
             post(3, "Tomas", "Who else is up early for a full day of games?", None)]
     routes.update({
+        # Packet 32 added the card menu. Here its server switch is off, so these cases also prove the packet 29 routes still work alone.
+        ("GET", "/root-zoo/controls"): (200, {"on": False}),
         ("GET", "/root-zoo"): (200, {"items": feed, "more": False, "as_of": int(NOW.timestamp() * 1000)}),
         ("GET", "/root-zoo/pick-activity"): (200, {"items": [picks(51, "Dana", [
             ("Colts +8.5", "Spread", "NFL", "Cincinnati Bengals at Indianapolis Colts"),
@@ -74,7 +79,7 @@ def zoo(saved=None, contest=CONTEST):
              "category": "Game Predictions", "sport": "NFL", "user_id": 101, "username": "marcus", "display_name": "Marcus",
              "author_is_official_bot": False, "comments_count": 0, "questions": 1, "vote_here": False}],
             "trivia": {"today": {"name": "Betting Knowledge", "slug": "betting"}, "mine": None, "scores": []}}),
-        ("GET", "/root-zoo/daily-pickem"): (200, {"date": NOW.date().isoformat(), "games": [
+        ("GET", "/root-zoo/daily-pickem"): (200, {"date": TODAY, "games": [
             {"id": "g2", "sport": "NFL", "away_team": "Cincinnati Bengals", "home_team": "Indianapolis Colts",
              "starts_at": (NOW + timedelta(hours=4)).isoformat(), "winner": None, "away_score": None, "home_score": None,
              "locked": False, "total": 0, "away_pct": None, "home_pct": None, "my_call": None, "my_line": None,
@@ -108,11 +113,15 @@ def shows(p, want, what):
 
 
 def flip(p, key):
-    p.click('.prefs [data-a=prefToggle][data-v=%s]' % key)
+    p.click('.prefs [data-a=prefMode][data-v="%s:%s"]' % (key, "hide" if on(p, key) else "show"))
 
 
 def on(p, key):
-    return p.get_attribute('.prefs [data-a=prefToggle][data-v=%s]' % key, "aria-checked") == "true"
+    return p.get_attribute('.prefs [data-a=prefMode][data-v="%s:show"]' % key, "aria-pressed") == "true"
+
+
+def tab(p, name):
+    p.click(".prefs [data-a=prefTab][data-v=%s]" % name)
 
 
 def calm_default(b, n, w):
@@ -145,12 +154,12 @@ def member_customizes(b, n, w):
     p.click(".tune")
     p.wait_for_selector(".prefs")
     assert {k: on(p, k) for k in ("posts", "picks", "polls", "games", "pickem")} == {k: DEFAULT[k] for k in ("posts", "picks", "polls", "games", "pickem")}
-    assert p.locator(".prefs [role=switch]").count() == 5 and p.locator(".prefsport [aria-pressed]").count() == 6
+    assert p.locator(".prefs .moderow").count() == 5 and p.locator(".prefs [role=tab]").count() == 4
     t.layout(CONTROLS)
     t.shot(2, "customize-dialog")
     flip(p, "polls")
     shows(p, {"polls": True}, "polls on")
-    assert p.evaluate("document.activeElement.dataset.v") == "polls", "focus left the switch"
+    assert p.evaluate("document.activeElement.dataset.v") == "polls:show", "focus left the switch"
     flip(p, "pickem")
     shows(p, {"pickem": True}, "pickem on")
     flip(p, "games")
@@ -175,6 +184,7 @@ def member_customizes(b, n, w):
     p.wait_for_selector("#stream article")
     shows(p, {"polls": True, "pickem": True, "games": 0, "posts": True}, "saved choices")
     p.click(".tune")
+    p.click(".prefs [data-a=prefResetAsk]")
     p.click(".prefs [data-a=prefReset]")
     shows(p, {"polls": False, "pickem": False, "games": 3}, "reset")
     until(lambda: store["prefs"] == DEFAULT, "reset saved", p)
@@ -187,6 +197,7 @@ def sport_filter(b, n, w):
     p = t.go("/root-zoo/")
     ready(p)
     p.click(".tune")
+    tab(p, "sports")
     p.click(".prefsport [data-v=NFL]")
     shows(p, {"posts": True, "nba": False, "picks": True, "nbaPick": False, "games": 1}, "NFL only")
     until(lambda: store["prefs"]["sport"] == "NFL", "sport saved", p)
@@ -195,6 +206,8 @@ def sport_filter(b, n, w):
     t.layout(CONTROLS)
     t.shot(4, "sport-filter-nfl")
     p.click(".tune")
+    tab(p, "sports")
+    p.click(".prefsport [data-v=NFL]")
     p.click(".prefsport [data-v=MLB]")
     p.wait_for_selector("#stream .blank")
     assert "No MLB" in p.text_content("#stream .blank")
@@ -243,7 +256,7 @@ def contest_card(b, n, w):
             assert part in text, (part, text)
         assert p.locator(".contest").count() == 1
         p.wait_for_timeout(600)
-        t.layout(".contest a, .contest button")
+        t.layout(".contest a, .contest button:not(.dots)")
         t.shot(5 + i, "contest-" + board)
         t.close()
 

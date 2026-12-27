@@ -32,7 +32,7 @@ function world({ following = 0, members = [person()], store = {}, broken = false
     ${line('PICKEM_TWO')}
     ${cut('function shortTeam(', 'const pickemTally')}
     ${line('inRoom')}
-    const popup={addEventListener(){},querySelector:()=>null};
+    const addEventListener=()=>{},MutationObserver=class{observe(){}};const popup={addEventListener(){},querySelector:()=>null};
     const pickemHere=()=>gamesHere();
     const $=q=>host[q]||null,here=()=>Boolean(viewer||visiting),followButton=()=>'';
     let game='',viewer={id:1,favorite_teams:[]},visiting=false,view='all',team='',query='',shared='',clubs=[],items=[],generation=1;
