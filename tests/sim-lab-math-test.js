@@ -41,6 +41,12 @@ test('game script finds the player who moves and leaves the steady one out', () 
   assert.strictEqual(s.n, 30); assert.deepStrictEqual(s.rows.map((r) => r.name), ['Runner']); near(s.rows[0].inside - s.rows[0].outside, 40);
   near(s.share, 0.2);
 });
+test('a script never lists a player whose change is too small to see', () => {
+  const r = JSON.parse(JSON.stringify(run));
+  r.players = r.players.slice(0, 1);
+  Object.keys(r.players[0].stats).forEach((k) => { r.players[0].stats[k] = r.game_margin.map((m) => (m >= 7 ? -0.4 : 0) + (m % 2) * 0.01); });
+  assert.strictEqual(M.script('nfl', r, 'home', 7, 3).rows.filter((x) => /yards/.test(x.stat)).length, 0);
+});
 test('too few games gives no script', () => assert.deepStrictEqual(M.script('nfl', run, 'home', 50, 3).rows, []));
 test('combo of team legs uses the score simulations', () => {
   const c = M.combo(run, [{ type: 'win', side: 'home' }, { type: 'over', line: 45.5 }]);

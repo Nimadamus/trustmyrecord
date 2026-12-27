@@ -137,7 +137,7 @@
         if (RANKED[sport].indexOf(stat) < 0) return;
         var a = pick(p.stats[stat], inside), b = pick(p.stats[stat], outside);
         var d = mean(a) - mean(b), e = Math.sqrt(variance(a) / a.length + variance(b) / b.length), z = e > 0 ? Math.abs(d) / e : 0;
-        if (z >= 3 && (!best || z > best.z)) best = { key: p.key, name: p.name, side: p.side, stat: stat, inside: mean(a), outside: mean(b), delta: d, z: z };
+        if (Math.abs(d) >= (/yards/.test(stat) ? 2 : 0.05) && z >= 3 && (!best || z > best.z)) best = { key: p.key, name: p.name, side: p.side, stat: stat, inside: mean(a), outside: mean(b), delta: d, z: z };
       });
       if (best) out.rows.push(best);
     });
@@ -198,7 +198,7 @@
   /** A price from a few hundred games means nothing at the far ends, so none is shown there. */
   function price(p) { var f = p < 0.02 || p > 0.98 ? null : fair(p); return f == null ? 'n/a' : (f > 0 ? '+' + f : String(f)); }
   function share(p) { return p > 0 && p < 0.001 ? 'under 0.1%' : pct(p); }
-  function avg(stat, v) { return v.toFixed(/yards/.test(stat) ? 0 : v < 10 ? 2 : 1); }
+  function avg(stat, v) { var s = v.toFixed(/yards/.test(stat) ? 0 : v < 10 ? 2 : 1); return Number(s) === 0 ? '0' : s; }
   function button(text, cls, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
   function select(label, options, value, fn) {
     var wrap = el('label', 'tsl-f'), s = el('select');
