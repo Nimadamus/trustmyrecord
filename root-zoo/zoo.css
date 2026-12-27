@@ -292,10 +292,6 @@ dialog:has(.receipt.wide){width:min(760px,95vw)}.receipt.wide{grid-template-colu
 #prefPanel{height:min(420px,52dvh)}
 .preftabs button{padding:0 3px;font-size:14px}
 .moderow{gap:8px}.modename{gap:8px;font-size:14px}.seg button{min-height:44px;padding:0 9px;font-size:13px}}
-/* PART_END */
-/* PART_END */
-/* PART_END */
-/* PART_END */
 /* CASUAL_ROOMS_20261226: tags, plain help, game room scoreboard, quiet rooms and loading shapes. */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .why{position:relative;flex:none;display:inline-grid;place-items:center;width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;background:none;color:#4a5d72}
@@ -304,6 +300,7 @@ dialog:has(.receipt.wide){width:min(760px,95vw)}.receipt.wide{grid-template-colu
 .why::after{content:'';position:absolute;inset:-8px}
 .fan .why{margin:-2px 0}
 .head>.why{align-self:flex-start;margin-top:4px}
+@media(max-width:760px){.head>.why{margin-right:8px}}
 #cardMenu[role=dialog]{width:340px;max-width:calc(100vw - 16px);padding:16px}
 #cardMenu[role=dialog]:focus{outline:0}
 #cardMenu h2{margin:0 0 10px;font-size:17px}
@@ -314,6 +311,8 @@ dialog:has(.receipt.wide){width:min(760px,95vw)}.receipt.wide{grid-template-colu
 #cardMenu .gold{width:100%;justify-content:center;min-height:44px}
 .tagpick{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .tagpick>span{flex-basis:100%;font-size:14px;font-weight:700}.tagpick>span small{display:inline;font-weight:400;color:#4a5d72}
+#writer button[value]{min-height:44px}
+.pills.prefsport button{padding:0 2px;font-size:14px;letter-spacing:-.01em}
 .tagpick button{min-height:38px;padding:0 14px;border:1px solid #c9d5e1;border-radius:20px;background:#fff;color:#334e68;font-size:14px;font-weight:600}
 .tagpick button:hover{border-color:#7d93a8;background:#f5f7fa}
 .tagpick button.on{border-color:var(--n);background:var(--n);color:#fff}
@@ -368,5 +367,3 @@ dialog:has(.receipt.wide){width:min(760px,95vw)}.receipt.wide{grid-template-colu
 @keyframes skel{to{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.skel i{animation:none}}
 @media(max-width:650px){#cardMenu[role=dialog]{width:auto;max-width:none;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}.start .prompt{text-align:left}.links a{flex:1}.gtop .gstate{font-size:12.5px;white-space:nowrap}.tagpick button{min-height:44px}.gbar .sub{min-height:44px}.brief{padding:14px}.gamehub .gmatch{padding:14px 4px;gap:4px}.gamehub .gside em{font-size:32px}.gmid{max-width:126px}.gmid strong{font-size:15px}.scorecall{flex-wrap:wrap;gap:8px}.scorecall>b{flex:1 0 100%}.scorecall label{flex:1}.scorecall input{width:100%}.scorecall .gold{flex:1.3}.chips .chip{flex:1 1 auto;justify-content:center;padding:0 10px}}
-/* PART_END */
-/* PART_END */
