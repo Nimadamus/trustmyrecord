@@ -257,6 +257,12 @@
 
   function xText(card) {
     var lines = [summaryLine(card)];
+    // SIM_LIVE_GAME_20261227: the game that was played opens the post, named as one simulated game;
+    // the lines after it are the average of every run.
+    if (card.kind === 'game' && card.home && card.away && card.home.score != null && card.away.score != null) {
+      var first = Number(card.home.score) > Number(card.away.score) ? [card.home, card.away] : [card.away, card.home];
+      lines.unshift('Simulated game: ' + first.map(function (t) { return (t.name || t.abbr) + ' ' + t.score; }).join(', '));
+    }
     if (card.kind === 'game') lines = lines.concat(predictionLines(card));
     else if (card.champion && card.champion.name) lines.push(leadLabel(card) + ': ' + card.champion.name);
     return lines.join('\n');

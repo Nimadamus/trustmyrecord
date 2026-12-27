@@ -243,6 +243,24 @@ html.simbc .bcr-zoo .tmr-zoo-bridge{margin:0;height:100%}
 html.simbc .bcr-zoo .tmr-zoo-bridge a{display:flex;width:100%;height:100%;min-height:clamp(46px,4.5cqw,50px);padding:0 12px;border-radius:12px;border-color:#d9a520;background:var(--pm-panel2);color:var(--pm-ink);font:700 clamp(1.06rem,1.7cqw,1.16rem)/1.1 var(--pm-font);text-align:center}
 html.simbc .bcr-zoo .tmr-zoo-bridge a:hover{background:var(--pm-panel3)}
 html.simbc .bcr .bcr-btn.bcr-lock{border-color:var(--pm-brand)}
+/* SIM_TWO_LAYERS_20261227: the game just played on top, its actions, then the average of every
+   run in its own titled panel, then the pick button with any sportsbook price, last. */
+html.simbc .bcr-actions > .bcr-again{grid-column:1/-1;border-color:transparent;background:var(--pm-brand);font-size:1.18rem}
+html.simbc .bcr-actions > .bcr-again:hover{background:var(--pm-brand-h);border-color:transparent}
+html.simbc .bcr-actions > .bcr-again:active{background:var(--pm-brand-a)}
+html.simbc .bcr-actions > :is(.tmr-ss-launch,.bcr-zoo,.bcr-next){grid-column:span 2}
+html.simbc .bcr-actions:not(:has(.tmr-zoo-bridge:not([hidden]))) > :is(.tmr-ss-launch,.bcr-next){grid-column:span 3}
+html.simbc .bcr-row:has(+ .bcr-actions .bcr-again) .bcr-boxlink{border-color:var(--pm-line2);background:var(--pm-panel2)}
+html.simbc .bcr-row:has(+ .bcr-actions .bcr-again) .bcr-boxlink:hover{background:var(--pm-panel3)}
+html.simbc .bcr-avg{margin-top:clamp(18px,2.4cqw,28px);padding:clamp(13px,1.8cqw,20px);border:1px solid var(--ln);border-radius:14px}
+html.simbc .bcr .bcr-avgh{margin:0;font:800 clamp(1.25rem,2.4cqw,1.6rem)/1.15 var(--pm-font);letter-spacing:0;text-transform:none;color:var(--pm-ink)}
+html.simbc .bcr .bcr-avgsub{margin:5px 0 clamp(12px,1.6cqw,18px);font-weight:500;font-size:clamp(.94rem,1.5cqw,1.04rem);line-height:1.35;color:var(--dim)}
+html.simbc .bcr-cards4{grid-template-columns:1.2fr 1.45fr 1fr 1fr}
+html.simbc .bcr-lockrow{margin-top:clamp(12px,1.6cqw,18px)}
+html.simbc .bcr-lockrow:empty{display:none}
+html.simbc .bcr-lockrow > .bcr-btn{width:100%}
+html.simbc .bcr-lockrow > .sim-lock{margin:0}
+html.simbc .bcr-lockrow:has(> .sim-lock) > .bcr-lock{display:none}
 
 @container (max-width:780px){
   html.simbc .bcr-team{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
@@ -275,6 +293,8 @@ html.simbc .bcr .bcr-btn.bcr-lock{border-color:var(--pm-brand)}
   html.simbc .bcr-tc{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   html.simbc .bcr-body{padding:11px 12px 13px}
   html.simbc .bcr-cards{grid-template-columns:1fr 1fr}
+  html.simbc .bcr-cards4 .bcr-mean{grid-column:1/-1;border-left:0;border-bottom:1px solid var(--ln)}
+  html.simbc .bcr-cards4 .bcr-mean + .bcr-card{border-left:0}
   html.simbc .bcr-card{padding:9px 12px}
   html.simbc .bcr-card.bcr-pick{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--ln)}
   html.simbc .bcr-pick .bcr-v{grid-area:1/2/3/3;margin:0;text-align:right;font-size:1.4rem}
@@ -283,7 +303,8 @@ html.simbc .bcr .bcr-btn.bcr-lock{border-color:var(--pm-brand)}
   html.simbc .bcr .bcr-boxlink{width:100%;min-height:50px;order:-1}
   html.simbc .bcr .bcr-table :is(th,td){width:17%}
   html.simbc .bcr-actions{gap:8px;margin-top:10px}
-  html.simbc .bcr-actions > :is(.tmr-ss-launch,.bcr-zoo,.bcr-lock){grid-column:1/-1}
+  html.simbc .bcr-actions > :is(.tmr-ss-launch,.bcr-zoo,.bcr-next){grid-column:1/-1}
+  html.simbc .bcr-actions:not(:has(.tmr-zoo-bridge:not([hidden]))) > :is(.tmr-ss-launch,.bcr-next){grid-column:span 3}
   html.simbc .bcr-actions .bcr-btn{min-height:50px;padding:6px 8px;font-size:1.02rem}
   html.simbc .bcr-zoo .tmr-zoo-bridge a{min-height:50px;font-size:1.02rem}
 }

@@ -808,9 +808,9 @@
         awayTeam: ma.name || t.away.abbr, homeTeam: mh.name || t.home.abbr,
         awayAbbr: ma.abbr || t.away.abbr, homeAbbr: mh.abbr || t.home.abbr,
         awayLogo: ma.logo || null, homeLogo: mh.logo || null,
-        // SIM_ONE_PREDICTION_20261207: the score the page shows. The sampled game stays beside it.
-        scoreKind: one ? 'projected' : 'simulated',
-        awayScore: String(one ? one.away : d.result.final.away), homeScore: String(one ? one.home : d.result.final.home),
+        // SIM_EVERY_RUN_NEW_GAME_20261227: the score the page shows is the game this run played. The average stays beside it.
+        scoreKind: 'simulated',
+        awayScore: String(d.result.final.away), homeScore: String(d.result.final.home),
         simulatedAwayScore: String(d.result.final.away), simulatedHomeScore: String(d.result.final.home),
         simulatedOt: !!(ls.overtime_periods > 0 || (d.result.decided_in && d.result.decided_in !== 'regulation')),
         projectedAwayScore: ps ? String(ps.away) : null, projectedHomeScore: ps ? String(ps.home) : null,
@@ -1114,7 +1114,7 @@
     // shared link turns out to be about.
     var foot = el('div', 'againrow');
     foot.appendChild(el('span', 'seednote',
-      'Seed ' + (d.meta && d.meta.seed) + '. Share Results copies a link to this exact projection.'));
+      'Seed ' + (d.meta && d.meta.seed) + '. Share Results copies a link to this exact game.'));
     box.appendChild(foot);
 
     var disc = el('div', 'disc', 'Model projection, not betting advice.');
@@ -1233,6 +1233,15 @@
    * those are opposite intentions and using one control for both made the seed
    * behaviour impossible to predict.
    */
+  function clearSeed() {
+    try {
+      var u = new URL(global.location.href);
+      if (!u.searchParams.has('seed') && !u.searchParams.has('shared')) return;
+      u.searchParams.delete('seed'); u.searchParams.delete('shared');
+      global.history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* the run itself never sends a seed */ }
+  }
+
   function actionBar(app, opts) {
     opts = opts || {};
     var bar = el('div', 'actionbar');
@@ -1248,10 +1257,11 @@
       return b;
     };
 
-    add('Run again', 'primary', function () {
-      // No seed: a fresh draw of the same matchup.
+    add('Play Another Game', 'primary', function () {
+      // No seed: a brand new game of the same matchup.
+      clearSeed();
       app.run({});
-    }, 'Project this matchup again');
+    }, 'Play this matchup again for a new score and box score');
 
     add('Change matchup', '', function () {
       var setup = $('#setup');
@@ -1460,7 +1470,7 @@
       var t = d.matchup[side], known = {}, sec = el('section', 'boxteam');
       ((rosters && rosters[side]) || []).forEach(function (p) { if (p && p.name) known[p.name] = p; });
       sec.setAttribute('data-side', side);
-      sec.setAttribute('aria-label', t.name + ' projected box score');
+      sec.setAttribute('aria-label', t.name + (one.played ? ' box score, simulated game' : ' projected box score'));
       groups(side).forEach(function (g) {
         if (!g.rows.length) return;
         if (!g.label) {
@@ -1496,6 +1506,44 @@
       if (sec.firstChild) wrap.appendChild(sec);
     });
     return wrap.firstChild ? wrap : null;
+  }
+
+  /**
+   * SIM_EVERY_RUN_NEW_GAME_20261227: the one game this run played out, in one shape for NBA and NHL.
+   * { away, home, winner, line: {away: [], home: []}, totals: scoreboard columns, played: true }
+   */
+  function playedGame(sport, d) {
+    var res = d && d.result, f = res && res.final;
+    if (!f || !Number.isFinite(f.away) || !Number.isFinite(f.home)) return null;
+    var ls = res.line_score || {}, box = res.box_score || {};
+    var src = sport === 'nhl' ? ls.periods : ls.quarters, ot = sport === 'nhl' ? ls.overtime_goals || ls.overtime : ls.overtime;
+    var game = { away: f.away, home: f.home, played: true, winner: f.away === f.home ? null : f.home > f.away ? 'home' : 'away',
+      line: null, totals: [], ot: !!(ls.overtime_periods > 0 || (res.decided_in && res.decided_in !== 'regulation')),
+      shootout: res.decided_in === 'shootout' };
+    if (src && Array.isArray(src.away) && Array.isArray(src.home)) {
+      var tail = function (side) {
+        var reg = src[side].slice(), x = ot && ot[side];
+        if (Array.isArray(x)) reg = reg.concat(x); else if (game.ot && Number.isFinite(x)) reg.push(x);
+        if (sport === 'nhl' && game.ot) {
+          /* a shootout adds one goal to the winner; it belongs to the last column */
+          while (reg.length < 4) reg.push(0);
+          var got = reg.reduce(function (n, v) { return n + v; }, 0);
+          if (got < f[side]) reg[reg.length - 1] += f[side] - got;
+        }
+        return reg;
+      };
+      var line = { away: tail('away'), home: tail('home') };
+      var adds = ['away', 'home'].every(function (k) { return line[k].reduce(function (n, v) { return n + v; }, 0) === f[k]; });
+      if (adds && line.away.length === line.home.length) game.line = line;
+    }
+    var ta = box.away && box.away.totals, th = box.home && box.home.totals;
+    if (ta && th) {
+      (sport === 'nhl' ? [['SOG', 'shots', 'Shots on goal'], ['HIT', 'hits', 'Hits'], ['PIM', 'pim', 'Penalty minutes']]
+        : [['REB', 'reb', 'Rebounds'], ['AST', 'ast', 'Assists'], ['TO', 'tov', 'Turnovers']]).forEach(function (c) {
+        if (Number.isFinite(ta[c[1]]) && Number.isFinite(th[c[1]])) game.totals.push({ h: c[0], title: c[2], away: ta[c[1]], home: th[c[1]] });
+      });
+    }
+    return game;
   }
 
   /** Predicted winner, spread and total, then whatever the sport adds. */
@@ -2050,7 +2098,7 @@
     el: el, $: $, $$: $$, esc: esc, pct: pct, signed: signed,
     tabs: tabs, table: table, kpis: kpis,
     overUnder: overUnder, lineInput: lineInput, actionBar: actionBar,
-    onePrediction: onePrediction, projectionBoard: projectionBoard, predictionKpis: predictionKpis, projectedBox: projectedBox, scoredColumn: scoredColumn, means: means,
+    onePrediction: onePrediction, playedGame: playedGame, projectionBoard: projectionBoard, predictionKpis: predictionKpis, projectedBox: projectedBox, scoredColumn: scoredColumn, means: means,
     wholeColumn: wholeColumn,
     compare: compare, driverCards: driverCards, panel: panel,
     crest: crest, histogram: histogram, curve: curve, chartCard: chartCard, svgEl: svgEl,

@@ -562,6 +562,15 @@
     }).concat([{ h: 'T', title: 'Final', away: game.away, home: game.home }], rest || []);
   }
 
+  /* Play Another Game is always a new game: a shared link's seed leaves the address first. */
+  function freshSeed() {
+    try {
+      var u = new global.URL(global.location.href), had = false;
+      ['seed', 'simSeed', 'shared'].forEach(function (k) { if (u.searchParams.has(k)) { u.searchParams.delete(k); had = true; } });
+      if (had) global.history.replaceState(global.history.state, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* the next run still draws its own seed */ }
+  }
+
   function board(o) {
     /* SIM_EVERY_RUN_NEW_GAME_20261227: o.game is the game this run played out. The tiles, the
        winner and the line score are that game; the chance, the spread and the total are the
@@ -635,9 +644,18 @@
 
     var body = el('div', 'bcr-body');
     var runs = Number(o.sims) > 1 ? Number(o.sims).toLocaleString('en-US') : '';
+    /* Two layers, never mixed: the game just played (tiles, line score, box score, play another)
+       and, under its own heading, the average of every simulated game. */
+    var avg = game ? el('section', 'bcr-avg') : body;
+    if (game) {
+      var ah = el('h3', 'bcr-avgh', runs ? runs + '-Game Average' : 'Model Average');
+      avg.setAttribute('aria-label', ah.textContent);
+      avg.appendChild(ah);
+      avg.appendChild(el('p', 'bcr-avgsub', 'The score above is one simulated game. These numbers are the average of ' + (runs ? 'all ' + runs + '.' : 'every simulated game.')));
+    }
     if (win) {
       var prob = el('div', 'bcr-prob');
-      prob.appendChild(el('div', 'bcr-cap', game && runs ? 'Win probability across ' + runs + ' games' : 'Win probability'));
+      prob.appendChild(el('div', 'bcr-cap', 'Win probability'));
       var row = el('div', 'bcr-probrow');
       row.appendChild(el('span', 'bcr-pc bcr-away' + (won === 'away' ? ' bcr-win' : ''), win.away + '%'));
       var bar = el('div', 'bcr-bar');
@@ -649,7 +667,7 @@
       row.appendChild(bar);
       row.appendChild(el('span', 'bcr-pc bcr-home' + (won === 'home' ? ' bcr-win' : ''), win.home + '%'));
       prob.appendChild(row);
-      body.appendChild(prob);
+      avg.appendChild(prob);
     }
 
     var cards = el('div', 'bcr-cards');
@@ -671,9 +689,13 @@
     var gap = scored ? Math.abs(Number(one.away) - Number(one.home)) : 0;
     card('bcr-pick', 'trophy', game ? 'Model favorite' : 'Predicted winner', won ? teamName(o[won]) : 'Even game',
       game ? (won && win ? 'Wins ' + win[won] + '% of games' : '') : won && gap ? 'Projected margin: ' + gap + ' ' + unit + (gap === 1 ? '' : 's') : '');
+    if (game && o.avg) {
+      cards.classList.add('bcr-cards4');
+      card('bcr-mean', 'bars', 'Average score', (o.away.abbr || nick(o.away.name)) + ' ' + o.avg.away + ', ' + (o.home.abbr || nick(o.home.name)) + ' ' + o.avg.home, 'Mean ' + unit + 's per game');
+    }
     card('', 'scales', 'Model spread', one.spread, 'Average margin');
     card('', 'rise', 'Projected total', one.total, 'Average ' + unit + 's');
-    body.appendChild(cards);
+    avg.appendChild(cards);
 
     var line = el('div', 'bcr-row');
     var cols = (o.cols || []).filter(function (x) { return x.away != null && x.home != null && x.away !== '' && x.home !== ''; });
@@ -725,14 +747,18 @@
       global.TMRZooBridge.place(zoo);
       acts.appendChild(zoo);
     }
+    /* the pick, and any sportsbook price printed with it, sits under everything the model says */
+    var pick = el('div', 'bcr-lockrow');
     if (won && !o.past && global.TMRSimBoard && global.TMRSimBoard.lock) {
-      acts.appendChild(button('bcr-lock', 'lock', game ? 'Lock ' + (o[won].abbr || nick(o[won].name)) + ' as Verified Pick' : 'Lock as Verified Pick', function () {
+      pick.appendChild(button('bcr-lock', 'lock', game ? 'Lock ' + (o[won].abbr || nick(o[won].name)) + ' as Verified Pick' : 'Lock as Verified Pick', function () {
         global.TMRSimBoard.lock({ sport: SPORT, pick: o[won].name, away: o.away.name, home: o.home.name });
       }));
     }
-    acts.appendChild(button('bcr-again', 'again', 'Run Again', o.again));
+    acts.insertBefore(button('bcr-again', 'again', 'Play Another Game', o.again), acts.firstChild);
     acts.appendChild(button('bcr-next', 'plus', 'New Matchup', o.next));
     body.appendChild(acts);
+    if (game) body.appendChild(avg);
+    body.appendChild(pick);
     /* PHASE4_20261215 + PHASE6: 1-click cross-tool research links directly from every simulation result */
     var cross = el('nav', 'bcr-cross');
     cross.setAttribute('aria-label', 'Continue researching this matchup');
@@ -946,11 +972,16 @@
       };
       var press = function (s) { var b = $('.actionbar ' + s, box); if (b) b.click(); };
       var shown = S.onePrediction(sport, d);
-      var byPeriod = periodCols(d.projection, shown, sb._cols);
+      var played = S.playedGame(sport, d);
+      var byPeriod = played ? gameCols(played.line, played, played.totals) : periodCols(d.projection, shown, sb._cols);
+      var mean = d.projection && d.projection.projected_score;
       var info = {
         away: team(a),
         home: team(h),
         one: shown,
+        game: played,
+        sims: d.meta && d.meta.simulations,
+        avg: mean && mean.away != null ? { away: Number(mean.away).toFixed(1), home: Number(mean.home).toFixed(1) } : null,
         lineScore: !!byPeriod,
         cols: byPeriod || sb._cols,
         box: function () {
@@ -1203,6 +1234,10 @@
 
     /* the played game's box score, or the projected one when there is none */
     function boxTabOf(out) { return $('#simTab_box', out) || $('#simTab_proj', out); }
+    function meanScore(p) {
+      var m = p && p.score_simulated_mean;
+      return m && isFinite(m.away) && isFinite(m.home) ? { away: Number(m.away).toFixed(1), home: Number(m.home).toFixed(1) } : null;
+    }
     function dress(out, d) {
       var mh = $('#simHeadline', out);
       if (!mh || !d || !d.game) return;
@@ -1231,6 +1266,7 @@
       var info = {
         game: game,
         sims: d.meta && d.meta.simulations,
+        avg: game ? meanScore(p) : null,
         away: { name: g.away, abbr: aAbbr, logo: logo(aAbbr), colors: [col(aAbbr), NFL_ALT[aAbbr]] },
         home: { name: g.home, abbr: hAbbr, logo: logo(hAbbr), colors: [col(hAbbr), NFL_ALT[hAbbr]] },
         one: one,
@@ -1440,6 +1476,8 @@
       if (proLine && $('.tpf-offer', proLine)) proLine.classList.add('bc-proline', 'bc-proline-inline');
       var one = api.onePrediction(sim);
       var lines = sim.averages ? api.projectedBox(sim, one) : null;
+      var game = lines && lines.away.played && api.playedGame ? api.playedGame(sim) : null;
+      var mean = function (v) { return isFinite(Number(v)) && v != null ? Number(v).toFixed(1) : null; };
       var team = function (side) {
         var t = sim[side];
         return { name: t.name, abbr: t.abbreviation, logo: api.teamLogoUrl(t), colors: t.abbreviation === 'ARI' ? ['#a71930', '#30ced8'] : api.teamColors(t) };
@@ -1453,20 +1491,23 @@
         away: team('away'),
         home: team('home'),
         one: one,
+        game: game,
+        sims: api.gamesRun ? api.gamesRun(sim) : null,
+        avg: game && mean(sim.awayRuns) !== null && mean(sim.homeRuns) !== null ? { away: mean(sim.awayRuns), home: mean(sim.homeRuns) } : null,
         past: [sim.away, sim.home].some(function (t) { return t && t.era === 'historical'; }),
         /* MLB_ESPN_BOX_20261209: the shown game's line score, inning by inning, then R H E */
-        lineScore: !!(lines && lines.away.played),
-        cols: (lines && lines.away.played ? lines.away.innings.map(function (v, i) {
+        lineScore: !!game,
+        cols: (game ? lines.away.innings.map(function (v, i) {
           return { h: String(i + 1), title: 'Inning ' + (i + 1), away: v, home: lines.home.innings[i] };
         }) : []).concat([
-          { h: 'R', title: 'Runs', away: one.away, home: one.home },
+          { h: 'R', title: 'Runs', away: (game || one).away, home: (game || one).home },
           stat('H', 'Hits', 'h'),
           stat('E', 'Errors', 'e'),
         ]),
         box: function () { press('#viewBoxScoreLink'); },
         // The gate stops this click and presses the button again; a button ignores
         // click() while its own click() is still going, so an event is sent instead.
-        again: function () { run.dispatchEvent(new global.MouseEvent('click', { bubbles: true, cancelable: true })); },
+        again: function () { freshSeed(); run.dispatchEvent(new global.MouseEvent('click', { bubbles: true, cancelable: true })); },
         share: function () { press('#shareResultsButton'); },
         next: function () { goTo(stage.node); stage.picker.flow(); },
       };
@@ -1483,7 +1524,7 @@
 
   /* ---------- boot ------------------------------------------------------- */
 
-  var KEEP_GAME = '.simcrumb,.hero,.setup,#simStatus,#result,#featured,#boardAimNote,#games,#slateBoard,.sa-root,nav,[aria-label="Breadcrumb"]';
+  var KEEP_GAME = '.simcrumb,.hero,.setup,#simStatus,#result,#featured,#boardAimNote,#games,#slateBoard,#slateCompare,.sa-root,nav,[aria-label="Breadcrumb"]';
 
   /* Box score team marks come from the engine page in the normal colours only, so a navy crest
      (Tampa Bay, Yankees) vanished on the dark card. Each one gets a sibling drawn for dark
@@ -1515,7 +1556,7 @@
         if (SPORT === 'mlb') {
           bootMlb();
           shelve({
-            keep: '.bc-title,.bc-mlb-tool,.sim-workspace,#todaysMatchups,#slateBoard,.sa-root,nav,[aria-label="Breadcrumb"]',
+            keep: '.bc-title,.bc-mlb-tool,.sim-workspace,#todaysMatchups,#slateBoard,#slateCompare,.sa-root,nav,[aria-label="Breadcrumb"]',
             more: '.simv2-duo',
             moreLabel: 'Saved runs and history',
             loose: 'none-',
@@ -1576,7 +1617,7 @@
     if (!league || league === 'ALL') { var m = path.match(/\/(mlb|nfl|nba|nhl)-/); league = m ? m[1].toUpperCase() : ''; }
     var KICK = { game: 'Game simulator', season: 'Season simulator', playoff: 'Playoff simulator' };
     var SUB = {
-      game: 'Pick a matchup and play it out: projected score, win probability and a projected box score.',
+      game: 'Pick a matchup and play it out. Every game you play is a new score and box score, beside the average of every simulated game.',
       season: 'Every remaining game played out: projected standings, playoff odds and seeds.',
       playoff: 'The bracket played out from today: each team\u2019s odds to advance and win it all.',
     };

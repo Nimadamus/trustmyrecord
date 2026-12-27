@@ -765,6 +765,36 @@
     return wrap;
   }
 
+  /** The box score of the game this run played: skaters, then every goaltender who dressed and played. */
+  function playedBoxPanel(d, game, app) {
+    var b = d.result.box_score;
+    if (!game || !b || !b.away || !b.home || !Array.isArray(b.away.skaters) || !Array.isArray(b.home.skaters)) return null;
+    function ice(m) {
+      if (!Number.isFinite(m)) return '';
+      var s = Math.round(m * 60);
+      return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);
+    }
+    var wrap = S.projectedBox(d, game, function (side) {
+      var men = b[side].skaters.map(function (p) {
+        return { name: p.name, pts: p.pts, min: p.toi || 0, line: { g: p.g, a: p.a, pts: p.pts, shots: p.shots, blocks: p.blocks, hits: p.hits, pim: p.pim,
+          pm: p.plusMinus == null ? null : (p.plusMinus > 0 ? '+' : '') + p.plusMinus, toi: ice(p.toi) } };
+      }).sort(function (x, y) { return y.pts - x.pts || y.line.g - x.line.g || y.min - x.min; });
+      var nets = (b[side].goalies && b[side].goalies.length ? b[side].goalies : [b[side].goalie]).filter(Boolean).map(function (g) {
+        return { name: g.name, line: { sa: g.shotsAgainst, ga: g.goalsAgainst, sv: g.saves,
+          pct: g.shotsAgainst > 0 ? (g.saves / g.shotsAgainst).toFixed(3).replace(/^0/, '') : '', toi: ice(g.toi) } };
+      });
+      return [
+        { rows: men, label: '', total: ['g', 'a', 'pts', 'shots', 'blocks', 'hits', 'pim'],
+          cols: [['G', 'g', 'Goals'], ['A', 'a', 'Assists'], ['PTS', 'pts', 'Points'], ['+/-', 'pm', 'Plus minus'], ['SOG', 'shots', 'Shots on goal'],
+            ['BS', 'blocks', 'Blocked shots'], ['HT', 'hits', 'Hits'], ['PIM', 'pim', 'Penalty minutes'], ['TOI', 'toi', 'Time on ice']] },
+        { rows: nets, label: 'Goaltender',
+          cols: [['SA', 'sa', 'Shots against'], ['GA', 'ga', 'Goals against'], ['SV', 'sv', 'Saves'], ['SV%', 'pct', 'Save percentage'], ['TOI', 'toi', 'Time on ice']] },
+      ];
+    }, rosters(app));
+    if (wrap && game.shootout) wrap.appendChild(el('p', 'sub', 'Decided in a shootout. The shootout goal counts in the final score and not in a player line.'));
+    return wrap;
+  }
+
   function render(app, d, box) {
     var one = S.onePrediction('nhl', d);
     /* SHARE_YOUR_TAKE_20260927: static/js/tmr-take.js places its composer after this box. */
@@ -867,8 +897,12 @@
 
     var tabsBox = el('div', 'panel');
     var averages = projectedBoxPanel(d, one, app);
+    var playedBox = playedBoxPanel(d, S.playedGame('nhl', d), app);
     var panes = [
-      { id: 'proj', label: 'Projected Box Score', when: !!averages, build: function (node) {
+      { id: 'box', label: 'Box Score', when: !!playedBox, build: function (node) {
+        node.appendChild(playedBox);
+      } },
+      { id: 'proj', label: 'Average Player Lines', when: !!averages, build: function (node) {
         node.appendChild(averages);
       } },
       { id: 'props', label: 'Player ranges', when: !!averages, build: function (node) {

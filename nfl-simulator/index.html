@@ -525,7 +525,7 @@
   <p id="boardAimNote"></p>
   <p class="g-cue" id="gamesCue" hidden><b>Games this week</b><span>Swipe for more &rarr;</span></p>
   <div id="games" class="games"></div>
-  <details class="panel" id="slateCompare"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Compare our projections with sportsbook lines</summary><div id="slateBoard" data-sport="nfl"></div></details>
+  <details class="panel" id="slateCompare" open><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Where our model disagrees with the market</summary><div id="slateBoard" data-sport="nfl"></div></details>
 
   <!-- NFL_SIM_CLS_20261030: below the grid; it expands when the roster API answers. -->
   <p class="roster-clock" data-roster-clock="nfl" role="status">Roster times: checking the live status.</p>
@@ -570,7 +570,7 @@
     <li>Set your <b>venue / home field</b>, and <b>kickoff window</b>.</li>
     <li>Read the <b>projected score</b>, <b>win probability</b>, model spread and projected total.</li>
     <li>Open the <b>Projected Box Score</b> tab for player statistics, and the <b>Rosters &amp; injuries</b> tab to see expected starters and inactives.</li>
-    <li>Use <b>Run Again</b> to run a fresh projection with the same teams, venue and kickoff window.</li>
+    <li>Press <b>Play Another Game</b> to play a brand new game with the same teams, venue and kickoff window. The 10,000-Game Average under it is the forecast.</li>
   </ol>
 
   <!-- NFL_SERVED:start -->
@@ -1715,6 +1715,8 @@ function rerunIfShown(){
 /* a brand new simulation: send no seed, so the server mints a fresh one */
 function simulateAgain(){
   if(!STATE.lastRun)return;
+  /* a shared link's seed leaves the address, so neither this run nor a reload repeats that game */
+  try{const u=new URL(location.href);if(u.searchParams.has('seed')||u.searchParams.has('shared')){u.searchParams.delete('seed');u.searchParams.delete('shared');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
   if(STATE.lastRun.kind==='scheduled')runScheduled(STATE.lastRun.ref,null);
   else runCustom(null);
 }
@@ -1830,7 +1832,7 @@ function renderResult(out,d){
   }
   /* simulate-again */
   const rerun=el('div');rerun.style.cssText='margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative';
-  const again=el('button','btn ghost','Simulate again');again.type='button';again.onclick=simulateAgain;
+  const again=el('button','btn ghost','Play Another Game');again.type='button';again.onclick=simulateAgain;
   rerun.appendChild(again);
   // Share THIS run. The seed replays it exactly, so whoever opens the link sees
   // the same game rather than a fresh one with the same teams.
@@ -1858,7 +1860,7 @@ function renderResult(out,d){
     copyShare(shareAll);
   };
   rerun.appendChild(shareAll);
-  rerun.appendChild(Object.assign(el('span','dim'),{textContent:'Simulate again plays a brand new game with the same teams, venue and kickoff.'}));
+  rerun.appendChild(Object.assign(el('span','dim'),{textContent:'Plays a brand new game with the same teams, venue and kickoff.'}));
   mh.appendChild(rerun);
   out.appendChild(mh);
 
@@ -1886,7 +1888,7 @@ function renderResult(out,d){
   const tp=el('div','panel');
   const tabs=el('div','tabs');
   const body=el('div');body.style.marginTop='8px';
-  const TABS=[...(rep?[['box','Box Score']]:[]),['proj','Projected Box Score'],['overview','Overview'],['props','Player Props'],['roster','Rosters & Injuries'],['why','Why the model moved']];
+  const TABS=[...(rep?[['box','Box Score']]:[]),['proj','Average Player Lines'],['overview','Overview'],['props','Player Props'],['roster','Rosters & Injuries'],['why','Why the model moved']];
   tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Result sections');
   body.id='simTabPanel';body.setAttribute('role','tabpanel');
   const setTab=(id)=>{
@@ -2002,7 +2004,7 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
     /* NFL_BOX_1105: the story first (scoring), then one table for both teams, then the players. */
     const scoreRows=list=>{const o=[];for(const x of list){const l=o[o.length-1];if((x.type==='XP'||x.type==='2PT')&&l&&l.type==='TD'&&l.team===x.team){l.pts+=x.pts||0;l.away_score=x.away_score;l.home_score=x.home_score}else o.push(Object.assign({},x))}return o};
     if(rep.scoring&&rep.scoring.length){
-      const s=el('div','bxscore');s.appendChild(Object.assign(el('div','sechead'),{textContent:'Scoring summary'}));
+      const s=el('div','bxsum');s.appendChild(Object.assign(el('div','sechead'),{textContent:'Scoring summary'}));
       s.appendChild(mkTable(['Qtr','Clock','Team','Play','Pts',aAbbr+'-'+hAbbr],scoreRows(rep.scoring).map(x=>[typeof x.quarter==='number'?('Q'+x.quarter):x.quarter,x.clock||'',x.team,x.detail||x.type,x.pts,`${x.away_score}-${x.home_score}`])));
       body.appendChild(s);
     }
@@ -2636,7 +2638,7 @@ async function simHandleSavedId(hadResume){
       else{
         const r=saved.summarized_result||{};
         const s=saved.input_parameters;
-        if(r.scoreKind==='projected'&&r.seed!=null){
+        if((r.scoreKind==='projected'||r.scoreKind==='simulated')&&r.seed!=null){
           /* Replay the saved seed. The render wrapper shows the full page only if
              the replay reproduces the saved run exactly; if the simulator's data
              has moved on since, it shows the saved result instead. */

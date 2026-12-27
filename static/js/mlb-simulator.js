@@ -7140,7 +7140,7 @@
     function labScenario(change) {
         if (!labInfo()) return null;
         var base = labLast, rosters = state.liveContext.teamRosters, kept = {}, tap = labTap(), count = state.simulationCount;
-        var opts = Object.assign({}, base.opts, { matchOne: false, wpSamples: base.run.runs, labTap: tap, labWx: change.wx || null });
+        var opts = Object.assign({}, base.opts, { playOne: false, wpSamples: base.run.runs, labTap: tap, labWx: change.wx || null });
         ['away', 'home'].forEach(function (name) {
             var id = change.starter && change.starter[name];
             if (base[name + 'Pitcher']) opts[name + 'Pitcher'] = base[name + 'Pitcher'];
@@ -8920,7 +8920,7 @@
         var projectedHomeScore = boxScore.home.runs;
         var finalWinner = boxScore.winner;
         var reasonParts = [];
-        reasonParts.push(winner.name + (Math.abs(homeWin - awayWin) > 0 ? ' is the predicted winner, with the higher win probability.' : ' is even with the other side.'));
+        reasonParts.push(winner.name + (Math.abs(homeWin - awayWin) > 0 ? ' is the model favorite, with the higher win probability.' : ' is even with the other side.'));
         if (Math.abs(away.offense - home.offense) >= 4) reasonParts.push(edgeLabel('offense', away, home) + ' on offense.');
         if (Math.abs(away.startingPitching - home.startingPitching) >= 4) reasonParts.push(edgeLabel('startingPitching', away, home) + ' in starting pitching.');
         if (Math.abs(away.bullpen - home.bullpen) >= 4) reasonParts.push(edgeLabel('bullpen', away, home) + ' in bullpen baseline.');
@@ -8970,25 +8970,40 @@
             // these exact sides; postseason is null for regular season games.
             eventInputs: eventInputs,
             averages: simStats.averages || null,
+            gamesRun: wpSamples,
             postseason: simOpts.postseason || null
         };
-        if (simOpts.matchOne) matchOneScore(out, function (salt) {
+        if (simOpts.playOne) playOneGame(out, function (salt) {
             return buildBoxScore(away, home, awayPitcher, homePitcher, awayRuns, homeRuns, awayWin, homeWin, salt, allowUpset, rosterContext, eventInputs, simWeather);
         }, seedSalt);
         return out;
     }
-    // MLB_ESPN_BOX_20261209: the box score is one simulated game, played pitch by pitch, that
-    // ended on the projected final. Seeded, so the same run always shows the same game.
-    function matchOneScore(out, build, seedSalt) {
-        if (!out.boxScore || !out.averages) return;
-        var one = onePrediction(out), a = Number(one.away), h = Number(one.home);
-        function hit(b) { return b && b.players && b.eventLog && b.away.runs === a && b.home.runs === h && b.totalInnings === 9 && (b.gameStatus || 'final') === 'final'; }
-        if (hit(out.boxScore)) return;
+    // SIM_LIVE_GAME_20261227: the box score is one simulated game, played pitch by pitch and
+    // shown as it finished. It is never picked for its score: the first finished game drawn
+    // from the seed is the one shown, so the same seed always replays the same game.
+    function playOneGame(out, build, seedSalt) {
+        function finished(b) { return !!(b && b.players && b.eventLog && b.away && b.home && b.away.runs !== b.home.runs && (b.gameStatus || 'final') === 'final'); }
+        if (!out.boxScore || finished(out.boxScore)) return;
         var base = seedSalt === undefined || seedSalt === null || seedSalt === '' ? null : String(seedSalt);
-        for (var k = 1; k <= 400; k++) {
-            var b = build(base === null ? null : base + '|one' + k);
-            if (hit(b)) { out.boxScore = b; out.projectedAwayScore = a; out.projectedHomeScore = h; out.finalWinner = b.winner; return; }
+        for (var k = 1; k <= 20; k++) {
+            var b = build(base === null ? null : base + '|play' + k);
+            if (finished(b)) { out.boxScore = b; out.projectedAwayScore = b.away.runs; out.projectedHomeScore = b.home.runs; out.finalWinner = b.winner; return; }
         }
+    }
+    // The simulated final of that game. null when a result carries no finished game.
+    function playedGame(result) {
+        var bs = result && result.boxScore;
+        if (!bs || !bs.players || !bs.eventLog || !bs.away || !bs.home || bs.away.runs === bs.home.runs || (bs.gameStatus || 'final') !== 'final') return null;
+        return { away: bs.away.runs, home: bs.home.runs, winner: bs.away.runs > bs.home.runs ? 'away' : 'home', innings: bs.totalInnings, played: true };
+    }
+    // How many games the averages and the win probability were counted from.
+    function gamesRun(result) {
+        var n = Number(result && result.gamesRun);
+        return n > 0 ? n : null;
+    }
+    function averageLabel(result) {
+        var n = gamesRun(result);
+        return n ? n.toLocaleString('en-US') + '-Game Average' : 'Model Average';
     }
 
     // =====================================================================
@@ -9656,7 +9671,8 @@
     }
     // Results saved before SIM_ONE_PREDICTION_20261207 open with the older first sentence.
     function explanationText(result) {
-        return String(result.keyExplanation || '').replace('projects ahead because the run expectation and composite team rating lean their way.', 'is the predicted winner, with the higher win probability.');
+        return String(result.keyExplanation || '').replace('projects ahead because the run expectation and composite team rating lean their way.', 'is the model favorite, with the higher win probability.')
+            .replace('is the predicted winner, with the higher win probability.', 'is the model favorite, with the higher win probability.');
     }
     function shareTextFor(result) {
         if (!result || !result.boxScore) return '';
@@ -9664,8 +9680,10 @@
         var lines = [];
         lines.push('TrustMyRecord MLB Simulator');
         if (result.postseason && result.postseason.label) lines.push(result.postseason.label);
-        lines.push('Projected score: ' + scoreText(result, one, ', '));
-        lines.push('Predicted winner: ' + winnerText(result, one));
+        var game = playedGame(result);
+        if (game) lines.push('Simulated game: ' + scoreText(result, game, ', '));
+        lines.push(averageLabel(result) + ': ' + scoreText(result, one, ', '));
+        lines.push('Model favorite: ' + winnerText(result, one));
         lines.push('Model spread: ' + one.spread + ', projected total: ' + one.total);
         if (result.awayPitcher && result.homePitcher) lines.push('Starters: ' + result.awayPitcher.name + ' vs ' + result.homePitcher.name);
         var url = shareLinkFor(result);
@@ -9907,8 +9925,8 @@
         var one = result ? onePrediction(result) : null;
         var usedSources = result && result.dataSourcesUsed && result.dataSourcesUsed.length ? result.dataSourcesUsed.join(', ') : 'Internal baseline team ratings';
         var rows = result ? [
-            ['Predicted winner', winnerText(result, one)],
-            ['Projected score', scoreText(result, one, ', ')],
+            ['Model favorite', winnerText(result, one)],
+            [averageLabel(result), scoreText(result, one, ', ')],
             ['Projected total', one.total],
             ['Starting pitchers', result.away.name + ': ' + (result.awayPitcher ? result.awayPitcher.name : 'Roster temporarily unavailable') + ' / ' + result.home.name + ': ' + (result.homePitcher ? result.homePitcher.name : 'Roster temporarily unavailable')],
             ['Run environment', result.runEnvironment],
@@ -9960,7 +9978,7 @@
         var fallbackOnly = !result || !result.dataSourcesUsed || !result.dataSourcesUsed.length;
         var notes = result ? [
             result.dataSourcesUsed.indexOf('Sportsbook odds') !== -1 ? 'Simulation-based estimate with a verified market snapshot included as context; this is not a betting edge.' : 'Simulation-based estimate, not sportsbook odds or provider projection.',
-            'Predicted winner: ' + winnerText(result, one) + '.',
+            'Model favorite: ' + winnerText(result, one) + '.',
             'Starting Pitchers: ' + result.away.name + ': ' + (result.awayPitcher ? result.awayPitcher.name : 'Roster temporarily unavailable') + '; ' + result.home.name + ': ' + (result.homePitcher ? result.homePitcher.name : 'Roster temporarily unavailable') + '.',
             'Projected score: ' + scoreText(result, one, ', ') + '. Model spread: ' + one.spread + '. Projected total: ' + one.total + '.',
             'Simulation mode used: ' + result.simulationMode + '.',
@@ -10029,7 +10047,7 @@
         return out;
     }
     function projectedBox(result, one) {
-        var played = playedBox(result, one);
+        var played = playedBox(result);
         if (played) return played;
         var box = {};
         function put(rows, key, values) { rows.forEach(function (r, i) { r[key] = values[i]; }); }
@@ -10103,12 +10121,13 @@
                 return boxRow('<span class="bx-pname">' + escapeHtml(row.name) + '</span>', row, BOX_PIT_HEAD);
             }).join('') + boxRow('Team', avg.staff, BOX_PIT_HEAD, 'totals-row')) + '</section>';
     }
-    // MLB_ESPN_BOX_20261209: the lines of the one simulated game that ended on the projected final,
-    // read off its own box score. null when the shown game is not that game (older saved runs).
-    function playedBox(result, one) {
+    // MLB_ESPN_BOX_20261209: the lines of the one simulated game,
+    // read off its own box score. null when the result carries no finished game.
+    function playedBox(result) {
         var bs = result && result.boxScore;
-        if (!bs || !bs.players || !bs.eventLog || bs.totalInnings !== 9 || !bs.away || !bs.home) return null;
-        if (bs.away.runs !== Number(one.away) || bs.home.runs !== Number(one.home)) return null;
+        if (!bs || !bs.players || !bs.eventLog || !bs.away || !bs.home || (bs.gameStatus || 'final') !== 'final') return null;
+        // A result saved with an older box that is not the shown game keeps its averages.
+        if (!playedGame(result)) return null;
         function tot(rows, k) { return rows.reduce(function (t, r) { return t + (Number(r[k]) || 0); }, 0); }
         var box = {};
         ['away', 'home'].forEach(function (side) {
@@ -10118,9 +10137,9 @@
             var team = { ab: tot(men, 'ab'), r: line.runs, h: line.hits, rbi: tot(men, 'rbi'), hr: tot(men, 'hr'), bb: tot(men, 'bb'), so: tot(men, 'so'), e: line.errors };
             var staff = {};
             ['outs', 'h', 'r', 'er', 'bb', 'so', 'hr', 'pitches', 'strikes', 'bf'].forEach(function (k) { staff[k] = tot(arms, k); });
-            box[side] = { batters: men, team: team, pitchers: arms, staff: staff, innings: (line.innings || []).slice(0, 9), played: true };
+            box[side] = { batters: men, team: team, pitchers: arms, staff: staff, innings: (line.innings || []).slice(0, bs.totalInnings), played: true };
         });
-        if (bs.homeSkippedFinal && box.home.innings.length === 8) box.home.innings.push('X');
+        if (bs.homeSkippedFinal && box.home.innings.length === bs.totalInnings - 1) box.home.innings.push('X');
         return box;
     }
     function plainPlayerName(n) { return String(n || '').replace(/\s*\([^)]*\)\s*$/, ''); }
@@ -10337,12 +10356,12 @@
             return '<tr><th scope="row"><span class="bx-tn">' + escapeHtml(X[side].name) + '</span><span class="bx-ta">' + escapeHtml(X[side].abbreviation || X[side].abbr || X[side].name) + '</span></th><td>' + one.win[side] + '%</td><td>' + fairMoneyline(one.win[side]) + '</td>' +
                 '<td>' + Number(result[side + 'Runs']).toFixed(1) + '</td><td>' + f('h') + '</td><td>' + f('hr') + '</td><td>' + f('bb') + '</td><td>' + f('so') + '</td></tr>';
         }
-        return '<section class="bx-model"><div class="bx-nh">Model projection (simulated)</div>' +
+        return '<section class="bx-model"><div class="bx-nh">' + escapeHtml(averageLabel(result)) + '</div>' +
             '<div class="bx-model-kpis"><div><span>Model spread</span><b>' + escapeHtml(one.spread) + '</b></div><div><span>Projected total</span><b>' + escapeHtml(String(one.total)) + '</b></div></div>' +
             '<div class="player-table-wrap"><table class="player-box-table bx-model-table"><thead><tr><th>Team</th><th title="Win probability">Win</th><th title="Fair moneyline from the win probability">ML</th>' +
             '<th title="Average runs">R</th><th title="Average hits">H</th><th title="Average home runs">HR</th><th title="Average walks">BB</th><th title="Average strikeouts">K</th></tr></thead>' +
             '<tbody>' + teamRow('away') + teamRow('home') + '</tbody></table></div>' +
-            '<div class="bx-model-src">Simulated: the box score above and these averages. Historical: season AVG, OBP, SLG and ERA in the tables.</div></section>';
+            '<div class="bx-model-src">These are averages. The box score above is one simulated game. Historical: season AVG, OBP, SLG and ERA in the tables.</div></section>';
     }
     // MLB_PROPS_20261226: player chances counted from the simulated games. Saved results
     // from before this table have no counts and show nothing here.
@@ -10377,9 +10396,9 @@
             '<div class="bx-model-src">Each percent is how often it happened across all the simulated games for this matchup. 6+ strikeouts is the same as over 5.5. No sportsbook numbers are used.</div></section>';
     }
     function renderPlayedBox(result, one, lines) {
-        var notes = playedNotes(result, lines), dec = playedDecisions(result.boxScore);
-        return '<div class="bx-lede">Projected player lines from TrustMyRecord: one simulated game, played pitch by pitch, that ended on the projected final. Not official MLB stats.</div>' +
-            espnHitting(result, 'away', lines, one, notes) + espnHitting(result, 'home', lines, one, notes) +
+        var notes = playedNotes(result, lines), dec = playedDecisions(result.boxScore), game = playedGame(result);
+        return '<div class="bx-lede">One simulated game, played pitch by pitch. Every run plays a new one. Not official MLB stats.</div>' +
+            espnHitting(result, 'away', lines, game, notes) + espnHitting(result, 'home', lines, game, notes) +
             espnPitching(result, 'away', lines, dec) + espnPitching(result, 'home', lines, dec) +
             '<section class="bx-gamenotes">' + noteBlock('Pitching', notes.pitching) + '</section>' +
             modelProjectionBlock(result, one) + propChances(result) + reconciliationPanel(result);
@@ -10433,27 +10452,27 @@
             wrap.innerHTML = '';
             return;
         }
-        var one = onePrediction(result), avg = result.averages && projectedBox(result, one);
+        var one = onePrediction(result), avg = result.averages && projectedBox(result, one), game = playedGame(result) || one;
         var errors = avg && avg.away.team.e != null && avg.home.team.e != null;
         function sbRow(side) {
             var team = result[side];
-            return '<tr class="sb-row' + (one.winner === side ? ' sb-winner' : '') + '">' +
+            return '<tr class="sb-row' + (game.winner === side ? ' sb-winner' : '') + '">' +
                 '<th scope="row" class="sb-team">' + logoMarkup(team, 'sb-logo') + '<span class="sb-team-text"><strong>' + escapeHtml(team.abbreviation) + '</strong><span>' + escapeHtml(team.name) + '</span></span></th>' +
-                '<td class="sb-total sb-runs">' + one[side] + '</td>' +
+                '<td class="sb-total sb-runs">' + game[side] + '</td>' +
                 (avg ? '<td class="sb-total">' + boxText(avg[side].team, 'h') + '</td>' : '') +
                 (errors ? '<td class="sb-total">' + boxText(avg[side].team, 'e') + '</td>' : '') + '</tr>';
         }
         wrap.setAttribute('data-state', 'final');
         wrap.innerHTML = '<div class="sb-topline">' +
-            '<span class="sb-final-tag">Projected score</span>' +
-            '<span class="sb-final-score">' + escapeHtml(scoreText(result, one, ', ')) + '</span></div>' +
-            '<div class="sb-scroll"><table class="sb-table sb-projected" aria-label="Projected score">' +
-            '<thead><tr><th class="sb-team-head">Team</th><th class="sb-total sb-runs-head" title="Projected runs">R</th>' +
-            (avg ? '<th class="sb-total" title="Projected hits">H</th>' : '') +
-            (errors ? '<th class="sb-total" title="Projected errors">E</th>' : '') +
+            '<span class="sb-final-tag">' + (game.played ? 'Simulated final' : 'Projected score') + '</span>' +
+            '<span class="sb-final-score">' + escapeHtml(scoreText(result, game, ', ')) + '</span></div>' +
+            '<div class="sb-scroll"><table class="sb-table sb-projected" aria-label="' + (game.played ? 'Simulated final' : 'Projected score') + '">' +
+            '<thead><tr><th class="sb-team-head">Team</th><th class="sb-total sb-runs-head" title="Runs">R</th>' +
+            (avg ? '<th class="sb-total" title="Hits">H</th>' : '') +
+            (errors ? '<th class="sb-total" title="Errors">E</th>' : '') +
             '</tr></thead>' +
             '<tbody>' + sbRow('away') + sbRow('home') + '</tbody></table></div>' +
-            '<dl class="sb-prediction"><div><dt>Predicted winner</dt><dd>' + escapeHtml(winnerText(result, one)) + '</dd></div>' +
+            '<p class="sb-avg-label">' + escapeHtml(averageLabel(result)) + '</p><dl class="sb-prediction"><div><dt>Model favorite</dt><dd>' + escapeHtml(winnerText(result, one)) + '</dd></div>' +
             '<div><dt>Model spread</dt><dd>' + escapeHtml(one.spread) + '</dd></div>' +
             '<div><dt>Projected total</dt><dd>' + one.total + '</dd></div></dl>';
     }
@@ -10477,39 +10496,40 @@
             card.innerHTML = '';
             return;
         }
-        var one = onePrediction(result);
+        var one = onePrediction(result), game = playedGame(result) || one;
         card.setAttribute('data-state', 'final');
         function teamCard(side) {
-            var team = result[side], won = one.winner === side;
+            var team = result[side], won = game.winner === side;
             return '<div class="box-score-team-card ' + side + (won ? ' winner' : '') + '">' +
                 logoMarkup(team, 'scoreboard-logo') +
-                '<div><strong>' + escapeHtml(team.abbreviation) + (won ? ' <span class="bx-win-dot" title="Predicted winner">▸</span>' : '') + '</strong>' +
+                '<div><strong>' + escapeHtml(team.abbreviation) + (won ? ' <span class="bx-win-dot" title="Winner of this game">▸</span>' : '') + '</strong>' +
                 '<span>' + escapeHtml(team.name) + '</span>' +
                 '<small>' + one.win[side] + '% to win</small></div></div>';
         }
         card.innerHTML = '<div class="box-score-matchup-main">' + teamCard('away') +
-            '<div class="box-score-final"><span class="bsf-score"><strong>' + one.away + '</strong><em>-</em><strong>' + one.home + '</strong></span><span class="bsf-final">· PROJECTED</span></div>' +
+            '<div class="box-score-final"><span class="bsf-score"><strong>' + game.away + '</strong><em>-</em><strong>' + game.home + '</strong></span><span class="bsf-final">· ' + (game.played ? 'SIMULATED' : 'PROJECTED') + '</span></div>' +
             teamCard('home') + '</div>' +
             starterDuelHtml(result) +
-            '<p class="box-score-honesty">Projected score, not official MLB stats.</p>';
+            '<p class="box-score-honesty">' + (game.played ? 'One simulated game' : 'Projected score') + ', not official MLB stats.</p>';
     }
     function boxScoreText(result) {
         if (!result || !result.boxScore) return '';
-        var one = onePrediction(result), avg = result.averages && projectedBox(result, one);
+        var one = onePrediction(result), avg = result.averages && projectedBox(result, one), game = playedGame(result);
         var lines = [];
-        lines.push('TrustMyRecord MLB Simulator Projected Box Score');
+        lines.push('TrustMyRecord MLB Simulator Box Score');
         lines.push('Generated: ' + new Date().toISOString());
         lines.push(result.away.name + ' at ' + result.home.name);
         lines.push('Mode: ' + result.simulationMode + ' / Data: ' + result.dataMode);
-        lines.push('Projected score: ' + result.away.name + ' ' + one.away + ', ' + result.home.name + ' ' + one.home);
-        lines.push('Predicted winner: ' + (one.winner ? result[one.winner].name : 'Even'));
+        if (game) lines.push('Simulated final: ' + result.away.name + ' ' + game.away + ', ' + result.home.name + ' ' + game.home + (game.innings > 9 ? ' (' + game.innings + ' innings)' : ''));
+        lines.push(averageLabel(result) + ': ' + result.away.name + ' ' + one.away + ', ' + result.home.name + ' ' + one.home);
+        lines.push('Model favorite: ' + (one.winner ? result[one.winner].name : 'Even'));
         lines.push('Win probability: ' + result.away.name + ' ' + one.win.away + '% / ' + result.home.name + ' ' + one.win.home + '%');
         lines.push('Model spread: ' + one.spread);
         lines.push('Projected total: ' + one.total);
         if (result.awayPitcher && result.homePitcher) lines.push('Starting Pitchers: ' + result.away.name + ': ' + result.awayPitcher.name + ' | ' + result.home.name + ': ' + result.homePitcher.name);
         if (avg && avg.away.played) {
             lines.push('');
-            lines.push('Line score: 1 2 3 4 5 6 7 8 9, R H E');
+            lines.push('Line score: ' + avg.away.innings.map(function (v, i) { return i + 1; }).join(' ') + ', R H E');
             ['away', 'home'].forEach(function (side) {
                 lines.push(result[side].abbreviation + ': ' + avg[side].innings.join(' ') + ', ' + avg[side].team.r + ' ' + avg[side].team.h + ' ' + avg[side].team.e);
             });
@@ -10520,7 +10540,7 @@
             }
             function heads(first, head) { lines.push([first].concat(head.map(function (c) { return c[1]; })).join(', ')); }
             lines.push('');
-            lines.push(result[side].name + ' projected lines');
+            lines.push(result[side].name + (avg[side].played ? ' box score' : ' projected lines'));
             heads('Batter', BOX_BAT_HEAD);
             avg[side].batters.forEach(function (r) { row(r.name, r, BOX_BAT_HEAD); });
             row('Team', avg[side].team, BOX_BAT_HEAD);
@@ -10588,16 +10608,17 @@
             return;
         }
         var one = onePrediction(result);
+        var game = playedGame(result) || one;
         if (avg) avg = projectedBox(result, one);
         panel.setAttribute('data-box-score-state', 'projected');
         renderTopScoreboard(result);
         renderBoxScoreMatchupCard(result);
-        title.textContent = result.away.name + ' at ' + result.home.name + ' / Projected score ' + scoreText(result, one, ', ');
+        title.textContent = result.away.name + ' at ' + result.home.name + (game.played ? ' / Simulated final ' : ' / Projected score ') + scoreText(result, game, ', ');
         body.innerHTML = ['away', 'home'].map(function (side) {
-            return '<tr' + (one.winner === side ? ' class="winner-row"' : '') + '><th scope="row"><span class="line-score-team">' + logoMarkup(result[side], 'line-score-logo') + '<span class="ls-abbr">' + escapeHtml(result[side].abbreviation) + '</span></span></th>' +
-                cols.map(function (c) { return c[0] === 'r' ? '<td class="total-runs">' + one[side] + '</td>' : '<td>' + boxText(avg[side].team, c[0]) + '</td>'; }).join('') + '</tr>';
+            return '<tr' + (game.winner === side ? ' class="winner-row"' : '') + '><th scope="row"><span class="line-score-team">' + logoMarkup(result[side], 'line-score-logo') + '<span class="ls-abbr">' + escapeHtml(result[side].abbreviation) + '</span></span></th>' +
+                cols.map(function (c) { return c[0] === 'r' ? '<td class="total-runs">' + game[side] + '</td>' : '<td>' + boxText(avg[side].team, c[0]) + '</td>'; }).join('') + '</tr>';
         }).join('');
-        if (summary) summary.innerHTML = '<strong>Predicted winner: ' + escapeHtml(winnerText(result, one)) + '</strong><span>Model spread: ' + escapeHtml(one.spread) + '</span><span>Projected total: ' + one.total + '</span>';
+        if (summary) summary.innerHTML = '<strong>' + escapeHtml(averageLabel(result)) + ': ' + escapeHtml(winnerText(result, one)) + '</strong><span>Model spread: ' + escapeHtml(one.spread) + '</span><span>Projected total: ' + one.total + '</span>';
         renderPlayerBoxScore(result);
         setExportButtons(true);
     }
@@ -10822,11 +10843,12 @@
         var resultCard = byId('resultCard');
         if (resultCard) resultCard.setAttribute('data-result-state', 'projected');
         var one = onePrediction(result);
-        setText('winnerBadge', winnerText(result, one));
+        setText('winnerBadge', 'Model favorite: ' + winnerText(result, one));
         setText('awayScoreLabel', result.away.name);
         setText('homeScoreLabel', result.home.name);
-        setText('awayScoreBig', one.away);
-        setText('homeScoreBig', one.home);
+        var game = playedGame(result) || one;
+        setText('awayScoreBig', game.away);
+        setText('homeScoreBig', game.home);
         setText('awayExpectedTile', one.win.away + '% win probability');
         setText('homeExpectedTile', one.win.home + '% win probability');
         setText('keyExplanationValue', explanationText(result));
@@ -10862,7 +10884,7 @@
             state.postseasonResult = null;
             renderPostseasonPanel(result, { fresh: true });
             ensureShareActions();
-            if (result.postseason && result.postseason.label) setText('winnerBadge', winnerText(result, one) + ' \u00b7 ' + (result.postseason.shortLabel || result.postseason.label));
+            if (result.postseason && result.postseason.label) setText('winnerBadge', 'Model favorite: ' + winnerText(result, one) + ' \u00b7 ' + (result.postseason.shortLabel || result.postseason.label));
         } catch (e) { }
         /* SHARE_YOUR_TAKE_20260927: static/js/tmr-take.js places its composer after the result card. */
         try {
@@ -10964,7 +10986,7 @@
             // POSTSEASON_MODE_20261001: a live, unfinished postseason series between
             // these two clubs switches the engine into playoff mode for this game.
             var psSeries = postseasonContextFor(away, home);
-            var psOpts = psSeries && !psSeries.isOver ? { postseason: postseasonGameOpts(psSeries), matchOne: true } : { matchOne: true };
+            var psOpts = psSeries && !psSeries.isOver ? { postseason: postseasonGameOpts(psSeries), playOne: true } : { playOne: true };
             // SHARE_RESULT_20261001: a shared link's seed is used once, for the
             // matchup it was shared for.
             var sharedSeed = null;
@@ -10987,7 +11009,7 @@
         }).catch(function (err) {
             if (!err || err.engineMissing !== true) throw err;
             renderResult(null);
-            setText('projectionNotice', 'The game engine did not finish downloading. Check your connection and press Run again.');
+            setText('projectionNotice', 'The game engine did not finish downloading. Check your connection and press Run Simulation.');
             return null;
         });
     }
@@ -11316,6 +11338,9 @@
         if (run) run.addEventListener('click', runSimulation);
         var depthSelect = byId('simDepthSelect');
         if (depthSelect) {
+            // SIM_LIVE_GAME_20261227: the page asks for the depth its menu opens on (10,000 games, like
+            // the other three simulators). A direct call to simulate() keeps its own default.
+            if (!state.wpSamples && Number(depthSelect.value) > 0) state.wpSamples = Number(depthSelect.value);
             depthSelect.value = String(state.wpSamples || 2000);
             depthSelect.addEventListener('change', function () {
                 var v = Number(depthSelect.value);
@@ -11375,7 +11400,7 @@
     window.TMRMlbSimulator = {
         uiBuild: UI_BUILD,
         lab: { info: labInfo, scenario: labScenario },
-        projectedBox: projectedBox, teamColors: teamColors, teamLogoUrl: teamLogoUrl,
+        projectedBox: projectedBox, playedGame: playedGame, gamesRun: gamesRun, teamColors: teamColors, teamLogoUrl: teamLogoUrl,
         playedNotes: playedNotes, playedDecisions: playedDecisions, playedSubNotes: playedSubNotes,
         state: state,
         applyPreset: applyPreset,

@@ -75,6 +75,11 @@
     '.tmr-bet .tb-out{font-size:.84rem;margin-top:8px;line-height:1.5;font-variant-numeric:tabular-nums}' +
     '.tmr-bet .tb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}' +
     '.tmr-bet .tb-props table{min-width:560px}' +
+    '.tmr-bet .tb-gaps{margin:0 0 14px}.tmr-bet .tb-gaps h4{margin:0 0 8px;font-size:1rem}' +
+    '.tmr-bet .tb-gaplist{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}' +
+    '.tmr-bet .tb-gap{display:grid;gap:3px;padding:12px 14px;border:1px solid rgba(127,140,160,.35);border-left:4px solid #d9a520;border-radius:10px;color:inherit;text-decoration:none}' +
+    '.tmr-bet .tb-gap:hover{border-color:#d9a520}.tmr-bet .tb-gap:focus-visible{outline:3px solid #d9a520;outline-offset:2px}' +
+    '.tmr-bet .tb-gapnum{font-size:1.4rem;line-height:1.15}.tmr-bet .tb-gapgame{font-size:.88rem;font-weight:600}.tmr-bet .tb-gapours,.tmr-bet .tb-gaptheirs{font-size:.88rem}' +
     '.tmr-bet .tb-boardtbl{min-width:720px}' +
     '.tmr-bet .tb-captured{font-size:11px;opacity:.72;font-weight:400}' +
     '.tmr-bet .tb-rest>summary{min-height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;border:1px solid var(--line,#24405f);border-radius:12px;margin:4px 0 12px;list-style:none}' +
@@ -497,6 +502,41 @@
     var n = abbrs(g);
     return '?away=' + encodeURIComponent(n.A.toLowerCase()) + '&home=' + encodeURIComponent(n.H.toLowerCase());
   }
+  /* SIM_DISAGREE_20261227: the open games where our own simulated numbers sit furthest from the
+     posted line, in points. Arithmetic on two printed numbers after both exist: nothing here goes
+     back into a simulator, and a gap is a difference of opinion, never called an edge. */
+  function disagreements(data) {
+    var out = [];
+    (data.games || []).forEach(function (g) {
+      var m = g.locked ? null : modelLine(g); if (!m) return;
+      var b = g.betting || {}; var home = b.spread && b.spread.home_line; var tl = b.total && b.total.line;
+      var gaps = [];
+      if (home != null && isFinite(m.margin)) gaps.push({ kind: 'Spread', gap: Math.abs(Number(m.margin) + Number(home)), model: modelSpread(g), market: marketSpread(g, '') });
+      if (tl != null && isFinite(m.total)) gaps.push({ kind: 'Total', gap: Math.abs(Number(m.total) - Number(tl)), model: modelTotal(g), market: String(tl) });
+      gaps.sort(function (x, y) { return y.gap - x.gap; });
+      if (gaps[0] && gaps[0].gap >= 0.5) { gaps[0].g = g; out.push(gaps[0]); }
+    });
+    return out.sort(function (x, y) { return y.gap - x.gap; }).slice(0, 3);
+  }
+  function disagreeStrip(sport, data) {
+    var top = disagreements(data); if (!top.length) return null;
+    var unit = sport === 'nhl' ? 'goal' : 'point';
+    var box = el('div', 'tb-gaps');
+    box.appendChild(el('h4', '', 'Biggest Disagreements'));
+    var list = el('div', 'tb-gaplist');
+    top.forEach(function (x) {
+      var n = abbrs(x.g); var a = el('a', 'tb-gap');
+      a.href = gameHref(sport, x.g);
+      var v = x.gap.toFixed(1);
+      a.appendChild(el('span', 'tb-gapgame', n.A + ' @ ' + n.H + ' · ' + x.kind));
+      a.appendChild(el('b', 'tb-gapnum', v + ' ' + unit + (v === '1.0' ? '' : 's') + ' apart'));
+      a.appendChild(el('span', 'tb-gapours', 'Our model: ' + x.model));
+      a.appendChild(el('span', 'tb-gaptheirs', 'Market: ' + x.market));
+      list.appendChild(a);
+    });
+    box.appendChild(list);
+    return box;
+  }
   function boardTable(sport, data) {
     var box = el('section', 'tmr-bet tb-board');
     box.setAttribute('aria-label', 'Upcoming games: model projection beside the market');
@@ -506,6 +546,8 @@
     left.appendChild(el('div', 'tb-src', 'Upcoming games · Updated ' + startText(data.generated_at)));
     top.appendChild(left);
     box.appendChild(top);
+    var gaps = disagreeStrip(sport, data);
+    if (gaps) box.appendChild(gaps);
     var rows = (data.games || []).map(function (g) {
       var b = g.betting || {}; var ml = b.moneyline || {}; var sp = b.spread || {}; var t = b.total || {};
       var H = (g.home && (g.home.abbr || g.home.key)) || ''; var A = (g.away && (g.away.abbr || g.away.key)) || '';

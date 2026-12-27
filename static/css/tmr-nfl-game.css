@@ -12,7 +12,7 @@ html.simbc #simConvertPanel .cv-row + .cv-row{margin-left:auto !important}
 html.simbc #simConvertPanel .cv-sign{margin:0;flex:1 1 100%}
 
 /* Box score */
-.bxscore,.bxteam{margin-top:20px}
+.bxsum,.bxteam{margin-top:20px}
 #simTabPanel .board-mid{font-size:11px}
 #simTabPanel .board-mid *{font-size:max(11px,1em)}
 .grp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}

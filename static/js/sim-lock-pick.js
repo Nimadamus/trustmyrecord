@@ -1,5 +1,6 @@
-/* SIM_LOCK_PICK_20261226: "Lock This Sim Pick on My Verified Record (1 Click)", right under a
- * finished simulation on the four game simulators.
+/* SIM_LOCK_PICK_20261226: "Lock This Sim Pick on My Verified Record (1 Click)", under a
+ * finished simulation on the four game simulators: below the score, its actions and the model
+ * averages, so the sportsbook price it prints never sits beside a simulated number.
  *
  * It listens for the event every simulator already sends WITH its finished result, so nothing here
  * can reach, start, change or meter a simulation. The board is read only after the result exists,
@@ -78,14 +79,13 @@
   }
   function link(text, href) { var a = document.createElement('a'); a.href = href; a.textContent = text; return a; }
 
-  /* Right under the score: inside the result card, between the win probability and the smaller
-     numbers. Some simulators send their event before the card is drawn or redraw it, so for the
+  /* The last row of the result card, under everything the model says. Some simulators send their event before the card is drawn or redraw it, so for the
      first few seconds the button is put back whenever it is not on screen. */
   function place(box, anchor, mine, tries) {
     if (mine !== turn) return;
     if (!box.isConnected || box.offsetParent === null) {
-      var cards = Array.prototype.filter.call(document.querySelectorAll('.bcr-cards'), function (c) { return c.offsetParent !== null; }).pop();
-      if (cards) cards.parentNode.insertBefore(box, cards);
+      var row = Array.prototype.filter.call(document.querySelectorAll('.bcr-lockrow'), function (c) { return c.parentNode.offsetParent !== null; }).pop();
+      if (row) row.insertBefore(box, row.firstChild);
       else if (tries > 20 && anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
     }
     if (tries < 60) setTimeout(function () { place(box, anchor, mine, tries + 1); }, 150);

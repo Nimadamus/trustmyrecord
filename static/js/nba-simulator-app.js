@@ -716,10 +716,50 @@
     return wrap;
   }
 
+  /** The box score of the game this run played: every player, and who sat out. */
+  function playedBoxPanel(d, game, app) {
+    var b = d.result.box_score;
+    if (!game || !b || !b.away || !b.home || !Array.isArray(b.away.players) || !Array.isArray(b.home.players)) return null;
+    var FULL = [['MIN', 'min', 'Minutes'], ['PTS', 'pts', 'Points'], ['FG', 'fgm|fga', 'Field goals made and attempted'],
+      ['3PT', 'tpm|tpa', 'Three pointers made and attempted'], ['FT', 'ftm|fta', 'Free throws made and attempted'],
+      ['OREB', 'oreb', 'Offensive rebounds'], ['DREB', 'dreb', 'Defensive rebounds'], ['REB', 'reb', 'Rebounds'], ['AST', 'ast', 'Assists'],
+      ['STL', 'stl', 'Steals'], ['BLK', 'blk', 'Blocks'], ['TO', 'tov', 'Turnovers'], ['PF', 'pf', 'Personal fouls'], ['+/-', 'pm', 'Plus minus']];
+    var KEY = [['MIN', 'min', 'Minutes'], ['PTS', 'pts', 'Points'], ['REB', 'reb', 'Rebounds'], ['AST', 'ast', 'Assists'], ['3PM', 'tpm', 'Three pointers made']];
+    var SUM = ['pts', 'fgm', 'fga', 'tpm', 'tpa', 'ftm', 'fta', 'oreb', 'dreb', 'reb', 'ast', 'stl', 'blk', 'tov', 'pf'];
+    function lines(side) {
+      return b[side].players.filter(function (p) { return p && p.min > 0; }).map(function (p) {
+        var line = { min: Math.round(p.min), pm: p.plusMinus == null ? null : (p.plusMinus > 0 ? '+' : '') + p.plusMinus };
+        SUM.forEach(function (k) { line[k] = p[k]; });
+        return { name: p.name, line: line, starter: p.starter };
+      }).sort(function (x, y) { return (y.starter ? 1 : 0) - (x.starter ? 1 : 0) || y.line.min - x.line.min; });
+    }
+    var wrap = el('div'), host = el('div'), compact = window.matchMedia('(max-width: 640px)').matches;
+    var toggle = el('button', 'btn');
+    toggle.type = 'button';
+    toggle.id = 'nbaPlayedMode';
+    toggle.style.cssText = 'min-height:44px;margin:0 0 12px;cursor:pointer';
+    function paint() {
+      var t = S.projectedBox(d, game, function (side) {
+        return [{ rows: lines(side), cols: compact ? KEY : FULL, total: compact ? ['pts', 'reb', 'ast', 'tpm'] : SUM }];
+      }, rosters(app));
+      if (t) host.replaceChildren(t);
+      toggle.textContent = compact ? 'Show full box score' : 'Show key stats';
+    }
+    toggle.addEventListener('click', function () { compact = !compact; paint(); });
+    wrap.appendChild(toggle);
+    wrap.appendChild(host);
+    paint();
+    ['away', 'home'].forEach(function (side) {
+      var out = (b[side].did_not_play || []).filter(function (p) { return p && p.name; });
+      if (out.length) wrap.appendChild(el('p', 'sub', d.matchup[side].abbr + ' did not play: ' + out.map(function (p) { return p.name; }).join(', ')));
+    });
+    return host.firstChild ? wrap : null;
+  }
+
   /*
-   * SIM_ONE_PREDICTION_20261207: the result is ONE prediction, the model's average.
-   * The single game the API also returns is never shown: its score and box score
-   * could point the other way from the projection.
+   * SIM_EVERY_RUN_NEW_GAME_20261227: two layers. The headline is the one game this run
+   * played, with its own box score. The chance, average score, spread and total come from
+   * every simulated game and are labelled that way.
    */
   function render(app, d, box) {
     var one = S.onePrediction('nba', d);
@@ -811,8 +851,12 @@
 
     var tabsBox = el('div', 'panel');
     var averages = projectedBoxPanel(d, one, app);
+    var playedBox = playedBoxPanel(d, S.playedGame('nba', d), app);
     var panes = [
-      { id: 'proj', label: 'Projected Box Score', when: !!averages, build: function (node) {
+      { id: 'box', label: 'Box Score', when: !!playedBox, build: function (node) {
+        node.appendChild(playedBox);
+      } },
+      { id: 'proj', label: 'Average Player Lines', when: !!averages, build: function (node) {
         node.appendChild(averages);
       } },
       { id: 'props', label: 'Player ranges', when: !!averages, build: function (node) {

@@ -189,14 +189,14 @@
   }
 
   /**
-   * SIM_ONE_RESULT_20261208: the saved run is the projected final and the projected
-   * box score the visitor was shown, so every page that reads it prints that same
-   * score. Null when the result carries no averages; the run is then saved as played.
+   * SIM_LIVE_GAME_20261227: the saved run is the simulated game and box score the visitor
+   * was shown, so every page that reads it prints that same final. Null when the result
+   * carries no averages; the run is then saved as played.
    */
   function shownGame(result) {
     var s = sim();
     if (!s || !s.onePrediction || !s.projectedBox || !result.averages) return null;
-    var one = s.onePrediction(result);
+    var one = (s.playedGame && s.playedGame(result)) || s.onePrediction(result);
     var away = num(one.away), home = num(one.home);
     if (away === null || home === null || away === home) return null;
     var lines = s.projectedBox(result, one);
@@ -257,6 +257,8 @@
     if (!box.away || !box.home) return null;
 
     var shown = shownGame(result);
+    // SIM_LIVE_GAME_20261227: what is saved is the game that was played, not the average.
+    var playedNow = !!(shown && sim().playedGame && sim().playedGame(result));
     var awayScore = shown ? shown.away : num(box.away.runs);
     var homeScore = shown ? shown.home : num(box.home.runs);
     if (awayScore === null || homeScore === null) return null;
@@ -295,8 +297,8 @@
       away_score: awayScore,
       home_score: homeScore,
       sim_status: status,
-      total_innings: shown ? 9 : num(box.totalInnings),
-      extra_innings: !shown && !!box.extraInnings,
+      total_innings: shown && !playedNow ? 9 : num(box.totalInnings),
+      extra_innings: (!shown || playedNow) && !!box.extraInnings,
       sim_run_count: num(st.simulationCount) || 1,
       away_pitcher: (result.awayPitcher && result.awayPitcher.name) || null,
       home_pitcher: (result.homePitcher && result.homePitcher.name) || null,
@@ -305,7 +307,7 @@
       config_flags: configFlags(result),
       session_id: sessionId(),
       team_stats: {
-        record: shown ? 'projected' : undefined,   // undefined is left out of the request
+        record: shown && !playedNow ? 'projected' : undefined,   // undefined is left out of the request
         away: shown ? shown.team.away : teamLine(box.away),
         home: shown ? shown.team.home : teamLine(box.home),
         win_probability: { away: num(result.awayWin), home: num(result.homeWin) },
