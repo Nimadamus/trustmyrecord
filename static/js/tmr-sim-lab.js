@@ -443,6 +443,12 @@
    * levers: { sides: { away, home: { sit: [{id,name,meta}], back: [], minutes: [], starters: [], starter, label } },
    *           weather: [{ key, label, options }] | null, notes: [text], neutral, start: state }
    */
+  /** Straight after the box score of the game above it; at the end of the result when there is none. */
+  function place(result, node) {
+    var spot = result.querySelector('[data-lab-after]');
+    if (spot) spot.parentNode.insertBefore(node, spot.nextSibling); else result.appendChild(node);
+  }
+
   function mount(host, adapter) {
     var sport = adapter.sport, teams = adapter.teams, id = 'tsl' + (++uid);
     var root = el('section', 'tsl');
@@ -454,7 +460,7 @@
     add(root, add(el('div', 'tsl-top'), h, layer, tag),
       el('p', 'tsl-p', 'Change who plays or where, then see how the average of the simulated games moves.'),
       levers, status, result, more);
-    host.appendChild(root);
+    if (host.classList.contains('tsl-host')) host.appendChild(root); else place(host, root);
 
     var state = null, start = '', info = null, pro = false, base = null, scen = null, busy = false, gone = 'tmr_lab_preview_' + sport;
     var spent = function () { return Date.now() - Number(store(gone) || 0) < 864e5; };
@@ -844,7 +850,7 @@
     var start = blank(), names = null;
     // Holds the place now, so a slow player list can never land under a later result.
     var host = el('div', 'tsl-host');
-    out.appendChild(host);
+    place(out, host);
     start.neutral = last.venue === 'neutral';
     var wx = last.wx || {};
     ['temp', 'wind', 'rain', 'roof'].forEach(function (k) { if (wx['wx_' + k] != null) start.wx[k] = String(wx['wx_' + k]); });

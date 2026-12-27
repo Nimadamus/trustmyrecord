@@ -573,6 +573,9 @@
 
   /** The What-If Lab (same 10,000 games as the average) follows the game just played, on every sport. */
   function labAfter(root, anchor) {
+    // The lab may arrive before or after this: mark the spot, and move it if it is already here.
+    $$('[data-lab-after]', root).forEach(function (n) { n.removeAttribute('data-lab-after'); });
+    anchor.setAttribute('data-lab-after', '');
     var host = $('.tsl-host', root) || $('.tsl', root);
     if (!host) return;
     anchor.parentNode.insertBefore(host, anchor.nextSibling);
