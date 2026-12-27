@@ -231905,6 +231905,11 @@
  "2026020605": {
   "away": "CBJ",
   "date": "2026-12-26",
+  "final": {
+   "away": 4,
+   "ended": "REG",
+   "home": 6
+  },
   "first": {
    "at": "2026-12-23T18:20:05Z",
    "book": "Draft Kings",
@@ -236249,11 +236254,11 @@
   },
   "home": "CBJ",
   "last": {
-   "at": "2026-12-27T01:50:12Z",
+   "at": "2026-12-27T03:50:03Z",
    "book": "DraftKings",
    "ml": {
-    "away": -162,
-    "home": 137
+    "away": -166,
+    "home": 140
    },
    "pl": {
     "away": {
@@ -236416,6 +236421,29 @@
     "ml": {
      "away": -162,
      "home": 137
+    },
+    "pl": {
+     "away": {
+      "point": -1.5,
+      "price": 152
+     },
+     "home": {
+      "point": 1.5,
+      "price": -188
+     }
+    },
+    "total": {
+     "over": -110,
+     "point": 6,
+     "under": -110
+    }
+   },
+   {
+    "at": "2026-12-27T03:50:03Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": -166,
+     "home": 140
     },
     "pl": {
      "away": {
@@ -236727,7 +236755,7 @@
   },
   "home": "MTL",
   "last": {
-   "at": "2026-12-27T03:20:00Z",
+   "at": "2026-12-27T03:50:03Z",
    "book": "DraftKings",
    "ml": {
     "away": -115,
@@ -236735,18 +236763,18 @@
    },
    "pl": {
     "away": {
-     "point": -1.5,
-     "price": 240
+     "point": 1.5,
+     "price": -285
     },
     "home": {
-     "point": 1.5,
-     "price": -265
+     "point": -1.5,
+     "price": 240
     }
    },
    "total": {
     "over": 105,
     "point": 5.5,
-    "under": -122
+    "under": -124
    }
   },
   "moves": [
@@ -237048,6 +237076,29 @@
      "point": 5.5,
      "under": -122
     }
+   },
+   {
+    "at": "2026-12-27T03:50:03Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": -115,
+     "home": -105
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -285
+     },
+     "home": {
+      "point": -1.5,
+      "price": 240
+     }
+    },
+    "total": {
+     "over": 105,
+     "point": 5.5,
+     "under": -124
+    }
    }
   ],
   "season": 20262027,
@@ -237081,26 +237132,26 @@
   },
   "home": "NJD",
   "last": {
-   "at": "2026-12-27T01:50:12Z",
+   "at": "2026-12-27T03:50:03Z",
    "book": "DraftKings",
    "ml": {
-    "away": 165,
-    "home": -200
+    "away": 170,
+    "home": -210
    },
    "pl": {
     "away": {
      "point": 1.5,
-     "price": -150
+     "price": -145
     },
     "home": {
      "point": -1.5,
-     "price": 124
+     "price": 118
     }
    },
    "total": {
-    "over": -122,
+    "over": -127,
     "point": 6.5,
-    "under": 102
+    "under": 105
    }
   },
   "moves": [
@@ -237240,6 +237291,29 @@
      "over": -122,
      "point": 6.5,
      "under": 102
+    }
+   },
+   {
+    "at": "2026-12-27T03:50:03Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": 170,
+     "home": -210
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -145
+     },
+     "home": {
+      "point": -1.5,
+      "price": 118
+     }
+    },
+    "total": {
+     "over": -127,
+     "point": 6.5,
+     "under": 105
     }
    }
   ],
