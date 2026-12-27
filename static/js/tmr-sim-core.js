@@ -1099,6 +1099,10 @@
     }
 
     this.cfg.render(this, d, box);
+    // SIM_LAB_20261226: What-If Lab. A saved result from a short link is a picture of a past run, so it gets none.
+    if (global.TMRSimLab && !(this.opened && this.opened.d === d)) {
+      try { global.TMRSimLab.mountCore(this, d, box); } catch (e) { /* the result stands on its own */ }
+    }
 
     // THE SAME TWO ACTIONS, ONCE.
     //
