@@ -113,7 +113,9 @@
       if (more && n.matches(o.more)) more.body.appendChild(n);
       else about.body.appendChild(n);
     });
-    var at = main.nextSibling;
+    /* the recent simulations feed can sit beside main: the folds go under it */
+    var feed = list.filter(function (n) { return n.parentNode === main.parentNode && n.matches('.sa-root'); }).pop();
+    var at = (feed || main).nextSibling;
     if (more && more.body.children.length) main.parentNode.insertBefore(more.d, at);
     if (about.body.children.length) main.parentNode.insertBefore(about.d, at);
     openForHash();
@@ -144,37 +146,6 @@
     }
     styleInline();
     new global.MutationObserver(styleInline).observe(main, { childList: true, subtree: true });
-  }
-
-  /* PHASE3_20261215: detect market-anchored runs across NBA, NHL, NFL, and MLB so
-     the broadcast scoreboard always discloses no-vig market anchoring transparently. */
-  function basisInfo(d) {
-    var b = (d && (d.betting || (d.projection && d.projection.betting))) || null;
-    var kind = b && b.basis && b.basis.kind;
-    var isMarket = !!(
-      kind === 'market' ||
-      (b && b.moneyline && b.moneyline.basis === 'market') ||
-      (d && d.meta && (d.meta.market_anchor || d.meta.anchor_basis === 'market'))
-    );
-    if (!isMarket) return null;
-    var rawTs = (b && b.market && b.market.captured_at) ||
-      (d && d.meta && (d.meta.odds_updated_at || d.meta.market_as_of || d.meta.generated_at)) || '';
-    var tsNote = '';
-    if (rawTs) {
-      try {
-        var parsed = new Date(rawTs);
-        if (!isNaN(parsed.getTime())) {
-          tsNote = ' (odds as of ' + parsed.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) + ')';
-        }
-      } catch (e) {}
-    }
-    var book = (b && b.market && b.market.book) ? ' · ' + b.market.book : '';
-    return {
-      marketAnchored: true,
-      label: (b && b.basis && b.basis.label) || 'Market-based simulation',
-      note: (b && b.basis && b.basis.note) ||
-        ('Starting win probability matches the sportsbook\u2019s no-vig line' + book + tsNote + '. Explore score ranges, alternate lines, and lineup what-ifs below.')
-    };
   }
 
   /* Season and playoff pages: a table needs its heading, not its essay. Any long
@@ -210,7 +181,7 @@
         return $$('.sa-panel', host).filter(function (s) { return re.test(($('h2', s) || {}).textContent || ''); });
       };
       var detail = fold('bc-rundetail', 'Box score and scoring');
-      named(/^(Box score|Starting lineups|Scoring summary)$/).forEach(function (s) { detail.body.appendChild(s); });
+      named(/^(Starting lineups|Scoring summary)$/).forEach(function (s) { detail.body.appendChild(s); });
       var about = fold('bc-about bc-runabout', 'About this simulation');
       $$('.sa-sub', head).forEach(function (n) { about.body.appendChild(n); });
       named(/^How this simulation was produced$/).forEach(function (s) { about.body.appendChild(s); });
@@ -287,6 +258,24 @@
       /* While the next game is still loading the two slots are quiet placeholders,
          not two prompts that are answered a moment later. */
       wait: function (on) { stage.classList.toggle('bc-wait', !!on); },
+      /* SIM_FAIL_AT_BUTTON_20261226: a run that fails says so under the button that
+         was pressed. The result box sits screens below, so it looked like nothing
+         had happened. */
+      fail: function (message, retry) {
+        var old = $('.bc-fail', stage);
+        if (old) old.remove();
+        if (!message) return;
+        var f = el('div', 'bc-fail');
+        f.setAttribute('role', 'alert');
+        f.appendChild(el('span', '', message));
+        if (typeof retry === 'function') {
+          var b = el('button', '', 'Try again');
+          b.type = 'button';
+          b.addEventListener('click', retry);
+          f.appendChild(b);
+        }
+        runRow.parentNode.insertBefore(f, runRow.nextSibling);
+      },
     };
   }
 
@@ -318,6 +307,13 @@
         b.type = 'button';
         var c = el('span', 'bc-pick-crest');
         c.appendChild(t.crest(56));
+        /* The grid is open and on screen: load every mark now, and show the letters if one fails. */
+        $$('img', c).forEach(function (i) {
+          i.loading = 'eager';
+          i.addEventListener('error', function () {
+            if (i.isConnected && !i.naturalWidth) { i.remove(); if (!c.textContent.trim()) c.textContent = t.abbr0 || (t.short || nick(t.name)).slice(0, 3).toUpperCase(); }
+          });
+        });
         b.appendChild(c);
         b.appendChild(el('span', 'bc-pick-name', t.short || nick(t.name)));
         b.setAttribute('aria-label', t.name);
@@ -431,6 +427,7 @@
     next: '<path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
     again: '<path d="M20 11a8 8 0 0 0-14.6-3.5M4 13a8 8 0 0 0 14.6 3.5M5 3v5h5m9 13v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
     share: '<path d="m8.5 10.7 7-4m-7 6.6 7 4" stroke="currentColor" stroke-width="2"/><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="5.5" r="2.8"/><circle cx="18" cy="18.5" r="2.8"/></g>',
+    lock: '<path d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10H7Zm2.4 0h5.2V7a2.6 2.6 0 0 0-5.2 0v3Z" fill="currentColor"/>',
     plus: '<path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
   };
   function icon(name) {
@@ -539,6 +536,21 @@
     add();
   }
 
+  /* SIM_S1_LINE_20261226: the projected final by quarter or period, then the totals. */
+  function periodCols(p, one, rest) {
+    var l = p && p.period_line;
+    if (!l || !l.away || !l.home || l.away.length !== l.home.length || !l.away.length) return null;
+    var word = SPORT === 'nhl' ? 'Period ' : 'Quarter ';
+    var sum = function (a) { return a.reduce(function (t, v) { return t + v; }, 0); };
+    var cols = l.away.map(function (v, i) { return { h: String(i + 1), title: word + (i + 1), away: v, home: l.home[i] }; });
+    /* a hockey game level after three periods is settled past them */
+    if (sum(l.away) !== Number(one.away) || sum(l.home) !== Number(one.home)) {
+      cols.push({ h: 'OT', title: 'Overtime or shootout', away: Number(one.away) - sum(l.away), home: Number(one.home) - sum(l.home) });
+    }
+    cols.push({ h: 'T', title: 'Projected final', away: one.away, home: one.home });
+    return cols.concat((rest || []).filter(function (x) { return !/^(PTS|G|GOALS?|T)$/i.test(x.h); }));
+  }
+
   function board(o) {
     var one = o.one, won = one.winner, win = one.win;
     var scored = one.away != null && one.away !== '' && one.home != null && one.home !== '';
@@ -566,13 +578,7 @@
     title.appendChild(el('span', '', LEAGUE[SPORT] + ' Simulator'));
     head.appendChild(title);
     var sub = el('div', 'bcr-sub');
-    if (o.basis && o.basis.marketAnchored) {
-      var bTag = el('span', 'bcr-basis-tag', o.basis.label || 'Market-based simulation');
-      bTag.setAttribute('title', o.basis.note || '');
-      sub.appendChild(bTag);
-    } else {
-      sub.textContent = 'Game simulation';
-    }
+    sub.textContent = 'Game simulation';
     head.appendChild(sub);
     root2.appendChild(head);
 
@@ -627,13 +633,6 @@
       row.appendChild(bar);
       row.appendChild(el('span', 'bcr-pc bcr-home' + (won === 'home' ? ' bcr-win' : ''), win.home + '%'));
       prob.appendChild(row);
-      if (o.basis && o.basis.marketAnchored) {
-        var bNote = el('div', 'bcr-basis-note');
-        bNote.setAttribute('data-sim-basis', 'market');
-        bNote.appendChild(el('strong', '', 'Market-anchored baseline: '));
-        bNote.appendChild(global.document.createTextNode(o.basis.note));
-        prob.appendChild(bNote);
-      }
       body.appendChild(prob);
     }
 
@@ -703,8 +702,18 @@
     if (line.children.length) body.appendChild(line);
 
     var acts = el('div', 'bcr-actions');
+    acts.appendChild(button('tmr-ss-launch tmr-ss-score', 'share', 'Share Result Card', o.share));
+    if (global.TMRZooBridge && global.TMRZooBridge.place) {
+      var zoo = el('div', 'bcr-zoo');
+      global.TMRZooBridge.place(zoo);
+      acts.appendChild(zoo);
+    }
+    if (won && !o.past && global.TMRSimBoard && global.TMRSimBoard.lock) {
+      acts.appendChild(button('bcr-lock', 'lock', 'Lock as Verified Pick', function () {
+        global.TMRSimBoard.lock({ sport: SPORT, pick: o[won].name, away: o.away.name, home: o.home.name });
+      }));
+    }
     acts.appendChild(button('bcr-again', 'again', 'Run Again', o.again));
-    acts.appendChild(button('tmr-ss-launch tmr-ss-score', 'share', 'Share Results', o.share));
     acts.appendChild(button('bcr-next', 'plus', 'New Matchup', o.next));
     body.appendChild(acts);
     /* PHASE4_20261215 + PHASE6: 1-click cross-tool research links directly from every simulation result */
@@ -791,6 +800,7 @@
       },
     });
     setup.insertBefore(stage.node, setup.firstChild);
+    var lineups = null;
 
     var set = fold('bc-set', 'Game settings');
     ['#modebar', '.slatebar', '#customPane', '#extraControls', '.setgrid'].forEach(function (s) {
@@ -800,8 +810,13 @@
     var pre = $('.prerun', setup);
     if (pre) set.body.appendChild(pre);
     setup.appendChild(set.d);
+    if (global.TMRLineups) {
+      lineups = global.TMRLineups.league(app, app === global.TMRNhlSim ? 'nhl' : 'nba');
+      setup.insertBefore(lineups.node, stage.node.nextSibling);
+    }
 
     function paint() {
+      if (lineups) lineups.refresh();
       var t = app.currentTeams();
       runBtn.disabled = !t.away || !t.home || t.away.ref === t.home.ref;
       stage.set('away', view(t.away));
@@ -913,12 +928,14 @@
         return { name: t.name, nick: t.common || t.nickname, abbr: t.abbr, rec: view(t).rec, logo: t.logo, colors: [t.color, t.altColor] };
       };
       var press = function (s) { var b = $('.actionbar ' + s, box); if (b) b.click(); };
+      var shown = S.onePrediction(sport, d);
+      var byPeriod = periodCols(d.projection, shown, sb._cols);
       var info = {
         away: team(a),
         home: team(h),
-        one: S.onePrediction(sport, d),
-        basis: basisInfo(d),
-        cols: sb._cols,
+        one: shown,
+        lineScore: !!byPeriod,
+        cols: byPeriod || sb._cols,
         box: function () {
           var tab = $$('.tabs button', box).filter(function (b) { return /box score/i.test(b.textContent); })[0];
           if (tab) { tab.click(); goTo(tab.closest('.panel') || tab); }
@@ -944,11 +961,23 @@
       goTo(box);
     }
     new global.MutationObserver(dress).observe(box, { childList: true });
+    var setState = app.setState;
+    app.setState = function (kind, message, retry) {
+      if (kind === 'error') {
+        setState.call(app, 'idle');
+        box.style.minHeight = '';
+        stage.fail(!message || message === 'Request failed' ? 'The simulation did not finish.' : message, retry);
+        return;
+      }
+      stage.fail(null);
+      setState.apply(app, arguments);
+    };
     var run = app.run;
     app.run = function () {
       stage.busy(true);
       var out = run.apply(app, arguments);
-      if (out && out.then) out.then(function () { stage.busy(false); }, function () { stage.busy(false); });
+      var done = function () { stage.busy(false); if (lineups) lineups.refresh(); };
+      if (out && out.then) out.then(done, done);
       return out;
     };
     ready();
@@ -984,8 +1013,12 @@
       };
     }
     var cur = { away: null, home: null };
-    function show(a, h, kicker, runner) {
+    var lineups = null;
+    /* m names the matchup for the lineups card: {ref} for a scheduled game, {home, away} otherwise. */
+    function show(a, h, kicker, runner, m) {
       cur.away = a; cur.home = h;
+      if (lineups) lineups.matchup(m);
+      stage.wait(false);
       stage.set('away', a);
       stage.set('home', h);
       stage.kicker(kicker);
@@ -1024,12 +1057,13 @@
         st.lastRun = null;
         pg.relabelVenue(); pg.updateChips();
         $$('#games .game').forEach(function (c) { pg.markCard(c, false); });
-        var av = view(a.abbr, a.name, a.ref); av.abbr0 = a.abbr;
-        var hv = view(h.abbr, h.name, h.ref); hv.abbr0 = h.abbr;
-        show(av, hv, 'Custom matchup', function () { $('#runBtn').click(); });
       },
     });
     setup.insertBefore(stage.node, setup.firstChild);
+    /* quiet placeholders, not empty names, until the schedule names a game */
+    stage.kicker('Finding the next game');
+    stage.wait(true);
+    global.setTimeout(function () { stage.wait(false); if (!cur.away) { stage.set('away', null); stage.set('home', null); stage.kicker('Choose a matchup'); } }, 8000);
     var games = $('#games');
     setup.insertBefore(games, stage.node.nextSibling);
     var set = fold('bc-set', 'Game settings');
@@ -1039,7 +1073,16 @@
     });
     setup.insertBefore(set.d, games.nextSibling);
 
+    if (global.TMRLineups && typeof pg.nflApi === 'function') {
+      lineups = global.TMRLineups.nfl();
+      setup.insertBefore(lineups.node, stage.node.nextSibling);
+    }
+
     /* The page's own featured game fills the stage. */
+    function featuredRef() {
+      var o = state().feat;
+      return !o ? null : o.kind === 'game' ? { ref: o.g.ref } : { home: o.h.ref, away: o.a.ref };
+    }
     function fromFeatured() {
       var marks = $$('#featTitle .team');
       if (marks.length < 2) return;
@@ -1050,14 +1093,54 @@
         return v;
       };
       if (state().selRef && cur.picked) return;
+      /* A late schedule or live board answer never replaces the two teams the visitor chose. */
+      if (state().mode === 'custom' && syncCustom()) return;
       var keep = featBtn.onclick;
-      show(read(marks[0]), read(marks[1]), ($('#featWhen') || {}).textContent ? $('#featKicker').textContent + ' · ' + $('#featWhen').textContent : $('#featKicker').textContent, keep);
+      cur.featured = keep;
+      show(read(marks[0]), read(marks[1]), ($('#featWhen') || {}).textContent ? $('#featKicker').textContent + ' · ' + $('#featWhen').textContent : $('#featKicker').textContent, keep, featuredRef());
     }
     new global.MutationObserver(fromFeatured).observe($('#featTitle'), { childList: true });
     new global.MutationObserver(function () {
       if (featBtn.textContent !== 'Run Simulation' && !featBtn.disabled) { featBtn.textContent = 'Run Simulation'; }
     }).observe(featBtn, { childList: true });
     fromFeatured();
+
+    /* SIM_S1_CUSTOM_SYNC_20261226: in Custom Matchup the stage always shows, and its
+       button always runs, exactly the two teams and venue in the page's own controls,
+       however they were changed (mode tab, either select, swap, venue, team grid). */
+    function hosts() {
+      var st = state();
+      var t = function (r) { return (st.teams || []).filter(function (x) { return x.ref === r; })[0]; };
+      var a = t(st.t1), b = t(st.t2);
+      if (!a || !b || a.ref === b.ref) return null;
+      /* runCustom's own order: Team 2 hosts unless Team 1 does; a neutral field lists Team 1 as home. */
+      return st.venue === 'team1' || st.venue === 'neutral' ? { away: b, home: a } : { away: a, home: b };
+    }
+    function syncCustom() {
+      var m = hosts();
+      if (!m) return false;
+      var v = function (t) { var x = view(t.abbr, t.name, t.ref); x.abbr0 = t.abbr; return x; };
+      show(v(m.away), v(m.home), state().venue === 'neutral' ? 'Custom matchup · Neutral field' : 'Custom matchup',
+        function () { pg.runCustom(null); }, { home: m.home.ref, away: m.away.ref });
+      featBtn.setAttribute('aria-label', 'Run Simulation: ' + m.away.name + (state().venue === 'neutral' ? ' vs ' : ' at ') + m.home.name);
+      return true;
+    }
+    function syncWeekly() {
+      var st = state();
+      var g = (st.games || []).filter(function (x) { return x.ref === st.selRef; })[0];
+      if (!g) { if (cur.featured) { featBtn.onclick = cur.featured; fromFeatured(); } return; }
+      var a = view(g.away_abbr, g.away); a.abbr0 = g.away_abbr;
+      var h = view(g.home_abbr, g.home); h.abbr0 = g.home_abbr;
+      show(a, h, 'Selected game', function () { pg.pickGame(g); }, { ref: g.ref });
+      featBtn.setAttribute('aria-label', 'Run Simulation: ' + g.away + ' at ' + g.home);
+    }
+    var updateChips = pg.updateChips;
+    pg.updateChips = function () {
+      var r = updateChips.apply(this, arguments);
+      if (state().mode === 'custom') { cur.custom = syncCustom() || cur.custom; }
+      else if (cur.custom) { cur.custom = false; syncWeekly(); }
+      return r;
+    };
 
     /* Tap a card to select it. */
     global.addEventListener('click', function (e) {
@@ -1076,7 +1159,7 @@
       var a = view(g.away_abbr, g.away); a.abbr0 = g.away_abbr;
       var h = view(g.home_abbr, g.home); h.abbr0 = g.home_abbr;
       if (st.mode !== 'weekly') { pg.setMode('weekly'); }
-      show(a, h, 'Selected game', function () { pg.pickGame(g); });
+      show(a, h, 'Selected game', function () { pg.pickGame(g); }, { ref: g.ref });
       stage.node.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
     }, true);
 
@@ -1084,6 +1167,7 @@
     pg.renderResult = function (out, d) {
       var r = renderResult.apply(this, arguments);
       try { dress(out, d); } catch (e) { /* a dressing failure never costs the result */ }
+      if (lineups) lineups.refresh();
       stage.busy(false);
       return r;
     };
@@ -1116,16 +1200,15 @@
       var yards = function (h, title, key) {
         return { h: h, title: title, away: pg.teamYards(d, 'away', key), home: pg.teamYards(d, 'home', key) };
       };
+      var totals = [yards('PASS', 'Projected passing yards', 'pass_yards'), yards('RUSH', 'Projected rushing yards', 'rush_yards')];
       var info = {
         away: { name: g.away, abbr: aAbbr, logo: logo(aAbbr), colors: [col(aAbbr), NFL_ALT[aAbbr]] },
         home: { name: g.home, abbr: hAbbr, logo: logo(hAbbr), colors: [col(hAbbr), NFL_ALT[hAbbr]] },
         one: one,
-        basis: basisInfo(d),
-        cols: [
-          { h: 'PTS', title: 'Projected points', away: one.away, home: one.home },
-          yards('PASS', 'Projected passing yards', 'pass_yards'),
-          yards('RUSH', 'Projected rushing yards', 'rush_yards'),
-        ],
+        /* a game already played cannot be locked as a pick */
+        past: !!(g.final || (g.kickoff_utc && Date.parse(g.kickoff_utc) < Date.now()) || /final|completed|played/i.test(g.status || '')),
+        lineScore: !!periodCols(p, one),
+        cols: periodCols(p, one, totals) || [{ h: 'PTS', title: 'Projected points', away: one.away, home: one.home }].concat(totals),
         box: $('#simTab_proj', out) ? function () {
           var tab = $('#simTab_proj', out);
           var f = tab.closest('details');
@@ -1214,7 +1297,7 @@
             crest: function () {
               var w = el('span', 'bc-mono');
               var i = new global.Image();
-              i.alt = ''; i.loading = 'lazy';
+              i.alt = ''; i.loading = 'eager';
               i.onerror = function () { w.textContent = slug.toUpperCase(); };
               i.src = 'https://a.espncdn.com/i/teamlogos/mlb/500/' + slug + '.png';
               w.appendChild(i);
@@ -1249,6 +1332,8 @@
 
     var tool = el('section', 'setup bc-mlb-tool');
     tool.appendChild(stage.node);
+    var lineups = global.TMRLineups ? global.TMRLineups.mlb(control) : null;
+    if (lineups) tool.appendChild(lineups.node);
     var set = fold('bc-set', 'Game settings');
     set.body.appendChild(control);
     tool.appendChild(set.d);
@@ -1266,6 +1351,7 @@
     function paint() {
       stage.set('away', current('away'));
       stage.set('home', current('home'));
+      if (lineups) lineups.refresh();
     }
     ['away', 'home'].forEach(function (s) {
       if (ident[s]) new global.MutationObserver(paint).observe(ident[s], { childList: true, subtree: true });
@@ -1338,7 +1424,7 @@
         away: team('away'),
         home: team('home'),
         one: one,
-        basis: basisInfo(sim),
+        past: [sim.away, sim.home].some(function (t) { return t && t.era === 'historical'; }),
         /* MLB_ESPN_BOX_20261209: the shown game's line score, inning by inning, then R H E */
         lineScore: !!(lines && lines.away.played),
         cols: (lines && lines.away.played ? lines.away.innings.map(function (v, i) {
@@ -1368,7 +1454,7 @@
 
   /* ---------- boot ------------------------------------------------------- */
 
-  var KEEP_GAME = '.simcrumb,.hero,.setup,#simStatus,#result,#featured,#boardAimNote,#games,nav,[aria-label="Breadcrumb"]';
+  var KEEP_GAME = '.simcrumb,.hero,.setup,#simStatus,#result,#featured,#boardAimNote,#games,#slateBoard,.sa-root,nav,[aria-label="Breadcrumb"]';
 
   /* Box score team marks come from the engine page in the normal colours only, so a navy crest
      (Tampa Bay, Yankees) vanished on the dark card. Each one gets a sibling drawn for dark
@@ -1400,15 +1486,15 @@
         if (SPORT === 'mlb') {
           bootMlb();
           shelve({
-            keep: '.bc-title,.bc-mlb-tool,.sim-workspace,#todaysMatchups,nav,[aria-label="Breadcrumb"]',
-            more: '.sa-root,.simv2-duo',
+            keep: '.bc-title,.bc-mlb-tool,.sim-workspace,#todaysMatchups,#slateBoard,.sa-root,nav,[aria-label="Breadcrumb"]',
+            more: '.simv2-duo',
             moreLabel: 'Saved runs and history',
             loose: 'none-',
           });
         } else {
           shelve({
             keep: KEEP_GAME,
-            more: '#todaysGames,#weekSims,#projectedLeaders,.sa-root',
+            more: '#todaysGames,#weekSims,#projectedLeaders',
             moreLabel: 'Schedule and simulation history',
           });
           if (SPORT === 'nfl') bootNfl(); else bootLeagueApp();

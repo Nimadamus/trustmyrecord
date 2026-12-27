@@ -244,7 +244,7 @@
     box.appendChild(el('strong', '',
       f.is_current ? 'Data' : (f.status === 'stale' ? 'Out of date' : 'Ageing data')));
     var tail = ' ' + f.label;
-    if (d.meta.data_source) tail += '. Source: ' + d.meta.data_source;
+    if (d.meta.data_source) tail = tail.replace(/\.$/, '') + '. Source: ' + d.meta.data_source;
     if (d.meta.season) tail += '. Season ' + d.meta.season;
     else if (d.meta.stats_season) tail += '. Stats ' + d.meta.stats_season;
     // THE SEASON BEING PROJECTED, when it is not the one the statistics are from.

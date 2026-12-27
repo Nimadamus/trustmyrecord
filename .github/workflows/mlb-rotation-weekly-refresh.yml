@@ -58,6 +58,14 @@ jobs:
         if: steps.drift.outputs.changed == 'true'
         run: node tests/mlb-simulator-roster-source-test.js
 
+      # MLB_SPLIT_20261226: the page downloads two built files, not the source this job edits.
+      - name: Rebuild the files the page downloads
+        if: steps.drift.outputs.changed == 'true'
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts acorn@8.18.0 terser@5.51.2
+          node scripts/build_mlb_sim_bundle.cjs
+          node tests/mlb-bundle-test.js
+
       # MUST happen in this same commit. A push made with GITHUB_TOKEN does not
       # trigger `on: push`, so the Static Asset Versions job never sees this one -
       # the first real run (2026-08-04) left mlb-simulator/index.html pointing at
@@ -93,6 +101,7 @@ jobs:
             git pull --rebase --autostash origin main
             # The rebase can bring in another job's asset edits, so re-pin and fold
             # the result into this commit rather than shipping a stale ?v= tag.
+            node scripts/build_mlb_sim_bundle.cjs
             python scripts/version_static_refs.py
             if ! git diff --quiet; then
               git add -u

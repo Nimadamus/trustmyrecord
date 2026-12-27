@@ -30,14 +30,16 @@ assert.ok(/quiet \? 'board_default'/.test(mlb), 'MLB default load does not steal
 
 const start = nfl.indexOf('function simTeamNick');
 const end = nfl.indexOf('function highlightBoardGame');
-const ctx = {};
+const KICK = new Date(Date.now() + 3600000).toISOString();
+const ctx = { isTbdKick: () => false };
 ctx.window = ctx;
-vm.runInNewContext(nfl.slice(start, end), ctx);
+const kick = nfl.slice(nfl.indexOf('function upcomingKick'));
+vm.runInNewContext(nfl.slice(start, end) + kick.slice(0, kick.indexOf('\n}') + 2), ctx);
 
 const sim = {
   home: 'Los Angeles Rams',
   away: 'New York Giants',
-  status: 'upcoming',
+  status: 'upcoming', kickoff_utc: KICK,
   week: 2,
 };
 const board = {
@@ -56,7 +58,7 @@ const other = {
   commence_time: new Date(Date.now() + 7200000).toISOString(),
 };
 const hit = ctx.simPickBoardTarget(
-  [sim, { home: 'Kansas City Chiefs', away: 'Indianapolis Colts', status: 'upcoming', week: 2 }],
+  [sim, { home: 'Kansas City Chiefs', away: 'Indianapolis Colts', status: 'upcoming', kickoff_utc: KICK, week: 2 }],
   [other, board],
   { matchup: 'Giants at Rams', label: 'Monday Night Football' }
 );
@@ -73,7 +75,7 @@ assert.ok(noFeat);
 assert.strictEqual(noFeat.board.id, board.id);
 
 const none = ctx.simPickBoardTarget(
-  [{ home: 'Dallas Cowboys', away: 'Philadelphia Eagles', status: 'upcoming' }],
+  [{ home: 'Dallas Cowboys', away: 'Philadelphia Eagles', status: 'upcoming', kickoff_utc: KICK }],
   [board],
   null
 );

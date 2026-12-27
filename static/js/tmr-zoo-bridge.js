@@ -109,9 +109,11 @@
     } catch (e) { clear(what); return ''; }
   }
 
-  global.TMRZooBridge = { fromResult: fromResult, text: text, save: save, take: take, clear: clear, toolText: toolText, saveTool: saveTool, tool: tool };
+  global.TMRZooBridge = { fromResult: fromResult, text: text, save: save, take: take, clear: clear, toolText: toolText, saveTool: saveTool, tool: tool, place: place };
 
-  var host = null, current = null, styled = false;
+  var host = null, current = null, styled = false, slot = null;
+  /* A result board can offer its own place for the button, beside Share and Lock. */
+  function place(node) { slot = node; if (host) node.appendChild(host); }
   function style() {
     if (styled) return;
     styled = true;
@@ -154,6 +156,7 @@
     if (!next || !anchor) { if (host) host.hidden = true; return; }
     if (!host) build();
     host.hidden = false;
+    if (slot && slot.isConnected) { if (host.parentNode !== slot) slot.appendChild(host); return; }
     if (anchor.nextSibling !== host) anchor.parentNode.insertBefore(host, anchor.nextSibling);
   });
 })(window);

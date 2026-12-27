@@ -51,7 +51,7 @@ async function scenario(first) {
   assert.equal(requests,3);
   assert.equal(pane.querySelectorAll('.tb-status').length,0);
   assert.match(pane.textContent,/TOR @ CHA/);
-  assert.match(pane.textContent,/starts from the no-vig/);
+  assert.match(pane.textContent,/run before any market price is read/);
   assert.deepEqual(w.TMRNbaSim.upcomingBoard.map(g=>g.game_id),['a','early']);
   assert.equal(timers[0].ms,30000);
   now+=31000;

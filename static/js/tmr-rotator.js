@@ -44,7 +44,7 @@
 html[data-tmr-theme="light"] body.tta .tta-vis.tta-vis.tta-vis.tta-vis:has(.trot){background:linear-gradient(180deg,#0f2a55,#0a1a36)!important}
 html[data-tmr-theme="light"] .tta-vis .trot{color:#e8f1fb!important}
 .nhlfg .trot-s>a.nhlfg-in{height:100%;box-sizing:border-box}
-@media (max-width:640px){.trot .trot-dots button{flex-basis:26px;height:36px}.trot .trot-pause{padding:10px 12px}.nhlfg .trot-nav{padding:0 20px 12px}}
+@media (max-width:640px){.trot .trot-dots button{flex-basis:26px;height:44px}.trot .trot-pause{min-height:44px;padding:10px 12px}.nhlfg .trot-nav{padding:0 20px 12px}}
 @media (prefers-reduced-motion:reduce){.trot-s,.trot-s.on{transition:none}}`;
 
   /* slides: array of nodes or HTML strings. The tallest one reserves the height, so nothing on the page moves. */

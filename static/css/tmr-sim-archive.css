@@ -291,6 +291,16 @@ body.tmr-ds--dark .sa-tab[aria-selected="true"]{ color:#FFFFFF; }
 .sa-cta.is-ghost{ background:transparent; color:#7FB6FF; }
 .sa-cta:hover{ filter:brightness(1.06); }
 
+/* SIM_S1_RUN_PAGE_20261226: a saved run carries the same next steps as a live result */
+.sa-model{ margin:16px 0 12px; }
+.sa-model .sa-stat-label{ font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px; }
+.sa-acts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:10px; margin:14px 0 18px; }
+.sa-root .sa-act{ justify-content:center; min-height:48px; padding:10px 16px; border-radius:12px; font-family:inherit; font-size:15px; line-height:1.15; text-align:center; cursor:pointer; box-sizing:border-box; }
+.sa-root .sa-act.is-ghost{ border-color:#d9a520; color:var(--ink,#F4F8FF); }
+.sa-root .sa-act.is-lock{ background:transparent; color:var(--brand); }
+.sa-root .sa-act:focus-visible{ outline:3px solid var(--brand); outline-offset:2px; }
+@media print{ .sa-acts{ display:none; } }
+
 .sa-foot{ margin-top:16px; font-size:12px; color:var(--muted); line-height:1.6; }
 
 /* ------------------------------------------------- embedded panel mode */

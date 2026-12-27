@@ -32,7 +32,7 @@
       // The API reports the paired gap. Its overall Brier includes unpriced games.
       model = market + b.model_minus_market_brier;
       date = data.to; label = 'Pregame through';
-      basis = 'Forecast-based game simulations. A run anchored to a sportsbook price can differ.';
+      basis = 'Forecasts recorded before tipoff. Your lineup changes are excluded.';
     } else {
       var h = data.live;
       if (!h || !Number.isInteger(h.games)) return null;
@@ -41,20 +41,30 @@
       model = h.model_brier; market = h.market_brier;
       date = h.to; label = 'Pregame through';
       basis = 'Pregame goalie and rest assumptions. Your lineup changes are excluded.';
+      // Shown only while this is still the last graded date; the next graded game removes it.
+      if (date === '2026-12-16') basis += ' No forecasts were recorded December 17 to 22 because the league data feed our model reads changed, and the league was off December 23 to 25. Those games were not filled in afterward.';
     }
     if (!Number.isInteger(n) || n <= 0 || typeof date !== 'string' || !Number.isFinite(Date.parse(date)) ||
         ![model,market].every(function (v) { return Number.isFinite(v) && v >= 0 && v <= 1; })) return null;
     return { label:label, date:date, n:n, model:model, market:market, basis:basis, skill:market > 0 ? 1 - model / market : null };
   }
   if (typeof module !== 'undefined' && module.exports) { module.exports = paired; return; }
+  // One request per sport, shared by the idle warm-up and the open panel.
+  var pending = {};
+  function get(sport) {
+    if (pending[sport]) return pending[sport];
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 10000);
+    pending[sport] = fetch(sources[sport], {cache:'no-cache',credentials:'omit',signal:controller.signal,priority:'low'})
+      .then(function (r) { if (!r.ok) throw Error(); return r.json(); })
+      .finally(function () { clearTimeout(timer); });
+    pending[sport].catch(function () { delete pending[sport]; });
+    return pending[sport];
+  }
   function load(box) {
     var sport = box.dataset.paired;
     box.textContent = 'Loading matched results…';
-    var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 10000);
-    fetch(sources[sport], {cache:'no-cache',credentials:'omit',signal:controller.signal,priority:'low'})
-      .then(function (r) { if (!r.ok) throw Error(); return r.json(); })
-      .then(function (data) {
+    get(sport).then(function (data) {
         var score = paired(sport, data);
         if (!score) throw Error();
         var stamp = Date.parse(score.date + ' 00:00:00 UTC');
@@ -96,7 +106,7 @@
         retry.style.cssText = 'color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:12px;cursor:pointer';
         retry.addEventListener('click',function () { load(box); },{once:true});
         box.appendChild(retry);
-      }).finally(function () { clearTimeout(timer); });
+      });
   }
   var boxes = document.querySelectorAll('[data-paired]');
   boxes.forEach(function (box) {
@@ -109,4 +119,8 @@
     panel.addEventListener('toggle', opened);
     opened();
   });
+  // Fetch the four small files once the page is quiet, so a panel opens with its numbers.
+  function warm() { boxes.forEach(function (box) { get(box.dataset.paired).catch(function () {}); }); }
+  function idle() { window.requestIdleCallback ? requestIdleCallback(warm, {timeout:2000}) : setTimeout(warm, 300); }
+  if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, {once:true});
 })();

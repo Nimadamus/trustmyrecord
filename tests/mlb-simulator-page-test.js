@@ -31,7 +31,7 @@ function contentHash(rel) {
   return require('crypto').createHash('sha256').update(bytes).digest('hex').slice(0, 12);
 }
 
-for (const rel of ['static/css/mlb-simulator.css', 'static/js/mlb-simulator.js']) {
+for (const rel of ['static/css/mlb-simulator.css', 'static/js/mlb-simulator.min.js']) {
   const name = rel.split('/').pop();
   const ref = new RegExp(`/${rel.replace(/[./]/g, (c) => '\\' + c)}\\?v=([a-f0-9]{12})`).exec(html);
   assert(ref, `${name} is referenced with a content-hash ?v= ref`);

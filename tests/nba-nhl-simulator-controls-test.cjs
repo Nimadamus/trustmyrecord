@@ -20,7 +20,8 @@ const assert = require('assert');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
-const BACKEND = path.resolve(ROOT, '../trustmyrecord-backend');
+// TMR_BACKEND points the test at another checkout (a release worktree, for example).
+const BACKEND = path.resolve(process.env.TMR_BACKEND || path.join(ROOT, '../trustmyrecord-backend'));
 
 function startApi() {
   const express = require(path.join(BACKEND, 'node_modules', 'express'));
@@ -87,23 +88,45 @@ async function runOnce(page) {
       const r = document.querySelector('#result');
       return r && r.textContent.length > 800;
     },
-    null, { timeout: 180000 },
+    null, { timeout: 60000 },
   );
   await page.waitForTimeout(900);
 }
 
 async function check(browser, sport, url, apiPort) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1440, height: 900 } });
   const errors = [];
   if (apiPort) {
     await ctx.addInitScript((p) => { window.TMR_SIM_API_HOST = 'http://127.0.0.1:' + p; }, apiPort);
   }
+  /* A guest gets one run a day and this test needs three, so it signs in as a Pro
+     member against canned answers. Nothing else may reach the live API: reads that
+     are not the simulators come back empty and nothing is ever written. */
+  if (apiPort) {
+    await ctx.addInitScript(() => {
+      ['trustmyrecord_token', 'accessToken'].forEach((k) => localStorage.setItem(k, 'test-pro'));
+    });
+    await ctx.route('**/api.trustmyrecord.com/**', (route) => {
+      const p = new URL(route.request().url()).pathname;
+      const member = { id: 1, username: 'test_pro', is_premium: true };
+      let body = {};
+      if (/\/simulator-runs\/status/.test(p)) body = { metered: false, unlimited: true, freeAvailable: true };
+      else if (/\/simulator-runs\//.test(p)) body = { metered: false, unlimited: true, runId: null };
+      else if (/\/(auth|users)\/me$/.test(p)) body = { user: member };
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+        body: JSON.stringify(body),
+      });
+    });
+  }
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(String(e.message)));
-  await page.goto(url, { waitUntil: 'networkidle', timeout: 120000 });
+  await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
   await page.waitForFunction(
     () => document.querySelector('#homeTeam') && document.querySelector('#homeTeam').options.length > 5,
-    null, { timeout: 120000 },
+    null, { timeout: 60000 },
   );
 
   await page.evaluate(() => {
@@ -177,7 +200,7 @@ async function check(browser, sport, url, apiPort) {
       const r = document.querySelector('#result');
       return r && r.textContent.length > 800 && r.textContent.length !== n;
     },
-    lenBefore, { timeout: 180000 },
+    lenBefore, { timeout: 60000 },
   );
   await page.waitForTimeout(1200);
   await openTab(page, availTab);
@@ -218,7 +241,7 @@ async function check(browser, sport, url, apiPort) {
         const r = document.querySelector('#result');
         return r && r.textContent.length > 800;
       },
-      null, { timeout: 180000 },
+      null, { timeout: 60000 },
     );
     // THE BOX SCORE IS THE EVIDENCE, not the availability table. That table
     // lists each man's season minutes from the team feed, which a scenario does
@@ -264,7 +287,7 @@ async function check(browser, sport, url, apiPort) {
   for (const gone of ['Full box score', 'Game summary']) {
     assert.ok(one.tabs.indexOf(gone) < 0, sport + ' still offers "' + gone + '"');
   }
-  assert.ok(/Projected score/i.test(one.text), sport + ' does not label the projected score');
+  assert.ok(/Projected\s*(score|final)/i.test(one.text), sport + ' does not label the projected score');
   assert.ok(!/One game, played out|Simulated final/i.test(one.text),
     sport + ' shows a played-out game beside the projection');
 

@@ -76,5 +76,27 @@
       board_match_count: hit.count
     };
   }
-  return { norm: norm, sameTeam: sameTeam, uniqueBoardGame: uniqueBoardGame, prefillIndex: prefillIndex, intentFor: intentFor };
+  /* SIM_S1_LOCK_20261226: "Lock as Verified Pick" on a live result or a saved run. It finds the
+     board game, keeps the side in this browser and opens the sportsbook with the moneyline
+     chosen. Nothing is submitted here: the member confirms there. */
+  var BOARD_KEY = { nfl: 'americanfootball_nfl', nba: 'basketball_nba', nhl: 'icehockey_nhl', mlb: 'baseball_mlb' };
+  function lock(o) {
+    var g = window, sport = String(o.sport).toLowerCase();
+    var base = (g.CONFIG && g.CONFIG.api && g.CONFIG.api.baseUrl) || 'https://api.trustmyrecord.com/api';
+    var gone = false;
+    function go(games) {
+      if (gone) return;
+      gone = true;
+      var intent = intentFor(o.pick, o.home, o.away, games, sport.toUpperCase(), o.source || sport + '-simulator');
+      intent.ts = Date.now();
+      try { g.localStorage.setItem('tmr_sim_pick_intent', JSON.stringify(intent)); } catch (e) { /* storage off */ }
+      g.location.href = '/sportsbook/?simpick=1';
+    }
+    g.setTimeout(function () { go([]); }, 4000);
+    g.fetch(base.replace(/\/$/, '') + '/games/board/' + BOARD_KEY[sport], { headers: { Accept: 'application/json' }, credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : { games: [] }; })
+      .then(function (b) { go((b && b.games) || []); })
+      .catch(function () { go([]); });
+  }
+  return { lock: lock, norm: norm, sameTeam: sameTeam, uniqueBoardGame: uniqueBoardGame, prefillIndex: prefillIndex, intentFor: intentFor };
 });

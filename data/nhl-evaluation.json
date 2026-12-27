@@ -311,5 +311,17 @@
     }
    }
   ]
+ },
+ "current_forecast": {
+  "model": "team ratings averaged with an expected goals model",
+  "from": "2023-10-10",
+  "to": "2026-12-22",
+  "games": 4535,
+  "brier": 0.23629,
+  "brier_before": 0.2382,
+  "winner_accuracy": 0.591,
+  "always_home_accuracy": 0.5389,
+  "total_mae": 1.861,
+  "live_from": null
  }
 }

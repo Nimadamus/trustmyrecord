@@ -36,10 +36,10 @@ assert.ok(typeof B.mountNfl === 'function', 'NFL mount exported');
 assert.ok(B && B.build, 'module exposes build');
 const S = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/sim-bettor-sample.json'), 'utf8'));
 
-// market anchored NBA game
+// NBA game with a book line beside it
 const a = B.build(S.nba);
 const ta = a.textContent;
-assert.ok(/Market anchored/.test(ta), 'anchored badge');
+assert.ok(/Our own model/.test(ta) && !/anchored/i.test(ta), 'the badge names our own model');
 assert.ok(/DraftKings/.test(ta), 'names the book');
 assert.ok(/Moneyline/.test(ta) && /Spread/.test(ta) && /Total/.test(ta), 'three markets');
 assert.ok(!/before the book line/.test(ta), 'one set of win probabilities, no second number beside it');
@@ -54,7 +54,7 @@ assert.ok(/Total[^]*Model/.test(h), 'total card says Model');
 
 // no line: model badge, no book columns filled
 const m = B.build(S.model).textContent;
-assert.ok(/Independent model/.test(m) && /Simulator fair prices/.test(m), 'model basis and source');
+assert.ok(/Our own model/.test(m) && /Simulator fair prices/.test(m), 'model basis and source');
 
 // exact alternate line: identical to the backend's own price at the book line
 const sp = bet.spread;
@@ -89,7 +89,7 @@ assert.ok(SB.games.filter((g) => g.locked).every((g) => g.betting.moneyline.sim_
 // NFL page (its own app): mountNfl puts the panel right after the KPI row, from the live 11/21 body
 const NFL = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/sim-bettor-nfl-sample.json'), 'utf8'));
 const nflText = B.build({ projection: NFL.projection, matchup: { home: { name: NFL.game.home, abbr: NFL.game.home_abbr }, away: { name: NFL.game.away, abbr: NFL.game.away_abbr } } }).textContent;
-assert.ok(/Market anchored/.test(nflText) && /Spread/.test(nflText) && nflText.includes(NFL.game.home_abbr + ' ' + NFL.projection.betting.spread.home_line), 'NFL panel uses the game abbreviations');
+assert.ok(/Our own model/.test(nflText) && /Spread/.test(nflText) && nflText.includes(NFL.game.home_abbr + ' ' + NFL.projection.betting.spread.home_line), 'NFL panel uses the game abbreviations');
 const kpis = node('div'); kpis.className = 'kpis'; const out = node('div'); out.appendChild(node('div')); out.appendChild(kpis);
 let placed = null; out.querySelector = (sel) => (sel === '.kpis' ? kpis : null); out.insertBefore = (c) => { placed = c; return c; };
 B.mountNfl(out, NFL);

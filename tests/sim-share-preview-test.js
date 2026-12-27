@@ -148,10 +148,10 @@ function tag(html, attr, name) {
   ok('NBA / NHL: the seed link is still the fallback', /var url = global\.location\.href;/.test(core));
   for (const sport of ['nba', 'nhl']) {
     const html = read(sport + '-simulator/index.html');
-    const m = /tmr-sim-core\.([0-9a-f]{12})\.js/.exec(html);
+    const m = /tmr-sim-core\.js\?v=([0-9a-f]{12})/.exec(html);
     ok(sport + ': the page loads a hashed core', !!m);
     ok(sport + ': the hashed core is the current core',
-      fs.readFileSync(path.join(ROOT, 'static/js/tmr-sim-core.' + m[1] + '.js'), 'utf8').replace(/\r\n/g, '\n') === core.replace(/\r\n/g, '\n'));
+      require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'static/js/tmr-sim-core.js'), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 12) === m[1]);
     ok(sport + ': the archive client is on the page', html.indexOf('/static/js/tmr-sim-archive.js') > 0);
   }
   const nfl = read('nfl-simulator/index.html');

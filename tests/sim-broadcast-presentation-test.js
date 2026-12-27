@@ -55,7 +55,8 @@ ok('Try another matchup is one flow, away then home', (js.match(/picker\.flow\(\
 ok('the team just chosen cannot be chosen again', js.includes('t.key === skip'));
 ok('run pages fold their prose, never delete it', js.includes('bootRun') && js.includes("$$('.sa-sub', head)") && !/sa-sub[^\n]*\.remove\(\)/.test(js));
 ok('long panel copy moves to About', js.includes('quietPanels') && js.includes("p.id === 'lsimStamp'"));
-ok('the Pro offer sits after the folds', js.includes('proBelowFolds') && js.includes('last.nextSibling'));
+/* PHASE3_20261215 moved the Pro line back up under the result, styled inline. */
+ok('the Pro offer stays under the result', js.includes('proBelowFolds') && js.includes("'bc-proline-inline'"));
 ok('no reserved gap above the folds', css.includes('html.simbc-game main.wrap{padding-bottom:0}'));
 ok('the Pro line keeps its price text and button', css.includes('.bc-proline .tpf-offer-btn') && !/bc-proline[^\n]*tpf-offer-k[^\n]*display:none/.test(css));
 

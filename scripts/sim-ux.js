@@ -24,6 +24,10 @@ const BLOCK_RE = /<!--SIM_UX-->[\s\S]*?<!--\/SIM_UX-->\r?\n?/g;
    class goes on <html> from the head, before first paint, so nothing jumps. */
 const BC_CSS = 'static/css/tmr-sim-broadcast.css';
 const BC_JS = 'static/js/tmr-sim-broadcast.js';
+/* The pre-run lineups card, on the four game simulators only; it must run before BC_JS. */
+const BC_LINEUPS = 'static/js/tmr-sim-lineups.js';
+// A finished simulation can be shared, taken to Root Zoo or locked as a pick from its saved page too.
+const BC_RUN = ['static/js/tmr-sim-share.js', 'static/js/tmr-zoo-bridge.js', 'static/js/sim-board-match.js'];
 const BC_RE = /<!--SIM_BC-->[\s\S]*?<!--\/SIM_BC-->\r?\n?/g;
 const BC_CANON = /<link[^>]*rel=["']canonical["'][^>]*href=["']https:\/\/trustmyrecord\.com\/([a-z0-9/-]+?)\/?["']/i;
 function bcKind(html) {
@@ -38,10 +42,16 @@ function bcKind(html) {
   if (x) return ['shell', x[1]];
   return null;
 }
+// Requested by script so the headline fonts never hold back the first paint.
+const BC_FONTS = 'https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,500;1,700;1,800;1,900&family=Montserrat:ital,wght@1,800&display=swap';
 function bcBlock(kind) {
   return `<!--SIM_BC--><link rel="stylesheet" href="/${BC_CSS}?v=${hashOf(BC_CSS)}">`
     + `<script>(function(r){r.classList.add('simbc','simbc-${kind[0]}');r.setAttribute('data-bc','${kind[1]}');`
+    + `var l=document.createElement('link');l.rel='stylesheet';l.href='${BC_FONTS}';document.head.appendChild(l);`
     + `function g(){r.classList.add('bc-ready')}addEventListener('load',g);setTimeout(g,2500)}(document.documentElement))</script>`
+    + (kind[0] === 'game' ? `<script defer src="/${BC_LINEUPS}?v=${hashOf(BC_LINEUPS)}"></script>` : '')
+    + (kind[0] === 'run' ? BC_RUN : kind[0] === 'game' && kind[1] === 'mlb' ? BC_RUN.slice(2) : [])
+      .map((f) => `<script defer src="/${f}?v=${hashOf(f)}"></script>`).join('')
     + `<script defer src="/${BC_JS}?v=${hashOf(BC_JS)}"></script><!--/SIM_BC-->`;
 }
 
