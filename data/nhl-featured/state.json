@@ -40620,7 +40620,7 @@
    "away": "EDM",
    "cache": {
     "goalies": {
-     "at": "2026-12-27T01:50:12Z",
+     "at": "2026-12-27T04:20:00Z",
      "data": {
       "away": {
        "profile": null,
@@ -40958,13 +40958,13 @@
          },
          "catches": "L",
          "current": {
-          "ga": 57,
-          "gaa": 3.3318,
-          "gp": 19,
-          "record": "7-11-0",
-          "sa": 503,
+          "ga": 62,
+          "gaa": 3.427,
+          "gp": 20,
+          "record": "7-12-0",
+          "sa": 535,
           "so": 1,
-          "sv": 0.88668
+          "sv": 0.88411
          },
          "current_label": "2026-27",
          "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CBJ/8482982.png",
@@ -40991,6 +40991,15 @@
          },
          "name": "Jet Greaves",
          "recent": [
+          {
+           "date": "2026-12-26",
+           "dec": "L",
+           "ga": 5,
+           "ha": "R",
+           "opp": "WSH",
+           "sa": 32,
+           "sv": 0.84375
+          },
           {
            "date": "2026-12-22",
            "dec": "W",
@@ -41026,25 +41035,16 @@
            "opp": "NYR",
            "sa": 32,
            "sv": 0.9375
-          },
-          {
-           "date": "2026-12-10",
-           "dec": "W",
-           "ga": 4,
-           "ha": "H",
-           "opp": "MIN",
-           "sa": 37,
-           "sv": 0.891892
           }
          ],
          "road": {
-          "ga": 20,
-          "gaa": 2.8629,
-          "gp": 7,
-          "record": "2-5-0",
-          "sa": 215,
+          "ga": 25,
+          "gaa": 3.1371,
+          "gp": 8,
+          "record": "2-6-0",
+          "sa": 247,
           "so": 0,
-          "sv": 0.90698
+          "sv": 0.89879
          },
          "split_label": "2026-27",
          "vs": {
@@ -41175,7 +41175,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-27T01:50:12Z",
+     "at": "2026-12-27T04:20:00Z",
      "data": {
       "away": [
        {
@@ -41240,7 +41240,7 @@
      }
     },
     "model": {
-     "at": "2026-12-27T03:06:20Z",
+     "at": "2026-12-27T04:20:00Z",
      "data": {
       "drivers": [
        {
@@ -41260,7 +41260,7 @@
         "label": "Special teams"
        },
        {
-        "detail": "Projected shots on goal of 26.9 for Columbus Blue Jackets and 27.4 for Edmonton Oilers, against a league average of 27.6.",
+        "detail": "Projected shots on goal of 26.9 for Columbus Blue Jackets and 27.4 for Edmonton Oilers, against a league average of 27.5.",
         "label": "Shot volume"
        }
       ],
@@ -41269,20 +41269,20 @@
        "home": "Jet Greaves"
       },
       "named_goalies": {},
-      "ot": 0.235,
+      "ot": 0.236,
       "puckline": {
-       "away_minus_1_5": 0.364,
-       "home_minus_1_5": 0.23
+       "away_minus_1_5": 0.36,
+       "home_minus_1_5": 0.225
       },
       "score": {
-       "away": 3.23,
-       "home": 2.73
+       "away": 3.26,
+       "home": 2.74
       },
       "sims": 10000,
-      "so": 0.103,
+      "so": 0.099,
       "stats_season": "2025-26",
       "total": {
-       "mean": 5.97,
+       "mean": 6,
        "p10": 3,
        "p25": 4,
        "p50": 6,
@@ -41291,8 +41291,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.583,
-       "home": 0.417
+       "away": 0.585,
+       "home": 0.415
       }
      }
     },
@@ -41324,7 +41324,7 @@
    },
    "date": "2026-12-27",
    "et_time": "6:00 PM",
-   "hash": "992a07e7dda9dbd6",
+   "hash": "d9bccfa056a84823",
    "headline": "Oilers vs. Blue Jackets Preview, Prediction, Stats and Trends",
    "home": "CBJ",
    "logos": {
@@ -41442,7 +41442,7 @@
    "state": "FUT",
    "teaser": "The Oilers are 9-1-0 in their last 10 games, with 32 goals for and 17 against.",
    "title": "Oilers vs. Blue Jackets Prediction, Odds & Preview (Dec 27, 2026)",
-   "updated": "2026-12-27T03:50:03Z",
+   "updated": "2026-12-27T04:20:00Z",
    "validation": null
   }
  }
