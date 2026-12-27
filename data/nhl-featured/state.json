@@ -41175,7 +41175,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-27T12:50:03Z",
+     "at": "2026-12-27T14:50:03Z",
      "data": {
       "away": [
        {
@@ -41198,7 +41198,7 @@
         "date": "2026-12-17",
         "name": "Trent Frederic",
         "pos": "C",
-        "return": "2026-12-27",
+        "return": "2027-01-02",
         "status": "Injured Reserve",
         "type": "Undisclosed"
        },
@@ -41222,25 +41222,25 @@
       "home": [
        {
         "date": "2026-12-26",
-        "name": "Adam Fantilli",
-        "pos": "C",
-        "return": "2026-12-27",
-        "status": "Out",
-        "type": "Illness"
-       },
-       {
-        "date": "2026-12-26",
         "name": "Dmitri Voronkov",
         "pos": "LW",
         "return": "2027-01-02",
         "status": "Out",
         "type": "Lower Body"
+       },
+       {
+        "date": "2026-12-27",
+        "name": "Adam Fantilli",
+        "pos": "C",
+        "return": "2026-12-27",
+        "status": "Day-To-Day",
+        "type": "Illness"
        }
       ]
      }
     },
     "model": {
-     "at": "2026-12-27T14:20:00Z",
+     "at": "2026-12-27T14:50:03Z",
      "data": {
       "drivers": [
        {
@@ -41269,20 +41269,20 @@
        "home": "Cam Talbot"
       },
       "named_goalies": {},
-      "ot": 0.215,
+      "ot": 0.21,
       "puckline": {
-       "away_minus_1_5": 0.444,
-       "home_minus_1_5": 0.175
+       "away_minus_1_5": 0.435,
+       "home_minus_1_5": 0.19
       },
       "score": {
-       "away": 3.51,
-       "home": 2.5
+       "away": 3.49,
+       "home": 2.57
       },
       "sims": 10000,
-      "so": 0.067,
+      "so": 0.065,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6,
+       "mean": 6.06,
        "p10": 3,
        "p25": 5,
        "p50": 6,
@@ -41291,8 +41291,8 @@
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.664,
-       "home": 0.336
+       "away": 0.649,
+       "home": 0.351
       }
      }
     },
@@ -41324,7 +41324,7 @@
    },
    "date": "2026-12-27",
    "et_time": "6:00 PM",
-   "hash": "4bd46463eaf6c5e1",
+   "hash": "1cda47e332511821",
    "headline": "Oilers vs. Blue Jackets Preview, Prediction, Stats and Trends",
    "home": "CBJ",
    "logos": {
@@ -41442,7 +41442,7 @@
    "state": "FUT",
    "teaser": "The Oilers are 9-1-0 in their last 10 games, with 32 goals for and 17 against.",
    "title": "Oilers vs. Blue Jackets Prediction, Odds & Preview (Dec 27, 2026)",
-   "updated": "2026-12-27T14:13:57Z",
+   "updated": "2026-12-27T14:50:03Z",
    "validation": null
   }
  }
