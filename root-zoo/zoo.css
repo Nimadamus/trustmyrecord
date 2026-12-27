@@ -223,3 +223,73 @@ dialog:has(.receipt.wide){width:min(760px,95vw)}.receipt.wide{grid-template-colu
 .zpage .more ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 18px;margin:0;padding:0;list-style:none}.zpage .more a{display:flex;align-items:center;min-height:44px;color:#155d9b;font-weight:600;overflow-wrap:anywhere}
 .readon{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;color:#155d9b}.onstory #compose{display:none}.onstory .conversation .story{display:none}
 @media(max-width:650px){.zpage h1{font-size:25px}#pageTop{padding:4px 14px 0}.crumbs a{min-height:44px}#pageBody>*,#pageAfter>*,#pageEnd>*,.zpage article.story{padding:16px 14px}.zpage article.story,.zpage article.story p{font-size:17px}}
+/* CARD_MENU_20261226: the options button on every card, its menu, Undo, and the Customize panel. */
+[data-key][hidden],.contest[hidden],.ic-c[hidden],.said[hidden],.pickgroup[hidden]{display:none!important}
+.dots{position:relative;flex:none;display:inline-grid;place-items:center;width:36px;height:36px;min-height:36px;margin-left:auto;padding:0;border-radius:50%;background:none;color:#4a5d72}
+.dots:hover,.dots[aria-expanded=true]{background:#edf2f7;color:var(--n)}
+.dots svg{width:20px;height:20px}
+.head .dots{align-self:flex-start;margin:0 -8px 0 0}
+.contest .dots{align-self:flex-start;margin:-4px -8px 0 auto;color:#cbd8e6}
+.contest .dots:hover,.contest .dots[aria-expanded=true]{background:rgba(255,255,255,.14);color:#fff}
+.gwrap{position:relative;flex:none;scroll-snap-align:start}
+.gwrap .dots{position:absolute;bottom:2px;right:3px;width:32px;height:32px;min-height:32px;margin:0}
+.gwrap .dots svg{width:17px;height:17px}
+.gwrap .gtile{height:100%;box-sizing:border-box}
+.gwrap .gtile>small{padding-right:22px}
+.gamerow>.sub{flex:none;align-self:center;min-height:44px;white-space:nowrap}
+#menuShade{display:none}
+#cardMenu{position:absolute;z-index:60;box-sizing:border-box;width:320px;max-width:calc(100vw - 16px);max-height:min(520px,80vh);overflow:auto;padding:6px;border:1px solid #cfdbe7;border-radius:14px;background:#fff;box-shadow:0 14px 36px rgba(16,34,56,.2);color:var(--n);outline:0}
+#cardMenu button[role=menuitem]{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:48px;padding:7px 11px;border-radius:9px;background:none;color:var(--n);font-size:15px;font-weight:600;line-height:1.3;text-align:left}
+#cardMenu button[role=menuitem]:hover,#cardMenu button[role=menuitem]:focus-visible{background:#eef4fa}
+#cardMenu button[role=menuitem]:focus-visible{outline:2px solid #1564ab;outline-offset:-2px}
+#cardMenu [role=menuitem] svg{flex:none;width:19px;height:19px;color:#4a5d72}
+#cardMenu [role=menuitem] b{display:block;font-weight:600}
+#cardMenu [role=menuitem] small{display:block;margin-top:1px;color:#56687c;font-size:13px;font-weight:400}
+#cardMenu hr{height:1px;margin:5px 8px;border:0;background:var(--l)}
+.preftabs{display:flex;gap:4px;margin:0 0 4px;border-bottom:1px solid var(--l)}
+.preftabs button{flex:1 1 auto;min-width:0;min-height:46px;padding:0 8px;border-radius:0;border-bottom:3px solid transparent;background:none;color:#4a5d72;font-size:15px;font-weight:700;white-space:nowrap}
+.preftabs button:hover{color:var(--n);background:#f5f8fb}
+.preftabs button[aria-selected=true]{border-color:var(--g);color:var(--n)}
+#prefPanel{height:min(400px,50dvh);overflow:auto;overscroll-behavior:contain;padding:2px 3px}
+#prefPanel h3{margin:16px 0 4px;font-size:15px}
+#prefPanel p{margin:10px 0;color:#4a5d72;font-size:15px;line-height:1.45}
+.moderow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--l)}
+.moderow:last-child{border-bottom:0}
+.modename{display:flex;align-items:center;gap:10px;min-width:0;font-size:15px;font-weight:600;line-height:1.25}
+.modename svg{flex:none;width:19px;height:19px;color:#4a5d72}
+.seg{flex:none;display:flex;padding:3px;border-radius:11px;background:#edf2f7}
+.seg button{min-height:38px;padding:0 13px;border-radius:9px;background:none;color:#44566a;font-size:14px;font-weight:700}
+.seg button:hover{color:var(--n)}
+.seg button.on{background:var(--n);color:#fff}
+#prefTeamFind{box-sizing:border-box;width:100%;min-height:46px;margin:8px 0;font-size:16px}
+.teamrow{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:52px;padding:5px 8px;border-radius:9px;background:none;color:var(--n);text-align:left}
+.teamrow:hover{background:#f5f8fb}
+.teamrow>span:not(.tlogo){flex:1;min-width:0}
+.teamrow b,.teamrow small{display:block;font-size:15px;line-height:1.25}
+.teamrow small{color:#56687c;font-size:13px;font-weight:400}
+.teamrow>svg{flex:none;width:19px;height:19px;color:#4a5d72}
+.teamrow.on>svg{color:#0b6b3f}
+.mgr{margin:0;padding:0;list-style:none}
+.mgr li{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--l);font-size:15px}
+.mgr li>span:not(.av){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgr .sub{flex:none;min-height:44px;padding:0 13px;font-size:14px}
+.prefend.asking{flex-wrap:wrap;padding:12px;border-radius:12px;background:#fdf6e3}
+.prefend.asking p{flex:0 0 100%;margin:0;font-size:15px;line-height:1.4}
+.textlink{display:inline-flex;align-items:center;min-height:44px;color:#12578c;font-weight:700;text-decoration:underline}
+.report p{margin:0 0 8px;color:#4a5d72;font-size:15px}
+.report fieldset{margin:0;padding:0;border:0}
+.report legend{margin-bottom:4px;padding:0;font-weight:700}
+.pickone{display:flex;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid var(--l);font-size:16px;cursor:pointer}
+.pickone input{flex:none;width:20px;height:20px;min-height:0;margin:0;accent-color:var(--n)}
+.note{display:block;margin-top:14px;font-weight:700}
+.note small{color:#56687c;font-weight:400}
+.note textarea{display:block;box-sizing:border-box;width:100%;margin-top:6px;font-size:16px}
+.pickem.lean{padding-top:12px;padding-bottom:12px}
+@media(max-width:760px){.dots::after{content:'';position:absolute;inset:-4px}.gwrap .dots::after{inset:-10px -3px -2px -9px}}
+@media(max-width:650px){#menuShade{display:block;position:fixed;inset:0;z-index:89;background:rgba(12,27,45,.45)}
+#cardMenu{position:fixed;z-index:90;left:0;right:0;bottom:0;width:auto;max-width:none;max-height:78dvh;padding:10px 10px calc(14px + env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:18px 18px 0 0}
+#cardMenu button[role=menuitem]{min-height:54px;font-size:16px}
+#prefPanel{height:min(420px,52dvh)}
+.preftabs button{padding:0 3px;font-size:14px}
+.moderow{gap:8px}.modename{gap:8px;font-size:14px}.seg button{min-height:44px;padding:0 9px;font-size:13px}}
+/* PART_END */
