@@ -176,13 +176,13 @@ def five_actions(b, n, w):
 def every_kind(b, n, w):
     """Polls, trivia, games and streaks carry the menu too, each named for what it is."""
     t, p, store, s, _ = opened(b, n, w)
-    store["prefs"].update(polls=True, pickem=True)
+    store["prefs"].update(polls=True, daily=True)
     store["saved"] = True
     p.evaluate("for (const k of Object.keys(localStorage)) if (k.startsWith('tmr_zoo_prefs')) localStorage.removeItem(k)")
     quiet(p)
     p.reload(wait_until="domcontentloaded")
     ready(p)
-    shows(p, {"polls": True, "pickem": True}, "all cards on")
+    shows(p, {"polls": True, "daily": True}, "all cards on")
     for key, want in (("poll:77", "Hide all polls"), ("trivia:", "Hide all trivia")):
         full = [k for k in order(p) if k.startswith(key)][0]
         assert want in menu(p, full), want
@@ -195,12 +195,12 @@ def every_kind(b, n, w):
     assert p.locator("#games .gtile").count() == before - 1
     p.click("#toast button")
     until(lambda: p.locator("#games .gtile").count() == before, "game back", p)
-    p.locator("#pickem .dots").first.click()
+    p.locator("#pickemRail .dots, #daily .dots").locator("visible=true").first.click()
     assert "Hide Daily Pick\u2019em" in p.locator("#cardMenu b").all_text_contents()
     act(p, "type")
-    shows(p, {"pickem": False}, "pickem off")
+    shows(p, {"daily": False}, "pickem off")
     p.click("#toast button")
-    shows(p, {"pickem": True}, "pickem back")
+    shows(p, {"daily": True}, "pickem back")
     cards = p.evaluate("[...document.querySelectorAll('#stream article')].filter(e=>e.offsetParent!==null&&!e.querySelector('.dots')).length")
     assert cards == 0, "every card has a menu"
     t.close()
