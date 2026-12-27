@@ -212,12 +212,39 @@
         { key: 'light-rain', label: 'Light Rain', description: 'Intermittent light rain; footing and grip slightly affected, and there is a real chance of a rain delay.', hr: 0.97, bb: 1.03, err: 1.15, fatigue: 1.03, delayChance: 0.05 },
         { key: 'heavy-rain', label: 'Heavy Rain', description: 'Steady heavy rain; carry is down, errors are up, and this game has a meaningful chance of a rain delay (including a possible suspension).', hr: 0.90, bb: 1.07, err: 1.30, fatigue: 1.06, delayChance: 0.32 },
         { key: 'wind', label: 'Windy', description: 'Strong wind; ball carry and fielding conditions are affected.', hr: 1.06, bb: 1.00, err: 1.08, fatigue: 1.00, delayChance: 0 },
-        { key: 'heat', label: 'Extreme Heat', description: 'High heat; ball carries a bit more and pitcher stamina drops faster.', hr: 1.05, bb: 1.00, err: 1.00, fatigue: 1.09, delayChance: 0 },
-        { key: 'cold', label: 'Cold', description: 'Cold conditions; reduced carry, grip and feel affected.', hr: 0.93, bb: 1.04, err: 1.00, fatigue: 1.04, delayChance: 0 }
+        { key: 'heat', label: 'Extreme Heat', description: 'High heat, about 95 degrees; the ball carries more, runs go up and pitcher stamina drops faster.', temp: 95, hr: 1.05, bb: 1.00, err: 1.00, fatigue: 1.09, delayChance: 0 },
+        { key: 'cold', label: 'Cold', description: 'Cold, about 45 degrees; the ball carries less, runs go down and grip is affected.', temp: 45, hr: 0.93, bb: 1.04, err: 1.00, fatigue: 1.04, delayChance: 0 }
     ];
     // Home parks with a roof, from MLB's venue fieldInfo.roofType (2026).
     var COVERED_PARKS = { TB: 'fixed dome', ARI: 'retractable roof', AZ: 'retractable roof', HOU: 'retractable roof',
         MIA: 'retractable roof', MIL: 'retractable roof', SEA: 'retractable roof', TEX: 'retractable roof', TOR: 'retractable roof' };
+    // WEATHER_RUNS_20261226: temperature and wind now move the runs both clubs are expected to
+    // score. They used to change only the mix of outcomes, and the scoring anchor cancelled the
+    // carry, so heat scored slightly fewer runs than a clear day and cold slightly more.
+    // Fitted on 12,830 open air games, 2018 to 2024, park and season held fixed: +0.378 runs per
+    // 10 F (se 0.041) and +0.435 per 10 mph blowing out (se 0.073). On the 4,076 open air games
+    // of 2025 and 2026, never used in the fit, real runs moved 0.97 for each run predicted (se
+    // 0.16). Rain that was played through showed no measurable change (+0.11, se 0.34), so rain
+    // carries none. Each park is compared with its own usual weather: [F, mph blowing out].
+    var WX_RUNS_PER_10F = 0.378, WX_RUNS_PER_10MPH_OUT = 0.435;
+    var WX_USUAL = { NYM: [69, 2.7], BAL: [73, 1.1], SD: [68, 0.4], ATL: [75, -0.3], KC: [75, 0.6], LAD: [70, 5.4], DET: [70, 0.1],
+        CIN: [74, 1.2], PIT: [70, 1.7], LAA: [71, 6.5], NYY: [69, 1.2], SF: [61, 14.3], WSH: [74, 1.1], BOS: [66, 1.9], PHI: [73, 1.4],
+        CWS: [68, -0.5], MIN: [69, -0.6], STL: [76, 0.8], COL: [72, -1.6], CLE: [68, -1.3], CHC: [67, -0.9] };
+    function wxUsual(home) { return home && home.era !== 'historical' && WX_USUAL[home.abbreviation] || [72, 0]; }
+    function wxRuns(home, wx) {
+        var usual = wxUsual(home), runs = 0;
+        if (wx && Number.isFinite(wx.temp)) runs += (clamp(wx.temp, 30, 110) - usual[0]) / 10 * WX_RUNS_PER_10F;
+        if (wx && Number.isFinite(wx.windOut)) runs += (clamp(wx.windOut, -25, 25) - usual[1]) / 10 * WX_RUNS_PER_10MPH_OUT;
+        return runs;
+    }
+    // A temperature, a wind and a rain condition picked one by one in the What-If Lab.
+    function wxFromLevers(home, base, wx) {
+        var w = Object.assign({}, simWeatherByKey(wx.rain || base.key));
+        if (Number.isFinite(wx.temp)) w.temp = wx.temp;
+        if (Number.isFinite(wx.windOut)) w.windOut = wx.windOut;
+        w.hr = clamp(w.hr * (1 + 0.06 * wxRuns(home, { temp: wx.temp, windOut: wx.windOut })), 0.7, 1.3);
+        return w;
+    }
     function simWeatherByKey(key) {
         for (var i = 0; i < SIM_WEATHER_CONDITIONS.length; i++) if (SIM_WEATHER_CONDITIONS[i].key === key) return SIM_WEATHER_CONDITIONS[i];
         return SIM_WEATHER_CONDITIONS[0];
@@ -730,7 +757,7 @@
         var a = teamSeasonPythag(away), h = teamSeasonPythag(home);
         if (a == null || h == null) return null;
         var d = h + a - 2 * h * a;
-        return clamp((d > 0 ? (h - h * a) / d : 0.5) + 0.035, 0.20, 0.80);
+        return clamp((d > 0 ? (h - h * a) / d : 0.5) + (labNeutral ? 0 : 0.035), 0.20, 0.80);
     }
     function logOdds(p) { return Math.log(p / (1 - p)); }
     // How far one run of expected margin moves the simulated win log odds (measured on the engine).
@@ -3062,7 +3089,7 @@
     // start. Fewer than three days means he is not really due to pitch, so it reads as normal rest.
     function rateStarterLength(id, isHome, day) {
         var L = rateFeed.len, p = rateFeed.pit[id], n = p ? p[8] : L.none, last = p && p[9];
-        if (isHome) n += L.home;
+        if (labNeutral) n += L.home / 2; else if (isHome) n += L.home;
         if (last) {
             var rest = Math.round((Date.parse(day) - Date.parse(last)) / 864e5);
             if (rest >= 3 && rest <= 4) n += L.r4; else if (rest >= 100) n += L.off; else if (rest >= 12) n += L.lay;
@@ -3574,9 +3601,12 @@
         // entered at PA time. Anchoring the relief term on the batter's hand-blended
         // split makes the calibrated target match what evPlayHalf actually simulates.
         var combinedForAnchor = lineup.map(function (b) {
-            var vsStarter = evApplyParkHr(evCombine(b.baseVec, oppVec), parkHr);
+            // The weather's extra walks belong in the anchor, like its carry: they are applied to
+            // every plate appearance later, and left out here they added runs nobody asked for.
+            var wxBb = (simWeather && simWeather.bb) || 1;
+            var vsStarter = evApplyWeatherBb(evApplyParkHr(evCombine(b.baseVec, oppVec), parkHr), wxBb);
             var reliefBat = evBlend(b.baseVecVsR, b.baseVecVsL, 0.70);
-            var vsLeague = evApplyParkHr(evCombine(reliefBat, nrOf() ? nrOf().lgp : EV_LEAGUE_PITCHER), parkHr);
+            var vsLeague = evApplyWeatherBb(evApplyParkHr(evCombine(reliefBat, nrOf() ? nrOf().lgp : EV_LEAGUE_PITCHER), parkHr), wxBb);
             return evBlend(vsStarter, vsLeague, 0.72);
         });
         var anchorFactor = evAnchorFactor(combinedForAnchor, targetRuns);
@@ -7011,7 +7041,131 @@
             staff: mean(sums.staff, AVG_PIT)
         };
     }
-    function eventWinProbability(inputs, samples, statsOut, random, bbRandom) {
+    // SIM_LAB_20261226: the What-If Lab's reader for MLB. It copies the margin, total and player
+    // lines of every game the win probability already plays. It reads finished games only and
+    // draws no random numbers, so a run with the lab watching is the same run.
+    // labNeutral is only ever true inside labScenario, for the length of one call.
+    var labNeutral = false, labLast = null;
+    var LAB_BAT = ['h', 'hr', 'tb', 'rbi', 'r', 'so'], LAB_PIT = ['so', 'outs', 'er'];
+    function labTap() {
+        var margin = [], total = [], rows = {}, order = [];
+        function put(side, man, keys, pitcher, game) {
+            var id = (/^id(\d+)$/.exec(String(man.pid || '')) || [null, null])[1];
+            var name = String(man.playerName || man.name || '').replace(/\s*\([^)]*\)\s*$/, '');
+            if (!name) return;
+            var key = side + ':' + (pitcher ? 'p' : '') + (id || normalizeName(name)), row = rows[key];
+            if (!row) {
+                row = rows[key] = { key: key, id: id || name, side: side, name: name, pos: pitcher ? 'SP' : (man.rawPos || ''), stats: {} };
+                keys.forEach(function (k) { row.stats[k === 'so' && pitcher ? 'ks' : k] = []; });
+                order.push(key);
+            }
+            var a = man.acc;
+            keys.forEach(function (k) {
+                row.stats[k === 'so' && pitcher ? 'ks' : k][game] = k === 'tb'
+                    ? (a.h || 0) + (a.b2 || 0) + 2 * (a.b3 || 0) + 3 * (a.hr || 0) : (a[k] || 0);
+            });
+        }
+        return {
+            add: function (g, awaySide, homeSide) {
+                var n = margin.length;
+                margin.push(g.hRuns - g.aRuns); total.push(g.hRuns + g.aRuns);
+                [['away', awaySide], ['home', homeSide]].forEach(function (pair) {
+                    (pair[1].lineupSlots || []).forEach(function (men) { put(pair[0], men[0], LAB_BAT, false, n); });
+                    if (pair[1].pitchers[0]) put(pair[0], pair[1].pitchers[0], LAB_PIT, true, n);
+                });
+            },
+            run: function (sim) {
+                var n = margin.length, cells = {}, joint = [], m = 0, t = 0;
+                for (var i = 0; i < n; i++) {
+                    var k = margin[i] + '|' + total[i];
+                    if (!cells[k]) joint.push(cells[k] = [margin[i], total[i], 0]);
+                    cells[k][2]++; m += margin[i]; t += total[i];
+                }
+                m /= n; t /= n;
+                return {
+                    win_prob: sim.homeWin, margin: m, total: t, home: (t + m) / 2, away: (t - m) / 2,
+                    runs: n, game_runs: n, joint: joint, game_margin: margin, game_total: total,
+                    players: order.map(function (key) { return rows[key]; }).filter(function (p) {
+                        return Object.keys(p.stats).every(function (k) { return p.stats[k].length === n; });
+                    })
+                };
+            }
+        };
+    }
+    function labHitters(team) {
+        var roster = validatedRosterForTeam(team, state.liveContext.teamRosters && state.liveContext.teamRosters[team.abbreviation]);
+        return roster ? roster.players.filter(function (p) { return !isPitcherPosition(p.position); }) : [];
+    }
+    // The club without the men who sit. The rest keep their order and a bench bat, at the same
+    // position when the club carries one, takes the last spot in the order.
+    function labRoster(team, out) {
+        var roster = state.liveContext.teamRosters[team.abbreviation], gone = {};
+        out.forEach(function (id) { gone[id] = true; });
+        var hitters = labHitters(team), nine = hitters.slice(0, 9), bench = hitters.slice(9).filter(function (p) { return !gone[p.mlbId]; });
+        function group(pos) { return /^(LF|CF|RF|OF)$/.test(pos) ? 'OF' : pos === 'C' ? 'C' : 'IF'; }
+        var lineup = nine.filter(function (p) { return !gone[p.mlbId]; });
+        nine.filter(function (p) { return gone[p.mlbId]; }).forEach(function (sat) {
+            var pick = bench.filter(function (p) { return p.position === sat.position; })[0]
+                || bench.filter(function (p) { return group(p.position) === group(sat.position); })[0] || bench[0];
+            if (!pick) return;
+            bench.splice(bench.indexOf(pick), 1);
+            lineup.push(sat.position && pick.position !== sat.position ? Object.assign({}, pick, { position: sat.position }) : pick);
+        });
+        if (lineup.length < 9) return null;
+        var copy = Object.assign({}, roster);
+        copy.players = lineup.concat(bench, roster.players.filter(function (p) { return isPitcherPosition(p.position); }));
+        return copy;
+    }
+    function labInfo() {
+        if (!labLast || !state.simulation || labLast.sim !== state.simulation || state.restored) return null;
+        function side(name, team) {
+            var used = labLast[name + 'Pitcher'];
+            return {
+                abbr: team.abbreviation, name: team.name,
+                hitters: team.era === 'current' ? labHitters(team).slice(0, 9).map(function (p) { return { id: String(p.mlbId), name: p.name, pos: p.position }; }) : [],
+                starters: pitcherOptionsFor(team, name, labLast.context).map(function (p) { return { id: p.id, name: p.name }; }),
+                starter: used ? used.id : null
+            };
+        }
+        return {
+            run: labLast.run, seed: labLast.seed, weather: labLast.weather,
+            roof: labLast.home.era !== 'historical' && COVERED_PARKS[labLast.home.abbreviation] || null,
+            usual: labLast.home.era !== 'historical' && WX_USUAL[labLast.home.abbreviation] || null,
+            conditions: SIM_WEATHER_CONDITIONS.map(function (w) { return { key: w.key, label: w.label }; }),
+            teams: { away: side('away', labLast.away), home: side('home', labLast.home) }
+        };
+    }
+    // One scenario on the same seed as the run on the page. change: { out: {away: [], home: []},
+    // starter: {away, home}, weather, wx: {temp, windOut, rain}, neutral }. Everything it swaps is put back before it returns.
+    function labScenario(change) {
+        if (!labInfo()) return null;
+        var base = labLast, rosters = state.liveContext.teamRosters, kept = {}, tap = labTap(), count = state.simulationCount;
+        var opts = Object.assign({}, base.opts, { matchOne: false, wpSamples: base.run.runs, labTap: tap, labWx: change.wx || null });
+        ['away', 'home'].forEach(function (name) {
+            var id = change.starter && change.starter[name];
+            if (base[name + 'Pitcher']) opts[name + 'Pitcher'] = base[name + 'Pitcher'];
+            if (id) pitcherOptionsFor(base[name], name, base.context).forEach(function (p) { if (p.id === id) opts[name + 'Pitcher'] = p; });
+        });
+        try {
+            ['away', 'home'].forEach(function (name) {
+                var out = change.out && change.out[name] || [], abbr = base[name].abbreviation;
+                if (!out.length) return;
+                var next = labRoster(base[name], out);
+                if (!next) throw new Error('lineup');
+                kept[abbr] = rosters[abbr];
+                rosters[abbr] = next;
+            });
+            labNeutral = change.neutral === true;
+            state.simulationCount = 1;
+            var sim = simulate(base.away, base.home, base.context, base.seed, false, change.weather || base.weather, opts);
+            return sim ? tap.run(sim) : null;
+        } finally {
+            labNeutral = false;
+            state.simulationCount = count;
+            Object.keys(kept).forEach(function (abbr) { rosters[abbr] = kept[abbr]; });
+        }
+    }
+    function eventWinProbability(inputs, samples, statsOut, random, bbRandom, tap) {
         // REPRODUCIBLE_WIN_PROBABILITY_20260827: the Monte Carlo that produces the
         // displayed win % used Math.random, so it was NOT reproducible from the
         // seed even though the box score was. Two runs of the same seeded matchup
@@ -7036,6 +7190,7 @@
             else if (g.aRuns > g.hRuns) { /* away */ } else homeWins += 0.5;
             aSum += g.aRuns; hSum += g.hRuns;
             if (statsOut) { averagesAdd(aAvg, inputs.awaySide, g.aInn); averagesAdd(hAvg, inputs.homeSide, g.hInn); }
+            if (tap) tap.add(g, inputs.awaySide, inputs.homeSide);
             total++;
         }
         if (statsOut && total) {
@@ -8378,6 +8533,7 @@
             roofNote = 'Roof: ' + home.name + ' play under a ' + COVERED_PARKS[home.abbreviation] + ', so the chosen ' + simWeather.label.toLowerCase() + ' condition does not apply.';
             simWeather = simWeatherByKey('clear');
         }
+        if (simOpts.labWx && !(home && COVERED_PARKS[home.abbreviation] && home.era !== 'historical')) simWeather = wxFromLevers(home, simWeather, simOpts.labWx);
         // Home-field run environment (Layer 3 calibration). HOME_FIELD_HOME_BONUS +
         // HOME_FIELD_AWAY_BONUS is held CONSTANT (= 0.32) so total runs/game and
         // league runs/team are unchanged; only the home/away split shifts. Shifting
@@ -8386,8 +8542,9 @@
         // 2025: home 4.489 vs away 4.404). Reaching the full 54.3% via runs alone
         // would over-inflate the split, so this targets the realistic split; the
         // residual home edge is a last-at-bat/leverage effect (future layer).
-        var awayRuns = expectedRunsFor(away, home, HOME_FIELD_AWAY_BONUS);
-        var homeRuns = expectedRunsFor(home, away, HOME_FIELD_HOME_BONUS);
+        var evenField = (HOME_FIELD_AWAY_BONUS + HOME_FIELD_HOME_BONUS) / 2;
+        var awayRuns = expectedRunsFor(away, home, labNeutral ? evenField : HOME_FIELD_AWAY_BONUS);
+        var homeRuns = expectedRunsFor(home, away, labNeutral ? evenField : HOME_FIELD_HOME_BONUS);
         var liveFactors = [];
         if (roofNote) liveFactors.push(roofNote);
         var awayPitcherPre = simOpts.awayPitcher || selectedPitcher('away', away, context);
@@ -8656,6 +8813,13 @@
             awayRuns += totalShift;
             homeRuns += totalShift;
         }
+        // WEATHER_RUNS_20261226: both clubs hit in the same air, so each moves in proportion.
+        var weatherRuns = wxRuns(home, simWeather);
+        if (weatherRuns) {
+            var weatherScale = Math.max(0.6, 1 + weatherRuns / (awayRuns + homeRuns));
+            awayRuns *= weatherScale;
+            homeRuns *= weatherScale;
+        }
         var eventInputs = buildEventInputs(away, home, awayPitcher, homePitcher, awayRuns, homeRuns, rosterContext, simWeather, simOpts.postseason || null);
         // ONE_STORY_20261224: the season prior used to be blended into the win % after the
         // games were played, so the win %, the projected runs and the spread could name
@@ -8725,7 +8889,7 @@
         var wpBbRandom = seedSalt === undefined || seedSalt === null || seedSalt === ''
             ? Math.random
             : seededRandom(seededHash('bbwp|' + seedSalt));
-        var simHomeWin = eventWinProbability(eventInputs, wpSamples, simStats, wpRandom, wpBbRandom);
+        var simHomeWin = eventWinProbability(eventInputs, wpSamples, simStats, wpRandom, wpBbRandom, simOpts.labTap || null);
         homeWin = clamp(Number.isFinite(simHomeWin) ? simHomeWin : homeWin, 0.05, 0.95);
         // TEAM_TRUE_TALENT_20260629: regularize the simulated win % toward a real
         // season run-differential prior (log5 of the two clubs' Pythagorean win
@@ -10808,7 +10972,12 @@
                 sharedSeed = state.pendingShare.seed;
                 state.pendingShare = null;
             }
-            var sim = simulate(away, home, state.activeLiveContext, sharedSeed || 'single-' + Date.now(), false, state.simWeatherCondition, psOpts);
+            var seed = sharedSeed || 'single-' + Date.now(), tap = labTap();
+            var sim = simulate(away, home, state.activeLiveContext, seed, false, state.simWeatherCondition, Object.assign({ labTap: tap }, psOpts));
+            labLast = sim && {
+                sim: sim, run: tap.run(sim), seed: seed, away: away, home: home, context: state.activeLiveContext, weather: state.simWeatherCondition, opts: psOpts,
+                awayPitcher: selectedPitcher('away', away, state.activeLiveContext), homePitcher: selectedPitcher('home', home, state.activeLiveContext)
+            };
             if (sim) sim.postseasonSeries = psSeries || null;
             state.simulation = sim;
             state.restored = false;
@@ -11205,6 +11374,7 @@
 
     window.TMRMlbSimulator = {
         uiBuild: UI_BUILD,
+        lab: { info: labInfo, scenario: labScenario },
         projectedBox: projectedBox, teamColors: teamColors, teamLogoUrl: teamLogoUrl,
         playedNotes: playedNotes, playedDecisions: playedDecisions, playedSubNotes: playedSubNotes,
         state: state,
