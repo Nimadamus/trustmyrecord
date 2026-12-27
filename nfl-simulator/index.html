@@ -534,7 +534,7 @@
   <p>Season standings and win totals are on the <a href="/nfl-season-simulator/">NFL Season Simulator</a>. The bracket you pick by hand is the <a href="/nfl-playoff-simulator/">NFL Playoff Simulator</a>.</p>
 
   <h2>How the NFL simulator works</h2>
-  <p>Every matchup is simulated many times. Each simulation plays out a sequence of drives, and each drive's outcome is drawn from real NFL drive data rather than a smooth bell curve. That distribution is tilted by each team's opponent-adjusted points-per-drive rating, so a strong offense facing a weak defense scores more, and a good defense drags an opponent down. Because points come from real drive outcomes, the simulated margins naturally cluster on the football key numbers of 3 and 7 instead of landing on impossible or unrealistic scores.</p>
+  <p>Every matchup is simulated many times. Each simulation plays out a sequence of drives, and each drive's outcome is drawn from real NFL drive data rather than a smooth bell curve. That distribution is tilted by each team's opponent-adjusted points-per-drive rating, so a strong offense facing a weak defense scores more, and a good defense drags an opponent down. The projected margin is the average of two of our own ratings: that drive rating, and a rating of team results and quarterback play that updates after every week. Because points come from real drive outcomes, the simulated margins naturally cluster on the football key numbers of 3 and 7 instead of landing on impossible or unrealistic scores.</p>
   <p>The win probability is not raw model output. It is calibrated on past seasons in backtests, and the served predictions are graded game by game on this page, so you can check how the percentages have held up. You can re-run any game to explore how the range holds up.</p>
 
   <h2>Game environment: home field, neutral site, and kickoff window</h2>
@@ -586,7 +586,7 @@
        visitors were served. Do not reword it as live accuracy unless the API's
        provenance field says the served runs were graded. -->
   <p class="acc-prov" id="nflAccProv"><b>Backtest:</b> the model re-run after each game with only data available before kickoff. These are not the live predictions shown on this page.</p>
-  <p>The model is scored on a strict chronological split. It was fitted on the 2021, 2022 and 2023 seasons, its win-probability calibration was chosen on 2024, and 2025 was not used to fit the coefficients or the calibration. 2025 has been looked at while later changes were developed, so it is not a fully untouched test, and the year to year carryover used by the served configuration includes 2024 to 2025. Every game is simulated with team ratings and quarterback ratings built only from games played before its kickoff. One exception: the points scored per drive outcome and the game-flow constants were measured on 2019 to 2025 drives, so 2025 is not fully clean for those. On the 2025 holdout the closing betting market was more accurate than the model, and across the 2022 to 2025 seasons the model does not beat the closing market.</p>
+  <p>The model is scored on a strict chronological split. It was fitted on the 2021, 2022 and 2023 seasons, its win-probability calibration was chosen on 2024, and 2025 was not used to fit the coefficients or the calibration. 2025 has been looked at while later changes were developed, so it is not a fully untouched test, and the year to year carryover used by the served configuration includes 2024 to 2025. Every game is simulated with team ratings and quarterback ratings built only from games played before its kickoff. One exception: the points scored per drive outcome and the game-flow constants were measured on 2019 to 2025 drives, so 2025 is not fully clean for those. On the 2025 holdout the closing betting market was more accurate than the model, and across the 2022 to 2025 seasons the model does not beat the closing market. This backtest covers the drive rating alone, before the weekly team and quarterback rating was averaged in.</p>
   <div class="acc">
     <!-- NFL_ACC_HOLD:start -->
     <table id="nflAccHold">
@@ -1936,7 +1936,7 @@ function renderTab(body,id,d,g,hAbbr,aAbbr){
     return;
   }
   if(id==='why'){
-    const w=el('div');w.innerHTML='<h3>Why the model moved</h3><p class="muted" style="font-size:.86rem;margin:0 0 4px">Team strength (opponent-adjusted points per drive) is the largest driver; the environment and personnel adjustments below are smaller and shrink toward zero when the data is thin.</p>';
+    const w=el('div');w.innerHTML='<h3>Why the model moved</h3><p class="muted" style="font-size:.86rem;margin:0 0 4px">Team strength (opponent-adjusted points per drive, averaged with our weekly team and quarterback rating) is the largest driver; the environment and personnel adjustments below are smaller and shrink toward zero when the data is thin.</p>';
     w.appendChild(groupedNotes(d));
     body.appendChild(w);return;
   }
