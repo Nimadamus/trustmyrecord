@@ -43,6 +43,12 @@ def changed(untracked_in=None, exclude=()):
             continue
         if xy == "??" and untracked_in is not None and not under(path, untracked_in):
             continue
+        # STAGED_DELETE_20261228: prerender_run.py stages each good stage as it goes, so a page it
+        # pruned (deleted account) is already gone from disk AND index ("D "). Naming it made the
+        # commit step's `git add --pathspec-from-file` exit 128 and the whole bake was thrown away,
+        # every run. The deletion is already staged, so the commit carries it without being listed.
+        if xy == "D " and not os.path.lexists(os.path.join(ROOT, path)):
+            continue
         paths.append(path)
     return sorted(set(paths))
 

@@ -133,6 +133,18 @@ try {
     check('moddel: origin has the bake (alice 11-4) and main\'s about v4', read(d.r.other, 'u/alice/index.html').includes('11-4') && read(d.r.other, 'about.html').includes('v4'));
   }
 
+  // --- 1e. STAGED_DELETE_20261228: the bake deleted a page and prerender_run.py already STAGED it
+  // ("D ": not on disk, not in the index). Listing it made `git add --pathspec-from-file` exit 128
+  // in the commit step, so every run from 12/27 with a pruned member published nothing.
+  const e = run('stageddel', { 'about.html': '<p>about v5</p>\n' },
+    (ci) => { git(ci, 'rm', '-q', '--', 'u/carol/index.html'); });
+  check('staged delete: the gone path is not listed, the bake is', JSON.stringify(e.listed) === JSON.stringify(['u/alice/index.html', 'u/bob/index.html']), e.listed.join(','));
+  check('staged delete: retried push succeeds', e.reb.status === 0 && e.push2.status === 0, (e.reb.stderr || '').trim().slice(0, 300));
+  if (e.push2.status === 0) {
+    git(e.r.other, 'pull', '-q', 'origin', 'main');
+    check('staged delete: u/carol is deleted on origin and alice 11-4 shipped', !fs.existsSync(path.join(e.r.other, 'u/carol/index.html')) && read(e.r.other, 'u/alice/index.html').includes('11-4'));
+  }
+
   // a failed re-pin or staging step must fail the script, never exit 0 with the re-pin lost
   const sh = fs.readFileSync(path.join(ROOT, 'scripts/prerender_rebase_onto_main.sh'), 'utf8');
   check('rebase script: the re-pin is not followed by "|| true"', !/version_static_refs[^\n]*\|\|\s*true/.test(sh));
