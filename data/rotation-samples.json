@@ -1,17 +1,6 @@
 {
  "games": [
   {
-   "away": "JAX",
-   "home": "DAL",
-   "title": "Jacksonville Jaguars vs Dallas Cowboys: Jacksonville Has Won 7 of Its Last 10",
-   "label": "Sunday Night Football",
-   "when": "Sunday, December 27 · Week 16 · 8:20pm ET",
-   "kickoff": "2026-12-28T01:20:00Z",
-   "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/jax.png&h=96&w=96",
-   "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/dal.png&h=96&w=96",
-   "href": "/handicapping/nfl/jacksonville-won-7-last-10-vs-cowboys/"
-  },
-  {
    "away": "NYG",
    "home": "DET",
    "title": "New York Giants vs Detroit Lions: Detroit Has Won 9 of Its Last 10",
@@ -32,17 +21,28 @@
    "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/bal.png&h=96&w=96",
    "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/cin.png&h=96&w=96",
    "href": "/handicapping/nfl/"
+  },
+  {
+   "away": "KC",
+   "home": "LAC",
+   "title": "Chiefs at Chargers",
+   "label": "NFL Featured Matchup",
+   "when": "Saturday, January 2 · Week 17 · 8:00pm ET",
+   "kickoff": "2027-01-03T01:00:00Z",
+   "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/kc.png&h=96&w=96",
+   "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/lac.png&h=96&w=96",
+   "href": "/handicapping/nfl/"
   }
  ],
  "watchdog": [
   {
    "slug": "th-1003",
    "source": "X",
-   "record": "457-195-1",
-   "graded": 653,
-   "units": 49.75,
-   "roi": 8.8,
-   "win_rate": 70.1
+   "record": "461-196-1",
+   "graded": 658,
+   "units": 50.96,
+   "roi": 8.9,
+   "win_rate": 70.2
   },
   {
    "slug": "th-3220",
@@ -65,10 +65,10 @@
   {
    "slug": "th-0437",
    "source": "TheRX",
-   "record": "143-187-8",
-   "graded": 338,
+   "record": "143-187-9",
+   "graded": 339,
    "units": -51.62,
-   "roi": -15.3,
+   "roi": -15.2,
    "win_rate": 43.3
   },
   {
@@ -83,11 +83,11 @@
   {
    "slug": "th-5703",
    "source": "X",
-   "record": "204-220-5",
-   "graded": 429,
-   "units": -41.12,
-   "roi": -9.6,
-   "win_rate": 48.1
+   "record": "205-220-5",
+   "graded": 430,
+   "units": -39.97,
+   "roi": -9.3,
+   "win_rate": 48.2
   },
   {
    "slug": "th-0324",
@@ -99,41 +99,41 @@
    "win_rate": 57.3
   },
   {
-   "slug": "th-5694",
-   "source": "X",
-   "record": "197-213-5",
-   "graded": 415,
-   "units": -32.99,
-   "roi": -7.9,
-   "win_rate": 48.0
-  },
-  {
-   "slug": "th-5252",
-   "source": "X",
-   "record": "181-137-5",
-   "graded": 323,
-   "units": 26.41,
-   "roi": 8.2,
-   "win_rate": 56.9
-  },
-  {
    "slug": "th-0179",
    "source": "Covers",
-   "record": "208-222-5",
-   "graded": 435,
-   "units": -32.55,
+   "record": "210-223-5",
+   "graded": 438,
+   "units": -32.01,
+   "roi": -7.3,
+   "win_rate": 48.5
+  },
+  {
+   "slug": "th-1338",
+   "source": "X",
+   "record": "228-163-14",
+   "graded": 405,
+   "units": 24.32,
+   "roi": 6.0,
+   "win_rate": 58.3
+  },
+  {
+   "slug": "th-5694",
+   "source": "X",
+   "record": "200-214-5",
+   "graded": 419,
+   "units": -31.54,
    "roi": -7.5,
-   "win_rate": 48.4
+   "win_rate": 48.3
   }
  ],
  "trends": [
   {
    "sport": "NFL",
    "market": "spread",
-   "text": "Kansas City Chiefs are 72-57-2 against the spread as an underdog since 2006.",
-   "pct": 55.81,
-   "sample": 131,
-   "to": "2026-11-26"
+   "text": "Kansas City Chiefs are 73-57-2 against the spread as an underdog since 2006.",
+   "pct": 56.15,
+   "sample": 132,
+   "to": "2026-12-27"
   },
   {
    "sport": "NBA",
@@ -180,12 +180,12 @@
   {
    "sport": "NFL",
    "text": "Every NFL home team since 2015",
-   "games": 3264,
-   "record": "1783-1469-12",
-   "units": -172.89,
-   "roi": -5.3,
-   "to": "2026-12-26",
-   "ats": "1559-1630-80"
+   "games": 3270,
+   "record": "1786-1472-12",
+   "units": -174.13,
+   "roi": -5.32,
+   "to": "2026-12-27",
+   "ats": "1563-1632-80"
   },
   {
    "sport": "NBA",
