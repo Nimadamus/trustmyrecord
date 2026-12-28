@@ -24,7 +24,7 @@
     function ensureGA() {
         if (typeof window.gtag === 'function' || document.querySelector('script[src*="tmr-analytics"]')) return;
         var s = document.createElement('script');
-        s.src = '/static/js/tmr-analytics.js?v=f99d44b4f6ae';
+        s.src = '/static/js/tmr-analytics.js?v=b62c18e0783f';
         s.async = true;
         document.head.appendChild(s);
     }
@@ -294,6 +294,18 @@
             '.tpf-game:hover{border-color:#F5C542}',
             '.tpf-pill{white-space:nowrap;color:#F5C542;font-weight:800;font-size:13px}',
             '.tpf-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:6px;box-shadow:0 0 0 4px rgba(52,211,153,.18)}',
+            /* LOCKED_PENDING_20261227: the gold pill on a directory row and the locked box on a profile. */
+            '.tpf-pend{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(245,197,66,.7);background:#2b2614;color:#ffe08a;font:800 13px/1.15 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;text-decoration:none}',
+            '.tpf-pend:hover{background:#3d3517}.tpf-pend:focus-visible{outline:3px solid #7fd6ff;outline-offset:2px}',
+            '@media(min-width:901px){.wdd-row.tpf-has{padding-top:8px;padding-bottom:10px}.wdd-row.tpf-has>.tpf-pend{grid-column:2/-1;grid-row:2;justify-self:start;margin-left:58px}}',
+            '@media(max-width:900px){.wdd-row.tpf-has{grid-template-areas:"r id u" "r m m" "r p p"}.wdd-row.tpf-has>.tpf-pend{grid-area:p;justify-self:start}}',
+            '.tpf-own{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px;align-items:center;box-sizing:border-box;margin:16px 0;padding:18px 20px;border-radius:14px;border:1px solid rgba(245,197,66,.55);background:linear-gradient(135deg,#1c2436,#0c1a31);color:#e6eefb;font:500 15px/1.5 Inter,system-ui,sans-serif;text-align:left}',
+            '.tpf-own h2{text-wrap:balance;margin:0 0 8px!important;padding:0!important;border:0!important;background:none!important;font:800 20px/1.3 Inter,system-ui,sans-serif!important;font-style:normal!important;color:#ffe08a!important;-webkit-text-fill-color:currentColor;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important}',
+            '.tpf-own p{margin:0 0 14px!important;color:#cddbf0!important;font-size:15px!important}.tpf-own .tpf-btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}',
+            '.tpf-own-rows{display:grid;gap:8px;min-width:0}.tpf-own-row{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 12px;box-sizing:border-box;border-radius:9px;border:1px dashed rgba(245,197,66,.4);background:rgba(255,255,255,.035)}',
+            '.tpf-own-row i{flex:none;height:9px;border-radius:5px;background:rgba(203,221,244,.26);filter:blur(1.5px)}.tpf-own-row span{margin-left:auto;font:600 12px/1.25 Inter,system-ui,sans-serif;color:#b9cbe3;text-align:right}',
+            '.tpf-own.is-pro{grid-template-columns:minmax(0,1fr)}.tpf-own.is-pro p{margin-bottom:12px}',
+            '@media(max-width:740px){.tpf-own{grid-template-columns:minmax(0,1fr);padding:16px}.tpf-own .tpf-btn{width:100%}}',
             '.tpf-atw{margin-left:8px;padding:2px 8px;border-radius:999px;border:1px solid rgba(245,197,66,.55);background:rgba(245,197,66,.10);color:#b8860b;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}',
             '.tpf-up{margin-top:14px;padding-top:14px;border-top:1px solid rgba(140,196,255,.18)}',
             '.tpf-ul{margin:0 0 4px;padding-left:18px}.tpf-ul li{margin:4px 0;color:#dce8f5}',
@@ -361,6 +373,9 @@
 
     /* WATCHDOG_UNLOCK_20261225: a signed in free member goes straight to Stripe, like the "Free run used" box
        in sim-auth-gate.js. A visitor signs up first, then Stripe opens by itself on /premium/. */
+    /* Around the Web visitors choose monthly, yearly or Lifetime on the TMR Pro page, with the email step open. */
+    function plansFirst(comp) { return comp === 'atw_directory' || comp === 'atw_profile'; }
+    function plansHref(comp, checkout) { return '/premium/?src=' + encodeURIComponent(comp) + (checkout ? '&checkout=annual' : '') + '#pricing'; }
     function wireUnlock(ov, comp) {
         var btn = ov.querySelector('#tpfUnlock'), err = ov.querySelector('#tpfUnlockErr'), label = btn.textContent, opening = false;
         var open = function () { return document.body.contains(ov); };
@@ -387,6 +402,11 @@
             try {
                 if (here) sessionStorage.setItem('tmr_pro_return_to', here); else sessionStorage.removeItem('tmr_pro_return_to');
             } catch (e) { }
+            if (!signedIn() && plansFirst(comp)) {
+                btn.textContent = 'Opening checkout';
+                window.location.href = plansHref(comp, true);
+                return;
+            }
             if (!signedIn()) {
                 saveIntent();
                 btn.textContent = 'Opening sign up';
@@ -458,7 +478,8 @@
                counts above, locked rows and the Pro offer; the API returns no pick to them. */
             body.innerHTML = lockedRows(count)
                 + '<p><b>Unlock ' + (g ? 'every pick on this game' : 'every pick from ' + esc(opts.name || 'this handicapper')) + ' with TMR Pro.</b> See the handicapper, the exact pick and price, their graded record, units, ROI and streak, and where the tracked handicappers line up.</p>'
-                + '<div class="tpf-row">' + '<button type="button" class="tpf-btn gold" id="tpfUnlock">Unlock with TMR Pro, $49.99/month</button></div>'
+                + '<div class="tpf-row">' + '<button type="button" class="tpf-btn gold" id="tpfUnlock">' + (plansFirst(comp) && !st.signedIn ? 'Unlock with TMR Pro' : 'Unlock with TMR Pro, $49.99/month') + '</button>'
+                + (plansFirst(comp) ? '<a class="tpf-btn" style="min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box" href="' + plansHref(comp, false) + '">See all plans</a>' : '') + '</div>'
                 + '<p class="tpf-err" id="tpfUnlockErr" role="alert" hidden></p>'
                 + '<p class="tpf-muted" style="margin-top:10px">TMR Pro: every pending pick from every tracked handicapper, full histories and records. $49.99/month or $500/year, cancel anytime.</p>';
             wireUnlock(ov, comp);
@@ -926,10 +947,31 @@
     /* ------------------------------------------------------------ Around the Web directory */
     function mountAtw() {
         injectStyle();
-        getJSON('/pro/watchdog/pending-by-profile').then(function (d) {
-            var prof = d.profiles || {};
+        Promise.all([getJSON('/pro/watchdog/pending-by-profile'), myStatus()]).then(function (a) {
+            var prof = a[0].profiles || {}, pro = !!a[1].pro;
             if (!Object.keys(prof).length) return;
             function paint() {
+                /* Rows of handicappers who are up units and have picks pending. Only the count is public. */
+                [].forEach.call(document.querySelectorAll('.wdd-row[href]'), function (row) {
+                    if (row.querySelector('.tpf-pend')) return;
+                    var x = prof[row.getAttribute('href').replace(/^https?:\/\/[^/]+/, '').replace(/\/?$/, '/')];
+                    var units = row.querySelector('.c-units');
+                    if (!x || !(x.pending > 0) || !units || !units.classList.contains('pos')) return;
+                    var nm = row.querySelector('.wdd-nm b'), name = nm ? nm.textContent : '';
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'tpf-pend';
+                    b.innerHTML = pro ? n0(x.pending) + ' pending &rarr;' : '&#128274; ' + n0(x.pending) + ' pending today';
+                    b.setAttribute('aria-label', (pro ? 'Open ' : 'Unlock ') + n0(x.pending) + ' pending ' + (x.pending === 1 ? 'pick' : 'picks') + ' from ' + name);
+                    b.addEventListener('click', function (e) {
+                        e.preventDefault(); e.stopPropagation();
+                        if (pro) { window.location.href = '/pro/board/'; return; }
+                        preview({ key: x.key, name: name, pending: x.pending, component: 'atw_directory' });
+                    });
+                    row.classList.add('tpf-has');
+                    row.appendChild(b);
+                    once('tmr_pro_impression', { component: 'atw_directory' });
+                });
                 [].forEach.call(document.querySelectorAll('.hm-row[data-href]'), function (row) {
                     if (row.querySelector('.tpf-atw')) return;
                     var href = row.getAttribute('data-href') || '';
@@ -994,6 +1036,39 @@
             }, 1000);
         }).catch(function () { });
     }
+    /* The locked box near the top of a profile: a count and masked rows, nothing about any pick. */
+    function ownBox(own, name, pro) {
+        if (document.getElementById('tpfAtwP')) return;
+        injectStyle();
+        var n = own.pending, word = n === 1 ? 'Pick' : 'Picks', rows = '', w = [[74, 38], [56, 48], [84, 30]];
+        for (var i = 0; i < Math.min(n, 3); i++) rows += '<div class="tpf-own-row"><i style="width:' + w[i][0] + 'px"></i><i style="width:' + w[i][1] + 'px"></i><span>Locked matchup &middot; side &middot; line and odds</span></div>';
+        var box = document.createElement('section');
+        box.id = 'tpfAtwP';
+        box.className = 'tpf-own' + (pro ? ' is-pro' : '');
+        box.setAttribute('aria-label', 'Pending picks');
+        box.innerHTML = pro
+            ? '<div><h2>' + n0(n) + ' Live Pending ' + word + ' Today</h2><p>' + esc(name) + ' has ' + (n === 1 ? 'a pick' : 'picks') + ' open on your Pro board.</p><a class="tpf-btn gold" href="/pro/board/">' + n0(n) + ' pending &rarr;</a></div>'
+            : '<div><h2>&#128274; ' + n0(n) + ' Live Pending ' + word + ' Today: Locked for TMR Pro</h2><p>See the exact matchup, side, line and price from ' + esc(name) + ' before the game starts.</p><button type="button" class="tpf-btn gold">Unlock with TMR Pro</button></div>'
+              + '<div class="tpf-own-rows" aria-hidden="true">' + rows + '</div>';
+        var btn = box.querySelector('button');
+        if (btn) btn.addEventListener('click', function () { preview({ key: own.key, name: name, pending: n, component: 'atw_profile' }); });
+        function place() {
+            var hero = document.querySelector('section.wdp-hero'), h = document.querySelector('main h1, h1');
+            var at = hero || (h && (h.closest('header, section, div') || h));
+            if (at && at.parentNode) at.parentNode.insertBefore(box, at.nextSibling);
+        }
+        place();
+        once('tmr_pro_impression', { component: 'atw_profile' });
+        var t = 0, keep = setInterval(function () {
+            if (++t > 30) { clearInterval(keep); return; }
+            if (!document.body.contains(box)) place();
+        }, 1000);
+    }
+    /* the profile h1 also carries the page's search wording, so the breadcrumb is the plain name */
+    function plainName(h) {
+        var c = document.querySelectorAll('.wdp-crumbs > span:not([aria-hidden])'), n = c.length ? c[c.length - 1].textContent.trim() : '';
+        return n || ((h.firstChild && h.firstChild.textContent) || h.textContent).trim();
+    }
     function mountAtwProfile(tries) {
         var h1 = document.querySelector('main h1, h1');
         if (!h1) { if ((tries || 0) < 40) setTimeout(function () { mountAtwProfile((tries || 0) + 1); }, 500); return; }
@@ -1001,6 +1076,7 @@
             var p = location.pathname.replace(/\/?$/, '/');
             var own = (d.profiles || {})[p];
             var hh = document.querySelector('main h1, h1') || h1;     /* the profile page re-renders its header after load */
+            if (own && own.pending > 0) { myStatus().then(function (st) { ownBox(own, plainName(hh), !!st.pro); }); return; }
             mountContext('atw_profile', hh.closest('header, section, div') || hh, 'tpfAtwP', own ? { pending: own, name: hh.textContent } : null);
         });
     }
