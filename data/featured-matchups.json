@@ -1385,7 +1385,7 @@
           "event_id": "401873154",
           "away": "JAX",
           "home": "DAL",
-          "game_state": "in_progress",
+          "game_state": "final",
           "article": "research"
         },
         {
@@ -1437,6 +1437,25 @@
           "event_id": "401873156",
           "away": "BAL",
           "home": "CIN",
+          "game_state": "scheduled",
+          "article": "none"
+        },
+        {
+          "id": "nfl-event:401873158",
+          "source": "rotation",
+          "status": "active",
+          "href": "/handicapping/nfl/",
+          "headline": "Chiefs at Chargers",
+          "matchup": "Chiefs at Chargers",
+          "when": "Saturday, January 2 · Week 17 · 8:00pm ET",
+          "label": "NFL Featured Matchup",
+          "cta": "NFL Handicapping Hub",
+          "away_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/kc.png&h=96&w=96",
+          "home_logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/lac.png&h=96&w=96",
+          "kickoff_utc": "2027-01-03T01:00:00Z",
+          "event_id": "401873158",
+          "away": "KC",
+          "home": "LAC",
           "game_state": "scheduled",
           "article": "none"
         }
@@ -1732,6 +1751,14 @@
           "article": "/handicapping/nfl/jacksonville-won-7-last-10-vs-cowboys/",
           "reason": "Previous featured game completed",
           "updated_pacific": "Sat Dec 26 2026, 10:22 PM PST"
+        },
+        {
+          "updated_utc": "2026-12-28T05:38:35Z",
+          "previous": "JAX @ DAL, FINAL",
+          "next": "NYG @ DET, Mon Dec 28, 8:15 PM ET (5:15 PM PT)",
+          "article": "/handicapping/nfl/detroit-won-9-last-10-vs-giants/",
+          "reason": "Previous featured game completed",
+          "updated_pacific": "Sun Dec 27 2026, 9:38 PM PST"
         }
       ]
     },
