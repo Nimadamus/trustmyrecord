@@ -477,7 +477,7 @@ body.is-pro-checkout-login .sub { margin-bottom: 16px; }
                     var intent = null;
                     try { intent = JSON.parse(localStorage.getItem('tmr_pro_intent') || 'null'); } catch (e) { }
                     var fresh = intent && Number.isFinite(intent.at) && (Date.now() - intent.at >= 0) && (Date.now() - intent.at < 1800000);
-                    var plan = /^(monthly|annual|yearly)$/.test(planParam) ? planParam : (fresh && /^(monthly|annual)$/.test(intent.plan) ? intent.plan : '');
+                    var plan = /^(monthly|annual|yearly|lifetime)$/.test(planParam) ? planParam : (fresh && /^(monthly|annual|lifetime)$/.test(intent.plan) ? intent.plan : '');
                     if (safeNext) {
                         var regHref = '/register/?return=' + encodeURIComponent(safeNext) + (plan ? '&plan=' + encodeURIComponent(plan) : '');
                         document.getElementById('loginToRegister').setAttribute('href', regHref);
@@ -494,7 +494,9 @@ body.is-pro-checkout-login .sub { margin-bottom: 16px; }
                         var btn = document.getElementById('submitBtn');
                         var isAnnual = plan === 'annual' || plan === 'yearly';
                         if (card) card.hidden = false;
-                        if (planLine) planLine.textContent = isAnnual
+                        if (planLine) planLine.textContent = plan === 'lifetime'
+                            ? 'TMR Pro Founding Lifetime · $999 paid once · Never renews'
+                            : isAnnual
                             ? 'TMR Pro Annual · $500 billed yearly · Renews annually until canceled'
                             : 'TMR Pro Monthly · $49.99/month · Renews monthly until canceled';
                         if (h1) h1.innerHTML = 'Sign In to <span class="accent">Continue</span>';

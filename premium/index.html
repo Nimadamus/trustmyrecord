@@ -807,7 +807,70 @@ html body.pmx .pm .pmo-yearbtn{min-height:48px;border:2px solid #f5c542!importan
 .pm .pmo-yearbtn[hidden]{display:none}
 @media(max-width:400px){html body.pmx .pm .pmo-price .pm-price{font-size:31px!important}.pm .pmo-price{padding:12px 10px}.pm .pmo-opt{padding:12px 10px}.pm .pmo-opt-p b{font-size:25px}}
 html body.pmx .pm .pm-plans{grid-template-columns:minmax(0,1fr)!important;max-width:520px;margin-left:auto;margin-right:auto}
+.ped-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.no-lifetime .ped-plans{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ped-plans[hidden],.ped-plans [hidden]{display:none!important}
+.pro-email-dialog .ped-plans button{appearance:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;min-height:58px;margin:0;padding:8px 10px;border-radius:10px;border:2px solid #c9d5e6;background:#fff;color:#0b1a30;text-align:left;cursor:pointer}
+.pro-email-dialog .ped-plans button[aria-checked="true"]{border-color:#1E63F0;background:#eef4ff}
+.pro-email-dialog .ped-plans button:focus-visible{outline:3px solid #1E63F0;outline-offset:2px}
+.pro-email-dialog .ped-plans b{font:800 14px/1.2 Inter,system-ui,sans-serif;color:#0b1a30}
+.pro-email-dialog .ped-plans span{font:600 12.5px/1.2 Inter,system-ui,sans-serif;color:#40536e}
 .is-pro-member #pmFreeLine{display:none}
+/* PRO_THREE_PLANS_20261227: monthly, yearly and Founding Lifetime side by side, one full width row each on a phone. */
+.pm [data-lifetime][hidden]{display:none!important}
+.pm .pmo-pick{grid-template-columns:repeat(3,minmax(0,1fr))}
+.no-lifetime .pm .pmo-pick{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pm .pmo-opt-p b{font-size:25px}
+@media(min-width:641px){.pm .pmo-opt-p{flex-wrap:nowrap;white-space:nowrap;font-size:12px}.pm .pmo-opt-p b{font-size:22px}}
+html body.pmx .pm .pm-plans{max-width:980px}
+.pm .pmo-prices{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.no-lifetime .pm .pmo-prices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pm .pmo-price{padding:18px 16px;gap:9px}
+.pm .pmo-price--year{border:2px solid #f5c542;background:rgba(245,197,66,.08)}
+.pm .pmo-price-k{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px}
+.pm .pmo-price-k em{font:800 11px/1 Inter,system-ui,sans-serif;font-style:normal;padding:4px 7px;border-radius:5px;background:#f5c542;color:#081427!important;white-space:nowrap}
+.pm .pmo-price-n{flex:1}
+html body.pmx .pm #wdpUnlockCta{min-height:48px!important;height:auto;padding:12px 14px;white-space:normal;text-align:center;line-height:1.25}
+@media(max-width:640px){html body.pmx .pm #wdpUnlockCta{font-size:clamp(11.5px,3.4vw,14px)!important;letter-spacing:0!important;padding-left:8px;padding-right:8px;white-space:nowrap}}
+html body.pmx .pm .pmo-price .pm-btn{width:100%;min-height:48px;margin:6px 0 0;padding:12px 10px;white-space:normal;text-align:center}
+.pm .pmo-price .pm-btn[hidden]{display:none}
+.pm .pmo-switch{margin:0 0 16px;font:500 13.5px/1.5 Inter,system-ui,sans-serif;color:#d5e3f5!important}
+.pm .pmo-switch[hidden]{display:none}
+.pm .pm-plan--pro > ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 22px}
+@media(min-width:1000px){html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-head-grid{grid-template-columns:minmax(0,1fr) minmax(0,524px)!important}}
+@media(max-width:640px){
+ .pm .pmo-pick,.no-lifetime .pm .pmo-pick,.pm .pmo-prices,.no-lifetime .pm .pmo-prices,.pm .pm-plan--pro > ul{grid-template-columns:minmax(0,1fr)}
+ .pm .pmo-pick{gap:8px}
+ .pm .pmo-opt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;min-height:64px;padding:10px 12px}
+ .pm .pmo-opt-k{grid-column:1;font-size:14px}.pm .pmo-opt-n{grid-column:1}
+ .pm .pmo-opt-p{grid-column:2;grid-row:1 / span 2;justify-content:flex-end}
+}
+/* PROFITABLE_PREVIEW_20261227: public record plus a pending count. Nothing about a pick itself. */
+.wdc-list{display:grid;gap:8px}
+.wdc-row{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 9px 9px 14px;border-radius:12px;background:rgba(6,15,31,.86);border:1px solid rgba(130,175,240,.26)}
+.wdc-who{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:44px;text-decoration:none!important}
+.wdc-name{font:800 16px/1.2 Inter,system-ui,sans-serif;color:#fff!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wdc-who:hover .wdc-name{text-decoration:underline}
+.wdc-stats{display:flex;flex-wrap:wrap;gap:3px 10px;font:600 13px/1.25 Inter,system-ui,sans-serif;color:#c3d4ea!important;font-variant-numeric:tabular-nums}
+.wdc-stats b{color:#6ee7b7!important;font-weight:800}
+body.tmr-site-shell button[data-unit-btn]{min-height:44px!important;min-width:52px!important}
+body.tmr-site-shell #pmUnitInput{min-height:44px!important}
+body.tmr-site-shell button.wdc-pill,.wdc-pill{flex:none;appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px!important;padding:0 13px;border-radius:10px;border:1px solid rgba(245,197,66,.7);background:rgba(245,197,66,.16);color:#ffe08a!important;font:800 13px/1.15 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.wdc-pill:hover{background:rgba(245,197,66,.28)}
+.wdc-pill:focus-visible,.wdc-who:focus-visible{outline:3px solid #54e6ff;outline-offset:2px}
+#worked-example .wdc-head{margin:0 0 14px;font:600 17px/1.45 Inter,system-ui,sans-serif;color:#dbe8fb!important}
+#worked-example .wdc-head b{color:#ffd261;font-weight:800}
+.wdc-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wdc-card{display:flex;flex-direction:column;gap:11px;min-width:0;padding:14px;border-radius:14px;background:rgba(6,15,31,.78);border:1px solid rgba(130,175,240,.22)}
+.wdc-card .wdc-row{padding:0;border:0;background:none}
+.wdc-masks{display:grid;gap:6px}
+.wdc-mask{display:flex;align-items:center;gap:10px;min-height:38px;padding:8px 12px;border-radius:9px;background:rgba(255,255,255,.035);border:1px dashed rgba(255,210,97,.34)}
+.wdc-mask i{flex:none;height:9px;border-radius:5px;background:rgba(203,221,244,.26);filter:blur(1.5px)}
+.wdc-mask span{margin-left:auto;font:600 12px/1.25 Inter,system-ui,sans-serif;color:#b9cbe3;text-align:right}
+#worked-example .wdc-asof{margin:12px 0 0;font:500 12.5px/1.5 Inter,system-ui,sans-serif;color:#a9bdd6!important}
+#worked-example .wdp-tab{min-height:44px}
+@media(max-width:740px){.wdc-cards{grid-template-columns:minmax(0,1fr)}#worked-example .wdc-head{font-size:15.5px}}
+@media(max-width:400px){.wdc-row{gap:8px;padding-left:11px}.wdc-pill{padding:0 10px;font-size:12.5px}.wdc-name{font-size:15px}.wdc-stats{font-size:12px;gap:2px 8px}}
 </style>
 <style>
 body.pmx .pm .pm-head-grid > *{min-width:0}
@@ -823,8 +886,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus{display:flex;flex-direction:column}
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-points{order:9;margin:16px 0 0}
  body.pmx .pm .pm-id .pmo-tease{width:100%}
- /* Price and button first on a phone, the live spot straight after. */
- html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id #pmoTease{order:1}
+ /* The live handicappers sit straight under the headline on a phone, then the plans. */
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id #pmoTease{order:0}
  body.pmx .pm #proStatus .pmo-pick{margin-bottom:14px}
  body.pmx .pm .pmo-tease .wdp-spot{padding:14px;gap:10px}
 }
@@ -876,7 +939,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 <p class="pm-lead" id="pmLead">See where graded handicappers agree before the game starts.</p>
                 <p class="pm-tag" id="pmTag">Then run the matchup yourself in our independent simulators, as many times as you want.</p>
                 <div class="pmo-tease pmo-only" id="pmoTease" hidden>
-                    <p class="pmo-tease-k"><i aria-hidden="true"></i>On the Pro board right now</p>
+                    <p class="pmo-tease-k"><i aria-hidden="true"></i><span id="pmoTeaseK">Profitable handicappers with live picks right now</span></p>
                     <div id="pmoSpot"></div>
                 </div>
                 <nav class="cv-start" aria-label="Pro research shortcuts">
@@ -892,8 +955,9 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 </div>
                 <dl class="pm-facts" id="pdxFacts" aria-label="Membership details" hidden></dl>
                 <div class="pmo-pick pmo-only" id="proHeroPrice" role="radiogroup" aria-label="Choose how to pay for TMR Pro">
-                    <button type="button" class="pmo-opt" role="radio" aria-checked="true" data-hero-plan="monthly"><span class="pmo-opt-k">Monthly</span><span class="pmo-opt-p"><b>$49.99</b>/month</span><span class="pmo-opt-n">Cancel any time</span></button>
-                    <button type="button" class="pmo-opt" role="radio" aria-checked="false" tabindex="-1" data-hero-plan="annual"><span class="pmo-opt-k">Yearly <em>Save $100</em></span><span class="pmo-opt-p"><b>$500</b>/year</span><span class="pmo-opt-n">2 months free &middot; $41.67/mo</span></button>
+                    <button type="button" class="pmo-opt" role="radio" aria-checked="false" tabindex="-1" data-hero-plan="monthly"><span class="pmo-opt-k">Monthly</span><span class="pmo-opt-p"><b>$49.99</b>/month</span><span class="pmo-opt-n">Cancel any time &middot; $599.88 over a year</span></button>
+                    <button type="button" class="pmo-opt" role="radio" aria-checked="true" data-hero-plan="annual"><span class="pmo-opt-k">Yearly <em>Best value</em></span><span class="pmo-opt-p"><b>$500</b>/year</span><span class="pmo-opt-n">Save $100 &middot; 2 months free &middot; $41.67/mo</span></button>
+                    <button type="button" class="pmo-opt" role="radio" aria-checked="false" tabindex="-1" data-hero-plan="lifetime" data-lifetime><span class="pmo-opt-k">Founding Lifetime</span><span class="pmo-opt-p"><b>$999</b> once</span><span class="pmo-opt-n">Pay once, never pay again</span></button>
                 </div>
                 <ul class="pmo-points pmo-only">
                     <li><b>Unlimited Independent Simulators.</b> MLB, NFL, NBA and NHL, with every what if.</li>
@@ -902,11 +966,11 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 </ul>
                 <p class="pm-card-text" id="proStatusText">Checking your account.</p>
                 <div class="pm-card-actions">
-                    <a class="pm-btn pm-btn--gold" id="proHeroCta" href="/register/?return=%2Fpremium%2F&amp;plan=monthly">Upgrade to TMR Pro</a>
+                    <a class="pm-btn pm-btn--gold" id="proHeroCta" href="/register/?return=%2Fpremium%2F&amp;plan=annual">Upgrade to TMR Pro</a>
                     <button type="button" class="pm-btn pm-btn--gold" id="proManage" hidden>Manage membership</button>
                     <button type="button" class="pm-btn pm-btn--onDark" id="proResume" hidden>Resume membership</button>
                 </div>
-                <div class="cv-renew" hidden><span id="cvRenewPrice">Renews at $49.99 a month.</span> Cancel anytime. Secure checkout by Stripe.</div>
+                <div class="cv-renew" hidden><span id="cvRenewPrice">Renews at $500 a year. Cancel anytime.</span> Secure checkout by Stripe.</div>
                 <span class="cv-login" id="cvLogin" hidden>Already registered? <a href="/login/?next=%2Fpremium%2F">Sign in</a></span>
                 <div class="pm-card-cancel"><button type="button" class="pm-textbtn" id="proCancel" hidden>Cancel subscription</button></div>
             </aside>
@@ -942,7 +1006,12 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
     <dialog class="pro-cancel-dialog pro-email-dialog" id="proEmailDialog" aria-labelledby="pedTitle">
         <form id="proEmailForm" novalidate>
             <h2 id="pedTitle">Continue to checkout</h2>
-            <p id="pedPlan"></p>
+            <div class="ped-plans" id="pedPlans" role="radiogroup" aria-label="Your plan">
+                <button type="button" role="radio" aria-checked="false" tabindex="-1" data-ped-plan="monthly"><b>Monthly</b><span>$49.99/month</span></button>
+                <button type="button" role="radio" aria-checked="true" data-ped-plan="annual"><b>Yearly</b><span>$500/year</span></button>
+                <button type="button" role="radio" aria-checked="false" tabindex="-1" data-ped-plan="lifetime" data-lifetime><b>Lifetime</b><span>$999 once</span></button>
+            </div>
+            <p id="pedPlan" aria-live="polite"></p>
             <label for="pedEmail">Email for your account and receipt</label>
             <input type="email" id="pedEmail" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="pedMsg">
             <div class="ped-hp" aria-hidden="true"><label for="pedCompany">Company website</label><input type="text" id="pedCompany" tabindex="-1" autocomplete="off"></div>
@@ -1201,7 +1270,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     <div>
                         <span class="wdp-k"><i aria-hidden="true"></i>Live Watchdog Desk Preview</span>
                         <h2 id="pmExH" class="pm-ex-h">See what unlocks before tipoff</h2>
-                        <p class="wdp-sub">Real live consensus clusters and active league depth from tracked external handicappers. Matchups, exact picks, prices, and full capper histories stay locked until you join TMR Pro.</p>
+                        <p class="wdp-sub">Handicappers who are up units over 100 or more graded picks and have picks pending right now. Matchups, exact picks and prices stay locked until you join TMR Pro.</p>
                     </div>
                 </div>
                 <div class="pm-ex-pulse" id="tmrProBrief" hidden>
@@ -1214,11 +1283,15 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     <span class="pm-ex-pulse-ts" data-brief="updated"></span>
                 </div>
                 <div class="wdp-tabs" role="tablist" aria-label="Watchdog preview views">
-                    <button type="button" class="wdp-tab" role="tab" id="wdpTabRadar" aria-selected="true" aria-controls="wdpPanelRadar" data-wdp-tab="radar">Sharp Consensus Radar <span class="wdp-tab-badge" id="wdpRadarCount">&mdash;</span></button>
+                    <button type="button" class="wdp-tab" role="tab" id="wdpTabCappers" aria-selected="true" aria-controls="wdpPanelCappers" data-wdp-tab="cappers">Profitable Cappers Live Today <span class="wdp-tab-badge" id="wdpCapperCount">&mdash;</span></button>
+                    <button type="button" class="wdp-tab" role="tab" id="wdpTabRadar" aria-selected="false" aria-controls="wdpPanelRadar" data-wdp-tab="radar">Sharp Consensus Radar <span class="wdp-tab-badge" id="wdpRadarCount">&mdash;</span></button>
                     <button type="button" class="wdp-tab" role="tab" id="wdpTabLeagues" aria-selected="false" aria-controls="wdpPanelLeagues" data-wdp-tab="leagues">Active Leagues <span class="wdp-tab-badge" id="wdpLeagueCount">&mdash;</span></button>
                     <button type="button" class="wdp-tab" role="tab" id="wdpTabSettled" aria-selected="false" aria-controls="wdpPanelSettled" data-wdp-tab="settled">Verified Settled Picks <span class="wdp-tab-badge" id="wdpSettledCount">&mdash;</span></button>
                 </div>
-                <div class="wdp-panel" id="wdpPanelRadar" role="tabpanel" aria-labelledby="wdpTabRadar">
+                <div class="wdp-panel" id="wdpPanelCappers" role="tabpanel" aria-labelledby="wdpTabCappers">
+                    <p class="wdp-empty">Loading profitable handicappers&hellip;</p>
+                </div>
+                <div class="wdp-panel" id="wdpPanelRadar" role="tabpanel" aria-labelledby="wdpTabRadar" hidden>
                     <p class="wdp-empty" id="wdpRadarStatus">Loading live consensus clusters from Handicapper Watchdog&hellip;</p>
                 </div>
                 <div class="wdp-panel" id="wdpPanelLeagues" role="tabpanel" aria-labelledby="wdpTabLeagues" hidden>
@@ -1228,9 +1301,9 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     <p class="wdp-empty">Loading verified settled picks&hellip;</p>
                 </div>
                 <div class="wdp-foot">
-                    <p class="wdp-foot-copy">Every pending pick on the Pro board shows the exact matchup, side, line, price, and the handicapper&#39;s graded record, net units, ROI, and last 10 — zero self-reported claims.</p>
+                    <p class="wdp-foot-copy">Every pending pick on the Pro board shows the exact matchup, side, line, price, and the handicapper&#39;s graded record, net units, ROI, and last 10. Records are graded from settled results, never self reported.</p>
                     <div class="wdp-foot-cta">
-                        <a class="pm-btn pm-btn--gold" id="wdpUnlockCta" href="#pricing" data-upgrade>Upgrade to TMR Pro</a>
+                        <a class="pm-btn pm-btn--gold" id="wdpUnlockCta" href="#pricing" data-upgrade>Unlock All Live Pending Picks &rarr;</a>
                         <a class="pm-btn pm-btn--ghost" href="/around-the-web/">Browse free records</a>
                     </div>
                 </div>
@@ -1258,7 +1331,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             <div class="pm-sec-head">
                 <div>
                     <span class="pm-sec-k">Membership</span>
-                    <h2 class="pm-h2" id="pmPlansH">One membership. Two ways to pay.</h2>
+                    <h2 class="pm-h2" id="pmPlansH">One membership. Pay the way you like.</h2>
                 </div>
             </div>
 
@@ -1273,9 +1346,11 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     <h3>TMR Pro</h3>
                     <p class="pm-plan-for">The full research desk for every game.</p>
                     <div class="pmo-prices">
-                        <div class="pmo-price"><span class="pmo-price-k">Monthly</span><div class="pm-price">$49.99<small>/month</small></div><span class="pmo-price-n">Cancel any time</span></div>
-                        <div class="pmo-price pmo-price--year"><span class="pmo-price-k">Yearly</span><div class="pm-price">$500<small>/year</small></div><span class="pmo-price-n"><b>Save $100</b> &middot; 2 months free &middot; $41.67/mo</span></div>
+                        <div class="pmo-price"><span class="pmo-price-k">Monthly</span><div class="pm-price">$49.99<small>/month</small></div><span class="pmo-price-n">Cancel any time. Paid monthly, a full year comes to $599.88.</span><button type="button" class="pm-btn pmo-yearbtn" disabled aria-disabled="true" data-pro-buy="monthly">Get monthly</button></div>
+                        <div class="pmo-price pmo-price--year"><span class="pmo-price-k">Yearly <em>Best value</em></span><div class="pm-price">$500<small>/year</small></div><span class="pmo-price-n"><b>Save $100 a year</b> &middot; 2 months free. Works out to $41.67 a month. Cancel any time.</span><button type="button" class="pm-btn pm-btn--primary" disabled aria-disabled="true" data-pro-buy="annual">Get the year for $500</button></div>
+                        <div class="pmo-price pmo-price--life" data-lifetime><span class="pmo-price-k">Founding Lifetime</span><div class="pm-price">$999<small> once</small></div><span class="pmo-price-n"><b>Pay once, never pay again.</b> Pays for itself in 20 months. Saves $800 over 3 years compared with monthly.</span><button type="button" class="pm-btn pmo-yearbtn" disabled aria-disabled="true" data-pro-buy="lifetime">Get Lifetime for $999</button></div>
                     </div>
+                    <p class="pmo-switch" id="proSwitchNote" hidden></p>
                     <ul>
                         <li>Unlimited Independent Simulators for MLB, NFL, NBA and NHL</li>
                         <li>Handicapper Watchdog pending picks board</li>
@@ -1286,8 +1361,6 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                         <li>See who viewed your profile</li>
                     </ul>
                     <div class="pm-plan-cta">
-                        <button type="button" class="pm-btn pm-btn--primary pm-btn--block" disabled aria-disabled="true" data-pro-buy="monthly">Upgrade to TMR Pro</button>
-                        <button type="button" class="pm-btn pm-btn--block pmo-yearbtn" disabled aria-disabled="true" data-pro-buy="annual">Get the year for $500</button>
                         <p class="pm-plan-note" id="proMonthlyNote">&nbsp;</p>
                     </div>
                 </div>
@@ -1298,13 +1371,13 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             <p class="pm-plans-foot" id="pmFreeLine">Want to look around first? <a class="pm-link" id="pmFreeCta" href="/register/?return=%2Fpremium%2F">Create a free account</a></p>
             <p class="pm-plans-foot" id="proSigninNote" hidden><span id="proSigninHow">Next you create your free TrustMyRecord account, then go straight to secure checkout by Stripe.</span> Already a member? <a href="/login/?next=%2Fpremium%2F%23pricing">Sign in</a></p>
             <p class="pm-plans-foot" id="proFinishLine" hidden>Your account still has a temporary name. <a class="pm-link" href="/account/finish/?next=%2Fpremium%2F">Choose your username and password</a></p>
-            <p class="pm-plans-foot" id="proRenewNote" hidden>Secure checkout by Stripe. Plans renew at the same price until you cancel. Cancel any time on this page and keep access to the end of the period you paid for.</p>
+            <p class="pm-plans-foot" id="proRenewNote" hidden>Secure checkout by Stripe. Monthly and yearly plans renew at the same price until you cancel. Cancel any time on this page and keep access to the end of the period you paid for.<span data-lifetime> Lifetime is one payment and never renews.</span></p>
 
             <details class="cost-check"><summary>What does Pro cost in your betting units?</summary><div id="pmValueCalc" aria-label="Unit-size cost check" style="padding:16px 20px;margin:0 0 22px;border-radius:14px;background:rgba(12,23,43,.92);border:1px solid rgba(245,197,66,.26);color:#e2ecfa;">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
                     <div>
                         <div style="font:800 11px/1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#f5c542;">Unit Size Reality Check</div>
-                        <div style="font:600 14px/1.4 Inter,sans-serif;color:#fff;margin-top:4px;">What does TMR Pro ($49.99/mo or $500/yr) cost in units at your typical stake?</div>
+                        <div style="font:600 14px/1.4 Inter,sans-serif;color:#fff;margin-top:4px;">What does TMR Pro ($49.99/mo, $500/yr<span data-lifetime> or $999 once</span>) cost in units at your typical stake?</div>
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;" role="group" aria-label="Typical unit size">
                         <button type="button" data-unit-btn="10" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:#cbd5e1;font:700 12px/1 Inter,sans-serif;cursor:pointer;">$10</button>
@@ -1318,11 +1391,12 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 <div id="pmValueOut" style="display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;font:600 13px/1.45 Inter,sans-serif;color:#dbe8fb;">
                     <span>Monthly cost: <strong id="pmUnitMo" style="color:#54e6ff;">1.00 units/mo</strong></span>
                     <span>Annual plan ($500/yr): <strong id="pmUnitYr" style="color:#34d399;">0.83 units/mo</strong></span>
-                    <span id="pmUnitNote" style="color:#b8c7dc;font-weight:500;">One subscription covers unlimited simulator runs, the Watchdog board and Bet Legend Pro history for every slate. Keep your bet size where it is. Research never guarantees a result.</span>
+                    <span data-lifetime>Lifetime ($999 once): <strong id="pmUnitLife" style="color:#f5c542;">19.98 units, one time</strong></span>
+                    <span id="pmUnitNote" style="color:#b8c7dc;font-weight:500;">One membership covers unlimited simulator runs, the Watchdog board and Bet Legend Pro history for every slate. Keep your bet size where it is. Research never guarantees a result.</span>
                 </div>
             </div>
             <style>@media(max-width:640px){#pmValueCalc [data-unit-btn],#pmUnitInput{min-height:44px;min-width:44px}}</style>
-            <script>(function(){var box=document.getElementById("pmValueCalc");if(!box)return;var inp=document.getElementById("pmUnitInput"),mo=document.getElementById("pmUnitMo"),yr=document.getElementById("pmUnitYr"),note=document.getElementById("pmUnitNote");function paint(u){var v=Math.max(1,Number(u)||50);var mCost=49.99/v,yCost=(500/12)/v;if(mo)mo.textContent=mCost.toFixed(2)+" units/mo";if(yr)yr.textContent=yCost.toFixed(2)+" units/mo";if(note){if(v<20)note.textContent="At this stake, judge Pro by how much research you do: unlimited simulator runs in four sports, the Watchdog board and Bet Legend Pro history in one place. Keep your bet size where it is. Research never guarantees a result.";else if(v<50)note.textContent="Pro pays off in time saved when you use the simulators, Bet Legend Pro and the Watchdog board through the week. The yearly plan brings the cost per month down to $41.67. Keep your bet size where it is.";else note.textContent="One subscription covers unlimited simulator runs, the Watchdog board and Bet Legend Pro history for every slate. Keep your bet size where it is. Research never guarantees a result.";}box.querySelectorAll("[data-unit-btn]").forEach(function(b){var on=Number(b.getAttribute("data-unit-btn"))===v;b.style.borderColor=on?"rgba(84,230,255,.55)":"rgba(148,163,184,.3)";b.style.background=on?"rgba(84,230,255,.16)":"rgba(255,255,255,.04)";b.style.color=on?"#fff":"#cbd5e1";});}box.addEventListener("click",function(e){var b=e.target.closest("[data-unit-btn]");if(!b)return;var v=Number(b.getAttribute("data-unit-btn"));if(inp)inp.value=String(v);paint(v);});if(inp)inp.addEventListener("input",function(){paint(inp.value);});paint(50);})();</script></details>
+            <script>(function(){var box=document.getElementById("pmValueCalc");if(!box)return;var inp=document.getElementById("pmUnitInput"),mo=document.getElementById("pmUnitMo"),yr=document.getElementById("pmUnitYr"),life=document.getElementById("pmUnitLife"),note=document.getElementById("pmUnitNote");function paint(u){var v=Math.max(1,Number(u)||50);var mCost=49.99/v,yCost=(500/12)/v;if(mo)mo.textContent=mCost.toFixed(2)+" units/mo";if(yr)yr.textContent=yCost.toFixed(2)+" units/mo";if(life)life.textContent=(999/v).toFixed(2)+" units, one time";if(note){if(v<20)note.textContent="At this stake, judge Pro by how much research you do: unlimited simulator runs in four sports, the Watchdog board and Bet Legend Pro history in one place. Keep your bet size where it is. Research never guarantees a result.";else if(v<50)note.textContent="Pro pays off in time saved when you use the simulators, Bet Legend Pro and the Watchdog board through the week. The yearly plan brings the cost per month down to $41.67. Keep your bet size where it is.";else note.textContent="One membership covers unlimited simulator runs, the Watchdog board and Bet Legend Pro history for every slate. Keep your bet size where it is. Research never guarantees a result.";}box.querySelectorAll("[data-unit-btn]").forEach(function(b){var on=Number(b.getAttribute("data-unit-btn"))===v;b.style.borderColor=on?"rgba(84,230,255,.55)":"rgba(148,163,184,.3)";b.style.background=on?"rgba(84,230,255,.16)":"rgba(255,255,255,.04)";b.style.color=on?"#fff":"#cbd5e1";});}box.addEventListener("click",function(e){var b=e.target.closest("[data-unit-btn]");if(!b)return;var v=Number(b.getAttribute("data-unit-btn"));if(inp)inp.value=String(v);paint(v);});if(inp)inp.addEventListener("input",function(){paint(inp.value);});paint(50);})();</script></details>
 <details class="pm-compare" id="entitlementCompare" open>
                 <summary>Compare every feature across Free vs. TMR Pro</summary>
                 <div class="pm-table-wrap">
@@ -1338,7 +1412,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                             <tr><th scope="row">BetLegend Pro historical research (130,000+ games)</th><td>1 report/day</td><td class="is-pro">Unlimited reports</td></tr>
                             <tr><th scope="row">Trend Spotter</th><td>Records and games</td><td class="is-pro">Plus units, ROI, price</td></tr>
                             <tr><th scope="row">Model Builder forward-tracked models</th><td>2 tracked models</td><td class="is-pro">15 tracked models</td></tr>
-                            <tr><th scope="row">Price</th><td>Free</td><td class="is-pro">$49.99/mo</td></tr>
+                            <tr><th scope="row">Price</th><td>Free</td><td class="is-pro">$49.99/mo or $500/yr<span data-lifetime> or $999 once</span></td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1389,11 +1463,11 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 <div class="pm-faq-group">
                     <h3>Membership and billing</h3>
                     <div class="pm-acc">
-                        <details><summary>How much does it cost?</summary><p>TMR Pro is $49.99 a month. Prices are in US dollars, before any applicable tax.</p></details>
+                        <details><summary>How much does it cost?</summary><p>TMR Pro is $49.99 a month or $500 a year.<span data-lifetime> Founding Lifetime is a single $999 payment with no renewals.</span> Prices are in US dollars, before any applicable tax.</p></details>
                         <details><summary>Is there a yearly option?</summary><p>Yes. You can pay $500 once a year, about $41.67 a month, using the yearly option beside the monthly price. That is about $100 less than twelve monthly payments.</p></details>
                         <details><summary>Is there a free trial?</summary><p id="proTrialFaqAnswer">Any available trial and its billing date will be shown before you subscribe. If no trial is shown, the plan bills immediately.</p></details>
                         <details><summary>How is billing handled?</summary><p>Payments run through Stripe. You enter your card on Stripe's secure checkout, never on TrustMyRecord. Manage membership opens Stripe's billing page for your card and invoices.</p></details>
-                        <details><summary>Can I cancel? What happens next?</summary><p>Yes, any time, with Cancel subscription on this page. No contract and no fee. Monthly members can also pause for 30 days instead, once every 90 days. You keep access until the end of the period you already paid for, then your account returns to the free version of each tool. Your record and picks stay exactly as they are.</p></details>
+                        <details id="pmCancelFaq"><summary>Can I cancel? What happens next?</summary><p>Yes, any time, with Cancel subscription on this page. No contract and no fee. Monthly members can also pause for 30 days instead, once every 90 days. You keep access until the end of the period you already paid for, then your account returns to the free version of each tool. Your record and picks stay exactly as they are.</p></details>
                         <details><summary>When can I subscribe?</summary><p id="proWhenAnswer">Now. Use the upgrade button above. Checkout is handled by Stripe.</p></details>
                     </div>
                 </div>
@@ -1519,8 +1593,17 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         var heroPrice = document.getElementById('proHeroPrice');
         var compareEl = document.getElementById('pmCompare');
 
-        var LABEL = { monthly: 'Upgrade to TMR Pro', annual: 'Get the year for $500' };
-        var PRICE = { monthly: 49.99, annual: 500 };
+        var LABEL = { monthly: 'Get monthly', annual: 'Get the year for $500', lifetime: 'Get Lifetime for $999' };
+        var PRICE = { monthly: 49.99, annual: 500, lifetime: 999 };
+        /* PRO_LIFETIME_20261227: the server says whether Lifetime can be bought. When it cannot, no part of the page offers it. */
+        var lifetimeOpen = true;
+        function setLifetime(on) {
+            lifetimeOpen = !!on;
+            document.documentElement.classList.toggle('no-lifetime', !lifetimeOpen);
+            [].forEach.call(document.querySelectorAll('[data-lifetime]'), function (el) { el.hidden = !lifetimeOpen; });
+            if (!lifetimeOpen && heroPlan === 'lifetime') pickPlan('annual');
+            if (!lifetimeOpen && emailPlan === 'lifetime') pickEmailPlan('annual');
+        }
         /* TMR_PRO_ANALYTICS_20260928 + FUNNEL_EVENTS_20260929: GA4 funnel events, unchanged. */
         var FUNNEL_ALIAS = { pro_page_view: 'tmr_pro_impression', pro_checkout_click: 'tmr_pro_checkout_click', purchase: 'tmr_pro_purchase' };
         function ga(name, params) {
@@ -1652,7 +1735,10 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 
         /* PRO_TRIAL_20261031: free days on Pro monthly. Signed in: the server's answer (me.trial.days).
            Signed out: the standard 3 day offer; the server still decides at checkout. */
-        var trialDays = 0;
+        var trialDays = 0, isLifetime = false, canSwitch = false;
+        function heroLabel() {
+            return heroPlan === 'lifetime' ? 'Get Lifetime for $999' : trialDays > 0 && heroPlan === 'monthly' ? 'Start ' + trialDays + ' days free' : 'Upgrade to TMR Pro';
+        }
         function paintButtons() {
             Array.prototype.forEach.call(buttons, function (btn) {
                 var kind = btn.getAttribute('data-pro-buy');
@@ -1661,35 +1747,44 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 if (mode !== 'subscribed' && confirming) setButton(btn, false, 'Confirming your membership');
                 else if (busy) setButton(btn, false, busyKind === kind ? 'Opening checkout' : (trialLabel || LABEL[kind]));
                 else if (mode === 'buy' || mode === 'signin') setButton(btn, true, trialLabel || LABEL[kind]);
+                else if (mode === 'subscribed' && kind === 'lifetime' && canSwitch) setButton(btn, true, 'Switch to Lifetime for $999');
                 else if (mode === 'subscribed') setButton(btn, false, 'Included in your membership');
                 else if (mode === 'paused') setButton(btn, false, 'Your TMR Pro is paused');
                 else setButton(btn, false, 'Coming soon');
-                btn.hidden = mode === 'subscribed' && kind === 'annual';
+                btn.hidden = mode === 'subscribed' && kind !== 'monthly' && !(kind === 'lifetime' && canSwitch);
             });
+            var switchNote = document.getElementById('proSwitchNote');
+            if (switchNote) {
+                switchNote.hidden = !(mode === 'subscribed' && canSwitch);
+                switchNote.textContent = 'Switching to Lifetime ends your current plan as soon as the $999 payment goes through, so you are never billed for both. Time left on the current plan is not refunded automatically.';
+            }
             if (monthlyNote) monthlyNote.textContent = (trialDays > 0 && (mode === 'buy' || mode === 'signin'))
                 ? trialDays + ' days free, then $49.99/month. Cancel before it ends and pay nothing.'
                 : (mode === 'buy' ? ' ' : ' ');
             /* PRO_HERO_TRIAL_20261101: the header leads with the offer that is actually live. */
             if (heroCta && (mode === 'buy' || mode === 'signin')) {
-                heroCta.textContent = busy ? 'Opening checkout' : trialDays > 0 && heroPlan === 'monthly' ? 'Start ' + trialDays + ' days free' : 'Upgrade to TMR Pro';
-                if (heroPrice && trialDays > 0) heroPrice.querySelector('.pmo-opt-n').textContent = trialDays + ' days free first. Cancel before it ends and pay nothing.';
+                heroCta.textContent = busy ? 'Opening checkout' : heroLabel();
+                if (heroPrice && trialDays > 0) heroPrice.querySelector('[data-hero-plan="monthly"] .pmo-opt-n').textContent = trialDays + ' days free first. Cancel before it ends and pay nothing.';
             }
             var login = document.getElementById('cvLogin');
             login.hidden = mode !== 'signin';
-            document.querySelector('.cv-renew').hidden = (mode !== 'signin' && mode !== 'buy') || trialDays > 0;
+            document.querySelector('.cv-renew').hidden = (mode !== 'signin' && mode !== 'buy') || (trialDays > 0 && heroPlan === 'monthly');
             login.querySelector('a').href = '/login/?next=' + encodeURIComponent('/premium/' + location.search);
             var signinNote = document.getElementById('proSigninNote');
             if (signinNote) signinNote.hidden = mode !== 'signin';
             var open = mode === 'buy' || mode === 'signin' || mode === 'subscribed';
-            if (renewNote) renewNote.hidden = !open || mode === 'signin';
+            if (renewNote) renewNote.hidden = !open || mode === 'signin' || isLifetime;
             if (whenAnswer && open) whenAnswer.textContent = 'Now. Use the upgrade button above. Checkout is handled by Stripe, and you can cancel any time from Cancel subscription on this page.';
+            var cancelFaq = document.getElementById('pmCancelFaq');
+            if (cancelFaq) cancelFaq.hidden = isLifetime;
+            if (whenAnswer && isLifetime) whenAnswer.textContent = 'You already have it. Founding Lifetime is paid once and never renews.';
             if (whenAnswer && mode === 'paused') whenAnswer.textContent = account && account.pause && account.pause.ending ? 'Your TMR Pro is cancelled. You can undo that from the membership card at the top of this page.' : 'Your TMR Pro is paused and restarts automatically on the date shown in the membership card at the top of this page. You can cancel any time.';
             if (whenAnswer && mode === 'closed') whenAnswer.textContent = 'Checkout is not open right now. Check back soon.';
             var trialFaq = document.getElementById('proTrialFaqAnswer');
             if (trialFaq) {
                 trialFaq.textContent = trialDays > 0
-                    ? 'Yes. Eligible accounts on TMR Pro Monthly receive a ' + trialDays + '-day free trial (card required on Stripe; cancel any time before it ends and pay nothing). Annual plans ($500/year) bill immediately and save $99.88 versus monthly.'
-                    : 'There is no free trial right now. TMR Pro is $49.99 a month and you can cancel any time from this page.';
+                    ? 'Yes. Eligible accounts on TMR Pro Monthly receive a ' + trialDays + '-day free trial (card required on Stripe; cancel any time before it ends and pay nothing). Annual plans ($500/year) bill immediately and save $99.88 versus monthly.' + (lifetimeOpen ? ' Lifetime ($999 once) also bills immediately.' : '')
+                    : 'There is no free trial right now. TMR Pro is $49.99 a month or $500 a year, and you can cancel any time from this page.';
             }
         }
         function paintStatus(chip, text, isPro, canManage) {
@@ -1705,7 +1800,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         /* PREMIUM_DASHBOARD_20261102: membership facts from /premium/me, the server's own subscription record. */
         function paintFacts(sub, tname, when, hold) {
             var box = document.getElementById('pdxFacts'); if (!box) return;
-            var plan = sub.source && sub.source !== 'stripe' ? 'Complimentary' : sub.billing_period === 'yearly' ? 'Billed yearly' : sub.billing_period === 'monthly' ? 'Billed monthly' : '';
+            var plan = isLifetime ? 'Founding Lifetime, paid once' : sub.source && sub.source !== 'stripe' ? 'Complimentary' : sub.billing_period === 'yearly' ? 'Billed yearly' : sub.billing_period === 'monthly' ? 'Billed monthly' : '';
             var st, tone;
             if (sub.cancel_at_period_end) { st = 'Cancelled'; tone = 'warn'; }
             else if (hold) { st = 'Paused'; tone = 'warn'; }
@@ -1714,7 +1809,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             else { st = 'Active'; tone = 'good'; }
             var dateLabel = sub.cancel_at_period_end || (sub.source && sub.source !== 'stripe') ? 'Access until' : sub.status === 'trialing' ? 'Trial ends' : 'Renews';
             var rows = [['Plan', tname + (plan ? '<small>' + plan + '</small>' : '')], ['Status', '<span class="pm-st pm-st-' + tone + '">' + st + '</span>']];
-            if (hold && !sub.cancel_at_period_end) {
+            if (isLifetime) rows.push(['Access', 'Permanent']);
+            else if (hold && !sub.cancel_at_period_end) {
                 if (hold.from) rows.push([hold.started ? 'Paused since' : 'Pro until', hold.from]);
                 if (hold.next) rows.push(['Next charge', hold.next]);
             } else if (when) rows.push([dateLabel, when]);
@@ -1772,11 +1868,14 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         });
 
         /* PRO_PAUSE_20261225: the pause as the server describes it, in words the page can print. */
-        var account = null;
+        var account = null, manageLabel = manageEl ? manageEl.textContent : '';
         function money(sub) { return '$' + (sub && sub.amount > 0 ? sub.amount / 100 : PRICE.monthly).toFixed(2); }
         function drawAccount(me) {
             var sub = me && me.subscription, pz = me && me.pause;
             account = me;
+            isLifetime = !!(sub && sub.billing_period === 'lifetime');
+            canSwitch = !!(sub && !isLifetime && me.lifetime_available);
+            if (me) setLifetime(me.lifetime_available === true);
             var hold = pz && pz.paused ? { from: fmtDate(pz.paused_from), next: fmtDate(pz.next_charge_at), started: !!pz.skipped_month_started } : null;
             viewer = sub || hold ? 'member' : viewer || 'buyer';
             countView();
@@ -1791,7 +1890,9 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 var plan = (sub.billing_period === 'yearly' ? 'Annual plan' : sub.billing_period === 'monthly' ? 'Monthly plan' : tname);
                 var when = fmtDate(sub.current_period_end || sub.expires_at);
                 var line;
-                if (sub.source && sub.source !== 'stripe') {
+                if (isLifetime) {
+                    line = 'Everything in TMR Pro is unlocked on your account for good. You paid once, and there is nothing to renew.';
+                } else if (sub.source && sub.source !== 'stripe') {
                     line = 'Complimentary ' + tname + ' membership. See your available tools below.';
                 } else if (sub.cancel_at_period_end) {
                     line = plan + ' cancelled. You keep ' + tname + ' until ' + (when || 'the end of the paid period') + ' and will not be charged again.';
@@ -1804,7 +1905,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 } else {
                     line = sub.tier === 'ultimate' ? 'Everything in TMR Ultimate, including all of TMR Pro, is unlocked.' : 'Everything in TMR Pro is unlocked on your account.';
                 }
-                paintStatus(tname, line, true, !!me.can_manage_billing);
+                paintStatus(isLifetime ? 'TMR Pro \u00b7 Founding Lifetime' : tname, line, true, !!me.can_manage_billing);
+                if (manageEl) manageEl.textContent = isLifetime ? 'Receipts and billing details' : manageLabel;
                 if (cancelEl) cancelEl.hidden = !(me.can_manage_billing && sub.source === 'stripe' && !sub.cancel_at_period_end);
                 if (resumeEl) resumeEl.hidden = !(me.can_manage_billing && sub.source === 'stripe' && (sub.cancel_at_period_end || (hold && !hold.started)));
                 if (resumeEl) resumeEl.textContent = 'Resume ' + tname;
@@ -1944,8 +2046,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             if (!recoveryEl || mode === 'subscribed') return;
             var plan = '';
             try { plan = sessionStorage.getItem('tmr_pro_plan') || ''; } catch (e) { }
-            if (plan !== 'monthly' && plan !== 'annual') plan = '';
-            var name = plan === 'annual' ? 'TMR Pro annual' : plan === 'monthly' ? 'TMR Pro monthly' : '';
+            if (!PRICE[plan] || (plan === 'lifetime' && !lifetimeOpen)) plan = '';
+            var name = plan === 'annual' ? 'TMR Pro annual' : plan === 'monthly' ? 'TMR Pro monthly' : plan === 'lifetime' ? 'TMR Pro Lifetime' : '';
             document.getElementById('pmAbandonMsg').textContent = 'Checkout was cancelled. You were not charged.' + (name ? ' Your choice, ' + name + ', is saved.' : ' Pick a plan whenever you are ready.');
             var go = document.getElementById('pmAbandonResume');
             go.textContent = name ? 'Resume ' + name : 'See plans';
@@ -1978,13 +2080,16 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 
         /* EMAIL_CHECKOUT_20261226. The server says whether an email alone may open checkout (email_checkout). Off, or an
            older server: the ordinary sign up page is used, exactly as before. */
-        var emailCheckout = false, optional = [], emailPlan = 'monthly', pageOpened = Date.now();
+        var emailCheckout = false, optional = [], emailPlan = 'annual', pageOpened = Date.now();
         var SETUP_KEY = 'tmr_pro_setup';
         var emailDialog = document.getElementById('proEmailDialog');
         function needsSetup() { try { return !!localStorage.getItem(SETUP_KEY) && localStorage.getItem(SETUP_KEY) === String((S.getCachedUser() || {}).id); } catch (e) { return false; } }
         function planWords(kind) {
-            if (kind === 'monthly') return 'TMR Pro monthly, $49.99 a month. Cancel any time.';
-            if (kind === 'annual') return 'TMR Pro yearly, $500 a year. That is $41.67 a month and saves $100.';
+            if (kind === 'monthly') return trialDays > 0
+                ? 'TMR Pro monthly: ' + trialDays + ' days free, then $49.99 every month until you cancel.'
+                : 'TMR Pro monthly: $49.99 today, then $49.99 every month until you cancel.';
+            if (kind === 'annual') return 'TMR Pro yearly: $500 today, then $500 every year until you cancel. That is $41.67 a month and saves $100 a year.';
+            if (kind === 'lifetime') return 'TMR Pro Founding Lifetime: one payment of $999. It never renews and you are never billed again.';
             var o = optional.filter(function (x) { return x.key === kind; })[0];
             return o ? o.name + ', ' + o.amount + (o.unit ? ' ' + o.unit : '') + '.' : 'TMR Pro.';
         }
@@ -1998,10 +2103,36 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 el.appendChild(document.createTextNode(' ')); el.appendChild(b);
             }
         }
+        var pedPlans = [].slice.call(document.querySelectorAll('[data-ped-plan]'));
+        function pickEmailPlan(kind) {
+            emailPlan = kind;
+            pedPlans.forEach(function (b) {
+                var on = b.getAttribute('data-ped-plan') === kind;
+                b.setAttribute('aria-checked', on ? 'true' : 'false');
+                b.tabIndex = on ? 0 : -1;
+            });
+            var box = document.getElementById('pedPlans');
+            if (box) box.hidden = !PRICE[kind];
+            document.getElementById('pedPlan').textContent = planWords(kind);
+        }
+        radioKeys(pedPlans, 'data-ped-plan', pickEmailPlan);
+        /* One arrow key rule for both plan pickers: next, previous, and skip a plan that is not on sale. */
+        function radioKeys(list, attr, pick) {
+            list.forEach(function (o) {
+                o.addEventListener('click', function () { pick(o.getAttribute(attr)); });
+                o.addEventListener('keydown', function (ev) {
+                    var step = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0;
+                    if (!step) return;
+                    ev.preventDefault();
+                    var on = list.filter(function (x) { return !x.hidden; });
+                    var next = on[(on.indexOf(o) + step + on.length) % on.length];
+                    pick(next.getAttribute(attr)); next.focus();
+                });
+            });
+        }
         function openEmailCheckout(kind) {
             if (!emailDialog || !emailDialog.showModal) return false;
-            emailPlan = kind;
-            document.getElementById('pedPlan').textContent = planWords(kind);
+            pickEmailPlan(kind);
             emailMsg('');
             if (!emailDialog.open) emailDialog.showModal();
             document.getElementById('pedEmail').focus();
@@ -2101,6 +2232,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 
         function startCheckout(kind, origin) {
             if (busy || confirming) return;
+            if (kind === 'lifetime' && !lifetimeOpen) { showPlans(); return; }
+            var switching = mode === 'subscribed' && kind === 'lifetime' && canSwitch;
             if (origin !== 'resume' && (mode === 'signin' || mode === 'buy')) {
                 proDiagnostic('pro_plan_selected', { plan: kind, origin: origin, mode: mode });
             }
@@ -2113,7 +2246,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 window.location.href = regUrl;
                 return;
             }
-            if (mode !== 'buy') return;
+            if (mode !== 'buy' && !switching) return;
             busy = true;
             busyKind = kind;
             ga('pro_checkout_click', { plan: kind, value: PRICE[kind], currency: 'USD' });
@@ -2123,7 +2256,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             withDeadline(S.authFetch(API + '/premium/upgrade', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(PRICE[kind]
+                body: JSON.stringify(PRICE[kind] && kind !== 'lifetime'
                     ? { tier: 'pro', billing_period: kind === 'annual' ? 'yearly' : 'monthly', entry: PRO_ENTRY, return_to: RETURN_TO || undefined }
                     : { plan: kind, entry: PRO_ENTRY, return_to: RETURN_TO || undefined })
             }).then(function (r) {
@@ -2175,7 +2308,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         });
         /* DIRECT_CHECKOUT_20261225: an upgrade button never scrolls to the plans. A tap before the offer has loaded is
            remembered and opens checkout (or sign up) the moment it is known. */
-        var heroPlan = 'monthly', pending = null, pendingTimer = 0;
+        var heroPlan = 'annual', pending = null, pendingTimer = 0;
         var options = [].slice.call(document.querySelectorAll('[data-hero-plan]'));
         function pickPlan(kind) {
             heroPlan = kind;
@@ -2184,18 +2317,10 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 o.setAttribute('aria-checked', on ? 'true' : 'false');
                 o.tabIndex = on ? 0 : -1;
             });
-            document.getElementById('cvRenewPrice').textContent = kind === 'annual' ? 'Renews at $500 a year.' : 'Renews at $49.99 a month.';
-            if (heroCta && trialDays > 0) heroCta.textContent = kind === 'annual' ? 'Upgrade to TMR Pro' : 'Start ' + trialDays + ' days free';
+            document.getElementById('cvRenewPrice').textContent = kind === 'lifetime' ? 'One payment of $999. It never renews.' : kind === 'annual' ? 'Renews at $500 a year. Cancel anytime.' : 'Renews at $49.99 a month. Cancel anytime.';
+            paintButtons();
         }
-        options.forEach(function (o, i) {
-            o.addEventListener('click', function () { pickPlan(o.getAttribute('data-hero-plan')); });
-            o.addEventListener('keydown', function (ev) {
-                if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(ev.key) === -1) return;
-                ev.preventDefault();
-                var next = options[(i + 1) % options.length];
-                pickPlan(next.getAttribute('data-hero-plan')); next.focus();
-            });
-        });
+        radioKeys(options, 'data-hero-plan', pickPlan);
         function showPlans() { var el = document.getElementById('pricing'); if (el) el.scrollIntoView(); }
         function clearPending() {
             clearTimeout(pendingTimer);
@@ -2236,8 +2361,15 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             a.addEventListener('click', function (ev) {
                 if (mode === 'subscribed' || mode === 'paused') return;
                 ev.preventDefault();
-                upgrade(a, 'monthly', 'pricing');
+                upgrade(a, heroPlan, 'pricing');
             });
+        });
+        /* The locked "pending" buttons are drawn after the live preview loads. */
+        document.addEventListener('click', function (ev) {
+            var b = ev.target.closest && ev.target.closest('[data-upgrade-live]');
+            if (!b) return;
+            if (mode === 'subscribed') { window.location.href = '/pro/board/'; return; }
+            if (mode !== 'paused') upgrade(b, heroPlan, 'live_preview');
         });
 
         if (manageEl) {
@@ -2439,18 +2571,27 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         }
         function pollUntilActive(tries) {
             loadMe().then(function (me) {
+                /* A member who just paid for Lifetime still shows the old plan until Stripe confirms: keep waiting. */
+                var bought = '';
+                try { bought = sessionStorage.getItem('tmr_pro_plan') || ''; } catch (e) { }
+                if (bought === 'lifetime' && me.subscription && me.subscription.billing_period !== 'lifetime') {
+                    if (tries > 0) setTimeout(function () { pollUntilActive(tries - 1); }, 2000);
+                    else confirmStalled('pending');
+                    return;
+                }
                 if (me.subscription) clearConfirm();
                 drawAccount(me);
                 if (me.subscription) {
                     banner('');
-                    var plan = me.subscription.billing_period === 'yearly' ? 'annual' : 'monthly';
+                    var life = me.subscription.billing_period === 'lifetime';
+                    var plan = life ? 'lifetime' : me.subscription.billing_period === 'yearly' ? 'annual' : 'monthly';
                     var val = me.subscription.amount ? me.subscription.amount / 100 : (me.subscription.tier === 'ultimate' ? 99.99 : PRICE[plan]);
                     var ptier = me.subscription.tier === 'ultimate' ? 'ultimate' : 'pro';
                     // A checkout return can be replayed. Stripe invoices remain the accounting source.
                     var key = 'tmr_paid_' + sessionId, seen = false;
                     try { seen = !!localStorage.getItem(key); } catch (e) {}
                     if (!seen && /^cs_live_[a-zA-Z0-9]+$/.test(sessionId || '') &&
-                        me.subscription.source === 'stripe' && me.subscription.status === 'active' && me.subscription.amount > 0) {
+                        (life || (me.subscription.source === 'stripe' && me.subscription.status === 'active' && me.subscription.amount > 0))) {
                         try { localStorage.setItem(key, '1'); } catch (e) {}
                         ga('purchase', { transaction_id: sessionId, value: val, currency: 'USD', items: [{ item_id: 'tmr_' + ptier + '_' + plan, item_name: (ptier === 'ultimate' ? 'TMR Ultimate ' : 'TMR Pro ') + plan, price: val, quantity: 1 }] });
                     }
@@ -2496,8 +2637,16 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                         trialDays = Number(b.pro_monthly_trial_days) || 0;
                         emailCheckout = b.email_checkout === true;
                         if (emailCheckout) document.getElementById('proSigninHow').textContent = 'Enter your email and go straight to secure checkout by Stripe. You choose a username and password after.';
+                        setLifetime(b.lifetime_available === true);
                         drawOptional(b.optional_plans);
                         paintButtons();
+                        /* A locked pick elsewhere on the site links here with the plan it named. */
+                        var asked = params.get('checkout');
+                        if (emailCheckout && PRICE[asked] && (asked !== 'lifetime' || lifetimeOpen)) {
+                            try { var u = new URL(window.location.href); u.searchParams.delete('checkout'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { }
+                            pickPlan(asked);
+                            openEmailCheckout(asked);
+                        }
                     } else {
                         paintStatus('Not signed in', 'Create a free account to track your record. Subscriptions are not open right now.', false, false);
                     }
@@ -2550,6 +2699,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
   function initPreviewTabs() {
     var tabs = document.querySelectorAll('[data-wdp-tab]');
     var panels = {
+      cappers: document.getElementById('wdpPanelCappers'),
       radar: document.getElementById('wdpPanelRadar'),
       leagues: document.getElementById('wdpPanelLeagues'),
       settled: document.getElementById('wdpPanelSettled')
@@ -2565,6 +2715,57 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
     });
     var cta = document.getElementById('wdpUnlockCta');
     if (cta) cta.addEventListener('click', function () { ev('watchdog_preview_cta_click', { placement: 'worked_example' }); });
+  }
+
+  /* PROFITABLE_PREVIEW_20261227: public record fields and a pending count, exactly as the server sends them. */
+  var radarSpot = '', cappersState = 'wait';
+  function showTease(html, label) {
+    var tease = document.getElementById('pmoTease');
+    if (!tease || !html) return;
+    document.getElementById('pmoSpot').innerHTML = html;
+    if (label) document.getElementById('pmoTeaseK').textContent = label;
+    tease.hidden = false;
+    document.dispatchEvent(new Event('tmr:spot-shown'));
+  }
+  function radarTease() { if (cappersState === 'fail' && radarSpot) showTease(radarSpot, 'On the Pro board right now'); }
+  function capRow(h) {
+    var n = Number(h.pending_count) || 0;
+    var slug = /^th-\d{4,6}$/.test(h.slug) ? h.slug : '';
+    var inner = '<span class="wdc-name">' + esc(h.display_name) + '</span>'
+      + '<span class="wdc-stats"><span>' + esc(h.record) + '</span><b>' + sgn(h.net_units, 1) + 'u</b><span>' + sgn(h.roi, 1) + '% ROI</span></span>';
+    return '<div class="wdc-row">' + (slug ? '<a class="wdc-who" href="/around-the-web/' + slug + '/">' + inner + '</a>' : '<span class="wdc-who">' + inner + '</span>')
+      + (n > 0 ? '<button type="button" class="wdc-pill" data-upgrade-live aria-label="Unlock ' + n0(n) + ' pending ' + (n === 1 ? 'pick' : 'picks') + ' from ' + esc(h.display_name) + '">&#128274; ' + n0(n) + ' pending today</button>' : '') + '</div>';
+  }
+  function maskRows(n) {
+    var w = [[62, 34], [48, 44], [70, 28]], out = '';
+    for (var i = 0; i < Math.min(n, 2); i++) out += '<div class="wdc-mask"><i style="width:' + w[i][0] + 'px"></i><i style="width:' + w[i][1] + 'px"></i><span>Locked matchup &middot; side &middot; line and odds</span></div>';
+    return n > 0 ? '<div class="wdc-masks" aria-hidden="true">' + out + '</div>' : '';
+  }
+  function loadCappers() {
+    var el = document.getElementById('wdpPanelCappers');
+    if (!el) return;
+    fetch(API + '/pro/watchdog/profitable-preview').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+      var list = Array.isArray(d && d.handicappers) ? d.handicappers : [], t = (d && d.totals) || {};
+      if (!list.length || !(t.established_profitable > 0)) throw new Error('empty');
+      cappersState = 'ok';
+      var live = list.filter(function (h) { return h.pending_count > 0; });
+      var top = live.length >= 3 ? live : list;
+      showTease('<div class="wdc-list">' + top.slice(0, 3).map(capRow).join('') + '</div>', live.length >= 3 ? '' : 'Top profitable handicappers on the board');
+      document.getElementById('wdpCapperCount').textContent = n0(t.profitable_with_pending);
+      var ts = Date.parse(d.updated_at);
+      el.innerHTML = '<p class="wdc-head"><b>' + n0(t.established_profitable) + '</b> tracked handicappers are up units over 100 or more graded picks.'
+        + (t.profitable_with_pending > 0 ? ' <b>' + n0(t.profitable_with_pending) + '</b> of them ' + (t.profitable_with_pending === 1 ? 'has' : 'have') + ' <b>' + n0(t.profitable_pending_picks) + '</b> live pending ' + (t.profitable_pending_picks === 1 ? 'pick' : 'picks') + ' right now.' : '') + '</p>'
+        + '<div class="wdc-cards">' + list.slice(0, 8).map(function (h) { return '<article class="wdc-card">' + capRow(h) + maskRows(h.pending_count) + '</article>'; }).join('') + '</div>'
+        + '<p class="wdc-asof">' + (t.board_pending_picks > 0 ? n0(t.board_pending_picks) + ' pending picks on the full board. ' : '') + 'Past results do not predict future results.'
+        + (Number.isFinite(ts) ? ' Updated ' + new Date(ts).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT.' : '') + '</p>';
+      ev('watchdog_preview_loaded', { view: 'cappers', cappers: live.length });
+    }).catch(function () {
+      if (cappersState === 'ok') return;
+      cappersState = 'fail';
+      var tab = document.getElementById('wdpTabCappers'), radar = document.getElementById('wdpTabRadar');
+      if (tab && radar) { var on = tab.getAttribute('aria-selected') === 'true'; tab.hidden = true; tab.style.display = 'none'; if (on) radar.click(); }
+      radarTease();
+    });
   }
 
   function loadWatchdogPreview() {
@@ -2607,9 +2808,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
               + '</article>';
           };
           radarEl.innerHTML = '<div class="wdp-spots">' + spots.slice(0, 6).map(card).join('') + '</div>';
-          var tease = document.getElementById('pmoTease');
           var best = spots.filter(function (s) { return depth(s) > 0 && agree(s) >= 0.65; })[0];
-          if (tease && best) { document.getElementById('pmoSpot').innerHTML = card(best); tease.hidden = false; document.dispatchEvent(new Event('tmr:spot-shown')); }
+          if (best) { radarSpot = card(best); radarTease(); }
         } else {
           radarEl.innerHTML = '<p class="wdp-empty">Live pregame consensus updates continuously as tracked handicappers post before tipoff. '
             + (sm.pending_picks ? ('Currently tracking <b>' + n0(sm.pending_picks) + ' pending picks</b> across <b>' + n0(sm.handicappers) + ' handicappers</b>.') : '')
@@ -2726,7 +2926,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
       ev('tmr_pro_impression', { component: 'pro_performance' });
     }).catch(function () { });
   }
-  function start() { initPreviewTabs(); loadWatchdogPreview(); perf(); }
+  function start() { initPreviewTabs(); loadCappers(); loadWatchdogPreview(); perf(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>

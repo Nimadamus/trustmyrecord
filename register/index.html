@@ -590,7 +590,7 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                     var safeRet = (r && /^\/(?!\/)/.test(r) && r.indexOf('://') === -1 && !/[\\\x00-\x1f]/.test(r)) ? r : '';
                     if (safeRet) {
                         var planCarry = sp.get('plan') || '';
-                        var loginHref = '/login/?next=' + encodeURIComponent(safeRet.split('#')[0]) + (/^(monthly|annual|yearly)$/.test(planCarry) ? '&plan=' + encodeURIComponent(planCarry) : '');
+                        var loginHref = '/login/?next=' + encodeURIComponent(safeRet.split('#')[0]) + (/^(monthly|annual|yearly|lifetime)$/.test(planCarry) ? '&plan=' + encodeURIComponent(planCarry) : '');
                         document.getElementById('registerToLogin').setAttribute('href', loginHref);
                         var topLogin = document.getElementById('proRegLoginTop');
                         if (topLogin) topLogin.setAttribute('href', loginHref);
@@ -602,8 +602,8 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                     var explicitPlan = sp.get('plan') || '';
                     var age = intent && Date.now() - intent.at;
                     var fresh = intent && Number.isFinite(intent.at) && Number.isFinite(age) && age >= 0 && age < 1800000;
-                    var planParam = /^(monthly|annual|yearly)$/.test(explicitPlan) ? explicitPlan :
-                        (proReturn && fresh && /^(monthly|annual)$/.test(intent.plan) ? intent.plan : '');
+                    var planParam = /^(monthly|annual|yearly|lifetime)$/.test(explicitPlan) ? explicitPlan :
+                        (proReturn && fresh && /^(monthly|annual|lifetime)$/.test(intent.plan) ? intent.plan : '');
                     var resumeSim = safeRet && new URL(safeRet, location.origin).searchParams.get('simResume') === '1';
                     if (resumeSim) {
                         document.getElementById('regHeading').textContent = 'Continue your simulation';
@@ -620,18 +620,20 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                         var h1 = document.getElementById('regHeading');
                         var sub = document.getElementById('regSub');
                         var btn = document.getElementById('submitBtn');
-                        var isAnnual = planParam === 'annual' || planParam === 'yearly';
+                        var isAnnual = planParam === 'annual' || planParam === 'yearly', isLife = planParam === 'lifetime';
                         if (card) {
-                            card.dataset.plan = isAnnual ? 'annual' : 'monthly';
+                            card.dataset.plan = isLife ? 'lifetime' : isAnnual ? 'annual' : 'monthly';
                             card.hidden = false;
                         }
-                        if (planLine) planLine.textContent = isAnnual
+                        if (planLine) planLine.textContent = isLife
+                            ? 'TMR Pro Founding Lifetime · $999 paid once · Never renews'
+                            : isAnnual
                             ? 'TMR Pro Annual · $500 billed yearly · Renews annually until canceled'
                             : 'TMR Pro Monthly · $49.99/month · Renews monthly until canceled';
                         if (h1) h1.innerHTML = 'Create Account to <span class="accent">Continue</span>';
-                        if (sub) sub.textContent = 'Username, email and password. You confirm your subscription on Stripe next.';
+                        if (sub) sub.textContent = 'Username, email and password. You confirm ' + (isLife ? 'your payment' : 'your subscription') + ' on Stripe next.';
                         if (btn) btn.textContent = 'CONTINUE TO SECURE CHECKOUT';
-                        if (!isAnnual) {
+                        if (!isAnnual && !isLife) {
                             fetch('https://api.trustmyrecord.com/api/premium/checkout-status', { cache: 'no-store' })
                                 .then(function (res) { return res.ok ? res.json() : null; })
                                 .then(function (st) {
