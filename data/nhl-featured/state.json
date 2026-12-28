@@ -399,6 +399,11 @@
    "game_id": 2026020613,
    "score": 31.9,
    "selected_at": "2026-12-27T01:50:12Z"
+  },
+  "2026-12-28": {
+   "game_id": 2026020619,
+   "score": 41.7,
+   "selected_at": "2026-12-28T01:50:04Z"
   }
  },
  "games": {
@@ -40620,7 +40625,7 @@
    "away": "EDM",
    "cache": {
     "goalies": {
-     "at": "2026-12-28T00:50:03Z",
+     "at": "2026-12-28T01:50:04Z",
      "data": {
       "away": {
        "name": "Devon Levi",
@@ -40634,13 +40639,13 @@
         },
         "catches": "L",
         "current": {
-         "ga": 57,
-         "gaa": 2.4687,
-         "gp": 23,
-         "record": "18-5-0",
-         "sa": 605,
+         "ga": 60,
+         "gaa": 2.4884,
+         "gp": 24,
+         "record": "19-5-0",
+         "sa": 633,
          "so": 2,
-         "sv": 0.90579
+         "sv": 0.90521
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/EDM/8482221.png",
@@ -40659,6 +40664,15 @@
         "last_season": null,
         "name": "Devon Levi",
         "recent": [
+         {
+          "date": "2026-12-27",
+          "dec": "W",
+          "ga": 3,
+          "ha": "R",
+          "opp": "CBJ",
+          "sa": 28,
+          "sv": 0.892857
+         },
          {
           "date": "2026-12-20",
           "dec": "W",
@@ -40694,35 +40708,26 @@
           "opp": "OTT",
           "sa": 24,
           "sv": 1.0
-         },
-         {
-          "date": "2026-12-08",
-          "dec": "W",
-          "ga": 1,
-          "ha": "R",
-          "opp": "MIN",
-          "sa": 18,
-          "sv": 0.944444
          }
         ],
         "road": {
-         "ga": 31,
-         "gaa": 2.5946,
-         "gp": 12,
-         "record": "9-3-0",
-         "sa": 301,
+         "ga": 34,
+         "gaa": 2.6213,
+         "gp": 13,
+         "record": "10-3-0",
+         "sa": 329,
          "so": 2,
-         "sv": 0.89701
+         "sv": 0.89666
         },
         "split_label": "2026-27",
         "vs": {
-         "ga": 6,
-         "gaa": 6.2791,
-         "gp": 1,
-         "record": "0-1-0",
-         "sa": 25,
+         "ga": 9,
+         "gaa": 4.5499,
+         "gp": 2,
+         "record": "1-1-0",
+         "sa": 53,
          "so": 0,
-         "sv": 0.76
+         "sv": 0.83019
         },
         "vs_span": "2024-25 through 2026-27"
        },
@@ -40743,24 +40748,24 @@
         },
         "catches": "L",
         "current": {
-         "ga": 53,
-         "gaa": 2.7688,
-         "gp": 20,
-         "record": "11-6-1",
-         "sa": 509,
+         "ga": 57,
+         "gaa": 2.8297,
+         "gp": 21,
+         "record": "11-6-2",
+         "sa": 538,
          "so": 0,
-         "sv": 0.89587
+         "sv": 0.89405
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CBJ/8475660.png",
         "home": {
-         "ga": 29,
-         "gaa": 2.8573,
-         "gp": 11,
-         "record": "5-3-1",
-         "sa": 254,
+         "ga": 33,
+         "gaa": 2.9593,
+         "gp": 12,
+         "record": "5-3-2",
+         "sa": 283,
          "so": 0,
-         "sv": 0.88583
+         "sv": 0.88339
         },
         "id": 8475660,
         "last_label": "2025-26",
@@ -40776,6 +40781,15 @@
         },
         "name": "Cam Talbot",
         "recent": [
+         {
+          "date": "2026-12-27",
+          "dec": "O",
+          "ga": 4,
+          "ha": "H",
+          "opp": "EDM",
+          "sa": 29,
+          "sv": 0.862069
+         },
          {
           "date": "2026-12-21",
           "dec": "W",
@@ -40811,15 +40825,6 @@
           "opp": "MTL",
           "sa": 22,
           "sv": 0.818182
-         },
-         {
-          "date": "2026-12-05",
-          "dec": "W",
-          "ga": 1,
-          "ha": "R",
-          "opp": "NSH",
-          "sa": 22,
-          "sv": 0.954545
          }
         ],
         "road": {
@@ -40833,13 +40838,13 @@
         },
         "split_label": "2026-27",
         "vs": {
-         "ga": 6,
-         "gaa": 3.0358,
-         "gp": 2,
-         "record": "0-1-1",
-         "sa": 62,
+         "ga": 10,
+         "gaa": 3.3576,
+         "gp": 3,
+         "record": "0-1-2",
+         "sa": 91,
          "so": 0,
-         "sv": 0.90323
+         "sv": 0.89011
         },
         "vs_span": "2024-25 through 2026-27"
        },
@@ -40916,7 +40921,7 @@
      }
     },
     "model": {
-     "at": "2026-12-27T23:50:03Z",
+     "at": "2026-12-28T01:50:04Z",
      "data": {
       "drivers": [
        {
@@ -41003,7 +41008,12 @@
    },
    "date": "2026-12-27",
    "et_time": "6:00 PM",
-   "hash": "7b8815661144df64",
+   "final": {
+    "away": 4,
+    "ended": "OT",
+    "home": 3
+   },
+   "hash": "9e873ba73ccfa470",
    "headline": "Oilers vs. Blue Jackets Preview, Prediction, Stats and Trends",
    "home": "CBJ",
    "logos": {
@@ -41097,10 +41107,633 @@
    },
    "slug": "oilers-blue-jackets-draisaitl-vs-nichushkin",
    "start": "2026-12-27T23:00:00Z",
-   "state": "CRIT",
+   "state": "FINAL",
    "teaser": "The Oilers are 9-1-0 in their last 10 games, with 32 goals for and 17 against.",
    "title": "Oilers vs. Blue Jackets Prediction, Odds & Preview (Dec 27, 2026)",
-   "updated": "2026-12-28T01:20:01Z",
+   "updated": "2026-12-28T01:50:04Z",
+   "validation": null
+  },
+  "2026020619": {
+   "away": "VGK",
+   "cache": {
+    "goalies": {
+     "at": "2026-12-28T01:50:04Z",
+     "data": {
+      "away": {
+       "profile": null,
+       "reported_at": null,
+       "roster": [
+        {
+         "career": {
+          "gaa": 2.91595,
+          "gp": 265,
+          "record": "116-103-36",
+          "so": 6,
+          "sv": 0.903653
+         },
+         "catches": "L",
+         "current": {
+          "ga": 57,
+          "gaa": 2.8293,
+          "gp": 20,
+          "record": "9-7-4",
+          "sa": 504,
+          "so": 0,
+          "sv": 0.8869
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/VGK/8479394.png",
+         "home": {
+          "ga": 28,
+          "gaa": 3.1053,
+          "gp": 9,
+          "record": "5-3-1",
+          "sa": 218,
+          "so": 0,
+          "sv": 0.87156
+         },
+         "id": 8479394,
+         "last_label": "2025-26",
+         "last_name": "Hart",
+         "last_season": {
+          "ga": 46,
+          "gaa": 2.7065,
+          "gp": 18,
+          "record": "11-3-3",
+          "sa": 422,
+          "so": 0,
+          "sv": 0.891
+         },
+         "name": "Carter Hart",
+         "recent": [
+          {
+           "date": "2026-12-22",
+           "dec": "L",
+           "ga": 2,
+           "ha": "R",
+           "opp": "ANA",
+           "sa": 29,
+           "sv": 0.931034
+          },
+          {
+           "date": "2026-12-18",
+           "dec": "O",
+           "ga": 3,
+           "ha": "H",
+           "opp": "NYI",
+           "sa": 30,
+           "sv": 0.9
+          },
+          {
+           "date": "2026-12-10",
+           "dec": "L",
+           "ga": 4,
+           "ha": "R",
+           "opp": "OTT",
+           "sa": 16,
+           "sv": 0.75
+          },
+          {
+           "date": "2026-12-05",
+           "dec": "W",
+           "ga": 2,
+           "ha": "H",
+           "opp": "WPG",
+           "sa": 21,
+           "sv": 0.904762
+          },
+          {
+           "date": "2026-12-01",
+           "dec": "O",
+           "ga": 3,
+           "ha": "R",
+           "opp": "LAK",
+           "sa": 28,
+           "sv": 0.892857
+          }
+         ],
+         "road": {
+          "ga": 29,
+          "gaa": 2.6056,
+          "gp": 11,
+          "record": "4-4-3",
+          "sa": 286,
+          "so": 0,
+          "sv": 0.8986
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 8,
+          "gaa": 5.6393,
+          "gp": 2,
+          "record": "0-2-0",
+          "sa": 39,
+          "so": 0,
+          "sv": 0.79487
+         },
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 2.662398,
+          "gp": 233,
+          "record": "117-75-25",
+          "so": 12,
+          "sv": 0.904675
+         },
+         "catches": "L",
+         "current": {
+          "ga": 49,
+          "gaa": 2.5163,
+          "gp": 20,
+          "record": "11-2-6",
+          "sa": 501,
+          "so": 0,
+          "sv": 0.9022
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/VGK/8478499.png",
+         "home": {
+          "ga": 26,
+          "gaa": 2.2917,
+          "gp": 11,
+          "record": "6-1-4",
+          "sa": 282,
+          "so": 0,
+          "sv": 0.9078
+         },
+         "id": 8478499,
+         "last_label": "2025-26",
+         "last_name": "Hill",
+         "last_season": {
+          "ga": 76,
+          "gaa": 3.0444,
+          "gp": 27,
+          "record": "10-9-6",
+          "sa": 587,
+          "so": 1,
+          "sv": 0.87053
+         },
+         "name": "Adin Hill",
+         "recent": [
+          {
+           "date": "2026-12-26",
+           "dec": "O",
+           "ga": 3,
+           "ha": "R",
+           "opp": "SJS",
+           "sa": 23,
+           "sv": 0.869565
+          },
+          {
+           "date": "2026-12-21",
+           "dec": "W",
+           "ga": 1,
+           "ha": "H",
+           "opp": "CAR",
+           "sa": 35,
+           "sv": 0.971429
+          },
+          {
+           "date": "2026-12-16",
+           "dec": "O",
+           "ga": 3,
+           "ha": "H",
+           "opp": "SJS",
+           "sa": 18,
+           "sv": 0.833333
+          },
+          {
+           "date": "2026-12-12",
+           "dec": "O",
+           "ga": 4,
+           "ha": "R",
+           "opp": "TOR",
+           "sa": 23,
+           "sv": 0.826087
+          },
+          {
+           "date": "2026-12-08",
+           "dec": "W",
+           "ga": 3,
+           "ha": "R",
+           "opp": "MTL",
+           "sa": 40,
+           "sv": 0.925
+          }
+         ],
+         "road": {
+          "ga": 23,
+          "gaa": 2.8298,
+          "gp": 9,
+          "record": "5-1-2",
+          "sa": 219,
+          "so": 0,
+          "sv": 0.89498
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 2,
+          "gaa": 1.0019,
+          "gp": 2,
+          "record": "2-0-0",
+          "sa": 40,
+          "so": 0,
+          "sv": 0.95
+         },
+         "vs_span": "2024-25 through 2026-27"
+        }
+       ],
+       "source": null,
+       "status": "unknown"
+      },
+      "home": {
+       "name": "Filip Gustavsson",
+       "profile": {
+        "career": {
+         "gaa": 2.693117,
+         "gp": 225,
+         "record": "114-76-26",
+         "so": 15,
+         "sv": 0.909584
+        },
+        "catches": "L",
+        "current": {
+         "ga": 17,
+         "gaa": 3.5775,
+         "gp": 6,
+         "record": "3-2-0",
+         "sa": 105,
+         "so": 0,
+         "sv": 0.8381
+        },
+        "current_label": "2026-27",
+        "headshot": "https://assets.nhle.com/mugs/nhl/20262027/MIN/8479406.png",
+        "home": {
+         "ga": 8,
+         "gaa": 3.2683,
+         "gp": 3,
+         "record": "2-1-0",
+         "sa": 48,
+         "so": 0,
+         "sv": 0.83333
+        },
+        "id": 8479406,
+        "last_label": "2025-26",
+        "last_name": "Gustavsson",
+        "last_season": {
+         "ga": 133,
+         "gaa": 2.6888,
+         "gp": 50,
+         "record": "28-15-6",
+         "sa": 1377,
+         "so": 4,
+         "sv": 0.90341
+        },
+        "name": "Filip Gustavsson",
+        "recent": [
+         {
+          "date": "2026-12-22",
+          "dec": "L",
+          "ga": 5,
+          "ha": "H",
+          "opp": "LAK",
+          "sa": 9,
+          "sv": 0.444444
+         },
+         {
+          "date": "2026-12-18",
+          "dec": "W",
+          "ga": 2,
+          "ha": "H",
+          "opp": "ANA",
+          "sa": 22,
+          "sv": 0.909091
+         },
+         {
+          "date": "2026-12-10",
+          "dec": "ND",
+          "ga": 4,
+          "ha": "R",
+          "opp": "CBJ",
+          "sa": 11,
+          "sv": 0.636364
+         },
+         {
+          "date": "2026-12-05",
+          "dec": "W",
+          "ga": 1,
+          "ha": "H",
+          "opp": "PHI",
+          "sa": 17,
+          "sv": 0.941176
+         },
+         {
+          "date": "2026-11-29",
+          "dec": "L",
+          "ga": 3,
+          "ha": "R",
+          "opp": "CHI",
+          "sa": 22,
+          "sv": 0.863636
+         }
+        ],
+        "road": {
+         "ga": 9,
+         "gaa": 3.906,
+         "gp": 3,
+         "record": "1-1-0",
+         "sa": 57,
+         "so": 0,
+         "sv": 0.84211
+        },
+        "split_label": "2026-27",
+        "vs": {
+         "ga": 10,
+         "gaa": 2.4552,
+         "gp": 4,
+         "record": "3-1-0",
+         "sa": 109,
+         "so": 0,
+         "sv": 0.90826
+        },
+        "vs_span": "2024-25 through 2026-27"
+       },
+       "reported_at": "2026-12-27T18:46:40.402Z",
+       "roster": [],
+       "source": "Daily Faceoff, citing Joe Smith",
+       "status": "confirmed"
+      }
+     }
+    },
+    "injuries": {
+     "at": "2026-12-28T01:50:04Z",
+     "data": {
+      "away": [
+       {
+        "date": "2026-12-15",
+        "name": "Brett Howden",
+        "pos": "C",
+        "return": "2027-01-07",
+        "status": "Injured Reserve",
+        "type": "Arm"
+       },
+       {
+        "date": "2026-12-27",
+        "name": "Rasmus Andersson",
+        "pos": "D",
+        "return": "2026-12-28",
+        "status": "Day-To-Day",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-12-27",
+        "name": "Victor Olofsson",
+        "pos": "LW",
+        "return": "2026-12-28",
+        "status": "Day-To-Day",
+        "type": "Undisclosed"
+       }
+      ],
+      "home": [
+       {
+        "date": "2026-12-27",
+        "name": "Zach Bogosian",
+        "pos": "D",
+        "return": "2027-01-01",
+        "status": "Out",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-12-12",
+        "name": "Yakov Trenin",
+        "pos": "C",
+        "return": "2027-02-20",
+        "status": "Injured Reserve",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-12-27",
+        "name": "Marcus Foligno",
+        "pos": "LW",
+        "return": "2026-12-28",
+        "status": "Day-To-Day",
+        "type": "Undisclosed"
+       }
+      ]
+     }
+    },
+    "model": {
+     "at": "2026-12-28T01:50:04Z",
+     "data": {
+      "drivers": [
+       {
+        "detail": "Both teams scored at a similar rate, so the projection leans on defence and goaltending.",
+        "label": "Scoring"
+       },
+       {
+        "detail": "Minnesota Wild allowed 0.14 fewer goals a game.",
+        "label": "Defence"
+       },
+       {
+        "detail": "Filip Gustavsson allows 0.17 goals more than expected per 100 unblocked shots; Adin Hill allows 0.08 goals more than expected per 100 unblocked shots. The two starters grade about even once shot danger is counted.",
+        "label": "Goaltending"
+       },
+       {
+        "detail": "Minnesota Wild run a 24.3% power play against a 80.6% kill; Vegas Golden Knights run 26.8% against 76.7%. Roughly 3 and 2.8 power plays are expected.",
+        "label": "Special teams"
+       },
+       {
+        "detail": "Projected shots on goal of 27.4 for Minnesota Wild and 27.6 for Vegas Golden Knights, against a league average of 27.5.",
+        "label": "Shot volume"
+       }
+      ],
+      "goalies": {
+       "away": "Adin Hill",
+       "home": "Filip Gustavsson"
+      },
+      "named_goalies": {
+       "home": "Filip Gustavsson"
+      },
+      "ot": 0.225,
+      "puckline": {
+       "away_minus_1_5": 0.235,
+       "home_minus_1_5": 0.366
+      },
+      "score": {
+       "away": 2.89,
+       "home": 3.39
+      },
+      "sims": 10000,
+      "so": 0.072,
+      "stats_season": "2025-26",
+      "total": {
+       "mean": 6.28,
+       "p10": 3,
+       "p25": 5,
+       "p50": 6,
+       "p75": 8,
+       "p90": 9
+      },
+      "version": "tmr-nhl-sim-1.1.0",
+      "win": {
+       "away": 0.417,
+       "home": 0.583
+      }
+     }
+    },
+    "odds": {
+     "at": "2026-12-28T01:50:04Z",
+     "data": {
+      "book": "DraftKings",
+      "ml": {
+       "away": 120,
+       "home": -145
+      },
+      "pl": {
+       "away": {
+        "point": 1.5,
+        "price": -210
+       },
+       "home": {
+        "point": -1.5,
+        "price": 170
+       }
+      },
+      "total": {
+       "over": -105,
+       "point": 6.5,
+       "under": -115
+      }
+     }
+    }
+   },
+   "date": "2026-12-28",
+   "et_time": "2:00 PM",
+   "hash": "8964383fddc57b0a",
+   "headline": "Golden Knights vs. Wild Preview, Prediction, Stats and Trends",
+   "home": "MIN",
+   "logos": {
+    "away": "https://a.espncdn.com/i/teamlogos/nhl/500/vgk.png",
+    "home": "https://a.espncdn.com/i/teamlogos/nhl/500/min.png"
+   },
+   "long_date": "Monday, December 28, 2026",
+   "matchup": "Vegas Golden Knights at Minnesota Wild",
+   "names": {
+    "away": "Vegas Golden Knights",
+    "away_common": "Golden Knights",
+    "home": "Minnesota Wild",
+    "home_common": "Wild"
+   },
+   "odds": {
+    "book": "DraftKings",
+    "ml": {
+     "away": 120,
+     "home": -145
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -210
+     },
+     "home": {
+      "point": -1.5,
+      "price": 170
+     }
+    },
+    "total": {
+     "over": -105,
+     "point": 6.5,
+     "under": -115
+    }
+   },
+   "pt_time": "11:00 AM",
+   "published": "2026-12-28T01:50:04Z",
+   "records": {
+    "away": "20-9-10",
+    "home": "24-9-7"
+   },
+   "selection": {
+    "board": [
+     {
+      "id": 2026020619,
+      "matchup": "VGK at MIN",
+      "score": 41.7
+     },
+     {
+      "id": 2026020622,
+      "matchup": "EDM at WSH",
+      "score": 37.0
+     },
+     {
+      "id": 2026020623,
+      "matchup": "TBL at CAR",
+      "score": 36.5
+     },
+     {
+      "id": 2026020621,
+      "matchup": "NSH at FLA",
+      "score": 31.9
+     },
+     {
+      "id": 2026020624,
+      "matchup": "SJS at WPG",
+      "score": 24.7
+     },
+     {
+      "id": 2026020620,
+      "matchup": "DET at BUF",
+      "score": 23.9
+     },
+     {
+      "id": 2026020625,
+      "matchup": "LAK at VAN",
+      "score": 9.6
+     }
+    ],
+    "factors": [
+     {
+      "detail": "Combined points percentage this season of 0.664",
+      "label": "Team quality",
+      "points": 21.1
+     },
+     {
+      "detail": "Even the weaker side sits at 0.641",
+      "label": "Two good teams",
+      "points": 5.6
+     },
+     {
+      "detail": "Combined points rate over the last ten of 0.575",
+      "label": "Recent form",
+      "points": 4.6
+     },
+     {
+      "detail": "Both clubs play in the Western Conference",
+      "label": "Conference game",
+      "points": 3
+     },
+     {
+      "detail": "The moneyline makes it close to a coin flip (home side 56.6% with the margin removed)",
+      "label": "Betting interest",
+      "points": 3.4
+     },
+     {
+      "detail": "National Canadian broadcast on SN, TVAS",
+      "label": "National TV",
+      "points": 4
+     }
+    ],
+    "score": 41.7,
+    "selected_at": "2026-12-28T01:50:04Z",
+    "selected_pt": "December 27, 2026, 5:50 PM PT",
+    "slate_games": 7
+   },
+   "slug": "golden-knights-wild-marner-vs-boldy",
+   "start": "2026-12-28T19:00:00Z",
+   "state": "FUT",
+   "teaser": "The Golden Knights are 4-2-4 in their last 10 games, with 32 goals for and 30 against.",
+   "title": "Golden Knights vs. Wild Prediction, Odds & Preview (Dec 28, 2026)",
+   "updated": "2026-12-28T01:50:04Z",
    "validation": null
   }
  }

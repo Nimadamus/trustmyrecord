@@ -236640,6 +236640,11 @@
  "2026020613": {
   "away": "EDM",
   "date": "2026-12-27",
+  "final": {
+   "away": 4,
+   "ended": "OT",
+   "home": 3
+  },
   "first": {
    "at": "2026-12-26T00:20:01Z",
    "book": "DraftKings",
@@ -241020,11 +241025,11 @@
   },
   "home": "FLA",
   "last": {
-   "at": "2026-12-28T00:50:03Z",
+   "at": "2026-12-28T01:50:04Z",
    "book": "DraftKings",
    "ml": {
     "away": 145,
-    "home": -174
+    "home": -175
    },
    "pl": {
     "away": {
@@ -241187,6 +241192,29 @@
     "ml": {
      "away": 145,
      "home": -174
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -175
+     },
+     "home": {
+      "point": -1.5,
+      "price": 145
+     }
+    },
+    "total": {
+     "over": -100,
+     "point": 6.5,
+     "under": -122
+    }
+   },
+   {
+    "at": "2026-12-28T01:50:04Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": 145,
+     "home": -175
     },
     "pl": {
      "away": {
