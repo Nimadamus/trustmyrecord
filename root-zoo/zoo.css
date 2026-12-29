@@ -536,3 +536,12 @@ body.playing .subnav{display:none}
 @media(prefers-reduced-motion:reduce){.triviaclock i{transition:none}}
 .blank .joinrow{justify-content:center}
 @media(max-width:480px){[data-a=triviaWrite] svg{display:none}[data-a=triviaWrite]{white-space:nowrap}}
+/* PLAY_VOTE_CARD_20261229: keep Sports Trivia and Opinion Polls visible above the fold in the right rail. */
+.quickplay .qprow{display:grid;gap:8px;margin-top:6px}
+.quickplay .qpitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--l);border-radius:12px;background:#f7f9fc;color:var(--n);text-decoration:none;transition:border-color .15s,background .15s}
+.quickplay .qpitem:hover{border-color:var(--n);background:#edf3f9}
+.quickplay .qpitem svg{flex:none;width:20px;height:20px;color:#12578c}
+.quickplay .qpitem span{flex:1;min-width:0}
+.quickplay .qpitem b{display:block;font-size:15px;line-height:1.25}
+.quickplay .qpitem small{display:block;margin-top:2px;font-size:12.5px;color:#4a5d72}
+.quickplay .qpitem em{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border-radius:8px;font-style:normal;font-size:13px;font-weight:700}
