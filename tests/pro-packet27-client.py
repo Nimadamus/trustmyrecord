@@ -229,7 +229,13 @@ def cancel_flow(b, n, w):
     assert "reason" in p.inner_text("#pcdErr") and not sent("/premium/cancel")
     p.click("#pcdReasons .pcd-opt >> nth=1")
     assert p.inner_text("#pcdErr") == "", "the warning clears once a reason is picked"
+    for blank in ("", "   ", "no"):
+        p.fill("#pcdComment", blank)
+        p.click("#pcdSubmit")
+        assert "sentence" in p.inner_text("#pcdErr") and not sent("/premium/cancel"), "a written reason is required"
+    t.shot(16, "cancel-survey-sentence-required")
     p.fill("#pcdComment", "College basketball sims")
+    assert p.inner_text("#pcdErr") == "", "the warning clears once they write"
     p.locator("#pcdSubmit").scroll_into_view_if_needed()
     t.shot(2, "cancel-survey-pause-option")
     p.click("#pcdSubmit")
@@ -273,6 +279,7 @@ def pause_error_never_blocks(b, n, w):
     p.click("#pcdPauseBtn")
     p.wait_for_function("document.getElementById('pcdErr').textContent === 'Not right now.'")
     p.click("#pcdReasons .pcd-opt >> nth=6")
+    p.fill("#pcdComment", "Season is over for me")
     p.click("#pcdSubmit")
     until(lambda: sent("/premium/cancel"), "cancel after a failed pause", p)
     p.wait_for_selector("#proCancelDialog", state="hidden")
@@ -316,6 +323,7 @@ def skipped_month_cancel(b, n, w):
     p = open_survey(t)
     assert not p.is_visible("#pcdPause")
     p.click("#pcdReasons .pcd-opt >> nth=0")
+    p.fill("#pcdComment", "Season is over for me")
     p.click("#pcdSubmit")
     until(lambda: sent("/premium/cancel"), "cancel while paused", p)
     p.wait_for_selector("#proCancel", state="hidden")

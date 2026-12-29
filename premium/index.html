@@ -1037,8 +1037,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     <label class="pcd-opt"><input type="radio" name="reason" value="technical"><span>Technical issue or bug</span></label>
                     <label class="pcd-opt"><input type="radio" name="reason" value="other"><span>Other</span></label>
                 </fieldset>
-                <label class="pcd-label" for="pcdComment">What specifically would have made you stay? (optional)</label>
-                <textarea id="pcdComment" name="comment" maxlength="2000" placeholder="A sport, a feature, or something that went wrong"></textarea>
+                <label class="pcd-label" for="pcdComment">What specifically would have made you stay? One sentence is enough.</label>
+                <textarea id="pcdComment" name="comment" maxlength="2000" required aria-describedby="pcdErr" placeholder="A sport, a feature, or something that went wrong"></textarea>
             </div>
             <div class="pcd-pause" id="pcdPause" hidden>
                 <strong>Not using it right now?</strong>
@@ -2467,6 +2467,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 });
             });
             document.getElementById('pcdReasons').addEventListener('change', function () { pcdErr.textContent = ''; });
+            pcdComment.addEventListener('input', function () { pcdErr.textContent = ''; });
             cancelForm.addEventListener('submit', function (ev) {
                 ev.preventDefault();
                 if (working) return;
@@ -2475,6 +2476,12 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     pcdErr.textContent = 'Pick the main reason first, then confirm.';
                     radios[0].focus();
                     document.getElementById('pcdReasons').scrollIntoView({ block: 'center' });
+                    return;
+                }
+                if (pcdComment.value.trim().length < 10) {
+                    pcdErr.textContent = 'Write one short sentence telling us why, then confirm.';
+                    pcdComment.focus();
+                    pcdComment.scrollIntoView({ block: 'center' });
                     return;
                 }
                 setWorking('cancel');
