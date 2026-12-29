@@ -326,7 +326,8 @@
       ['/sportsbook/', 'Picks Board'],
       ['/profile/', 'My Record'],
       ['/marketplace/', 'Pick Marketplace'],
-      ['/premium/', 'TMR Pro']
+      ['/premium/', 'TMR Pro'],
+      ['/affiliates/', 'Creator Affiliates (35%)']
     ]],
     ['Explore', [
       /* TMR Game Files joined Explore on 2026-08-10. Before this the entire
