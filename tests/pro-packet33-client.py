@@ -174,7 +174,7 @@ def share_with_take(b, n, w):
     p.click(home(p) + " [data-a=sharePick]")
     p.wait_for_selector("#sharePick")
     p.wait_for_timeout(350)
-    assert "Verified pick" in p.text_content(WINDOW) and not sent("/feed")
+    assert "Free fan pick" in p.text_content(WINDOW) and not sent("/feed")
     assert not p.locator(WINDOW + " .pcard input, " + WINDOW + " .pcard textarea, " + WINDOW + " .pcard [contenteditable]").count()
     p.fill("#quickTake", "Burrow in a dome. <b>Give me the points.</b>")
     t.layout(BUTTONS)
@@ -193,7 +193,7 @@ def share_with_take(b, n, w):
     x = {k: v for k, v in sent("/feed")[0].items() if k != "_auth"}
     assert x == {"content": "Burrow in a dome. <b>Give me the points.</b>", "context_source": "feed", "pickem_game_id": "g2", "pickem_market": "spread", "pickem_side": "away"}, x
     card = p.text_content('#stream [data-key="post:900"]')
-    assert "Bengals -2.5" in card and "Verified pick" in card and "<b>Give me" in card, card
+    assert "Bengals -2.5" in card and "Free fan pick" in card and "<b>Give me" in card, card
     until(lambda: "View" in p.text_content(home(p)), "the entry links the post", p)
     assert tracked(p)[-1] == ["pickem_shared_to_feed", surface(p)], tracked(p)
     p.wait_for_timeout(300)

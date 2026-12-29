@@ -415,13 +415,13 @@ dialog:has(.receipt.wide){width:min(760px,95vw)}.receipt.wide{grid-template-colu
 .pcard{margin-top:12px;overflow:hidden;border:1px solid #cbd7e4;border-left:5px solid var(--n);border-radius:14px;background:linear-gradient(180deg,#f6f9fc,#fff 62%)}
 #stream article .pcard{margin:12px 21px 14px}
 .pcard.win{border-left-color:#15935a}.pcard.loss{border-left-color:#c23b3b}.pcard.push{border-left-color:#8496a8}
-.pctop{display:flex;align-items:center;gap:8px;padding:11px 14px 0;font-size:13.5px}.pctop b{display:flex;align-items:center;gap:6px;color:#40556b}.pctop svg{width:15px;height:15px;color:#a86a00}.pctop .pkresult{margin-left:auto}
+.pctop{display:flex;align-items:center;gap:8px;padding:11px 14px 0;font-size:13.5px}.pctop b{display:flex;align-items:center;gap:6px;color:#40556b}.pctop .pcbadge{padding:3px 10px 3px 8px;border-radius:20px;background:#fdf1d6;color:#7a4b00;font-size:13px}.pctop svg{width:15px;height:15px;color:#a86a00}.pctop .pkresult{margin-left:auto}
 .pcpick{display:block;padding:5px 14px 9px;font-size:25px;line-height:1.15;letter-spacing:-.3px;overflow-wrap:anywhere}
 .pcteams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:0 14px 11px}.pcteams>i{color:#4a5d72;font-size:13px;font-style:normal}
 .pcteam{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 9px;border:1px solid var(--l);border-radius:10px;background:#fff;color:#40556b;font-size:14.5px}
 .pcteam>span:not(.tlogo){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcteam em{margin-left:auto;color:var(--n);font-size:17px;font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
 .pcteam.on{border-color:var(--n);color:var(--n);font-weight:800}.pcteam .tlogo{flex:none;width:26px;height:26px}
-.pcfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 14px;border-top:1px solid var(--l);color:#4a5d72;font-size:13px}.pcfoot span{display:inline-flex;align-items:center;gap:5px}.pcfoot svg{width:15px;height:15px}.pcfoot span:first-child{color:#0b5d3b;font-weight:700}
+.pcfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 14px;border-top:1px solid var(--l);color:#4a5d72;font-size:13px}.pcfoot span{display:inline-flex;align-items:center;gap:5px}.pcfoot svg{width:15px;height:15px}.pcfoot span:first-child{color:#7a4b00;font-weight:700}
 .pcard.gone{display:flex;align-items:center;gap:9px;padding:12px 14px;border-left-color:#8496a8;color:#4a5d72;font-size:14px}.pcard.gone svg{flex:none;width:17px;height:17px}
 dialog.quickpick{width:min(500px,95vw)}
 .quickpick #quickNow{transition:opacity .15s}.quickpick .busy{opacity:.6;pointer-events:none}
@@ -455,3 +455,7 @@ dialog.quickpick>.stack>.spread:first-child::before{content:'';position:absolute
 @keyframes sheetup{from{transform:translateY(40%)}}
 @media(prefers-reduced-motion:reduce){dialog.quickpick{animation:none;transition:none}.quickpick #quickNow{transition:none}}
 /* PACKET33_DEV_20261227 */
+/* PICKEM_SHARES_HOME_20261228: free fan picks sit in a gold box of their own, never among the official ones */
+.pkfans{margin-bottom:18px;padding:14px 14px 1px;border:1px solid #ecd9ab;border-radius:16px;background:#fffaf0}.pkfans>.spread{gap:12px;margin:0 4px 12px}.pkfans h2{display:flex;align-items:center;gap:8px;margin:0;font-size:19px}.pkfans h2 svg{width:19px;height:19px;color:#a86a00}.pkfans p{margin:3px 0 0;color:#4a5d72;font-size:14px}.pkfans>.spread .sub{flex:none}.pkfans article{margin-bottom:13px}
+.pcold{list-style:none;margin:0;padding:4px 14px 10px}.pcold li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}.pcold li+li{border-top:1px solid var(--l)}.pcold li>span:first-child{min-width:0}.pcold strong,.pcold small{display:block;overflow-wrap:anywhere}.pcold strong{font-size:20px;line-height:1.25}.pcold small{margin-top:2px;color:#4a5d72;font-size:14px}.pcold .pksport{flex:none}
+@media(max-width:650px){.pkfans{padding-inline:8px}.streakhead.pkview .pills.mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}

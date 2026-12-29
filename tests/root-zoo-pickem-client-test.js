@@ -44,9 +44,9 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     assert.ok(html.includes('data-v="away&#58;g1"') || html.includes('data-v="away:g1"')); assert.match(html, /\[time 2026-12-25T01:15:00Z\]/);
     assert.doesNotMatch(html, /64%|called it|Post my calls|Receipt|disabled/);
   });
-  await check('after a tap the split, the callers, the pressed team and Share to Feed appear', () => {
+  await check('after a tap the split, the callers, the pressed team and Share Pick appear', () => {
     const html = api.pickemToday(day([game({ my_call: 'away', my_call_at: '2026-12-24T19:12:30Z' }), game({ id: 'g2' })], none, picked));
-    assert.match(html, /<b>64%<\/b> Eagles · <b>36%<\/b> Texans/); assert.match(html, /25 fans called it/); assert.match(html, /You called Eagles/); assert.match(html, /Share to Feed/); assert.match(html, /Today’s Pick: Eagles/); assert.match(html, /Tap another play to switch/);
+    assert.match(html, /<b>64%<\/b> Eagles · <b>36%<\/b> Texans/); assert.match(html, /25 fans called it/); assert.match(html, /You called Eagles/); assert.match(html, /Share Pick/); assert.match(html, /Today’s Pick: Eagles/); assert.match(html, /Tap another play to switch/);
     assert.strictEqual((html.match(/aria-pressed="true"/g) || []).length, 1); assert.strictEqual((html.match(/64%<\/b>/g) || []).length, 1);
   });
   await check('a started game is locked and shows the split to everyone', () => {
@@ -101,7 +101,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   await check('the side card: to pick, picked, live, final and closed', () => {
     const say = (d) => api.rail(d).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     assert.match(say(day([later()])), /Make Today’s Pick 25 fans picked today/); assert.match(say(day([later({ total: 0 })])), /Free\. One pick a day/); assert.doesNotMatch(say(day([later({ total: 0 })])), /0 fans|0-0/);
-    const on = say(day([later({ my_call: 'away' }), later({ id: 'g2' })], none, picked)); assert.match(on, /Eagles to win|Eagles/); assert.match(on, /Share to Feed/); assert.doesNotMatch(on, /Make Today/);
+    const on = say(day([later({ my_call: 'away' }), later({ id: 'g2' })], none, picked)); assert.match(on, /Eagles to win|Eagles/); assert.match(on, /Share Pick/); assert.doesNotMatch(on, /Make Today/);
     assert.match(say(day([game({ locked: true, my_call: 'away' })], none, shut)), /Locked in/); assert.match(say(day([done()], none, shut)), /Final 24-17 Won/);
     assert.match(say(day([game({ locked: true }), done({ my_call: null, result: null })])), /Today’s games are locked/); assert.match(say(day([done({ my_call: null, result: null })])), /Today’s games are final/);
     assert.match(say(day([game({ locked: true }), later({ id: 'g2' })])), /Make Today’s Pick/); assert.match(api.rail(day([later({ my_call: 'away' })], none, { ...picked, shared: 44 })), /href="\/root-zoo\/\?post=44"[\s\S]*View your post/);
@@ -112,11 +112,11 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   });
   await check('a locked pick shows alone and no button can be pressed, even on a game that has not started', () => {
     const html = api.pickemToday(day([game({ locked: true, my_call: 'away' }), game({ id: 'g2' })], none, shut));
-    assert.strictEqual((html.match(/<li>/g) || []).length, 1); assert.strictEqual((html.match(/data-a="call"/g) || []).length, (html.match(/ disabled/g) || []).length); assert.match(html, /new pick opens tomorrow/); assert.match(html, /Share to Feed/);
+    assert.strictEqual((html.match(/<li>/g) || []).length, 1); assert.strictEqual((html.match(/data-a="call"/g) || []).length, (html.match(/ disabled/g) || []).length); assert.match(html, /new pick opens tomorrow/); assert.match(html, /Share Pick/);
   });
   await check('after the pick the toast offers one button that opens the post', async () => {
     api.notes.length = 0; box.reply = day([game({ my_call: 'away' })], none, picked); await api.makeCall('away:g1');
-    assert.strictEqual(api.notes.length, 1); assert.match(api.notes[0][0], /You’re on Eagles/); assert.match(api.notes[0][1], /data-a="sharePick"[\s\S]*Share to Feed/);
+    assert.strictEqual(api.notes.length, 1); assert.match(api.notes[0][0], /You’re on Eagles/); assert.match(api.notes[0][1], /data-a="sharePick"[\s\S]*Share Pick/);
     assert.match(api.pickemPill(), />✓</); api.set({ pickem: day([], { ...none, streak: 3 }, picked) }); assert.match(api.pickemPill(), />✓ 3W</); api.set({ viewer: null }); assert.strictEqual(api.pickemPill(), ''); api.set({ viewer: { id: 1 }, pickem: null });
   });
   await check('a second tap while the first is being saved is not sent', async () => {
@@ -132,7 +132,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   });
   await check('a shared pick is a card built from saved fields, escaped, and never from typed text', () => {
     const k = api.posted(day([later({ spread: { away: -4.5, home: 4.5, my_call: 'away', my_line: -3.5 } })], none, picked));
-    assert.strictEqual(k.market_type, 'spread'); assert.strictEqual(k.line, -3.5, 'the line taken, not the line now'); assert.match(api.box(k), /Eagles -3\.5/); assert.match(api.box(k), /Verified pick/); assert.match(api.words(k), /^Daily Pick’em: Eagles -3\.5, Eagles at Texans$/);
+    assert.strictEqual(k.market_type, 'spread'); assert.strictEqual(k.line, -3.5, 'the line taken, not the line now'); assert.match(api.box(k), /Eagles -3\.5/); assert.match(api.box(k), /Free fan pick/); assert.doesNotMatch(api.box(k), /Verified/); assert.match(api.words(k), /^Daily Pick’em: Eagles -3\.5, Eagles at Texans$/);
     assert.match(api.box({ ...k, final: true, locked: true, away_score: 24, home_score: 17, result: 'won' }), /pkresult won">Won[\s\S]*<em>24<\/em>[\s\S]*Final/);
     assert.match(api.box({ changed: true }), /changed after it was shared/); assert.doesNotMatch(api.box({ changed: true }), /Verified/);
     const bad = '"><img src=x onerror=alert(1)>'; assert.doesNotMatch(api.box({ ...k, away_team: bad, home_team: bad, sport: bad, result: bad }), /<img src=x/);

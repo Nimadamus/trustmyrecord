@@ -86,6 +86,46 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     w = await open({ url: '?board=pickem', answers: { '/root-zoo/daily-pickem': card([{ ...base, locked: true }]) } }); assert.match(w.q('#stream').textContent, /Every game has started/);
     w = await open({ answers: { '/root-zoo/daily-pickem': card([{ ...base, locked: true }]) } }); assert.match(w.q('#pickemRail').textContent, /Today’s games are locked/); assert.ok(!w.q('[data-a="quickPick"]'));
   });
+  // PICKEM_SHARES_HOME_20261228: shared picks live under Picks and Daily Pick'em only, new cards and older plain text alike.
+  const fresh = post(900, { content: '', body: '', created_at: now, pickem: { sport: 'NFL', away_team: 'Green Bay Packers', home_team: 'Chicago Bears', starts_at: base.starts_at, market_type: 'spread', side: 'away', line: -3.5, locked: false, final: false, result: null } });
+  const old = post(901, { content: 'My Daily Pick’em pick:\nCommanders +7 (Commanders at Vikings, NFL)\n\nWho do you have?' }), calls = post(902, { content: "My Daily Pick'em calls:\nTexans over Eagles (NFL)\n<img src=x onerror=alert(1)> (NBA)\n\nLove this spot.\n\nWho do you have?" });
+  const official = [1, 2, 3].map((i) => ({ user_id: 20 + i, day: today, username: 'pro' + i, display_name: 'Pro ' + i, entered: 1, open: 1, won: 0, lost: 0, push: 0, record: { won: 40, lost: 30, push: 2 }, picks: [{ id: 50 + i, text: 'Dallas Cowboys -3', league: 'NFL', matchup: 'New York Giants at Dallas Cowboys', odds: -110, status: 'open', starts_at: base.starts_at, likes_count: 0, comments_count: 0, can_react: true, replies: { total: 0, comments: [] } }] }));
+  const mixed = { items: [fresh, old, calls, post(1), post(2, { content: 'I like my daily pick’em pick: a lot' })], more: false }, shares = { items: [fresh, old, calls], more: false };
+  const tab = async (v, answers) => { const w = await open({ answers }); await w.tap('.views [data-v="' + v + '"]'); await settle(40); assert.ok(w.q('.views .on[data-v="' + v + '"]'), v); return w; };
+  const ids = (w) => w.all('#stream article.conversation').map((x) => x.id).join();
+  await check('Posts, All and Following never show a shared pick, even when the server still sends them', async () => {
+    for (const v of ['all', 'posts', 'following']) { const w = await tab(v, { '/root-zoo/daily-pickem': card(), '/root-zoo?': mixed, '/root-zoo?view=pickem': shares }); assert.strictEqual(ids(w), 'post-1,post-2', v); assert.strictEqual(w.all('#stream .pcard').length, 0); assert.ok(!w.calls.some(([p]) => p.startsWith('/root-zoo?view=pickem')), v); assert.ok(w.calls.some(([p]) => p.startsWith('/root-zoo?view=' + v)), v); assert.deepStrictEqual(w.errors, []); }
+  });
+  await check('Picks shows them in one badged Daily Pick’em box, after official cards that stay exactly as they were', async () => {
+    const answers = { '/root-zoo/daily-pickem': card(), '/root-zoo/pick-activity': { items: official, more: false } };
+    const plain = await tab('picks', answers), w = await tab('picks', { ...answers, '/root-zoo?view=pickem': { items: [...shares.items, post(3)], more: false } });
+    const pro = (x) => x.all('#stream article.pickday').map((e) => e.outerHTML); assert.strictEqual(pro(w).length, 3); assert.deepStrictEqual(pro(w), pro(plain)); assert.ok(!plain.q('.pkfans'));
+    const box = w.q('#stream .pkfans'); assert.ok(box); assert.match(box.textContent, /Daily Pick’em.*Free fan picks, separate from official records/s); assert.strictEqual(ids(w), 'post-900,post-901,post-902');
+    assert.strictEqual(w.all('.pkfans article .pcbadge').length, 3); assert.strictEqual(w.all('.pkfans .pickday').length, 0); assert.doesNotMatch(box.textContent, /Verified/);
+    await w.tap('.pkfans [data-v="shared"]'); assert.strictEqual(w.location.search, '?board=pickem&tab=shared'); assert.deepStrictEqual(w.errors, []);
+  });
+  await check('Picks still opens when the shared picks fail, and shows them alone when nobody has an open pick', async () => {
+    let w = await tab('picks', { '/root-zoo/pick-activity': { items: official, more: false }, '/root-zoo?view=pickem': () => { throw Error('down'); } }); assert.strictEqual(w.all('#stream article.pickday').length, 3); assert.ok(!w.q('.pkfans'));
+    w = await tab('picks', { '/root-zoo?view=pickem': shares }); assert.strictEqual(ids(w), 'post-900,post-901,post-902'); assert.doesNotMatch(w.q('#stream').textContent, /No open picks/);
+  });
+  await check('an older text pick reads as a card: the pick, the game, the sport, and any words of their own', async () => {
+    const w = await open({ url: '?board=pickem&tab=shared', answers: { '/root-zoo/daily-pickem': card(), '/root-zoo?view=pickem': shares } }), text = (id) => w.q('#post-' + id).textContent;
+    assert.strictEqual(w.q('#post-901 .pcold strong').textContent, 'Commanders +7'); assert.strictEqual(w.q('#post-901 .pcold small').textContent, 'Commanders at Vikings'); assert.strictEqual(w.q('#post-901 .pksport').textContent, 'NFL');
+    assert.strictEqual(w.all('#post-902 .pcold li').length, 2); assert.match(text(902), /Texans over Eagles/); assert.match(text(902), /Love this spot\./); assert.ok(!w.q('#post-901 .postbody'));
+    for (const id of [901, 902]) assert.doesNotMatch(text(id), /My Daily Pick|Who do you have/); assert.ok(!w.q('#stream img[onerror]'));
+  });
+  await check('Shared Picks is the fourth tab, open to visitors, loads more once each and invites the first share', async () => {
+    const pages = (p) => p.includes('offset=0') ? { items: [fresh, old], more: true, as_of: 77 } : { items: [old, calls], more: false };
+    let w = await open({ member: false, url: '?board=pickem&tab=shared', answers: { '/root-zoo/daily-pickem': card(undefined, { me: null, today: null }), '/root-zoo?view=pickem': pages } });
+    assert.deepStrictEqual(w.all('.pkview .pills.mode button').map((b) => b.textContent.trim()), ['Today', 'My History', 'Leaderboard', 'Shared Picks']); assert.strictEqual(ids(w), 'post-900,post-901');
+    await w.tap('[data-a="pickemMore"]'); assert.strictEqual(ids(w), 'post-900,post-901,post-902'); assert.ok(!w.q('[data-a="pickemMore"]')); assert.ok(w.calls.some(([p]) => p === '/root-zoo?view=pickem&offset=2&until=77')); assert.strictEqual(w.document.activeElement.id, 'post-902');
+    w = await open({ url: '?board=pickem&tab=shared', answers: { '/root-zoo/daily-pickem': card(), '/root-zoo?view=pickem': { items: [post(1)], more: false } } }); assert.match(w.q('#stream').textContent, /No shared picks yet/); assert.strictEqual(ids(w), ''); assert.deepStrictEqual(w.errors, []);
+  });
+  await check('Share Pick opens Shared Picks with the new card, not the posts', async () => {
+    let sent = false; const w = await open({ answers: { '/root-zoo/daily-pickem': picked(), '/feed': (p, o) => { if (o?.method === 'POST') sent = true; return { id: 900 }; }, '/root-zoo?view=pickem': () => (sent ? shares : { items: [], more: false }) } });
+    await w.tap('#pickemRail [data-a="sharePick"]'); assert.match(w.q('#sharePick .gold').textContent, /^Share Pick$/); w.q('#sharePick').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await settle(120);
+    assert.ok(sent); assert.strictEqual(w.location.search, '?board=pickem&tab=shared'); assert.ok(w.q('#post-900 .pcard')); assert.match(w.q('#toast').textContent, /Your pick is in Shared Picks/); assert.doesNotMatch(zoo, /Post to Feed|Share to Feed/); assert.deepStrictEqual(w.errors, []);
+  });
   await check('Best: 9W never splits across two lines', () => {
     assert.strictEqual((zoo.match(/<span class="nw">Best: /g) || []).length, 2); assert.match(read('root-zoo/zoo.css'), /\.nw\{white-space:nowrap\}/);
   });

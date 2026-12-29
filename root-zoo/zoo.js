@@ -99,7 +99,7 @@ function boardChoices(){
 let streakBoard={mode:'current',sport:'all',market:'all'},streakTop=null;
 const boardQuery=()=>'?board=streaks'+Object.entries(streakBoard).filter(([k,v])=>v!==(k==='mode'?'current':'all')).map(([k,v])=>`&${k}=${v}`).join('');
 // PICKEM_VIEW_20261225: the free daily contest has its own page: today's pick, the member's own history and the leaders.
-const PICKEM_TABS={today:'Today',history:'My History',leaders:'Leaderboard'},PICKEM_WINDOWS={streak:'Current Streak',best:'All-Time Best',week:'This Week'};
+const PICKEM_TABS={today:'Today',history:'My History',leaders:'Leaderboard',shared:'Shared Picks'},PICKEM_WINDOWS={streak:'Current Streak',best:'All-Time Best',week:'This Week'};
 let pickemTab='today',pickemWindow='streak';
 const pickemQuery=()=>'?board=pickem'+(pickemTab==='today'?'':'&tab='+pickemTab)+(pickemTab==='leaders'&&pickemWindow!=='streak'?'&by='+pickemWindow:'');
 const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:view==='streaks'?boardQuery():view==='pickem'?pickemQuery():boardInUrl()?'?'+asked():game||roomInUrl()?'?game='+(game||roomInUrl()):team||teamInUrl()?'?team='+encodeURIComponent(team||teamInUrl()):wonPick?'?receipt='+wonPick:simDraft?'?compose='+draftKind:''));
@@ -112,7 +112,7 @@ const cameFrom=()=>{try{const r=JSON.parse(localStorage.getItem('tmr_ref'));retu
 const joinUrl=()=>'/register/?return='+comeBack()+(cameFrom()?'&ref='+encodeURIComponent(cameFrom()):'');
 const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Join Free</a><a class="sub" href="${loginUrl()}">Log In</a></div>`;
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
-const openToAll=new Set(['call','quickPick','quickRetry','home','view','team','game','streaks','streakPick','pickemView','pickemWindow','clubs','room','hubLeague','comments','pollComments','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','streakCard','more','next','fresh','retry','customize','menu','cardDo','undoCtrl','explain','explainEnd','gamesAll','prefTab','prefMode','prefSport','prefResetAsk','prefResetNo','prefReset','unrule']);
+const openToAll=new Set(['pickemMore','call','quickPick','quickRetry','home','view','team','game','streaks','streakPick','pickemView','pickemWindow','clubs','room','hubLeague','comments','pollComments','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','streakCard','more','next','fresh','retry','customize','menu','cardDo','undoCtrl','explain','explainEnd','gamesAll','prefTab','prefMode','prefSport','prefResetAsk','prefResetNo','prefReset','unrule']);
 const askText={reply:'reply to this conversation',pickComments:'reply to this conversation',like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan hub',trivia:'play daily trivia',call:'make your free daily pick',sharePick:'share your pick',write:'post your take',starter:'post your take',callScore:'post your score prediction',sim:'post your take on this matchup',quotePost:'quote this post',quotePick:'post your take on this pick',tool:'post your take on this research',report:'report this',prefTeam:'save your teams'};
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 // HOLD_THE_PICK_20261226: a visitor taps their pick or poll choice first. It is kept in this browser, and sent once
@@ -403,7 +403,7 @@ function gone(key,by,type){
 }
 const postGone=p=>gone('post:'+Number(p.id),p.user_id,postType(p)),dayGone=c=>gone(dayKey(c),c.user_id,'picks');
 function fitPosts(rows){
- const mine=new Set(myTeams()),kept=rows.filter(p=>!postGone(p)&&(inSport(p.sport)||mine.has(p.context_team)));
+ const mine=new Set(myTeams()),kept=rows.filter(p=>!postGone(p)&&!strayShare(p)&&(inSport(p.sport)||mine.has(p.context_team)));
  if(viewer||!ctrl.fewer.length)return kept;
  const low=p=>Number(less(postType(p))||lessSport(p.sport));
  return kept.sort((a,b)=>low(a)-low(b));
@@ -1052,13 +1052,13 @@ const slug=text=>{
 };
 const storyLink=p=>'/root-zoo/stories/'+[slug(p.title),Number(p.id)].filter(Boolean).join('-')+'/';
 function card(p){
- const id=Number(p.id),author=profile(p.username);
+ const id=Number(p.id),author=profile(p.username),old=oldShare(p);
  return `<article class="card conversation" id="post-${id}"${tagged('post:'+id,p.user_id,p.username,postType(p),p.sport)}><div class="head"><a class="by" href="${author}">${avatar(p.username)}<div><b>${safe(p.display_name||p.username)}${speaker(p)}</b><small>@${safe(p.username)} · ${clock(p.created_at,true)}</small></div></a>
  ${followButton(p)}${btn('bookmark',p.saved?'Saved':'Save',p.saved?'bookmark-check':'bookmark',id,p.saved?'active':'')}${dots('post by @'+p.username)}${flair(p,(x=>x&&x+helpBtn)(recordPill(p))+streakPill(p))}</div>
  ${disclosure(p)}${p.tag?.label?`<span class="tag posttag">${safe(p.tag.label)}</span>`:''}${p.context_team&&p.context_team!==p.favorite_team?teamBtn(p.context_team,'tag teamlink'):''}${p.game&&p.game.id!==game?gameChip(p.game):''}
- ${p.title?`<div class="story"><small>MEMBER BLOG · ${Math.ceil(p.body.split(/\s+/).length/210)} MIN READ</small><h2>${safe(p.title)}</h2>${shared?`<p class="article">${safe(p.body)}</p>`:`<p>${safe(shorten(p.body,185))}</p><a class="readon" href="${storyLink(p)}">${icon('book-open')}Read story</a>`}</div>`:p.pickem&&!p.content?'':`<div class="postbody">${articleText(p)}</div>`}
+ ${p.title?`<div class="story"><small>MEMBER BLOG · ${Math.ceil(p.body.split(/\s+/).length/210)} MIN READ</small><h2>${safe(p.title)}</h2>${shared?`<p class="article">${safe(p.body)}</p>`:`<p>${safe(shorten(p.body,185))}</p><a class="readon" href="${storyLink(p)}">${icon('book-open')}Read story</a>`}</div>`:old?old.take?`<div class="postbody">${said(old.take,p.mentions)}</div>`:'':p.pickem&&!p.content?'':`<div class="postbody">${articleText(p)}</div>`}
  ${p.media_url&&/^\/api\/forum\/images\/[\da-f-]+\.(jpg|jpeg|png|gif|webp)$/i.test(p.media_url)?`<img class="photo" alt="Post attachment" src="${safe(new URL(p.media_url,api.baseUrl).href)}">`:''}
- ${p.quoted?quoteBox(p.quoted):''}${p.pickem?pickemBox(p.pickem):''}
+ ${p.quoted?quoteBox(p.quoted):''}${p.pickem?pickemBox(p.pickem):old?oldShareBox(old):''}
  ${p.poll_id?`<div id="poll-${id}" class="poll"><a href="/polls/#poll-${Number(p.poll_id)}">View poll</a></div>`:''}
  ${tipTotal('feed_post',id)}<div class="actions">${btn('like',likes(p.likes_count),'heart',id,p.liked?'active':'')}${btn('comments',replies(p.comments_count),'message-circle',id).replace('<button ',`<button aria-expanded="${p.talk?'true':'false'}" `)}${quotable(p)?btn('quotePost','Quote','quote',id):''}${tipButton(p,'feed_post',id)}${btn('share','Share','send',id)}</div>
  <div class="comments-section${p.talk?' shown':''}" data-ic-noun="reply" id="cs-fp-${id}"></div></article>`;
@@ -1178,11 +1178,11 @@ function lockLine(c){
 }
 const LOCKS=4;
 // The Picks tab: two cards anyone can read, then the locked lines, then the rest.
-function picksList(cards,first){
+function picksList(cards,first,fans=''){
  const locks=first&&view==='picks'&&!inRoom()&&!sportOn()?lockedDays.filter(c=>!dayGone(c)):[],more=locks.slice(LOCKS);
  return cards.slice(0,2).map(pickCard).join('')+locks.slice(0,LOCKS).map(lockLine).join('')
   +(more.length?`<details class="pickgroup lockgroup"><summary><b>More locked picks</b>${toggle('Show '+more.length)}</summary>${more.map(lockLine).join('')}</details>`:'')
-  +cards.slice(2).map(pickCard).join('');
+  +fans+cards.slice(2).map(pickCard).join('');
 }
 function pickCard(c){
  const settled=c.won+c.lost+c.push,link=profile(c.username),name=c.display_name||c.username;
@@ -1443,6 +1443,33 @@ function pickemLeaders(d){
  const rule={streak:'Daily Pick’em calls won in a row right now.',best:'The longest Daily Pick’em winning streaks ever.',week:'Daily Pick’em calls since Monday, ranked by wins.'}[pickemWindow];
  return `<section class="card streakboard pkboard" aria-label="Pick’em leaders"><p class="rules">${icon('trophy')}<span>${rule}</span></p>${list.length?`<ol>${list.map(pickemLeader).join('')}${me?pickemLeader(me):''}</ol>`:`<div class="blank"><h2>${{streak:'No active streaks yet',best:'No winning streaks yet',week:'No graded picks yet this week'}[pickemWindow]}</h2><p>Make today’s pick. The first win puts you on the board.</p>${btn('pickemView','Pick 1 play today','trophy','today','gold')}</div>`}</section>`;
 }
+// PICKEM_SHARES_HOME_20261228: every daily pick fans chose to share, newest first. Anyone can read it.
+let sharedPage=null;
+const SHARES='/root-zoo?view=pickem&offset=';
+function takeShares(d,had=[]){
+ const rows=(d.items||[]).filter(p=>isShare(p)&&!postGone(p)&&!had.some(x=>x.id===p.id));
+ items.push(...rows);rows.forEach(p=>seed('fp',p));return rows;
+}
+const moreShares=()=>sharedPage.more?btn('pickemMore','Load more','chevron-down','','sub'):'';
+async function drawShares(ticket){
+ const d=await apiCall(SHARES+0);if(ticket!==generation)return;
+ sharedPage={offset:(d.items||[]).length,more:d.more,until:Number(d.as_of)||0};
+ const rows=takeShares(d);
+ stream.innerHTML=(rows.map(card).join('')||`<section class="card blank"><h2>No shared picks yet</h2><p>Make your daily pick, then tap Share Pick to show it here.</p>${btn('pickemView','Pick 1 play today','trophy','today','gold')}</section>`)+moreShares();
+ wakePosts(rows);
+}
+async function pastShares(){
+ const at=sharedPage,ticket=generation,d=await apiCall(SHARES+at.offset+(at.until?'&until='+at.until:''));
+ if(ticket!==generation||at!==sharedPage)return;
+ sharedPage={...at,offset:at.offset+(d.items||[]).length,more:d.more};
+ const rows=takeShares(d,items);
+ stream.querySelector('[data-a=pickemMore]')?.remove();stream.insertAdjacentHTML('beforeend',rows.map(card).join('')+moreShares());
+ wakePosts(rows);icons();
+ const first=rows.length&&$('#post-'+Number(rows[0].id));
+ if(first){first.tabIndex=-1;first.focus({preventScroll:true})}
+}
+// The newest few under Picks, in a box of their own so a free fan pick never reads as an official one.
+const fanPicks=rows=>rows.length?`<section class="pkfans" aria-labelledby="pkfansTitle"><div class="spread"><div><h2 id="pkfansTitle">${icon('trophy')}Daily Pick’em</h2><p>Free fan picks, separate from official records.</p></div>${btn('pickemView','See all','','shared','sub').replace('<button ','<button aria-label="See all shared Daily Pick’em picks" ')}</div>${rows.map(card).join('')}</section>`:'';
 async function drawPickem(ticket){
  if(pickemTab==='today'){
   loadGames();
@@ -1451,6 +1478,7 @@ async function drawPickem(ticket){
   stream.innerHTML='<div id="pickemNow"></div>';return showPickem();
  }
  if(!pickem||pickem.date!==pacificDay())loadPickem();
+ if(pickemTab==='shared')return drawShares(ticket);
  if(pickemTab==='leaders'){
   const d=await apiCall('/root-zoo/daily-pickem/leaderboard?window='+pickemWindow);
   if(ticket===generation)stream.innerHTML=pickemLeaders(d);
@@ -1547,7 +1575,7 @@ function pickemNow(d){
 const fansIn=d=>(d?.games||[]).reduce((n,g)=>n+[g,g.spread,g.totals].reduce((m,x)=>m+(Number(x?.total)||0),0),0);
 const entry=(surface,inside,cls,label='')=>`<button type="button" class="${cls}" data-a="quickPick" data-v="${surface}" aria-haspopup="dialog"${label?` aria-label="${safe(label)}"`:''}>${inside}</button>`;
 const postLink=id=>'/root-zoo/?post='+Number(id);
-const shareBtn=(d,cls='gold',word='Share to Feed')=>d?.today?.shared?`<a class="${cls==='gold'?'sub':cls}" href="${postLink(d.today.shared)}">${icon('message-circle')}View your post</a>`:btn('sharePick',word,'send','',cls);
+const shareBtn=(d,cls='gold',word='Share Pick')=>d?.today?.shared?`<a class="${cls==='gold'?'sub':cls}" href="${postLink(d.today.shared)}">${icon('message-circle')}View your post</a>`:btn('sharePick',word,'send','',cls);
 const resultTag=n=>n.result?`<span class="pkresult ${safe(n.result)}">${pickemWord[n.result]||''}</span>`:'';
 const ctaWord=n=>n.held?'Save Your Pick':'Make Today’s Pick';
 function pickemRail(d){
@@ -1566,7 +1594,7 @@ function pickemStrip(){
  const d=pickem,n=pickemNow(d);if(!n)return '';
  const at='mobile_strip',tag=tagged(dailyKey(),0,'','daily'),menu=dots('Daily Pick’em'),run=winRun(d)?`<span class="pkrun" role="img" aria-label="${winRun(d)}-win streak">${icon('flame')}${winRun(d)}</span>`:'';
  const body=(sign,title,small)=>`<span class="dsign">${icon(sign)}</span><span class="dtext"><b>${title}</b><small>${small}</small></span>`;
- if(n.step==='done')return `<div class="ditem done"${tag}>${entry(at,body(n.can?'circle-check':'lock',safe(n.what),safe(n.state))+(n.result?resultTag(n):run),'dmain',`Your pick: ${n.what}. ${n.state}${n.result?', '+pickemWord[n.result]:''}`)}${d.today.shared?`<a class="dshare" href="${postLink(d.today.shared)}">View post</a>`:btn('sharePick','Share','send','mobile_strip','dshare').replace('<button ','<button aria-label="Share your pick to the feed" ')}${menu}</div>`;
+ if(n.step==='done')return `<div class="ditem done"${tag}>${entry(at,body(n.can?'circle-check':'lock',safe(n.what),safe(n.state))+(n.result?resultTag(n):run),'dmain',`Your pick: ${n.what}. ${n.state}${n.result?', '+pickemWord[n.result]:''}`)}${d.today.shared?`<a class="dshare" href="${postLink(d.today.shared)}">View post</a>`:btn('sharePick','Share','send','mobile_strip','dshare').replace('<button ','<button aria-label="Share your pick" ')}${menu}</div>`;
  if(n.step==='closed')return `<div class="ditem done"${tag}>${btn('pickemView','','','today','dmain').replace('</button>',body('lock','Daily Pick’em',n.over?'Today’s games are final':'Today’s games are locked')+`<span class="dsee">See games</span></button>`)}${menu}</div>`;
  return `<div class="ditem"${tag}>${entry(at,body('trophy','Daily Pick’em',lockIn(n.open).replace('First game locks','Locks'))+run+`<span class="dgo"><span class="wide">${ctaWord(n)}</span><span class="tight">${n.held?'Save':'Pick'}</span></span>`,'dmain',`${ctaWord(n)}. ${lockIn(n.open)}`)}${menu}</div>`;
 }
@@ -1600,8 +1628,8 @@ function quickHtml(){
  if(!pickem||pickem.date!==pacificDay()&&!pickem.games?.length)return quick.failed?`<div class="pkempty">${quickHead('Today’s games did not load','Check your connection and try again.')}${btn('quickRetry','Try again','refresh-cw','','gold')}</div>`:'<div class="skel" role="status" aria-label="Loading today’s games"><i></i><i></i><i></i></div>';
  const n=pickemNow(pickem);
  if(!n)return `<div class="pkempty">${quickHead('No games to pick right now','The next slate shows up here on game day.')}</div>`;
- if(n.step==='done'&&quick.step==='share'&&!pickem.today.shared)return `${quickHead('Share your pick','Only this card is posted. Your take is optional.')}${pickemBox(asPosted(n),false)}
- <form id="sharePick"><label for="quickTake">Your take <small>(optional)</small></label><textarea id="quickTake" name="take" maxlength="2000" rows="3" placeholder="Why do you like it?"></textarea><div class="pkacts"><button class="gold" type="submit">${icon('send')}Post to Feed</button>${btn('quickDone','Not now','','','sub')}</div></form>`;
+ if(n.step==='done'&&quick.step==='share'&&!pickem.today.shared)return `${quickHead('Share your pick','Only this card is shared, under Picks and Daily Pick’em. Your take is optional.')}${pickemBox(asPosted(n),false)}
+ <form id="sharePick"><label for="quickTake">Your take <small>(optional)</small></label><textarea id="quickTake" name="take" maxlength="2000" rows="3" placeholder="Why do you like it?"></textarea><div class="pkacts"><button class="gold" type="submit">${icon('send')}Share Pick</button>${btn('quickDone','Not now','','','sub')}</div></form>`;
  if(n.step==='done'&&!(quick.step==='change'&&n.can)){
   const run=winRun(pickem);
   return `<div class="pkdone">${quickHead(`${n.can?'You’re on':'Your pick:'} ${safe(n.what)}`)}<p class="muted">${safe(matchup(n.g))} · ${safe(n.state)} ${resultTag(n)}</p>${run?`<p class="pkcheer">${icon('flame')}${run} wins in a row.${n.can||!n.g.winner?' Keep it going.':''}</p>`:''}
@@ -1626,14 +1654,31 @@ function asPosted(n){
 }
 const pickSaid=k=>k.market_type==='spread'?sideCall(k,k.side,k.line):k.market_type==='total'?totalCall(k.side,k.line):shortTeam(k[k.side+'_team'],k.sport)+' to win';
 const pickWords=k=>!k?'':k.changed?'Daily Pick’em pick':`Daily Pick’em: ${pickSaid(k)}, ${matchup(k)}`;
+// PICKEM_SHARES_HOME_20261228: a shared Daily Pick'em pick lives under Picks and Daily Pick'em only. Older ones are plain
+// text the site wrote ("My Daily Pick'em pick:"), so they are known by those words. Its own link and Saved still open it.
+const OLD_SHARE=/^\s*my daily pick['’]em (?:pick|calls):\s*/i,isShare=p=>Boolean(p.pickem)||OLD_SHARE.test(p.content||'');
+const strayShare=p=>isShare(p)&&!shared&&!['picks','pickem','saved'].includes(view);
+const PICKEM_BADGE=`<b class="pcbadge">${icon('trophy')}Daily Pick’em</b>`;
+// An older shared pick: one call on each line, like "Commanders +7 (Commanders at Vikings, NFL)", then maybe a few words.
+function oldShare(p){
+ if(p.pickem||p.title||!OLD_SHARE.test(p.content||''))return null;
+ const [calls,...rest]=p.content.replace(/\r/g,'').replace(OLD_SHARE,'').split(/\n[ \t]*\n/);
+ const list=calls.split('\n').map(t=>t.trim()).filter(Boolean).map(t=>{
+  const m=/^(.+?)\s*\((?:([^()]*),\s*)?([A-Z]{2,6})\)$/.exec(t);return m?{what:m[1],where:m[2]||'',sport:m[3]}:{what:t,where:'',sport:''};
+ });
+ return list.length?{list,take:rest.join('\n\n').replace(/\s*who do you have\?\s*$/i,'').trim()}:null;
+}
+const oldShareBox=o=>`<div class="pcard old" role="group" aria-label="${safe('Daily Pick’em: '+o.list.map(c=>c.what).join(', '))}"><div class="pctop">${PICKEM_BADGE}</div>
+ <ul class="pcold">${o.list.map(c=>`<li><span><strong>${safe(c.what)}</strong>${c.where?`<small>${safe(c.where)}</small>`:''}</span>${c.sport?`<span class="pksport">${safe(c.sport)}</span>`:''}</li>`).join('')}</ul>
+ <div class="pcfoot"><span>${icon('trophy')}Free fan pick</span></div></div>`;
 function pickemBox(k){
  if(k.changed)return `<div class="pcard gone">${icon('repeat')}<span>This Daily Pick’em pick was changed after it was shared.</span></div>`;
  const scored=k.final&&k.away_score!=null&&k.home_score!=null,on=s=>k.market_type!=='total'&&k.side===s?' on':'';
  const team=s=>`<span class="pcteam${on(s)}">${mark(k[s+'_team'])}<span>${safe(shortTeam(k[s+'_team'],k.sport))}</span>${scored?`<em>${Number(k[s+'_score'])}</em>`:''}</span>`;
  const state=k.final?'Final':k.locked||asDate(k.starts_at)<=Date.now()?`${icon('lock')}Locked in`:`${icon('clock')}Locks ${clock(k.starts_at)}`;
- return `<div class="pcard ${safe(k.result||'open')}" role="group" aria-label="${safe(pickWords(k))}"><div class="pctop"><b>${icon('trophy')}Daily Pick’em</b><span class="pksport">${safe(k.sport)}</span>${k.result?`<span class="pkresult ${safe(k.result)}">${pickemWord[k.result]||''}</span>`:''}</div>
+ return `<div class="pcard ${safe(k.result||'open')}" role="group" aria-label="${safe(pickWords(k))}"><div class="pctop">${PICKEM_BADGE}<span class="pksport">${safe(k.sport)}</span>${k.result?`<span class="pkresult ${safe(k.result)}">${pickemWord[k.result]||''}</span>`:''}</div>
  <strong class="pcpick">${safe(pickSaid(k))}</strong><div class="pcteams">${team('away')}<i>at</i>${team('home')}</div>
- <div class="pcfoot"><span>${icon('badge-check')}Verified pick</span><span>${state}</span></div></div>`;
+ <div class="pcfoot"><span>${icon('trophy')}Free fan pick</span><span>${state}</span></div></div>`;
 }
 async function postPick(){
  const n=pickemNow(pickem);if(!quickOpen()||quick.sending||n?.step!=='done')return;
@@ -1649,8 +1694,9 @@ async function postPick(){
   quickTake='';mine.sending=false;
   if(pickem?.today)pickem={...pickem,today:{...pickem.today,shared:done>0?done:pickem.today.shared}};
   if(quick===mine)popup.close();
-  navigate('all');loadPickem();
-  notify('Your pick is on the feed.',done>0?`<a class="sub" href="${postLink(done)}">View post</a>`:'');
+  // It opens where the pick now lives, not on the posts.
+  openPickem('shared');loadPickem();
+  notify('Your pick is in Shared Picks.',done>0?`<a class="sub" href="${postLink(done)}">View post</a>`:'');
  }finally{mine.sending=false;quickBusy();for(const b of popup.querySelectorAll('#sharePick button'))b.disabled=false}
 }
 const pickMode=()=>kind()==='all'?'all':kind()==='results'?'results':'open';
@@ -1782,7 +1828,7 @@ async function showNew(){
   const isNew=c=>c.picks.some(p=>new Date(p.locked_at)>=mark),late=cards.items.map(onlyMode).filter(c=>isNew(c)&&!dayGone(c));
   // More than one page of news, or nothing on screen yet: read the whole list again.
   if(data.more||cards.more&&late.length===cards.items.length||!stream.querySelector('article')){scrollTo(0,0);return await load()}
-  const rows=data.items.filter(p=>!items.some(x=>x.id===p.id)&&!postGone(p)),shown=[];
+  const rows=data.items.filter(p=>!items.some(x=>x.id===p.id)&&!postGone(p)&&!strayShare(p)),shown=[];
   for(const c of late){
    const key=cardKey(c),old=[...stream.querySelectorAll('[data-card]')].find(x=>x.dataset.card===key);
    if(old&&[...old.querySelectorAll('textarea,input')].some(x=>x.value))continue;
@@ -1822,8 +1868,8 @@ async function load(more=false,quiet=false){
    if(more&&feedAsOf)params.set('until',feedAsOf);
    if(shared)params.set('post',shared);
    if(game)params.set('game',game);
-   const noPosts=pickTab()||!wants('posts');
-   let [data]=await Promise.all([shared==='invalid'||noPosts?{items:[]}:apiCall('/root-zoo?'+params),loadPicks(ticket,more),loadSite(ticket,more)]);
+   const noPosts=pickTab()||!wants('posts'),fansToo=view==='picks'&&mainFeed()&&!more&&prefs.daily&&!ctrl.types.includes('daily');
+   let [data,,,fans]=await Promise.all([shared==='invalid'||noPosts?{items:[]}:apiCall('/root-zoo?'+params),loadPicks(ticket,more),loadSite(ticket,more),fansToo?apiCall(SHARES+0).catch(()=>null):null]);
    if(ticket!==generation)return;
    if(!more){readAt(data.as_of);feedAsOf=Number(data.as_of)||0}
    const rows=[];
@@ -1833,10 +1879,11 @@ async function load(more=false,quiet=false){
     params.set('offset',offset);if(feedAsOf)params.set('until',feedAsOf);data=await apiCall('/root-zoo?'+params);
     if(ticket!==generation)return;
    }
-   items.push(...rows);rows.forEach(p=>seed('fp',p));
+   const shares=fans?fitPosts(fans.items||[]).filter(isShare).slice(0,3):[];
+   rows.push(...shares);items.push(...rows);rows.forEach(p=>seed('fp',p));
    if(!more)stream.replaceChildren();
    stream.querySelector('[data-a=next]')?.remove();
-   stream.insertAdjacentHTML('beforeend',(inRoom()?hubRows(rows,data.more):noPosts?restSite()+picksList(restPicks(),!more):withPicks(rows,!more)+(data.more?'':pickGroup()))+(data.more||(noPosts||inRoom())&&pickMore?btn('next','Load more','chevron-down','','sub'):''));
+   stream.insertAdjacentHTML('beforeend',(inRoom()?hubRows(rows,data.more):noPosts?restSite()+picksList(restPicks(),!more,fanPicks(shares)):withPicks(rows,!more)+(data.more?'':pickGroup()))+(data.more||(noPosts||inRoom())&&pickMore?btn('next','Load more','chevron-down','','sub'):''));
    const empty=!stream.querySelector('article'),quietTab=mainFeed()&&(sportOn()||!wants('posts')||!wants('picks')||ctrl.types.length>0);
    if(empty)stream.innerHTML='<div class="card blank"><h2>'+(view==='picks'?'No open picks right now':view==='results'?'No graded picks yet':'No posts here yet')+'</h2><p>'+(view==='picks'?'Picks members enter for upcoming games show up here.':view==='results'?'Picks show up here once their games are graded.':'Drop a game take, a prediction or a rivalry question, or explore the main feed.')+'</p>'+btn('home','Back to feed','house','','sub')+'</div>';
    if(empty&&quietTab)stream.innerHTML=tunedBlank()+(data.more||pickMore?btn('next','Load more','chevron-down','','sub'):'');
@@ -1845,7 +1892,7 @@ async function load(more=false,quiet=false){
    if(empty&&!quietTab&&view==='following')whoToFollow(ticket);
    if(shared){
     if(!items.length)stream.innerHTML='<div class="card blank"><h2>Post unavailable</h2><p>This post may have been removed or may no longer be visible to you.</p></div>';
-    stream.insertAdjacentHTML('afterbegin',btn('home','Back to feed','arrow-left','','sub'));
+    stream.insertAdjacentHTML('afterbegin',items.some(isShare)?btn('pickemView','Shared Picks','arrow-left','shared','sub'):btn('home','Back to feed','arrow-left','','sub'));
    }
    wakePosts(rows);
    for(const q of stream.querySelectorAll('.sitecard .poll:not([data-awake])')){
@@ -2144,7 +2191,7 @@ document.addEventListener('click',async e=>{
     clearTimeout(timer);$('#toast').replaceChildren();
     openQuick(v||(b.closest('#pickemRail')?'desktop_right_rail':pickSurface),'share');break;
    case 'pickemWindow':if(view==='pickem'&&Object.hasOwn(PICKEM_WINDOWS,v)){pickemWindow=v;history.replaceState(history.state,'','/root-zoo/'+pickemQuery());redrawHead();load()}break;
-   case 'pickemMore':await morePast();break;
+   case 'pickemMore':await(pickemTab==='shared'?pastShares():morePast());break;
    case 'streakPick':{
     const [k,x]=v.split(':');if(view!=='streaks'||!Object.hasOwn(STREAK_PICKS,k)||!Object.hasOwn(STREAK_PICKS[k],x))break;
     streakBoard={...streakBoard,[k]:x};history.replaceState(history.state,'','/root-zoo/'+boardQuery());redrawHead();load();break;
