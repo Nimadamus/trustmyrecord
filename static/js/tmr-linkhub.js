@@ -111,11 +111,13 @@
     /* --- label map -------------------------------------------------------- */
     /* Only slugs whose title-cased form would be wrong or unhelpful. */
     var LABELS = {
+        'root-zoo': 'The Root Zoo',
+        'tmr-challenges': 'TMR Challenges',
+        'tmr-match': 'TMR Match',
         'u': 'Handicappers',
         'forum': 'Forum',
         'forums': 'Forum',
         'thread': 'Threads',
-        'sports-talk': 'Sports Talk',
         'mlb': 'MLB',
         'nba': 'NBA',
         'nfl': 'NFL',
@@ -187,7 +189,7 @@
         ['/leaderboards/', 'Leaderboards'],
         ['/handicappers/', 'Find Handicappers'],
         ['/tools/', 'Tools & Simulators'],
-        ['/challenges/', 'Challenges'],
+        ['/root-zoo/challenges/', 'Challenges'],
         ['/forum/', 'Forum']
     ];
 
@@ -199,22 +201,15 @@
             ['/leaderboards/', 'Leaderboards'],
             ['/sportsbook/', 'Make a verified pick'],
             ['/tools/', 'Tools & simulators'],
-            ['/challenges/', 'Challenges'],
+            ['/root-zoo/challenges/', 'Challenges'],
             ['/marketplace/', 'Pick marketplace'],
-            ['/sports-talk/', 'Sports Talk'],
+            ['/root-zoo/?board=chat', 'Live Chat'],
             ['/forum/mlb/', 'MLB board'],
             ['/forum/nba/', 'NBA board'],
             ['/forum/nfl/', 'NFL board'],
             ['/forum/nhl/', 'NHL board']
         ],
         'forums': null,        /* alias, resolved to 'forum' below */
-        'sports-talk': [
-            ['/forum/', 'Betting forum'],
-            ['/chat/', 'Live chat'],
-            ['/handicappers/', 'Verified handicappers'],
-            ['/leaderboards/', 'Leaderboards'],
-            ['/root-zoo/', 'The Root Zoo']
-        ],
         'handicappers': [
             ['/leaderboards/', 'Leaderboards'],
             ['/sportsbook/', 'Sportsbook'],
@@ -232,7 +227,7 @@
             ['/nba-pick-tracker/', 'NBA pick tracker'],
             ['/nfl-pick-tracker/', 'NFL pick tracker'],
             ['/nhl-pick-tracker/', 'NHL pick tracker'],
-            ['/challenges/', 'Challenges'],
+            ['/root-zoo/challenges/', 'Challenges'],
             ['/forum/', 'Forum']
         ],
         'sportsbook': [
@@ -249,7 +244,7 @@
             ['/mypicks/', 'My picks'],
             ['/leaderboards/', 'Leaderboards'],
             ['/tools/', 'Tools & simulators'],
-            ['/challenges/', 'Challenges'],
+            ['/root-zoo/challenges/', 'Challenges'],
             ['/forum/', 'Forum'],
             ['/how-grading-works/', 'How grading works']
         ],
@@ -325,39 +320,39 @@
         /* TMR_MATCH_LINKS_20261114: TMR Match was reachable only from the Compete
            menu. The pages around it (challenges, the coin, the wallet) now list it. */
         'tmr-coin': [
-            ['/tmr-match/', 'TMR Match'],
-            ['/tmr-challenges/', 'TMR Challenges'],
+            ['/root-zoo/tmr-match/', 'TMR Match'],
+            ['/root-zoo/tmr-challenges/', 'TMR Challenges'],
             ['/wallet/earn/', 'Earn TMR'],
             ['/leaderboards/', 'Leaderboards'],
             ['/handicappers/', 'Find Handicappers'],
             ['/how-it-works/', 'How TrustMyRecord works']
         ],
         'tmr-challenges': [
-            ['/tmr-match/', 'TMR Match'],
-            ['/challenges/', 'Handicapper Challenges'],
+            ['/root-zoo/tmr-match/', 'TMR Match'],
+            ['/root-zoo/challenges/', 'Handicapper Challenges'],
             ['/tmr-coin/', 'TMR Coin'],
             ['/wallet/earn/', 'Earn TMR'],
             ['/leaderboards/', 'Leaderboards'],
             ['/rules/', 'Rules']
         ],
         'tmr-match': [
-            ['/tmr-challenges/', 'TMR Challenges'],
-            ['/challenges/', 'Handicapper Challenges'],
+            ['/root-zoo/tmr-challenges/', 'TMR Challenges'],
+            ['/root-zoo/challenges/', 'Handicapper Challenges'],
             ['/tmr-coin/', 'TMR Coin'],
             ['/wallet/earn/', 'Earn TMR'],
             ['/leaderboards/', 'Leaderboards'],
             ['/rules/', 'Rules']
         ],
         'wallet': [
-            ['/tmr-match/', 'TMR Match'],
-            ['/tmr-challenges/', 'TMR Challenges'],
+            ['/root-zoo/tmr-match/', 'TMR Match'],
+            ['/root-zoo/tmr-challenges/', 'TMR Challenges'],
             ['/tmr-coin/', 'TMR Coin'],
             ['/marketplace/', 'Pick marketplace'],
             ['/leaderboards/', 'Leaderboards']
         ],
         'challenges': [
-            ['/tmr-match/', 'TMR Match'],
-            ['/tmr-challenges/', 'TMR Challenges'],
+            ['/root-zoo/tmr-match/', 'TMR Match'],
+            ['/root-zoo/tmr-challenges/', 'TMR Challenges'],
             ['/sportsbook/', 'Sportsbook'],
             ['/leaderboards/', 'Leaderboards'],
             ['/contests/', 'Contests'],
@@ -366,7 +361,7 @@
             ['/rules/', 'Rules']
         ],
         'contests': [
-            ['/challenges/', 'Challenges'],
+            ['/root-zoo/challenges/', 'Challenges'],
             ['/leaderboards/', 'Leaderboards'],
             ['/sportsbook/', 'Sportsbook'],
             ['/forum/', 'Forum'],
@@ -391,13 +386,13 @@
         'polls': [
             ['/trivia/', 'Trivia'],
             ['/forum/', 'Forum'],
-            ['/sports-talk/', 'Sports Talk'],
+            ['/root-zoo/?board=chat', 'Live Chat'],
             ['/leaderboards/', 'Leaderboards']
         ],
         'trivia': [
             ['/polls/', 'Polls'],
             ['/forum/', 'Forum'],
-            ['/sports-talk/', 'Sports Talk'],
+            ['/root-zoo/?board=chat', 'Live Chat'],
             ['/leaderboards/', 'Leaderboards']
         ]
     };
@@ -425,7 +420,8 @@
 
     /* Every page falls back to the core section set rather than nothing. */
     function relatedFor(segs) {
-        var first = segs[0] || '';
+        /* The member contests sit one level down, under /root-zoo/. */
+        var first = (segs[0] === 'root-zoo' && RELATED[segs[1]] ? segs[1] : segs[0]) || '';
 
         if (first === 'u' && segs[1]) return profileLinks(decodeURIComponent(segs[1]));
         if (first === 'profile') {
@@ -651,9 +647,8 @@
         ['Community', [
             ['/feed/', 'TMR Activity'],
             ['/forum/', 'Forum'],
-            ['/sports-talk/', 'Sports Talk'],
-            ['/chat/', 'Chat'],
-            ['/challenges/', 'Challenges'],
+            ['/root-zoo/?board=chat', 'Live Chat'],
+            ['/root-zoo/challenges/', 'Challenges'],
             ['/contests/', 'Contests'],
             ['/root-zoo/', 'The Root Zoo']
         ]],

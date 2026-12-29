@@ -208,6 +208,8 @@
     function routeNameFromPath(pagePath) {
         const path = String(pagePath || window.location.pathname || '/').split('?')[0].split('#')[0];
         const parts = path.split('/').filter(Boolean);
+        // The member contests moved under /root-zoo/ and keep the names they are already counted by.
+        if (parts[0] === 'root-zoo' && parts[1] && !/\./.test(parts[1])) return parts[1];
         return parts[0] || 'home';
     }
 

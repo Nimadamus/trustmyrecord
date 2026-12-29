@@ -87,7 +87,7 @@ async function signIn(page, user) {
 /** Issue an open challenge as `user` and return its database row. */
 async function issueOpen(page, user, stake, marker) {
   await signIn(page, user);
-  await page.goto('/tmr-challenges/');
+  await page.goto('/root-zoo/tmr-challenges/');
   await expect(page.locator('#chBody')).toBeVisible({ timeout: 30000 });
   await page.click('.tab[data-tab="create"]');
   await page.selectOption('#fFormat', 'multi_pick');
@@ -119,7 +119,7 @@ test.describe('TMR Challenges, cancel and mobile', () => {
     // B takes the other side. Now both stakes are committed.
     const other = await context.newPage();
     await signIn(other, B);
-    await other.goto('/tmr-challenges/');
+    await other.goto('/root-zoo/tmr-challenges/');
     await expect(other.locator('#chBody')).toBeVisible({ timeout: 30000 });
     await other.click('.tab[data-tab="open"]');
     const offer = other.locator(`.row[data-id="${c.id}"]`);
@@ -175,7 +175,7 @@ test.describe('TMR Challenges, cancel and mobile', () => {
   test('the hub is usable at phone width without sideways scrolling', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 }); // iPhone 14 class
     await signIn(page, A);
-    await page.goto('/tmr-challenges/');
+    await page.goto('/root-zoo/tmr-challenges/');
     await expect(page.locator('#chBody')).toBeVisible({ timeout: 30000 });
 
     const overflow = await page.evaluate(() => ({

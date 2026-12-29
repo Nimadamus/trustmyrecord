@@ -459,7 +459,7 @@ def page_html(t, posts):
      <a href="/sportsbook/">Sportsbook</a> &middot;
      <a href="/handicapping/">Handicapping Hub</a> &middot;
      <a href="/tools/">Tools &amp; simulators</a> &middot;
-     <a href="/challenges/">Challenges</a> &middot;
+     <a href="/root-zoo/challenges/">Challenges</a> &middot;
      <a href="/marketplace/">Pick marketplace</a></p>
 </main>
 <script>window.__TMR_FORUM_THREAD_ID={json.dumps(tid)};window.__TMR_FORUM_THREAD_SLUG={json.dumps(slug)};</script>
@@ -471,7 +471,7 @@ def page_html(t, posts):
 
 def list_categories():
     """Active betting-area categories (what /forum/ itself lists). Sports-talk
-    categories live on /sports-talk/ and are not baked here."""
+    categories live in The Root Zoo Live Chat and are not baked here."""
     d = get(f"{API}/forum/categories")
     cats = d.get("categories") or []
     out = []
@@ -616,7 +616,7 @@ def cat_page_html(cat, cat_threads):
      <a href="/sportsbook/">Sportsbook</a> &middot;
      <a href="/handicapping/">Handicapping Hub</a> &middot;
      <a href="/tools/">Tools &amp; simulators</a> &middot;
-     <a href="/challenges/">Challenges</a> &middot;
+     <a href="/root-zoo/challenges/">Challenges</a> &middot;
      <a href="/marketplace/">Pick marketplace</a></p>
 </main>
 <script>window.__TMR_FORUM_CAT_SLUG={json.dumps(slug)};</script>

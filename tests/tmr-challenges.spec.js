@@ -109,14 +109,14 @@ async function signIn(page, user) {
 test.describe('TMR Challenges', () => {
   test('signed out visitors are asked to sign in and see no challenge data', async ({ page }) => {
     await page.route(`${PROD_API}/**`, (route) => route.abort());
-    await page.goto('/tmr-challenges/');
+    await page.goto('/root-zoo/tmr-challenges/');
     await expect(page.locator('#signedOut')).toBeVisible();
     await expect(page.locator('#chBody')).toBeHidden();
   });
 
   test('the hub loads with a balance, tabs and the open board', async ({ page }) => {
     await signIn(page, A);
-    await page.goto('/tmr-challenges/');
+    await page.goto('/root-zoo/tmr-challenges/');
     await expect(page.locator('#chBody')).toBeVisible({ timeout: 30000 });
     await expect(page.locator('#balVal')).toContainText('TMR');
     await expect(page.locator('.tab[data-tab="open"]')).toHaveAttribute('aria-selected', 'true');
@@ -125,7 +125,7 @@ test.describe('TMR Challenges', () => {
 
   test('the create form is driven by the service, not by hardcoded copy', async ({ page }) => {
     await signIn(page, A);
-    await page.goto('/tmr-challenges/');
+    await page.goto('/root-zoo/tmr-challenges/');
     await expect(page.locator('#chBody')).toBeVisible({ timeout: 30000 });
     await page.click('.tab[data-tab="create"]');
 
@@ -138,7 +138,7 @@ test.describe('TMR Challenges', () => {
 
   test('a member issues an open challenge and another member takes it', async ({ page, context }) => {
     await signIn(page, A);
-    await page.goto('/tmr-challenges/');
+    await page.goto('/root-zoo/tmr-challenges/');
     await expect(page.locator('#chBody')).toBeVisible({ timeout: 30000 });
 
     const before = Number((await pool.query(
@@ -175,7 +175,7 @@ test.describe('TMR Challenges', () => {
 
     const other = await context.newPage();
     await signIn(other, B);
-    await other.goto('/tmr-challenges/');
+    await other.goto('/root-zoo/tmr-challenges/');
     await expect(other.locator('#chBody')).toBeVisible({ timeout: 30000 });
     const offer = other.locator(`.row[data-id="${c.id}"]`);
     await expect(offer).toBeVisible();
@@ -216,7 +216,7 @@ test.describe('TMR Challenges', () => {
 
   test('a direct challenge is offered to one member and can be declined', async ({ page, context }) => {
     await signIn(page, A);
-    await page.goto('/tmr-challenges/');
+    await page.goto('/root-zoo/tmr-challenges/');
     await expect(page.locator('#chBody')).toBeVisible({ timeout: 30000 });
 
     await page.click('.tab[data-tab="create"]');
@@ -240,7 +240,7 @@ test.describe('TMR Challenges', () => {
 
     const other = await context.newPage();
     await signIn(other, B);
-    await other.goto('/tmr-challenges/');
+    await other.goto('/root-zoo/tmr-challenges/');
     await expect(other.locator('#chBody')).toBeVisible({ timeout: 30000 });
     await other.click('.tab[data-tab="incoming"]');
     const inc = other.locator(`#listIncoming .row[data-id="${c.id}"]`);
@@ -257,7 +257,7 @@ test.describe('TMR Challenges', () => {
 
   test('an unknown opponent is refused instead of quietly posted openly', async ({ page }) => {
     await signIn(page, A);
-    await page.goto('/tmr-challenges/');
+    await page.goto('/root-zoo/tmr-challenges/');
     await expect(page.locator('#chBody')).toBeVisible({ timeout: 30000 });
     await page.click('.tab[data-tab="create"]');
     await page.selectOption('#fFormat', 'multi_pick');
@@ -275,7 +275,7 @@ test.describe('TMR Challenges', () => {
 
   test('a stake beyond the ceiling is refused with the reason shown', async ({ page }) => {
     await signIn(page, A);
-    await page.goto('/tmr-challenges/');
+    await page.goto('/root-zoo/tmr-challenges/');
     await expect(page.locator('#chBody')).toBeVisible({ timeout: 30000 });
     await page.click('.tab[data-tab="create"]');
     await page.selectOption('#fFormat', 'multi_pick');
@@ -297,7 +297,7 @@ test.describe('TMR Challenges', () => {
     test.skip(!c, 'no accepted challenge exists for this user yet');
 
     await signIn(page, A);
-    await page.goto(`/tmr-challenges/?id=${c.id}`);
+    await page.goto(`/root-zoo/tmr-challenges/?id=${c.id}`);
     await expect(page.locator('#detail')).toBeVisible({ timeout: 30000 });
     await expect(page.locator('#dCard')).toContainText('Terms are locked and unchanged');
     await expect(page.locator('#dCard')).toContainText('held in escrow');
@@ -307,7 +307,7 @@ test.describe('TMR Challenges', () => {
   test('a participant disputes a live challenge and the pot stops paying out', async ({ page, context }) => {
     // Build a live challenge through the UI so the dispute is raised on real escrow.
     await signIn(page, A);
-    await page.goto('/tmr-challenges/');
+    await page.goto('/root-zoo/tmr-challenges/');
     await expect(page.locator('#chBody')).toBeVisible({ timeout: 30000 });
     await page.click('.tab[data-tab="create"]');
     await page.selectOption('#fFormat', 'multi_pick');
@@ -323,7 +323,7 @@ test.describe('TMR Challenges', () => {
 
     const other = await context.newPage();
     await signIn(other, B);
-    await other.goto('/tmr-challenges/');
+    await other.goto('/root-zoo/tmr-challenges/');
     await expect(other.locator('#chBody')).toBeVisible({ timeout: 30000 });
     await other.locator(`#listOpen .row[data-id="${c.id}"]`).getByRole('button', { name: 'Take it' }).click();
     await expect(other.locator(`#listActive .row[data-id="${c.id}"]`)).toHaveCount(1);
@@ -427,7 +427,7 @@ test.describe('TMR Challenges', () => {
     const before = await pool.query(
       'SELECT (SELECT COUNT(*) FROM open_challenges)::int a, (SELECT COUNT(*) FROM challenges)::int b');
     await signIn(page, A);
-    await page.goto('/tmr-challenges/');
+    await page.goto('/root-zoo/tmr-challenges/');
     await expect(page.locator('#chBody')).toBeVisible({ timeout: 30000 });
     const after = await pool.query(
       'SELECT (SELECT COUNT(*) FROM open_challenges)::int a, (SELECT COUNT(*) FROM challenges)::int b');

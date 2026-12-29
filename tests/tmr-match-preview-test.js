@@ -11,13 +11,13 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'tmr-match', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'root-zoo', 'tmr-match', 'index.html'), 'utf8');
 
 async function boot(opts) {
   const calls = [];
   const dom = new JSDOM(html, {
     runScripts: 'dangerously',
-    url: 'https://trustmyrecord.com/tmr-match/',
+    url: 'https://trustmyrecord.com/root-zoo/tmr-match/',
     pretendToBeVisual: true,
     virtualConsole: new VirtualConsole(), // page chatter from scripts this test does not load
     beforeParse(window) {

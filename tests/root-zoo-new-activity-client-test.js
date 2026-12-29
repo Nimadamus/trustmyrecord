@@ -28,7 +28,7 @@ async function open({ url = '', answers = {} } = {}) {
   w.api = { baseUrl: 'https://api.test/api', ready: Promise.resolve(), isLoggedIn: () => true, getCurrentUser: async () => ({ user: { id: 1, username: 'dana', favorite_teams: [] } }),
     request: async (p) => { w.calls.push(p); const k = Object.keys(table).sort((a, b) => b.length - a.length).find((k) => p.startsWith(k)); if (!k) return {}; const v = table[k]; return JSON.parse(JSON.stringify(typeof v === 'function' ? v(p) : v)); } };
   for (const f of ['static/js/tmr-team-logo-catalog.js', 'static/js/tmr-team-logo.js', 'root-zoo/receipt.js', 'static/js/feed-comments.js']) w.eval(read(f));
-  w.eval(read('root-zoo/zoo-polls.js')); w.eval(read('root-zoo/zoo-trivia.js')); w.eval(zoo); await settle(60);
+  w.eval(read('root-zoo/zoo-polls.js')); w.eval(read('root-zoo/zoo-trivia.js')); w.eval(read('root-zoo/zoo-chat.js')); w.eval(zoo); await settle(60);
   w.q = (s) => w.document.querySelector(s); w.all = (s) => [...w.document.querySelectorAll(s)]; w.pill = () => w.q('#pulse button')?.textContent.trim() || '';
   w.tick = async () => { const f = w.pending; w.pending = null; if (f) { f(); await settle(); } return Boolean(f); };
   w.pulses = () => w.calls.filter((p) => p.startsWith('/root-zoo/pulse'));

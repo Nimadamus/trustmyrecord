@@ -211,9 +211,9 @@
             if (t.indexOf('gaming_') === 0 || t.indexOf('arena_') === 0) return '/arena/';
             if (t.indexOf('tmr_challenge') === 0 || rt === 'tmr_challenge') {
                 var cid = raw.resource_id || raw.resourceId;
-                return cid ? '/tmr-challenges/?id=' + encodeURIComponent(cid) : '/tmr-challenges/';
+                return cid ? '/root-zoo/tmr-challenges/?id=' + encodeURIComponent(cid) : '/root-zoo/tmr-challenges/';
             }
-            if (t.indexOf('challenge') !== -1) return '/challenges/';
+            if (t.indexOf('challenge') !== -1) return '/root-zoo/challenges/';
             if (rt === 'win_receipt') {
                 var wid = Number(raw.resource_id || raw.resourceId);
                 if (wid > 0) return '/root-zoo/?receipt=' + wid;
@@ -235,8 +235,8 @@
             if (t.indexOf('forum') !== -1 || rt.indexOf('forum') !== -1) {
                 var threadId = raw.related_thread_id || raw.thread_id || (rt === 'forum_thread' ? raw.resource_id : null);
                 var postId = raw.related_post_id || raw.post_id || (rt === 'forum_post' ? raw.resource_id : null);
-                var base = String(raw.thread_area || '').toLowerCase() === 'sports_talk' ? '/sports-talk/' : '/forum/';
-                return threadId ? base + '?thread=' + encodeURIComponent(threadId) + (postId ? '#post-' + encodeURIComponent(postId) : '') : base;
+                var base = String(raw.thread_area || '').toLowerCase() === 'sports_talk' ? '/root-zoo/?board=chat' : '/forum/';
+                return threadId ? base + (base.indexOf('?') === -1 ? '?' : '&') + 'thread=' + encodeURIComponent(threadId) + (postId ? '#post-' + encodeURIComponent(postId) : '') : base;
             }
             /* FOLLOW_PUBLIC_PICK_20261125: a followed member's public pick opens their picks. */
             if (t === 'follow_public_pick') return un ? '/profile/?user=' + encodeURIComponent(un) + '&view=picks' : '/feed/?filter=following';
@@ -259,13 +259,13 @@
             if (href.indexOf('/trivia/') === 0) return 'Open trivia';
             if (href.indexOf('/messages/') === 0) return 'Open messages';
             if (href.indexOf('/friends/') === 0) return 'Open friends';
-            if (href.indexOf('/challenges/') === 0) return 'Open challenge';
-            if (href.indexOf('/tmr-challenges/') === 0) return 'Open challenge';
+            if (href.indexOf('/root-zoo/challenges/') === 0) return 'Open challenge';
+            if (href.indexOf('/root-zoo/tmr-challenges/') === 0) return 'Open challenge';
             if (href.indexOf('/arena/') === 0) return 'Open Arena';
             if (href.indexOf('/premium/') === 0) return 'Open premium';
             if (href.indexOf('/feed/?post=') === 0) return 'Open post';
             if (href.indexOf('/feed/') === 0) return 'Open TMR Activity';
-            if (href.indexOf('/forum/') === 0 || href.indexOf('/sports-talk/') === 0) return 'Open thread';
+            if (href.indexOf('/forum/') === 0 || href.indexOf('/root-zoo/?board=chat') === 0) return 'Open thread';
             if (href.indexOf('/sportsbook/') === 0 || href.indexOf('/mypicks/') === 0) return 'Open pick';
             if (href.indexOf('/profile/') === 0) return 'Open profile';
             return 'Open';

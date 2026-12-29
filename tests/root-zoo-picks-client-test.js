@@ -362,7 +362,7 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     const els = {}, at = (q) => els[q] ||= { innerHTML: '', setAttribute() {}, replaceChildren() {} };
     const bar = { view: 'all', team: '', query: '', clubs: [{ team: 'Chicago Bears', joined: false }], ...o }, sandbox = { at, bar };
     vm.runInNewContext(`const safe=v=>String(v??''),icon=()=>'',icons=()=>{},profile=u=>'/profile/'+u+'/',teamBtn=()=>'',myTeams=()=>[],joinUrl=()=>'/register/',loginUrl=()=>'/login/',$=at;const addEventListener=()=>{},MutationObserver=class{observe(){}},stream={};const popup={addEventListener(){},querySelector(){return null}};let game='',gameInfo=null,games=[];const inRoom=()=>false,pickemNav=()=>'',pickemPill=()=>'',onBoard=()=>false,pickemTab='today',clubsTab='teams',CLUB_TABS={teams:'My Teams',hubs:'Fan Hubs',rooms:'Game Rooms'};let viewer=${who === 'member' ? "{id:1,username:'dana'}" : 'null'},visiting=${who === 'visitor'},{view,team,query,clubs}=bar,hubs=bar.hubs||null,room=bar.room||'all',hubLeague='All';const document={addEventListener(){}},count=(n,o)=>n+' '+o,shown=n=>n,mark=()=>'',sportPill=l=>l||'',shortTeam=n=>n.split(' ').pop();window={api:{baseUrl:'https://api.test'}};
-      ${line('btn')}\n${line('tabs')}\n${line('feeds')}\n${line('names')}\n${line('joinLinks')}\n${span('function avatar(', '// ROOT_ZOO_WELCOME')}\n${span('// ROOT_ZOO_POLISH_20261225', 'async function loadGroups(){')}\nchrome();this.avatar=avatar;this.unset=()=>{window.api.baseUrl=''}`, sandbox);
+      ${line('btn')}\n${line('tabs')}\n${line('feeds')}\n${line('names')}\n${line('joinLinks')}\n${span('function avatar(', '// ROOT_ZOO_WELCOME')}\n${span('// CUSTOMIZE_20261226', 'async function loadGroups(){')}\nchrome();this.avatar=avatar;this.unset=()=>{window.api.baseUrl=''}`, sandbox);
     return { bar: sandbox, html: (q) => at(q).innerHTML, all: Object.values(els).map((e) => e.innerHTML).join('\n') };
   };
   await check('signed out: one Log In per screen size, one Join in the page, one Join in the thumb bar, no Blogs', () => {
@@ -384,9 +384,9 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('the tab bar shows on the main tabs and is gone in every room with its own heading', () => {
     for (const who of ['visitor', 'member']) {
-      for (const view of ['all', 'posts', 'picks', 'results']) { const h = bars(who, { view }).html('#compose'); assert.match(h, /class="views"/); assert.strictEqual((h.slice(h.indexOf('class="views"')).match(/class="on"/g) || []).length, 1, view); assert.doesNotMatch(h, /spread filter/); }
+      for (const view of ['all', 'posts', 'picks', 'results']) { const h = bars(who, { view }).html('#compose'); assert.strictEqual((h.match(/class="subrow"/g) || []).length, 1, view); assert.strictEqual((h.match(/class="subnav"/g) || []).length, 1, view); assert.strictEqual((h.match(/aria-current="page"/g) || []).length, 1, view); assert.doesNotMatch(h, /class="views"/); assert.doesNotMatch(h, /spread filter/); }
       for (const o of [{ view: 'trending' }, { view: 'blogs' }, { view: 'saved' }, { view: 'drafts' }, { view: 'teams' }]) { const h = bars(who, o).html('#compose'); assert.doesNotMatch(h, /class="views"|<div class="card"><\/div>/, JSON.stringify(o)); assert.match(h, ['blogs', 'teams'].includes(o.view) ? /spread filter"><h2>[^<]+/ : /class="subnav"[\s\S]*aria-current="page"[^>]*>(Debates|Saved|Drafts)</, JSON.stringify(o)); } // the lit tab is the heading
-      assert.match(bars(who, { query: 'eagles' }).html('#compose'), /class="views"/);
+      assert.match(bars(who, { query: 'eagles' }).html('#compose'), /class="subnav"/);
     }
   });
   await check('no img is ever written without an address', () => {

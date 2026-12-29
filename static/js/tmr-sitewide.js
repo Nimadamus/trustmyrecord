@@ -86,23 +86,12 @@
         ["/arena/rankings/", "Gaming Rankings"],
         ["/arena/leagues/", "Gaming Leagues"]
     ];
-    const competeMenuRoutes = [
-        /* CONTEST_RETIRED_20261029: the JustBet MLB contest is over; its pages stay
-           live at their URLs but the menu no longer promotes it. */
-        ["/challenges/", "Handicapper Challenges"],
-        // TMR Challenges was in tmr-ds-nav.js from 2026-08-18 and never added
-        // here, so half the site had no nav route to it. Added 2026-08-27.
-        ["/tmr-challenges/", "TMR Challenges"],
-        // ZOO_ONE_HOME_20261228: Polls and Trivia moved into The Root Zoo.
-        ["/tmr-match/", "TMR Match"]
-    ];
+    // LIVE_CHAT_20261228: polls, trivia, live chat and the member contests all live in The Root Zoo. Do not list them here.
     const communityRoutes = [
         ["/community/", "Community Home"],
         ["/root-zoo/", "The Root Zoo"],
         ["/feed/", "TMR Activity"],
         ["/forum/", "Forums"],
-        ["/sports-talk/", "Sports Talk"],
-        ["/chat/", "Chat"],
         ["/messages/", "Messages"]
     ];
     const toolsMenuRoutes = [
@@ -129,9 +118,8 @@
     // Pages that should highlight each dropdown's trigger even when the page
     // itself isn't one of the dropdown's own links.
     const HANDICAPPERS_GROUP = new Set(["handicappers.html", "leaderboards.html", "verified-handicapper-records.html", "marketplace.html"]);
-    const COMPETE_GROUP = new Set(["challenges.html", "tmr-challenges.html", "tmr-match.html", "trivia.html", "polls.html", "contests.html"]);
     const SPORTS_GAMING_GROUP = new Set(["sports-gaming.html", "arena.html", "online-gaming.html", "mlb-the-show-stat-league.html", "rankings.html", "leagues.html", "mlb-the-show.html", "madden.html", "nba-2k.html", "ea-fc.html", "nhl.html"]);
-    const COMMUNITY_GROUP = new Set(["forum.html", "community.html", "members.html", "feed.html", "sports-talk.html", "chat.html", "hangout.html"]);
+    const COMMUNITY_GROUP = new Set(["forum.html", "community.html", "members.html", "feed.html", "root-zoo.html", "challenges.html", "tmr-challenges.html", "tmr-match.html", "hangout.html"]);
     const TOOLS_GROUP = new Set(["tools.html", "sports-simulators.html", "mlb-simulator.html", "nfl-simulator.html", "nba-simulator.html", "nhl-simulator.html", "trendspotter.html", "betlegend-pro.html", "model-builder.html"]);
     // --- Sportsbook dropdown rows ------------------------------------------
     // A plain row is [href, label]; a submenu row is ["@sub", label, items].
@@ -618,24 +606,6 @@
                     </button>
                     <div class="tmr-support-menu__panel" role="menu" aria-label="Online Gaming links">
                         ${sportsGamingRoutes.map(([href, label]) => {
-                            const hrefPath = href.split("#")[0].toLowerCase();
-                            const segs = hrefPath.split("/").filter(Boolean);
-                            const hrefFile = segs.length
-                                ? (segs[segs.length - 1].endsWith(".html")
-                                    ? segs[segs.length - 1]
-                                    : segs[segs.length - 1] + ".html")
-                                : "index.html";
-                            const active = currentFile === hrefFile;
-                            return `<a href="${href}" role="menuitem"${active ? ' aria-current="page"' : ""}>${label}</a>`;
-                        }).join("")}
-                    </div>
-                </div>
-                <div class="tmr-support-menu tmr-compete-menu${COMPETE_GROUP.has(currentFile) ? " is-current" : ""}">
-                    <button class="tmr-support-menu__trigger" type="button" aria-expanded="false" aria-haspopup="true">
-                        Compete
-                    </button>
-                    <div class="tmr-support-menu__panel" role="menu" aria-label="Compete links">
-                        ${competeMenuRoutes.map(([href, label]) => {
                             const hrefPath = href.split("#")[0].toLowerCase();
                             const segs = hrefPath.split("/").filter(Boolean);
                             const hrefFile = segs.length
@@ -1550,7 +1520,7 @@
                 <div class="tmr-global-footer__section">
                     <h3 class="tmr-global-footer__heading">Community</h3>
                     <div class="tmr-global-footer__links">
-                        <a href="/sports-talk/">Sports Talk</a>
+                        <a href="/root-zoo/?board=chat">Live Chat</a>
                         <a href="/forum/">Forum</a>
                         <a href="/feed/">TMR Activity</a>
                         <a href="/root-zoo/">The Root Zoo</a>

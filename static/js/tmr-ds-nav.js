@@ -285,42 +285,18 @@
     '/sports-gaming/ea-fc/',
     '/sports-gaming/nhl/'
   ];
-  var COMPETE = [
-    /* CONTEST_RETIRED_20261029: the JustBet MLB contest is over; its pages stay
-       live at their URLs but the menu no longer promotes it. */
-    /* Named 'Handicapper Challenges' from 2026-08-27. The bare word 'Challenges'
-       meant three different products across this site -- pick vs pick here, TMR
-       Coin below, and console games in Sports Gaming -- and this menu was where
-       a member met all three under the same label. */
-    ['/challenges/', 'Handicapper Challenges'],
-    /* TMR Challenges is the head to head system that stakes TMR Coin, deployed
-       2026-08-18. It is a SEPARATE entry and deliberately not a replacement for
-       /challenges/ above: both run side by side until the TMR one has live
-       evidence behind it, so removing the older entry would retire a working
-       feature on nothing but optimism. Named for what distinguishes them -- one
-       stakes coin, the other does not -- rather than "Challenges (new)". */
-    ['/tmr-challenges/', 'TMR Challenges'],
-    /* TMR Match is the order book on top of TMR Challenges: post an offer at a
-       size and a price and let strangers take part of it, rather than agreeing
-       one bet with one person. Sits next to TMR Challenges because that is what
-       settles every fill, and a member who understands one understands the other. */
-    /* ZOO_ONE_HOME_20261228: Polls and Trivia moved into The Root Zoo. No menu lists them on their own. */
-    ['/tmr-match/', 'TMR Match']
-  ];
   var COMMUNITY = [
     ['/community/', 'Community Home'],
+    /* LIVE_CHAT_20261228: polls, trivia, live chat and the member contests all live in The Root Zoo. Do not list them here. */
     ['/root-zoo/', 'The Root Zoo'],
     ['/feed/', 'TMR Activity'],
     ['/forum/', 'Forums'],
-    ['/sports-talk/', 'Sports Talk'],
-    ['/chat/', 'Chat'],
     ['/messages/', 'Messages'],
     /* TMR Coin rejoined the dropdowns on 2026-09-14 (Nima: the coin info page
        must be reachable from the menu). It left Tools on 2026-08-27 and was
        then only in the footer, so no dropdown led to /tmr-coin/. It sits here
        because the coin is the community's economy. */
     ['/tmr-coin/', 'TMR Coin'],
-    ['@sub', 'Compete & Contests', COMPETE],
     ['@sub', 'Online Gaming', SPORTS_GAMING]
   ];
   /* TMR Coin was in this list from 2026-08-10 until 2026-08-27, when it was
@@ -393,7 +369,7 @@
       ['/sports-betting-record-tracker/', 'Pick Trackers']
     ]],
     ['Community', [
-      ['/sports-talk/', 'Sports Talk'],
+      ['/root-zoo/?board=chat', 'Live Chat'],
       ['/forum/', 'Forum'],
       ['/feed/', 'TMR Activity'],
       ['/root-zoo/', 'The Root Zoo'],

@@ -36,7 +36,7 @@ async function rootZoo(search, stored, user) {
   if (stored !== undefined) w.localStorage.setItem(KEY, JSON.stringify(stored));
   w.api = { ready: Promise.resolve(), isLoggedIn: () => !!user, getCurrentUser: async () => ({ user }), request: async () => ({ items: [], teams: [], polls: [], trivia: null, drafts: [], more: false }) };
   w.eval('var api=window.api,auth=window.auth={currentUser:' + JSON.stringify(user || null) + '};');
-  w.eval(bridge); w.eval(read('root-zoo/zoo-polls.js')); w.eval(read('root-zoo/zoo-trivia.js')); w.eval(zoo); await settle();
+  w.eval(bridge); w.eval(read('root-zoo/zoo-polls.js')); w.eval(read('root-zoo/zoo-trivia.js')); w.eval(read('root-zoo/zoo-chat.js')); w.eval(zoo); await settle();
   return { w, dialog: w.document.querySelector('dialog'), text: () => w.document.querySelector('#writer textarea')?.value };
 }
 

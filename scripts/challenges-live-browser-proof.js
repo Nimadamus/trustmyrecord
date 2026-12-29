@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const LIVE_URL = process.env.TMR_CHALLENGES_URL || 'https://trustmyrecord.com/challenges/';
+const LIVE_URL = process.env.TMR_CHALLENGES_URL || 'https://trustmyrecord.com/root-zoo/challenges/';
 const PROOF_URL = LIVE_URL.includes('#') ? LIVE_URL : `${LIVE_URL}#open-challenges`;
 const OUT_DIR = path.join(process.cwd(), 'artifacts', 'challenges-live-proof');
 

@@ -6,7 +6,7 @@
 const { test, expect } = require('@playwright/test');
 
 const BASE = process.env.TMR_STATIC_BASE || 'http://localhost:5501';
-const URL = BASE + '/tmr-match/';
+const URL = BASE + '/root-zoo/tmr-match/';
 
 const OFFERS = [
   { id: 1, maker_id: 7, maker_username: 'nima', sport: 'MLB', event_ref: 'giants-at-dodgers',

@@ -1208,7 +1208,7 @@ def page_html(d, recent, avg_amer, sport_rows, m=None, siblings=None, awards=Non
     <a href="/handicappers/">Handicappers</a> ·
     <a href="/handicapping/">Handicapping Hub</a> ·
     <a href="/tools/">Tools &amp; Simulators</a> ·
-    <a href="/challenges/">Challenges</a> ·
+    <a href="/root-zoo/challenges/">Challenges</a> ·
     <a href="/contests/">Contests</a> ·
     <a href="/forum/">Forum</a> ·
     <a href="/feed/">TMR Activity</a> ·

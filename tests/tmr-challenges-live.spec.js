@@ -21,7 +21,7 @@ const API = 'https://api.trustmyrecord.com/api';
 
 test.describe('TMR Challenge, live', () => {
   test('the Challenge Hub loads and asks an anonymous visitor to sign in', async ({ page }) => {
-    const res = await page.goto('/tmr-challenges/');
+    const res = await page.goto('/root-zoo/tmr-challenges/');
     expect(res.status()).toBe(200);
     await expect(page).toHaveTitle(/TMR Challenges/);
     await expect(page.locator('h1')).toHaveText('TMR Challenges');
@@ -32,9 +32,9 @@ test.describe('TMR Challenge, live', () => {
   });
 
   test('the page is indexable and self-canonical, and says what it is', async ({ page }) => {
-    await page.goto('/tmr-challenges/');
+    await page.goto('/root-zoo/tmr-challenges/');
     await expect(page.locator('link[rel="canonical"]'))
-      .toHaveAttribute('href', 'https://trustmyrecord.com/tmr-challenges/');
+      .toHaveAttribute('href', 'https://trustmyrecord.com/root-zoo/tmr-challenges/');
     // Never noindex anything.
     const robots = await page.locator('meta[name="robots"]').getAttribute('content');
     expect(robots).toContain('index');
@@ -43,7 +43,7 @@ test.describe('TMR Challenge, live', () => {
   });
 
   test('every hub surface is present in the deployed markup', async ({ page }) => {
-    await page.goto('/tmr-challenges/');
+    await page.goto('/root-zoo/tmr-challenges/');
     for (const tab of ['open', 'incoming', 'active', 'completed', 'create']) {
       await expect(page.locator(`.tab[data-tab="${tab}"]`)).toHaveCount(1);
       await expect(page.locator(`#panel-${tab}`)).toHaveCount(1);
@@ -55,7 +55,7 @@ test.describe('TMR Challenge, live', () => {
   });
 
   test('a challenge detail URL serves the page rather than erroring', async ({ page }) => {
-    const res = await page.goto('/tmr-challenges/?id=1');
+    const res = await page.goto('/root-zoo/tmr-challenges/?id=1');
     expect(res.status()).toBe(200);
     await expect(page.locator('#signedOut')).toBeVisible();
   });
@@ -134,13 +134,13 @@ test.describe('TMR Challenge, live', () => {
       // The nav is rendered by tmr-ds-nav.js, which is on the content-hashed filename system.
       // Editing the source alone ships nothing, so this asserts what a visitor actually gets:
       // a link in the nav, on a page that has nothing to do with challenges.
-      const link = page.locator('a[href="/tmr-challenges/"]');
+      const link = page.locator('a[href="/root-zoo/tmr-challenges/"]');
       await expect(link).toHaveCount(1, { timeout: 30000 });
       await expect(link).toHaveText('TMR Challenges');
 
       // The older challenge system keeps its own entry. Both run side by side, so a nav change
       // that quietly retired the working feature would be a regression, not a cleanup.
-      await expect(page.locator('a[href="/challenges/"]').first()).toBeAttached();
+      await expect(page.locator('a[href="/root-zoo/challenges/"]').first()).toBeAttached();
 
       // It lives inside the Compete dropdown as a menuitem, so it is correctly not visible
       // until that menu is opened. Open it the way a visitor does, then follow it -- clicking

@@ -13,7 +13,7 @@ assert(proHtml.includes("'trustmyrecord_token'"), 'pro/index.html must check tru
 // 2. feed/index.html unified Community Hub bar + expanded sidebar
 const feedHtml = fs.readFileSync(path.join(ROOT, 'feed', 'index.html'), 'utf8');
 assert(feedHtml.includes('SOCIAL_HUB_BAR_20261213'), 'feed/index.html must include Community Hub bar');
-for (const href of ['/polls/', '/forum/', '/chat/', '/trivia/', '/leaderboards/', '/around-the-web/', '/pro/']) {
+for (const href of ['/polls/', '/forum/', '/root-zoo/?board=chat', '/trivia/', '/leaderboards/', '/around-the-web/', '/pro/']) {
   assert(feedHtml.includes(`href="${href}"`), `feed/index.html missing unified social link: ${href}`);
 }
 

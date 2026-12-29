@@ -127,7 +127,7 @@ const uniq = (p) => `${p}-${process.pid}-${Date.now()}-${Math.floor(Math.random(
 test.describe('TMR Match', () => {
   test('a signed out visitor can read the market but is not offered any action', async ({ page }) => {
     await useLocalApi(page, null);
-    await page.goto('/tmr-match/');
+    await page.goto('/root-zoo/tmr-match/');
     await expect(page.locator('#mkBody')).toBeVisible({ timeout: 30000 });
     await expect(page.locator('#signedOutNote')).toBeVisible();
     await expect(page.locator('#signedOutNote')).toContainText('Sign in');
@@ -147,7 +147,7 @@ test.describe('TMR Match', () => {
 
   test('the market page loads with its cards, tabs and an honest empty state', async ({ page }) => {
     await useLocalApi(page, A);
-    await page.goto('/tmr-match/');
+    await page.goto('/root-zoo/tmr-match/');
     await expect(page.locator('#mkBody')).toBeVisible({ timeout: 30000 });
     await expect(page.locator('#loadState')).toBeHidden();
     await expect(page.locator('#cOpen')).toBeVisible();
@@ -163,7 +163,7 @@ test.describe('TMR Match', () => {
 
   test('a member posts an offer and their TMR is held immediately', async ({ page }) => {
     await useLocalApi(page, A);
-    await page.goto('/tmr-match/');
+    await page.goto('/root-zoo/tmr-match/');
     await expect(page.locator('#mkBody')).toBeVisible({ timeout: 30000 });
 
     const before = await bal(A.id);
@@ -184,7 +184,7 @@ test.describe('TMR Match', () => {
 
   test('the form refuses what the service would refuse, before sending anything', async ({ page }) => {
     await useLocalApi(page, A);
-    await page.goto('/tmr-match/');
+    await page.goto('/root-zoo/tmr-match/');
     await expect(page.locator('#mkBody')).toBeVisible({ timeout: 30000 });
     await page.click('.tab[data-tab="create"]');
 
@@ -215,14 +215,14 @@ test.describe('TMR Match', () => {
 
   test('another member takes part of an offer, then the rest', async ({ page, context }) => {
     await useLocalApi(page, A);
-    await page.goto('/tmr-match/');
+    await page.goto('/root-zoo/tmr-match/');
     await expect(page.locator('#mkBody')).toBeVisible({ timeout: 30000 });
     const sel = uniq('Dodgers ML');
     const offer = await postOfferViaUi(page, { selection: sel, quantity: 100 });
 
     const taker = await context.newPage();
     await useLocalApi(taker, B);
-    await taker.goto('/tmr-match/');
+    await taker.goto('/root-zoo/tmr-match/');
     await expect(taker.locator('#mkBody')).toBeVisible({ timeout: 30000 });
 
     const card = taker.locator(`#listMarket .offer[data-id="${offer.id}"]`);
@@ -256,14 +256,14 @@ test.describe('TMR Match', () => {
 
   test('a taken offer appears as a match for both sides and links to it', async ({ page, context }) => {
     await useLocalApi(page, A);
-    await page.goto('/tmr-match/');
+    await page.goto('/root-zoo/tmr-match/');
     await expect(page.locator('#mkBody')).toBeVisible({ timeout: 30000 });
     const sel = uniq('Padres ML');
     const offer = await postOfferViaUi(page, { selection: sel, quantity: 60 });
 
     const taker = await context.newPage();
     await useLocalApi(taker, B);
-    await taker.goto('/tmr-match/');
+    await taker.goto('/root-zoo/tmr-match/');
     await expect(taker.locator('#mkBody')).toBeVisible({ timeout: 30000 });
     const card = taker.locator(`#listMarket .offer[data-id="${offer.id}"]`);
     await card.locator(`[data-take="${offer.id}"]`).click();
@@ -284,7 +284,7 @@ test.describe('TMR Match', () => {
 
   test('the maker withdraws what nobody took, and the taken part stays matched', async ({ page, context }) => {
     await useLocalApi(page, A);
-    await page.goto('/tmr-match/');
+    await page.goto('/root-zoo/tmr-match/');
     await expect(page.locator('#mkBody')).toBeVisible({ timeout: 30000 });
     const sel = uniq('Cubs ML');
     const offer = await postOfferViaUi(page, { selection: sel, quantity: 100 });
@@ -292,7 +292,7 @@ test.describe('TMR Match', () => {
 
     const taker = await context.newPage();
     await useLocalApi(taker, B);
-    await taker.goto('/tmr-match/');
+    await taker.goto('/root-zoo/tmr-match/');
     await expect(taker.locator('#mkBody')).toBeVisible({ timeout: 30000 });
     const card = taker.locator(`#listMarket .offer[data-id="${offer.id}"]`);
     await card.locator(`[data-qty="${offer.id}"]`).fill('30');
@@ -317,7 +317,7 @@ test.describe('TMR Match', () => {
 
   test('a member is never offered the chance to take their own offer', async ({ page }) => {
     await useLocalApi(page, A);
-    await page.goto('/tmr-match/');
+    await page.goto('/root-zoo/tmr-match/');
     await expect(page.locator('#mkBody')).toBeVisible({ timeout: 30000 });
     const sel = uniq('Mets ML');
     const offer = await postOfferViaUi(page, { selection: sel, quantity: 50 });
@@ -331,7 +331,7 @@ test.describe('TMR Match', () => {
 
   test('market depth reads as money behind a pick, not as a database table', async ({ page }) => {
     await useLocalApi(page, A);
-    await page.goto('/tmr-match/');
+    await page.goto('/root-zoo/tmr-match/');
     await expect(page.locator('#mkBody')).toBeVisible({ timeout: 30000 });
     const sel = uniq('Braves ML');
     await postOfferViaUi(page, { selection: sel, quantity: 120, price: -120 });
@@ -350,7 +350,7 @@ test.describe('TMR Match', () => {
 
   test('a double click cannot post the same offer twice', async ({ page }) => {
     await useLocalApi(page, A);
-    await page.goto('/tmr-match/');
+    await page.goto('/root-zoo/tmr-match/');
     await expect(page.locator('#mkBody')).toBeVisible({ timeout: 30000 });
     const sel = uniq('Rays ML');
 
@@ -376,7 +376,7 @@ test.describe('TMR Match', () => {
   test('the market is usable at phone width without sideways scrolling', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await useLocalApi(page, A);
-    await page.goto('/tmr-match/');
+    await page.goto('/root-zoo/tmr-match/');
     await expect(page.locator('#mkBody')).toBeVisible({ timeout: 30000 });
 
     const o = await page.evaluate(() => ({

@@ -149,6 +149,7 @@ try {
         "tests/sitemap-route-regression-test.js",
         "tests/root-zoo-doors-test.js",
         "tests/root-zoo-polls-trivia-client-test.js",
+        "tests/root-zoo-live-chat-client-test.js",
         "tests/arena-page-visual-regression-test.js",
         "tests/leaderboards-page-visual-regression-test.js",
         "tests/forum-page-visual-regression-test.js",
@@ -198,6 +199,7 @@ try {
     Invoke-StaleQuarantineCommand "sitemap route regression test" @("node", "tests/sitemap-route-regression-test.js") "sitemap evolved (hangout/etc canonicalization)"
     Invoke-GuardCommand "old polls and trivia addresses test" @("node", "tests/root-zoo-doors-test.js")
     Invoke-GuardCommand "root zoo polls and trivia test" @("node", "tests/root-zoo-polls-trivia-client-test.js")
+    Invoke-GuardCommand "root zoo live chat test" @("node", "tests/root-zoo-live-chat-client-test.js")
     Invoke-GuardCommand "arena page visual regression test" @("node", "tests/arena-page-visual-regression-test.js")
     Invoke-GuardCommand "leaderboards page visual regression test" @("node", "tests/leaderboards-page-visual-regression-test.js")
     Invoke-StaleQuarantineCommand "forum page visual regression test" @("node", "tests/forum-page-visual-regression-test.js") "forum redesign (2+2 classic skin) drifted the visual snapshot; re-validate"

@@ -86,6 +86,8 @@ jobs:
 
       - name: Root Zoo polls and trivia
         run: node tests/root-zoo-polls-trivia-client-test.js
+      - name: Root Zoo Live Chat and Compete
+        run: node tests/root-zoo-live-chat-client-test.js
 
       - name: Arena page visual regression
         run: node tests/arena-page-visual-regression-test.js

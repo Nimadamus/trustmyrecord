@@ -90,7 +90,7 @@ const roomInUrl=()=>shared||wonPick||simDraft?'':validGame(asked().get('game'));
 // WIN_STREAKS_20261225: the full streak board has its own address, choices included, so it can be shared and backed out of.
 const STREAK_PICKS={mode:{current:'Active now',best:'All time best'},sport:{all:'All sports',NFL:'NFL',NCAAF:'NCAAF',NBA:'NBA',NCAAB:'NCAAB',NHL:'NHL',MLB:'MLB'},market:{all:'All bets',spread:'Spreads',total:'Totals',moneyline:'Moneylines'}};
 // FOUR_PILLARS_20261228: Clubhouse, Contests, Team Clubs and My Locker. Each page in them has its own address.
-const BOARD_TITLES={streaks:'Winning Streaks',pickem:'Daily Pick’em',polls:'Opinion Polls',trivia:'Sports Trivia',clubs:'Team Clubs',locker:'My Locker'};
+const BOARD_TITLES={streaks:'Winning Streaks',pickem:'Daily Pick’em',polls:'Opinion Polls',trivia:'Sports Trivia',chat:'Live Chat',compete:'Compete',clubs:'Team Clubs',locker:'My Locker'};
 const boardInUrl=()=>{const board=asked().get('board');return !shared&&!roomInUrl()&&Object.hasOwn(BOARD_TITLES,board||'')&&!(board==='locker'&&visiting)?board:''};
 const onBoard=()=>Object.hasOwn(BOARD_TITLES,view);
 // A team's hub has its own address too.
@@ -109,7 +109,7 @@ let pickemTab='today',pickemWindow='streak',leadersOf='pickem';
 const pickemQuery=()=>'?board=pickem'+(pickemTab==='today'?'':'&tab='+pickemTab)+(pickemTab!=='leaders'?'':leadersOf!=='pickem'?'&of='+leadersOf:pickemWindow!=='streak'?'&by='+pickemWindow:'');
 const CLUB_TABS={teams:'My Teams',hubs:'Fan Hubs',rooms:'Game Rooms'};
 let clubsTab='teams',makeFantasy=false;
-const boardAddress=()=>view==='streaks'?boardQuery():view==='pickem'?pickemQuery():view==='polls'?polls.query():view==='trivia'?trivia.query():view==='clubs'?'?board=clubs'+(clubsTab==='teams'?'':'&tab='+clubsTab):'?board=locker';
+const boardAddress=()=>view==='streaks'?boardQuery():view==='pickem'?pickemQuery():view==='polls'?polls.query():view==='trivia'?trivia.query():view==='chat'?chat.query():view==='compete'?'?board=compete':view==='clubs'?'?board=clubs'+(clubsTab==='teams'?'':'&tab='+clubsTab):'?board=locker';
 const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:onBoard()?boardAddress():boardInUrl()?'?'+asked():game||roomInUrl()?'?game='+(game||roomInUrl()):team||teamInUrl()?'?team='+encodeURIComponent(team||teamInUrl()):wonPick?'?receipt='+wonPick:simDraft?'?compose='+draftKind:''));
 const loginUrl=()=>'/login/?next='+comeBack();
 // REFERRAL_20261226: a shared link carries ?ref=<who shared it>. It is kept for 30 days, so it still counts when the
@@ -123,7 +123,7 @@ const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Jo
 const openToAll=new Set(['pickemMore','call','quickPick','quickRetry','home','view','team','game','streaks','streakPick','pickemView','pickemWindow','clubs','room','hubLeague','comments','pollComments','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','streakCard','more','next','fresh','retry','customize','menu','cardDo','undoCtrl','explain','explainEnd','gamesAll','prefTab','prefMode','prefSport','prefResetAsk','prefResetNo','prefReset','unrule']);
 const askText={reply:'reply to this conversation',pickComments:'reply to this conversation',like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan hub',trivia:'play daily trivia',call:'make your free daily pick',sharePick:'share your pick',write:'post your take',starter:'post your take',callScore:'post your score prediction',sim:'post your take on this matchup',quotePost:'quote this post',quotePick:'post your take on this pick',tool:'post your take on this research',report:'report this',prefTeam:'save your teams'};
 for(const a of ['pillar','board','leadersOf'])openToAll.add(a);
-Object.assign(askText,{vote:'vote in polls',poll:'post a poll',locker:'open your locker: saved posts, drafts and your contest history'});
+Object.assign(askText,{chat:'talk in Live Chat',chatStart:'start a topic',chatQuote:'reply in Live Chat',chatLike:'like this topic',chatLikePost:'like this reply',vote:'vote in polls',poll:'post a poll',locker:'open your locker: saved posts, drafts and your contest history'});
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 // HOLD_THE_PICK_20261226: a visitor taps their pick or poll choice first. It is kept in this browser, and sent once
 // they have joined or logged in. Nothing is counted before that.
@@ -315,8 +315,6 @@ async function pickTeam(name,b){
  chrome();onbTally();notify(shown(name)+(joined?' added to My Teams':' removed from My Teams'));
 }
 document.addEventListener('input',e=>{if(e.target.id==='teamFind')drawTeams(true)});
-// ROOT_ZOO_POLISH_20261225: the tab bar belongs to the main feed. A room with its own heading does not show it.
-const viewTabs=list=>tabs[view]&&!inRoom()?`<div class="views">${Object.entries(list).map(([id,label],i)=>btn('view',label,['sparkles','message-circle','ticket-check','trophy','users'][i],id,id===view?'on':'')).join('')}</div>`:'';
 // CUSTOMIZE_20261226: what this reader wants in the feed. Everyone starts calm. A member's choices follow the account,
 // a visitor's stay in this browser.
 const PREFS={posts:true,picks:true,polls:true,games:true,daily:true,sport:'all'};
@@ -425,11 +423,10 @@ function fitPicks(c){
 }
 const sportWords=()=>ctrl.sports.length>2?ctrl.sports.length+' sports':ctrl.sports.map(s=>({NCAAF:'College FB',NCAAB:'College BB'})[s]||s).join(', ');
 const customizeBtn=()=>btn('customize',ctrl.sports.length?'Customize · '+sportWords():'Customize','sliders-horizontal','','tune').replace('<button ',`<button aria-haspopup="dialog" aria-label="Customize my feed${ctrl.sports.length?', showing '+sportWords():''}" `);
-const tabBar=list=>{const row=viewTabs(list);return row?`<div class="tabbar">${row}${customizeBtn()}</div>`:''};
 // The extras stay one tap away without taking up the feed.
 const sportChip=()=>ctrl.sports.length&&tabs[view]&&!inRoom()&&!query?`<nav class="quick" aria-label="Your feed">${btn('prefSport',sportWords()+' only','x','all','only').replace('<button ',`<button aria-label="Showing ${sportWords()} only. Show all sports" `)}</nav>`:'';
-const PILLARS={clubhouse:['Clubhouse','messages-square','Debates, polls, posts'],contests:['Contests','trophy','Pick’em, trivia, leaders'],clubs:['Team Clubs','users-round','Teams, hubs, game rooms'],locker:['My Locker','lock-keyhole','Profile, saved, drafts']};
-const pillarNow=()=>inRoom()||view==='clubs'||view==='teams'?'clubs':['pickem','trivia','streaks'].includes(view)?'contests':['locker','saved','drafts'].includes(view)?'locker':'clubhouse';
+const PILLARS={clubhouse:['Clubhouse','messages-square','Live chat, polls, posts'],contests:['Contests','trophy','Pick’em, trivia, compete'],clubs:['Team Clubs','users-round','Teams, hubs, game rooms'],locker:['My Locker','lock-keyhole','Profile, saved, drafts']};
+const pillarNow=()=>inRoom()||view==='clubs'||view==='teams'?'clubs':['pickem','trivia','streaks','compete'].includes(view)?'contests':['locker','saved','drafts'].includes(view)?'locker':'clubhouse';
 const pillarBtn=(k,cls='')=>{
  const [name,pic,note]=PILLARS[k],on=k===pillarNow();
  return `<button type="button" data-a="pillar" data-v="${k}" class="${cls}${on?' on':''}"${on?' aria-current="true"':''}>${icon(pic)}${cls?`<span><b>${name}</b><small>${note}</small></span>${k==='contests'?pickemPill():''}`:name.replace('Team ','').replace('My ','')}</button>`;
@@ -441,15 +438,19 @@ function subNav(){
  const at=pillarNow(),leaders=view==='streaks'||view==='pickem'&&pickemTab==='leaders';
  const tab=(a,v,name,on)=>btn(a,name,'',v,on?'on':'').replace('<button ',`<button${on?' aria-current="page"':''} `);
  const rows={
-  clubhouse:()=>tab('view','all','Feed',Boolean(tabs[view])&&view!=='posts')+tab('view','trending','Debates',view==='trending')+tab('board','polls','Opinion Polls',view==='polls')+tab('view','posts','Posts',view==='posts'),
-  contests:()=>tab('pickemView','today','Daily Pick’em',view==='pickem'&&['today','history'].includes(pickemTab))+tab('pickemView','shared','Shared Picks',view==='pickem'&&pickemTab==='shared')+tab('board','trivia','Trivia',view==='trivia')+tab('pickemView','leaders','Leaderboards',leaders),
+  clubhouse:()=>tab('view','all','Feed',view==='all')+tab('board','chat','Live Chat',view==='chat')+tab('view','trending','Debates',view==='trending')+tab('board','polls','Opinion Polls',view==='polls')+['posts','picks','results',visiting?'':'following'].filter(Boolean).map(k=>tab('view',k,tabs[k],view===k)).join(''),
+  contests:()=>tab('pickemView','today','Daily Pick’em',view==='pickem'&&['today','history'].includes(pickemTab))+tab('pickemView','shared','Shared Picks',view==='pickem'&&pickemTab==='shared')+tab('board','trivia','Trivia',view==='trivia')+tab('pickemView','leaders','Leaderboards',leaders)+tab('board','compete','Compete',view==='compete'),
   clubs:()=>Object.entries(CLUB_TABS).map(([k,name])=>tab('board','clubs:'+k,name,view==='clubs'?clubsTab===k:k===(game?'rooms':team?'hubs':'teams'))).join(''),
   locker:()=>tab('board','locker','My Profile',view==='locker')+tab('view','saved','Saved',view==='saved')+tab('view','drafts','Drafts',view==='drafts')
  };
- return `<nav class="subnav" aria-label="${PILLARS[at][0]}">${rows[at]()}</nav>`;
+ const bar=`<nav class="subnav" aria-label="${PILLARS[at][0]}">${rows[at]()}</nav>`;
+ // ONE_TAB_BAR_20261228: Customize shapes the feed, so it sits at the end of the row wherever a feed is showing.
+ return tabs[view]&&!inRoom()?`<div class="subrow">${bar}${customizeBtn()}</div>`:bar;
 }
+// On a phone the row is wider than the screen, so bring the open page's tab into view.
+function showTab(){const on=$('#compose .subnav .on'),row=on?.parentElement;if(!row)return;const a=on.getBoundingClientRect(),b=row.getBoundingClientRect();if(a.right>b.right-24||a.left<b.left)row.scrollLeft+=a.left-b.left-(b.width-a.width)/2}
 const filterHead=()=>query||['teams','blogs'].includes(view)?`<div class="spread filter"><h2>${safe(query||names[view])}</h2>${btn('home','Clear','x')}</div>`:'';
-const boardHead=()=>view==='streaks'?streakHead():view==='pickem'?pickemHead():view==='polls'?polls.head():view==='trivia'?trivia.head():view==='clubs'?clubsHead():view==='locker'?lockerHead():game?gameHead():hubHead();
+const boardHead=()=>view==='streaks'?streakHead():view==='pickem'?pickemHead():view==='polls'?polls.head():view==='trivia'?trivia.head():view==='chat'?chat.head():view==='compete'?competeHead():view==='clubs'?clubsHead():view==='locker'?lockerHead():game?gameHead():hubHead();
 
 // THE CARD MENU. Every card carries what it is, who made it and its kind; the menu reads that and nothing else.
 const tagged=(key,by,who,type,sport)=>` data-key="${safe(key)}" data-by="${Number(by)||''}" data-who="${safe(who||'')}" data-type="${type}" data-sport="${safe(sport||'')}"`;
@@ -748,7 +749,7 @@ popup.addEventListener('close',()=>{if(popup.querySelector('.prefs'))$('#compose
 
 // The monthly contest card on Daily Pick'em and Winning Streaks. The server's setting names the sponsor and the prize.
 // ZOO_BOARDS_20261228: Opinion Polls and Sports Trivia live in their own files and borrow what they need from here.
-let polls,trivia;
+let polls,trivia,chat;
 let contest;
 const contestCard=()=>contest?`<section class="card contest" aria-label="${safe(contest.title)}"${tagged('contest:'+pacificDay(),0,'','community')}${gone('contest:'+pacificDay(),0,'community')?' hidden':''}>${contest.logo?`<img src="${safe(contest.logo)}" alt="${safe(contest.sponsor)}" height="44">`:`<span class="cup">${icon('trophy')}</span>`}<div><small>${safe(contest.title)} · Presented by ${contest.sponsorUrl?`<a href="${safe(contest.sponsorUrl)}" target="_blank" rel="sponsored noopener">${safe(contest.sponsor)}</a>`:safe(contest.sponsor)}</small> <h2>${safe(contest.headline)} <span>${safe(contest.prize)}.</span></h2> <p>${safe(contest.note)}</p></div>${dots('this contest')}</section>`:'';
 async function loadContest(){
@@ -968,6 +969,15 @@ function drawLocker(){
  stream.innerHTML=`<section class="card lockerlist"><h2>My stuff</h2>${row(btn('view','Saved posts','bookmark','saved','menu'),'Posts you kept for later')}${row(btn('view','Drafts','file-pen','drafts','menu'),'Only you can see these')}${row(btn('pickemView','My Pick’em history','trophy','history','menu'),'Every daily pick you made')}${row(`<a class="menu" href="${trivia.link()}&tab=history">${icon('brain')}My trivia history</a>`,'Your answers and points')}${row(`<a class="menu" href="${polls.link()}&show=mine">${icon('chart-column')}My votes</a>`,'Polls you voted in')}</section>
  <section class="card lockerlist"><h2>Around TrustMyRecord</h2>${row(`<a class="menu" href="/home/">${icon('layout-dashboard')}My Dashboard</a>`,'Your verified record')}${row(`<a class="menu" href="/feed/">${icon('activity')}TMR Activity</a>`,'What members are doing')}${row(`<a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`,'Longer talk by topic')}</section>`;
 }
+// COMPETE_20261228: the member against member contests, one tap from the rest of the pillar.
+const RIVALS=[
+ ['/root-zoo/challenges/','swords','Handicapper Challenges','Pick against pick for bragging rights. Set the terms and call out any member.','Free to enter','Browse challenges'],
+ ['/root-zoo/tmr-challenges/','target','TMR Challenges','Go head to head with one member on a real game. Both stakes are held and the winner takes the pot.','Uses TMR Coin','See open challenges'],
+ ['/root-zoo/tmr-match/','crosshair','TMR Match','Post an offer at your own price and let other members take the other side.','Uses TMR Coin','Open the board']];
+const competeHead=()=>`<section class="zoohead"><h1>Compete</h1><p>Member against member contests. These are fan contests, kept separate from verified handicapper records.</p></section>`;
+function drawCompete(){
+ stream.innerHTML=`<div class="rivals">${RIVALS.map(([to,pic,name,what,cost,go])=>`<article class="card rival"><span class="cup">${icon(pic)}</span><div><h2>${name}</h2><p>${what}</p><p class="cost"><span class="tag">Fan contest</span><span class="tag">${cost}</span></p></div><a class="gold" href="${to}">${go}</a></article>`).join('')}</div>`;
+}
 const PROMPT='Drop a game take, prediction, or rivalry question…';
 function chrome(){
  if(visiting)return visitorChrome();
@@ -975,27 +985,24 @@ function chrome(){
  $('#dock').innerHTML=dockNav(btn('write','Post','plus','text','gold'));
  $('#account').innerHTML=avatar(viewer.username);
  $('#account').title=viewer.username;
- $('#compose').innerHTML=subNav()+(onBoard()||inRoom()?boardHead():tabs[view]||query?`<div class="card">${tabBar(tabs)}
+ $('#compose').innerHTML=subNav()+(onBoard()||inRoom()?boardHead():tabs[view]||query?`<div class="card">
  <div class="start">${avatar(viewer.username)}${btn('write',PROMPT,'','text','prompt')}</div>
  <div class="links">${btn('write','Photo','image','photo')}${btn('write','Article','newspaper','link')}${btn('write','Poll','chart-column','poll')}${btn('write','Blog','notebook-pen','blog')}${btn('write','Video','video','video')}<a href="/sportsbook/">${icon('ticket-check')}Pick</a></div></div>
  ${sportChip()}
- ${filterHead()}`:filterHead());
+ ${filterHead()}`:filterHead());showTab();
  icons();
 }
 function drawSide(){
  $('#side').innerHTML=pillarNav()+`<div class="title">My teams</div>`+myTeams().slice(0,12).map(t=>teamBtn(t)).join('')+`<a class="team" href="${profile(viewer.username)}">Edit favorites</a>`+btn('write','Create post','plus','text','gold create');
 }
 function visitorChrome(){
- const {picks,results,all,posts}=tabs,open={all,posts,picks,results};
  $('#side').innerHTML=pillarNav();
  $('#dock').innerHTML=dockNav(`<a class="gold" href="${joinUrl()}">${icon('user-plus')}Join</a>`);
- const own=tabBar(open);
  $('#account').innerHTML='<span class="login">Log In</span>';$('#account').setAttribute('aria-label','Log in');
  $('#compose').innerHTML=subNav()+(onBoard()||inRoom()?boardHead():`<section class="card welcome" aria-label="Join TrustMyRecord"><div><h2>The Only Sports Feed Where Nobody Can Fake Their Record</h2><p>Every pick shows the member’s full verified record right beside it: locked before the game, graded automatically, no deleted losses.</p><p>Just here for the sports? Talk games, vote in polls, play daily trivia and call games free. No betting needed.</p></div>${joinLinks()}</section>
- ${own?`<div class="card">${own}</div>`:''}
  ${sportChip()}
  ${filterHead()}`);
- icons();
+ icons();showTab();
 }
 async function loadGroups(){
  const current=viewer;
@@ -1918,6 +1925,8 @@ async function drawBoard(ticket){
  if(view==='clubs')return drawClubs(ticket);
  if(view==='locker')return drawLocker();
  if(view==='trivia')return trivia.draw(live);
+ if(view==='chat')return chat.draw(live);
+ if(view==='compete')return drawCompete();
  if(!games.length)await loadGames();
  if(!live())return;
  await polls.draw(live);
@@ -2028,6 +2037,7 @@ function openBoard(name,restore=false,args={}){
  view=name;team='';game='';gameInfo=null;query='';room='all';$('#search input').value='';
  if(name==='polls'){polls.read(q);makeFantasy=q.get('make')==='fantasy'}
  if(name==='trivia')trivia.read(q);
+ if(name==='chat')chat.read(q);
  if(name==='clubs')clubsTab=Object.hasOwn(CLUB_TABS,q.get('tab')||'')?q.get('tab'):'teams';
  const state={zooTab:'all',zooBoard:1},url='/root-zoo/'+boardAddress();
  if(shared){shared='';history.replaceState(state,'',url)}
@@ -2175,7 +2185,7 @@ function fail(error){
  if(box){box.textContent=msg;box.scrollIntoView?.({block:'nearest'})}else notify(msg)
 }
 document.addEventListener('submit',e=>{
- const board=[['pollMake','pollFind','quizForm','quizMake'].includes(e.target.id)||e.target.matches('.multivote')?polls:null,['triviaMake','triviaFlag'].includes(e.target.id)?trivia:null].find(Boolean);
+ const board=[['pollMake','pollFind','quizForm','quizMake'].includes(e.target.id)||e.target.matches('.multivote')?polls:null,['triviaMake','triviaFlag'].includes(e.target.id)?trivia:null,chat.forms.includes(e.target.id)?chat:null].find(Boolean);
  if(board){
   e.preventDefault();const send=e.submitter;if(e.target.dataset.busy)return;
   e.target.dataset.busy='1';if(send)send.disabled=true;
@@ -2224,9 +2234,9 @@ document.addEventListener('click',async e=>{
  if(!viewer&&(!visiting||a==='account')){location.href=loginUrl();return}
  if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);
  if(a==='menu')return openMenu(b);
- if(/^(poll(?!Comments)|quiz|trivia)/.test(a)){
+ if(/^(poll(?!Comments)|quiz|trivia|chat)/.test(a)){
   if(a!=='triviaChoose')b.disabled=true;
-  try{await(a.startsWith('trivia')?trivia:polls).click(a,v,b)}catch(err){fail(err)}finally{b.disabled=false}
+  try{await(a.startsWith('chat')?chat:a.startsWith('trivia')?trivia:polls).click(a,v,b)}catch(err){fail(err)}finally{b.disabled=false}
   return;
  }
  if(a==='explain')return explain(b);
@@ -2621,8 +2631,8 @@ if(window.ResizeObserver){const seen=new ResizeObserver(parked);for(const el of 
 const kit={$,safe,icon,icons,btn,count,apiCall,clock,since,profile,avatar,speaker,replies,labelled,notify,dialog,stream,popup,loginUrl,joinUrl,ask,shortTeam,
  viewer:()=>viewer,games:()=>games,on:name=>view===name,go:(name,args={})=>openBoard(name,false,args),redraw:()=>redrawHead(),leaders:of=>openPickem('leaders',false,of),pollTalk:id=>pollTalk(id),
  fantasyJs:'/static/js/tmr-fantasy-polls.js?v=c65c3160d236',fantasyCss:'/static/css/tmr-fantasy-polls.css?v=d13bf534e481'};
-polls=ZooPolls(kit);trivia=ZooTrivia(kit);
-for(const a of [...polls.open,...trivia.open])openToAll.add(a);
+polls=ZooPolls(kit);trivia=ZooTrivia(kit);chat=ZooChat(kit);
+for(const a of [...polls.open,...trivia.open,...chat.open])openToAll.add(a);
 nextPulse();
 start();
 })();

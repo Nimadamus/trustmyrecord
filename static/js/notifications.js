@@ -918,13 +918,13 @@ function getNotificationDestination(notification) {
     }
     // NOTIFY_LINKS_20261114: every challenge family opens its own page. Video
     // game challenges live in the Arena, coin challenges open the exact
-    // challenge, and the free net-units challenges keep /challenges/.
+    // challenge, and the free net-units challenges open /root-zoo/challenges/.
     if (type.indexOf('gaming_') === 0 || type.indexOf('arena_') === 0) return '/arena/';
     if (type.indexOf('tmr_challenge') === 0 || resourceType === 'tmr_challenge') {
         const cid = notification?.resource_id || notification?.resourceId;
-        return cid ? '/tmr-challenges/?id=' + encodeURIComponent(cid) : '/tmr-challenges/';
+        return cid ? '/root-zoo/tmr-challenges/?id=' + encodeURIComponent(cid) : '/root-zoo/tmr-challenges/';
     }
-    if (type.indexOf('challenge') === 0) return '/challenges/';
+    if (type.indexOf('challenge') === 0) return '/root-zoo/challenges/';
     // OUTCOME_ALERTS_20261114: the result of a pick you tailed, faded or linked opens its verified receipt.
     if (resourceType === 'pick_receipt') {
         const rid = notification?.resource_id || notification?.resourceId;
@@ -953,10 +953,10 @@ function getNotificationDestination(notification) {
     }
     if (type.indexOf('forum') !== -1 || resourceType === 'forum_thread' || resourceType === 'forum_post') {
         // thread_area (from GET /api/notifications) says which frontend owns the
-        // thread: Sports Talk fandom threads open in /sports-talk/, everything
+        // thread: Live Chat topics open in The Root Zoo, everything
         // else keeps the betting forum destination.
-        var forumBase = String(notification?.thread_area || '').toLowerCase() === 'sports_talk' ? '/sports-talk/' : '/forum/';
-        return threadId ? forumBase + '?thread=' + encodeURIComponent(threadId) + (postId ? '#post-' + encodeURIComponent(postId) : '') : forumBase;
+        var forumBase = String(notification?.thread_area || '').toLowerCase() === 'sports_talk' ? '/root-zoo/?board=chat' : '/forum/';
+        return threadId ? forumBase + (forumBase.indexOf('?') === -1 ? '?' : '&') + 'thread=' + encodeURIComponent(threadId) + (postId ? '#post-' + encodeURIComponent(postId) : '') : forumBase;
     }
     // Own-pick alerts (graded/won/lost/pushed, liked, commented) carry the pick
     // id -- deep-link straight to that pick in My Picks so the row click opens

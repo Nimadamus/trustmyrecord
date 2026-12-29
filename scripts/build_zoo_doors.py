@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """ZOO_DOORS_20261228: the old Polls and Trivia addresses, kept as doors into The Root Zoo.
 
-Opinion Polls live in the Clubhouse and Sports Trivia lives in Contests. Every old
-address, bookmark and #link opens the matching view there. Edit the map below and
+Opinion Polls live in the Clubhouse and Sports Trivia lives in Contests. Sports Talk and
+Chat are one Live Chat in the Clubhouse, and Compete & Contests is in Contests
+(LIVE_CHAT_20261228, the MOVED map). Every old address, bookmark and #link opens the matching view there. Edit the map below and
 run this file; never edit a generated page by hand (tests/root-zoo-doors-test.js
 compares them).
 
@@ -29,6 +30,22 @@ DOORS = {
     "trivia/nhl": ("board=trivia&play=nhl", "NHL Trivia"),
 }
 
+# LIVE_CHAT_20261228. folder -> (the whole address it opens, page name). These keep the full
+# query and #hash of the old link, so a shared topic, reply, challenge or match still opens.
+MOVED = {
+    "sports-talk": ("/root-zoo/?board=chat", "Live Chat"),
+    "chat": ("/root-zoo/?board=chat", "Live Chat"),
+    "challenges": ("/root-zoo/challenges/", "Handicapper Challenges"),
+    "tmr-challenges": ("/root-zoo/tmr-challenges/", "TMR Challenges"),
+    "tmr-match": ("/root-zoo/tmr-match/", "TMR Match"),
+}
+
+MOVED_SCRIPT = """(function(l){
+var to='%s',q=new URLSearchParams(l.search);
+q.delete('board');q=q.toString();
+l.replace(to+(q?(to.indexOf('?')<0?'?':'&')+q:'')+l.hash);
+})(window.location);"""
+
 # One script on every door. `to` is where the plain address goes; the rest maps the
 # old deep links. Campaign tags and the like ride along untouched.
 SCRIPT = """(function(l){
@@ -52,8 +69,13 @@ l.replace('/root-zoo/?'+to+(q?'&'+q:''));
 
 
 def page(folder):
-    to, name = DOORS[folder]
-    href = (ZOO + "?" + to).replace("&", "&amp;")
+    if folder in MOVED:
+        href, name = MOVED[folder]
+        script = MOVED_SCRIPT % href
+    else:
+        to, name = DOORS[folder]
+        href, script = ZOO + "?" + to, SCRIPT % to
+    href = href.replace("&", "&amp;")
     return """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -69,12 +91,12 @@ def page(folder):
 </head>
 <body><a href="%(href)s">Continue to %(name)s in The Root Zoo</a></body>
 </html>
-""" % {"name": name, "site": SITE, "href": href, "script": SCRIPT % to}
+""" % {"name": name, "site": SITE, "href": href, "script": script}
 
 
 def main():
     check, bad = "--check" in sys.argv, []
-    for folder in DOORS:
+    for folder in [*DOORS, *MOVED]:
         path, want = os.path.join(ROOT, folder, "index.html"), page(folder)
         if check:
             have = open(path, encoding="utf-8", newline="").read().replace("\r\n", "\n") if os.path.exists(path) else ""
@@ -86,7 +108,7 @@ def main():
             f.write(want)
     if bad:
         raise SystemExit("Out of date: %s. Run: python scripts/build_zoo_doors.py" % ", ".join(bad))
-    print("%d doors %s" % (len(DOORS), "match" if check else "written"))
+    print("%d doors %s" % (len(DOORS) + len(MOVED), "match" if check else "written"))
 
 
 if __name__ == "__main__":

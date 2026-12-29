@@ -178,8 +178,8 @@ for (const shim of shims) {
 // sitemap.xml -- so the shim assertions above no longer describe it. Guard what
 // it actually is now: a canonical page that must never regress back into a
 // redirect stub.
-const challengesHtml = read('challenges/index.html');
-assert(challengesHtml.includes('href="https://trustmyrecord.com/challenges/"'), 'open challenges canonical should stay on /challenges/');
+const challengesHtml = read('root-zoo/challenges/index.html');
+assert(challengesHtml.includes('href="https://trustmyrecord.com/root-zoo/challenges/"'), 'open challenges canonical should be /root-zoo/challenges/');
 assert(!/http-equiv="refresh"/.test(challengesHtml), 'open challenges must not regress into a redirect stub');
 
 const consensusHtml = read('consensus/index.html');

@@ -74,7 +74,7 @@ REPO_SLUG = "nimadamus/trustmyrecord"
 EXCLUDED_PREFIXES = (
     "/u/", "/forum/", "/forums/", "/profile/", "/account/", "/admin/",
     "/dashboard/", "/login/", "/register/", "/signin/", "/signup/",
-    "/wallet/", "/messages/", "/friends/", "/chat/", "/feed/", "/settings/",
+    "/wallet/", "/messages/", "/friends/", "/feed/", "/settings/",
     "/notifications/", "/activation/", "/approved/", "/preview/", "/static/",
     "/arena/challenge/", "/betlegend-pro/app/", "/embed/", "/docs/",
 )

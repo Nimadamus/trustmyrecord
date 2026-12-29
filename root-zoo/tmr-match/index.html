@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=9d19c92e1b5c'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMR Match | TrustMyRecord</title>
+    <meta name="description" content="Post a sports offer in TMR Coin and let other members take the other side.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://trustmyrecord.com/root-zoo/tmr-match/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/tmr-sitewide.css?v=859cacfb660e">
+    <script defer src="/static/js/tmr-terminology.js?v=366f6ce637b4"></script>
+    <script defer src="/static/js/tmr-sitewide.js?v=55c311aa681e"></script>
+    <style>
+        /* -------------------------------------------------------------------
+           TMR MATCH -- the peer-to-peer board, on the Concept A dark surface.
+
+           The page used to carry its own LIGHT token ramp (#EDF3F9 panels,
+           #07182A ink) while the shell and Concept A painted the page near
+           black. `#mk` (0,1,0,0) outranks `body.tmr-theme-a` (0,0,1,1), so the
+           light ramp won and the result was dark-theme ink on surfaces that
+           were never light: the washed-out look. Every token below now reads
+           FROM Concept A rather than fighting it, so this page is the same
+           palette as the homepage by construction, not by coincidence.
+
+           Presentation only. Every id and class the page script writes or
+           reads is preserved verbatim.
+           ------------------------------------------------------------------- */
+        html body, html body.tmr-site-shell {
+            background:#02050A !important;
+            color:#C3D6EA;
+            /* Chrome's font boosting inflated the board's labels on a 390px
+               viewport. The board is a data surface; its type stays put. */
+            -webkit-text-size-adjust:100%;
+            text-size-adjust:100%;
+        }
+        #mk {
+            /* dark ramp, matching Concept A, written out literally so the page
+               is still correct if the theme sheet fails to load */
+            --page:#02050A;
+            --panel:#070E18; --panel-2:#0A121D; --panel-3:#0D1D30;
+            --ink:#FFFFFF; --ink-2:#C3D6EA; --muted:#8CA1B8;
+            --line:rgba(43,140,255,.20); --line-2:rgba(43,140,255,.40);
+            --brand:#1D7FE8; --brand-dk:#0B4FA8; --brand-lt:#4DA3FF;
+            --brand-soft:rgba(43,140,255,.13);
+            --gold:#FFC93C; --gold-soft:rgba(255,201,60,.13);
+            --green:#2ECC71; --red:#FF5A5A; --red-soft:rgba(255,90,90,.13);
+            --navy:#0D1D30;
+            --r:14px; --r-sm:10px;
+            --sh:0 1px 1px rgba(0,0,0,.45), 0 2px 12px rgba(0,0,0,.42);
+            --sh-up:inset 0 1px 0 rgba(150,200,255,.14), 0 18px 44px rgba(0,0,0,.60);
+            --disp:Anton,'Barlow Condensed',Barlow,Inter,sans-serif;
+            --cond:'Barlow Condensed',Barlow,Inter,sans-serif;
+
+            width:min(1420px, calc(100% - 44px));
+            max-width:1420px;
+            margin:0 auto;
+            padding:30px 0 64px;
+            color:var(--ink-2);
+            font-family:Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        #mk *, #mk *::before, #mk *::after { box-sizing:border-box; }
+        #mk [hidden] { display:none !important; }
+
+        /* ================= 1. HERO =================
+           Compact, but it is the first thing on the page and it says what the
+           product is in two sentences and one button. */
+        #mk .hero {
+            position:relative; overflow:hidden;
+            border:1px solid var(--line); border-radius:var(--r);
+            background:
+                radial-gradient(120% 160% at 8% 0%, rgba(29,127,232,.20) 0%, rgba(29,127,232,0) 58%),
+                linear-gradient(180deg, #0B1727 0%, #060D17 100%);
+            box-shadow:var(--sh-up);
+            padding:38px 40px 34px; margin:0 0 20px;
+        }
+        #mk .hero::after {
+            content:""; position:absolute; inset:auto 0 0 0; height:2px;
+            background:linear-gradient(90deg, transparent, var(--brand), transparent); opacity:.7;
+        }
+        #mk .hero-in { max-width:1040px; }
+        #mk .mk-eyebrow {
+            margin:0 0 10px; font-family:var(--cond); font-weight:700; font-size:14px;
+            letter-spacing:.20em; text-transform:uppercase; color:var(--brand-lt);
+        }
+        #mk .hero h1 {
+            margin:0 0 14px; font-family:var(--disp); font-weight:400;
+            font-size:clamp(46px, 6.4vw, 84px); line-height:.92; letter-spacing:.005em;
+            color:#fff; text-transform:uppercase;
+        }
+        #mk .hero-lede {
+            margin:0 0 10px; font-size:21px; line-height:1.42; font-weight:600; color:#fff;
+            max-width:56ch;
+        }
+        #mk .hero-sub { margin:0; font-size:16.5px; line-height:1.6; color:var(--muted); max-width:78ch; }
+        #mk .hero-sub b { color:var(--ink-2); font-weight:700; }
+        #mk .mk-acts { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:26px; }
+
+        /* ================= buttons ================= */
+        #mk .mkb {
+            display:inline-flex; align-items:center; justify-content:center; gap:8px;
+            min-height:44px; padding:0 20px; border-radius:var(--r-sm);
+            border:1px solid var(--line-2); background:rgba(13,29,48,.72); color:var(--ink);
+            font-family:inherit; font-weight:700; font-size:15px; line-height:1;
+            cursor:pointer; text-decoration:none; white-space:nowrap;
+            transition:background .14s, border-color .14s, box-shadow .14s, color .14s;
+        }
+        #mk .mkb:hover { background:rgba(29,127,232,.18); border-color:var(--brand); color:#fff; transform:none; }
+        #mk .mkb:disabled { opacity:.45; cursor:not-allowed; }
+        #mk .mkb.mkb-primary, #mk button.mkb.mkb-primary[type="submit"] {
+            background:linear-gradient(180deg, #2A8CFF 0%, #1268CC 100%);
+            border-color:#2A8CFF; color:#fff;
+            box-shadow:0 1px 0 rgba(255,255,255,.18) inset, 0 10px 26px rgba(29,127,232,.34);
+        }
+        #mk .mkb.mkb-primary:hover {
+            background:linear-gradient(180deg, #4DA3FF 0%, #1D7FE8 100%);
+            border-color:#4DA3FF; color:#fff;
+            box-shadow:0 1px 0 rgba(255,255,255,.24) inset, 0 12px 34px rgba(29,127,232,.48);
+        }
+        #mk .mkb.ghost { background:transparent; }
+        #mk .mkb.danger { border-color:rgba(255,90,90,.42); color:var(--red); background:rgba(255,90,90,.08); }
+        #mk .mkb.danger:hover { background:rgba(255,90,90,.16); border-color:var(--red); color:#fff; }
+        #mk .mkb.sm { min-height:36px; padding:0 14px; font-size:13.5px; }
+        #mk .mkb.cta, #mk .mkb.xl {
+            min-height:54px; padding:0 30px; font-size:17px;
+            font-family:var(--cond); font-weight:800; letter-spacing:.09em; text-transform:uppercase;
+        }
+
+        /* ================= 2. HOW IT WORKS ================= */
+        #mk .steps-sec { margin:0 0 20px; }
+        #mk .sec-head { display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; margin:0 0 14px; }
+        /* Concept A paints every h2 in italic Anton with a silver gradient clipped to
+           the text. That is the homepage's hero treatment; at a section-label size it
+           reads as a squashed smudge, so this page's own h2 opts back out of it. */
+        #mk .sec-head h2 {
+            margin:0; font-family:var(--cond); font-style:normal; font-weight:800; font-size:30px;
+            letter-spacing:.10em; text-transform:uppercase; color:#fff;
+            background:none; -webkit-background-clip:border-box; background-clip:border-box;
+            filter:none; -webkit-text-fill-color:#fff;
+        }
+        #mk .sec-head .sec-note { margin:0; color:var(--muted); font-size:15px; }
+        #mk .steps { list-style:none; margin:0; padding:0; display:grid; gap:14px; grid-template-columns:repeat(4, minmax(0,1fr)); }
+        #mk .steps li {
+            position:relative; border:1px solid var(--line); border-radius:var(--r);
+            background:linear-gradient(180deg, #0A121D 0%, #060C15 100%);
+            padding:20px 20px 18px; box-shadow:var(--sh);
+        }
+        #mk .steps li::before {
+            content:""; position:absolute; left:0; top:0; height:3px; width:100%;
+            border-radius:var(--r) var(--r) 0 0;
+            background:linear-gradient(90deg, var(--brand), rgba(29,127,232,0));
+        }
+        #mk .steps .n {
+            display:inline-flex; align-items:center; justify-content:center;
+            width:34px; height:34px; border-radius:10px; margin-bottom:12px;
+            background:var(--brand-soft); border:1px solid var(--line-2); color:var(--brand-lt);
+            font-family:var(--cond); font-weight:800; font-size:19px;
+        }
+        #mk .steps h3 {
+            margin:0 0 7px; font-family:var(--cond); font-weight:800; font-size:20px;
+            letter-spacing:.09em; text-transform:uppercase; color:#fff;
+        }
+        #mk .steps p { margin:0; font-size:15.5px; line-height:1.5; color:var(--ink-2); }
+
+        /* the long-form rules, folded away under the steps */
+        #mk .intro { border:1px solid var(--line); background:var(--panel); border-radius:var(--r-sm); margin:14px 0 0; }
+        #mk .intro > summary {
+            cursor:pointer; list-style:none; padding:13px 18px; font-family:var(--cond); font-size:14.5px;
+            font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--brand-lt);
+            display:flex; align-items:center; justify-content:space-between; gap:10px;
+        }
+        #mk .intro > summary::-webkit-details-marker { display:none; }
+        #mk .intro > summary::after {
+            content:""; flex:0 0 auto; width:8px; height:8px; margin-bottom:3px; opacity:.8;
+            border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg);
+        }
+        #mk .intro[open] > summary { border-bottom:1px solid var(--line); }
+        #mk .intro[open] > summary::after { transform:rotate(225deg); margin-bottom:-3px; }
+        #mk .intro-body { padding:16px 18px 18px; columns:2; column-gap:34px; }
+        #mk .intro-body p { margin:0 0 12px; font-size:15px; line-height:1.6; color:var(--ink-2); break-inside:avoid; }
+        #mk .intro-body p:last-child { margin-bottom:0; }
+        #mk .intro-body b { color:#fff; font-weight:700; }
+        @media (max-width: 900px) { #mk .intro-body { columns:1; } }
+
+        /* ================= 3. SUMMARY CARDS ================= */
+        /* Three cards, three tracks. auto-fit was wrong here: at 1366px and up it laid
+           down a fourth track nobody filled and squeezed the three cards into the left
+           three quarters of the row. A guest has no balance card, so that case asks for
+           two tracks by name rather than letting the track count float. */
+        #mk .strip { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; margin:0 0 18px; }
+        #mk .strip:has(#balCard[hidden]) { grid-template-columns:repeat(2, minmax(0,1fr)); }
+        #mk .mk-stat {
+            display:flex; align-items:center; gap:16px; min-width:0;
+            border:1px solid var(--line); border-radius:var(--r);
+            background:linear-gradient(180deg, #0A121D 0%, #060C15 100%);
+            padding:18px 20px; box-shadow:var(--sh);
+        }
+        #mk .mk-stat > span:last-child { min-width:0; }
+        #mk .mk-stat .ico {
+            flex:0 0 46px; height:46px; border-radius:12px; display:inline-flex;
+            align-items:center; justify-content:center;
+            background:var(--brand-soft); border:1px solid var(--line-2); color:var(--brand-lt);
+        }
+        #mk .mk-stat.gold .ico { background:var(--gold-soft); border-color:rgba(255,201,60,.34); color:var(--gold); }
+        #mk .mk-stat.navy { border-color:var(--line-2); background:linear-gradient(180deg, #0E2036 0%, #081525 100%); }
+        #mk .mk-stat.navy .ico { background:rgba(43,140,255,.22); border-color:var(--line-2); color:#fff; }
+        #mk .mk-stat .k {
+            font-family:var(--cond); font-size:13.5px; font-weight:700; letter-spacing:.14em;
+            text-transform:uppercase; color:var(--muted); display:block; margin-bottom:2px;
+        }
+        #mk .mk-stat .v {
+            font-family:var(--cond); font-weight:800; font-size:38px; line-height:1.02;
+            color:#fff; display:block; font-variant-numeric:tabular-nums;
+        }
+        #mk .mk-stat.navy .v { color:var(--brand-lt); }
+        #mk .mk-stat .v small { font-size:16px; font-weight:700; color:var(--muted); margin-left:7px; letter-spacing:.06em; }
+        #mk .strip-tail { display:none; }
+
+        /* ================= notices ================= */
+        #mk .notice {
+            display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+            border:1px solid var(--line); border-left:3px solid var(--brand);
+            background:var(--panel); border-radius:var(--r-sm); padding:14px 18px;
+            font-size:15px; color:var(--ink-2); margin:0 0 18px; box-shadow:var(--sh);
+        }
+        #mk .notice b { color:#fff; }
+        #mk .msg { border-radius:var(--r-sm); padding:13px 18px; font-size:15px; font-weight:600; margin:0 0 16px; }
+        #mk .msg.err { background:var(--red-soft); border:1px solid rgba(255,90,90,.34); color:#FFB4B4; }
+        #mk .msg.ok { background:var(--brand-soft); border:1px solid var(--line-2); color:var(--brand-lt); }
+
+        /* loading shows the shape of the board it is about to fill */
+        #mk .skel { padding:0; overflow:hidden; }
+        #mk .skel .skel-head { height:46px; background:var(--panel-2); border-bottom:1px solid var(--line); }
+        #mk .skel .skel-row { height:74px; border-bottom:1px solid var(--line); background:
+            linear-gradient(90deg, var(--panel) 0%, #101C2C 45%, var(--panel) 90%);
+            background-size:220% 100%; animation:mkskel 1.15s linear infinite; }
+        #mk .skel .skel-row:last-child { border-bottom:0; }
+        #mk .skel .skel-row:nth-child(3) { animation-delay:.12s; }
+        #mk .skel .skel-row:nth-child(4) { animation-delay:.24s; }
+        #mk .skel .skel-row:nth-child(5) { animation-delay:.36s; }
+        @keyframes mkskel { from { background-position:120% 0; } to { background-position:-120% 0; } }
+        @media (prefers-reduced-motion: reduce) { #mk .skel .skel-row { animation:none; } }
+
+        /* ================= 4. MARKETPLACE TABS =================
+           The tab bar sits ON the board: same border, no gap, so the two read as
+           one component rather than a control floating above a table. */
+        #mk .market { border:1px solid var(--line); border-radius:var(--r); background:var(--panel); box-shadow:var(--sh-up); overflow:hidden; }
+        #mk .tabsrow {
+            display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap;
+            padding:0 18px; background:linear-gradient(180deg, #0C1826 0%, #08111C 100%);
+            border-bottom:1px solid var(--line);
+        }
+        #mk .mk-tabs { display:flex; gap:4px; flex-wrap:wrap; }
+        #mk .mk-tab {
+            appearance:none; border:0; background:none; border-radius:0;
+            font-family:var(--cond); font-weight:800; font-size:16.5px; letter-spacing:.08em;
+            text-transform:uppercase; color:var(--muted);
+            padding:17px 18px 15px; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+            border-bottom:3px solid transparent; margin-bottom:-1px;
+            transition:color .14s, border-color .14s, background .14s;
+        }
+        #mk .mk-tab:hover { color:#fff; background:rgba(43,140,255,.07); transform:none; }
+        #mk .mk-tab[aria-selected="true"] { color:#fff; border-bottom-color:var(--brand); background:rgba(43,140,255,.10); }
+        #mk .mk-tab .count {
+            display:inline-block; min-width:24px; text-align:center; padding:2px 7px; border-radius:999px;
+            background:rgba(140,161,184,.14); color:#E9F1FA; font-family:Inter, sans-serif;
+            font-size:13.5px; font-weight:800; letter-spacing:0;
+        }
+        /* white on #1D7FE8 measures 4.0:1; the deep blue carries the same accent at 7.3:1 */
+        #mk .mk-tab[aria-selected="true"] .count { background:var(--brand-dk); color:#fff; }
+        /* the hero CTA carries .mk-tab for behaviour only; it must never look like one */
+        #mk .mkb.mk-tab {
+            border:1px solid #2A8CFF; margin-bottom:0; border-radius:var(--r-sm);
+            background:linear-gradient(180deg, #2A8CFF 0%, #1268CC 100%); color:#fff;
+        }
+        #mk .mkb.mk-tab[aria-selected="true"] { background:linear-gradient(180deg, #4DA3FF 0%, #1D7FE8 100%); color:#fff; border-color:#4DA3FF; }
+        #mk .mk-tabs-note { color:var(--muted); font-size:14px; padding:6px 0; }
+
+        /* ================= exchange layout ================= */
+        #mk .xwrap { display:grid; grid-template-columns:minmax(0,1fr) 336px; gap:0; align-items:stretch; }
+        #mk .xwrap.xwrap--solo { grid-template-columns:minmax(0,1fr); }
+        @media (max-width: 1160px) { #mk .xwrap { grid-template-columns:minmax(0,1fr); } }
+
+        /* sport filter rail */
+        #mk .sportbar {
+            display:flex; align-items:center; gap:4px; padding:12px 18px; overflow-x:auto;
+            background:var(--panel-2); border-bottom:1px solid var(--line);
+        }
+        #mk .sp {
+            appearance:none; border:1px solid transparent; background:rgba(140,161,184,.08); border-radius:8px;
+            font-family:var(--cond); font-size:14.5px; font-weight:800; letter-spacing:.10em; text-transform:uppercase;
+            color:#A8BCD1; padding:8px 14px; cursor:pointer; white-space:nowrap;
+        }
+        #mk .sp:hover { color:#fff; background:rgba(43,140,255,.14); transform:none; }
+        #mk .sp[aria-pressed="true"] { background:var(--brand-dk); border-color:var(--brand); color:#fff; }
+        #mk .sp .n { opacity:.9; margin-left:7px; font-weight:700; }
+
+        /* one event, one block */
+        #mk .gh {
+            display:flex; align-items:center; gap:12px; padding:12px 18px;
+            background:linear-gradient(180deg, #0D1D30 0%, #0A1626 100%);
+            border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+        }
+        #mk .gh .lg {
+            font-family:var(--cond); font-size:13px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
+            background:var(--brand-dk); color:#fff; border-radius:5px; padding:4px 9px;
+        }
+        #mk .gh .ev { font-size:16.5px; font-weight:700; color:#fff; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        #mk .gh .meta { margin-left:auto; font-size:14px; font-weight:600; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+        /* ================= 5. MARKET BOARD ================= */
+        #mk .board { background:var(--panel); overflow:hidden; }
+        #mk .board-head {
+            display:grid; align-items:center; gap:18px; padding:11px 18px;
+            grid-template-columns:minmax(0,1fr) 150px 92px 168px 150px;
+            background:var(--panel-2); border-bottom:1px solid var(--line);
+            font-family:var(--cond); font-size:13px; font-weight:800; letter-spacing:.14em;
+            text-transform:uppercase; color:var(--muted);
+        }
+        #mk .board-head .r { text-align:right; }
+        #mk .row { border-bottom:1px solid rgba(43,140,255,.13); }
+        #mk .row:last-child { border-bottom:0; }
+        #mk .row-main {
+            display:grid; align-items:center; gap:18px; padding:16px 18px;
+            grid-template-columns:minmax(0,1fr) 150px 92px 168px 150px;
+        }
+        #mk .row:hover { background:rgba(43,140,255,.06); }
+        #mk .c-pick { min-width:0; }
+        #mk .c-pick .pick { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+        #mk .c-pick .pick b { font-size:18px; font-weight:700; color:#fff; letter-spacing:-.005em; }
+        #mk .c-pick .sub { margin-top:5px; color:var(--muted); font-size:14px; line-height:1.4; }
+        #mk .c-pick .sub .dot { opacity:.45; margin:0 7px; }
+        #mk .c-who { display:flex; align-items:center; gap:9px; min-width:0; font-size:14.5px; color:var(--ink-2); font-weight:600; }
+        #mk .c-who .av {
+            flex:0 0 28px; width:28px; height:28px; border-radius:50%;
+            background:var(--brand-soft); border:1px solid var(--line-2); color:var(--brand-lt);
+            display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; text-transform:uppercase;
+        }
+        #mk .c-who span.nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        #mk .c-price {
+            text-align:right; font-family:var(--cond); font-weight:800; font-size:28px; color:#fff;
+            font-variant-numeric:tabular-nums; line-height:1;
+        }
+        #mk .c-size { text-align:right; }
+        #mk .c-size .big { font-family:var(--cond); font-weight:800; font-size:24px; color:#fff; font-variant-numeric:tabular-nums; line-height:1.1; }
+        #mk .c-size .of { color:var(--muted); font-size:13px; margin-top:3px; }
+        #mk .c-size .bar { height:5px; border-radius:999px; background:rgba(140,161,184,.18); overflow:hidden; margin-top:7px; }
+        #mk .c-size .bar span { display:block; height:100%; background:linear-gradient(90deg, var(--brand), var(--brand-lt)); }
+        #mk .c-act { display:flex; justify-content:flex-end; align-items:center; gap:9px; flex-wrap:wrap; }
+
+        /* the price cell is the whole interaction, like a back/lay cell */
+        #mk .px {
+            appearance:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+            width:100%; min-height:56px; padding:8px 10px; cursor:pointer; text-decoration:none;
+            border:1px solid #2A8CFF; border-radius:var(--r-sm);
+            background:linear-gradient(180deg, #2A8CFF 0%, #1268CC 100%); color:#fff;
+            font-family:inherit; box-shadow:0 1px 0 rgba(255,255,255,.18) inset, 0 6px 18px rgba(29,127,232,.28);
+            transition:background .14s, border-color .14s, box-shadow .14s;
+        }
+        #mk .px:hover { background:linear-gradient(180deg, #4DA3FF 0%, #1D7FE8 100%); box-shadow:0 1px 0 rgba(255,255,255,.24) inset, 0 10px 26px rgba(29,127,232,.44); transform:none; }
+        #mk .px[aria-pressed="true"] { background:#fff; border-color:#fff; color:#0B4FA8; box-shadow:0 0 0 3px rgba(43,140,255,.30); }
+        #mk .px .pxv { font-family:var(--cond); font-weight:800; font-size:19px; line-height:1; letter-spacing:.10em; }
+        #mk .px .pxa { font-size:13.5px; font-weight:700; letter-spacing:.03em; opacity:.92; font-variant-numeric:tabular-nums; }
+        #mk .px-dead {
+            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:100%;
+            min-height:56px; border:1px dashed var(--line-2); border-radius:var(--r-sm); color:var(--muted);
+            font-family:var(--cond); font-size:13.5px; font-weight:800; letter-spacing:.10em; text-transform:uppercase;
+        }
+
+        /* ================= bet slip ================= */
+        #mk .slip {
+            background:var(--panel-2); border-left:1px solid var(--line);
+            /* The slip is the board's second column, so it runs the board's full
+               height. Left sticky and top-aligned it left a dead rectangle under
+               it whenever the board was taller than the ticket. */
+            overflow:hidden; align-self:stretch;
+        }
+        #mk .slip-head {
+            display:flex; align-items:center; justify-content:space-between; gap:10px;
+            padding:14px 18px; background:linear-gradient(180deg, #0D1D30 0%, #0A1626 100%);
+            border-bottom:1px solid var(--line); color:#fff;
+            font-family:var(--cond); font-size:15px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+        }
+        #mk .slip-x { appearance:none; border:0; background:none; color:#fff; opacity:.7; font-size:21px; line-height:1; cursor:pointer; padding:0 2px; }
+        #mk .slip-x:hover { opacity:1; transform:none; }
+        #mk .slip-empty { padding:28px 20px; color:var(--muted); font-size:14.5px; line-height:1.55; text-align:center; }
+        #mk .slip-body { padding:18px; display:grid; gap:14px; }
+        #mk .slip-pick { font-size:17px; font-weight:800; color:#fff; line-height:1.3; }
+        #mk .slip-ev { font-size:13.5px; color:var(--muted); margin-top:5px; }
+        #mk .slip-line {
+            display:flex; align-items:center; justify-content:space-between; gap:10px;
+            font-size:14.5px; color:var(--ink-2); border-top:1px solid var(--line); padding-top:11px;
+        }
+        #mk .slip-line b { font-family:var(--cond); font-size:20px; color:#fff; font-variant-numeric:tabular-nums; }
+        #mk .slip-chips { display:flex; gap:6px; }
+        #mk .stk {
+            flex:1 1 0; appearance:none; border:1px solid var(--line-2); background:rgba(13,29,48,.7); color:var(--ink-2);
+            border-radius:8px; font-family:var(--cond); font-size:14.5px; font-weight:800; letter-spacing:.06em;
+            padding:10px 0; cursor:pointer;
+        }
+        #mk .stk:hover { background:rgba(43,140,255,.20); color:#fff; transform:none; }
+        #mk .slip-go { display:grid; gap:8px; }
+        #mk .slip-go .mkb { width:100%; min-height:50px; font-family:var(--cond); font-size:16px; letter-spacing:.08em; text-transform:uppercase; }
+        #mk .slip-note { font-size:13px; color:var(--muted); line-height:1.55; }
+        @media (max-width: 1160px) {
+            #mk .slip { position:fixed; left:0; right:0; bottom:0; top:auto; z-index:60; border-radius:14px 14px 0 0; align-self:auto;
+                        border:1px solid var(--line-2); box-shadow:0 -12px 40px rgba(0,0,0,.7); }
+            #mk .slip.is-idle { display:none; }
+        }
+
+        #mk .side { display:inline-block; padding:3px 9px; border-radius:5px; font-family:var(--cond); font-size:13px; font-weight:800; letter-spacing:.10em; text-transform:uppercase; border:1px solid; }
+        #mk .side.for { background:var(--brand-soft); border-color:var(--line-2); color:var(--brand-lt); }
+        #mk .side.against { background:var(--gold-soft); border-color:rgba(255,201,60,.36); color:var(--gold); }
+        #mk .pill { display:inline-block; padding:3px 9px; border-radius:5px; font-family:var(--cond); font-size:13px; font-weight:800; letter-spacing:.10em; text-transform:uppercase; border:1px solid var(--line); background:rgba(140,161,184,.10); color:var(--muted); }
+        #mk .pill.open, #mk .pill.accepted { background:var(--brand-soft); border-color:var(--line-2); color:var(--brand-lt); }
+        #mk .pill.partially_filled { background:var(--gold-soft); border-color:rgba(255,201,60,.36); color:var(--gold); }
+        #mk .pill.cancelled, #mk .pill.expired { background:var(--red-soft); border-color:rgba(255,90,90,.32); color:#FFB4B4; }
+
+        #mk .take { border-top:1px dashed var(--line-2); background:var(--panel-2); padding:14px 18px; display:grid; gap:9px; }
+        #mk .take-row { display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; }
+        #mk .take .field { display:grid; gap:6px; }
+        #mk .take label { font-family:var(--cond); font-size:13px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+        #mk .confirm { font-size:15px; line-height:1.55; color:var(--ink-2); font-weight:500; }
+        #mk .confirm b { color:#fff; font-weight:800; }
+
+        #mk input, #mk select {
+            font-family:inherit; font-size:15.5px; min-height:46px; padding:10px 13px;
+            border:1px solid var(--line-2); border-radius:var(--r-sm);
+            background:#050B14; color:#fff; width:100%; outline:none;
+        }
+        #mk .take input { width:150px; }
+        #mk input:focus, #mk select:focus { border-color:var(--brand); box-shadow:0 0 0 3px rgba(43,140,255,.22); }
+        #mk input::placeholder { color:#5C7288; }
+
+        /* ================= 6. WHERE THE MONEY IS ================= */
+        #mk .ladder { display:grid; gap:12px; padding:20px 18px 22px; }
+        #mk .rung {
+            display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr) 150px; gap:18px; align-items:center;
+            border:1px solid var(--line); border-radius:var(--r-sm);
+            background:linear-gradient(180deg, #0A121D 0%, #060C15 100%); padding:14px 16px;
+        }
+        #mk .rung .lbl { min-width:0; font-size:16.5px; font-weight:700; color:#fff; }
+        #mk .rung-game { font-weight:600; font-size:13.5px; color:var(--muted); margin-bottom:4px; }
+        #mk .rung .track { height:26px; border-radius:7px; background:rgba(140,161,184,.13); overflow:hidden; border:1px solid var(--line); }
+        #mk .rung .fillbar { height:100%; background:linear-gradient(90deg, var(--brand-dk), var(--brand-lt)); }
+        #mk .rung.against .fillbar { background:linear-gradient(90deg, #B98505, var(--gold)); }
+        #mk .rung .amt {
+            text-align:right; font-family:var(--cond); font-weight:800; font-size:24px; color:#fff;
+            white-space:nowrap; font-variant-numeric:tabular-nums; line-height:1.1;
+        }
+        #mk .rung .amt .share { display:block; font-family:Inter, sans-serif; font-size:13px; font-weight:700; color:var(--muted); margin-top:2px; }
+        #mk .depth-legend { display:flex; align-items:center; gap:20px; flex-wrap:wrap; padding:14px 18px; border-bottom:1px solid var(--line); background:var(--panel-2); }
+        #mk .depth-legend span.key { display:inline-flex; align-items:center; gap:8px; font-size:14px; color:var(--ink-2); font-weight:600; }
+        #mk .depth-legend i { width:16px; height:16px; border-radius:4px; display:inline-block; }
+        #mk .depth-legend i.f { background:linear-gradient(90deg, var(--brand-dk), var(--brand-lt)); }
+        #mk .depth-legend i.a { background:linear-gradient(90deg, #B98505, var(--gold)); }
+
+        /* ================= empty states ================= */
+        #mk .empty { padding:46px 24px; text-align:center; max-width:580px; margin:0 auto; }
+        #mk .empty .eico {
+            width:62px; height:62px; margin:0 auto 18px; border-radius:16px; background:var(--brand-soft);
+            border:1px solid var(--line-2); color:var(--brand-lt); display:flex; align-items:center; justify-content:center;
+        }
+        #mk .empty strong {
+            display:block; color:#fff; font-family:var(--cond); font-size:26px; font-weight:800;
+            letter-spacing:.06em; text-transform:uppercase;
+        }
+        #mk .empty p { margin:9px 0 0; color:var(--muted); font-size:16px; line-height:1.55; }
+        #mk .empty-cta { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:22px; }
+
+        /* ================= create form ================= */
+        #mk form.create { padding:24px; display:grid; gap:20px; }
+        #mk .field { display:grid; gap:7px; min-width:0; }
+        #mk .field label { font-family:var(--cond); font-size:14px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--brand-lt); }
+        #mk .field .hint { font-size:13.5px; color:var(--muted); line-height:1.45; }
+        #mk .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+        #mk .form-foot { display:flex; align-items:center; gap:16px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:20px; }
+        #mk .form-foot .hint { font-size:14px; color:var(--muted); }
+        #mk .form-foot .mkb { min-height:52px; padding:0 28px; font-family:var(--cond); font-size:17px; letter-spacing:.08em; text-transform:uppercase; }
+
+        #mk .board-note { color:var(--ink-2); font-size:15px; line-height:1.55; padding:16px 18px; border-bottom:1px solid var(--line); background:var(--panel-2); margin:0; }
+        #mk .foot { color:var(--muted); font-size:14.5px; line-height:1.65; margin:26px auto 0; max-width:900px; text-align:center; }
+
+        /* -------------------------------------------------------------------
+           The sitewide shell sets heading, paragraph and input colour with
+           !important. Those declarations have to be answered in kind, and only
+           for this page's own elements.
+           ------------------------------------------------------------------- */
+        #mk h1 {
+            color:#fff !important; font-family:var(--disp) !important; font-weight:400 !important;
+            font-size:clamp(46px, 6.4vw, 84px) !important; line-height:.92 !important; letter-spacing:.005em !important;
+        }
+        #mk h2, #mk h3 { color:#fff !important; -webkit-text-fill-color:#fff; background:none !important; filter:none !important; font-style:normal !important; }
+        #mk .sec-head h2 { font-family:var(--cond) !important; font-size:30px !important; letter-spacing:.10em !important; }
+        #mk p, #mk li, #mk label, #mk td, #mk th { color:inherit !important; }
+        #mk .hero-lede { color:#fff !important; font-size:21px !important; }
+        #mk .hero-sub, #mk .sec-note, #mk .mk-tabs-note, #mk .foot, #mk .empty p,
+        #mk .hint, #mk .field .hint, #mk .form-foot .hint, #mk .slip-note { color:var(--muted) !important; }
+        #mk .board-note { color:var(--ink-2) !important; }
+        #mk .empty strong, #mk .confirm b { color:#fff !important; }
+        #mk .confirm, #mk .steps p, #mk .intro-body p, #mk .notice { color:var(--ink-2) !important; }
+        #mk input, #mk select {
+            border-radius:var(--r-sm) !important;
+            border:1px solid var(--line-2) !important;
+            background:#050B14 !important;
+            color:#fff !important;
+            box-shadow:none !important;
+        }
+        #mk input:focus, #mk select:focus {
+            border-color:var(--brand) !important;
+            box-shadow:0 0 0 3px rgba(43,140,255,.22) !important;
+        }
+        #mk input::placeholder { color:#5C7288 !important; }
+        /* Under 768px the shell forces `p, li, label { font-size:0.95rem !important }`.
+           This page's scale is part of it being readable, so it is restated in kind. */
+        #mk .hero-sub { font-size:16.5px !important; }
+        #mk .steps p { font-size:15.5px !important; }
+        #mk .intro-body p { font-size:15px !important; }
+        #mk .mk-tabs-note, #mk .board-note { font-size:15px !important; }
+        #mk .foot { font-size:14.5px !important; }
+        #mk .slip-note { font-size:13px !important; }
+        #mk .empty p { font-size:16px !important; }
+        #mk .field label, #mk .take label { font-size:14px !important; }
+        #mk .field .hint, #mk .form-foot .hint { font-size:13.5px !important; }
+        #mk .confirm { font-size:15px !important; }
+
+
+        /* -------------------------------------------------------------------
+           tmr-theme-a.css carries a legacy compatibility patch for this page's
+           class names (`.mkb`, `.mk-tab`, `.strip`, `.board`, `.notice`,
+           `.eico`, `details.intro`) that flattens each of them to one !important
+           blue wash. It was written when this page was light and needed rescuing;
+           the page now paints its own dark surfaces, so it has to answer those
+           declarations in kind. The sitewide shell likewise forces every button
+           to a 999px/14px pill in the shell font. Same story, same answer.
+
+           Nothing here changes behaviour: it is surface, radius and face only.
+           ------------------------------------------------------------------- */
+        #mk .mkb {
+            background:rgba(13,29,48,.72) !important;
+            border:1px solid var(--line-2) !important;
+            color:var(--ink) !important;
+            border-radius:var(--r-sm) !important;
+            font-family:inherit !important;
+        }
+        #mk .mkb:hover { background:rgba(29,127,232,.20) !important; border-color:var(--brand) !important; color:#fff !important; }
+        #mk .mkb.ghost { background:rgba(6,12,21,.55) !important; }
+        #mk .mkb.ghost:hover { background:rgba(29,127,232,.20) !important; }
+        #mk .mkb.cta, #mk .mkb.xl, #mk .form-foot .mkb, #mk .slip-go .mkb { font-family:var(--cond) !important; }
+        #mk .mkb.mkb-primary, #mk .mkb.mk-tab, #mk button.mkb.mkb-primary[type="submit"] {
+            background:linear-gradient(180deg, #2A8CFF 0%, #1268CC 100%) !important;
+            border:1px solid #2A8CFF !important;
+            color:#fff !important;
+            box-shadow:0 1px 0 rgba(255,255,255,.18) inset, 0 10px 26px rgba(29,127,232,.34) !important;
+        }
+        #mk .mkb.mkb-primary:hover, #mk .mkb.mk-tab:hover, #mk .mkb.mk-tab[aria-selected="true"] {
+            background:linear-gradient(180deg, #4DA3FF 0%, #1D7FE8 100%) !important;
+            border-color:#4DA3FF !important; color:#fff !important;
+        }
+        #mk .mkb.danger { background:rgba(255,90,90,.10) !important; border-color:rgba(255,90,90,.44) !important; color:var(--red) !important; }
+        #mk .mkb.danger:hover { background:rgba(255,90,90,.20) !important; border-color:var(--red) !important; color:#fff !important; }
+
+        #mk .mk-tabs .mk-tab {
+            background:none !important; border:0 !important; border-bottom:3px solid transparent !important;
+            border-radius:0 !important; color:var(--muted) !important; font-family:var(--cond) !important;
+        }
+        #mk .mk-tabs .mk-tab:hover { background:rgba(43,140,255,.07) !important; color:#fff !important; }
+        #mk .mk-tabs .mk-tab[aria-selected="true"] {
+            background:rgba(43,140,255,.10) !important; color:#fff !important;
+            border-bottom-color:var(--brand) !important;
+        }
+        #mk .mk-tabs { background:none !important; border:0 !important; }
+
+        #mk .strip { background:none !important; border:0 !important; }
+        #mk .mk-stat { background:linear-gradient(180deg, #0A121D 0%, #060C15 100%) !important; border:1px solid var(--line) !important; }
+        #mk .mk-stat.navy { background:linear-gradient(180deg, #0E2036 0%, #081525 100%) !important; border-color:var(--line-2) !important; }
+        #mk .notice { background:var(--panel) !important; border:1px solid var(--line) !important; border-left:3px solid var(--brand) !important; }
+        #mk details.intro { background:var(--panel) !important; border:1px solid var(--line) !important; }
+        #mk .board { background:var(--panel) !important; border:0 !important; }
+        #mk .market { background:var(--panel) !important; border:1px solid var(--line) !important; }
+        #mk .empty .eico { background:var(--brand-soft) !important; border:1px solid var(--line-2) !important; color:var(--brand-lt) !important; }
+        #mk #boardError .eico { background:rgba(255,90,90,.13) !important; border-color:rgba(255,90,90,.34) !important; color:#FF5A5A !important; }
+
+        #mk .px {
+            background:linear-gradient(180deg, #2A8CFF 0%, #1268CC 100%) !important;
+            border:1px solid #2A8CFF !important; color:#fff !important; border-radius:var(--r-sm) !important;
+            font-family:inherit !important;
+        }
+        #mk .px:hover { background:linear-gradient(180deg, #4DA3FF 0%, #1D7FE8 100%) !important; }
+        #mk .px[aria-pressed="true"] { background:#fff !important; border-color:#fff !important; color:#0B4FA8 !important; }
+        #mk .px .pxv, #mk .px-dead { font-family:var(--cond) !important; }
+        #mk .sp, #mk .stk { border-radius:8px !important; font-family:var(--cond) !important; }
+        #mk .sp { background:rgba(140,161,184,.08) !important; border:1px solid transparent !important; color:#A8BCD1 !important; }
+        #mk .sp:hover { background:rgba(43,140,255,.14) !important; color:#fff !important; }
+        #mk .sp[aria-pressed="true"] { background:var(--brand-dk) !important; border-color:var(--brand) !important; color:#fff !important; }
+        #mk .stk { background:rgba(13,29,48,.7) !important; border:1px solid var(--line-2) !important; color:var(--ink-2) !important; }
+        #mk .stk:hover { background:rgba(43,140,255,.20) !important; color:#fff !important; }
+        #mk .slip-x { background:none !important; border:0 !important; }
+
+        /* ================= 10. RESPONSIVE ================= */
+        @media (max-width: 1240px) {
+            #mk .steps { grid-template-columns:repeat(2, minmax(0,1fr)); }
+        }
+        @media (max-width: 1080px) {
+            #mk .board-head, #mk .row-main { grid-template-columns:minmax(0,1fr) 130px 84px 150px 140px; gap:14px; }
+            #mk .rung { grid-template-columns:minmax(0,240px) minmax(0,1fr) 130px; gap:14px; }
+        }
+        @media (max-width: 900px) {
+            #mk { width:min(1420px, calc(100% - 28px)); padding:22px 0 48px; }
+            #mk .hero { padding:28px 22px 26px; }
+            #mk .board-head { display:none; }
+            #mk .row-main { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"pick size" "who price" "act act"; row-gap:14px; padding:16px; }
+            #mk .c-pick { grid-area:pick; }
+            #mk .c-size { grid-area:size; }
+            #mk .c-who  { grid-area:who; }
+            #mk .c-price { grid-area:price; text-align:right; font-size:24px; }
+            #mk .c-act  { grid-area:act; }
+            #mk .c-act .px, #mk .c-act .px-dead { min-width:100%; }
+            #mk .rung { grid-template-columns:minmax(0,1fr); gap:10px; }
+            #mk .rung .amt { text-align:left; }
+            #mk .rung .amt .share { display:inline; margin-left:10px; }
+            #mk .strip { grid-template-columns:repeat(2, minmax(0,1fr)); }
+            #mk .strip .mk-stat.navy { grid-column:1 / -1; }
+        }
+        @media (max-width: 660px) {
+            #mk .hero h1 { font-size:44px !important; }
+            #mk .hero-lede { font-size:19px !important; }
+            #mk .hero-sub { font-size:15.5px !important; }
+            #mk .mk-acts { width:100%; }
+            #mk .mk-acts .mkb { flex:1 1 100%; }
+            #mk .steps { grid-template-columns:minmax(0,1fr); gap:10px; }
+            #mk .steps li { padding:16px 18px 15px; }
+            #mk .steps .n { width:30px; height:30px; font-size:17px; margin-bottom:9px; }
+            #mk .strip { grid-template-columns:minmax(0,1fr); gap:10px; }
+            #mk .mk-stat { padding:15px 16px; gap:14px; }
+            #mk .mk-stat .ico { flex:0 0 40px; height:40px; }
+            #mk .mk-stat .v { font-size:32px; }
+            #mk .tabsrow { padding:0 10px; }
+            #mk .mk-tabs { width:100%; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+            #mk .mk-tab { flex:0 0 auto; font-size:15px; padding:15px 12px 13px; }
+            #mk .mk-tabs-note { display:none; }
+            #mk .c-pick .when { display:none; }
+            #mk .c-pick .pick b { font-size:17px; }
+            #mk .empty { padding:34px 18px; }
+            #mk .empty strong { font-size:22px; }
+            #mk .empty-cta .mkb { flex:1 1 100%; }
+            /* 16px is the threshold under which a phone browser zooms on focus. */
+            #mk .slip input { font-size:16px !important; }
+        }
+    </style>
+<!-- The one approved navbar: the shared header component (tmr-ds-nav.js)
+     plus the homepage's own navbar rules, so every page renders the same bar. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
+<link rel="stylesheet" href="/static/css/tmr-ds.d4d41a955166.css">
+<link rel="stylesheet" href="/static/css/tmr-ds-header.bc2311f6625e.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/static/css/tmr-match-v2.css?v=cd08e5792892">
+<script src="/static/js/tmr-market-labels.js?v=ff3f8e526592"></script>
+</head>
+<body class="mk-v2 tmr-ds-shell tmr-theme-a">
+<!-- LIVE_CHAT_20261228: this contest lives in the Contests pages of The Root Zoo. -->
+<link rel="stylesheet" href="/root-zoo/contests-bar.css?v=7d0040176ab0">
+<nav class="zoobar" aria-label="Root Zoo Contests"><a class="zoohome" href="/root-zoo/">The Root Zoo</a><div><a href="/root-zoo/?board=pickem">Daily Pick’em</a><a href="/root-zoo/?board=pickem&amp;tab=shared">Shared Picks</a><a href="/root-zoo/?board=trivia">Trivia</a><a href="/root-zoo/?board=pickem&amp;tab=leaders">Leaderboards</a><a class="on" href="/root-zoo/?board=compete" aria-current="true">Compete</a></div></nav><script>(function(r){r.scrollLeft=r.scrollWidth})(document.querySelector('.zoobar div'));</script>
+<p class="zoonote">Fan contest. Kept separate from verified handicapper records.</p><noscript data-tmr-nav><nav aria-label="Main" style="padding:12px 16px;background:#fff;line-height:2.6"><a href="/" style="color:#0b3d75;margin-right:16px">TrustMyRecord</a> <a href="/root-zoo/" style="color:#0b3d75;margin-right:16px">The Root Zoo</a> <a href="/sportsbook/" style="color:#0b3d75;margin-right:16px">Make a Pick</a> <a href="/handicappers/" style="color:#0b3d75;margin-right:16px">Handicappers</a> <a href="/handicapping/" style="color:#0b3d75;margin-right:16px">Handicapping Hub</a> <a href="/sports-simulators/" style="color:#0b3d75;margin-right:16px">Simulators</a> <a href="/premium/" style="color:#0b3d75;margin-right:16px">TMR Pro</a></nav></noscript>
+    <main id="mk" class="mk-page">
+      <div class="mx-layout">
+
+        <!-- LEFT: live offers -->
+        <aside class="mx-left mx-card" aria-label="Live offers">
+            <div class="mx-card-head">
+                <h2><span class="mx-dot" aria-hidden="true"></span>Live Offers</h2>
+                <span class="mx-pending pv-hide"><span class="mx-dot sm" aria-hidden="true"></span><b id="cOpen">0</b> Pending</span><span class="mx-tag-preview pv-only">Preview</span>
+            </div>
+            <div class="mx-live" id="liveList"></div>
+            <p class="mx-live-avail pv-hide"><b><span id="cAvail">0</span> TMR</b> open to take right now</p>
+            <p class="mx-live-avail pv-only pv-block">Example offers. This is how the board reads once the market opens.</p>
+            <a class="mx-viewall pv-hide" href="#market" data-goto="market">View all offers <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </aside>
+
+        <!-- CENTER -->
+        <div class="mx-center">
+
+            <!-- 1. HERO -->
+            <header class="hero">
+                <div class="mx-hero-art mx-hero-art--l" aria-hidden="true"><img src="https://a.espncdn.com/i/headshots/nfl/players/full/3918298.png" alt="" width="600" height="436" onerror="this.remove()"></div>
+                <div class="mx-hero-art mx-hero-art--r" aria-hidden="true"><img src="https://a.espncdn.com/i/headshots/mlb/players/full/39832.png" alt="" width="600" height="436" onerror="this.remove()"></div>
+                <div class="hero-in">
+                    <h1>TMR <span>Match</span></h1>
+                    <p class="mk-eyebrow">Peer-to-peer sports market</p>
+                    <p class="hero-lede">Bet directly with other TMR members. Set the <b>game, market, side</b> and <b>price</b>.</p>
+                    <ul class="mx-feats">
+                        <li><i class="fas fa-users" aria-hidden="true"></i><span>No Sportsbook</span></li>
+                        <li><i class="fas fa-bolt" aria-hidden="true"></i><span>TMR Holds Both Sides</span></li>
+                        <li><i class="fas fa-shield-halved" aria-hidden="true"></i><span>No Fee on a Match</span></li>
+                        <li><i class="fas fa-coins" aria-hidden="true"></i><span>Set Your Own Price</span></li>
+                    </ul>
+                </div>
+            </header>
+
+            <div class="mk-acts">
+                <button class="mkb mkb-primary cta mk-tab mk-tab-cta" role="tab" data-tab="create" aria-selected="false" id="ctaPost"><i class="fas fa-plus" aria-hidden="true"></i> Create Match</button>
+                <a class="mkb mkb-primary cta" href="/login/" id="ctaSignIn" hidden><i class="fas fa-right-to-bracket" aria-hidden="true"></i> Sign in to post</a>
+                <a class="mkb ghost cta" href="#howto"><i class="fas fa-book-open" aria-hidden="true"></i> How it works</a>
+                <a class="mkb ghost cta" href="#mkIntro" data-rules><i class="far fa-file-lines" aria-hidden="true"></i> Full rules</a>
+                <a class="mkb ghost cta" href="/wallet/earn/"><i class="fas fa-trophy" aria-hidden="true"></i> Earn TMR</a>
+            </div>
+
+            <div id="loadState" class="market skel" role="status" aria-busy="true" aria-label="Loading the market">
+                <div class="skel-head"></div>
+                <div class="skel-row"></div>
+                <div class="skel-row"></div>
+                <div class="skel-row"></div>
+                <div class="skel-row"></div>
+            </div>
+            <div id="errState" class="msg err" hidden></div>
+
+            <div id="mkBody" hidden>
+
+                <div id="signedOutNote" class="notice" hidden>
+                    <span><b>You are browsing as a guest.</b> Anyone can read the market. Sign in to post an offer or take one.</span>
+                    <a class="mkb sm" href="/login/">Sign in</a>
+                </div>
+
+                <div id="panelMsg" class="msg" hidden></div>
+
+                <!-- MATCH_PREVIEW_20261114: shown while the market is not taking offers -->
+                <div id="closedNote" class="notice mk-soon" hidden>
+                    <span><b>TMR Match is not open yet.</b> The offers below are examples that show how the board works. Build your TMR balance now so you are ready.</span>
+                    <a class="mkb sm" href="/wallet/earn/">Earn TMR</a>
+                </div>
+
+                <div class="sportbar" id="sportBar"></div>
+
+                <!-- 4. MARKETPLACE: the tab bar and the board are one component -->
+                <div class="market" id="market">
+                    <div class="tabsrow">
+                        <div class="mx-mkt-head">
+                            <h2>Marketplace <span class="pv-hide">&ndash; Pending Matches</span><span class="pv-only">&ndash; Preview</span></h2>
+                            <label class="mx-sort pv-hide">Sort:
+                                <select id="mkSort" aria-label="Sort the marketplace">
+                                    <option value="newest">Newest</option>
+                                    <option value="largest">Largest</option>
+                                    <option value="smallest">Smallest</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="mk-tabs" role="tablist">
+                            <button class="mk-tab" role="tab" data-tab="market" aria-selected="true">Market<span class="count" id="nMarket">0</span></button>
+                            <button class="mk-tab" role="tab" data-tab="depth" aria-selected="false">Where the money is</button>
+                            <button class="mk-tab" role="tab" data-tab="mine" aria-selected="false">My offers<span class="count" id="nMine">0</span></button>
+                            <button class="mk-tab" role="tab" data-tab="positions" aria-selected="false">My matches<span class="count" id="nPos">0</span></button>
+                        </div>
+                    </div>
+
+                    <section id="panel-market">
+                      <div class="xwrap xwrap--solo">
+                        <div class="board">
+                            <div class="board-head" id="marketHead" hidden>
+                                <div>Member</div>
+                                <div>Matchup</div>
+                                <div>Market</div>
+                                <div class="r">Price</div>
+                                <div class="r">Offer (TMR)</div>
+                                <div class="r">Action</div>
+                            </div>
+                            <div class="list" id="listMarket"></div>
+                            <div class="empty" id="boardError" hidden>
+                                <div class="eico" aria-hidden="true" style="background:rgba(255,90,90,.13);border-color:rgba(255,90,90,.34);color:#FF5A5A;">
+                                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/></svg>
+                                </div>
+                                <strong>The board could not be loaded</strong>
+                                <p>Your TMR and any offers you have up are unaffected.</p>
+                                <div class="empty-cta"><button class="mkb" type="button" data-retry>Try again</button></div>
+                            </div>
+                            <div class="empty" id="emptyFilter" hidden>
+                                <strong>Nothing open in this league</strong>
+                                <p>Pick All to see the rest of the board.</p>
+                            </div>
+                            <div class="empty" id="emptyMarket" hidden>
+                                <div class="eico" aria-hidden="true">
+                                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/></svg>
+                                </div>
+                                <strong>No open offers yet</strong>
+                                <p>Start the market by posting the first TMR Match.</p>
+                                <div class="empty-cta" id="emptyCta"></div>
+                            </div>
+                        </div>
+                      </div>
+                    </section>
+
+                    <section id="panel-depth" hidden>
+                        <div class="board">
+                            <p class="board-note">How much TMR is sitting behind each pick and price. The longer the bar, the more money is waiting to be taken on that side.</p>
+                            <div class="depth-legend">
+                                <span class="key"><i class="f"></i> Backing the pick</span>
+                                <span class="key"><i class="a"></i> Betting against it</span>
+                                <span class="key">Share is that price's slice of all TMR open on the board.</span>
+                            </div>
+                            <div class="ladder" id="ladder"></div>
+                            <div class="empty" id="emptyDepth" hidden>
+                                <strong>No prices to show</strong>
+                                <p>Once offers are posted, this is where you see which side the board is leaning on.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="panel-mine" hidden>
+                        <div class="board">
+                            <div class="list" id="listMine"></div>
+                            <div class="empty" id="emptyMine" hidden>
+                                <strong>You have no offers up</strong>
+                                <p>Post one and it shows here until it is taken or you withdraw it.</p>
+                                <div class="empty-cta"><button class="mkb mkb-primary mk-tab" role="tab" data-tab="create" aria-selected="false">Post an offer</button></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="panel-positions" hidden>
+                        <div class="board">
+                            <div class="list" id="listPositions"></div>
+                            <div class="empty" id="emptyPositions" hidden>
+                                <strong>No matches yet</strong>
+                                <p>When you take an offer, or somebody takes yours, it appears here.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="panel-create" hidden>
+                        <div class="board">
+                            <form class="create" id="createForm" novalidate>
+                                <div class="grid3">
+                                    <div class="field">
+                                        <label for="fEvent">Game</label>
+                                        <input id="fEvent" name="event" placeholder="Giants at Dodgers" required>
+                                        <span class="hint">Which game this is about.</span>
+                                    </div>
+                                    <div class="field">
+                                        <label for="fSport">Sport</label>
+                                        <select id="fSport" name="sport">
+                                            <option>MLB</option><option>NFL</option><option>NBA</option>
+                                            <option>NHL</option><option>NCAAF</option><option>NCAAB</option><option>Soccer</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label for="fMarket">Bet type</label>
+                                        <select id="fMarket" name="market">
+                                            <option value="moneyline">Moneyline</option>
+                                            <option value="spread">Spread</option>
+                                            <option value="total">Total</option>
+                                            <option value="prop">Prop</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="grid3">
+                                    <div class="field">
+                                        <label for="fSelection">Your pick</label>
+                                        <input id="fSelection" name="selection" placeholder="Giants -1.5" required>
+                                        <span class="hint">Exactly what you are backing.</span>
+                                    </div>
+                                    <div class="field">
+                                        <label for="fSide">You are</label>
+                                        <select id="fSide" name="side">
+                                            <option value="for">Backing this pick</option>
+                                            <option value="against">Betting against it</option>
+                                        </select>
+                                        <span class="hint">Whoever takes your offer gets the other side.</span>
+                                    </div>
+                                    <div class="field">
+                                        <label for="fPrice">Price (American odds)</label>
+                                        <input id="fPrice" name="price" type="number" step="5" placeholder="-110" required>
+                                        <span class="hint">Use 100 or more, or -100 or less.</span>
+                                    </div>
+                                </div>
+                                <div class="grid3">
+                                    <div class="field">
+                                        <label for="fQty">How much TMR are you putting up?</label>
+                                        <input id="fQty" name="quantity" type="number" min="10" step="1" placeholder="100" required>
+                                        <span class="hint" id="qtyHint">This is held as soon as you post, so anyone taking your offer knows it is funded.</span>
+                                    </div>
+                                </div>
+                                <div class="form-foot">
+                                    <button class="mkb mkb-primary" id="createBtn" type="submit">Post this offer</button>
+                                    <span class="hint">Nothing moves until somebody takes it.</span>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+
+                <p class="mk-tabs-note">No fee on a match. Both sides are held until the game settles.</p>
+            </div>
+
+            <!-- 2. HOW TMR MATCH WORKS -->
+            <section class="steps-sec" id="howto">
+                <div class="sec-head">
+                    <h2>How TMR Match works</h2>
+                    <p class="sec-note">Four steps. No house, and no juice past the price the two of you agreed.</p>
+                </div>
+                <ol class="steps">
+                    <li><span class="n">1</span><h3>Post</h3><p>Choose the game, market, side and price.</p></li>
+                    <li><span class="n">2</span><h3>Match</h3><p>Another member takes the opposite side, in full or in part.</p></li>
+                    <li><span class="n">3</span><h3>TMR holds</h3><p>Both sides are held the moment the match is accepted.</p></li>
+                    <li><span class="n">4</span><h3>Settle</h3><p>After the game, the winner receives the TMR. No fee.</p></li>
+                </ol>
+
+                <details class="intro" id="mkIntro">
+                    <summary>The full rules</summary>
+                    <div class="intro-body">
+                        <p><b>A peer-to-peer betting board.</b> You post the bet you want, game, market, selection, price in American odds and the TMR you are putting up, and it sits there until a member takes the other side. No house, no book setting the number.</p>
+                        <p><b>Taken in full or in part.</b> Post 500 TMR, a taker wants 200, the other 300 stays open. Your TMR is held at post time, so every offer on the board is funded, and anything nobody takes comes back when you withdraw it.</p>
+                        <p><b>Held in escrow</b> once matched, until the game settles, then paid in full to the winner. <b>No fee on a match</b> and no juice past the price the two of you agreed. Pushes and postponed games return both sides.</p>
+                        <p><b>Where the money is</b> shows the TMR sitting behind each pick and price, so you can read which side the board is leaning on before you post. Everything settles in TMR held on TrustMyRecord and is not redeemable off site.</p>
+                    </div>
+                </details>
+            </section>
+
+            <p class="foot" id="footNote"></p>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="mx-right">
+            <aside class="slip is-idle" id="slip" hidden>
+                <div class="slip-head">
+                    <span id="slipTitle">Bet slip</span>
+                    <button class="slip-x" type="button" data-slip-close aria-label="Close the slip">&times;</button>
+                </div>
+                <div class="slip-empty" id="slipEmpty">Press Accept on an offer and it loads here.</div>
+                <div class="slip-body" id="slipBody" hidden></div>
+            </aside>
+
+            <section class="mx-card mx-acct" aria-label="Your TMR account">
+                <h2>Your TMR Account</h2>
+                <div class="mx-acct-row" id="balCard" hidden>
+                    <span class="mx-wallet" aria-hidden="true"><i class="fas fa-wallet"></i></span>
+                    <span class="mx-bal"><span class="k">Balance</span><span class="v"><span id="cBal">0</span><small>TMR</small></span></span>
+                    <span class="mx-acct-btns">
+                        <a class="mkb mkb-primary" href="/wallet/earn/">Earn TMR</a>
+                        <a class="mkb ghost" href="/wallet/">Wallet</a>
+                    </span>
+                </div>
+                <div class="mx-acct-guest" id="acctGuest" hidden>
+                    <p>Sign in to see your balance, post an offer or take one.</p>
+                    <a class="mkb mkb-primary" href="/login/">Sign in</a>
+                </div>
+                <p class="mx-acct-foot"><a href="/tmr-coin/">What is TMR?</a> &middot; <a href="/root-zoo/tmr-challenges/">TMR Challenges</a></p>
+            </section>
+
+            <section class="mx-card mx-act" id="actCard" aria-label="Your activity" hidden>
+                <h2>Your Activity</h2>
+                <button type="button" class="mx-act-row" data-goto="mine"><i class="far fa-handshake" aria-hidden="true"></i><span>Open Offers</span><b id="aOpen">0</b></button>
+                <button type="button" class="mx-act-row" data-goto="positions"><i class="fas fa-rotate" aria-hidden="true"></i><span>Active Matches</span><b id="aActive">0</b></button>
+                <button type="button" class="mx-act-row" data-goto="positions"><i class="far fa-clock" aria-hidden="true"></i><span>Pending Settlement</span><b id="aPending">0</b></button>
+                <button type="button" class="mx-act-row" data-goto="positions"><i class="far fa-circle-check" aria-hidden="true"></i><span>Completed</span><b id="aDone">0</b></button>
+            </section>
+
+            <section class="mx-card mx-why" aria-label="Why use TMR Match">
+                <h2>Why use TMR Match?</h2>
+                <ul>
+                    <li><i class="fas fa-circle-check" aria-hidden="true"></i>Bet with real members, not a sportsbook</li>
+                    <li><i class="fas fa-circle-check" aria-hidden="true"></i>TMR holds both sides until the game settles</li>
+                    <li><i class="fas fa-circle-check" aria-hidden="true"></i>Set your own sides, markets and prices</li>
+                    <li><i class="fas fa-circle-check" aria-hidden="true"></i>No fee on a match</li>
+                </ul>
+            </section>
+        </div>
+
+      </div>
+    </main>
+
+    <script src="/static/js/config.js?v=1812e2a5d8a4"></script>
+    <script src="/static/js/backend-api.js?v=5195d609c9bb"></script>
+    <script>
+    (function () {
+        var isLoggedIn = typeof isUserLoggedIn === 'function'
+            ? isUserLoggedIn()
+            : (!!localStorage.getItem('accessToken') || !!localStorage.getItem('token'));
+
+        // A four paragraph explainer is worth its height on a desktop board and is not
+        // on a 390px phone, where it would push the market a full screen down.
+        var introEl = document.getElementById('mkIntro');
+        if (introEl && window.matchMedia('(max-width: 700px)').matches) introEl.open = false;
+
+        var loadState = document.getElementById('loadState');
+        var errState = document.getElementById('errState');
+        var body = document.getElementById('mkBody');
+        var panelMsg = document.getElementById('panelMsg');
+
+        function esc(v) {
+            return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+            });
+        }
+        function num(v) { return Number(v || 0).toLocaleString('en-US'); }
+        function when(v) { return v ? new Date(v).toLocaleString() : ''; }
+        function priceLabel(p) { var n = Number(p); return n > 0 ? '+' + n : String(n); }
+        function initial(name) { return String(name || '?').trim().charAt(0) || '?'; }
+
+        function say(kind, text) {
+            panelMsg.className = 'msg ' + kind;
+            panelMsg.textContent = text;
+            panelMsg.hidden = false;
+            panelMsg.scrollIntoView({ block: 'nearest' });
+        }
+        function clearSay() { panelMsg.hidden = true; }
+
+        var state = { me: null, meta: null, offers: [], mine: [], fills: [], depth: [], balance: null, sport: 'all', sort: 'newest', readFailed: false };
+
+        // MATCH_PREVIEW_20261114: while the market is not taking offers and nothing is
+        // open, the board shows labelled example offers through the same renderers,
+        // so the page reads the way it will when it is live. They are never sent
+        // anywhere, cannot be accepted, and step aside for any real offer.
+        var PREVIEW_OFFERS = [
+            { sport: 'NFL', event_label: 'Bills vs Chiefs', market: 'spread', selection: 'KC -3.5', price_american: -110, quantity: 250 },
+            { sport: 'NBA', event_label: 'Lakers vs Suns', market: 'total', selection: 'Over 234.5', price_american: -108, quantity: 500 },
+            { sport: 'NHL', event_label: 'Rangers vs Bruins', market: 'moneyline', selection: 'BOS ML', price_american: 115, quantity: 150 },
+            { sport: 'NCAAB', event_label: 'Duke vs UNC', market: 'spread', selection: 'DUKE -6.5', price_american: -110, quantity: 300 },
+            { sport: 'MLB', event_label: 'Dodgers vs Padres', market: 'moneyline', selection: 'LAD ML', price_american: -125, quantity: 1000 }
+        ].map(function (o, i) {
+            o.id = 'preview-' + (i + 1); o._demo = true; o._who = 'Member ' + 'ABCDE'.charAt(i);
+            o.side = 'for'; o.remaining = o.quantity; o.filled_quantity = 0; o.status = 'open';
+            o.created_at = new Date(Date.UTC(2026, 0, 1, 0, 0, 5 - i)).toISOString();
+            return o;
+        });
+        function isClosed() { return !!(state.meta && state.meta.enabled === false); }
+        function demoAvatar(o) { return '<span class="av av-demo av-demo-' + (Number(String(o.id).slice(-1)) || 1) + '" aria-hidden="true"><i class="fas fa-user"></i></span>'; }
+        var DEMO_ACT = '<span class="px px-demo" aria-disabled="true" title="Example offer"><span class="pxv">ACCEPT</span></span>';
+
+        // The one avatar resolver the rest of the site uses: upload, else club mark, else silhouette.
+        function avatarUrl(name) {
+            var base = (window.CONFIG && window.CONFIG.api && window.CONFIG.api.baseUrl) || 'https://api.trustmyrecord.com/api';
+            return base + '/users/' + encodeURIComponent(name || '') + '/avatar?s=96';
+        }
+        function avatarHtml(name) {
+            return name
+                ? '<img class="av" src="' + esc(avatarUrl(name)) + '" alt="" loading="lazy">'
+                : '<span class="av">?</span>';
+        }
+        function marketLabel(m) {
+            return window.TMR_MARKET_LABELS ? window.TMR_MARKET_LABELS.label(m) : String(m || '').replace(/_/g, ' ');
+        }
+        // The league tabs are fixed; anything outside the five named leagues is Other.
+        var SPORT_TABS = [['all', 'All', 'fa-table-cells-large'], ['NFL', 'NFL', 'fa-football'], ['NBA', 'NBA', 'fa-basketball'],
+            ['MLB', 'MLB', 'fa-baseball'], ['NHL', 'NHL', 'fa-hockey-puck'], ['NCAAB', 'CBB', 'fa-basketball'], ['other', 'Other', 'fa-ellipsis']];
+        function sportBucket(o) {
+            var sp = String(o.sport || '').toUpperCase();
+            return ['NFL', 'NBA', 'MLB', 'NHL', 'NCAAB'].indexOf(sp) >= 0 ? sp : 'other';
+        }
+
+        /**
+         * Say what an offer IS in one line a bettor reads without translating. "for" and
+         * "against" are how the database stores it; nobody should ever see those words.
+         */
+        function offerHeadline(o) {
+            var verb = o.side === 'for' ? 'Backing' : 'Against';
+            return verb + ' ' + o.selection;
+        }
+        function takerLine(o) {
+            return o.side === 'for'
+                ? 'You would be betting against ' + o.selection
+                : 'You would be backing ' + o.selection;
+        }
+
+        /**
+         * One market row, laid out on the same grid as the column header so a full board
+         * scans like an exchange rather than a stack of cards.
+         */
+        function offerCard(o, opts) {
+            opts = opts || {};
+            var remaining = Number(o.remaining != null ? o.remaining : (o.quantity - o.filled_quantity));
+            var quantity = Number(o.quantity);
+            var filled = quantity - remaining;
+            var pctFilled = quantity ? Math.round((filled / quantity) * 100) : 0;
+            var mine = state.me && Number(o.maker_id) === Number(state.me);
+            var who = o._demo ? o._who : (mine ? 'You' : (o.maker_username || 'a member'));
+            var status = (o.status && o.status !== 'open')
+                ? ' <span class="pill ' + esc(o.status) + '">' + esc(String(o.status).replace(/_/g, ' ')) + '</span>'
+                : '';
+            var canTake = !!opts.canTake && !mine && remaining > 0;
+            var canCancel = !!opts.canCancel && mine && ['open', 'partially_filled'].indexOf(o.status) >= 0;
+
+            var html = ''
+                + '<div class="row" data-id="' + o.id + '">'
+                + '  <div class="row-main">'
+                + '    <div class="c-who">' + (o._demo ? demoAvatar(o) : avatarHtml(o.maker_username)) + '<span class="nm">' + esc(who) + '</span></div>'
+                + '    <div class="c-match"><span class="ev">' + esc(o.event_label || o.event_ref) + '</span>'
+                + (o.sport ? '<span class="lg">' + esc(o.sport) + '</span>' : '') + '</div>'
+                + '    <div class="c-pick">'
+                + '      <div class="pick"><b>' + esc(offerHeadline(o)) + '</b>' + status + '</div>'
+                + '      <div class="sub">' + esc(marketLabel(o.market))
+                + (o._demo ? '<span class="when"><span class="dot">&middot;</span>Example</span>' : '<span class="when"><span class="dot">&middot;</span>' + esc(when(o.created_at)) + '</span>') + '</div>'
+                + '    </div>'
+                + '    <div class="c-price">' + esc(priceLabel(o.price_american)) + '</div>'
+                + '    <div class="c-size">'
+                + '      <div class="big">' + num(remaining) + '</div>'
+                + (filled ? '<div class="of">of ' + num(quantity) + ' &middot; ' + num(filled) + ' taken</div>'
+                    + '<div class="bar"><span style="width:' + pctFilled + '%"></span></div>' : '')
+                + '    </div>'
+                + '    <div class="c-act">';
+
+            if (o._demo) {
+                html += DEMO_ACT;
+            } else if (canTake) {
+                // The whole interaction is one price cell, the way a book's board works.
+                // Accept loads the slip; nothing is matched until Confirm take is pressed there.
+                html += '<button class="px" type="button" data-open="' + o.id + '" aria-pressed="false">'
+                    + '<span class="pxv">ACCEPT</span></button>';
+            } else if (canCancel) {
+                html += '<button class="mkb danger sm" data-cancel="' + o.id + '">Withdraw</button>';
+            } else if (mine) {
+                html += '<span class="px-dead">Your offer</span>';
+            } else if (!opts.canTake && !opts.canCancel) {
+                html += '<a class="px" href="/login/"><span class="pxv">ACCEPT</span><span class="pxa">Sign in</span></a>';
+            }
+
+            html += ''
+                + '    </div>'
+                + '  </div>';
+
+            if (canCancel && filled) {
+                html += '<div class="take"><div class="confirm">Withdrawing returns the <b>' + num(remaining) + ' TMR</b> nobody took. The ' + num(filled) + ' TMR already taken stays matched.</div></div>';
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function positionCard(f) {
+            var role = f.my_role === 'maker' ? 'You posted this' : 'You took this';
+            var side = f.my_role === 'maker' ? f.maker_side : (f.maker_side === 'for' ? 'against' : 'for');
+            var pick = (side === 'for' ? 'Backing ' : 'Against ') + f.selection;
+            var status = String(f.challenge_status || '');
+            return ''
+                + '<div class="row" data-fill="' + f.id + '">'
+                + '  <div class="row-main">'
+                + '    <div class="c-who"><span class="av">' + (f.my_role === 'maker' ? 'P' : 'T') + '</span><span class="nm">' + esc(role) + '</span></div>'
+                + '    <div class="c-match"><span class="ev">' + esc(f.event_label || '') + '</span></div>'
+                + '    <div class="c-pick">'
+                + '      <div class="pick"><b>' + esc(pick) + '</b>'
+                + (status ? '<span class="pill ' + esc(status) + '">' + esc(status.replace(/_/g, ' ')) + '</span>' : '')
+                + '      </div>'
+                + '      <div class="sub">' + esc(marketLabel(f.market))
+                + '<span class="when"><span class="dot">&middot;</span>' + esc(when(f.created_at)) + '</span></div>'
+                + '    </div>'
+                + '    <div class="c-price">' + esc(priceLabel(f.price_american)) + '</div>'
+                + '    <div class="c-size"><div class="big">' + num(f.quantity) + '</div><div class="of">TMR at risk</div></div>'
+                + '    <div class="c-act"><a class="mkb sm" href="/root-zoo/tmr-challenges/?id=' + encodeURIComponent(f.challenge_id) + '">See the match</a></div>'
+                + '  </div>'
+                + '</div>';
+        }
+
+        // --- bet slip ----------------------------------------------------------
+        // One standing ticket instead of a form inside every row. It holds the same
+        // data-qty / data-take / data-all hooks the click handler already knows.
+        var slip = document.getElementById('slip');
+        var slipEmpty = document.getElementById('slipEmpty');
+        var slipBody = document.getElementById('slipBody');
+        var slipTitle = document.getElementById('slipTitle');
+        var openSlipId = null;
+
+        function findOffer(id) {
+            var all = (state.offers || []).concat(state.mine || []);
+            for (var i = 0; i < all.length; i++) {
+                if (String(all[i].id) === String(id)) return all[i];
+            }
+            return null;
+        }
+
+        function markPriceButtons() {
+            document.querySelectorAll('[data-open]').forEach(function (b) {
+                b.setAttribute('aria-pressed', String(String(b.getAttribute('data-open')) === String(openSlipId)));
+            });
+        }
+
+        function closeSlip() {
+            openSlipId = null;
+            slipBody.hidden = true;
+            slipBody.innerHTML = '';
+            slipEmpty.hidden = false;
+            slipTitle.textContent = 'Bet slip';
+            slip.classList.add('is-idle');
+            markPriceButtons();
+        }
+
+        function openSlip(id) {
+            var o = findOffer(id);
+            if (!o) return;
+            var remaining = Number(o.remaining != null ? o.remaining : (o.quantity - o.filled_quantity));
+            openSlipId = o.id;
+            slipTitle.textContent = 'Take this offer';
+            slipEmpty.hidden = true;
+            slip.classList.remove('is-idle');
+            slipBody.hidden = false;
+            slipBody.innerHTML = ''
+                + '<div>'
+                + '  <div class="slip-pick">' + esc(takerLine(o)) + '</div>'
+                + '  <div class="slip-ev">' + (o.sport ? esc(o.sport) + ' &middot; ' : '') + esc(o.event_label || o.event_ref)
+                + '    &middot; ' + esc((window.TMR_MARKET_LABELS ? window.TMR_MARKET_LABELS.label(o.market) : String(o.market || '').replace(/_/g, ' '))) + '</div>'
+                + '</div>'
+                + '<div class="slip-line"><span>Price</span><b>' + esc(priceLabel(o.price_american)) + '</b></div>'
+                + '<div class="slip-line"><span>Open on this offer</span><b>' + num(remaining) + ' TMR</b></div>'
+                + '<div class="field">'
+                + '  <label for="slipQty">TMR to take</label>'
+                + '  <input id="slipQty" type="number" min="1" max="' + remaining + '" value="' + remaining + '" data-qty="' + o.id + '">'
+                + '</div>'
+                + '<div class="slip-chips">'
+                + '  <button class="stk" type="button" data-stake="25">25</button>'
+                + '  <button class="stk" type="button" data-stake="100">100</button>'
+                + '  <button class="stk" type="button" data-stake="250">250</button>'
+                + '  <button class="stk" type="button" data-all="' + o.id + '">Max</button>'
+                + '</div>'
+                + '<div class="slip-go">'
+                + '  <button class="mkb mkb-primary" data-take="' + o.id + '">Confirm take</button>'
+                + '</div>'
+                + '<p class="slip-note">You put up the TMR you enter and the same amount comes out of theirs. Both sides are held until the game settles. No fee.</p>';
+            markPriceButtons();
+            var f = document.getElementById('slipQty');
+            if (f) f.focus();
+        }
+
+        function renderLadder() {
+            var el = document.getElementById('ladder');
+            var empty = document.getElementById('emptyDepth');
+            var rows = state.depth || [];
+            if (!rows.length) { el.innerHTML = ''; empty.hidden = false; return; }
+            empty.hidden = true;
+            var max = rows.reduce(function (m, r) { return Math.max(m, Number(r.available)); }, 0) || 1;
+            // A bar on its own says "this one is bigger". A share says how much of the
+            // whole board is sitting on that price, which is the question being asked.
+            var total = rows.reduce(function (t, r) { return t + Number(r.available); }, 0) || 1;
+            el.innerHTML = rows.map(function (r) {
+                var pct = Math.max(4, Math.round((Number(r.available) / max) * 100));
+                var share = Math.round((Number(r.available) / total) * 100);
+                var label = (r.side === 'for' ? 'Backing ' : 'Against ') + r.selection + ' ' + priceLabel(r.price_american);
+                var game = r.event_label ? '<div class="rung-game">' + esc(r.event_label) + '</div>' : '';
+                return '<div class="rung ' + (r.side === 'for' ? 'for' : 'against') + '"><div class="lbl">' + game + esc(label) + '</div>'
+                    + '<div class="track"><div class="fillbar" style="width:' + pct + '%"></div></div>'
+                    + '<div class="amt">' + num(r.available) + ' TMR<span class="share">' + share + '% of the board</span></div></div>';
+            }).join('');
+        }
+
+        /**
+         * Every row names its own matchup, so the board is one flat table in the order
+         * the Sort control asks for.
+         */
+        function groupedBoard(list) {
+            var rows = list.slice();
+            var left = function (o) { return Number(o.remaining); };
+            if (state.sort === 'largest') rows.sort(function (a, b) { return left(b) - left(a); });
+            else if (state.sort === 'smallest') rows.sort(function (a, b) { return left(a) - left(b); });
+            else rows.sort(function (a, b) { return new Date(b.created_at || 0) - new Date(a.created_at || 0); });
+            return rows.map(function (o) { return offerCard(o, { canTake: isLoggedIn }); }).join('');
+        }
+
+        function renderSportBar(market) {
+            var bar = document.getElementById('sportBar');
+            var counts = {};
+            market.forEach(function (o) {
+                var k = sportBucket(o);
+                counts[k] = (counts[k] || 0) + 1;
+            });
+            bar.innerHTML = SPORT_TABS.map(function (t) {
+                var n = t[0] === 'all' ? market.length : (counts[t[0]] || 0);
+                return '<button class="sp" type="button" data-sport="' + esc(t[0]) + '" aria-pressed="'
+                    + (state.sport === t[0]) + '"><i class="fas ' + t[2] + '" aria-hidden="true"></i>' + esc(t[1])
+                    + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+            }).join('');
+        }
+
+        /** The five newest open offers, as cards. Accept loads the same slip the table does. */
+        function renderLive(market) {
+            var el = document.getElementById('liveList');
+            if (!el) return;
+            var rows = market.slice().sort(function (a, b) { return new Date(b.created_at || 0) - new Date(a.created_at || 0); }).slice(0, 5);
+            if (!rows.length) {
+                el.innerHTML = '<div class="mx-live-empty"><strong>' + (state.readFailed ? 'Offers could not be loaded' : 'No live offers yet') + '</strong>'
+                    + (state.readFailed ? '' : '<p>The first offer posted shows up here.</p>'
+                        + (isLoggedIn ? '<button class="mkb mkb-primary" type="button" data-goto="create">Create Match</button>'
+                                      : '<a class="mkb mkb-primary" href="/login/">Sign in to post</a>'))
+                    + '</div>';
+                return;
+            }
+            el.innerHTML = rows.map(function (o) {
+                var remaining = Number(o.remaining);
+                var mine = state.me && Number(o.maker_id) === Number(state.me);
+                var who = o._demo ? o._who : (mine ? 'You' : (o.maker_username || 'a member'));
+                var act = o._demo ? DEMO_ACT : mine ? '<span class="px-dead">Your offer</span>'
+                    : (isLoggedIn ? '<button class="px" type="button" data-open="' + o.id + '" aria-pressed="false"><span class="pxv">ACCEPT</span></button>'
+                                  : '<a class="px" href="/login/"><span class="pxv">ACCEPT</span></a>');
+                return '<div class="lv">'
+                    + (o._demo ? demoAvatar(o) : avatarHtml(o.maker_username))
+                    + '<div class="lv-main"><div class="lv-name">' + esc(who) + '</div>'
+                    + '<div class="lv-ev">' + (o.sport ? '<span class="lg">' + esc(o.sport) + '</span>' : '') + '<span>' + esc(o.event_label || o.event_ref) + '</span></div>'
+                    + '<div class="lv-pick"><b>' + esc(offerHeadline(o)) + '</b> <span>(' + esc(priceLabel(o.price_american)) + ')</span></div></div>'
+                    + '<div class="lv-side"><span class="lv-k">Offering</span><b>' + num(remaining) + ' <small>TMR</small></b>' + act + '</div>'
+                    + '</div>';
+            }).join('');
+        }
+
+        function renderActivity() {
+            var card = document.getElementById('actCard');
+            if (!card) return;
+            card.hidden = !isLoggedIn;
+            var setN = function (id, n) { var e = document.getElementById(id); if (e) e.textContent = num(n); };
+            var statusOf = function (f) { return String(f.challenge_status || ''); };
+            setN('aOpen', state.mine.filter(function (o) { return ['open', 'partially_filled'].indexOf(o.status) >= 0; }).length);
+            setN('aActive', state.fills.filter(function (f) { return statusOf(f) === 'accepted'; }).length);
+            setN('aPending', state.fills.filter(function (f) { return statusOf(f) === 'awaiting_settlement'; }).length);
+            setN('aDone', state.fills.filter(function (f) { return ['settled', 'resolved'].indexOf(statusOf(f)) >= 0; }).length);
+        }
+
+        function render() {
+            var market = state.offers.filter(function (o) { return Number(o.remaining) > 0; });
+            var closed = isClosed();
+            var preview = closed && !state.readFailed && market.length === 0;
+            document.body.classList.toggle('mk-closed', closed);
+            document.body.classList.toggle('mk-preview', preview);
+            var closedNote = document.getElementById('closedNote');
+            if (closedNote) closedNote.hidden = !closed;
+            var ctaPost = document.getElementById('ctaPost');
+            if (ctaPost && closed && !ctaPost.dataset.soon) {
+                ctaPost.dataset.soon = '1';
+                ctaPost.disabled = true;
+                ctaPost.classList.add('is-soon');
+                ctaPost.innerHTML = '<i class="fas fa-lock" aria-hidden="true"></i> Not Open Yet';
+                var signIn = document.getElementById('ctaSignIn');
+                if (signIn) signIn.hidden = true;
+                ctaPost.hidden = false;
+            }
+            if (preview) market = PREVIEW_OFFERS;
+            document.getElementById('cOpen').textContent = num(market.length);
+            document.getElementById('cAvail').textContent = num(
+                market.reduce(function (s, o) { return s + Number(o.remaining); }, 0));
+            document.getElementById('nMarket').textContent = num(market.length);
+            document.getElementById('nMine').textContent = num(state.mine.length);
+            document.getElementById('nPos').textContent = num(state.fills.length);
+
+            renderSportBar(market);
+            renderLive(market);
+            renderActivity();
+            var shown = state.sport === 'all'
+                ? market
+                : market.filter(function (o) { return sportBucket(o) === state.sport; });
+
+            var lm = document.getElementById('listMarket');
+            lm.innerHTML = groupedBoard(shown);
+            // A failed read and an empty board look identical unless we say so.
+            document.getElementById('boardError').hidden = !state.readFailed;
+            document.getElementById('emptyMarket').hidden = state.readFailed || market.length > 0;
+            // Nothing can be posted while the market is closed, so the empty board says
+            // that instead of asking for a first offer.
+            if (closed) { var ec = document.getElementById('emptyCta'); if (ec) { ec.dataset.done = '1'; ec.innerHTML = '<a class="mkb mkb-primary" href="/wallet/earn/">Earn TMR</a>'; } }
+            document.getElementById('emptyFilter').hidden = !(market.length > 0 && shown.length === 0);
+            // The column header is about reading a populated board. With nothing on it
+            // it would be labelling empty space.
+            document.getElementById('marketHead').hidden = shown.length === 0;
+            // The slip only belongs on screen when there is a price it could load.
+            var takeable = !preview && isLoggedIn && shown.some(function (o) {
+                return !(state.me && Number(o.maker_id) === Number(state.me)) && Number(o.remaining) > 0;
+            });
+            var showSlip = takeable || openSlipId != null;
+            slip.hidden = !showSlip;
+            // A slip left open on an offer that is gone would take a bet that no longer
+            // exists, so it closes itself when its offer leaves the board.
+            if (openSlipId != null && !findOffer(openSlipId)) closeSlip();
+            else markPriceButtons();
+            // A guest cannot post, so "be the first to post" is the wrong ask for them.
+            var cta = document.getElementById('emptyCta');
+            if (cta && !cta.dataset.done) {
+                cta.dataset.done = '1';
+                cta.innerHTML = isLoggedIn
+                    ? '<button class="mkb mkb-primary" id="emptyPost">Post the first offer</button>'
+                      + '<a class="mkb" href="/wallet/earn/">Earn TMR first</a>'
+                    : '<a class="mkb mkb-primary" href="/login/">Sign in to post the first offer</a>'
+                      + '<a class="mkb" href="/tmr-coin/">What is TMR?</a>';
+                var b = document.getElementById('emptyPost');
+                if (b) b.addEventListener('click', function () { showTab('create'); });
+            }
+
+            var lmine = document.getElementById('listMine');
+            lmine.innerHTML = state.mine.map(function (o) { return offerCard(o, { canCancel: true }); }).join('');
+            document.getElementById('emptyMine').hidden = state.mine.length > 0;
+
+            var lp = document.getElementById('listPositions');
+            lp.innerHTML = state.fills.map(positionCard).join('');
+            document.getElementById('emptyPositions').hidden = state.fills.length > 0;
+
+            renderLadder();
+
+            document.getElementById('footNote').textContent =
+                'TMR Match is the internal competition market. Offers and matches are settled in TMR held on TrustMyRecord. '
+                + 'There is no fee on a match, and nothing here is redeemable outside the site.';
+        }
+
+        // --- actions -----------------------------------------------------------
+
+        /** One in-flight write at a time. A double click must never post twice. */
+        var busy = false;
+        function guard(btn, fn) {
+            if (busy) return;
+            busy = true;
+            if (btn) btn.disabled = true;
+            var restore = function () { busy = false; if (btn) btn.disabled = false; };
+            return fn().then(restore, function (e) { restore(); throw e; });
+        }
+
+        function apiErr(e) {
+            return (e && (e.message || e.error)) || 'Something went wrong. Please try again.';
+        }
+
+        function takeOffer(id, qty, btn) {
+            clearSay();
+            return guard(btn, function () {
+                return window.api.request('/tmr-match/' + id + '/take', { method: 'POST', body: { quantity: qty } })
+                    .then(function (r) {
+                        say('ok', 'Matched ' + num(r.filled) + ' TMR. '
+                            + (Number(r.remaining) > 0 ? num(r.remaining) + ' TMR is still open on that offer.' : 'That offer is now fully taken.'));
+                        closeSlip();
+                        return refresh();
+                    })
+                    .catch(function (e) { say('err', apiErr(e)); });
+            });
+        }
+
+        function cancelOffer(id, btn) {
+            clearSay();
+            return guard(btn, function () {
+                return window.api.request('/tmr-match/' + id + '/cancel', { method: 'POST', body: {} })
+                    .then(function (r) {
+                        say('ok', 'Withdrawn. ' + num(r.returned) + ' TMR is back in your balance'
+                            + (Number(r.kept_filled) > 0 ? ', and the ' + num(r.kept_filled) + ' TMR already taken stays matched.' : '.'));
+                        return refresh();
+                    })
+                    .catch(function (e) { say('err', apiErr(e)); });
+            });
+        }
+
+        document.addEventListener('click', function (ev) {
+            var t = ev.target.closest('[data-take],[data-cancel],[data-all],[data-open],[data-sport],[data-stake],[data-slip-close],[data-retry],[data-goto],[data-rules]');
+            if (!t) return;
+            ev.preventDefault();
+            if (t.hasAttribute('data-slip-close')) { closeSlip(); return; }
+            if (t.hasAttribute('data-goto')) {
+                showTab(t.getAttribute('data-goto'));
+                var mk = document.getElementById('market');
+                if (mk) mk.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+            }
+            if (t.hasAttribute('data-rules')) {
+                var rules = document.getElementById('mkIntro');
+                if (rules) { rules.open = true; rules.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+                return;
+            }
+            if (t.hasAttribute('data-retry')) {
+                t.disabled = true;
+                refresh().then(function () { t.disabled = false; });
+                return;
+            }
+            if (t.hasAttribute('data-sport')) {
+                state.sport = t.getAttribute('data-sport');
+                render();
+                return;
+            }
+            if (t.hasAttribute('data-open')) {
+                // Clicking a price loads the slip; clicking the same price closes it.
+                var oid = t.getAttribute('data-open');
+                if (String(openSlipId) === String(oid)) closeSlip();
+                else {
+                    // An offer accepted from the Live Offers rail belongs to the market tab.
+                    showTab('market');
+                    slip.hidden = false;
+                    openSlip(oid);
+                }
+                return;
+            }
+            if (t.hasAttribute('data-stake')) {
+                var si = document.getElementById('slipQty');
+                if (si) {
+                    var want = Number(t.getAttribute('data-stake'));
+                    var cap = Number(si.max);
+                    si.value = String(cap && want > cap ? cap : want);
+                }
+                return;
+            }
+            if (t.hasAttribute('data-all')) {
+                var input = document.querySelector('[data-qty="' + t.getAttribute('data-all') + '"]');
+                if (input) input.value = input.max;
+                return;
+            }
+            if (t.hasAttribute('data-take')) {
+                var id = t.getAttribute('data-take');
+                var q = document.querySelector('[data-qty="' + id + '"]');
+                var qty = Number(q && q.value);
+                if (!qty || qty <= 0) { say('err', 'Enter how much TMR you want to take.'); return; }
+                takeOffer(id, qty, t);
+                return;
+            }
+            cancelOffer(t.getAttribute('data-cancel'), t);
+        });
+
+        var sortSel = document.getElementById('mkSort');
+        if (sortSel) sortSel.addEventListener('change', function () { state.sort = sortSel.value; render(); });
+
+        var form = document.getElementById('createForm');
+        if (form) {
+            form.addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                clearSay();
+                var btn = document.getElementById('createBtn');
+                var qty = Number(document.getElementById('fQty').value);
+                var price = Number(document.getElementById('fPrice').value);
+                var event = document.getElementById('fEvent').value.trim();
+                var selection = document.getElementById('fSelection').value.trim();
+
+                if (!event) return say('err', 'Which game is this offer about?');
+                if (!selection) return say('err', 'Say what you are backing.');
+                var min = (state.meta && state.meta.min_quantity) || 10;
+                if (!qty || qty < min) return say('err', 'The smallest offer is ' + min + ' TMR.');
+                if (state.balance != null && qty > state.balance) {
+                    return say('err', 'You have ' + num(state.balance) + ' TMR spendable, so you cannot put up ' + num(qty) + '.');
+                }
+                if (!price || (price > -100 && price < 100)) {
+                    return say('err', 'Use American odds of 100 or more, or -100 or less.');
+                }
+
+                guard(btn, function () {
+                    return window.api.request('/tmr-match/', {
+                        method: 'POST',
+                        body: {
+                            sport: document.getElementById('fSport').value,
+                            event_ref: event.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+                            event_label: event,
+                            market: document.getElementById('fMarket').value,
+                            selection: selection,
+                            side: document.getElementById('fSide').value,
+                            price_american: price,
+                            quantity: qty,
+                        },
+                    }).then(function () {
+                        say('ok', 'Your offer is up. ' + num(qty) + ' TMR is held until somebody takes it or you withdraw it.');
+                        form.reset();
+                        showTab('mine');
+                        return refresh();
+                    }).catch(function (e) { say('err', apiErr(e)); });
+                });
+            });
+        }
+
+        // --- tabs --------------------------------------------------------------
+
+        function showTab(name) {
+            if (name === 'create' && isClosed()) { say('ok', 'TMR Match is not open yet. Nothing can be posted until it opens.'); return; }
+            if (name !== 'market') closeSlip();
+            ['market', 'depth', 'mine', 'positions', 'create'].forEach(function (n) {
+                var panel = document.getElementById('panel-' + n);
+                if (panel) panel.hidden = n !== name;
+                // More than one control can point at the same panel now (the header CTA
+                // and the empty-state button both open "create"), so update all of them.
+                document.querySelectorAll('.mk-tab[data-tab="' + n + '"]').forEach(function (tab) {
+                    tab.setAttribute('aria-selected', String(n === name));
+                });
+            });
+        }
+        document.querySelectorAll('.mk-tab').forEach(function (tab) {
+            tab.addEventListener('click', function () { showTab(tab.getAttribute('data-tab')); });
+        });
+        // The Post an Offer CTA is a create tab wearing a button. A guest cannot post,
+        // so it swaps for a sign-in link rather than leaving a hole in the header.
+        ['mine', 'positions', 'create'].forEach(function (n) {
+            document.querySelectorAll('.mk-tab[data-tab="' + n + '"]').forEach(function (tab) {
+                if (!isLoggedIn) tab.hidden = true;
+            });
+        });
+        if (!isLoggedIn) document.getElementById('ctaSignIn').hidden = false;
+
+        // --- load --------------------------------------------------------------
+
+        function refresh() {
+            var reads = [
+                window.api.request('/tmr-match/offers'),
+                window.api.request('/tmr-match/depth'),
+            ];
+            if (isLoggedIn) {
+                reads.push(window.api.request('/tmr-match/mine'));
+                reads.push(window.api.request('/tmr-match/fills'));
+            }
+            return Promise.all(reads.map(function (p) { return p.catch(function () { return null; }); }))
+                .then(function (res) {
+                    state.readFailed = res[0] == null;
+                    state.offers = (res[0] && res[0].offers) || [];
+                    state.depth = (res[1] && res[1].depth) || [];
+                    state.mine = (res[2] && res[2].offers) || [];
+                    state.fills = (res[3] && res[3].fills) || [];
+                    render();
+                });
+        }
+
+        // Same endpoints the Challenge page uses, so identity and balance are read one way
+        // across the site rather than two. A signed out visitor calls neither and still
+        // gets the whole market.
+        // MATCH_FIRST_READ_RETRY_20261114: these three go out while the session token
+        // may still be refreshing, and a read that lost that race used to leave the
+        // page saying "Your balance could not be loaded" beside a working wallet.
+        // One quiet retry before giving up.
+        function softRead(path) {
+            return window.api.request(path).catch(function () {
+                return new Promise(function (r) { setTimeout(r, 900); })
+                    .then(function () { return window.api.request(path); });
+            }).catch(function () { return null; });
+        }
+        Promise.all([
+            softRead('/tmr-match/meta'),
+            isLoggedIn ? softRead('/auth/me') : Promise.resolve(null),
+            isLoggedIn ? softRead('/coins/balance') : Promise.resolve(null),
+        ]).then(function (res) {
+            state.meta = res[0];
+            var me = res[1] && (res[1].user || res[1]);
+            state.me = me && me.id;
+            var wallet = res[2] && (res[2].wallet || res[2]);
+            if (wallet) {
+                state.balance = Number(wallet.balance || 0);
+                document.getElementById('cBal').textContent = num(state.balance);
+                document.getElementById('balCard').hidden = false;
+            }
+            if (!isLoggedIn) document.getElementById('signedOutNote').hidden = false;
+            // A member whose balance read failed still gets the account card, not a blank.
+            var guestCard = document.getElementById('acctGuest');
+            if (guestCard) guestCard.hidden = !document.getElementById('balCard').hidden;
+            if (guestCard && isLoggedIn) guestCard.querySelector('p').textContent = 'Your balance could not be loaded right now.';
+            if (guestCard && isLoggedIn) { var gl = guestCard.querySelector('a'); gl.textContent = 'Open wallet'; gl.setAttribute('href', '/wallet/'); }
+            return refresh();
+        }).then(function () {
+            loadState.hidden = true;
+            body.hidden = false;
+        }).catch(function (e) {
+            loadState.hidden = true;
+            errState.textContent = 'The market could not be loaded right now. ' + apiErr(e);
+            errState.hidden = false;
+        });
+    })();
+    </script>
+<script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.8cc7ee7f52a8.js"></script>
+    <script src="/static/js/tmr-live-chat.js?v=b86b2be9b7bc"></script>
+</body>
+</html>

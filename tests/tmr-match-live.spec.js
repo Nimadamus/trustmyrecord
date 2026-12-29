@@ -20,17 +20,17 @@ const API = 'https://api.trustmyrecord.com/api';
 
 test.describe('TMR Match, live', () => {
   test('the market page loads and is indexable', async ({ page }) => {
-    const res = await page.goto('/tmr-match/');
+    const res = await page.goto('/root-zoo/tmr-match/');
     expect(res.status()).toBe(200);
     const robots = await page.locator('meta[name="robots"]').getAttribute('content');
     expect(robots).toContain('index');
     expect(robots).not.toContain('noindex');
     await expect(page.locator('link[rel="canonical"]'))
-      .toHaveAttribute('href', 'https://trustmyrecord.com/tmr-match/');
+      .toHaveAttribute('href', 'https://trustmyrecord.com/root-zoo/tmr-match/');
   });
 
   test('the page renders on a phone as well as a desktop', async ({ page }) => {
-    await page.goto('/tmr-match/');
+    await page.goto('/root-zoo/tmr-match/');
     await expect(page.locator('h1')).toBeVisible();
     // Nothing may push the document wider than the viewport. A market table that forces a
     // sideways scroll of the whole page is unusable on the device most people will open it on.
@@ -92,20 +92,20 @@ test.describe('TMR Match, live', () => {
 
   test('signed out, the page asks for a sign in rather than showing an empty market',
     async ({ page }) => {
-      await page.goto('/tmr-match/');
+      await page.goto('/root-zoo/tmr-match/');
       const body = (await page.locator('body').innerText()).toLowerCase();
       expect(body).toMatch(/sign in|log in|sign-in/);
     });
 
   test('Match and Challenge are both reachable from the nav', async ({ page }) => {
     await page.goto('/leaderboards/');
-    const match = page.locator('a[href="/tmr-match/"]');
-    const challenge = page.locator('a[href="/tmr-challenges/"]');
+    const match = page.locator('a[href="/root-zoo/tmr-match/"]');
+    const challenge = page.locator('a[href="/root-zoo/tmr-challenges/"]');
     await expect(match).toHaveCount(1, { timeout: 30000 });
     await expect(challenge).toHaveCount(1);
     // The older challenge system keeps its entry too. Three coexisting entries is the intended
     // state until the TMR ones have live evidence behind them.
-    await expect(page.locator('a[href="/challenges/"]').first()).toBeAttached();
+    await expect(page.locator('a[href="/root-zoo/challenges/"]').first()).toBeAttached();
 
     await page.getByRole('button', { name: /Compete/i }).first().click();
     await expect(match).toBeVisible();

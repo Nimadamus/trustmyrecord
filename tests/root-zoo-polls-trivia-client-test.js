@@ -31,7 +31,7 @@ async function open({ member = true, url = '', answers = {} } = {}) {
   w.api = { baseUrl: 'https://api.test/api', ready: Promise.resolve(), isLoggedIn: () => member, getCurrentUser: async () => ({ user: { id: 1, username: 'dana', favorite_teams: [] } }),
     request: async (p, o) => { w.calls.push([p, o?.method || 'GET', o?.body]); const k = Object.keys(table).sort((a, b) => b.length - a.length).find((k) => p.startsWith(k)); if (!k) return {}; const v = table[k]; return JSON.parse(JSON.stringify(typeof v === 'function' ? await v(p, o) : v)); } };
   w.eval(read('static/js/tmr-team-logo-catalog.js')); w.eval(read('static/js/tmr-team-logo.js')); w.eval(read('root-zoo/receipt.js')); w.eval(read('static/js/feed-comments.js')); w.eval(read('static/js/poll-widget.js'));
-  w.eval(read('root-zoo/zoo-polls.js')); w.eval(read('root-zoo/zoo-trivia.js')); w.eval(zoo); await settle(60);
+  w.eval(read('root-zoo/zoo-polls.js')); w.eval(read('root-zoo/zoo-trivia.js')); w.eval(read('root-zoo/zoo-chat.js')); w.eval(zoo); await settle(60);
   w.q = (s) => w.document.querySelector(s); w.all = (s) => [...w.document.querySelectorAll(s)];
   w.tap = async (s) => { const b = typeof s === 'string' ? w.q(s) : s; assert.ok(b, 'missing ' + s); b.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await settle(); };
   w.type = async (box, text) => { box.focus(); box.value = text; box.setSelectionRange(text.length, text.length); box.dispatchEvent(new w.Event('input', { bubbles: true })); await settle(190); };
@@ -54,8 +54,8 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   await check('four pillars in the side menu and the phone bar, and each opens its own pages', async () => {
     const w = await open({ answers: POLLS });
     for (const place of ['#side', '#dock']) assert.deepStrictEqual(w.all(place + ' [data-a=pillar]').map((b) => b.dataset.v), ['clubhouse', 'contests', 'clubs', 'locker'], place);
-    assert.deepStrictEqual(tabsOf(w), ['Feed', 'Debates', 'Opinion Polls', 'Posts']);
-    await w.tap('#side .pillar[data-v=contests]'); assert.deepStrictEqual(tabsOf(w), ['Daily Pick’em', 'Shared Picks', 'Trivia', 'Leaderboards']); assert.strictEqual(w.location.search, '?board=pickem');
+    assert.deepStrictEqual(tabsOf(w), ['Feed', 'Live Chat', 'Debates', 'Opinion Polls', 'Posts', 'Picks', 'Results', 'Following']);
+    await w.tap('#side .pillar[data-v=contests]'); assert.deepStrictEqual(tabsOf(w), ['Daily Pick’em', 'Shared Picks', 'Trivia', 'Leaderboards', 'Compete']); assert.strictEqual(w.location.search, '?board=pickem');
     await w.tap('#side .pillar[data-v=clubs]'); assert.deepStrictEqual(tabsOf(w), ['My Teams', 'Fan Hubs', 'Game Rooms']); assert.strictEqual(w.location.search, '?board=clubs');
     await w.tap('#side .pillar[data-v=locker]'); assert.deepStrictEqual(tabsOf(w), ['My Profile', 'Saved', 'Drafts']); assert.strictEqual(w.location.search, '?board=locker');
     await w.tap('#side .pillar[data-v=clubhouse]'); assert.strictEqual(w.location.search, ''); assert.deepStrictEqual(w.errors, []);
