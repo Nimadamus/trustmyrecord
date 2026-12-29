@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Creator Affiliate Portal | TrustMyRecord</title>
+  <style>
+    :root{--bg:#09172b;--panel:#10223d;--border:#213a61;--text:#eef3fa;--muted:#93aac9;--gold:#ffbd25;--blue:#3898ff;--green:#22c55e;--red:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+    a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
+    header{border-bottom:1px solid var(--border);background:#071223;padding:16px 20px}
+    .wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .brand{font-weight:900;letter-spacing:.03em;font-size:18px;color:#fff}
+    .brand span{color:var(--gold)}
+    main{padding:28px 0 64px}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+    h1{margin:0 0 6px;font-size:26px} h2{margin:0 0 12px;font-size:18px}
+    .muted{color:var(--muted);font-size:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+    .stat{background:#0b1b33;border:1px solid var(--border);border-radius:12px;padding:14px}
+    .stat small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+    .stat b{display:block;font-size:24px;margin-top:4px;font-variant-numeric:tabular-nums}
+    .stat b.gold{color:var(--gold)} .stat b.green{color:var(--green)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    input,select{background:#081326;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:15px;min-height:44px}
+    input[type=email],input[type=text]{flex:1;min-width:220px}
+    button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;font-weight:700;font-size:14px;cursor:pointer;background:var(--gold);color:#09172b}
+    button.ghost,.btn.ghost{background:transparent;border-color:var(--border);color:var(--text)}
+    .copybox{display:flex;gap:8px;align-items:center;background:#081326;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:8px}
+    .copybox code{flex:1;overflow-x:auto;font-size:14px;color:var(--blue)}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left}
+    th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+    .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+    .pill.active{background:#0f2e22;color:var(--green)} .pill.paused{background:#2d161b;color:var(--red)} .pill.pending{background:#2b2412;color:var(--gold)}
+    .msg{margin-top:10px;font-size:14px;color:var(--gold)} .err{color:var(--red)}
+    [hidden]{display:none !important}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">TRUST<span>MY</span>RECORD · Affiliates</div>
+      <div class="row">
+        <a href="/" class="btn ghost">Back to TrustMyRecord</a>
+        <button id="btnAdminToggle" class="ghost" type="button">Admin</button>
+        <button id="btnLogout" class="ghost" type="button" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="viewLogin" class="card">
+      <h1>Creator Affiliate Sign In</h1>
+      <p class="muted">Earn 35% recurring commission on TMR Pro and BetLegend Pro monthly &amp; annual subscriptions (30-day holdback, lifetime plans excluded). Enter your approved creator email for a one-time sign-in link.</p>
+      <form id="formLogin" class="row" style="margin-top:14px">
+        <input id="loginEmail" type="email" required placeholder="creator@example.com" autocomplete="email" aria-label="Affiliate email">
+        <button type="submit">Email sign-in link</button>
+      </form>
+      <div id="loginMsg" class="msg" role="status"></div>
+    </section>
+
+    <section id="viewDash" hidden>
+      <div class="card">
+        <div class="topbar">
+          <div>
+            <h1 id="aName">Affiliate Dashboard</h1>
+            <p class="muted" id="aMeta"></p>
+          </div>
+          <span id="aStatus" class="pill active">active</span>
+        </div>
+        <div style="margin-top:14px">
+          <div class="muted">Your TrustMyRecord referral link (60-day first-party ?aff= attribution):</div>
+          <div class="copybox"><code id="aLink"></code><button type="button" id="btnCopyLink">Copy link</button></div>
+          <div class="muted" style="margin-top:12px">Your BetLegend Pro direct referral link:</div>
+          <div class="copybox"><code id="aBlpLink"></code><button type="button" id="btnCopyBlp" class="ghost">Copy BLP link</button></div>
+          <div class="muted" style="margin-top:12px">Optional creator code (buyers can enter at checkout):</div>
+          <div class="copybox"><code id="aCode"></code><button type="button" id="btnCopyCode" class="ghost">Copy code</button></div>
+        </div>
+        <div class="grid">
+          <div class="stat"><small>Clicks (30d / All)</small><b id="sClicks">0 / 0</b></div>
+          <div class="stat"><small>Referred Signups</small><b id="sSignups">0</b></div>
+          <div class="stat"><small>Active Paying Subs</small><b id="sActive">0</b></div>
+          <div class="stat"><small>Pending (30d Hold)</small><b id="sPending" class="gold">$0.00</b></div>
+          <div class="stat"><small>Payable Now</small><b id="sPayable" class="green">$0.00</b></div>
+          <div class="stat"><small>Total Paid</small><b id="sPaid">$0.00</b></div>
+        </div>
+        <p class="muted">Commissions are 35% of net recurring payments (excluding tax and lifetime plans) and clear after 30 days. Refunds and disputes adjust automatically. Subscriber names and emails are never shared.</p>
+      </div>
+
+      <div class="card">
+        <h2>Payout History</h2>
+        <table>
+          <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th></tr></thead>
+          <tbody id="payoutRows"><tr><td colspan="5" class="muted">No payouts yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="viewAdmin" class="card" hidden>
+      <h2>Affiliate Admin &amp; Payout Export</h2>
+      <p class="muted">Uses your signed-in TrustMyRecord admin session. Approve/pause creators, inspect self-referral blocks, export payable CSV, mark payouts paid, and download 1099-NEC year-end summaries.</p>
+      <div class="row" style="margin:12px 0">
+        <button id="btnAdminLoad" type="button">Load Affiliates</button>
+        <button id="btnExportPayable" type="button" class="ghost">Export Payable CSV</button>
+        <button id="btnExport1099" type="button" class="ghost">Export 1099 CSV</button>
+      </div>
+      <div id="adminMsg" class="msg" role="status"></div>
+
+      <form id="formCreateAff" class="row" style="margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:10px">
+        <input id="naCode" type="text" required placeholder="Code (e.g. CAMATL)" style="min-width:140px;flex:0 1 160px">
+        <input id="naName" type="text" required placeholder="Creator Name" style="min-width:160px">
+        <input id="naEmail" type="email" required placeholder="creator@email.com">
+        <input id="naCountry" type="text" value="US" placeholder="US" style="min-width:70px;flex:0 0 80px">
+        <select id="naTax"><option value="missing">Tax: missing</option><option value="w9">W-9 on file</option><option value="w8ben">W-8BEN on file</option></select>
+        <button type="submit">Add Affiliate</button>
+      </form>
+
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Code</th><th>Affiliate</th><th>Status</th><th>Tax</th><th>Subs</th><th>Pending</th><th>Payable</th><th>Flags</th><th>Actions</th></tr></thead>
+          <tbody id="adminRows"><tr><td colspan="9" class="muted">Click Load Affiliates while signed in as admin.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+    var API = /^(www\.)?trustmyrecord\.com$/.test(location.hostname) ? 'https://api.trustmyrecord.com' : '';
+    var $ = function (id) { return document.getElementById(id); };
+    var usd = function (c) { return '$' + (Number(c || 0) / 100).toFixed(2); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); };
+    function jwt() { try { return localStorage.getItem('tmr_token') || localStorage.getItem('authToken') || ''; } catch (_) { return ''; } }
+
+    function req(path, opts) {
+      return fetch(API + path, Object.assign({ credentials: 'include', cache: 'no-store' }, opts || {}))
+        .then(function (r) { return r.json().then(function (d) { d._status = r.status; return d; }); });
+    }
+
+    function showDash(d) {
+      $('viewLogin').hidden = true; $('viewDash').hidden = false; $('btnLogout').hidden = false;
+      var a = d.affiliate, s = d.stats;
+      $('aName').textContent = a.name;
+      $('aMeta').textContent = a.email + ' · Tax form: ' + a.tax_form_status + ' · 35% recurring (' + a.holdback_days + '-day holdback)';
+      $('aStatus').textContent = a.status; $('aStatus').className = 'pill ' + a.status;
+      $('aLink').textContent = a.referral_url; $('aBlpLink').textContent = a.betlegend_url; $('aCode').textContent = a.code;
+      $('sClicks').textContent = s.clicks_30d + ' / ' + s.clicks_total;
+      $('sSignups').textContent = s.signups; $('sActive').textContent = s.active_subscribers;
+      $('sPending').textContent = usd(s.pending_cents); $('sPayable').textContent = usd(s.payable_cents); $('sPaid').textContent = usd(s.paid_cents);
+      $('payoutRows').innerHTML = (d.payouts && d.payouts.length)
+        ? d.payouts.map(function (po) {
+            return '<tr><td>' + String(po.paid_at || '').slice(0, 10) + '</td><td><b>' + usd(po.amount_cents) + '</b></td><td>' + esc(po.method) + '</td><td>' + esc(po.reference) + '</td><td><span class="pill active">' + esc(po.status) + '</span></td></tr>';
+          }).join('')
+        : '<tr><td colspan="5" class="muted">No payouts yet.</td></tr>';
+    }
+
+    function loadMe() {
+      return req('/api/affiliates/me').then(function (d) {
+        if (d._status === 200 && d.affiliate) showDash(d);
+        else { $('viewLogin').hidden = false; $('viewDash').hidden = true; $('btnLogout').hidden = true; }
+      }).catch(function () {});
+    }
+
+    var tok = new URLSearchParams(location.search).get('token');
+    if (tok) {
+      $('loginMsg').textContent = 'Verifying your sign-in link...';
+      req('/api/affiliates/login/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: tok }) }).then(function (d) {
+        history.replaceState({}, '', location.pathname);
+        if (d._status === 200 && d.ok) { $('loginMsg').textContent = ''; loadMe(); }
+        else { $('loginMsg').className = 'msg err'; $('loginMsg').textContent = d.error || 'Sign-in link expired.'; }
+      });
+    } else loadMe();
+
+    $('formLogin').addEventListener('submit', function (e) {
+      e.preventDefault();
+      $('loginMsg').className = 'msg'; $('loginMsg').textContent = 'Sending sign-in link...';
+      req('/api/affiliates/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: $('loginEmail').value.trim() }) }).then(function (d) {
+        $('loginMsg').className = d._status === 200 ? 'msg' : 'msg err';
+        $('loginMsg').textContent = d.message || d.error || 'Check your email.';
+      });
+    });
+
+    $('btnLogout').addEventListener('click', function () { req('/api/affiliates/logout', { method: 'POST' }).then(loadMe); });
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(function () {
+        var old = btn.textContent; btn.textContent = 'Copied!'; setTimeout(function () { btn.textContent = old; }, 1500);
+      });
+    }
+    $('btnCopyLink').addEventListener('click', function () { copyText($('aLink').textContent, $('btnCopyLink')); });
+    $('btnCopyBlp').addEventListener('click', function () { copyText($('aBlpLink').textContent, $('btnCopyBlp')); });
+    $('btnCopyCode').addEventListener('click', function () { copyText($('aCode').textContent, $('btnCopyCode')); });
+
+    $('btnAdminToggle').addEventListener('click', function () { $('viewAdmin').hidden = !$('viewAdmin').hidden; });
+    if (location.hash === '#admin') $('viewAdmin').hidden = false;
+
+    function adminHeaders() { var t = jwt(); return Object.assign({ 'content-type': 'application/json' }, t ? { 'authorization': 'Bearer ' + t } : {}); }
+
+    function loadAdmin() {
+      $('adminMsg').className = 'msg'; $('adminMsg').textContent = 'Loading...';
+      req('/api/admin/affiliates', { headers: adminHeaders() }).then(function (d) {
+        if (d._status !== 200) { $('adminMsg').className = 'msg err'; $('adminMsg').textContent = d.error || 'Admin sign-in required.'; return; }
+        $('adminMsg').textContent = d.affiliates.length + ' affiliates loaded.';
+        $('adminRows').innerHTML = d.affiliates.length ? d.affiliates.map(function (a) {
+          var nextSt = a.status === 'active' ? 'paused' : 'active';
+          return '<tr><td><code>' + esc(a.code) + '</code></td><td><b>' + esc(a.name) + '</b><br><span class="muted">' + esc(a.email) + '</span></td>'
+            + '<td><span class="pill ' + esc(a.status) + '">' + esc(a.status) + '</span></td>'
+            + '<td>' + esc(a.tax_form_status) + '</td>'
+            + '<td>' + a.active_subscribers + ' / ' + a.signups + '</td>'
+            + '<td>' + usd(a.pending_cents) + '</td><td><b>' + usd(a.payable_cents) + '</b></td>'
+            + '<td>' + (a.blocked_self ? 'Self:' + a.blocked_self + ' ' : '') + (a.flagged ? 'Flag:' + a.flagged : '') + '</td>'
+            + '<td class="row"><button type="button" class="ghost" data-st="' + a.id + '" data-next="' + nextSt + '">' + (nextSt === 'active' ? 'Approve' : 'Pause') + '</button>'
+            + (a.payable_cents > 0 ? '<button type="button" data-pay="' + a.id + '">Mark Paid</button>' : '') + '</td></tr>';
+        }).join('') : '<tr><td colspan="9" class="muted">No affiliates yet.</td></tr>';
+      });
+    }
+
+    $('btnAdminLoad').addEventListener('click', loadAdmin);
+    $('formCreateAff').addEventListener('submit', function (e) {
+      e.preventDefault();
+      req('/api/admin/affiliates', {
+        method: 'POST', headers: adminHeaders(),
+        body: JSON.stringify({ code: $('naCode').value.trim(), name: $('naName').value.trim(), email: $('naEmail').value.trim(), country: $('naCountry').value.trim(), tax_form_status: $('naTax').value, status: 'active' })
+      }).then(function (d) {
+        $('adminMsg').className = d._status === 201 ? 'msg' : 'msg err';
+        $('adminMsg').textContent = d.ok ? ('Added ' + d.code) : (d.error || 'Failed.');
+        if (d.ok) { $('naCode').value = ''; $('naName').value = ''; $('naEmail').value = ''; loadAdmin(); }
+      });
+    });
+
+    $('adminRows').addEventListener('click', function (e) {
+      var stBtn = e.target.closest('[data-st]');
+      if (stBtn) {
+        req('/api/admin/affiliates/' + stBtn.dataset.st + '/status', { method: 'POST', headers: adminHeaders(), body: JSON.stringify({ status: stBtn.dataset.next }) }).then(loadAdmin);
+        return;
+      }
+      var payBtn = e.target.closest('[data-pay]');
+      if (payBtn) {
+        var ref = prompt('Enter payout reference (e.g. ACH-2026-12-29):');
+        if (!ref) return;
+        req('/api/admin/affiliates/payouts/mark-paid', { method: 'POST', headers: adminHeaders(), body: JSON.stringify({ affiliate_id: Number(payBtn.dataset.pay), method: 'bank', reference: ref }) }).then(function (d) {
+          $('adminMsg').className = d._status === 200 ? 'msg' : 'msg err';
+          $('adminMsg').textContent = d.ok ? ('Marked paid: ' + usd(d.amount_cents) + ' (' + d.reference + ')') : (d.error || 'Failed.');
+          loadAdmin();
+        });
+      }
+    });
+
+    function downloadCsv(path, filename) {
+      fetch(API + path, { headers: adminHeaders(), credentials: 'include', cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+        .then(function (blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); })
+        .catch(function (e) { $('adminMsg').className = 'msg err'; $('adminMsg').textContent = e.message; });
+    }
+    $('btnExportPayable').addEventListener('click', function () { downloadCsv('/api/admin/affiliates/payouts/export.csv', 'tmr-affiliate-payouts.csv'); });
+    $('btnExport1099').addEventListener('click', function () { downloadCsv('/api/admin/affiliates/tax-summary.csv?year=' + new Date().getUTCFullYear(), 'tmr-affiliates-tax.csv'); });
+  })();
+  </script>
+</body>
+</html>
