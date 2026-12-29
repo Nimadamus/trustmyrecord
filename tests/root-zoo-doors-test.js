@@ -93,8 +93,9 @@ check('no site menu or footer links a moved page or names one', () => {
 });
 check('no page has its own hand written link to a moved page', () => {
   const bad = []; const { execFileSync } = require('child_process');
-  let out = ''; try { out = execFileSync('git', ['grep', '-lE', 'href="(https://trustmyrecord\\.com)?/(sports-talk|chat|challenges|tmr-challenges|tmr-match)/?["?#]', '--', '*.html', '*.js', ':!tests'], { cwd: root, windowsHide: true }).toString(); } catch (e) { if (e.status !== 1) throw e; }
-  bad.push(...out.split('\n').filter(Boolean)); assert.deepStrictEqual(bad, []);
+  let out = ''; try { out = execFileSync('git', ['grep', '-oE', 'href="(https://trustmyrecord\\.com)?/(sports-talk|chat|challenges|tmr-challenges|tmr-match)/?["?#][^>]*', '--', '*.html', '*.js', ':!tests'], { cwd: root, windowsHide: true }).toString(); } catch (e) { if (e.status !== 1) throw e; }
+  // A link a member typed into a post (rel="nofollow ugc") is theirs and stays as written.
+  bad.push(...out.split('\n').filter((l) => l && !/nofollow ugc/.test(l))); assert.deepStrictEqual(bad, []);
 });
 check('the site menus have no Polls or Trivia link and do have The Root Zoo', () => {
   for (const f of ['static/js/tmr-ds-nav.js', 'static/js/tmr-sitewide.js']) {
