@@ -25,7 +25,7 @@ for(const width of [390,1440])for(const route of ['premium','pro/picks']){
      const name=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
      if(!name.startsWith(root+path.sep)||!fs.existsSync(name)||!fs.statSync(name).isFile())return r.abort();
      if(u.pathname==='/pro/picks/'){
-       const body=fs.readFileSync(name,'utf8').replace('loadBoard(false);',"document.body.classList.add('is-pro-member');boardData="+JSON.stringify(data)+";paintNet();drawBoard();");
+       const body=fs.readFileSync(name,'utf8').replace('loadBoard(false);',"document.body.classList.add('is-pro-member');boardData="+JSON.stringify(data)+";drawBoard();");
        return r.fulfill({body,contentType:'text/html'});
      }
      return r.fulfill({path:name});
@@ -35,17 +35,19 @@ for(const width of [390,1440])for(const route of ['premium','pro/picks']){
    await page.evaluate(()=>document.fonts.ready);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
    if(route==='pro/picks'){
-     await expect(page.locator('#dkDetail h3')).toHaveText('Test record 15');
-     await expect(page.locator('.wx-kpis>div')).toHaveCount(4);
-     await expect(page.locator('#wxRadar [data-radar-mode="profitable"]')).toBeVisible();
-     expect(await page.locator('.wx-scroll').evaluate(e=>e.scrollWidth-e.clientWidth)).toBe(0);
-     await expect(page.locator('#board')).toHaveScreenshot('picks-'+width+'.png');
-     await page.locator('#wxNext').click();
-     await expect(page.locator('.wx-ranks tbody tr').last()).toHaveAttribute('data-key','fixture0');
-     await page.locator('.wx-ranks tbody tr').nth(1).click();
-     await expect(page.locator('#dkDetail h3')).toHaveText('Test record 6');
-     await page.locator('#wxExpand').click();
-     await expect(page.locator('#dkDetail article')).toHaveCount(5);
+     await expect(page.locator('#tbbBoard [data-page="games"]')).toHaveAttribute('aria-current','page');
+     await expect(page.locator('#tbbBoard [data-card]')).toHaveCount(5);
+     await expect(page.locator('#board')).toHaveScreenshot('games-'+width+'.png');
+     await page.locator('#tbbBoard [data-g]').first().click();
+     await expect(page.locator('#tbbBoard [data-side]')).toHaveCount(4);
+     await page.locator('#tbbBoard [data-back]').first().click();
+     await page.locator('#tbbBoard [data-page="leaderboard"]').click();
+     await expect(page.locator('.tbb-right h3')).toHaveText('Test record 15');
+     await expect(page.locator('#tbbBoard tr[data-sel]').last()).toHaveAttribute('data-sel','fixture0');
+     await page.locator('#tbbBoard [data-pick="fixture6"]').click();
+     await expect(page.locator('.tbb-right h3')).toHaveText('Test record 6');
+     await expect(page.locator('.tbb-right .tbb-picks>li')).toHaveCount(5);
+     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
    }else{
      await expect(page.locator('.grades article')).toHaveCount(3);
      await expect(page.locator('.grades .selection')).toHaveCount(4);

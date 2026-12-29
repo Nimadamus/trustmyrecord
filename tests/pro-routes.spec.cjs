@@ -3,7 +3,7 @@ const path=require('node:path'),fs=require('node:fs');
 const root=path.resolve(__dirname,'..'),origin='https://review.invalid';
 const moment='2026-12-19T12:00:00Z';
 const leagues=['NFL','NBA','MLB','NHL','NCAAF','NCAAB','WNBA','Premier League'];
-const players=leagues.map((league,i)=>({name:'Record '+i,key:'key'+i,source:'Covers',record:{w:40+i,l:30,p:0},graded:70+i,units:i===1?null:i-2.45,roi:i+1,flat_roi:i+2,picks:[{league,selection:'Fixture '+i,matchup:'Away @ Home',bet_type:'Spread',start:'2030-12-20T23:00:00Z',units:1,odds:-110}]}));
+const players=leagues.map((league,i)=>({name:'Record '+i,key:'key'+i,source:'Covers',record:{w:40+i,l:30,p:0},graded:70+i,units:i===1?null:i-2.45,roi:i+1,flat_roi:i+2,splits:{k:{[league+'|Spread|']:[40+i,30,0,i===1?0:i-2.45]}},picks:[{league,selection:'Fixture '+i,matchup:'Away @ Home',bet_type:'Spread',start:'2030-12-20T23:00:00Z',units:1,odds:-110}]}));
 const stats={generated_at:moment,accounts_monitored:8,with_record:8,graded_picks:588};
 async function setup(page,width){
  const ctrl={state:'monthly',errors:[],calls:[],writes:[]};
@@ -33,34 +33,36 @@ for(const width of [390,1440]) test('member routes '+width,async({page})=>{
  const open=async(q='',s='monthly',base='/pro/picks/')=>{
    c.state=s;c.calls=[];
    await page.goto(origin+base+q,{waitUntil:'domcontentloaded'});
-   await expect(page.locator('.wx-brand h1')).toBeVisible({timeout:9000});
-   if(!['guest','free','denied'].includes(s))await expect(page.locator('.wx-tabs')).toHaveCount(1,{timeout:9000});
+   await expect(page.locator('h1:visible').first()).toBeVisible({timeout:9000});
+   if(!['guest','free','denied'].includes(s))await expect(page.locator('#tbbBoard .tbb-pages')).toHaveCount(1,{timeout:9000});
    expect(c.errors).toEqual([]);expect(c.writes).toEqual([]);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),q+s).toBe(0);
  };
+ const chip=lg=>page.locator('#tbbBoard [data-lg="'+lg+'"]'),current=v=>expect(page.locator('#tbbBoard [data-page="'+v+'"]')).toHaveAttribute('aria-current','page');
  for(const [i,lg] of leagues.entries()){
-   await open('?league='+encodeURIComponent(lg)+'&src=leaderboards#board');
-   await expect(page.locator('#wdLeague')).toHaveValue(lg);
-   await expect(page.locator('#dkDetail h3')).toHaveText('Record '+i);
-   await expect(page.locator('.wx-ranks tbody tr')).toHaveCount(1);
+   await open('?view=cappers&league='+encodeURIComponent(lg)+'&src=leaderboards#board');
+   await expect(chip(lg)).toHaveAttribute('aria-pressed','true');
+   await expect(page.locator('.tbb-right h3')).toHaveText('Record '+i);
+   await expect(page.locator('#tbbBoard tr[data-sel]')).toHaveCount(1);
  }
  for(const s of ['annual','gift','ending','past_due','monthly']){
    await open('?league=nfl&min=25&view=legacy&utm_source=preview',s);
-   await expect(page.locator('#dkDetail h3')).toHaveText('Record 0');
-   await expect(page.locator('#wxMin')).toHaveValue('25');
+   await current('games');
+   await expect(chip('NFL')).toHaveAttribute('aria-pressed','true');
+   await expect(page.locator('#tbbBoard [data-set="min"]')).toHaveValue('25');
  }
- for(const q of ['?league=unknown','?from=checkout','?src=leaderboards#board','?purchase=canceled','?view=cappers&league=all']){
-   await open(q);await expect(page.locator('#dkDetail h3')).toHaveText('Record 7');
+ for(const q of ['?league=unknown','?from=checkout','?src=leaderboards#board','?purchase=canceled']){
+   await open(q);await current('games');await expect(page.locator('#tbbBoard [data-card]')).toHaveCount(leagues.length);
  }
+ await open('?view=cappers&league=all');await expect(page.locator('.tbb-right h3')).toHaveText('Record 7');
  await open('?league=NFL','monthly','/pro/picks/index.html');
- await page.locator('.wx-tabs [data-view="picks"]').click();
- await expect(page.locator('[data-pf-lg="NFL"]')).toHaveAttribute('aria-pressed','true');
- await page.locator('[data-pf-lg="NBA"]').click();
- await page.locator('.wx-tabs [data-view="cappers"]').click();
- await expect(page.locator('#wdLeague')).toHaveValue('NBA');
- for(const v of ['consensus','following','games','find','picks']) await open('?view='+v+'&league=NFL');
+ await chip('NBA').click();
+ await page.locator('#tbbBoard [data-page="leaderboard"]').click();
+ await expect(chip('NBA')).toHaveAttribute('aria-pressed','true');
+ for(const [v,to] of [['consensus','games'],['following','following'],['games','games'],['picks','games'],['cappers','leaderboard']]){await open('?view='+v+'&league=NFL');await current(to)}
+ await open('?view=find&league=NFL');
  await open('','empty');
- await expect(page.locator('.wd-empty')).toBeVisible();
+ await expect(page.locator('#tbbBoard .tbb-empty')).toBeVisible();
  await open('?capper=key3&league=NHL');
  await expect(page.locator('#wdPanel')).toBeVisible();
  await page.goto(origin+'/pro/picks/?purchase=success&session_id=fixture');
@@ -91,31 +93,22 @@ for(const width of [390,1440]) test('all headings and pages '+width,async({page}
    picks:Array.from({length:i+1},(_,j)=>({...players[0].picks[0],matchup:'Match '+i+' @ '+j}))
  }));
  c.board={handicappers:rows,summary:{leagues:['NFL'],picks:190},generated_at:moment};
- await page.goto(origin+'/pro/picks/?league=NFL');
- const keys=()=>page.locator('.wx-ranks tbody tr').evaluateAll(rs=>rs.map(r=>r.dataset.key));
- await expect(page.locator('#dkDetail h3')).toHaveText('Player 118');
- await page.locator('#wxMore').click();
- for(const key of ['record','pct','roi','flat_roi','graded','last10','pending','streak','units','name','source']){
-   const first=['name','source'].includes(key)?1:-1;
-   for(const dir of [first,-first]){
-     const val=r=>key==='record'?r.record.w:key==='pct'?r.record.w/r.graded:key==='pending'?r.picks.length:key==='last10'?r.last10.units:r[key];
-     const ordered=[...rows].sort((a,b)=>{
-       const x=val(a),y=val(b);
-       return (x===null)-(y===null)||dir*(x>y?1:x<y?-1:0)||b.graded-a.graded;
-     });
-     await page.locator('th button[data-sort="'+key+'"]').click();
-     await expect(page.locator('th.wx-active')).toHaveAttribute('aria-sort',dir===1?'ascending':'descending');
-     const actual=await keys();
-     for(let n=1;n<3;n++){await page.locator('#wxNext').click();actual.push(...await keys())}
-     expect(actual,key+' '+dir).toEqual(ordered.map(r=>r.key));
+ await page.goto(origin+'/pro/picks/?view=cappers');
+ const keys=()=>page.locator('#tbbBoard tr[data-sel]').evaluateAll(rs=>rs.map(r=>r.dataset.sel));
+ await expect(page.locator('.tbb-right h3')).toHaveText('Player 118');
+ for(const key of ['units','win','graded','pending','name']){
+   const val=r=>key==='win'?r.record.w/(r.record.w+r.record.l):key==='pending'?r.picks.length:r[key];
+   for(const dir of key==='name'?[1,-1]:key==='units'?[1,-1]:[-1,1]){
+     const ordered=[...rows].sort((a,b)=>{const x=val(a),y=val(b);return (x===null)-(y===null)||dir*(x>y?1:x<y?-1:0)});
+     await page.locator('#tbbBoard th [data-ls="'+key+'"]').dispatchEvent('click');
+     expect(await keys(),key+' '+dir).toEqual(ordered.map(r=>r.key));
    }
  }
- await page.locator('#wxReset').click();
- await page.selectOption('#wdSource','Covers');await page.selectOption('#wxMin','25');
- await page.fill('#wdSearch','Player 11');expect(await keys()).toEqual(['f17','f15','f13','f11']);
- await page.locator('tr[data-key="f15"]').click();
- await expect(page.locator('#dkDetail h3')).toHaveText('Player 115');
- await page.locator('#wxExpand').click();
- await expect(page.locator('#dkDetail article')).toHaveCount(16);
+ await page.selectOption('#tbbBoard [data-set="src"]','Covers');await page.selectOption('#tbbBoard [data-set="min"]','25');
+ await page.locator('#tbbBoard th [data-ls="units"]').dispatchEvent('click');
+ await page.fill('#tbbBoard [data-q]','Player 11');expect(await keys()).toEqual(['f17','f15','f13','f11']);
+ await page.locator('#tbbBoard [data-pick="f15"]').click();
+ await expect(page.locator('.tbb-right h3')).toHaveText('Player 115');
+ await expect(page.locator('.tbb-right .tbb-picks>li')).toHaveCount(16);
  expect(c.errors).toEqual([]);expect(c.writes).toEqual([]);
 });

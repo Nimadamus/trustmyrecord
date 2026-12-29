@@ -780,9 +780,6 @@
 .pm .pmo-tease[hidden]{display:none}
 .pm .pmo-tease-k{display:flex;align-items:center;gap:8px;margin:0 0 9px;font:700 14px/1.3 Inter,system-ui,sans-serif;color:#fff!important}
 .pm .pmo-tease-k i{width:9px;height:9px;border-radius:50%;background:#34d399;flex:none}
-.pm .pmo-tease .wdp-spot{border-color:rgba(255,210,97,.5);background:rgba(6,15,31,.92);padding:18px;gap:13px}
-.pm .pmo-tease .wdp-ratio{font-size:19px}
-.pm .pmo-tease .wdp-ratio small{font-size:13px}
 /* TWO_WAYS_TO_PAY_20261225: same Stripe prices, both visible. */
 .pm .pmo-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 0}
 .pm .pmo-pick[hidden]{display:none}
@@ -846,31 +843,8 @@ html body.pmx .pm .pmo-price .pm-btn{width:100%;min-height:48px;margin:6px 0 0;p
  .pm .pmo-opt-p{grid-column:2;grid-row:1 / span 2;justify-content:flex-end}
 }
 /* PROFITABLE_PREVIEW_20261227: public record plus a pending count. Nothing about a pick itself. */
-.wdc-list{display:grid;gap:8px}
-.wdc-row{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 9px 9px 14px;border-radius:12px;background:rgba(6,15,31,.86);border:1px solid rgba(130,175,240,.26)}
-.wdc-who{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:44px;text-decoration:none!important}
-.wdc-name{font:800 16px/1.2 Inter,system-ui,sans-serif;color:#fff!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wdc-who:hover .wdc-name{text-decoration:underline}
-.wdc-stats{display:flex;flex-wrap:wrap;gap:3px 10px;font:600 13px/1.25 Inter,system-ui,sans-serif;color:#c3d4ea!important;font-variant-numeric:tabular-nums}
-.wdc-stats b{color:#6ee7b7!important;font-weight:800}
 body.tmr-site-shell button[data-unit-btn]{min-height:44px!important;min-width:52px!important}
 body.tmr-site-shell #pmUnitInput{min-height:44px!important}
-body.tmr-site-shell button.wdc-pill,.wdc-pill{flex:none;appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px!important;padding:0 13px;border-radius:10px;border:1px solid rgba(245,197,66,.7);background:rgba(245,197,66,.16);color:#ffe08a!important;font:800 13px/1.15 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-.wdc-pill:hover{background:rgba(245,197,66,.28)}
-.wdc-pill:focus-visible,.wdc-who:focus-visible{outline:3px solid #54e6ff;outline-offset:2px}
-#worked-example .wdc-head{margin:0 0 14px;font:600 17px/1.45 Inter,system-ui,sans-serif;color:#dbe8fb!important}
-#worked-example .wdc-head b{color:#ffd261;font-weight:800}
-.wdc-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.wdc-card{display:flex;flex-direction:column;gap:11px;min-width:0;padding:14px;border-radius:14px;background:rgba(6,15,31,.78);border:1px solid rgba(130,175,240,.22)}
-.wdc-card .wdc-row{padding:0;border:0;background:none}
-.wdc-masks{display:grid;gap:6px}
-.wdc-mask{display:flex;align-items:center;gap:10px;min-height:38px;padding:8px 12px;border-radius:9px;background:rgba(255,255,255,.035);border:1px dashed rgba(255,210,97,.34)}
-.wdc-mask i{flex:none;height:9px;border-radius:5px;background:rgba(203,221,244,.26);filter:blur(1.5px)}
-.wdc-mask span{margin-left:auto;font:600 12px/1.25 Inter,system-ui,sans-serif;color:#b9cbe3;text-align:right}
-#worked-example .wdc-asof{margin:12px 0 0;font:500 12.5px/1.5 Inter,system-ui,sans-serif;color:#a9bdd6!important}
-#worked-example .wdp-tab{min-height:44px}
-@media(max-width:740px){.wdc-cards{grid-template-columns:minmax(0,1fr)}#worked-example .wdc-head{font-size:15.5px}}
-@media(max-width:400px){.wdc-row{gap:8px;padding-left:11px}.wdc-pill{padding:0 10px;font-size:12.5px}.wdc-name{font-size:15px}.wdc-stats{font-size:12px;gap:2px 8px}}
 </style>
 <style>
 body.pmx .pm .pm-head-grid > *{min-width:0}
@@ -878,7 +852,6 @@ body.pmx .pm .pm-head-grid > *{min-width:0}
 .is-pro-member .cv-renew,.pro-member-hint .cv-renew,.cv-renew[hidden]{display:none}
 body.pmx .pm #proHeroCta{height:auto !important;min-height:48px !important;white-space:normal;text-align:center}
 body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
-.pm .pmo-tease .wdp-ratio small{color:#a9bdd6!important}
 @media(max-width:740px){
  /* Phone first screen: live spot, price and button before any reading. Visitors only. */
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id .pm-eyebrow,
@@ -889,7 +862,6 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
  /* The live handicappers sit straight under the headline on a phone, then the plans. */
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id #pmoTease{order:0}
  body.pmx .pm #proStatus .pmo-pick{margin-bottom:14px}
- body.pmx .pm .pmo-tease .wdp-spot{padding:14px;gap:10px}
 }
 @media(max-width:740px){
  body.pmx .pm .pm-head-grid{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
@@ -921,6 +893,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 #pxhPanel > div { min-width: 0; overflow: hidden; }
 </style>
 <link rel="stylesheet" href="/static/css/studio.css?v=f86cb5616284">
+<link rel="stylesheet" href="/static/css/tmr-betting-board.css?v=20261229a">
 </head>
 <body data-studio="premium" class="tmr-site-shell tmr-ds-shell tmr-light pro-page pmx" data-tier="visitor"><noscript data-tmr-nav><nav aria-label="Main" style="padding:12px 16px;background:#fff;line-height:2.6"><a href="/" style="color:#0b3d75;margin-right:16px">TrustMyRecord</a> <a href="/root-zoo/" style="color:#0b3d75;margin-right:16px">The Root Zoo</a> <a href="/sportsbook/" style="color:#0b3d75;margin-right:16px">Make a Pick</a> <a href="/handicappers/" style="color:#0b3d75;margin-right:16px">Handicappers</a> <a href="/handicapping/" style="color:#0b3d75;margin-right:16px">Handicapping Hub</a> <a href="/sports-simulators/" style="color:#0b3d75;margin-right:16px">Simulators</a> <a href="/premium/" style="color:#0b3d75;margin-right:16px">TMR Pro</a></nav></noscript>
     <!-- Sitewide global nav is injected by tmr-sitewide.js -->
@@ -938,13 +911,10 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 <h1 class="pm-title" id="pmTitle">TMR <em>Pro</em></h1>
                 <p class="pm-lead" id="pmLead">See where graded handicappers agree before the game starts.</p>
                 <p class="pm-tag" id="pmTag">Then run the matchup yourself in our independent simulators, as many times as you want.</p>
-                <div class="pmo-tease pmo-only" id="pmoTease" hidden>
-                    <p class="pmo-tease-k"><i aria-hidden="true"></i><span id="pmoTeaseK">Profitable handicappers with live picks right now</span></p>
-                    <div id="pmoSpot"></div>
-                </div>
+                <p class="pmo-tease pmo-only" id="pmoTease"><a class="pm-link" href="#watchdog-preview">Try the Betting Board on a finished game before you join &darr;</a></p>
                 <nav class="cv-start" aria-label="Pro research shortcuts">
                     <strong>Your Pro tools</strong>
-                    <div><a href="/pro/picks/">Watchdog picks</a><a href="/sports-simulators/">Simulators</a><a href="/betlegend-pro/app/">BetLegend Pro</a><a href="/model-builder/">Model Builder</a><a href="/trendspotter/">Trend Spotter</a><a href="/around-the-web/">Pick history</a></div>
+                    <div><a href="/pro/picks/">Betting Board</a><a href="/sports-simulators/">Simulators</a><a href="/betlegend-pro/app/">BetLegend Pro</a><a href="/model-builder/">Model Builder</a><a href="/trendspotter/">Trend Spotter</a><a href="/around-the-web/">Pick history</a></div>
                 </nav>
             </div>
 
@@ -962,7 +932,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 <ul class="pmo-points pmo-only">
                     <li><b>Unlimited Independent Simulators.</b> MLB, NFL, NBA and NHL, with every what if.</li>
                     <li><b><span data-monitored>5,449</span> monitored handicappers.</b> Every pick graded, wins and losses.</li>
-                    <li><b>The full Watchdog board.</b> Matchup, side, price and record before the game starts.</li>
+                    <li><b>The full Betting Board.</b> Matchup, side, price and record before the game starts.</li>
                 </ul>
                 <p class="pm-card-text" id="proStatusText">Checking your account.</p>
                 <div class="pm-card-actions">
@@ -1078,7 +1048,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                         <span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
                         <span class="pm-badge is-pro" data-badge>TMR Pro</span>
                     </div>
-                    <h3>Handicapper Watchdog</h3>
+                    <h3>Betting Board</h3>
                     <p>See pregame picks alongside each handicapper’s graded history, net units and return on investment.</p>
                     <div class="pmx-vis"><a href="/around-the-web/">Explore public records →</a></div>
                     <div class="pm-wdlive" id="pdxWdLive" hidden><i aria-hidden="true"></i><span id="pmWdLiveText"></span></div>
@@ -1156,7 +1126,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             <div class="pm-steps">
                 <a class="pm-step" href="/pro/picks/">
                     <span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
-                    <span class="pm-step-t"><b>Explore today's Watchdog picks</b><span id="pmStepWd">Pending picks beside graded records</span></span>
+                    <span class="pm-step-t"><b>Explore today's Betting Board</b><span id="pmStepWd">Pending picks beside graded records</span></span>
                     <span class="pm-step-go" aria-hidden="true">&rarr;</span>
                 </a>
                 <a class="pm-step" href="/sports-simulators/">
@@ -1179,69 +1149,15 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         </div>
     </section>
 
-    <!-- PRO_WATCHDOG_PREVIEW_20261223: authentic, zero-leak interactive Watchdog desk preview
-         powered by /api/pro/watchdog/activity (redacted live consensus + league slate) and
-         /api/pro/watchdog/examples (real verified settled picks). -->
+    <!-- PRO_BETTING_BOARD_PREVIEW_20261229: the member board itself, run on one settled game, beside upcoming game titles and counts. -->
     <section class="pm-sec" id="worked-example" aria-labelledby="pmExH" style="padding-top:18px;padding-bottom:18px">
         <span id="watchdog-preview" class="pm-anchor"></span>
         <div class="pm-wrap">
             <style>
                 .pm-ex-card{position:relative;border-radius:20px;border:1px solid rgba(90,169,255,.32);background:radial-gradient(80% 100% at 100% 0%,rgba(47,180,255,.12),transparent 60%),linear-gradient(155deg,#0d1d38 0%,#071225 100%);padding:clamp(18px,2.6vw,28px);color:#dbe8fb;box-shadow:0 24px 60px -30px rgba(0,0,0,.75);overflow:hidden}
-                .wdp-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:14px}
-                .wdp-k{display:inline-flex;align-items:center;gap:7px;font:800 11px/1 Inter,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#54e6ff!important}
-                .wdp-k i{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.2)}
-                #worked-example .pm-ex-h{margin:6px 0 4px;font:800 clamp(24px,3vw,34px)/1.05 "Barlow Condensed",Inter,sans-serif;letter-spacing:.015em;text-transform:uppercase;color:#ffffff!important}
-                #worked-example .wdp-sub{margin:0;max-width:64ch;font:500 14px/1.5 Inter,sans-serif;color:#b2c4dc!important}
-                .pm-ex-pulse{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 16px!important;padding:10px 14px;border-radius:12px;background:rgba(84,230,255,.08);border:1px solid rgba(84,230,255,.24);font:600 13px/1.35 Inter,sans-serif;color:#dbe8fb!important}
-                .pm-ex-pulse[hidden]{display:none!important}
-                .pm-ex-pulse b{color:#54e6ff!important;font-weight:800;font-variant-numeric:tabular-nums}
-                .pm-ex-pulse-dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.75);flex:none}
-                .pm-ex-pulse-ts{margin-left:auto;color:#9db2cc!important;font-size:11.5px;font-weight:500}
-                .wdp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid rgba(130,175,240,.16)}
-                .wdp-tab{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:8px 14px;border-radius:10px;border:1px solid rgba(130,175,240,.28)!important;background:rgba(255,255,255,.05)!important;color:#d6e5f8!important;font:700 13px/1 Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-                .wdp-tab:hover{border-color:rgba(84,230,255,.55)!important;color:#fff!important}
-                .wdp-tab[aria-selected="true"]{background:linear-gradient(100deg,#19c8ff 0%,#1f8fff 100%)!important;border-color:#54e6ff!important;color:#04121f!important}
-                .wdp-tab[aria-selected="true"] .wdp-tab-badge{background:rgba(4,18,31,.18)!important;color:#04121f!important}
-                .wdp-tab-badge{padding:2px 6px;border-radius:999px;background:rgba(255,255,255,.12);color:#dbe8fb;font-size:11px;font-variant-numeric:tabular-nums}
-                .wdp-panel[hidden]{display:none!important}
-                .wdp-spots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-                .wdp-spot{display:flex;flex-direction:column;gap:10px;padding:15px 16px;border-radius:14px;background:rgba(6,15,31,.78);border:1px solid rgba(130,175,240,.2)}
-                .wdp-spot-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
-                .wdp-spot-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-                .wdp-lg{padding:3px 8px;border-radius:6px;background:rgba(31,143,255,.22);border:1px solid rgba(84,230,255,.32);color:#7dd3fc;font:800 11px/1.1 Inter,sans-serif;letter-spacing:.05em}
-                .wdp-mkt{padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.07);color:#dbe8fb;font:700 11px/1.1 Inter,sans-serif}
-                .wdp-flag{padding:3px 8px;border-radius:999px;font:800 10.5px/1.1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
-                .wdp-flag.is-u{background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.4);color:#6ee7b7}
-                .wdp-flag.is-s{background:rgba(245,197,66,.14);border:1px solid rgba(245,197,66,.35);color:#fde68a}
-                .wdp-tip{font:600 11.5px/1.2 Inter,sans-serif;color:#93a8c4}
-                .wdp-ratio{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;font:700 14px/1.3 Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
-                .wdp-ratio small{font:600 12px/1.3 Inter,sans-serif;color:#9db2cc}
-                .wdp-bar{height:7px;border-radius:999px;background:rgba(255,137,130,.28);overflow:hidden}
-                .wdp-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2fb4ff,#34d399)}
-                .wdp-locked-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,rgba(255,210,97,.08),rgba(47,180,255,.06));border:1px dashed rgba(255,210,97,.36)}
-                .wdp-blur{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
-                .wdp-blur-line{height:9px;border-radius:5px;background:rgba(203,221,244,.22);width:78%}
-                .wdp-blur-line.sm{width:52%;background:rgba(148,184,230,.15)}
-                .wdp-lock-pill{flex:none;display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;background:rgba(255,210,97,.15);color:#ffd261;font:800 11.5px/1 Inter,sans-serif;white-space:nowrap}
-                .wdp-table-wrap{overflow-x:auto;border-radius:12px;border:1px solid rgba(130,175,240,.18);background:rgba(6,15,31,.65)}
-                .wdp-table{width:100%;border-collapse:collapse;font:600 13.5px/1.35 Inter,sans-serif;font-variant-numeric:tabular-nums}
-                .wdp-table th,.wdp-table td{padding:11px 14px;text-align:left;border-bottom:1px solid rgba(130,175,240,.12)}
-                .wdp-table thead th{font:800 11px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8fa6c4;background:rgba(255,255,255,.03)}
-                .wdp-table tbody tr:last-child td{border-bottom:0}
-                .wdp-table td b{color:#fff}
-                .wdp-settled{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-                .wdp-scard{padding:14px 16px;border-radius:14px;background:rgba(6,15,31,.78);border:1px solid rgba(130,175,240,.2);display:flex;flex-direction:column;gap:6px}
-                .wdp-scard-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-                .wdp-grade{padding:3px 8px;border-radius:6px;font:800 11px/1.1 Inter,sans-serif;text-transform:uppercase}
-                .wdp-grade.won{background:rgba(52,211,153,.16);color:#6ee7b7;border:1px solid rgba(52,211,153,.38)}
-                .wdp-grade.lost{background:rgba(248,113,113,.16);color:#fca5a5;border:1px solid rgba(248,113,113,.35)}
-                .wdp-grade.push{background:rgba(148,163,184,.16);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}
-                .wdp-pick-title{font:700 15px/1.3 Inter,sans-serif;color:#fff}
-                .wdp-pick-meta{font:500 12.5px/1.4 Inter,sans-serif;color:#9db2cc}
                 .wdp-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(130,175,240,.16)}
                 #worked-example .wdp-foot-copy{font:500 13.5px/1.5 Inter,sans-serif;color:#c2d4ea!important;max-width:56ch;margin:0}
                 .wdp-foot-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-                .wdp-empty{padding:18px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(130,175,240,.16);font:500 13.5px/1.5 Inter,sans-serif;color:#b2c4dc;margin:0}
                 /* Reconciled cohort split styles inside #performance */
                 .pperf-cohorts{margin-top:12px;padding-top:12px;border-top:1px solid rgba(130,175,240,.16)}
                 .pperf-cohort-title{font:800 11px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7dd3fc;margin:0 0 8px}
@@ -1260,46 +1176,14 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 .pperf-ctile-u{font:800 16px/1.15 "Barlow Condensed",Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums;margin:2px 0}
                 body.tmr-light .pm .pperf-cohort-disc,.pperf-cohort-disc{margin:10px 0 0;font:500 12px/1.5 Inter,sans-serif;color:#b8cde6!important}
                 @media (max-width:740px){
-                    .wdp-spots,.wdp-settled,.pperf-cohort-grid,.pperf-grid{grid-template-columns:1fr!important}
+                    .pperf-cohort-grid,.pperf-grid{grid-template-columns:1fr!important}
                     .wdp-foot-cta{width:100%}.wdp-foot-cta .pm-btn{width:100%}
-                    .wdp-table th,.wdp-table td{padding:9px 10px;font-size:12.5px}
                 }
             </style>
-            <div class="pm-ex-card" id="wdPreviewCard">
-                <div class="wdp-head">
-                    <div>
-                        <span class="wdp-k"><i aria-hidden="true"></i>Live Watchdog Desk Preview</span>
-                        <h2 id="pmExH" class="pm-ex-h">See what unlocks before tipoff</h2>
-                        <p class="wdp-sub">Handicappers who are up units over 100 or more graded picks and have picks pending right now. Matchups, exact picks and prices stay locked until you join TMR Pro.</p>
-                    </div>
-                </div>
-                <div class="pm-ex-pulse" id="tmrProBrief" hidden>
-                    <span class="pm-ex-pulse-dot" aria-hidden="true"></span>
-                    <span>On the board</span>
-                    <b data-brief="picks">&mdash;</b>
-                    <span>from</span>
-                    <b data-brief="cappers">&mdash;</b>
-                    <span data-brief="leagues"></span>
-                    <span class="pm-ex-pulse-ts" data-brief="updated"></span>
-                </div>
-                <div class="wdp-tabs" role="tablist" aria-label="Watchdog preview views">
-                    <button type="button" class="wdp-tab" role="tab" id="wdpTabCappers" aria-selected="true" aria-controls="wdpPanelCappers" data-wdp-tab="cappers">Profitable Cappers Live Today <span class="wdp-tab-badge" id="wdpCapperCount">&mdash;</span></button>
-                    <button type="button" class="wdp-tab" role="tab" id="wdpTabRadar" aria-selected="false" aria-controls="wdpPanelRadar" data-wdp-tab="radar">Sharp Consensus Radar <span class="wdp-tab-badge" id="wdpRadarCount">&mdash;</span></button>
-                    <button type="button" class="wdp-tab" role="tab" id="wdpTabLeagues" aria-selected="false" aria-controls="wdpPanelLeagues" data-wdp-tab="leagues">Active Leagues <span class="wdp-tab-badge" id="wdpLeagueCount">&mdash;</span></button>
-                    <button type="button" class="wdp-tab" role="tab" id="wdpTabSettled" aria-selected="false" aria-controls="wdpPanelSettled" data-wdp-tab="settled">Verified Settled Picks <span class="wdp-tab-badge" id="wdpSettledCount">&mdash;</span></button>
-                </div>
-                <div class="wdp-panel" id="wdpPanelCappers" role="tabpanel" aria-labelledby="wdpTabCappers">
-                    <p class="wdp-empty">Loading profitable handicappers&hellip;</p>
-                </div>
-                <div class="wdp-panel" id="wdpPanelRadar" role="tabpanel" aria-labelledby="wdpTabRadar" hidden>
-                    <p class="wdp-empty" id="wdpRadarStatus">Loading live consensus clusters from Handicapper Watchdog&hellip;</p>
-                </div>
-                <div class="wdp-panel" id="wdpPanelLeagues" role="tabpanel" aria-labelledby="wdpTabLeagues" hidden>
-                    <p class="wdp-empty">Loading active league counts&hellip;</p>
-                </div>
-                <div class="wdp-panel" id="wdpPanelSettled" role="tabpanel" aria-labelledby="wdpTabSettled" hidden>
-                    <p class="wdp-empty">Loading verified settled picks&hellip;</p>
-                </div>
+            <h2 id="pmExH" class="tbb-sec-h">The Betting Board, before you join</h2>
+            <p class="tbb-sec-p">This is the board members use. Open the finished game, sort every handicapper who had a pick on it, then reveal how they did.</p>
+            <div class="tbb-host" id="tbbPreview"></div>
+            <div id="wdPreviewCard">
                 <div class="wdp-foot">
                     <p class="wdp-foot-copy">Every pending pick on the Pro board shows the exact matchup, side, line, price, and the handicapper&#39;s graded record, net units, ROI, and last 10. Records are graded from settled results, never self reported.</p>
                     <div class="wdp-foot-cta">
@@ -1320,7 +1204,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
       }
     </style>
     <section id="researchEvidence" style="box-sizing:border-box;width:94%;max-width:1100px;margin:24px auto;padding:18px;border-radius:16px;background:#09172a;color:#e5effa;overflow-wrap:anywhere;line-height:1.55">
-      <h2 style="color:#fff;font-size:1.35rem">Inside the Watchdog record</h2>
+      <h2 style="color:#fff;font-size:1.35rem">Inside the graded record</h2>
       <p data-status>Checking settled picks...</p>
       <a style="color:#93ceff" href="/around-the-web/">Browse full records &rarr;</a>
     </section>
@@ -1353,7 +1237,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     <p class="pmo-switch" id="proSwitchNote" hidden></p>
                     <ul>
                         <li>Unlimited Independent Simulators for MLB, NFL, NBA and NHL</li>
-                        <li>Handicapper Watchdog pending picks board</li>
+                        <li>Betting Board with every pending pick</li>
                         <li>Full graded pick history for every handicapper</li>
                         <li>Bet Legend Pro included ($49 a month alone)</li>
                         <li>Trend Spotter units, ROI and average price</li>
@@ -1392,11 +1276,11 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     <span>Monthly cost: <strong id="pmUnitMo" style="color:#54e6ff;">1.00 units/mo</strong></span>
                     <span>Annual plan ($500/yr): <strong id="pmUnitYr" style="color:#34d399;">0.83 units/mo</strong></span>
                     <span data-lifetime>Lifetime ($999 once): <strong id="pmUnitLife" style="color:#f5c542;">19.98 units, one time</strong></span>
-                    <span id="pmUnitNote" style="color:#b8c7dc;font-weight:500;">One membership covers unlimited simulator runs, the Watchdog board and Bet Legend Pro history for every slate. Keep your bet size where it is. Research never guarantees a result.</span>
+                    <span id="pmUnitNote" style="color:#b8c7dc;font-weight:500;">One membership covers unlimited simulator runs, the Betting Board and Bet Legend Pro history for every slate. Keep your bet size where it is. Research never guarantees a result.</span>
                 </div>
             </div>
             <style>@media(max-width:640px){#pmValueCalc [data-unit-btn],#pmUnitInput{min-height:44px;min-width:44px}}</style>
-            <script>(function(){var box=document.getElementById("pmValueCalc");if(!box)return;var inp=document.getElementById("pmUnitInput"),mo=document.getElementById("pmUnitMo"),yr=document.getElementById("pmUnitYr"),life=document.getElementById("pmUnitLife"),note=document.getElementById("pmUnitNote");function paint(u){var v=Math.max(1,Number(u)||50);var mCost=49.99/v,yCost=(500/12)/v;if(mo)mo.textContent=mCost.toFixed(2)+" units/mo";if(yr)yr.textContent=yCost.toFixed(2)+" units/mo";if(life)life.textContent=(999/v).toFixed(2)+" units, one time";if(note){if(v<20)note.textContent="At this stake, judge Pro by how much research you do: unlimited simulator runs in four sports, the Watchdog board and Bet Legend Pro history in one place. Keep your bet size where it is. Research never guarantees a result.";else if(v<50)note.textContent="Pro pays off in time saved when you use the simulators, Bet Legend Pro and the Watchdog board through the week. The yearly plan brings the cost per month down to $41.67. Keep your bet size where it is.";else note.textContent="One membership covers unlimited simulator runs, the Watchdog board and Bet Legend Pro history for every slate. Keep your bet size where it is. Research never guarantees a result.";}box.querySelectorAll("[data-unit-btn]").forEach(function(b){var on=Number(b.getAttribute("data-unit-btn"))===v;b.style.borderColor=on?"rgba(84,230,255,.55)":"rgba(148,163,184,.3)";b.style.background=on?"rgba(84,230,255,.16)":"rgba(255,255,255,.04)";b.style.color=on?"#fff":"#cbd5e1";});}box.addEventListener("click",function(e){var b=e.target.closest("[data-unit-btn]");if(!b)return;var v=Number(b.getAttribute("data-unit-btn"));if(inp)inp.value=String(v);paint(v);});if(inp)inp.addEventListener("input",function(){paint(inp.value);});paint(50);})();</script></details>
+            <script>(function(){var box=document.getElementById("pmValueCalc");if(!box)return;var inp=document.getElementById("pmUnitInput"),mo=document.getElementById("pmUnitMo"),yr=document.getElementById("pmUnitYr"),life=document.getElementById("pmUnitLife"),note=document.getElementById("pmUnitNote");function paint(u){var v=Math.max(1,Number(u)||50);var mCost=49.99/v,yCost=(500/12)/v;if(mo)mo.textContent=mCost.toFixed(2)+" units/mo";if(yr)yr.textContent=yCost.toFixed(2)+" units/mo";if(life)life.textContent=(999/v).toFixed(2)+" units, one time";if(note){if(v<20)note.textContent="At this stake, judge Pro by how much research you do: unlimited simulator runs in four sports, the Betting Board and Bet Legend Pro history in one place. Keep your bet size where it is. Research never guarantees a result.";else if(v<50)note.textContent="Pro pays off in time saved when you use the simulators, Bet Legend Pro and the Betting Board through the week. The yearly plan brings the cost per month down to $41.67. Keep your bet size where it is.";else note.textContent="One membership covers unlimited simulator runs, the Betting Board and Bet Legend Pro history for every slate. Keep your bet size where it is. Research never guarantees a result.";}box.querySelectorAll("[data-unit-btn]").forEach(function(b){var on=Number(b.getAttribute("data-unit-btn"))===v;b.style.borderColor=on?"rgba(84,230,255,.55)":"rgba(148,163,184,.3)";b.style.background=on?"rgba(84,230,255,.16)":"rgba(255,255,255,.04)";b.style.color=on?"#fff":"#cbd5e1";});}box.addEventListener("click",function(e){var b=e.target.closest("[data-unit-btn]");if(!b)return;var v=Number(b.getAttribute("data-unit-btn"));if(inp)inp.value=String(v);paint(v);});if(inp)inp.addEventListener("input",function(){paint(inp.value);});paint(50);})();</script></details>
 <details class="pm-compare" id="entitlementCompare" open>
                 <summary>Compare every feature across Free vs. TMR Pro</summary>
                 <div class="pm-table-wrap">
@@ -1406,9 +1290,9 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                         <tbody>
                             <tr><th scope="row">Public graded record, profile, pick tracking &amp; leaderboards</th><td><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
                             <tr><th scope="row">Sports simulators (NBA, NHL, NFL, MLB: game, season &amp; playoff)</th><td>1 run/day per simulator</td><td class="is-pro">Unlimited + full what-ifs</td></tr>
-                            <tr><th scope="row">Handicapper Watchdog public records, units, ROI &amp; splits</th><td><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
+                            <tr><th scope="row">Public handicapper records, units, ROI &amp; splits</th><td><span class="pm-y" aria-label="Included">&#10003;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
                             <tr><th scope="row">Every graded pick behind each handicapper record</th><td><span class="pm-n" aria-label="Not included">&ndash;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
-                            <tr><th scope="row">Handicapper Watchdog live pending picks board</th><td><span class="pm-n" aria-label="Not included">&ndash;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
+                            <tr><th scope="row">Betting Board, live pending picks</th><td><span class="pm-n" aria-label="Not included">&ndash;</span></td><td class="is-pro"><span class="pm-y" aria-label="Included">&#10003;</span></td></tr>
                             <tr><th scope="row">BetLegend Pro historical research (130,000+ games)</th><td>1 report/day</td><td class="is-pro">Unlimited reports</td></tr>
                             <tr><th scope="row">Trend Spotter</th><td>Records and games</td><td class="is-pro">Plus units, ROI, price</td></tr>
                             <tr><th scope="row">Model Builder forward-tracked models</th><td>2 tracked models</td><td class="is-pro">15 tracked models</td></tr>
@@ -1422,8 +1306,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                  plus reconciled profitable vs non-profitable cohort split. Hidden unless /api/pro/watchdog/performance
                  answers with verified figures. Nothing is typed here. -->
             <details class="pm-perf" id="performance" open hidden>
-                <summary>The Watchdog record, as graded — and why filtering matters</summary>
-                <p>Every graded pick by a tracked handicapper outside TMR who already had 25 or more graded picks before that game. Winners and losers count the same, 1 unit per pick. Most public handicappers lose to the vig — Watchdog tracks every record so you can separate verified positive records from losing noise. Past settled results only, not a forecast.</p>
+                <summary>The tracked record, as graded — and why filtering matters</summary>
+                <p>Every graded pick by a tracked handicapper outside TMR who already had 25 or more graded picks before that game. Winners and losers count the same, 1 unit per pick. Most public handicappers lose to the vig — TMR tracks every record so you can separate verified positive records from losing noise. Past settled results only, not a forecast.</p>
                 <div class="pperf-grid" id="pperfGrid"></div>
                 <details class="pm-perf-more"><summary>How these figures are counted</summary><p class="pperf-note" id="pperfNote"></p></details>
             </details>
@@ -1437,7 +1321,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 <summary><h2 id="pmWhyH">How records are graded</h2></summary>
                 <div class="pm-fold-body">
                 <div class="pm-why-grid">
-                <ol class="pm-flow" aria-label="How the Watchdog grades">
+                <ol class="pm-flow" aria-label="How TMR grades">
                     <li><b>Read</b><span>Public picks on Covers, X, Reddit, TheRX and other forums, collected around the clock.</span></li>
                     <li><b>Stamp</b><span>Each pick is saved with the time it was posted. A pick posted after the game starts never counts.</span></li>
                     <li><b>Grade</b><span>Graded on the final score at the posted price, 1 unit risked per pick.</span></li>
@@ -1474,7 +1358,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 <div class="pm-faq-group">
                     <h3>Features and access</h3>
                     <div class="pm-acc">
-                        <details><summary>Where do the Watchdog's pending picks come from?</summary><p>From public posts by external handicappers tracked by Handicapper Watchdog across Covers, X, TheRX, Reddit, Sportsbook Review, and Predictem. Only upcoming games that have not started appear on the pending board, paired with each handicapper's graded record.</p></details>
+                        <details><summary>Where do the Betting Board's pending picks come from?</summary><p>From public posts by external handicappers tracked by TMR across Covers, X, TheRX, Reddit, Sportsbook Review, and Predictem. Only upcoming games that have not started appear on the pending board, paired with each handicapper's graded record.</p></details>
                         <details><summary>Are TrustMyRecord members' picks on the board?</summary><p>No. Members' picks stay private until their games start, for everyone, including subscribers.</p></details>
                         <details><summary>Is BetLegend Pro the same tool sold on its own?</summary><p>Yes. It is sold separately at $49 a month, and TMR Pro includes it in full.</p></details>
                     </div>
@@ -1720,7 +1604,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 if (tag) tag.textContent = 'Your complete sports research and performance intelligence platform.';
             } else if (tier === 'pro') {
                 if (title) title.innerHTML = 'TMR <em>Pro</em>';
-                if (tag) tag.textContent = 'Your complete sports research platform: unlimited simulations, the Watchdog board, Bet Legend Pro, Trend Spotter and Model Builder.';
+                if (tag) tag.textContent = 'Your complete sports research platform: unlimited simulations, the Betting Board, Bet Legend Pro, Trend Spotter and Model Builder.';
             }
             if (paid) {
                 if (eb) eb.textContent = 'Member dashboard';
@@ -2695,181 +2579,18 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
   function n0(v) { return Number(v || 0).toLocaleString('en-US'); }
   function sgn(v, d) { v = Number(v || 0); return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(d); }
 
-  /* PRO_WATCHDOG_PREVIEW_20261223: interactive zero-leak Watchdog Desk Preview tabs */
-  function initPreviewTabs() {
-    var tabs = document.querySelectorAll('[data-wdp-tab]');
-    var panels = {
-      cappers: document.getElementById('wdpPanelCappers'),
-      radar: document.getElementById('wdpPanelRadar'),
-      leagues: document.getElementById('wdpPanelLeagues'),
-      settled: document.getElementById('wdpPanelSettled')
-    };
-    if (!tabs.length) return;
-    Array.prototype.forEach.call(tabs, function (btn) {
-      btn.addEventListener('click', function () {
-        var key = btn.getAttribute('data-wdp-tab');
-        Array.prototype.forEach.call(tabs, function (b) { b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
-        Object.keys(panels).forEach(function (k) { if (panels[k]) panels[k].hidden = (k !== key); });
-        ev('watchdog_preview_tab', { tab: key });
-      });
-    });
+  /* PRO_BETTING_BOARD_PREVIEW_20261229 */
+  function loadBoard() {
+    var el = document.getElementById('tbbPreview');
+    if (el && window.TMRBettingBoard) window.TMRBettingBoard.preview(el, { api: API, buyUrl: '#pricing', event: function (n, o) { ev('pro_board_preview_' + n, o); } });
     var cta = document.getElementById('wdpUnlockCta');
     if (cta) cta.addEventListener('click', function () { ev('watchdog_preview_cta_click', { placement: 'worked_example' }); });
-  }
-
-  /* PROFITABLE_PREVIEW_20261227: public record fields and a pending count, exactly as the server sends them. */
-  var radarSpot = '', cappersState = 'wait';
-  function showTease(html, label) {
-    var tease = document.getElementById('pmoTease');
-    if (!tease || !html) return;
-    document.getElementById('pmoSpot').innerHTML = html;
-    if (label) document.getElementById('pmoTeaseK').textContent = label;
-    tease.hidden = false;
-    document.dispatchEvent(new Event('tmr:spot-shown'));
-  }
-  function radarTease() { if (cappersState === 'fail' && radarSpot) showTease(radarSpot, 'On the Pro board right now'); }
-  function capRow(h) {
-    var n = Number(h.pending_count) || 0;
-    var slug = /^th-\d{4,6}$/.test(h.slug) ? h.slug : '';
-    var inner = '<span class="wdc-name">' + esc(h.display_name) + '</span>'
-      + '<span class="wdc-stats"><span>' + esc(h.record) + '</span><b>' + sgn(h.net_units, 1) + 'u</b><span>' + sgn(h.roi, 1) + '% ROI</span></span>';
-    return '<div class="wdc-row">' + (slug ? '<a class="wdc-who" href="/around-the-web/' + slug + '/">' + inner + '</a>' : '<span class="wdc-who">' + inner + '</span>')
-      + (n > 0 ? '<button type="button" class="wdc-pill" data-upgrade-live aria-label="Unlock ' + n0(n) + ' pending ' + (n === 1 ? 'pick' : 'picks') + ' from ' + esc(h.display_name) + '">&#128274; ' + n0(n) + ' pending today</button>' : '') + '</div>';
-  }
-  function maskRows(n) {
-    var w = [[62, 34], [48, 44], [70, 28]], out = '';
-    for (var i = 0; i < Math.min(n, 2); i++) out += '<div class="wdc-mask"><i style="width:' + w[i][0] + 'px"></i><i style="width:' + w[i][1] + 'px"></i><span>Locked matchup &middot; side &middot; line and odds</span></div>';
-    return n > 0 ? '<div class="wdc-masks" aria-hidden="true">' + out + '</div>' : '';
-  }
-  function loadCappers() {
-    var el = document.getElementById('wdpPanelCappers');
-    if (!el) return;
-    fetch(API + '/pro/watchdog/profitable-preview').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
-      var list = Array.isArray(d && d.handicappers) ? d.handicappers : [], t = (d && d.totals) || {};
-      if (!list.length || !(t.established_profitable > 0)) throw new Error('empty');
-      cappersState = 'ok';
-      var live = list.filter(function (h) { return h.pending_count > 0; });
-      var top = live.length >= 3 ? live : list;
-      showTease('<div class="wdc-list">' + top.slice(0, 3).map(capRow).join('') + '</div>', live.length >= 3 ? '' : 'Top profitable handicappers on the board');
-      document.getElementById('wdpCapperCount').textContent = n0(t.profitable_with_pending);
-      var ts = Date.parse(d.updated_at);
-      el.innerHTML = '<p class="wdc-head"><b>' + n0(t.established_profitable) + '</b> tracked handicappers are up units over 100 or more graded picks.'
-        + (t.profitable_with_pending > 0 ? ' <b>' + n0(t.profitable_with_pending) + '</b> of them ' + (t.profitable_with_pending === 1 ? 'has' : 'have') + ' <b>' + n0(t.profitable_pending_picks) + '</b> live pending ' + (t.profitable_pending_picks === 1 ? 'pick' : 'picks') + ' right now.' : '') + '</p>'
-        + '<div class="wdc-cards">' + list.slice(0, 8).map(function (h) { return '<article class="wdc-card">' + capRow(h) + maskRows(h.pending_count) + '</article>'; }).join('') + '</div>'
-        + '<p class="wdc-asof">' + (t.board_pending_picks > 0 ? n0(t.board_pending_picks) + ' pending picks on the full board. ' : '') + 'Past results do not predict future results.'
-        + (Number.isFinite(ts) ? ' Updated ' + new Date(ts).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT.' : '') + '</p>';
-      ev('watchdog_preview_loaded', { view: 'cappers', cappers: live.length });
-    }).catch(function () {
-      if (cappersState === 'ok') return;
-      cappersState = 'fail';
-      var tab = document.getElementById('wdpTabCappers'), radar = document.getElementById('wdpTabRadar');
-      if (tab && radar) { var on = tab.getAttribute('aria-selected') === 'true'; tab.hidden = true; tab.style.display = 'none'; if (on) radar.click(); }
-      radarTease();
-    });
-  }
-
-  function loadWatchdogPreview() {
-    var radarEl = document.getElementById('wdpPanelRadar');
-    var leaguesEl = document.getElementById('wdpPanelLeagues');
-    var settledEl = document.getElementById('wdpPanelSettled');
-    if (!radarEl || !leaguesEl) return;
-
-    fetch(API + '/pro/watchdog/activity', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) {
-        var spots = Array.isArray(d && d.preview_spots) ? d.preview_spots : [];
-        var byLeague = Array.isArray(d && d.by_league) ? d.by_league : [];
-        var sm = (d && d.summary) || {};
-        var rc = document.getElementById('wdpRadarCount');
-        var lc = document.getElementById('wdpLeagueCount');
-        if (rc) rc.textContent = spots.length ? String(spots.length) : String(sm.consensus_games || 0);
-        if (lc) lc.textContent = String(byLeague.length);
-
-        /* STRONGEST_SPOT_20261225: rank by agreement, among spots with enough handicappers to mean something. */
-        var agree = function (s) { return (s.aligned_cappers || 0) / Math.max(1, (s.aligned_cappers || 0) + (s.opposing_cappers || 0)); };
-        var depth = function (s) { return (s.aligned_cappers || 0) >= 5 ? 2 : (s.aligned_cappers || 0) >= 3 ? 1 : 0; };
-        spots = spots.slice().sort(function (a, b) { return depth(b) - depth(a) || agree(b) - agree(a) || (b.aligned_cappers || 0) - (a.aligned_cappers || 0); });
-
-        if (spots.length) {
-          var card = function (s) {
-            var total = Math.max(1, (s.aligned_cappers || 0) + (s.opposing_cappers || 0));
-            var pct = Math.min(100, Math.max(12, Math.round((100 * (s.aligned_cappers || 0)) / total)));
-            var flag = s.unanimous
-              ? '<span class="wdp-flag is-u">Unanimous</span>'
-              : '<span class="wdp-flag is-s">Split (' + n0(s.opposing_cappers) + ' opp)</span>';
-            var provenText = s.proven_aligned > 0
-              ? (n0(s.proven_aligned) + ' with 25+ graded picks' + (s.profitable_aligned > 0 ? ' \u00b7 ' + n0(s.profitable_aligned) + ' net positive' : ''))
-              : 'Live external tracking';
-            return '<article class="wdp-spot">'
-              + '<div class="wdp-spot-top"><div class="wdp-spot-tags"><span class="wdp-lg">' + esc(s.league) + '</span><span class="wdp-mkt">' + esc(s.market) + '</span>' + flag + '</div><span class="wdp-tip">' + esc(s.tip_window) + '</span></div>'
-              + '<div class="wdp-ratio"><span>' + n0(s.aligned_cappers) + ' aligned' + (s.opposing_cappers ? ' vs ' + n0(s.opposing_cappers) + ' opposing' : '') + '</span><small>' + esc(provenText) + '</small></div>'
-              + '<div class="wdp-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
-              + '<div class="wdp-locked-row"><div class="wdp-blur" aria-hidden="true"><span class="wdp-blur-line"></span><span class="wdp-blur-line sm"></span></div><span class="wdp-lock-pill">&#128274; Side &amp; Records</span></div>'
-              + '</article>';
-          };
-          radarEl.innerHTML = '<div class="wdp-spots">' + spots.slice(0, 6).map(card).join('') + '</div>';
-          var best = spots.filter(function (s) { return depth(s) > 0 && agree(s) >= 0.65; })[0];
-          if (best) { radarSpot = card(best); radarTease(); }
-        } else {
-          radarEl.innerHTML = '<p class="wdp-empty">Live pregame consensus updates continuously as tracked handicappers post before tipoff. '
-            + (sm.pending_picks ? ('Currently tracking <b>' + n0(sm.pending_picks) + ' pending picks</b> across <b>' + n0(sm.handicappers) + ' handicappers</b>.') : '')
-            + ' Open <b>Verified Settled Picks</b> to inspect real graded picks right now.</p>';
-        }
-
-        if (byLeague.length) {
-          leaguesEl.innerHTML = '<div class="wdp-table-wrap"><table class="wdp-table"><thead><tr><th>League</th><th>Games</th><th>Pending Picks</th><th>Active Cappers</th><th>Consensus Spots</th></tr></thead><tbody>'
-            + byLeague.map(function (l) {
-              return '<tr><td><b>' + esc(l.league) + '</b></td><td>' + n0(l.games) + '</td><td>' + n0(l.pending_picks) + '</td><td>' + n0(l.handicappers) + '</td><td>' + n0(l.consensus_spots) + '</td></tr>';
-            }).join('') + '</tbody></table></div>';
-        } else {
-          leaguesEl.innerHTML = '<p class="wdp-empty">No upcoming games with pending picks right this minute. New picks populate automatically ahead of each slate.</p>';
-        }
-        ev('watchdog_preview_loaded', { spots: spots.length, leagues: byLeague.length });
-      })
-      .catch(function () {
-        radarEl.innerHTML = '<p class="wdp-empty">Live pregame preview is refreshing. Check <b>Verified Settled Picks</b> or <a class="pm-link" href="/around-the-web/">browse public handicapper records</a>.</p>';
-      });
-
     fetch(API + '/pro/watchdog/stats', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) {
         if (!(d && d.accounts_monitored > 0)) return;
-        [].forEach.call(document.querySelectorAll('[data-monitored]'), function (el) { el.textContent = n0(d.accounts_monitored); });
+        [].forEach.call(document.querySelectorAll('[data-monitored]'), function (x) { x.textContent = n0(d.accounts_monitored); });
       }).catch(function () { });
-
-    if (settledEl) {
-      fetch(API + '/pro/watchdog/examples', { cache: 'no-store' })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (d) {
-          var list = Array.isArray(d && d.examples) ? d.examples : [];
-          var sc = document.getElementById('wdpSettledCount');
-          if (sc) sc.textContent = String(list.length);
-          if (!list.length) {
-            settledEl.innerHTML = '<p class="wdp-empty">Verified settled examples are refreshing right now.</p>';
-            return;
-          }
-          settledEl.innerHTML = '<div class="wdp-settled">' + list.slice(0, 4).map(function (ex) {
-            var res = String(ex.result || '').toLowerCase();
-            var cls = res === 'won' ? 'won' : res === 'lost' ? 'lost' : 'push';
-            var uTxt = ex.result_units != null ? (' ' + sgn(ex.result_units, 2) + 'u') : '';
-            var oddsTxt = ex.odds != null ? (' (' + (Number(ex.odds) > 0 ? '+' : '') + ex.odds + ')') : '';
-            var dtIso = ex.game_at || ex.date || '';
-            var dt = dtIso ? new Date(dtIso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Los_Angeles' }) : '';
-            var tag = ex.league || (ex.market ? String(ex.market).toUpperCase() : 'GRADED');
-            var who = ex.account || ex.handicapper || ex.name || 'Tracked Handicapper';
-            var srcLabel = ex.platform ? (' via ' + ex.platform) : '';
-            return '<article class="wdp-scard">'
-              + '<div class="wdp-scard-top"><div class="wdp-spot-tags"><span class="wdp-lg">' + esc(tag) + '</span>' + (dt ? '<span class="wdp-tip">' + esc(dt) + '</span>' : '') + '</div><span class="wdp-grade ' + cls + '">' + esc((res || 'graded').toUpperCase() + uTxt) + '</span></div>'
-              + '<div class="wdp-pick-title">' + esc((ex.selection || ex.pick || 'Graded Pick') + oddsTxt) + '</div>'
-              + '<div class="wdp-pick-meta">' + esc(ex.matchup || '') + '</div>'
-              + '<div class="wdp-pick-meta"><b>' + esc(who) + '</b>' + esc(srcLabel) + '</div>'
-              + '</article>';
-          }).join('') + '</div>';
-        })
-        .catch(function () {
-          settledEl.innerHTML = '<p class="wdp-empty">Settled examples are temporarily unavailable. <a class="pm-link" href="/around-the-web/">Browse public graded records</a>.</p>';
-        });
-    }
   }
 
   /* Graded performance + reconciled cohort breakdown: shown exactly as the API returns it. */
@@ -2915,7 +2636,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
       document.getElementById('pperfGrid').innerHTML = card('Last 30 days, ' + md(wn.from) + ' to ' + md(wn.to), a) + card('Since tracking began, ' + since + ' to ' + md(gen), b);
       var ts = function (t) { return new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }); };
       var asof = ts(d.verified_at);
-      document.getElementById('pperfNote').innerHTML = 'Graded by the TMR Watchdog. Settled picks only: ' + n0(d.pending && d.pending.picks)
+      document.getElementById('pperfNote').innerHTML = 'Graded by TMR. Settled picks only: ' + n0(d.pending && d.pending.picks)
         + ' pending picks are not graded yet and are not in these numbers. Graded at the price the handicapper posted where the source gives one ('
         + n0(a.at_posted_price) + ' of the last 30 days), otherwise at TMR&#39;s reference price (' + n0(a.at_reference_price)
         + ')' + (a.graded_without_price ? '; ' + n0(a.graded_without_price) + ' picks posted without any price count in the record but not in units' : '')
@@ -2926,10 +2647,11 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
       ev('tmr_pro_impression', { component: 'pro_performance' });
     }).catch(function () { });
   }
-  function start() { initPreviewTabs(); loadCappers(); loadWatchdogPreview(); perf(); }
+  function start() { loadBoard(); perf(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
+<script src="/static/js/tmr-betting-board.js?v=20261229a"></script>
 <script defer src="/static/js/studio-tmr-pro-workspace.js?v=d609b2138e7b"></script>
 
 <script defer src="/static/js/tmr-rotator.js?v=8e2ad11149b8"></script>

@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const page = fs.readFileSync(require('node:path').join(__dirname, '..', 'pro/picks/index.html'), 'utf8');
-const src = page.slice(page.indexOf('function gradedSports(d)'), page.indexOf('function metric(c,k)'));
+const src = page.slice(page.indexOf('function gradedSports(d)'), page.indexOf('function dedupPicks(c)'));
 const { gradedSports, sportRow } = new Function(src + ';return {gradedSports,sportRow};')();
 const all = (w, l, p, u) => [w, l, p, u].concat(new Array(12).fill(0));
 const c = { key: 'a', name: 'A', record: { w: 9, l: 5, p: 1 }, graded: 15, units: 4, roi: 9, streak: 3, last10: { units: 2 }, picks: [{ league: 'NFL' }],

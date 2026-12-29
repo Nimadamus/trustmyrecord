@@ -239,7 +239,9 @@
   function initConsensus(summary) {
     var host = document.getElementById('tmrSharpConsensus');
     if (!host) return;
-    var tok = getToken();
+    var tok = getToken(), hint = null;
+    try { hint = localStorage.getItem('tmr_pro_member_hint'); } catch (_) {}
+    if (!tok && !hint) { renderConsensusTeaser(host, summary); return; }   /* signed out: the members endpoint answers 401 */
     var headers = tok ? { Authorization: 'Bearer ' + tok } : {};
     fetch(CONSENSUS_URL + '?min_proven=2', { credentials: 'include', headers: headers, cache: 'no-cache' })
       .then(function (r) {
