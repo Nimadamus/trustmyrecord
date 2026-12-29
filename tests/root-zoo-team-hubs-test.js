@@ -28,14 +28,14 @@ function page({ visiting = false } = {}) {
    ${line('btn')}\n${line('shorten')}\n${line('count')}\n${span('// An action nobody has used yet','const profile=')}\n${span('// ROOT_ZOO_FEATURED_POLL_20261224','const streamUrl=').replace('function sidebar(){','function oldSidebar(){')}
    ${line('inRoom')}\n${line('kind')}\n${line('pickTab')}\n${zoo.includes('const RENAMED=') && !span('// An action nobody has used yet','const profile=').includes('const RENAMED=') ? line('RENAMED') : ''}
    /* Packet 32: the card menu and its rules are covered by pro-packet32-client.py; here nothing is hidden. */ const tagged=()=>'',dots=()=>'',helpBtn='',dayKey=c=>'day:'+c.user_id,postType=()=>'posts',gone=()=>false,postGone=()=>false,dayGone=()=>false,less=()=>false,lessSport=()=>false,ctrl={on:true,hidden:[],types:[],fewer:[],sports:[],muted:[]},closeMenu=()=>{},sweep=()=>{},quietReplies=()=>{};const stepped=new Set();let feedAsOf=0,picksAsOf=0,saving=0,prefLine;
-   const pageWords=()=>{},asked=()=>new URLSearchParams(location.search),storyLink=p=>'/root-zoo/stories/'+p.id+'/';
+   const onBoard=()=>false,trivia={playing:()=>false},subNav=()=>'',CLUB_TABS={teams:'My Teams',hubs:'Fan Hubs',rooms:'Game Rooms'};let clubsTab='hubs';const pageWords=()=>{},asked=()=>new URLSearchParams(location.search),storyLink=p=>'/root-zoo/stories/'+p.id+'/';
    let viewer=${visiting ? 'null' : "{id:1,username:'dana'}"},visiting=${visiting},hubs=null,hubLeague='All',room='all',view='all',game='',gameInfo=null,games=[],team='',query='',shared='',generation=0,offset=0,items=[],drafts=[],clubs=[];
    const avatar=()=>'',speaker=()=>'',disclosure=()=>'',flair=()=>'',recordPill=()=>'',streakPill=()=>'',followButton=()=>'',articleText=p=>safe(p.body),profile=u=>'/profile/'+u+'/',names={},api={baseUrl:'https://api.test'},sidebar=()=>{},showWelcome=()=>{},loadRest=()=>{},turnedAway=()=>false,slowCard=()=>'slow',notify=()=>{},loginUrl=()=>'/login/',whoToFollow=()=>{},wants=()=>true,sportOn=()=>false,mainFeed=()=>false,fitPosts=r=>r,fitPicks=c=>c,inSport=()=>true;
    const dialog=(t,h)=>{popup.innerHTML='<h2>'+t+'</h2>'+h};const chrome=()=>{$('#compose').innerHTML=hubHead()};
    const apiCall=async u=>{calls.push(u);const k=Object.keys(window.replies).find(k=>u.startsWith(k));if(!k)throw Error('no '+u);return typeof window.replies[k]==='function'?window.replies[k](u):JSON.parse(JSON.stringify(window.replies[k]))};
    ${span('// TEAM_HUBS_20261225: every pro team','function chrome(){')}
    ${span('function card(p){','// Remember public feed tabs only.')}
-   window.zoo={load,openHubs,loadHubs,drawHubs,hubHead,talk,seed,card,pickLine,items:()=>items,line:id=>pickLines.get(id),league:v=>{hubLeague=v;drawHubs()},go:(t,r='all')=>{team=t;room=r;chrome();return load()}};
+   window.zoo={load,openHubs:()=>drawClubs(generation),loadHubs,drawHubs,hubHead,talk,seed,card,pickLine,items:()=>items,line:id=>pickLines.get(id),league:v=>{hubLeague=v;drawHubs()},go:(t,r='all')=>{team=t;room=r;chrome();return load()}};
   })()`);
   w.eval(kit);
   return w;
@@ -49,7 +49,7 @@ let n = 0;
 const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name); };
 (async () => {
   await check('the directory filters by league, searches every league, and escapes names', async () => {
-    const w = page(); w.replies['/root-zoo/team-hubs'] = { hubs: HUBS }; await w.zoo.loadHubs(); w.zoo.openHubs();
+    const w = page(); w.replies['/root-zoo/team-hubs'] = { hubs: HUBS }; await w.zoo.loadHubs(); await w.zoo.openHubs();
     const rows = () => [...w.document.querySelectorAll('.hubrow b')].map((b) => b.textContent);
     assert.deepStrictEqual(rows(), ['Kansas City Chiefs', 'Los Angeles Lakers', 'Athletics', 'Boston Bruins', '<b>Fans']);
     for (const [l, t] of [['NFL', 'Kansas City Chiefs'], ['NBA', 'Los Angeles Lakers'], ['MLB', 'Athletics'], ['NHL', 'Boston Bruins']]) { w.zoo.league(l); assert.deepStrictEqual(rows(), [t]); assert.strictEqual(w.document.querySelector('[data-a=hubLeague][aria-pressed=true]').dataset.v, l); }

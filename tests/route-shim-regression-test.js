@@ -42,9 +42,10 @@ const shims = [
   },
   {
     file: 'polls-trivia/index.html',
-    target: '/polls/',
-    canonical: 'https://trustmyrecord.com/polls/',
-    label: 'Continue to Polls',
+    target: '/root-zoo/?board=polls',
+    canonical: 'https://trustmyrecord.com/root-zoo/?board=polls',
+    label: 'Continue to Opinion Polls',
+    scriptTarget: "var to='board=polls'",
     forbiddenTargets: ['/hangout/']
   },
   {

@@ -1,23 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(w,d){var K='tmr_theme',S=['/static/css/tmr-theme-light.css?v=9d19c92e1b5c'],e=d.documentElement,Q='(prefers-color-scheme: light)';function g(){try{return localStorage.getItem(K)||'dark'}catch(_){return 'dark'}}function f(t){return (t==='light'||(t==='system'&&w.matchMedia&&w.matchMedia(Q).matches))?'light':'dark'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById('tmrThemeLight'+i);if(on&&!l){l=d.createElement('link');l.rel='stylesheet';l.id='tmrThemeLight'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)==='light'){e.setAttribute('data-tmr-theme','light');L(1)}else{e.removeAttribute('data-tmr-theme');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())==='light'){e.setAttribute('data-tmr-theme','light');for(var i=0;i<S.length;i++)d.write('<link rel="stylesheet" id="tmrThemeLight'+i+'" href="'+S[i]+'">')}try{w.matchMedia(Q).addEventListener('change',function(){if(g()==='system')a('system')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Redirecting to Polls...</title>
-    <link rel="canonical" href="https://trustmyrecord.com/polls/">
-    <meta name="robots" content="index, follow">
-    <meta http-equiv="refresh" content="0; url=/polls/">
-    <script>window.location.replace('/polls/' + window.location.search + window.location.hash);</script>
-<link rel="stylesheet" href="/static/css/tmr-linkhub.css?v=fd80143fb1d2">
-<script defer src="/static/js/tmr-linkhub.js?v=93f2d1344c82"></script>
-<!-- The one approved navbar: the shared header component (tmr-ds-nav.js)
-     plus the homepage's own navbar rules, so every page renders the same bar. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opinion Polls | The Root Zoo | TrustMyRecord</title>
+<link rel="canonical" href="https://trustmyrecord.com/root-zoo/?board=polls">
+<meta name="robots" content="index, follow">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<script>(function(l){
+var to='board=polls',q=new URLSearchParams(l.search),h=l.hash.slice(1),m,trivia=/^board=trivia/.test(to);
+var id=(m=/^poll-(\d{1,12})$/.exec(h))?m[1]:/^\d{1,12}$/.test(q.get('poll')||'')?q.get('poll'):'';
+var who=q.get('user')||q.get('username')||'';
+if(!trivia){
+if(id)to='board=polls&poll='+id;
+else if(h==='today')to='board=polls&poll=today';
+else if(h==='create-fantasy')to='board=polls&make=fantasy';
+}else{
+if((m=/^play=([a-z0-9-]{1,60})$/i.exec(h)))to='board=trivia&play='+m[1].toLowerCase();
+else if(h==='leaderboard')to='board=pickem&tab=leaders&of=trivia';
+else if(h==='history'||h==='stats')to='board=trivia&tab=history';
+if(who&&/tab=history/.test(to))to+='&user='+encodeURIComponent(who);
+}
+['board','tab','of','play','make','show','poll','user','username'].forEach(function(k){q.delete(k)});
+q=q.toString();
+l.replace('/root-zoo/?'+to+(q?'&'+q:''));
+})(window.location);</script>
+<noscript><meta http-equiv="refresh" content="0; url=/root-zoo/?board=polls"></noscript>
+<style>html{background:#0b0d10}body{margin:0;min-height:100vh;display:grid;place-items:center;font:600 17px/1.4 Inter,Arial,sans-serif}a{color:#f5c542}</style>
 </head>
-<body class="tmr-theme-a"><a href="/polls/">Continue to Polls</a><script src="/static/js/analytics.js?v=5c0948e49032"></script>
-    <script src="/static/js/tmr-live-chat.js?v=b86b2be9b7bc"></script>
-</body>
+<body><a href="/root-zoo/?board=polls">Continue to Opinion Polls in The Root Zoo</a></body>
 </html>

@@ -93,9 +93,8 @@
         // TMR Challenges was in tmr-ds-nav.js from 2026-08-18 and never added
         // here, so half the site had no nav route to it. Added 2026-08-27.
         ["/tmr-challenges/", "TMR Challenges"],
-        ["/tmr-match/", "TMR Match"],
-        ["/trivia/", "Trivia"],
-        ["/polls/", "Polls"]
+        // ZOO_ONE_HOME_20261228: Polls and Trivia moved into The Root Zoo.
+        ["/tmr-match/", "TMR Match"]
     ];
     const communityRoutes = [
         ["/community/", "Community Home"],
@@ -1272,8 +1271,7 @@
                                 <a href="/feed/"><strong>TMR Activity</strong><span>Tracked picks, records, analysis</span></a>
                                 <a href="/handicappers/"><strong>Handicappers</strong><span>Find members and compare records</span></a>
                                 <a href="/online-gaming/"><strong>Online Gaming</strong><span>MLB The Show, Madden NFL, NBA 2K, EA SPORTS FC, EA SPORTS NHL</span></a>
-                                <a href="/polls/"><strong>Polls</strong><span>Sports debates, predictions</span></a>
-                                <a href="/trivia/"><strong>Trivia</strong><span>Sports knowledge games</span></a>
+                                <a href="/root-zoo/"><strong>The Root Zoo</strong><span>Polls, trivia, free contests, team clubs</span></a>
                                 <a href="/forum/"><strong>Forums</strong><span>Hardcore discussion threads</span></a>
                                 <a href="/marketplace/"><strong>Pick Marketplace</strong><span>Buy picks with cash or TMR Coin</span></a>
                             </div>
@@ -1555,8 +1553,7 @@
                         <a href="/sports-talk/">Sports Talk</a>
                         <a href="/forum/">Forum</a>
                         <a href="/feed/">TMR Activity</a>
-                        <a href="/trivia/">Trivia</a>
-                        <a href="/polls/">Polls</a>
+                        <a href="/root-zoo/">The Root Zoo</a>
                         <a href="/hangout/">Hangout</a>
                     </div>
                 </div>

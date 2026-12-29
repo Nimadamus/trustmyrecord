@@ -21,8 +21,7 @@ function assert(condition, message) {
   'https://trustmyrecord.com/marketplace/',
   'https://trustmyrecord.com/forum/',
   'https://trustmyrecord.com/hangout/',
-  'https://trustmyrecord.com/polls/',
-  'https://trustmyrecord.com/trivia/',
+  'https://trustmyrecord.com/root-zoo/',
   // 2026-11-02: login/register left the sitemap on purpose in 88783e56 (SEO
   // Batch 1A, non-indexable utility pages) and the per-user profile-market.html
   // drilldown in 1651424c (route hygiene). The test follows those SEO decisions;
@@ -35,6 +34,9 @@ function assert(condition, message) {
 
 [
   'https://trustmyrecord.com/polls-trivia/',
+  // ZOO_DOORS_20261228: these open inside The Root Zoo now, so the sitemap lists the Zoo instead.
+  'https://trustmyrecord.com/polls/',
+  'https://trustmyrecord.com/trivia/',
   // PREDICTIONS_REMOVED_20261113: /predictions/ forwards to the MLB simulator again, so it is
   // a shim and stays out of the sitemap.
   'https://trustmyrecord.com/predictions/',

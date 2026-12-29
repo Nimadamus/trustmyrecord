@@ -28,7 +28,7 @@ async function open({ member = true, url = '', answers = {} } = {}) {
   w.api = { baseUrl: 'https://api.test/api', ready: Promise.resolve(), isLoggedIn: () => member, getCurrentUser: async () => ({ user: { id: 1, username: 'dana', favorite_teams: [] } }),
     request: async (p, o) => { w.calls.push([p, o?.method || 'GET', o?.body]); const k = Object.keys(table).sort((a, b) => b.length - a.length).find((k) => p.startsWith(k)); if (!k) return {}; const v = table[k]; return JSON.parse(JSON.stringify(typeof v === 'function' ? await v(p, o) : v)); } };
   w.eval(read('static/js/tmr-team-logo-catalog.js')); w.eval(read('static/js/tmr-team-logo.js')); w.eval(read('root-zoo/receipt.js')); w.eval(read('static/js/feed-comments.js'));
-  w.eval(zoo); await settle(60);
+  w.eval(read('root-zoo/zoo-polls.js')); w.eval(read('root-zoo/zoo-trivia.js')); w.eval(zoo); await settle(60);
   w.q = (s) => w.document.querySelector(s); w.all = (s) => [...w.document.querySelectorAll(s)];
   w.tap = async (s) => { const b = typeof s === 'string' ? w.q(s) : s; assert.ok(b, 'missing ' + s); b.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await settle(); };
   w.type = async (box, text) => { box.focus(); box.value = text; box.setSelectionRange(text.length, text.length); box.dispatchEvent(new w.Event('input', { bubbles: true })); await settle(190); };
@@ -43,7 +43,7 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
   const card = (games = [base, { ...base, id: 'odds:2', away_team: 'Dallas Cowboys', home_team: 'New York Giants' }], o = {}) => ({ date: today, me, today: { picked: false, locked: false }, games, ...o });
   const mine = { ...base, spread: { ...base.spread, my_call: 'away', my_line: -3.5, my_call_at: now } };
   const picked = (o = {}) => card([mine, card().games[1]], { today: { picked: true, locked: false }, me: { ...me, wins: 3, streak: 3, best_streak: 3 }, ...o });
-  const nav = '#side button.menu[data-a="pickemView"]';
+  const nav = '#side button.pillar[data-v="contests"]';
   await check('the quick window saves the pick, then asks before anything is posted', async () => {
     const w = await open({ answers: { '/root-zoo/daily-pickem': card(), '/root-zoo/daily-pickem/pick': picked() } });
     assert.match(w.q('#pickemRail').textContent, /Make Today’s Pick/); assert.match(w.q('#daily').textContent, /Make Today’s Pick/); await w.tap('#pickemRail [data-a="quickPick"]'); assert.match(w.q('dialog[open]').textContent, /Pick 1 play today/); assert.ok(!w.q(nav + ' .navpill'));
@@ -114,10 +114,10 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     assert.strictEqual(w.all('#post-902 .pcold li').length, 2); assert.match(text(902), /Texans over Eagles/); assert.match(text(902), /Love this spot\./); assert.ok(!w.q('#post-901 .postbody'));
     for (const id of [901, 902]) assert.doesNotMatch(text(id), /My Daily Pick|Who do you have/); assert.ok(!w.q('#stream img[onerror]'));
   });
-  await check('Shared Picks is the fourth tab, open to visitors, loads more once each and invites the first share', async () => {
+  await check('Shared Picks sits beside Daily Pick’em, Trivia and Leaderboards, open to visitors, loads more once each and invites the first share', async () => {
     const pages = (p) => p.includes('offset=0') ? { items: [fresh, old], more: true, as_of: 77 } : { items: [old, calls], more: false };
     let w = await open({ member: false, url: '?board=pickem&tab=shared', answers: { '/root-zoo/daily-pickem': card(undefined, { me: null, today: null }), '/root-zoo?view=pickem': pages } });
-    assert.deepStrictEqual(w.all('.pkview .pills.mode button').map((b) => b.textContent.trim()), ['Today', 'My History', 'Leaderboard', 'Shared Picks']); assert.strictEqual(ids(w), 'post-900,post-901');
+    assert.deepStrictEqual(w.all('nav.subnav button').map((b) => b.textContent.trim()), ['Daily Pick’em', 'Shared Picks', 'Trivia', 'Leaderboards']); assert.strictEqual(ids(w), 'post-900,post-901');
     await w.tap('[data-a="pickemMore"]'); assert.strictEqual(ids(w), 'post-900,post-901,post-902'); assert.ok(!w.q('[data-a="pickemMore"]')); assert.ok(w.calls.some(([p]) => p === '/root-zoo?view=pickem&offset=2&until=77')); assert.strictEqual(w.document.activeElement.id, 'post-902');
     w = await open({ url: '?board=pickem&tab=shared', answers: { '/root-zoo/daily-pickem': card(), '/root-zoo?view=pickem': { items: [post(1)], more: false } } }); assert.match(w.q('#stream').textContent, /No shared picks yet/); assert.strictEqual(ids(w), ''); assert.deepStrictEqual(w.errors, []);
   });

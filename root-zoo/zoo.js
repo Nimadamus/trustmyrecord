@@ -67,9 +67,9 @@ const asked=()=>{const q=new URLSearchParams(pageHere()?pageFile.search:'');for(
 const pageTitle=document.title;
 // The server's words step aside for the live view, and leave with the page. A story keeps its article.
 function pageWords(drawn=false){
- if(!pageFile)return;
+ if(!pageFile){document.title=(BOARD_TITLES[view]?BOARD_TITLES[view]+' | ':'')+'The Root Zoo | TrustMyRecord';return}
  const on=pageHere()&&!query,body=$('#pageBody'),story=on&&Boolean(body&&'story' in body.dataset&&!(drawn&&shared&&!items.length));
- document.title=on?pageTitle:'The Root Zoo | TrustMyRecord';
+ document.title=on?pageTitle:(BOARD_TITLES[view]?BOARD_TITLES[view]+' | ':'')+'The Root Zoo | TrustMyRecord';
  document.body.classList.toggle('onpage',on);document.body.classList.toggle('onstory',story);
  for(const id of ['pageTop','pageEnd']){const part=$('#'+id);if(part)part.hidden=!on}
  if(!on||drawn){$('#pageAfter')?.remove();if(!story)body?.remove()}
@@ -89,7 +89,10 @@ const validGame=v=>/^[A-Za-z0-9_.:-]{1,80}$/.test(v||'')?v:'';
 const roomInUrl=()=>shared||wonPick||simDraft?'':validGame(asked().get('game'));
 // WIN_STREAKS_20261225: the full streak board has its own address, choices included, so it can be shared and backed out of.
 const STREAK_PICKS={mode:{current:'Active now',best:'All time best'},sport:{all:'All sports',NFL:'NFL',NCAAF:'NCAAF',NBA:'NBA',NCAAB:'NCAAB',NHL:'NHL',MLB:'MLB'},market:{all:'All bets',spread:'Spreads',total:'Totals',moneyline:'Moneylines'}};
-const boardInUrl=()=>{const board=asked().get('board');return !shared&&!roomInUrl()&&['streaks','pickem'].includes(board)?board:''};
+// FOUR_PILLARS_20261228: Clubhouse, Contests, Team Clubs and My Locker. Each page in them has its own address.
+const BOARD_TITLES={streaks:'Winning Streaks',pickem:'Daily Pick’em',polls:'Opinion Polls',trivia:'Sports Trivia',clubs:'Team Clubs',locker:'My Locker'};
+const boardInUrl=()=>{const board=asked().get('board');return !shared&&!roomInUrl()&&Object.hasOwn(BOARD_TITLES,board||'')&&!(board==='locker'&&visiting)?board:''};
+const onBoard=()=>Object.hasOwn(BOARD_TITLES,view);
 // A team's hub has its own address too.
 const teamInUrl=()=>{const name=asked().get('team')||'';return shared||wonPick||simDraft||roomInUrl()||boardInUrl()||!/^[A-Za-z0-9 .&'’-]{2,60}$/.test(name)?'':name};
 function boardChoices(){
@@ -100,9 +103,14 @@ let streakBoard={mode:'current',sport:'all',market:'all'},streakTop=null;
 const boardQuery=()=>'?board=streaks'+Object.entries(streakBoard).filter(([k,v])=>v!==(k==='mode'?'current':'all')).map(([k,v])=>`&${k}=${v}`).join('');
 // PICKEM_VIEW_20261225: the free daily contest has its own page: today's pick, the member's own history and the leaders.
 const PICKEM_TABS={today:'Today',history:'My History',leaders:'Leaderboard',shared:'Shared Picks'},PICKEM_WINDOWS={streak:'Current Streak',best:'All-Time Best',week:'This Week'};
-let pickemTab='today',pickemWindow='streak';
-const pickemQuery=()=>'?board=pickem'+(pickemTab==='today'?'':'&tab='+pickemTab)+(pickemTab==='leaders'&&pickemWindow!=='streak'?'&by='+pickemWindow:'');
-const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:view==='streaks'?boardQuery():view==='pickem'?pickemQuery():boardInUrl()?'?'+asked():game||roomInUrl()?'?game='+(game||roomInUrl()):team||teamInUrl()?'?team='+encodeURIComponent(team||teamInUrl()):wonPick?'?receipt='+wonPick:simDraft?'?compose='+draftKind:''));
+// The Leaderboards tab holds every free contest. Each keeps its own score.
+const LEADERS={pickem:'Daily Pick’em',trivia:'Trivia',polls:'Opinion Polls'};
+let pickemTab='today',pickemWindow='streak',leadersOf='pickem';
+const pickemQuery=()=>'?board=pickem'+(pickemTab==='today'?'':'&tab='+pickemTab)+(pickemTab!=='leaders'?'':leadersOf!=='pickem'?'&of='+leadersOf:pickemWindow!=='streak'?'&by='+pickemWindow:'');
+const CLUB_TABS={teams:'My Teams',hubs:'Fan Hubs',rooms:'Game Rooms'};
+let clubsTab='teams',makeFantasy=false;
+const boardAddress=()=>view==='streaks'?boardQuery():view==='pickem'?pickemQuery():view==='polls'?polls.query():view==='trivia'?trivia.query():view==='clubs'?'?board=clubs'+(clubsTab==='teams'?'':'&tab='+clubsTab):'?board=locker';
+const comeBack=()=>encodeURIComponent('/root-zoo/'+(shared?'?post='+shared:onBoard()?boardAddress():boardInUrl()?'?'+asked():game||roomInUrl()?'?game='+(game||roomInUrl()):team||teamInUrl()?'?team='+encodeURIComponent(team||teamInUrl()):wonPick?'?receipt='+wonPick:simDraft?'?compose='+draftKind:''));
 const loginUrl=()=>'/login/?next='+comeBack();
 // REFERRAL_20261226: a shared link carries ?ref=<who shared it>. It is kept for 30 days, so it still counts when the
 // visitor looks around first and joins later.
@@ -114,6 +122,8 @@ const joinLinks=()=>`<div class="joinrow"><a class="gold" href="${joinUrl()}">Jo
 // What a visitor may tap without an account. Everything else asks them to join or log in first.
 const openToAll=new Set(['pickemMore','call','quickPick','quickRetry','home','view','team','game','streaks','streakPick','pickemView','pickemWindow','clubs','room','hubLeague','comments','pollComments','play','share','sharePoll','receipt','scoreReceipt','saveReceipt','copyReceipt','copyReceiptLink','streakCard','more','next','fresh','retry','customize','menu','cardDo','undoCtrl','explain','explainEnd','gamesAll','prefTab','prefMode','prefSport','prefResetAsk','prefResetNo','prefReset','unrule']);
 const askText={reply:'reply to this conversation',pickComments:'reply to this conversation',like:'like posts',pickLike:'like picks',tail:'tail this pick',fade:'fade this pick',follow:'follow this member',bookmark:'save posts',join:'join this fan hub',trivia:'play daily trivia',call:'make your free daily pick',sharePick:'share your pick',write:'post your take',starter:'post your take',callScore:'post your score prediction',sim:'post your take on this matchup',quotePost:'quote this post',quotePick:'post your take on this pick',tool:'post your take on this research',report:'report this',prefTeam:'save your teams'};
+for(const a of ['pillar','board','leadersOf'])openToAll.add(a);
+Object.assign(askText,{vote:'vote in polls',poll:'post a poll',locker:'open your locker: saved posts, drafts and your contest history'});
 const ask=what=>dialog('Join The Root Zoo','<p>Join free or log in to '+(askText[what]||'reply, vote and like')+'.</p>'+joinLinks());
 // HOLD_THE_PICK_20261226: a visitor taps their pick or poll choice first. It is kept in this browser, and sent once
 // they have joined or logged in. Nothing is counted before that.
@@ -417,7 +427,29 @@ const sportWords=()=>ctrl.sports.length>2?ctrl.sports.length+' sports':ctrl.spor
 const customizeBtn=()=>btn('customize',ctrl.sports.length?'Customize · '+sportWords():'Customize','sliders-horizontal','','tune').replace('<button ',`<button aria-haspopup="dialog" aria-label="Customize my feed${ctrl.sports.length?', showing '+sportWords():''}" `);
 const tabBar=list=>{const row=viewTabs(list);return row?`<div class="tabbar">${row}${customizeBtn()}</div>`:''};
 // The extras stay one tap away without taking up the feed.
-const quickLinks=()=>tabs[view]&&!inRoom()&&!query?`<nav class="quick" aria-label="Play and explore">${ctrl.sports.length?btn('prefSport',sportWords()+' only','x','all','only').replace('<button ',`<button aria-label="Showing ${sportWords()} only. Show all sports" `):''}${btn('pickemView','Daily Pick’em','trophy','today')}<a href="/polls/">${icon('chart-column')}Polls</a><a href="/trivia/">${icon('brain')}Daily trivia</a>${btn('clubs','Fan hubs','users-round')}${btn('streaks','Winning streaks','flame')}</nav>`:'';
+const sportChip=()=>ctrl.sports.length&&tabs[view]&&!inRoom()&&!query?`<nav class="quick" aria-label="Your feed">${btn('prefSport',sportWords()+' only','x','all','only').replace('<button ',`<button aria-label="Showing ${sportWords()} only. Show all sports" `)}</nav>`:'';
+const PILLARS={clubhouse:['Clubhouse','messages-square','Debates, polls, posts'],contests:['Contests','trophy','Pick’em, trivia, leaders'],clubs:['Team Clubs','users-round','Teams, hubs, game rooms'],locker:['My Locker','lock-keyhole','Profile, saved, drafts']};
+const pillarNow=()=>inRoom()||view==='clubs'||view==='teams'?'clubs':['pickem','trivia','streaks'].includes(view)?'contests':['locker','saved','drafts'].includes(view)?'locker':'clubhouse';
+const pillarBtn=(k,cls='')=>{
+ const [name,pic,note]=PILLARS[k],on=k===pillarNow();
+ return `<button type="button" data-a="pillar" data-v="${k}" class="${cls}${on?' on':''}"${on?' aria-current="true"':''}>${icon(pic)}${cls?`<span><b>${name}</b><small>${note}</small></span>${k==='contests'?pickemPill():''}`:name.replace('Team ','').replace('My ','')}</button>`;
+};
+const pillarNav=()=>Object.keys(PILLARS).map(k=>pillarBtn(k,'menu pillar')).join('');
+const dockNav=middle=>pillarBtn('clubhouse')+pillarBtn('contests')+middle+pillarBtn('clubs')+pillarBtn('locker');
+// The pages inside the pillar being looked at.
+function subNav(){
+ const at=pillarNow(),leaders=view==='streaks'||view==='pickem'&&pickemTab==='leaders';
+ const tab=(a,v,name,on)=>btn(a,name,'',v,on?'on':'').replace('<button ',`<button${on?' aria-current="page"':''} `);
+ const rows={
+  clubhouse:()=>tab('view','all','Feed',Boolean(tabs[view])&&view!=='posts')+tab('view','trending','Debates',view==='trending')+tab('board','polls','Opinion Polls',view==='polls')+tab('view','posts','Posts',view==='posts'),
+  contests:()=>tab('pickemView','today','Daily Pick’em',view==='pickem'&&['today','history'].includes(pickemTab))+tab('pickemView','shared','Shared Picks',view==='pickem'&&pickemTab==='shared')+tab('board','trivia','Trivia',view==='trivia')+tab('pickemView','leaders','Leaderboards',leaders),
+  clubs:()=>Object.entries(CLUB_TABS).map(([k,name])=>tab('board','clubs:'+k,name,view==='clubs'?clubsTab===k:k===(game?'rooms':team?'hubs':'teams'))).join(''),
+  locker:()=>tab('board','locker','My Profile',view==='locker')+tab('view','saved','Saved',view==='saved')+tab('view','drafts','Drafts',view==='drafts')
+ };
+ return `<nav class="subnav" aria-label="${PILLARS[at][0]}">${rows[at]()}</nav>`;
+}
+const filterHead=()=>query||['teams','blogs'].includes(view)?`<div class="spread filter"><h2>${safe(query||names[view])}</h2>${btn('home','Clear','x')}</div>`:'';
+const boardHead=()=>view==='streaks'?streakHead():view==='pickem'?pickemHead():view==='polls'?polls.head():view==='trivia'?trivia.head():view==='clubs'?clubsHead():view==='locker'?lockerHead():game?gameHead():hubHead();
 
 // THE CARD MENU. Every card carries what it is, who made it and its kind; the menu reads that and nothing else.
 const tagged=(key,by,who,type,sport)=>` data-key="${safe(key)}" data-by="${Number(by)||''}" data-who="${safe(who||'')}" data-type="${type}" data-sport="${safe(sport||'')}"`;
@@ -715,6 +747,8 @@ function applyPrefs(was){
 popup.addEventListener('close',()=>{if(popup.querySelector('.prefs'))$('#compose [data-a=customize]')?.focus({preventScroll:true})});
 
 // The monthly contest card on Daily Pick'em and Winning Streaks. The server's setting names the sponsor and the prize.
+// ZOO_BOARDS_20261228: Opinion Polls and Sports Trivia live in their own files and borrow what they need from here.
+let polls,trivia;
 let contest;
 const contestCard=()=>contest?`<section class="card contest" aria-label="${safe(contest.title)}"${tagged('contest:'+pacificDay(),0,'','community')}${gone('contest:'+pacificDay(),0,'community')?' hidden':''}>${contest.logo?`<img src="${safe(contest.logo)}" alt="${safe(contest.sponsor)}" height="44">`:`<span class="cup">${icon('trophy')}</span>`}<div><small>${safe(contest.title)} · Presented by ${contest.sponsorUrl?`<a href="${safe(contest.sponsorUrl)}" target="_blank" rel="sponsored noopener">${safe(contest.sponsor)}</a>`:safe(contest.sponsor)}</small> <h2>${safe(contest.headline)} <span>${safe(contest.prize)}.</span></h2> <p>${safe(contest.note)}</p></div>${dots('this contest')}</section>`:'';
 async function loadContest(){
@@ -814,7 +848,7 @@ async function loadGames(){
  try{
   const d=await apiCall('/root-zoo/games');
   if(who!==viewer||!here())return;
-  games=(d.games||[]).map(seenNow);drawGames();showPickem();
+  games=(d.games||[]).map(seenNow);drawGames();showPickem();if(view==='polls')polls.gamesIn();
  }catch{}
 }
 const START_WORD={NFL:'Kickoff',NCAAF:'Kickoff',NBA:'Tip off',NCAAB:'Tip off',NHL:'Puck drop',MLB:'First pitch'};
@@ -898,48 +932,69 @@ async function loadHubs(){
 }
 // The header never waits for the counts, and the counts never hold up the feed.
 const freshHub=()=>{const at=team;return loadHubs().then(()=>{if(at&&at===team&&here()){const back=$('#compose').contains(document.activeElement)?document.activeElement.dataset:null;chrome();if(back)$(`#compose [data-a="${back.a}"][data-v="${CSS.escape(back.v||'')}"]`)?.focus()}}).catch(()=>{})};
+const hubRow=h=>`<button type="button" data-a="team" data-v="${safe(h.team)}" class="hubrow">${mark(h.team)}<span class="hubwho"><b>${safe(h.label)}</b><small>${[h.league,count(h.members,'member'),h.activity?h.activity+' new in 30 days':'Be the first to post'].filter(Boolean).map(safe).join(' · ')}</small></span>${h.joined?`<span class="joined">${icon('check')}Joined</span>`:icon('chevron-right')}</button>`;
 function drawHubs(){
  const list=$('#hubList');if(!list)return;
  const find=$('#hubFind').value.trim().toLowerCase();
  // A search looks through every league, so a fan never has to pick the league first.
  const rows=(hubs||[]).filter(h=>find?[h.label,h.team,h.league,window.TMRTeamLogo?.initials?.(h.label)].some(t=>String(t||'').toLowerCase().includes(find)):hubLeague==='All'||h.league===hubLeague);
- list.innerHTML=rows.map(h=>`<button type="button" data-a="team" data-v="${safe(h.team)}" class="hubrow">${mark(h.team)}<span class="hubwho"><b>${safe(h.label)}</b><small>${[h.league,count(h.members,'member'),h.activity?h.activity+' new in 30 days':'Be the first to post'].filter(Boolean).map(safe).join(' · ')}</small></span>${h.joined?`<span class="joined">${icon('check')}Joined</span>`:icon('chevron-right')}</button>`).join('')||'<p role="status">No team found.</p>';
- for(const b of popup.querySelectorAll('[data-a=hubLeague]')){const on=!find&&b.dataset.v===hubLeague;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
+ list.innerHTML=rows.map(hubRow).join('')||'<p role="status">No team found.</p>';
+ for(const b of document.querySelectorAll('[data-a=hubLeague]')){const on=!find&&b.dataset.v===hubLeague;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
  icons();
 }
 document.addEventListener('input',e=>{if(e.target.id==='hubFind')drawHubs()});
-function openHubs(){
- dialog('Fan hubs',`<p class="muted">Every team has a hub for fan talk, predictions, verified picks and results. Most active first.</p><div class="hubtools"><div class="pills" role="group" aria-label="League">${['All','NFL','NBA','MLB','NHL'].map(l=>btn('hubLeague',l,'',l)).join('')}</div><input id="hubFind" type="search" autocomplete="off" maxlength="40" placeholder="Find your team" aria-label="Find your team"></div><div id="hubList"></div>`);
- drawHubs();
+// TEAM CLUBS: my teams, every team's hub, and a room for each of today's games.
+const clubsHead=()=>`<section class="zoohead"><h1>${CLUB_TABS[clubsTab]}</h1><p>${{teams:'Everything about the teams you follow.',hubs:'Every team has a hub for fan talk, predictions, verified picks and results.',rooms:'One room for every game today. Talk, call the score and see the picks.'}[clubsTab]}</p></section>`;
+async function drawClubs(ticket){
+ if(clubsTab==='rooms'){
+  await loadGames();if(ticket!==generation)return;
+  stream.innerHTML=games.length?`<section class="card gamegrid" aria-label="Today’s game rooms">${games.map(gameTile).join('')}</section>`:'<div class="card blank"><h2>No games today</h2><p>Rooms open here when the next games are set.</p></div>';
+  return;
+ }
+ await loadHubs().catch(e=>{if(!hubs)throw e});if(ticket!==generation)return;
+ if(clubsTab==='hubs'){
+  stream.innerHTML=`<section class="card pad clubhubs"><div class="hubtools"><div class="pills" role="group" aria-label="League">${['All','NFL','NBA','MLB','NHL'].map(l=>btn('hubLeague',l,'',l)).join('')}</div><input id="hubFind" type="search" autocomplete="off" maxlength="40" placeholder="Find your team" aria-label="Find your team"></div><div id="hubList"></div></section>`;
+  return drawHubs();
+ }
+ if(!viewer){stream.innerHTML=`<div class="card blank"><h2>Your teams, one tap away</h2><p>Join free and pick your teams to see their hubs here.</p>${joinLinks()}</div>`;return}
+ const mine=[...new Set([...myTeams(),...(hubs||[]).filter(h=>h.joined).map(h=>h.team)])];
+ stream.innerHTML=mine.length?`<section class="card pad clubhubs">${mine.map(t=>{const h=(hubs||[]).find(x=>x.team===t);return h?hubRow(h):teamBtn(t,'hubrow')}).join('')}</section><div class="clubacts">${btn('view','Read my teams’ feed','newspaper','teams','gold')}${btn('board','Find more teams','search','clubs:hubs','sub')}</div>`
+  :`<div class="card blank"><h2>No teams yet</h2><p>Join a team’s hub and it shows up here.</p>${btn('board','Find my teams','users-round','clubs:hubs','gold')}</div>`;
+}
+// MY LOCKER: the member's own corner. Nothing here is public.
+const lockerHead=()=>`<section class="card pad lockerhead">${avatar(viewer.username)}<div><h1>${safe(viewer.username)}</h1><p>${pickemScore(pickem?.me)||'Your profile, saved posts, drafts and contest history.'}</p></div><a class="gold" href="${profile(viewer.username)}">View my profile</a></section>`;
+function drawLocker(){
+ const row=(html,note)=>html.replace(/<\/(button|a)>$/,`<small>${note}</small></$1>`);
+ stream.innerHTML=`<section class="card lockerlist"><h2>My stuff</h2>${row(btn('view','Saved posts','bookmark','saved','menu'),'Posts you kept for later')}${row(btn('view','Drafts','file-pen','drafts','menu'),'Only you can see these')}${row(btn('pickemView','My Pick’em history','trophy','history','menu'),'Every daily pick you made')}${row(`<a class="menu" href="${trivia.link()}&tab=history">${icon('brain')}My trivia history</a>`,'Your answers and points')}${row(`<a class="menu" href="${polls.link()}&show=mine">${icon('chart-column')}My votes</a>`,'Polls you voted in')}</section>
+ <section class="card lockerlist"><h2>Around TrustMyRecord</h2>${row(`<a class="menu" href="/home/">${icon('layout-dashboard')}My Dashboard</a>`,'Your verified record')}${row(`<a class="menu" href="/feed/">${icon('activity')}TMR Activity</a>`,'What members are doing')}${row(`<a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`,'Longer talk by topic')}</section>`;
 }
 const PROMPT='Drop a game take, prediction, or rivalry question…';
 function chrome(){
  if(visiting)return visitorChrome();
  drawSide();
- $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+btn('write','Post','plus','text','gold')+`<a href="${profile(viewer.username)}">${icon('user-round')}Profile</a>`+btn('more','More','menu');
+ $('#dock').innerHTML=dockNav(btn('write','Post','plus','text','gold'));
  $('#account').innerHTML=avatar(viewer.username);
  $('#account').title=viewer.username;
- $('#compose').innerHTML=view==='streaks'?streakHead():view==='pickem'?pickemHead():game?gameHead():team?hubHead():`<div class="card">${tabBar(tabs)}
+ $('#compose').innerHTML=subNav()+(onBoard()||inRoom()?boardHead():tabs[view]||query?`<div class="card">${tabBar(tabs)}
  <div class="start">${avatar(viewer.username)}${btn('write',PROMPT,'','text','prompt')}</div>
  <div class="links">${btn('write','Photo','image','photo')}${btn('write','Article','newspaper','link')}${btn('write','Poll','chart-column','poll')}${btn('write','Blog','notebook-pen','blog')}${btn('write','Video','video','video')}<a href="/sportsbook/">${icon('ticket-check')}Pick</a></div></div>
- ${quickLinks()}
- ${!tabs[view]||query?`<div class="spread filter"><h2>${safe(query||names[view])}</h2>${btn('home','Clear','x')}</div>`:''}`;
+ ${sportChip()}
+ ${filterHead()}`:filterHead());
  icons();
 }
 function drawSide(){
- const nav=btn('view','Feed','house','all','menu '+(tabs[view]?'on':''))+btn('view','My Teams','shield','teams','menu '+(view==='teams'?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan hubs','users-round','','menu')+btn('streaks','Winning streaks','flame','','menu '+(view==='streaks'?'on':''))+pickemNav()+btn('view','Saved','bookmark','saved','menu')+btn('view','My drafts','file-pen','drafts','menu')+`<a class="menu" href="${profile(viewer.username)}">${icon('user-round')}My profile</a><a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
- $('#side').innerHTML=nav+`<div class="title">My teams</div>`+myTeams().slice(0,12).map(t=>teamBtn(t)).join('')+`<a class="team" href="${profile(viewer.username)}">Edit favorites</a>`+btn('write','Create post','plus','text','gold create');
+ $('#side').innerHTML=pillarNav()+`<div class="title">My teams</div>`+myTeams().slice(0,12).map(t=>teamBtn(t)).join('')+`<a class="team" href="${profile(viewer.username)}">Edit favorites</a>`+btn('write','Create post','plus','text','gold create');
 }
 function visitorChrome(){
  const {picks,results,all,posts}=tabs,open={all,posts,picks,results};
- $('#side').innerHTML=btn('view','Feed','house','all','menu '+(tabs[view]&&!inRoom()?'on':''))+btn('view','Trending','trending-up','trending','menu '+(view==='trending'?'on':''))+btn('clubs','Fan hubs','users-round','','menu')+btn('streaks','Winning streaks','flame','','menu '+(view==='streaks'?'on':''))+pickemNav()+`<a class="menu" href="/forum/">${icon('messages-square')}Forums</a>`;
- $('#dock').innerHTML=btn('home','Feed','house','',view!=='picks'&&tabs[view]?'on':'')+btn('view','Picks','ticket-check','picks',view==='picks'?'on':'')+`<a class="gold" href="${joinUrl()}">${icon('user-plus')}Join</a>`+btn('more','More','menu');
+ $('#side').innerHTML=pillarNav();
+ $('#dock').innerHTML=dockNav(`<a class="gold" href="${joinUrl()}">${icon('user-plus')}Join</a>`);
  const own=tabBar(open);
  $('#account').innerHTML='<span class="login">Log In</span>';$('#account').setAttribute('aria-label','Log in');
- $('#compose').innerHTML=view==='streaks'?streakHead():view==='pickem'?pickemHead():game?gameHead():team?hubHead():`<section class="card welcome" aria-label="Join TrustMyRecord"><div><h2>The Only Sports Feed Where Nobody Can Fake Their Record</h2><p>Every pick shows the member’s full verified record right beside it: locked before the game, graded automatically, no deleted losses.</p><p>Just here for the sports? Talk games, vote in polls, play daily trivia and call games free. No betting needed.</p></div>${joinLinks()}</section>
+ $('#compose').innerHTML=subNav()+(onBoard()||inRoom()?boardHead():`<section class="card welcome" aria-label="Join TrustMyRecord"><div><h2>The Only Sports Feed Where Nobody Can Fake Their Record</h2><p>Every pick shows the member’s full verified record right beside it: locked before the game, graded automatically, no deleted losses.</p><p>Just here for the sports? Talk games, vote in polls, play daily trivia and call games free. No betting needed.</p></div>${joinLinks()}</section>
  ${own?`<div class="card">${own}</div>`:''}
- ${quickLinks()}
- ${!tabs[view]||query?`<div class="spread filter"><h2>${safe(query||names[view])}</h2>${btn('home','Clear','x')}</div>`:''}`;
+ ${sportChip()}
+ ${filterHead()}`);
  icons();
 }
 async function loadGroups(){
@@ -975,8 +1030,8 @@ function featuredCard(){
  if(featured===undefined)return '';
  const q=featured&&(ctrl.types.includes('polls')||ctrl.hidden.some(h=>h.key==='poll:'+Number(featured.id)))?null:featured;
  return `<section class="card pad featured"><div class="title"><h2>${icon('trophy')}${!q||isFantasy(q)?'Featured Fantasy Poll':'Featured poll'}</h2></div>${q
-  ?`<p class="ask">${safe(q.title)}</p><p class="muted">${[isFantasy(q)?'Points on every answer':'',q.closes_at?labelled('Closes',clock(q.closes_at,true)):''].filter(Boolean).join(' · ')}</p><a class="gold play" href="/polls/#poll-${Number(q.id)}">${q.questions>1?'Make your picks':'Vote now'}</a>`
-  :`<p class="ask">Build your own Fantasy Poll</p><p class="muted">Pick the games, write the questions, set the points.</p><a class="gold play" href="/polls/#create-fantasy">Create a Fantasy Poll</a>`}</section>`;
+  ?`<p class="ask">${safe(q.title)}</p><p class="muted">${[isFantasy(q)?'Points on every answer':'',q.closes_at?labelled('Closes',clock(q.closes_at,true)):''].filter(Boolean).join(' · ')}</p><a class="gold play" href="${polls.link(Number(q.id))}">${q.questions>1?'Make your picks':'Vote now'}</a>`
+  :`<p class="ask">Build your own Fantasy Poll</p><p class="muted">Pick the games, write the questions, set the points.</p><a class="gold play" href="${polls.link()}&make=fantasy">Create a Fantasy Poll</a>`}</section>`;
 }
 async function loadFeatured(ticket){
  try{
@@ -991,7 +1046,7 @@ function sidebar(){
  const hot=items.slice().sort((a,b)=>b.comments_count-a.comments_count).filter(p=>p.comments_count>0&&!postGone(p)).slice(0,4);
  const rail=railBox(),held=rail.contains(document.activeElement)?document.activeElement:null;
  $('#right').innerHTML=`${topCard()}${streakCard()}${proCard()}${pickTab()?'':hot.length?`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map(p=>btn('comments',shorten(p.title||p.content||pickWords(p.pickem),70),'',p.id,'trend')).join('')}</section>`:featuredCard()}
- <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan hubs</h2></div>${clubs.slice(0,4).map(t=>teamBtn(t.team)).join('')}${btn('clubs','Browse hubs →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="/polls/">${icon('chart-column')}Community polls</a><a class="menu" href="/trivia/">${icon('brain')}Daily trivia</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}TMR Activity</a></section>${trustCard()}`;
+ <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan hubs</h2></div>${clubs.slice(0,4).map(t=>teamBtn(t.team)).join('')}${btn('clubs','Browse hubs →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="${polls.link()}">${icon('chart-column')}Opinion Polls</a><a class="menu" href="${trivia.link()}">${icon('brain')}Sports Trivia</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}TMR Activity</a></section>${trustCard()}`;
  $('#right').prepend(rail);showPickem();held?.focus({preventScroll:true});
 }
 const streamUrl=url=>url.origin==='https://iframe.cloudflarestream.com'&&/^\/[0-9a-f]{32}$/i.test(url.pathname)&&!url.search&&!url.hash&&!url.username&&!url.password;
@@ -1059,7 +1114,7 @@ function card(p){
  ${p.title?`<div class="story"><small>MEMBER BLOG · ${Math.ceil(p.body.split(/\s+/).length/210)} MIN READ</small><h2>${safe(p.title)}</h2>${shared?`<p class="article">${safe(p.body)}</p>`:`<p>${safe(shorten(p.body,185))}</p><a class="readon" href="${storyLink(p)}">${icon('book-open')}Read story</a>`}</div>`:old?old.take?`<div class="postbody">${said(old.take,p.mentions)}</div>`:'':p.pickem&&!p.content?'':`<div class="postbody">${articleText(p)}</div>`}
  ${p.media_url&&/^\/api\/forum\/images\/[\da-f-]+\.(jpg|jpeg|png|gif|webp)$/i.test(p.media_url)?`<img class="photo" alt="Post attachment" src="${safe(new URL(p.media_url,api.baseUrl).href)}">`:''}
  ${p.quoted?quoteBox(p.quoted):''}${p.pickem?pickemBox(p.pickem):old?oldShareBox(old):''}
- ${p.poll_id?`<div id="poll-${id}" class="poll"><a href="/polls/#poll-${Number(p.poll_id)}">View poll</a></div>`:''}
+ ${p.poll_id?`<div id="poll-${id}" class="poll"><a href="${polls.link(Number(p.poll_id))}">View poll</a></div>`:''}
  ${tipTotal('feed_post',id)}<div class="actions">${btn('like',likes(p.likes_count),'heart',id,p.liked?'active':'')}${btn('comments',replies(p.comments_count),'message-circle',id).replace('<button ',`<button aria-expanded="${p.talk?'true':'false'}" `)}${quotable(p)?btn('quotePost','Quote','quote',id):''}${tipButton(p,'feed_post',id)}${btn('share','Share','send',id)}</div>
  <div class="comments-section${p.talk?' shown':''}" data-ic-noun="reply" id="cs-fp-${id}"></div></article>`;
 }
@@ -1202,10 +1257,10 @@ function pickCard(c){
 function pollCard(q){
  const id=Number(q.id),link=profile(q.username);
  return `<article class="card sitecard" id="site-poll-${id}"${tagged('poll:'+id,q.user_id,q.username,'polls',q.sport)}><div class="head"><a class="by" href="${link}">${avatar(q.username)}<div><b>${safe(q.display_name||q.username)}${speaker(q)}</b><small>${['Asked the community',clock(q.created_at,true)].filter(Boolean).join(' · ')}</small></div></a><span class="kind">${icon('chart-column')}${/fantasy poll/i.test(q.title)?'Fantasy Poll':'Poll'}</span>${dots('this poll')}</div>
- ${disclosure(q)}<h2 class="ask">${safe(q.title)}</h2>${q.questions>1?`<p class="closes">${/fantasy poll/i.test(q.title)?'Points on every answer':`${Number(q.questions)} questions`}</p>`:''}${q.closes_at?`<p class="closes">${labelled('Closes',clock(q.closes_at,true))}</p>`:''}<div class="poll" id="site-votes-${id}"><a${!q.vote_here&&q.questions>1?' class="makepicks"':''} href="/polls/#poll-${id}">${q.vote_here?'View poll':q.questions>1?'Make your picks':'Open this poll to vote'}</a></div>
- <div class="actions">${btn('pollComments',replies(q.comments_count),'message-circle',id)}${btn('sharePoll','Share','send',id)}<a href="/polls/#poll-${id}">${icon('vote')}Open poll</a></div><div class="talk" id="site-talk-${id}" hidden></div></article>`;
+ ${disclosure(q)}<h2 class="ask">${safe(q.title)}</h2>${q.questions>1?`<p class="closes">${/fantasy poll/i.test(q.title)?'Points on every answer':`${Number(q.questions)} questions`}</p>`:''}${q.closes_at?`<p class="closes">${labelled('Closes',clock(q.closes_at,true))}</p>`:''}<div class="poll" id="site-votes-${id}"><a${!q.vote_here&&q.questions>1?' class="makepicks"':''} href="${polls.link(id)}">${q.vote_here?'View poll':q.questions>1?'Make your picks':'Open this poll to vote'}</a></div>
+ <div class="actions">${btn('pollComments',replies(q.comments_count),'message-circle',id)}${btn('sharePoll','Share','send',id)}<a href="${polls.link(id)}">${icon('vote')}Open poll</a></div><div class="talk" id="site-talk-${id}" hidden></div></article>`;
 }
-const playLink=(slug,label)=>`<a class="gold play" href="/trivia/#play=${encodeURIComponent(slug)}">${icon('play')}${safe(label)}</a>`;
+const playLink=(slug,label)=>`<a class="gold play" href="${safe(trivia.link(slug))}">${icon('play')}${safe(label)}</a>`;
 // "Beat it" is only for a score the viewer has not reached yet. A perfect one can only be matched.
 function dare(s,mine){
  const theirs=s.correct/s.total,yours=mine?mine.correct/mine.total:-1;
@@ -1289,22 +1344,24 @@ async function loadTop(ticket){
 const streakWins=n=>`<strong class="fire"><span aria-hidden="true">🔥</span> ${Number(n)}W</strong>`;
 const streakName=p=>safe(p.display_name||p.username);
 function streakCard(){
- const key='streaks:'+pacificDay();if(!streakTop?.items.length||view==='streaks'||gone(key,0,'streaks'))return '';
- const best=streakTop.mode==='best';
- return `<section class="card pad top-days streaks"${tagged(key,0,'','streaks')}><div class="title"><h2>${icon('flame')}${best?'Longest win streaks':'Winning Streaks'}</h2>${dots('winning streaks')}</div>${streakTop.items.slice(0,less('streaks')?1:5).map(p=>`<a href="${profile(p.username)}">${avatar(p.username)}<b>${streakName(p)}</b><span>${streakWins(best?p.best_streak:p.current_streak)} ${units(p.net_units)}${score(p)}${!best&&p.best_streak>p.current_streak?` · <span class="nw">Best: ${Number(p.best_streak)}W</span>`:''}</span></a>`).join('')}${btn('streaks','Full streak board →','',streakTop.mode,'more')}</section>`;
+ const key='streaks:'+pacificDay();if(!(streakTop?.items.length||streakTop?.fun.length)||view==='streaks'||gone(key,0,'streaks'))return '';
+ const best=streakTop.mode==='best',few=less('streaks')?1:5;
+ return `<section class="card pad top-days streaks"${tagged(key,0,'','streaks')}><div class="title"><h2>${icon('flame')}Winning Streaks</h2>${dots('winning streaks')}</div>${streakTop.fun.length?`<h3>Daily Pick’em</h3>${streakTop.fun.slice(0,Math.min(few,3)).map(p=>`<a href="${profile(p.username)}">${avatar(p.username)}<b>${streakName(p)}</b><span>${streakWins(p.streak)} ${Number(p.wins)}-${Number(p.losses)} in Daily Pick’em</span></a>`).join('')}`:''}${streakTop.items.length?`<h3>${best?'Longest verified win streaks':'Verified picks'}</h3>${streakTop.items.slice(0,few).map(p=>`<a href="${profile(p.username)}">${avatar(p.username)}<b>${streakName(p)}</b><span>${streakWins(best?p.best_streak:p.current_streak)} ${units(p.net_units)}${score(p)}${!best&&p.best_streak>p.current_streak?` · <span class="nw">Best: ${Number(p.best_streak)}W</span>`:''}</span></a>`).join('')}`:''}${btn('streaks','Full streak board →','',streakTop.mode,'more')}</section>`;
 }
+// WINNERS_ONLY_20261228: a hot week never puts a member who is behind in units on the feed. Only people who are ahead are named.
+const ahead=d=>(d?.items||[]).filter(p=>Number(p.net_units)>0);
 async function loadStreaks(ticket){
  try{
-  let mode='current',d=await apiCall('/root-zoo/streaks?limit=5');
-  if(!(d.items?.[0]?.current_streak>=2)){mode='best';d=await apiCall('/root-zoo/streaks?mode=best&limit=5')}
+  let mode='current',[items,fun]=await Promise.all([apiCall('/root-zoo/streaks?winners=1&limit=5').then(ahead),apiCall('/root-zoo/daily-pickem/leaderboard?window=streak').then(d=>d.leaders||[]).catch(()=>[])]);
+  if(!(items[0]?.current_streak>=2)){mode='best';items=ahead(await apiCall('/root-zoo/streaks?mode=best&winners=1&limit=5'))}
   if(ticket!==generation||!here())return;
-  streakTop={mode,items:(d.items||[]).slice(0,5)};
+  streakTop={mode,items:items.slice(0,5),fun:fun.filter(p=>Number(p.streak)>=2).slice(0,3)};
   if($('#right').childElementCount){sidebar();icons()}
  }catch{}
 }
 function streakHead(){
  const row=(k,name)=>`<div class="pills ${k}" role="group" aria-label="${name}">${Object.entries(STREAK_PICKS[k]).map(([id,label])=>btn('streakPick',label,'',k+':'+id,streakBoard[k]===id?'on':'').replace('<button ',`<button aria-pressed="${streakBoard[k]===id}" `)).join('')}</div>`;
- return `${contestCard()}<section class="card streakhead" aria-labelledby="streakTitle"><div class="spread"><h2 id="streakTitle">${icon('flame')}Winning Streaks</h2>${btn('home','Main feed','arrow-left','','sub')}</div>${row('mode','Streak type')}${row('sport','Sport')}${row('market','Bet type')}</section>`;
+ return `${contestCard()}<section class="card streakhead" aria-labelledby="streakTitle"><div class="spread"><h2 id="streakTitle">${icon('flame')}Winning Streaks</h2></div>${leaderKinds('streaks')}${row('mode','Streak type')}${row('sport','Sport')}${row('market','Bet type')}</section>`;
 }
 const streakDay=at=>{const d=new Date(at),year=d.getFullYear()!==new Date().getFullYear();return d.toLocaleDateString('en-US',{month:'short',day:'numeric',...(year?{year:'numeric'}:{})})};
 const streakSpan=(from,to)=>{if(!from||!to)return '';const a=streakDay(from),b=streakDay(to);return a===b?a:a+' to '+b};
@@ -1315,10 +1372,10 @@ function streakRow(p,i){
 }
 let streakRows=[];
 async function drawStreaks(ticket){
- const d=await apiCall('/root-zoo/streaks?'+new URLSearchParams(streakBoard));
+ const d=await apiCall('/root-zoo/streaks?'+new URLSearchParams({...streakBoard,winners:1}));
  if(ticket!==generation)return;
- const rows=streakRows=d.items||[],any=streakBoard.sport==='all'&&streakBoard.market==='all';
- stream.innerHTML=`<section class="card streakboard" aria-label="Streak leaders">${d.rules?`<p class="rules">${icon('shield-check')}<span><b>What counts:</b> ${safe(d.rules)}</span></p>`:''}${rows.length?`<ol>${rows.map(streakRow).join('')}</ol>`:`<div class="blank"><h2>${streakBoard.mode==='best'?'No winning streaks here yet':'No active winning streaks here'}</h2><p>The next graded win starts one.</p>${streakBoard.mode==='current'?btn('streakPick','See all time best','trophy','mode:best','sub'):any?'':btn('streaks','See every sport','','best','sub')}</div>`}</section>`;
+ const rows=streakRows=ahead(d),any=streakBoard.sport==='all'&&streakBoard.market==='all';
+ stream.innerHTML=`<section class="card streakboard" aria-label="Streak leaders">${d.rules?`<p class="rules">${icon('shield-check')}<span><b>What counts:</b> ${safe(d.rules)} Only members who are ahead in units are listed.</span></p>`:''}${rows.length?`<ol>${rows.map(streakRow).join('')}</ol>`:`<div class="blank"><h2>${streakBoard.mode==='best'?'No winning streaks here yet':'No active winning streaks here'}</h2><p>The next graded win starts one.</p>${streakBoard.mode==='current'?btn('streakPick','See all time best','trophy','mode:best','sub'):any?'':btn('streaks','See every sport','','best','sub')}</div>`}</section>`;
 }
 // TMR_PRO_TEASER_20261224: counts only. The server decides who sees it and never sends the pick itself.
 let proTeaser=null;
@@ -1389,13 +1446,14 @@ function pickemPill(){
  const on=viewer&&pickem?.today?.picked,run=viewer?winRun(pickem):0;
  return on||run?`<span class="navpill" aria-label="${on?'Today’s pick is in':''}${on&&run?', ':''}${run?run+'-win streak':''}" role="img">${on?'✓':''}${on&&run?' ':''}${run?run+'W':''}</span>`:'';
 }
-const pickemNav=()=>btn('pickemView','Daily Pick’em','trophy','today','menu '+(view==='pickem'?'on':'')).replace('</button>',pickemPill()+'</button>');
 function drawPill(){
- for(const b of document.querySelectorAll('button.menu[data-a=pickemView]')){b.querySelector('.navpill')?.remove();b.insertAdjacentHTML('beforeend',pickemPill())}
+ for(const b of document.querySelectorAll('button.pillar[data-v=contests]')){b.querySelector('.navpill')?.remove();b.insertAdjacentHTML('beforeend',pickemPill())}
 }
+const leaderKinds=on=>`<div class="pills kinds" role="group" aria-label="Which leaderboard">${Object.entries(LEADERS).map(([k,name])=>btn('leadersOf',name,'',k,k===on?'on':'').replace('<button ',`<button aria-pressed="${k===on}" `)).join('')}${btn('streaks','Verified streaks','','',on==='streaks'?'on':'').replace('<button ',`<button aria-pressed="${on==='streaks'}" `)}</div>`;
 function pickemHead(){
  const row=(cls,label,choices,on,act)=>`<div class="pills ${cls}" role="group" aria-label="${label}">${Object.entries(choices).map(([id,name])=>btn(act,name,'',id,id===on?'on':'').replace('<button ',`<button aria-pressed="${id===on}" `)).join('')}</div>`;
- return `${contestCard()}<section class="card streakhead pkview" aria-labelledby="pickemViewTitle"><div class="spread"><h2 id="pickemViewTitle">${icon('trophy')}Daily Pick’em</h2>${btn('home','Main feed','arrow-left','','sub')}</div><p class="muted">Call the game and build a verified track record. Free, no betting needed.</p>${row('mode','Daily Pick’em pages',PICKEM_TABS,pickemTab,'pickemView')}${pickemTab==='leaders'?row('by','Rank by',PICKEM_WINDOWS,pickemWindow,'pickemWindow'):''}</section>`;
+ const lead=pickemTab==='leaders',said={today:['Daily Pick’em','Call the game and build a verified track record. Free, no betting needed.'],shared:['Shared Picks','Free fan picks from Daily Pick’em, separate from official records.'],leaders:['Leaderboards','Every free contest keeps its own score.']}[pickemTab==='history'?'today':pickemTab];
+ return `${contestCard()}<section class="card streakhead pkview" aria-labelledby="pickemViewTitle"><div class="spread"><h2 id="pickemViewTitle">${icon('trophy')}${said[0]}</h2></div><p class="muted">${said[1]}</p>${lead?leaderKinds(leadersOf):pickemTab==='shared'?'':row('mode','Daily Pick’em pages',{today:PICKEM_TABS.today,history:PICKEM_TABS.history},pickemTab,'pickemView')}${lead&&leadersOf==='pickem'?row('by','Rank by',PICKEM_WINDOWS,pickemWindow,'pickemWindow'):''}</section>`;
 }
 function pickemToday(d){
  if(!d?.games?.length)return '<section class="card blank"><h2>No games to call right now</h2><p>The next slate shows up here on game day.</p></section>';
@@ -1480,6 +1538,10 @@ async function drawPickem(ticket){
  if(!pickem||pickem.date!==pacificDay())loadPickem();
  if(pickemTab==='shared')return drawShares(ticket);
  if(pickemTab==='leaders'){
+  if(leadersOf!=='pickem'){
+   stream.innerHTML='<div id="leaderBox"></div>';
+   return ({trivia,polls})[leadersOf].leaders($('#leaderBox'),()=>ticket===generation);
+  }
   const d=await apiCall('/root-zoo/daily-pickem/leaderboard?window='+pickemWindow);
   if(ticket===generation)stream.innerHTML=pickemLeaders(d);
   return;
@@ -1489,11 +1551,12 @@ async function drawPickem(ticket){
  if(ticket!==generation)return;
  pastCalls={page:0,calls:d.calls||[],more:d.more,me:d.me};stream.innerHTML=pickemHistory();
 }
-function openPickem(tab='today',restore=false){
+function openPickem(tab='today',restore=false,of='pickem'){
+ trivia.leave('navigate_away');
  if(restore){
-  const q=asked();tab=q.get('tab');pickemWindow=Object.hasOwn(PICKEM_WINDOWS,q.get('by')||'')?q.get('by'):'streak';
+  const q=asked();tab=q.get('tab');of=q.get('of')||'';pickemWindow=Object.hasOwn(PICKEM_WINDOWS,q.get('by')||'')?q.get('by'):'streak';
  }else if(view!=='pickem')pickemWindow='streak';
- pickemTab=Object.hasOwn(PICKEM_TABS,tab||'')?tab:'today';
+ pickemTab=Object.hasOwn(PICKEM_TABS,tab||'')?tab:'today';leadersOf=Object.hasOwn(LEADERS,of)?of:'pickem';
  const state={zooTab:'all',zooBoard:1},url='/root-zoo/'+pickemQuery(),stay=view==='pickem';
  if(shared){shared='';history.replaceState(state,'',url)}
  else if(!restore)history[stay?'replaceState':'pushState'](state,'',url);
@@ -1758,7 +1821,7 @@ async function pollTalk(id){
  if(!host)return;
  const total=d.pagination.total,label=$('#site-poll-'+id+' [data-a=pollComments]');
  if(label)label.lastChild.textContent=replies(total);
- host.innerHTML=`${total>d.comments.length?`<a class="older" href="/polls/#poll-${id}">See all ${total} replies</a>`:''}${d.comments.slice().reverse().map(c=>`<div class="said">${avatar(c.username)}<div><a href="${profile(c.username)}"><b>${safe(c.display_name||c.username)}</b></a>${speaker(c)} ${since(c.created_at)}<p>${safe(c.content)}</p></div></div>`).join('')}
+ host.innerHTML=`${total>d.comments.length?`<a class="older" href="${polls.link(id)}">See all ${total} replies</a>`:''}${d.comments.slice().reverse().map(c=>`<div class="said">${avatar(c.username)}<div><a href="${profile(c.username)}"><b>${safe(c.display_name||c.username)}</b></a>${speaker(c)} ${since(c.created_at)}<p>${safe(c.content)}</p></div></div>`).join('')}
  ${visiting?`<div class="ic-signin"><a href="${loginUrl()}" data-ic-login="1">Log in</a> to join the conversation</div>`:`<form class="pollreply" data-id="${id}"><input name="content" required maxlength="2000" autocomplete="off" aria-label="Your reply" placeholder="Add a reply"><button class="gold">Reply</button></form>`}`;
  host.hidden=false;
 }
@@ -1844,18 +1907,32 @@ async function showNew(){
   stream.insertAdjacentHTML('afterbegin',shown.sort((a,b)=>b.at-a.at).map(x=>x.draw()).join(''));
   wakePosts(rows);icons();
   const first=stream.querySelector('article');
-  if(shown.length&&first){first.tabIndex=-1;first.focus({preventScroll:true});scrollTo(0,Math.max(0,scrollY+first.getBoundingClientRect().top-70))}
+  if(shown.length&&first){first.tabIndex=-1;first.focus({preventScroll:true});scrollTo(0,Math.max(0,scrollY+first.getBoundingClientRect().top-parked()-12))}
  }finally{freshBusy=false}
 }
 const SKELETON='<div role="status"><span class="vh">Loading</span>'+'<div class="card pad skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'.repeat(3)+'</div>';
+async function drawBoard(ticket){
+ const live=()=>ticket===generation;
+ if(view==='pickem')return drawPickem(ticket);
+ if(view==='streaks')return drawStreaks(ticket);
+ if(view==='clubs')return drawClubs(ticket);
+ if(view==='locker')return drawLocker();
+ if(view==='trivia')return trivia.draw(live);
+ if(!games.length)await loadGames();
+ if(!live())return;
+ await polls.draw(live);
+ if(live()&&makeFantasy){makeFantasy=false;if(viewer)await polls.fantasyForm();else ask('poll')}
+}
 async function load(more=false,quiet=false){
+ // A quiz being played keeps the page until it is finished or left.
+ if(view==='trivia'&&trivia.playing())return;
  const ticket=++generation;
  if(!here())return;
  pageWords();
  closeMenu();
  if(!more){offset=0;items=[];pulseMark=0;feedAsOf=picksAsOf=0;stepped.clear();setFresh(0);if(!quiet){stream.innerHTML=SKELETON;$('#right').replaceChildren()}showWelcome();drawGames();showPickem();if(gamesHere()&&!quiet)loadGames();if(view!=='pickem'&&!quiet)loadPickem();if(view!=='streaks')loadStreaks(ticket);if(view==='streaks'||view==='pickem')loadContest()}
  try{
-  if(view==='streaks'||view==='pickem'){await(view==='pickem'?drawPickem(ticket):drawStreaks(ticket));if(ticket!==generation)return}else
+  if(onBoard()){await drawBoard(ticket);if(ticket!==generation)return}else
   if(view==='drafts'){
    const response=await apiCall('/root-zoo/drafts');
    if(ticket!==generation)return;
@@ -1920,17 +1997,19 @@ function currentTab(){
  return !shared&&typeof tab==='string'&&Object.hasOwn(feeds,tab)&&!(visiting&&memberOnly.includes(tab))?tab:'all';
 }
 function navigate(next='all',selected='',q='',restore=false){
+ trivia.leave('navigate_away');
  const tab=Object.hasOwn(feeds,next)&&!selected&&!q?next:'all',url='/root-zoo/'+(selected?'?team='+encodeURIComponent(selected):'');
  if(shared){
   shared='';
   history.replaceState({zooTab:tab},'',url);
- }else if(!restore&&(game||view==='streaks'||view==='pickem'||tab!==currentTab()||selected!==teamInUrl()||!selected&&pageHere())){
+ }else if(!restore&&(game||onBoard()||tab!==currentTab()||selected!==teamInUrl()||!selected&&pageHere())){
   history.pushState({zooTab:tab},'',url);
  }
  popup.close();view=next;team=selected;game='';gameInfo=null;room='all';query=q;$('#search input').value=q;chrome();load();if(selected)freshHub();scrollTo(0,0)
 }
 // GAME_ROOMS_20261225: a room has its own address, so it can be shared, reloaded and backed out of.
 function openGame(id,restore=false){
+ trivia.leave('navigate_away');
  const next=validGame(id);if(!next)return navigate('all');
  const state={zooTab:'all',zooGame:next},url='/root-zoo/?game='+encodeURIComponent(next);
  if(shared){shared='';history.replaceState(state,'',url)}
@@ -1938,7 +2017,32 @@ function openGame(id,restore=false){
  popup.close();view='all';team='';query='';room='all';game=next;gameInfo=games.find(g=>g.id===next)||null;$('#search input').value='';
  chrome();load();freshGame();scrollTo(0,0);
 }
+// Opens a page inside a pillar and gives it its address. Going back reads the address again.
+function openBoard(name,restore=false,args={}){
+ if(name==='pickem')return openPickem(args.tab,restore,args.of);
+ if(name==='streaks')return openStreaks(restore,args.mode);
+ if(!Object.hasOwn(BOARD_TITLES,name))return navigate('all');
+ if(name==='locker'&&visiting)return ask('locker');
+ const q=restore?asked():new URLSearchParams(Object.entries(args).filter(([,x])=>x)),stay=view===name,from=location.search;
+ trivia.leave('navigate_away');
+ view=name;team='';game='';gameInfo=null;query='';room='all';$('#search input').value='';
+ if(name==='polls'){polls.read(q);makeFantasy=q.get('make')==='fantasy'}
+ if(name==='trivia')trivia.read(q);
+ if(name==='clubs')clubsTab=Object.hasOwn(CLUB_TABS,q.get('tab')||'')?q.get('tab'):'teams';
+ const state={zooTab:'all',zooBoard:1},url='/root-zoo/'+boardAddress();
+ if(shared){shared='';history.replaceState(state,'',url)}
+ else if(!restore)history[stay&&from===boardAddress()?'replaceState':'pushState'](state,'',url);
+ if(popup.open)popup.close();
+ chrome();load();scrollTo(0,0);
+}
+const openFromUrl=()=>openBoard(boardInUrl(),true);
+function openPillar(name){
+ if(name==='contests')return openPickem('today');
+ if(name==='clubhouse')return navigate('all');
+ return openBoard(name);
+}
 function openStreaks(restore=false,mode=''){
+ trivia.leave('navigate_away');
  streakBoard=restore?boardChoices():{mode:mode==='best'?mode:'current',sport:'all',market:'all'};
  const state={zooTab:'all',zooBoard:1},url='/root-zoo/'+boardQuery();
  if(shared){shared='';history.replaceState(state,'',url)}
@@ -1960,7 +2064,7 @@ function write(mode,draft){
  <textarea required name="content" aria-label="Content" maxlength="${mode==='blog'?30000:mode==='poll'?500:2000}" placeholder="${mode==='poll'?'Your question':quote?{tail:'Why are you on it?',fade:'Why are you against it?',quote:'Add your take…'}[quote.stance]:mode==='text'?PROMPT:'Say something about it…'}">${safe(draft?.body)}</textarea>
  ${quote?quoteBox(quote,false):''}
  ${mode==='poll'?[1,2,3,4].map(n=>`<input name="option" placeholder="Option ${n}" aria-label="Option ${n}" ${n<=2?'required':''} maxlength="140">`).join('')+'<small>Opinion poll · Voting closes in 24 hours</small>':''}
- ${mode==='poll'?`<a class="fantasycta" href="/polls/#create-fantasy">${icon('trophy')}<span><b>Build a Fantasy Poll</b><small>Passing yards, touchdowns, spreads and team totals. Many questions, with points on every answer.</small></span></a>`:''}
+ ${mode==='poll'?`<a class="fantasycta" href="${polls.link()}&make=fantasy">${icon('trophy')}<span><b>Build a Fantasy Poll</b><small>Passing yards, touchdowns, spreads and team totals. Many questions, with points on every answer.</small></span></a>`:''}
  ${mode==='text'&&!game&&!quote?`<input name="team" aria-label="Team" placeholder="Team (optional)" maxlength="80" value="${safe(team)}">`:''}
  ${mode==='text'&&!quote?`<div class="tagpick" role="group" aria-labelledby="tagWord"><span id="tagWord">Tag it <small>(optional)</small></span>${Object.entries(POST_TAGS).map(([id,name])=>btn('tag',name,'',id,id===draft?.tag?'on':'').replace('<button ',`<button aria-pressed="${id===draft?.tag}" `)).join('')}<input type="hidden" name="tag" value="${safe(draft?.tag)}"></div>`:''}
  <small>Published posts are public on TrustMyRecord.</small>
@@ -2071,6 +2175,13 @@ function fail(error){
  if(box){box.textContent=msg;box.scrollIntoView?.({block:'nearest'})}else notify(msg)
 }
 document.addEventListener('submit',e=>{
+ const board=[['pollMake','pollFind','quizForm','quizMake'].includes(e.target.id)||e.target.matches('.multivote')?polls:null,['triviaMake','triviaFlag'].includes(e.target.id)?trivia:null].find(Boolean);
+ if(board){
+  e.preventDefault();const send=e.submitter;if(e.target.dataset.busy)return;
+  e.target.dataset.busy='1';if(send)send.disabled=true;
+  board.submit(e.target).catch(fail).finally(()=>{delete e.target.dataset.busy;if(send)send.disabled=false});
+  return;
+ }
  if(e.target.id==='search'){e.preventDefault();if(here())navigate('all','',$('#search input').value.trim())}
  if(e.target.matches('.pollreply')){
   e.preventDefault();
@@ -2113,6 +2224,11 @@ document.addEventListener('click',async e=>{
  if(!viewer&&(!visiting||a==='account')){location.href=loginUrl();return}
  if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);
  if(a==='menu')return openMenu(b);
+ if(/^(poll(?!Comments)|quiz|trivia)/.test(a)){
+  if(a!=='triviaChoose')b.disabled=true;
+  try{await(a.startsWith('trivia')?trivia:polls).click(a,v,b)}catch(err){fail(err)}finally{b.disabled=false}
+  return;
+ }
  if(a==='explain')return explain(b);
  if(a==='explainEnd')return closeMenu(true);
  if(a==='tag')return pickTag(b);
@@ -2149,10 +2265,12 @@ document.addEventListener('click',async e=>{
     break;
    }
    case 'logout':cleanViewer();await auth.logout();location.reload();break;
-   case 'more':dialog('The Root Zoo',$('#side').innerHTML+(visiting?'':`<a class="menu" href="/home/">${icon('layout-dashboard')}My Dashboard</a>`)+`<a class="menu" href="/feed/">${icon('activity')}TMR Activity</a>`);break;
    case 'home':navigate();break;
    case 'view':navigate(v);break;
-   case 'clubs':await loadHubs().catch(e=>{if(!hubs)throw e});openHubs();break;
+   case 'pillar':if(v==='contests'){pickSurface=b.closest('#side')?'left_nav':'quick_links';if(view!=='pickem')track('pickem_entry_opened',pickSurface)}openPillar(v);break;
+   case 'board':{const [name,tab]=v.split(':');openBoard(name,false,{tab});break}
+   case 'leadersOf':openPickem('leaders',false,v);break;
+   case 'clubs':openBoard('clubs',false,{tab:'hubs'});break;
    case 'join':await apiCall('/root-zoo/teams','PUT',{team:v,joined:!joinedTo(v)});await Promise.all([loadGroups(),loadHubs().catch(()=>{hubs=null})]);chrome();sidebar();icons();break;
    case 'team':navigate('all',v);break;
    case 'game':openGame(v);break;
@@ -2178,7 +2296,7 @@ document.addEventListener('click',async e=>{
    case 'pickemView':
     if(quickOpen())pickSurface=quick.surface;
     else if(view!=='pickem'){
-     pickSurface=b.closest('#side')||popup.contains(b)?'left_nav':b.closest('.quick')?'quick_links':b.closest('#pickemRail')?'desktop_right_rail':b.closest('#daily')?'mobile_strip':'daily_page';
+     pickSurface=b.closest('#side')||popup.contains(b)?'left_nav':b.closest('.subnav')?'quick_links':b.closest('#pickemRail')?'desktop_right_rail':b.closest('#daily')?'mobile_strip':'daily_page';
      track('pickem_entry_opened',pickSurface);
     }
     openPickem(v);break;
@@ -2314,7 +2432,13 @@ document.addEventListener('click',async e=>{
  }catch(err){fail(err)}finally{b.disabled=false}
 });
 // A visitor who taps Play is asked to join first, then comes straight back here.
-document.addEventListener('click',e=>{if(visiting&&e.target.closest('a.play')){e.preventDefault();ask('trivia')}});
+document.addEventListener('click',e=>{if(visiting&&e.target.closest('a.play[href^="/root-zoo/?board=trivia"]')){e.preventDefault();ask('trivia')}});
+// A link to a page in here opens it without loading the site again. A new tab still works.
+document.addEventListener('click',e=>{
+ const a=e.target.closest?.('a[href^="/root-zoo/?board="]');
+ if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!here())return;
+ e.preventDefault();const args=Object.fromEntries(new URLSearchParams(a.getAttribute('href').split('?')[1]));openBoard(args.board,false,args);
+});
 // Signing in while browsing, here or in another tab, brings up the member version.
 window.addEventListener('tmr-auth-changed',e=>{if(visiting&&e.detail?.loggedIn===true)location.reload()});
 window.addEventListener('storage',e=>{
@@ -2331,7 +2455,7 @@ window.addEventListener('storage',event=>{
 });
 window.addEventListener('popstate',()=>{
  const at=roomInUrl();
- if(here()){if(at)openGame(at,true);else if(boardInUrl()==='pickem')openPickem('',true);else if(boardInUrl())openStreaks(true);else{game='';const club=teamInUrl();navigate(club?'all':currentTab(),club,'',true)}}
+ if(here()){if(at)openGame(at,true);else if(boardInUrl())openFromUrl();else{game='';const club=teamInUrl();navigate(club?'all':currentTab(),club,'',true)}}
  else resetSearch();
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -2446,7 +2570,7 @@ popup.addEventListener('close',()=>{
 // Opens the room named in the address, or the tab this page was on.
 async function enter(){
  openPrefs();freshPrefs();
- game=roomInUrl();team=teamInUrl();view=game||team?'all':boardInUrl()||currentTab();if(view==='streaks')streakBoard=boardChoices();if(view==='pickem'){view='all';return openPickem('',true)}chrome();
+ game=roomInUrl();team=teamInUrl();view=game||team?'all':boardInUrl()||currentTab();if(view==='streaks')streakBoard=boardChoices();if(onBoard()&&view!=='streaks'){view='all';return openFromUrl()}chrome();
  if(game)freshGame();if(team)freshHub();
  await load();
 }
@@ -2487,6 +2611,18 @@ setInterval(()=>{
 document.addEventListener('visibilitychange',()=>nextPulse(Math.max(0,pulseWait-(Date.now()-pulseLast))));
 for(const type of ['focusin','focusout'])document.addEventListener(type,()=>setTimeout(drawFresh));
 popup.addEventListener('close',()=>setTimeout(drawFresh));
+// The site bar and this page's header both stay on screen, one under the other, at whatever height they really are.
+function parked(){
+ const root=document.documentElement,bar=document.querySelector('body>nav.ds-nav')?.offsetHeight||0,own=document.querySelector('body>header')?.offsetHeight||0;
+ root.style.setProperty('--bar',bar+'px');root.style.setProperty('--zh',own+'px');return bar+own;
+}
+parked();addEventListener('resize',parked);addEventListener('load',parked);
+if(window.ResizeObserver){const seen=new ResizeObserver(parked);for(const el of document.querySelectorAll('body>nav.ds-nav,body>header'))seen.observe(el)}
+const kit={$,safe,icon,icons,btn,count,apiCall,clock,since,profile,avatar,speaker,replies,labelled,notify,dialog,stream,popup,loginUrl,joinUrl,ask,shortTeam,
+ viewer:()=>viewer,games:()=>games,on:name=>view===name,go:(name,args={})=>openBoard(name,false,args),redraw:()=>redrawHead(),leaders:of=>openPickem('leaders',false,of),pollTalk:id=>pollTalk(id),
+ fantasyJs:'/static/js/tmr-fantasy-polls.js?v=c65c3160d236',fantasyCss:'/static/css/tmr-fantasy-polls.css?v=d13bf534e481'};
+polls=ZooPolls(kit);trivia=ZooTrivia(kit);
+for(const a of [...polls.open,...trivia.open])openToAll.add(a);
 nextPulse();
 start();
 })();

@@ -147,9 +147,8 @@ try {
         "tests/feed-page-regression-test.js",
         "tests/route-shim-regression-test.js",
         "tests/sitemap-route-regression-test.js",
-        "tests/trivia-page-regression-test.js",
-        "tests/polls-page-visual-regression-test.js",
-        "tests/polls-create-flow-regression-test.js",
+        "tests/root-zoo-doors-test.js",
+        "tests/root-zoo-polls-trivia-client-test.js",
         "tests/arena-page-visual-regression-test.js",
         "tests/leaderboards-page-visual-regression-test.js",
         "tests/forum-page-visual-regression-test.js",
@@ -197,9 +196,8 @@ try {
     Invoke-GuardCommand "feed page regression test" @("node", "tests/feed-page-regression-test.js")
     Invoke-StaleQuarantineCommand "route shim regression test" @("node", "tests/route-shim-regression-test.js") "challenges shim target changed to support contest flow"
     Invoke-StaleQuarantineCommand "sitemap route regression test" @("node", "tests/sitemap-route-regression-test.js") "sitemap evolved (hangout/etc canonicalization)"
-    Invoke-GuardCommand "trivia page regression test" @("node", "tests/trivia-page-regression-test.js")
-    Invoke-GuardCommand "polls page visual regression test" @("node", "tests/polls-page-visual-regression-test.js")
-    Invoke-GuardCommand "polls create-flow regression test" @("node", "tests/polls-create-flow-regression-test.js")
+    Invoke-GuardCommand "old polls and trivia addresses test" @("node", "tests/root-zoo-doors-test.js")
+    Invoke-GuardCommand "root zoo polls and trivia test" @("node", "tests/root-zoo-polls-trivia-client-test.js")
     Invoke-GuardCommand "arena page visual regression test" @("node", "tests/arena-page-visual-regression-test.js")
     Invoke-GuardCommand "leaderboards page visual regression test" @("node", "tests/leaderboards-page-visual-regression-test.js")
     Invoke-StaleQuarantineCommand "forum page visual regression test" @("node", "tests/forum-page-visual-regression-test.js") "forum redesign (2+2 classic skin) drifted the visual snapshot; re-validate"

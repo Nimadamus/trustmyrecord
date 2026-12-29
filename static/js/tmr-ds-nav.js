@@ -304,9 +304,8 @@
        size and a price and let strangers take part of it, rather than agreeing
        one bet with one person. Sits next to TMR Challenges because that is what
        settles every fill, and a member who understands one understands the other. */
-    ['/tmr-match/', 'TMR Match'],
-    ['/trivia/', 'Trivia'],
-    ['/polls/', 'Polls']
+    /* ZOO_ONE_HOME_20261228: Polls and Trivia moved into The Root Zoo. No menu lists them on their own. */
+    ['/tmr-match/', 'TMR Match']
   ];
   var COMMUNITY = [
     ['/community/', 'Community Home'],
@@ -397,8 +396,7 @@
       ['/sports-talk/', 'Sports Talk'],
       ['/forum/', 'Forum'],
       ['/feed/', 'TMR Activity'],
-      ['/trivia/', 'Trivia'],
-      ['/polls/', 'Polls'],
+      ['/root-zoo/', 'The Root Zoo'],
       ['/hangout/', 'Hangout']
     ]],
     ['Support', [

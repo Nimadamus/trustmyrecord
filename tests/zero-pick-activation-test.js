@@ -34,8 +34,8 @@ const test = (n, f) => tests.push([n, f]);
 
 const ZERO_PICK_SURFACES = [
   'index.html', 'sportsbook/index.html', 'profile/index.html',
-  'today/index.html', 'polls/index.html', 'forum/index.html',
-  'trivia/index.html', 'welcome/index.html',
+  'today/index.html', 'forum/index.html',
+  'welcome/index.html',
   'mlb-simulator/index.html', 'nfl-simulator/index.html',
 ];
 
@@ -50,7 +50,7 @@ for (const page of ZERO_PICK_SURFACES) {
 }
 
 test('the 1+ pick nudge is never loaded twice either', () => {
-  for (const page of ['index.html', 'profile/index.html', 'today/index.html', 'polls/index.html',
+  for (const page of ['index.html', 'profile/index.html', 'today/index.html',
                       'forum/index.html', 'mlb-simulator/index.html', 'nfl-simulator/index.html']) {
     const hits = (read(page).match(/pick-progress-nudge\.js/g) || []).length;
     assert.strictEqual(hits, 1, page);

@@ -213,8 +213,7 @@
             ['/chat/', 'Live chat'],
             ['/handicappers/', 'Verified handicappers'],
             ['/leaderboards/', 'Leaderboards'],
-            ['/polls/', 'Polls'],
-            ['/trivia/', 'Trivia']
+            ['/root-zoo/', 'The Root Zoo']
         ],
         'handicappers': [
             ['/leaderboards/', 'Leaderboards'],
@@ -656,7 +655,7 @@
             ['/chat/', 'Chat'],
             ['/challenges/', 'Challenges'],
             ['/contests/', 'Contests'],
-            ['/polls/', 'Polls']
+            ['/root-zoo/', 'The Root Zoo']
         ]],
         ['Support', [
             ['/how-it-works/', 'How It Works'],

@@ -81,17 +81,11 @@ jobs:
       - name: Feed page regression
         run: node tests/feed-page-regression-test.js
 
-      - name: Polls page visual regression
-        run: node tests/polls-page-visual-regression-test.js
+      - name: Old Polls and Trivia addresses open in The Root Zoo
+        run: node tests/root-zoo-doors-test.js
 
-      - name: Polls create-flow regression
-        run: node tests/polls-create-flow-regression-test.js
-
-      - name: Trivia page regression
-        run: node tests/trivia-page-regression-test.js
-
-      - name: Trivia SEO category pages (generated-file drift + per-page SEO)
-        run: node tests/trivia-category-pages-test.js
+      - name: Root Zoo polls and trivia
+        run: node tests/root-zoo-polls-trivia-client-test.js
 
       - name: Arena page visual regression
         run: node tests/arena-page-visual-regression-test.js

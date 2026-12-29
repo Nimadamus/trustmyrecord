@@ -36,6 +36,7 @@ vm.runInNewContext(`const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.cha
   ${line('kind')}
   const tabs={all:1,posts:1,picks:1,results:1,following:1};${line('PREFS')}let prefs={...PREFS,polls:true};${span('const PREF_SPORTS=','let prefs=')}${span('const mainFeed=','const customizeBtn=')}
   const stream={children:[]},document={querySelectorAll:()=>[],createElement:()=>({contains:()=>false,dataset:{},childElementCount:0}),addEventListener:(n,f)=>{heard['doc_'+n]=f}};let room='all';
+  const onBoard=()=>false;const polls={link:id=>'/root-zoo/?board=polls'+(id?'&poll='+id:'')},trivia={link:v=>'/root-zoo/?board=trivia'+(v?'&play='+v:'')};
   const pageWords=()=>{};let view='all',game='',team='',query='',shared='',generation=1;
   const apiCall=async u=>{calls.push(u);if(u.includes('site-activity'))return site;if(reply instanceof Error)throw reply;return reply};
   ${zoo.slice(from, to)}
@@ -160,8 +161,8 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     api.set({ view: 'all' });
   });
   await check('poll and trivia cards are escaped, link to their own pages and label personas', () => {
-    const html = api.pollCard(poll(5)); assert.doesNotMatch(html, /<b>Who/); assert.match(html, /href="\/polls\/#poll-5"/); assert.match(html, /data-a="pollComments"/);
-    const t = api.triviaCard(trivia); assert.match(t, /href="\/trivia\/#play=nfl"/); assert.match(t, /8\/10/); assert.match(t, /Beat it/); assert.match(t, /who persona/);
+    const html = api.pollCard(poll(5)); assert.doesNotMatch(html, /<b>Who/); assert.match(html, /href="\/root-zoo\/\?board=polls&poll=5"/); assert.match(html, /data-a="pollComments"/);
+    const t = api.triviaCard(trivia); assert.match(t, /href="\/root-zoo\/\?board=trivia&#38;play=nfl"/); assert.match(t, /8\/10/); assert.match(t, /Beat it/); assert.match(t, /who persona/);
     assert.strictEqual((t.match(/<article/g) || []).length, 1);
   });
   await check('the Picks tab loads every member, and a failure there is reported', async () => {
@@ -237,15 +238,15 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     const gate = zoo.indexOf("if(visiting&&(!openToAll.has(a)||a==='view'&&memberOnly.includes(v)))return ask(a);");
     assert.ok(gate > 0 && gate < zoo.indexOf("case 'account':return dialog"), 'the check runs before any action');
     assert.match(zoo, /const memberOnly=\['following','teams','saved','drafts'\];/);
-    const links = (shared) => vm.runInNewContext(`const game='',team='',view='all',roomInUrl=()=>'',boardInUrl=()=>false,teamInUrl=()=>'',shared=${JSON.stringify(shared)},wonPick="",simDraft="";${line('comeBack')}${line('loginUrl')}const cameFrom=()=>'';${line('joinUrl')}[loginUrl(),joinUrl()]`, { encodeURIComponent });
+    const links = (shared) => vm.runInNewContext(`const onBoard=()=>false,game='',team='',view='all',roomInUrl=()=>'',boardInUrl=()=>false,teamInUrl=()=>'',shared=${JSON.stringify(shared)},wonPick="",simDraft="";${line('comeBack')}${line('loginUrl')}const cameFrom=()=>'';${line('joinUrl')}[loginUrl(),joinUrl()]`, { encodeURIComponent });
     assert.deepStrictEqual([...links('')], ['/login/?next=%2Froot-zoo%2F', '/register/?return=%2Froot-zoo%2F']);
     assert.deepStrictEqual([...links('77')], ['/login/?next=%2Froot-zoo%2F%3Fpost%3D77', '/register/?return=%2Froot-zoo%2F%3Fpost%3D77']);
   });
-  await check('the visitor menus hold nothing personal and offer Feed, Picks, Join, More', () => {
+  await check('the visitor menus hold nothing personal and offer the four pillars with Join in the middle', () => {
     const block = zoo.slice(zoo.indexOf('function visitorChrome(){'), zoo.indexOf('async function loadGroups(){'));
     assert.ok(block.length > 500); assert.doesNotMatch(block, /viewer|following|saved|drafts|My |Dashboard|btn\('write'/);
-    const bar = block.match(/^ \$\('#dock'\)\.innerHTML=.*$/m)[0];
-    assert.deepStrictEqual([...bar.matchAll(/'(Feed|Picks|Post|More)'|\}(Join|Profile)</g)].map((m) => m[1] || m[2]), ['Feed', 'Picks', 'Join', 'More']);
+    assert.match(block, /\$\('#side'\)\.innerHTML=pillarNav\(\);/); assert.match(block, /\$\('#dock'\)\.innerHTML=dockNav\(`<a class="gold" href="\$\{joinUrl\(\)\}">[^`]*Join<\/a>`\);/);
+    assert.match(zoo, /^const dockNav=middle=>pillarBtn\('clubhouse'\)\+pillarBtn\('contests'\)\+middle\+pillarBtn\('clubs'\)\+pillarBtn\('locker'\);/m);
   });
   await check('the reply button opens and folds in place, and focuses the reply box inside the tap', () => {
     const classes = new Set(), attrs = {}; let asked = 0, focused = 0, painted = false; const p = { id: 7 };
@@ -268,10 +269,9 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     await api.pollTalk(5); assert.match(host.innerHTML, /<b>Dana &#60;b&#62;<\/b>/); assert.match(host.innerHTML, /<b>Robo<\/b><\/a><span class="who persona">/); assert.doesNotMatch(host.innerHTML, /<i>|<b>dana_b/);
     assert.match(host.innerHTML, /<\/a> <time datetime=[^>]*>2h<\/time><p>/); assert.strictEqual((host.innerHTML.match(/<time/g) || []).length, 1);
   });
-  await check('the thumb bar is Feed, Picks, Post, Profile, More, with Saved under More and no Blogs', () => {
-    const dock = zoo.match(/^ \$\('#dock'\)\.innerHTML=.*$/m)[0];
-    assert.match(zoo, /case 'more':dialog\('The Root Zoo',\$\('#side'\)\.innerHTML/); assert.match(zoo, /'view','Saved','bookmark','saved'/); assert.doesNotMatch(zoo, /btn\('view','[^']*','[^']*','blogs'/);
-    assert.deepStrictEqual([...dock.matchAll(/'(Feed|Picks|Post|More|Blogs|Saved)'|\}(Profile)</g)].map((m) => m[1] || m[2]), ['Feed', 'Picks', 'Post', 'Profile', 'More']);
+  await check('the thumb bar is the four pillars with Post in the middle, Saved sits in My Locker, and no Blogs', () => {
+    assert.match(zoo, /^ \$\('#dock'\)\.innerHTML=dockNav\(btn\('write','Post','plus','text','gold'\)\);/m);
+    assert.match(zoo, /locker:\(\)=>tab\('board','locker','My Profile'.*'view','saved','Saved'.*'view','drafts','Drafts'/); assert.doesNotMatch(zoo, /btn\('view','[^']*','[^']*','blogs'/);
   });
   await check('long titles are cut at a word', () => {
     assert.strictEqual(api.shorten('Who has the best home crowd in football right now', 20), 'Who has the best…'); assert.strictEqual(api.shorten('Short', 20), 'Short'); assert.strictEqual(api.shorten('x'.repeat(30), 20), 'x'.repeat(20) + '…');
@@ -334,8 +334,8 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   await check('Active discussions gives its place to the featured poll while nobody has replied', () => {
     const right = { innerHTML: '', prepend() {} }; box.els = { '#right': right }; const q = { ...poll(9), title: 'NFL Fantasy Poll: <3 games', questions: 6, author_is_official_bot: true };
     api.hold([{ id: 1, comments_count: 0, title: 'x' }]); api.lead(q); api.realSidebar();
-    assert.doesNotMatch(right.innerHTML, /Active discussions|Start the conversation/); assert.match(right.innerHTML, /Featured Fantasy Poll/); assert.match(right.innerHTML, /href="\/polls\/#poll-9">Make your picks/); assert.doesNotMatch(right.innerHTML, /<3/);
-    api.lead(null); api.realSidebar(); assert.match(right.innerHTML, /href="\/polls\/#create-fantasy"/);
+    assert.doesNotMatch(right.innerHTML, /Active discussions|Start the conversation/); assert.match(right.innerHTML, /Featured Fantasy Poll/); assert.match(right.innerHTML, /href="\/root-zoo\/\?board=polls&poll=9">Make your picks/); assert.doesNotMatch(right.innerHTML, /<3/);
+    api.lead(null); api.realSidebar(); assert.match(right.innerHTML, /href="\/root-zoo\/\?board=polls&make=fantasy"/);
     api.lead(undefined); api.realSidebar(); assert.doesNotMatch(right.innerHTML, /Featured|Active discussions/);
     api.hold([{ id: 1, comments_count: 2, title: 'Talk' }]); api.lead(q); api.realSidebar(); assert.match(right.innerHTML, /Active discussions/); assert.doesNotMatch(right.innerHTML, /Featured/); api.hold([]);
   });
@@ -354,7 +354,6 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   });
   await check('the tighter desktop chrome keeps every other way in', () => {
     const own = span('function chrome(){', 'function visitorChrome(){'); assert.doesNotMatch(own, /Make Picks|My Dashboard/);
-    for (const t of ['Feed', 'My Teams', 'Trending', 'Fan hubs', 'Saved', 'My drafts', 'My profile', 'Forums', 'Create post']) assert.ok(own.includes(t), t);
     const css = fs.readFileSync(path.join(__dirname, '..', 'root-zoo', 'zoo.css'), 'utf8'); assert.match(css, /@media\(min-width:900px\)\{body:not\(\.visiting\) \.top \.tools #account\{display:none\}\}/);
     assert.match(zoo, /part\('Blocked members'/); // Packet 32: the list lives in Customize, under Manage
   });
@@ -362,13 +361,13 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
   const bars = (who, o) => {
     const els = {}, at = (q) => els[q] ||= { innerHTML: '', setAttribute() {}, replaceChildren() {} };
     const bar = { view: 'all', team: '', query: '', clubs: [{ team: 'Chicago Bears', joined: false }], ...o }, sandbox = { at, bar };
-    vm.runInNewContext(`const safe=v=>String(v??''),icon=()=>'',icons=()=>{},profile=u=>'/profile/'+u+'/',teamBtn=()=>'',myTeams=()=>[],joinUrl=()=>'/register/',loginUrl=()=>'/login/',$=at;const addEventListener=()=>{},MutationObserver=class{observe(){}},stream={};const popup={addEventListener(){},querySelector(){return null}};let game='',gameInfo=null,games=[];const inRoom=()=>false,pickemNav=()=>'';let viewer=${who === 'member' ? "{id:1,username:'dana'}" : 'null'},visiting=${who === 'visitor'},{view,team,query,clubs}=bar,hubs=bar.hubs||null,room=bar.room||'all',hubLeague='All';const document={addEventListener(){}},count=(n,o)=>n+' '+o,shown=n=>n,mark=()=>'',sportPill=l=>l||'',shortTeam=n=>n.split(' ').pop();window={api:{baseUrl:'https://api.test'}};
+    vm.runInNewContext(`const safe=v=>String(v??''),icon=()=>'',icons=()=>{},profile=u=>'/profile/'+u+'/',teamBtn=()=>'',myTeams=()=>[],joinUrl=()=>'/register/',loginUrl=()=>'/login/',$=at;const addEventListener=()=>{},MutationObserver=class{observe(){}},stream={};const popup={addEventListener(){},querySelector(){return null}};let game='',gameInfo=null,games=[];const inRoom=()=>false,pickemNav=()=>'',pickemPill=()=>'',onBoard=()=>false,pickemTab='today',clubsTab='teams',CLUB_TABS={teams:'My Teams',hubs:'Fan Hubs',rooms:'Game Rooms'};let viewer=${who === 'member' ? "{id:1,username:'dana'}" : 'null'},visiting=${who === 'visitor'},{view,team,query,clubs}=bar,hubs=bar.hubs||null,room=bar.room||'all',hubLeague='All';const document={addEventListener(){}},count=(n,o)=>n+' '+o,shown=n=>n,mark=()=>'',sportPill=l=>l||'',shortTeam=n=>n.split(' ').pop();window={api:{baseUrl:'https://api.test'}};
       ${line('btn')}\n${line('tabs')}\n${line('feeds')}\n${line('names')}\n${line('joinLinks')}\n${span('function avatar(', '// ROOT_ZOO_WELCOME')}\n${span('// ROOT_ZOO_POLISH_20261225', 'async function loadGroups(){')}\nchrome();this.avatar=avatar;this.unset=()=>{window.api.baseUrl=''}`, sandbox);
     return { bar: sandbox, html: (q) => at(q).innerHTML, all: Object.values(els).map((e) => e.innerHTML).join('\n') };
   };
   await check('signed out: one Log In per screen size, one Join in the page, one Join in the thumb bar, no Blogs', () => {
     const b = bars('visitor'); assert.strictEqual((b.all.match(/Log In/g) || []).length, 2); assert.match(b.html('#compose'), /class="card welcome"[\s\S]*Join Free[\s\S]*Log In/);
-    assert.doesNotMatch(b.html('#side'), /login|register|Join|Blogs/); assert.match(b.html('#side'), /Forums/); assert.match(b.html('#dock'), /register[\s\S]*Join/); assert.match(b.html('#account'), /Log In/); assert.ok(fs.readFileSync(path.join(__dirname, '..', 'root-zoo', 'zoo.css'), 'utf8').includes('@media(min-width:651px){.visiting .top .tools #account{display:none}}'), 'the second Log In shows only on phones, where the banner has none');
+    assert.doesNotMatch(b.html('#side'), /login|register|Join|Blogs/); assert.match(b.html('#dock'), /register[\s\S]*Join/); assert.match(b.html('#account'), /Log In/); assert.ok(fs.readFileSync(path.join(__dirname, '..', 'root-zoo', 'zoo.css'), 'utf8').includes('@media(min-width:651px){.visiting .top .tools #account{display:none}}'), 'the second Log In shows only on phones, where the banner has none');
   });
   await check('the signed out banner leads with the verified record, and the trust card closes the right rail for everyone', () => {
     const h = bars('visitor').html('#compose'); assert.match(h, /<h2>The Only Sports Feed Where Nobody Can Fake Their Record<\/h2><p>Every pick shows the member’s full verified record right beside it: locked before the game, graded automatically, no deleted losses\./); assert.match(h, /No betting needed/);
@@ -379,13 +378,14 @@ const check = async (name, fn) => { await fn(); n++; console.log('ok - ' + name)
     assert.match(span('function sidebar(){', 'const streamUrl='), /TMR Activity<\/a><\/section>\$\{trustCard\(\)\}`;/);
   });
   await check('members keep every other room in the rail and the Blog option in the composer', () => {
-    const b = bars('member'); assert.doesNotMatch(b.html('#side'), /Blogs/); assert.match(b.html('#side'), /data-v="saved"/); assert.match(b.html('#compose'), /data-v="blog"[^>]*>Blog</);
+    const b = bars('member'); for (const t of ['Clubhouse', 'Contests', 'Team Clubs', 'My Locker', 'My teams', 'Edit favorites', 'Create post']) assert.ok(b.html('#side').includes(t), t); // FOUR_PILLARS_20261228
+    assert.match(zoo, /href="\/forum\/">\$\{icon\('messages-square'\)\}Forums/); assert.doesNotMatch(b.html('#side'), /Blogs/); assert.match(b.html('#side'), /data-v="locker"/); assert.match(zoo, /btn\('view','Saved posts','bookmark','saved'/); assert.match(b.html('#compose'), /data-v="blog"[^>]*>Blog</);
     assert.match(zoo, /blogs:'Member blogs'/);
   });
   await check('the tab bar shows on the main tabs and is gone in every room with its own heading', () => {
     for (const who of ['visitor', 'member']) {
-      for (const view of ['all', 'posts', 'picks', 'results']) { const h = bars(who, { view }).html('#compose'); assert.match(h, /class="views"/); assert.strictEqual((h.match(/class="on"/g) || []).length, 1, view); assert.doesNotMatch(h, /spread filter/); }
-      for (const o of [{ view: 'trending' }, { view: 'blogs' }, { view: 'saved' }, { view: 'drafts' }, { view: 'teams' }]) { const h = bars(who, o).html('#compose'); assert.doesNotMatch(h, /class="views"|<div class="card"><\/div>/, JSON.stringify(o)); assert.match(h, /spread filter"><h2>[^<]+/); }
+      for (const view of ['all', 'posts', 'picks', 'results']) { const h = bars(who, { view }).html('#compose'); assert.match(h, /class="views"/); assert.strictEqual((h.slice(h.indexOf('class="views"')).match(/class="on"/g) || []).length, 1, view); assert.doesNotMatch(h, /spread filter/); }
+      for (const o of [{ view: 'trending' }, { view: 'blogs' }, { view: 'saved' }, { view: 'drafts' }, { view: 'teams' }]) { const h = bars(who, o).html('#compose'); assert.doesNotMatch(h, /class="views"|<div class="card"><\/div>/, JSON.stringify(o)); assert.match(h, ['blogs', 'teams'].includes(o.view) ? /spread filter"><h2>[^<]+/ : /class="subnav"[\s\S]*aria-current="page"[^>]*>(Debates|Saved|Drafts)</, JSON.stringify(o)); } // the lit tab is the heading
       assert.match(bars(who, { query: 'eagles' }).html('#compose'), /class="views"/);
     }
   });

@@ -18,6 +18,7 @@ const box = { copied: [], said: [], opened: [], deny: false };
 box.navigator = { clipboard: { writeText: async (t) => { if (box.deny) throw new Error('no'); box.copied.push(t); } } };
 box.TMRReceipt = R;
 vm.runInNewContext(`/* Packet 32: the card menu and its rules are covered by pro-packet32-client.py; here nothing is hidden. */ const tagged=()=>'',dots=()=>'',helpBtn='',dayKey=c=>'day:'+c.user_id,postType=()=>'posts',gone=()=>false,postGone=()=>false,dayGone=()=>false,less=()=>false,lessSport=()=>false,ctrl={on:true,hidden:[],types:[],fewer:[],sports:[],muted:[]},closeMenu=()=>{},sweep=()=>{},quietReplies=()=>{};
+  const polls={link:id=>'/root-zoo/?board=polls'+(id?'&poll='+id:'')},trivia={link:v=>'/root-zoo/?board=trivia'+(v?'&play='+v:'')};
   let viewer=null;const safe=v=>String(v??''),icon=()=>'',avatar=()=>'',speaker=()=>'',disclosure=()=>'',labelled=(a,b)=>a+' '+b,clock=()=>'now',replies=()=>'Reply',profile=u=>'/profile/'+u+'/';
   const btn=(action,label,mark,id)=>'<button data-action="'+action+'" data-id="'+id+'">'+label+'</button>',notify=m=>said.push(m),here=()=>true,dialog=(t,h)=>opened.push(t+' '+h),popup={querySelector:()=>({select(){}})};
   ${span('function pollCard(q){', 'const playLink=')}

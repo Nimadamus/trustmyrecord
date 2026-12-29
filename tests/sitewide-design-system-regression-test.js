@@ -177,7 +177,6 @@ for (const page of LEGACY_SHELL_PAGES) {
 
 const DS_SHELL_PAGES = [
   'index.html',
-  'polls/index.html',
   'leaderboards/index.html',
   'handicappers/index.html',
 ];

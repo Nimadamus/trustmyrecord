@@ -39,7 +39,7 @@ async function rootZoo(search, stored, user) {
   w.api = { ready: Promise.resolve(), isLoggedIn: () => !!user, getCurrentUser: async () => ({ user }),
     request: async (u, o = {}) => { if (o.method === 'POST') sent.push([u, o.body]); return { items: [], teams: [], polls: [], trivia: null, drafts: [], more: false }; } };
   w.eval('var api=window.api,auth=window.auth={currentUser:' + JSON.stringify(user || null) + '};');
-  w.eval(bridge); w.eval(zoo); await settle();
+  w.eval(bridge); w.eval(read('root-zoo/zoo-polls.js')); w.eval(read('root-zoo/zoo-trivia.js')); w.eval(zoo); await settle();
   return { w, sent, dialog: w.document.querySelector('dialog'), text: () => w.document.querySelector('#writer textarea')?.value };
 }
 const draft = (more = {}) => ({ sport: 'nfl', away: 'Houston Texans', home: 'Philadelphia Eagles', winner: 'home', pct: 61.8, runs: 10000, at: Date.now(), ...more });
