@@ -117,15 +117,30 @@ def find_final(sport, start, away, home):
     return None
 
 
-def final_line(f):
-    return "%s vs. %s Final Score: %s-%s" % (f["away"], f["home"], f["away_score"], f["home_score"])
+def final_line(f, start=None, disambiguate=False):
+    base = "%s vs. %s Final Score: %s-%s" % (f["away"], f["home"], f["away_score"], f["home_score"])
+    if disambiguate and start is not None:
+        et = start.astimezone(dt.timezone(dt.timedelta(hours=-5)))
+        return "%s (%s %d, %d)" % (base, et.strftime("%b"), et.day, et.year)
+    return base
 
 
-def apply(page, f):
-    line = html.escape(final_line(f), quote=False)
+def apply(page, f, start=None, disambiguate=False):
+    line = html.escape(final_line(f, start=start, disambiguate=disambiguate), quote=False)
     page = re.sub(r"<title>.*?</title>", "<title>%s</title>" % line, page, count=1, flags=re.S)
     page = re.sub(r'(<h1 class="ed-title">).*?(</h1>)', lambda m: m.group(1) + line + m.group(2), page, count=1, flags=re.S)
     return page
+
+
+def colliding_final_keys(finals):
+    """Return final_line strings shared by more than one Matchup of the Day slug."""
+    counts = {}
+    for f in finals.values():
+        if not isinstance(f, dict) or not all(k in f for k in ("away", "home", "away_score", "home_score")):
+            continue
+        k = final_line(f)
+        counts[k] = counts.get(k, 0) + 1
+    return {k for k, n in counts.items() if n > 1}
 
 
 def main():
@@ -135,6 +150,7 @@ def main():
     finals = json.load(open(DATA, encoding="utf-8")) if os.path.exists(DATA) else {}
     now = dt.datetime.now(dt.timezone.utc)
     changed = found = missed = 0
+    pages_meta = []
     for path in sorted(glob.glob(os.path.join(ROOT, "matchup-of-the-day", "*", "index.html"))):
         slug = os.path.basename(os.path.dirname(path))
         raw = open(path, "rb").read()
@@ -157,10 +173,18 @@ def main():
                 continue
             finals[slug] = f
             found += 1
-        new = apply(page, f)
+        pages_meta.append((path, slug, raw, page, start, f))
+
+    # SEO_DUP_TITLE_GUARD_20261230: when two games between the same teams finish
+    # with the same score, append the game date so each page keeps a unique
+    # <title> and <h1> instead of producing duplicate titles across the archive.
+    collisions = colliding_final_keys(finals)
+    for path, slug, raw, page, start, f in pages_meta:
+        disambiguate = final_line(f) in collisions
+        new = apply(page, f, start=start, disambiguate=disambiguate)
         if new != page:
             changed += 1
-            print(("would update " if args.dry_run else "updated ") + slug + " -> " + final_line(f), flush=True)
+            print(("would update " if args.dry_run else "updated ") + slug + " -> " + final_line(f, start=start, disambiguate=disambiguate), flush=True)
             if not args.dry_run:
                 crlf = b"\r\n" in raw
                 out = new.replace("\r\n", "\n")

@@ -1,26 +1,34 @@
 #!/usr/bin/env python3
-"""TrustMyRecord automated SEO crawl check (SEO_INDEXING_PROTOCOL.md section 8).
+"""TrustMyRecord automated live SEO crawl check (SEO_INDEXING_PROTOCOL.md section 8).
 
-Run after EVERY deploy that touches pages, sitemap.xml, or robots.txt:
+Run after EVERY deploy that touches pages, sitemap.xml, sitemap-root-zoo.xml, or robots.txt:
     python scripts/seo_audit.py
+    python scripts/seo_audit.py --include-root-zoo --rz-limit 100
 
 Checks (live site, no auth):
-  1. https://trustmyrecord.com/ , /robots.txt , /sitemap.xml all return 200
-  2. robots.txt references the full sitemap URL and does not Disallow Googlebot from /
-  3. Every sitemap URL returns 200 directly (no 3xx redirect, no 404)
+  1. https://trustmyrecord.com/ , /robots.txt , and every Sitemap: URL advertised in robots.txt return 200
+  2. robots.txt references both /sitemap.xml and /sitemap-root-zoo.xml and does not Disallow Googlebot from /
+  3. Every checked sitemap URL returns 200 directly (no 3xx redirect, no 404, no 5xx)
   4. No sitemap URL carries meta robots noindex or X-Robots-Tag noindex
   5. Every sitemap URL has a self-referencing canonical (exact match)
-  6. Every sitemap URL has a non-empty <title> and <h1>
+  6. Every sitemap URL has a non-empty <title>, <h1>, and valid JSON-LD blocks (if present)
 
 Exit 0 = ALL SEO CHECKS PASSED. Exit 2 = failures listed.
 """
+import argparse
+import concurrent.futures
+import json
 import re
 import sys
+import urllib.error
 import urllib.request
-import concurrent.futures
 
 BASE = "https://trustmyrecord.com"
-UA = {"User-Agent": "Mozilla/5.0 (compatible; TMR-SEO-Audit/1.0)"}
+REQUIRED_SITEMAPS = (
+    f"{BASE}/sitemap.xml",
+    f"{BASE}/sitemap-root-zoo.xml",
+)
+UA = {"User-Agent": "Mozilla/5.0 (compatible; TMR-SEO-Audit/1.1)"}
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -35,7 +43,7 @@ def fetch(url):
     """Return (status, headers, body_text_or_None, redirect_location)."""
     try:
         r = OPENER.open(urllib.request.Request(url, headers=UA), timeout=30)
-        return r.status, r.headers, r.read(800000).decode("utf-8", "ignore"), ""
+        return r.status, r.headers, r.read(1200000).decode("utf-8", "ignore"), ""
     except urllib.error.HTTPError as e:
         return e.code, e.headers, None, e.headers.get("Location", "")
     except Exception as e:  # network error
@@ -56,52 +64,87 @@ def check_url(url):
         errs.append(f"{url} -> meta robots noindex")
     canon = re.search(r'<link[^>]+rel=["\']canonical["\'][^>]*href=["\']([^"\']+)["\']', body, re.I)
     if not canon:
+        canon = re.search(r'<link[^>]+href=["\']([^"\']+)["\'][^>]*rel=["\']canonical["\']', body, re.I)
+    if not canon:
         errs.append(f"{url} -> MISSING canonical")
     elif canon.group(1) != url:
         errs.append(f"{url} -> canonical mismatch: {canon.group(1)}")
-    if not re.search(r"<title[^>]*>[^<]+</title>", body, re.I):
+    if not re.search(r"<title[^>]*>\s*\S[\s\S]*?</title>", body, re.I):
         errs.append(f"{url} -> missing/empty <title>")
     if not re.search(r"<h1[\s>]", body, re.I):
         errs.append(f"{url} -> missing <h1>")
+    for idx, blk in enumerate(re.findall(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>([\s\S]*?)</script>', body, re.I)):
+        try:
+            json.loads(blk)
+        except Exception as exc:
+            errs.append(f"{url} -> invalid JSON-LD block #{idx}: {str(exc)[:80]}")
     return errs
 
 
 def main():
-    failures = []
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--include-root-zoo", action="store_true", help="Also crawl URLs from /sitemap-root-zoo.xml")
+    ap.add_argument("--rz-limit", type=int, default=60, help="Max Root Zoo sitemap URLs to crawl (0 = all; rate-limited to 4 workers)")
+    args = ap.parse_args()
 
-    # 1-2. homepage, robots, sitemap
-    for path in ("/", "/robots.txt", "/sitemap.xml"):
+    failures = []
+    sitemap_bodies = {}
+
+    # 1-2. homepage, robots, required sitemaps
+    for path in ("/", "/robots.txt", "/sitemap.xml", "/sitemap-root-zoo.xml"):
         status, _, body, loc = fetch(BASE + path)
         print(f"{status} {BASE}{path}")
         if status != 200:
-            failures.append(f"{BASE}{path} -> HTTP {status} {loc}")
+            failures.append(f"{BASE}{path} -> HTTP {status} {loc}".strip())
             body = None
         if path == "/robots.txt" and body:
-            if f"Sitemap: {BASE}/sitemap.xml" not in body:
-                failures.append("robots.txt missing full sitemap URL")
+            for req_sm in REQUIRED_SITEMAPS:
+                if f"Sitemap: {req_sm}" not in body:
+                    failures.append(f"robots.txt missing full sitemap URL: {req_sm}")
             for block in re.split(r"\n\s*\n", body):
                 if re.search(r"User-agent:\s*(\*|Googlebot)\s*$", block, re.I | re.M) and re.search(r"^Disallow:\s*/\s*$", block, re.M):
                     failures.append(f"robots.txt blocks Googlebot/* from /: {block[:80]}")
-        if path == "/sitemap.xml" and body:
-            sitemap_body = body
+        if path.startswith("/sitemap") and body:
+            sitemap_bodies[path] = body
 
-    urls = re.findall(r"<loc>([^<]+)</loc>", sitemap_body) if "sitemap_body" in dir() else []
+    urls = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", sitemap_bodies.get("/sitemap.xml", ""))
+    rz_urls = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", sitemap_bodies.get("/sitemap-root-zoo.xml", ""))
     if not urls:
         failures.append("sitemap.xml has zero <loc> URLs")
-    print(f"sitemap URLs: {len(urls)}")
+    if not rz_urls:
+        failures.append("sitemap-root-zoo.xml has zero <loc> URLs")
+    print(f"sitemap.xml URLs: {len(urls)} | sitemap-root-zoo.xml URLs: {len(rz_urls)}")
 
-    # 3-6. every sitemap URL
+    # 3-6. every sitemap.xml URL
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         for errs in ex.map(check_url, urls):
             failures.extend(errs)
 
+    checked_rz = 0
+    if args.include_root_zoo and rz_urls:
+        if args.rz_limit and len(rz_urls) > args.rz_limit:
+            non_games = [u for u in rz_urls if "/root-zoo/games/" not in u]
+            games = [u for u in rz_urls if "/root-zoo/games/" in u]
+            take_ng = min(len(non_games), max(10, args.rz_limit // 2))
+            take_g = max(0, args.rz_limit - take_ng)
+            rz_batch = non_games[:take_ng] + games[:take_g]
+        else:
+            rz_batch = rz_urls
+        checked_rz = len(rz_batch)
+        with concurrent.futures.ThreadPoolExecutor(4) as ex:
+            for errs in ex.map(check_url, rz_batch):
+                failures.extend(errs)
+
     print()
     if failures:
         print("SEO AUDIT FAILED:")
-        for f in failures:
+        for f in failures[:50]:
             print("  -", f)
+        if len(failures) > 50:
+            print(f"  ... and {len(failures) - 50} more")
         sys.exit(2)
-    print(f"ALL SEO CHECKS PASSED ({len(urls)} sitemap URLs: 200, no redirect, no noindex, self-canonical, title+h1)")
+    extra = f" + {checked_rz} Root Zoo URLs" if checked_rz else ""
+    print(f"ALL SEO CHECKS PASSED ({len(urls)} sitemap.xml URLs{extra}: 200, no redirect, no noindex, self-canonical, title+h1, valid JSON-LD)")
     sys.exit(0)
 
 
