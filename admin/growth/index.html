@@ -172,6 +172,17 @@
       </div>
     </section>
 
+    <section class="panel" style="margin-bottom:12px">
+      <h2>How members heard about us (self-reported)</h2>
+      <div class="muted" id="heardCoverage">-</div>
+      <div style="overflow:auto;margin-top:10px">
+        <table>
+          <thead><tr><th>Channel</th><th>Category</th><th class="num">Signups</th><th class="num">Share</th><th class="num">With a pick</th><th style="width:28%">Mix</th></tr></thead>
+          <tbody id="heardRows"><tr><td colspan="6" class="muted">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- ---------------------------------------------------- tracking health -->
     <section class="panel">
       <h2>Tracking health</h2>
@@ -307,6 +318,45 @@
       }).join('');
     }
 
+    const HEARD_ABOUT_LABELS = {
+      google_search: 'Google',
+      bing_search: 'Bing',
+      duckduckgo: 'DuckDuckGo',
+      yahoo_search: 'Yahoo / Other search',
+      chatgpt: 'ChatGPT',
+      claude: 'Claude',
+      perplexity: 'Perplexity',
+      gemini: 'Google Gemini',
+      grok: 'Grok',
+      ai_chatbot: 'Other AI assistant',
+      x_twitter: 'X (Twitter)',
+      instagram: 'Instagram',
+      tiktok: 'TikTok',
+      facebook: 'Facebook',
+      youtube: 'YouTube',
+      pinterest: 'Pinterest',
+      threads: 'Threads',
+      snapchat: 'Snapchat',
+      social_media: 'Social media (legacy)',
+      reddit: 'Reddit',
+      discord: 'Discord',
+      telegram: 'Telegram',
+      betting_forum: 'Sports betting forum',
+      forum_reddit: 'Forum / Reddit (legacy)',
+      friend_referral: 'A friend told me',
+      capper_content: 'Capper or creator',
+      podcast_radio: 'Podcast or radio',
+      newsletter_blog: 'Blog, article or newsletter',
+      betlegend_watchdog: 'BetLegend Picks / Handicapper Watchdog',
+      app_store: 'App Store / Google Play',
+      other: 'Other',
+    };
+
+    function heardAboutLabel(key) {
+      const k = String(key || '').trim().toLowerCase();
+      return HEARD_ABOUT_LABELS[k] || k || '(unknown)';
+    }
+
     function renderAcquisition(r) {
       const a = r.acquisition;
       document.getElementById('acqCoverage').textContent =
@@ -318,6 +368,27 @@
             + '<td class="num">' + n(row.signups) + '</td><td class="num">' + n(row.with_pick) + '</td></tr>').join('')
         : '<tr><td colspan="4" class="muted">No attributed signups in this window.</td></tr>';
       document.getElementById('acqNote').textContent = a.note;
+
+      const heardList = Array.isArray(a.heard_about) ? a.heard_about : [];
+      const totalAnswered = Number(a.coverage.with_heard_about) || heardList.reduce((s, row) => s + (Number(row.signups) || 0), 0);
+      const totalMembers = Number(a.coverage.members) || 0;
+      const answerRate = totalMembers > 0 ? p((totalAnswered / totalMembers) * 100) : '-';
+      document.getElementById('heardCoverage').textContent =
+        n(totalAnswered) + ' of ' + n(totalMembers) + ' recent signups answered (' + answerRate + ' response rate) across '
+        + n(heardList.length) + ' referral categories.';
+      document.getElementById('heardRows').innerHTML = heardList.length
+        ? heardList.map((row) => {
+            const count = Number(row.signups) || 0;
+            const share = totalAnswered > 0 ? (count / totalAnswered) * 100 : 0;
+            const picksCell = row.with_pick === undefined || row.with_pick === null ? '-' : n(row.with_pick);
+            return '<tr><td>' + esc(heardAboutLabel(row.heard_about)) + '</td>'
+              + '<td class="muted">' + esc(row.heard_about) + '</td>'
+              + '<td class="num">' + n(count) + '</td>'
+              + '<td class="num">' + p(share) + '</td>'
+              + '<td class="num">' + picksCell + '</td>'
+              + '<td>' + bar(share) + '</td></tr>';
+          }).join('')
+        : '<tr><td colspan="6" class="muted">No self-reported referral answers in this window.</td></tr>';
     }
 
     function renderHealth(h) {
