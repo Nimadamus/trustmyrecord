@@ -154,7 +154,57 @@ def rebuild(root, now=None, get=None, limit=None, dry=False):
         sub = {resolved[k]: v for k, v in tennis.items() if k in resolved}
         limited = dict(list(sub.items())[:limit]) if limit else sub
         stats["previews"] = rot.enrich_pages(root, limited, now=now, get=get, force=True)
+        stats["sitemap_restored"] = restore_valuable_tennis_to_sitemap(root, tennis)
     return stats
+
+
+def _visible_word_count(html_text):
+    m = re.search(r"<body[^>]*>(.*)</body>", html_text, re.I | re.S)
+    body = m.group(1) if m else html_text
+    cleaned = re.sub(r"<(script|style|noscript)[^>]*>.*?</\1>", " ", body, flags=re.I | re.S)
+    return len(re.sub(r"<[^>]+>", " ", cleaned).split())
+
+
+def restore_valuable_tennis_to_sitemap(root, tennis_rows=None, min_words=100):
+    """AP-4 (2026-12-30): automatically restore any tennis Game File URL to sitemap.xml
+    once it carries real match preview/analysis (>= min_words visible words or a featured
+    preview block) and is indexable + self-canonical."""
+    sm_path = os.path.join(root, "sitemap.xml")
+    if not os.path.isfile(sm_path):
+        return 0
+    with open(sm_path, "rb") as fh:
+        raw = fh.read()
+    nl = "\r\n" if b"\r\n" in raw else "\n"
+    xml = raw.decode("utf-8")
+    existing = set(re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", xml))
+    tennis_dir = os.path.join(root, "tennis")
+    if not os.path.isdir(tennis_dir):
+        return 0
+    to_add = []
+    for slug in sorted(os.listdir(tennis_dir)):
+        page = os.path.join(tennis_dir, slug, "index.html")
+        if not os.path.isfile(page):
+            continue
+        url = f"https://trustmyrecord.com/tennis/{slug}/"
+        if url in existing:
+            continue
+        text = open(page, encoding="utf-8", errors="replace").read()
+        if re.search(r'<meta[^>]+name=["\']robots["\'][^>]+noindex', text, re.I):
+            continue
+        if f'href="{url}"' not in text:
+            continue
+        if fp_begin in text or _visible_word_count(text) >= min_words:
+            to_add.append(url)
+    if not to_add:
+        return 0
+    entries = "".join(
+        f"  <url><loc>{u}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>{nl}"
+        for u in to_add
+    )
+    xml = xml.replace("</urlset>", entries + "</urlset>", 1)
+    with open(sm_path, "wb") as fh:
+        fh.write(xml.encode("utf-8"))
+    return len(to_add)
 
 
 def main(argv):
