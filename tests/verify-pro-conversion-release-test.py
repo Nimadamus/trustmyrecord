@@ -214,6 +214,17 @@ def main():
         assert not ok and "300-file truncation" in d, f"300-file truncated API compare MUST fail closed: {ok} {d}"
         print(f"[PASS] 300-file GitHub API truncation fails closed: {d}")
 
+        # 10. Genuine inline TMR_THEME_BOOT replacement passes; tampered TMR_THEME_BOOT fails closed
+        assert vpr._is_pure_asset_pin_diff(
+            ['    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><!-- /TMR_THEME_BOOT -->'],
+            ['    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(){var K="tmr_theme";})();</script><!-- /TMR_THEME_BOOT -->'],
+        ), "Valid inline TMR_THEME_BOOT injection should pass"
+        assert not vpr._is_pure_asset_pin_diff(
+            ['    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><!-- /TMR_THEME_BOOT -->'],
+            ['    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>location="/premium/#watchdog";var K="tmr_theme";</script><!-- /TMR_THEME_BOOT -->'],
+        ), "Tampered TMR_THEME_BOOT referencing /premium MUST fail closed"
+        print("[PASS] inline TMR_THEME_BOOT allowed strictly when non-checkout; tampered snippet rejected")
+
     print("ALL TMR VERIFIER NON-BYPASS TESTS PASSED")
 
 

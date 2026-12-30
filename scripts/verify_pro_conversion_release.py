@@ -78,6 +78,7 @@ PIN_TOKEN_RE = re.compile(
 )
 FMENU_LINE_RE = re.compile(r"^\s*/\*FMENU\s+[A-Za-z0-9_-]+\*/\s*\[\s*['\"][^'\"]+['\"]")
 THEME_BOOT_LINE_RE = re.compile(r"tmr-theme|data-tmr-theme|tmr_theme|prefers-color-scheme", re.IGNORECASE)
+THEME_BOOT_BLOCK_RE = re.compile(r"<!--\s*TMR_THEME_BOOT\s*-->.*?<!--\s*/TMR_THEME_BOOT\s*-->")
 APPROVED_ATW_HUB_CTA = 'href="/premium/?src=atw_directory&amp;return_to=%2Fpro%2Fpicks%2F#pricing"'
 
 
@@ -176,8 +177,23 @@ def _is_pure_asset_pin_diff(removed, added):
     if len(removed) != len(added):
         return False
     for r, a in zip(removed, added):
-        if PIN_TOKEN_RE.sub(r"\1__PIN__\2", r) != PIN_TOKEN_RE.sub(r"\1__PIN__\2", a):
-            return False
+        if PIN_TOKEN_RE.sub(r"\1__PIN__\2", r) == PIN_TOKEN_RE.sub(r"\1__PIN__\2", a):
+            continue
+        # Strictly allow inline <!-- TMR_THEME_BOOT -->...<!-- /TMR_THEME_BOOT --> injection
+        # (from scripts/inject_theme_boot.py) only when surrounding HTML is byte-identical
+        # and the injected snippet touches zero checkout/CTA/anchor markup.
+        if (
+            THEME_BOOT_BLOCK_RE.search(r)
+            and THEME_BOOT_BLOCK_RE.search(a)
+            and THEME_BOOT_BLOCK_RE.sub("__THEME_BOOT__", r) == THEME_BOOT_BLOCK_RE.sub("__THEME_BOOT__", a)
+            and THEME_BOOT_LINE_RE.search(a)
+            and "<a " not in a.lower()
+            and "/premium" not in a
+            and "/pro/" not in a
+            and "wddProCta" not in a
+        ):
+            continue
+        return False
     return True
 
 
