@@ -135,6 +135,42 @@ html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-mainnav > .ds-menu.is-open > b
   background: rgba(77, 163, 255, .14) !important;
 }
 
+/* Desktop only. Keep the sheet, lockup, account controls and menu rows intact.
+   Match the header reset's specificity across page themes. */
+@media (min-width: 1260px) {
+  html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-mainnav {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    container-type: inline-size;
+    justify-content: space-evenly !important;
+    column-gap: 4px !important;
+  }
+  html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-mainnav > .ds-navitem,
+  html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-mainnav > .ds-menu > button {
+    font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+    font-size: clamp(15px, 2.1cqw, 16px) !important;
+    font-weight: 700 !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+    padding-inline: clamp(4px, 4cqw - 22px, 14px) !important;
+  }
+  /* Direct links need no empty chevron slot when spacing is distributed. */
+  html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-mainnav > .ds-navitem--link::after {
+    content: none !important;
+  }
+  html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-mainnav > a[href="/root-zoo/"] {
+    font-weight: 800 !important;
+    font-size: clamp(16px, 2.24cqw, 17px) !important;
+  }
+  html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-mainnav .ds-navitem:is(:hover, :focus-visible) {
+    box-shadow: inset 0 -2px rgba(77, 163, 255, .55) !important;
+  }
+  html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-mainnav > a[aria-current="page"],
+  html body .ds-nav.ds-nav.ds-nav.ds-nav.ds-nav .ds-mainnav > .ds-menu.is-current > button {
+    box-shadow: inset 0 -2px rgb(77, 163, 255) !important;
+  }
+}
+
 /* --- 4. THE LOCKUP ---------------------------------------------------------
    The mark and the wordmark are a fixed lockup, not two elements a page may
    re-skin. The gradient-text treatment in particular: pages paint a gradient on
