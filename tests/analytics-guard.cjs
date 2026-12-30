@@ -8,7 +8,14 @@ async function isolateAnalytics(context) {
   await context.route(url => {
     const host = url.hostname.replace(/\.$/, '');
     return analyticsHosts.some(domain => host === domain || host.endsWith('.' + domain));
-  }, route => route.abort('blockedbyclient'));
+  }, route => {
+    // A blocked script tag emits a synthetic Chromium console error. Serve an
+    // inert script locally. Collection requests and beacons still fail closed.
+    if (route.request().resourceType() === 'script') {
+      return route.fulfill({ contentType: 'application/javascript', body: '' });
+    }
+    return route.abort('blockedbyclient');
+  });
 }
 
 module.exports = { isolateAnalytics };

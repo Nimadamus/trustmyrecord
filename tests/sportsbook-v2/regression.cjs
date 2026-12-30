@@ -219,6 +219,44 @@ async function submitPick(page, expectation, label) {
   return { status, payload, body, pick, dup };
 }
 
+// The current board and the retained classic board have separate state.
+// Click the actual rail and require its requested board to finish loading.
+async function switchVisibleBoard(page, sport) {
+  const tab = page.locator(`.sbn-railbtn[data-sport="${sport}"]:visible`);
+  await tab.click({ timeout: 10000 });
+  await page.waitForFunction(key => {
+    const active = document.querySelector('.sbn-railbtn.is-on');
+    const board = document.querySelector('#sbnBoard');
+    if (active?.dataset.sport !== key || !board?.offsetWidth) return false;
+    return !!board.querySelector('#sbnBoardRows article.sbn-row') ||
+      /^No upcoming .* games with posted odds/i.test(board.querySelector('.sbn-note')?.textContent || '');
+  }, sport, { timeout: 40000 });
+}
+
+// Require two distinct games with posted moneylines. MLB can be in offseason.
+async function visibleSelections(page, sport) {
+  await switchVisibleBoard(page, sport);
+  return page.locator('#sbnBoardRows article.sbn-row').evaluateAll(rows => rows.flatMap(row => {
+    const choices = [...row.querySelectorAll('.sbn-teams button[data-pick]:enabled')].map(btn => JSON.parse(btn.dataset.pick));
+    const ml = choices.filter(p => p.marketType === 'h2h');
+    if (!ml.length) return [];
+    const {home_team:home, away_team:away} = ml[0].snapshot;
+    return ml.some(p => p.selection === home) && ml.some(p => p.selection === away)
+      ? [{ home, away, id: row.dataset.game }] : [];
+  }));
+}
+
+async function chooseMoneyline(page, game, team) {
+  const chips = page.locator(`#sbnBoardRows article[data-game="${game.id}"] .sbn-teams button[data-pick]:enabled`);
+  const index = await chips.evaluateAll((buttons, name) => buttons.findIndex(button => {
+    const p = JSON.parse(button.dataset.pick);
+    return p.marketType === 'h2h' && p.selection === name;
+  }), team);
+  if (index < 0) throw new Error('Missing moneyline for ' + team);
+  await chips.nth(index).click();
+  return { selection: await page.locator('#sbnSlip .sbn-slipsel').innerText() };
+}
+
 async function runFlow(browser, viewport, opts) {
   const { name, full } = opts;
   const context = await browser.newContext({ viewport });
@@ -407,9 +445,16 @@ async function runFlow(browser, viewport, opts) {
   for (const s of sports) {
     const btn = page.locator(`.sportsbook-rail-board[data-sport="${s}"]`).first();
     if (!(await btn.count())) { check(`${name}: sport rail has ${s}`, false); continue; }
-    await btn.scrollIntoViewIfNeeded().catch(() => {});
-    await btn.click({ timeout: 10000 }).catch(async () => { await btn.dispatchEvent('click'); });
-    try { await waitBoard(page, 40000); } catch (_) {}
+    if (await btn.isVisible()) {
+      await btn.click({ timeout: 10000 });
+    } else {
+      // V2 does not list Tennis. Keep exercising its classic control too.
+      if (s !== 'Tennis' || await page.locator('.sbn-railbtn[data-sport="Tennis"]').count()) {
+        await switchVisibleBoard(page, s);
+      }
+      await btn.dispatchEvent('click');
+    }
+    await waitBoard(page, 40000);
     const st = await boardState(page);
     check(`${name}: switch to ${s} -> board sport=${st.sport}, ${st.cards.length} games${st.empty ? ' (empty state)' : ''}`, String(st.sport).toUpperCase() === s.toUpperCase() || /Soccer|Tennis/i.test(s), { sport: st.sport, title: st.title });
     if (st.cards.length) {
@@ -467,22 +512,36 @@ async function multiUser(browser) {
   const mA = makeMonitor(pA, 'userA'); const mB = makeMonitor(pB, 'userB');
   await Promise.all([pA.goto(URL_, { waitUntil: 'domcontentloaded', timeout: 60000 }), pB.goto(URL_, { waitUntil: 'domcontentloaded', timeout: 60000 })]);
   await Promise.all([waitBoard(pA), waitBoard(pB)]);
-  for (const pg of [pA, pB]) {
-    const st = await boardState(pg);
-    if (String(st.sport).toUpperCase() !== 'MLB' || st.cards.length < 2) {
-      await pg.locator('.sportsbook-rail-board[data-sport="MLB"]').first().click();
-      await waitBoard(pg);
+  const modern = await pA.locator('#sbnBoard').isVisible();
+  let g0, g1, sA, sB;
+  if (modern) {
+    for (const sport of ['MLB', 'NFL', 'NBA', 'NHL']) {
+      const [member, visitor] = await Promise.all([pA, pB].map(pg => visibleSelections(pg, sport)));
+      const common = member.filter(g => visitor.some(v => v.id === g.id));
+      if (common.length < 2) continue;
+      [g0, g1] = common;
+      break;
     }
-    await pg.waitForFunction(() => document.querySelectorAll('#lobbyBoardRows .sportsbook-game-card').length > 1, null, { timeout: 30000 }).catch(() => {});
+    if (!g0 || !g1 || g0.id === g1.id) throw new Error('Two common posted games required');
+    [sA, sB] = await Promise.all([chooseMoneyline(pA, g0, g0.home), chooseMoneyline(pB, g1, g1.away)]);
+  } else {
+    for (const pg of [pA, pB]) {
+      const st = await boardState(pg);
+      if (String(st.sport).toUpperCase() !== 'MLB' || st.cards.length < 2) {
+        await pg.locator('.sportsbook-rail-board[data-sport="MLB"]').first().click();
+        await waitBoard(pg);
+      }
+      await pg.waitForFunction(() => document.querySelectorAll('#lobbyBoardRows .sportsbook-game-card').length > 1, null, { timeout: 30000 }).catch(() => {});
+    }
+    const bs = await boardState(pA);
+    g0 = bs.cards[0]; g1 = bs.cards[1] || bs.cards[0];
+    await Promise.all([
+      chipLocator(pA, { away: g0.away, home: g0.home, side: 'home', market: 'ml' }).then((l) => l.click()),
+      chipLocator(pB, { away: g1.away, home: g1.home, side: 'away', market: 'ml' }).then((l) => l.click()),
+    ]);
+    await pA.waitForTimeout(600);
+    sA = await slipState(pA); sB = await slipState(pB);
   }
-  const bs = await boardState(pA);
-  const g0 = bs.cards[0]; const g1 = bs.cards[1] || bs.cards[0];
-  await Promise.all([
-    chipLocator(pA, { away: g0.away, home: g0.home, side: 'home', market: 'ml' }).then((l) => l.click()),
-    chipLocator(pB, { away: g1.away, home: g1.home, side: 'away', market: 'ml' }).then((l) => l.click()),
-  ]);
-  await pA.waitForTimeout(600);
-  const sA = await slipState(pA); const sB = await slipState(pB);
   check(`multi-user: member slip shows own pick (${sA.selection})`, sA.selection && sA.selection.indexOf(g0.home) !== -1, sA);
   check(`multi-user: visitor slip shows own pick (${sB.selection})`, sB.selection && sB.selection.indexOf(g1.away) !== -1, sB);
   check('multi-user: the two slips do not bleed into each other', sA.selection !== sB.selection || g0.home === g1.away);
@@ -490,7 +549,7 @@ async function multiUser(browser) {
   let posted = false;
   pB.on('request', (r) => { if (/\/api\/picks(\?|$)/.test(r.url()) && r.method() === 'POST') posted = true; });
   pB.on('dialog', (d) => d.dismiss().catch(() => {}));
-  await pB.locator('#ttSlipSubmit').click({ timeout: 5000 }).catch(() => {});
+  await pB.locator(modern ? '#sbnSubmit' : '#ttSlipSubmit').click({ timeout: 5000 });
   await pB.waitForTimeout(2500);
   check('multi-user: anonymous visitor submit never reaches /api/picks', !posted);
   assertClean(mA, 'multi-user: member');
