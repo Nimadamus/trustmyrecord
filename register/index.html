@@ -357,7 +357,6 @@ body.is-pro-checkout-reg .content { padding: 20px 24px; }
 .reg-integrity-note { margin-bottom: 16px; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(127, 184, 255, 0.24); background: rgba(15, 29, 52, 0.55); font-size: 12.5px; line-height: 1.5; color: #b8c9de; }
 .reg-integrity-note strong { color: #eef5ff; }
 .reg-integrity-note a { color: #54e6ff; font-weight: 700; }
-body.is-pro-checkout-reg #heardAboutWrap { display: none; }
 body.is-pro-checkout-reg h1 { font-size: clamp(1.45rem, 3vw, 1.85rem); margin-bottom: 6px; }
 body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
 /* CHECKOUT_UX_20261223: password visibility toggle + keep CTA above fold in Pro checkout while preserving full policy disclosure */
@@ -383,8 +382,9 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
   #direct-register-form { display: flex; flex-direction: column; }
   #direct-register-form .field { margin-bottom: 10px; }
   #direct-register-form .field > label { margin-bottom: 5px; }
-  #direct-register-form #heardAboutWrap { order: 22; margin: 18px 0 0; }
+  #direct-register-form input, #direct-register-form select#heardAboutValue { padding: 12px 16px; min-height: 46px; }
   #direct-register-form .reg-integrity-note { order: 23; margin: 14px 0 0; }
+  #direct-register-form .reg-terms-note { order: 24; }
 }
 </style>
 </head>
@@ -431,16 +431,50 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                     </div>
                 </div>
                 <div class="field" id="heardAboutWrap">
-                    <label for="heardAboutValue">How did you hear about us? <span style="text-transform:none;letter-spacing:0;font-weight:600;opacity:.7">(optional)</span></label>
-                    <select id="heardAboutValue">
+                    <label for="heardAboutValue">How did you hear about us?</label>
+                    <select id="heardAboutValue" required>
                         <option value="">Choose one</option>
-                        <option value="google_search">Google or another search engine</option>
-                        <option value="ai_chatbot">ChatGPT or another AI assistant</option>
-                        <option value="social_media">X, Instagram, TikTok, Facebook or YouTube</option>
-                        <option value="forum_reddit">A forum or Reddit</option>
-                        <option value="friend_referral">A friend told me</option>
-                        <option value="capper_content">A capper I follow</option>
-                        <option value="other">Other</option>
+                        <optgroup label="Search">
+                            <option value="google_search">Google</option>
+                            <option value="bing_search">Bing</option>
+                            <option value="duckduckgo">DuckDuckGo</option>
+                            <option value="yahoo_search">Yahoo / Other search</option>
+                        </optgroup>
+                        <optgroup label="AI Assistants">
+                            <option value="chatgpt">ChatGPT</option>
+                            <option value="claude">Claude</option>
+                            <option value="perplexity">Perplexity</option>
+                            <option value="gemini">Google Gemini</option>
+                            <option value="grok">Grok</option>
+                            <option value="ai_chatbot">Other AI assistant</option>
+                        </optgroup>
+                        <optgroup label="Social Media">
+                            <option value="x_twitter">X (Twitter)</option>
+                            <option value="instagram">Instagram</option>
+                            <option value="tiktok">TikTok</option>
+                            <option value="facebook">Facebook</option>
+                            <option value="youtube">YouTube</option>
+                            <option value="pinterest">Pinterest</option>
+                            <option value="threads">Threads</option>
+                            <option value="snapchat">Snapchat</option>
+                        </optgroup>
+                        <optgroup label="Communities &amp; Forums">
+                            <option value="reddit">Reddit</option>
+                            <option value="discord">Discord</option>
+                            <option value="telegram">Telegram</option>
+                            <option value="betting_forum">Sports betting forum (TwoPlusTwo, SBR, Covers, etc.)</option>
+                        </optgroup>
+                        <optgroup label="People &amp; Media">
+                            <option value="friend_referral">A friend told me</option>
+                            <option value="capper_content">A capper or creator I follow</option>
+                            <option value="podcast_radio">Podcast or radio</option>
+                            <option value="newsletter_blog">Blog, article or newsletter</option>
+                        </optgroup>
+                        <optgroup label="Other">
+                            <option value="betlegend_watchdog">BetLegend Picks / Handicapper Watchdog</option>
+                            <option value="app_store">App Store / Google Play</option>
+                            <option value="other">Other</option>
+                        </optgroup>
                     </select>
                 </div>
 
@@ -928,6 +962,13 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                     document.getElementById('passwordValue').focus();
                     return;
                 }
+                var heardAboutEl = document.getElementById('heardAboutValue');
+                var heardAbout = heardAboutEl ? (heardAboutEl.value || '').trim() : '';
+                if (!heardAbout) {
+                    setMessage('Please let us know how you heard about us.', 'error');
+                    if (heardAboutEl) heardAboutEl.focus();
+                    return;
+                }
 
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'CREATING ACCOUNT...';
@@ -951,8 +992,6 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                     var favoriteTeams = (typeof window.collectFavTeams === 'function') ? window.collectFavTeams() : [];
                     var signupSource = null;
                     try { signupSource = JSON.parse(localStorage.getItem('tmr_first_touch')); } catch (error) {}
-                    var heardAboutEl = document.getElementById('heardAboutValue');
-                    var heardAbout = heardAboutEl ? ((heardAboutEl.value || '').trim() || undefined) : undefined;
 
                     // SIGNUP_HARDENING_20260823: bot-guard fields. All three
                     // are additive -- an older cached copy of this page that

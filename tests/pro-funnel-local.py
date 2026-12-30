@@ -172,6 +172,7 @@ def run(browser,width):
         for field,value in [("username","fixture"),("email","test@example.invalid"),
                             ("password","ExampleOnly1"),("confirm","ExampleOnly1")]:
             p.locator("#"+field+"Value").fill(value)
+        p.locator("#heardAboutValue").select_option("google_search")
         p.locator("#direct-register-form").dispatch_event("submit")
         p.wait_for_timeout(150)
         assert len(h("signup_completed"))==int(not reject)

@@ -76,10 +76,11 @@ def register_form(b, n, w):
     p = t.go("/register/")
     p.wait_for_selector("#passwordValue")
     assert p.locator("input[type=password]").count() == 1 and p.locator("#confirmValue").count() == 0
-    t.layout("#usernameValue, #emailValue, #passwordValue, .pw-toggle, #submitBtn")
+    t.layout("#usernameValue, #emailValue, #passwordValue, #heardAboutValue, .pw-toggle, #submitBtn")
     if w < 800:
-        r = p.evaluate("['usernameValue','submitBtn'].map(i => document.getElementById(i).getBoundingClientRect().bottom)")
-        assert r[1] <= 844, r
+        r = p.evaluate("['usernameValue','heardAboutValue','submitBtn'].map(i => document.getElementById(i).getBoundingClientRect().bottom)")
+        assert r[1] < r[2], r
+        assert r[2] <= 844, r
         assert p.evaluate("!(document.querySelector('#usernameValue').compareDocumentPosition(document.querySelector('.trust-list')) & 2)"
                           " || document.querySelector('.trust-list').getBoundingClientRect().top > document.querySelector('#submitBtn').getBoundingClientRect().top")
     p.fill("#usernameValue", "sample_member")
@@ -90,13 +91,16 @@ def register_form(b, n, w):
     p.click(".pw-toggle")
     assert p.get_attribute("#passwordValue", "type") == "password"
     p.click("#submitBtn")
+    assert p.evaluate("document.querySelector('#heardAboutValue').validity.valid") is False and not sent("/auth/signup")
+    p.select_option("#heardAboutValue", "x_twitter")
+    p.click("#submitBtn")
     assert "Did you mean gmail.com?" in p.inner_text("#emailTypo") and not sent("/auth/signup")
     p.click("#emailTypo")
     assert p.input_value("#emailValue") == "sample@gmail.com"
     p.click("#submitBtn")
     until(lambda: sent("/auth/signup"), "sign up request", p)
     e = sent("/auth/signup")[0]
-    assert e["email"] == "sample@gmail.com" and e["password"] == "Test1234!", sorted(e)
+    assert e["email"] == "sample@gmail.com" and e["password"] == "Test1234!" and e["heardAbout"] == "x_twitter", sorted(e)
     t.ctx.close()
 
 
@@ -109,6 +113,7 @@ def typo_can_be_kept(b, n, w):
     p.click("#submitBtn")
     assert p.evaluate("document.querySelector('#passwordValue').validity.valid") is False
     p.fill("#passwordValue", "Test1234!")
+    p.select_option("#heardAboutValue", "google_search")
     p.click("#submitBtn")
     assert "Did you mean gmail.com?" in p.inner_text("#emailTypo") and not sent("/auth/signup")
     p.click("#submitBtn")

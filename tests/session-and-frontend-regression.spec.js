@@ -100,11 +100,29 @@ test.describe('Friendly network-error message (2026-07-26 fix)', () => {
     await page.locator('#usernameValue').fill(uniqueName('qa_regtest'));
     await page.locator('#emailValue').fill(`${uniqueName('qa_regtest')}@example.com`);
     await page.locator('#passwordValue').fill('Test1234!');
+    await page.locator('#heardAboutValue').selectOption('google_search');
     await page.locator('#submitBtn').click();
 
     const msg = page.locator('#message');
     await expect(msg).toContainText(/couldn.t reach the server/i, { timeout: 10000 });
     await expect(msg).not.toContainText(/failed to fetch/i);
+  });
+  test('register: heardAbout is required and blocks submission when left blank', async ({ page }) => {
+    let signupCalls = 0;
+    await page.goto(`${BASE}/register/`, { waitUntil: 'domcontentloaded' });
+    await page.route('**/api/auth/signup', (route) => {
+      signupCalls++;
+      return route.abort('failed');
+    });
+
+    await page.locator('#usernameValue').fill(uniqueName('qa_heard'));
+    await page.locator('#emailValue').fill(`${uniqueName('qa_heard')}@example.com`);
+    await page.locator('#passwordValue').fill('Test1234!');
+    await page.locator('#submitBtn').click();
+
+    expect(await page.locator('#heardAboutValue').evaluate((el) => el.validity.valid)).toBe(false);
+    expect(signupCalls).toBe(0);
+    await expect(page.locator('#submitBtn')).toBeEnabled();
   });
 });
 
@@ -151,6 +169,7 @@ test.describe('Duplicate-submit protection (2026-07-26 audit)', () => {
     await page.locator('#usernameValue').fill(username);
     await page.locator('#emailValue').fill(`${username}@example.com`);
     await page.locator('#passwordValue').fill('Test1234!');
+    await page.locator('#heardAboutValue').selectOption('x_twitter');
 
     // Raw synchronous DOM clicks, not Playwright's page.click() -- that API
     // waits for actionability (visible/enabled/stable) between each attempt,
