@@ -36,7 +36,7 @@
     "test:uprofile": "node tests/u-profile-edge-fallback-test.mjs",
     "verify:uprofile-live": "node tests/u-profile-live-proof.cjs",
     "test:prerender-isolation": "python tests/prerender-run-isolation-test.py",
-    "test:seo": "node tests/seo-indexability-regression-test.js && node tests/seo-permanent-regression-guard-test.js && python tests/motd-finals-unique-title-test.py && node tests/sim-gate-single-check-test.js && node tests/mlb-postseason-odds-test.js && node tests/matchup-team-logo-test.js && node tests/motd-quality-guard-test.js && python tests/tennis-game-files-test.py",
+    "test:seo": "node tests/seo-indexability-regression-test.js && node tests/seo-permanent-regression-guard-test.js && python tests/motd-finals-unique-title-test.py && python tests/profile-sitemap-eligibility-test.py && node tests/sim-gate-single-check-test.js && node tests/mlb-postseason-odds-test.js && node tests/matchup-team-logo-test.js && node tests/motd-quality-guard-test.js && python tests/tennis-game-files-test.py",
     "audit:seo-site": "python scripts/seo_site_audit.py",
     "test:matchup-logos": "node tests/matchup-team-logo-test.js",
     "test:sim-archive-e2e": "node tests/sim-archive-e2e.cjs",

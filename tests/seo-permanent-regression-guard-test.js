@@ -39,37 +39,16 @@ const SKIP_DIRS = new Set([
   'admin', 'embed', 'static', 'test-results',
 ]);
 
-// Known pre-existing debt baselines as of 2026-12-30 (ratchet: count may only
-// decrease or stay equal; any NEW regression fails CI immediately).
+// Known pre-existing debt baselines as of 2026-12-30 post AP-2/AP-4/AP-5
+// (ratchet: count may only decrease or stay equal; any NEW regression fails CI immediately).
 const KNOWN_MISSING_CANONICAL = new Set([
   SITE + '/404.html',
-  SITE + '/account/finish/',
-  SITE + '/contests/justbet-mlb/admin/registrations/',
   SITE + '/google6f74b54ecd988601.html',
   SITE + '/offline.html',
 ]);
 
 const KNOWN_MISSING_H1 = new Set([
-  SITE + '/arena/challenge/',
-  SITE + '/marketplace/seller/',
-  SITE + '/mlb-simulator/results/matchup/',
-  SITE + '/mlb-simulator/results/run/',
-  SITE + '/mlb-simulator/results/team/',
-  SITE + '/nba-simulator/results/matchup/',
-  SITE + '/nba-simulator/results/run/',
-  SITE + '/nba-simulator/results/team/',
-  SITE + '/nfl-simulator/results/matchup/',
-  SITE + '/nfl-simulator/results/run/',
-  SITE + '/nfl-simulator/results/team/',
-  SITE + '/nhl-simulator/results/matchup/',
-  SITE + '/nhl-simulator/results/run/',
-  SITE + '/nhl-simulator/results/team/',
-  SITE + '/online-gaming/h2h/',
-  SITE + '/online-gaming/match/',
-  SITE + '/profile-market.html',
-  SITE + '/profile-widget.html',
   SITE + '/profile/',
-  SITE + '/sim/r/',
 ]);
 
 // Known legacy redirect-stub targets currently linked internally (note: /pro/ was
@@ -89,8 +68,8 @@ const KNOWN_LINKED_STUB_TARGETS = new Set([
   SITE + '/trivia/history/',
 ]);
 
-const MAX_KNOWN_DUP_TITLE_GROUPS = 16;
-const MAX_KNOWN_DUP_DESC_GROUPS = 2;
+const MAX_KNOWN_DUP_TITLE_GROUPS = 0;
+const MAX_KNOWN_DUP_DESC_GROUPS = 1; // Only Codex-owned /pro/board/ vs /pro/picks/ (AP-8 handoff)
 
 let failures = 0;
 function fail(msg) {
@@ -193,7 +172,8 @@ console.log('\n2. Sitemap, canonical, metadata & stub-link ratchets');
     if (ref) stubs.add(u);
   }
 
-  // Every sitemap URL must exist, be indexable, non-redirect, self-canonical, with title+h1
+  // Every sitemap URL must exist, be indexable, non-redirect, self-canonical, with title+h1 and valid JSON-LD
+  let jsonLdChecked = 0;
   for (const loc of locs) {
     const p = pages.get(loc);
     if (!p) { fail('sitemap URL missing on disk (404): ' + loc); continue; }
@@ -202,6 +182,28 @@ console.log('\n2. Sitemap, canonical, metadata & stub-link ratchets');
     if (p.can !== loc) fail('sitemap URL not self-canonical: ' + loc + ' -> ' + p.can);
     if (!p.ttl) fail('sitemap URL missing <title>: ' + loc);
     if (!p.hasH1) fail('sitemap URL missing <h1>: ' + loc);
+    const rawHtml = read(p.file);
+    for (const m of rawHtml.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+      jsonLdChecked += 1;
+      try { JSON.parse(m[1]); }
+      catch (err) { fail(`invalid JSON-LD on sitemap URL ${loc}: ${err.message}`); }
+    }
+  }
+
+  // AP-2: verify Root Zoo hub has crawlable server-rendered directory + JSON-LD and no canonical chains on /polls/, /trivia/, /chat/
+  const rzHtml = read(path.join(ROOT, 'root-zoo', 'index.html'));
+  if (!rzHtml.includes('<!-- RZ_HUB_SSR -->') || !rzHtml.includes('/root-zoo/daily-pickem/') || !rzHtml.includes('/root-zoo/streaks/') || !rzHtml.includes('/root-zoo/teams/nfl/')) {
+    fail('/root-zoo/index.html lost its server-rendered crawlable hub directory (AP-2)');
+  }
+  for (const stubUrl of [SITE + '/polls/', SITE + '/trivia/', SITE + '/chat/']) {
+    const sp = pages.get(stubUrl);
+    if (!sp || sp.can !== SITE + '/root-zoo/') {
+      fail(`canonical chain regression on ${stubUrl}: expected ${SITE}/root-zoo/, got ${sp ? sp.can : 'missing'}`);
+    }
+  }
+  // AP-4: verify /affiliates/ is in sitemap.xml
+  if (!locSet.has(SITE + '/affiliates/')) {
+    fail('/affiliates/ missing from sitemap.xml (AP-4)');
   }
 
   // Key public hubs must never become noindex
@@ -314,12 +316,15 @@ console.log('\n3. Publishing-job SEO safeguard verification');
     '.github/workflows/sport-handicapping-hubs.yml',
     '.github/workflows/watchdog-publish-guard.yml',
     '.github/workflows/regression-lock.yml',
+    '.github/workflows/static-asset-versions.yml',
+    '.github/workflows/mlb-rotation-weekly-refresh.yml',
+    '.github/workflows/seo-fast-guard.yml',
   ];
   for (const rel of gatedWorkflows) {
     const full = path.join(ROOT, rel);
     if (!fs.existsSync(full)) { fail('missing SEO-gated workflow: ' + rel); continue; }
     const src = read(full);
-    const hasGate = /seo-indexability-regression-test\.js|seo_gate_new_only\.sh|npm run test:seo|prerender_run\.py/.test(src);
+    const hasGate = /seo-indexability-regression-test\.js|seo-permanent-regression-guard-test\.js|seo_gate_new_only\.sh|npm run test:seo|prerender_run\.py/.test(src);
     if (!hasGate) fail('publishing workflow lost its SEO gate: ' + rel);
   }
 

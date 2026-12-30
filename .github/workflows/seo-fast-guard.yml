@@ -1,0 +1,88 @@
+name: Fast SEO Regression & Live Post-Deploy Guard
+
+# AP-6 (2026-12-30): regression-lock.yml deliberately ignores sitemap*.xml,
+# robots.txt, and u/** so bot pushes don't trigger a 20-minute Playwright suite.
+# This lightweight workflow fills that gap:
+#   1. On every push/PR touching SEO-sensitive paths, runs the fast offline
+#      permanent SEO regression guards (~15s, zero browser install).
+#   2. On daily schedule or manual dispatch, also probes the live production
+#      site across both sitemap.xml and sitemap-root-zoo.xml for 4xx/5xx,
+#      redirecting sitemap URLs, unintended noindex, canonical mismatches, and
+#      malformed JSON-LD.
+
+on:
+  pull_request:
+    paths:
+      - 'sitemap*.xml'
+      - 'robots.txt'
+      - 'u/**'
+      - 'around-the-web/**'
+      - 'root-zoo/**'
+      - 'matchup-of-the-day/**'
+      - 'handicapping/**'
+      - 'tennis/**'
+      - 'forum/**'
+      - 'affiliates/**'
+      - 'scripts/**'
+      - 'tests/seo-*'
+      - 'tests/motd-*'
+      - 'tests/profile-sitemap-*'
+  push:
+    branches: [main]
+    paths:
+      - 'sitemap*.xml'
+      - 'robots.txt'
+      - 'u/**'
+      - 'around-the-web/**'
+      - 'root-zoo/**'
+      - 'matchup-of-the-day/**'
+      - 'handicapping/**'
+      - 'tennis/**'
+      - 'forum/**'
+      - 'affiliates/**'
+      - 'scripts/**'
+      - 'tests/seo-*'
+  schedule:
+    - cron: '30 14 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: seo-fast-guard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-seo-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Permanent SEO regression guard
+        run: node tests/seo-permanent-regression-guard-test.js
+      - name: MOTD unique title and sitemap auto-restore tests
+        run: |
+          python tests/motd-finals-unique-title-test.py
+          python tests/profile-sitemap-eligibility-test.py
+
+  live-post-deploy-audit:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: offline-seo-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Live production SEO & dual-sitemap audit
+        run: python scripts/seo_audit.py --include-root-zoo --rz-limit 50 --json-out live-seo-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-seo-audit-report
+          path: live-seo-audit.json
