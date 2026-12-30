@@ -25,10 +25,10 @@ REM Re-fetch and replay onto whatever landed, then push, once more if it moved
 REM again in between.
 git fetch origin -q                                     || goto :fail
 git rebase origin/main                 >> "%LOG%" 2>&1  || goto :fail
-git push -q origin HEAD:main                            >> "%LOG%" 2>&1 || (
+python -B scripts/publish_checked.py data                            >> "%LOG%" 2>&1 || (
   git fetch origin -q                                   >> "%LOG%" 2>&1
   git rebase origin/main                                >> "%LOG%" 2>&1 || goto :fail
-  git push -q origin HEAD:main                          >> "%LOG%" 2>&1 || goto :fail
+  python -B scripts/publish_checked.py data                          >> "%LOG%" 2>&1 || goto :fail
 )
 echo pushed >> "%LOG%"
 :done

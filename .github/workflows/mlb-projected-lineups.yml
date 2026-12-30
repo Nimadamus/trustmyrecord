@@ -40,7 +40,7 @@ jobs:
           git add static/data/mlb-projected-lineups.json scripts/mlb_lineup_hist_state.json
           git commit -m "chore(mlb-simulator): projected lineups"
           for attempt in 1 2 3 4 5; do
-            if git push; then exit 0; fi
+            if python3 -B scripts/publish_checked.py data; then exit 0; fi
             git pull --rebase --autostash origin main
           done
           echo "::error::push still rejected after 5 attempts"

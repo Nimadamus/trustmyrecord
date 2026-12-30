@@ -230,7 +230,7 @@ def main():
             for attempt in (1, 2):
                 fetch_main('fetch before push')
                 run('rebase', [GIT, 'rebase', MAIN_REF])
-                if run('push attempt %d' % attempt, [GIT, 'push', '-q', REPO_URL, 'HEAD:main'], fatal=False) == 0:
+                if run('push attempt %d' % attempt, [sys.executable, '-B', 'scripts/publish_checked.py', 'data', REPO_URL], fatal=False) == 0:
                     pushed = True
                     break
             if not pushed:

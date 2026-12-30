@@ -17,6 +17,8 @@ on:
       - 'static/js/trendspotter.js'
       - 'tests/cx-sprint12-test.js'
       - 'today/index.html'
+      - 'scripts/publish_checked.py'
+      - 'tests/publisher_guard_test.py'
       - 'premium/**'
       - 'pro/**'
       - 'around-the-web/index.html'
@@ -61,6 +63,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+      - name: Test automated publication boundaries
+        run: python3 -B tests/publisher_guard_test.py
       - uses: actions/setup-node@v5
         with:
           node-version: 22

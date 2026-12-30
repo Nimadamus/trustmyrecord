@@ -115,7 +115,7 @@ jobs:
             git config user.name "tmr-asset-version-bot"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git commit -m "chore(assets): publish new content-hashed builds [skip ci]"
-            git push origin HEAD:main
+            python3 -B scripts/publish_checked.py assets
             echo "changed=true" >> "$GITHUB_OUTPUT"
             git show --stat --oneline HEAD
           fi
@@ -164,7 +164,7 @@ jobs:
             git config user.name "tmr-asset-version-bot"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git commit -m "chore(assets): re-pin static refs to content hashes [skip ci]"
-            git push origin HEAD:main
+            python3 -B scripts/publish_checked.py assets
             echo "Corrected stale ?v= tags:"
             git show --stat --oneline HEAD
           fi

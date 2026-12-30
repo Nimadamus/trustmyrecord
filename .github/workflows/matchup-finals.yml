@@ -36,5 +36,5 @@ jobs:
           git add matchup-of-the-day data/matchup-finals.json
           if git diff --cached --quiet; then echo "Nothing changed; no commit."; exit 0; fi
           git commit -m "Matchup of the Day: final scores [skip ci]"
-          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 20; done
+          for i in 1 2 3; do git pull --rebase -q && python3 -B scripts/publish_checked.py data && exit 0; sleep 20; done
           exit 1

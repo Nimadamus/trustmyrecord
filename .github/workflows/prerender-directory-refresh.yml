@@ -155,7 +155,7 @@ jobs:
           # main moves while a run is in flight (asset re-pin bots, other pushes).
           # Rebase onto it and retry instead of throwing away a whole good bake.
           for attempt in 1 2 3; do
-            if git push origin HEAD:main; then
+            if python3 -B scripts/publish_checked.py data; then
               echo "Pushed refreshed prerender output."
               exit 0
             fi

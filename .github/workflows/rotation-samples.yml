@@ -35,7 +35,7 @@ jobs:
             git add data/rotation-samples.json
             if git diff --cached --quiet; then echo "Already current."; exit 0; fi
             git commit -q -m "chore(rotation): refresh the rotating sample records [skip ci]"
-            if git push -q origin HEAD:main; then exit 0; fi
+            if python3 -B scripts/publish_checked.py data; then exit 0; fi
             echo "main moved; trying again (attempt $attempt)"
           done
           exit 1
