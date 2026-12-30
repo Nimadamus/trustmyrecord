@@ -1214,7 +1214,7 @@ document.addEventListener('click',e=>{
  const p=at[1]==='pick'?pickLines.get(Number(at[2])):items.find(x=>Number(x.id)===Number(at[2]));
  if(p)showTalk(at[1],p,!b.matches('[data-ic-collapse]'));
 },true);
-const pickTimes=p=>[labelled('Locked',clock(p.locked_at)),p.status!=='open'&&labelled(pickState[p.status]==='Void'?'Voided':'Graded',clock(p.graded_at))].filter(Boolean).map(x=>`<span>${x}</span>`).join(' · ');
+const pickTimes=p=>[labelled('Locked',clock(p.locked_at,true)),p.status!=='open'&&labelled(pickState[p.status]==='Void'?'Voided':'Graded',clock(p.graded_at,true))].filter(Boolean).map(x=>`<span>${x}</span>`).join(' · ');
 // The team that was picked, or both teams for a total or a player pick.
 function pickMarks(p){
  const teams=String(p.matchup||'').split(' at ').map(t=>t.trim()).filter(Boolean);
