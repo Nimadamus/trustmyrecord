@@ -74,10 +74,67 @@ let n = 0; const check = async (name, fn) => { await fn(); n++; console.log('ok 
     const w = await open({ url: '?board=polls', answers: { ...POLLS, '/polls': (p, o) => (o?.method === 'POST' ? { poll: { id: 55 } } : {}) } });
     fill(w, '#pollMake', { content: 'Hey', option: ['A', 'B'] }); await submit(w, '#pollMake'); assert.match(w.q('#pollMake .error').textContent, /5 characters/);
     fill(w, '#pollMake', { content: 'Best quarterback?', option: ['Allen', 'allen'] }); await submit(w, '#pollMake'); assert.match(w.q('#pollMake .error').textContent, /two choices/); assert.strictEqual(sent(w, '/polls', 'POST').length, 0);
-    fill(w, '#pollMake', { option: ['Allen', 'Mahomes'], expires: '259200' }); await submit(w, '#pollMake');
+    await w.tap('[data-a=pollAdd]');
+    fill(w, '#pollMake', { option: ['Allen', 'Mahomes', 'Hurts'], expires: '604800' });
+    const send = w.q('#pollMake button.gold');
+    send.click();
+    assert.ok(send.disabled);
+    send.click();
+    await settle(60);
+    assert.match(w.q('#toast').textContent, /poll is live/);
     const posts = sent(w, '/polls', 'POST'); assert.strictEqual(posts.length, 1); assert.strictEqual(posts[0][0], '/polls');
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(posts[0][2])), { title: 'Best quarterback?', options: [{ text: 'Allen' }, { text: 'Mahomes' }], sport: 'Other', poll_type: 'opinion', expiresIn: 259200, root_zoo: true });
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(posts[0][2])), { title: 'Best quarterback?', options: [{ text: 'Allen' }, { text: 'Mahomes' }, { text: 'Hurts' }], sport: 'Other', poll_type: 'opinion', expiresIn: 604800, root_zoo: true });
     assert.strictEqual(w.location.search, '?board=polls&poll=55'); assert.ok(w.q('#site-poll-55'));
+  });
+  await check('poll rejection preserves the draft and allows retry without false confirmation', async () => {
+    let attempts = 0;
+    const w = await open({ url: '?board=polls', answers: { ...POLLS, '/polls': () => {
+      if (++attempts === 1) throw Object.assign(new Error('Poll rejected'), {
+        status: 400, data: { errors: [{ msg: 'Please change the question.' }] }
+      });
+      return {};
+    } } });
+    fill(w, '#pollMake', { content: 'Best quarterback?', option: ['Allen', 'Mahomes'] });
+    for (const expected of [/change the question/, /Check open polls/]) {
+      await w.tap('#pollMake button.gold');
+      assert.match(w.q('#pollMake .error').textContent, expected);
+      assert.strictEqual(w.q('#pollAsk').value, 'Best quarterback?');
+      assert.ok(!w.q('#pollMake button.gold').disabled);
+      assert.ok(!w.q('#toast').textContent);
+    }
+  });
+  await check('prediction quiz buttons publish, save answers and score once each', async () => {
+    const parent = poll(77, { username: 'dana', question_count: 3 });
+    const questions = [11, 12, 13].map(id => poll(id));
+    const game = { parent, questions };
+    const w = await open({ url: '?board=polls', answers: {
+      ...POLLS, '/polls': { poll: parent }, '/polls/77': { poll: parent, options: [] },
+      '/polls/77/game': game, '/polls/77/game/vote': { success: true, saved: 3, game },
+      '/polls/77/game/resolve': { success: true, game: { ...game, parent: { ...parent, status: 'resolved' } } }
+    } });
+    const sendOnce = async (selector, path, method) => {
+      const button = w.q(selector + ' button.gold');
+      button.click();
+      assert.ok(button.disabled);
+      button.click();
+      await settle(60);
+      const writes = sent(w, path, method);
+      assert.strictEqual(writes.length, 1);
+      return writes[0][2];
+    };
+    await w.tap('[data-a=pollQuiz]');
+    fill(w, '#quizMake', { title: 'Playoff predictions', closes: soon.slice(0, 16),
+      ask: questions.map(q => q.title), choice: ['A', 'B', 'C', 'D', 'E', 'F'] });
+    const created = await sendOnce('#quizMake', '/polls', 'POST');
+    assert.strictEqual(created.sub_questions.length, 3);
+    assert.match(w.q('#toast').textContent, /quiz is live/);
+    for (const [action, method, key] of [['vote', 'POST', 'option_id'], ['resolve', 'PUT', 'winning_option_id']]) {
+      if (action === 'resolve') await w.tap('[data-a=quizScore][data-v=on]');
+      w.all('.quizq').forEach(row => { row.querySelector('input').checked = true; });
+      const body = await sendOnce('#quizForm', '/polls/77/game/' + action, method);
+      assert.deepStrictEqual(JSON.parse(JSON.stringify(body.answers)), questions.map(q => ({ question_id: q.id, [key]: q.options[0].id })));
+    }
+    assert.match(w.q('#toast').textContent, /standings are final/);
   });
   await check('today’s game fills the whole poll in one tap', async () => {
     const later = G('nfl9', { starts_at: soon }), w = await open({ url: '?board=polls', answers: { ...POLLS, '/root-zoo/games': { games: [later] } } });
