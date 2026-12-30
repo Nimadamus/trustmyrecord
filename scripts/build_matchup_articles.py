@@ -1359,13 +1359,24 @@ def render_article(article, provenance, neighbours):
                 esc("TMR schematic of the ballpark hosting this game: %s" % article["venue_name"]),
                 esc(article["venue_name"])))
 
+    meta_desc = (article.get("meta_description") or "").strip()
+    away_t = (article.get("away_team") or "").strip()
+    home_t = (article.get("home_team") or "").strip()
+    # AP-5 (2026-12-30): guarantee every matchup article's meta description names the
+    # teams/matchup so generic template sentences never create cross-article duplicates.
+    if meta_desc and matchup and away_t.lower() not in meta_desc.lower() and home_t.lower() not in meta_desc.lower():
+        meta_desc = f"{matchup}: {meta_desc}"
+    og_desc = (article.get("og_description") or "").strip() or meta_desc
+    if og_desc and matchup and away_t.lower() not in og_desc.lower() and home_t.lower() not in og_desc.lower():
+        og_desc = f"{matchup}: {og_desc}"
+
     return TEMPLATE.format(
         crumbs=breadcrumb_html(article, sport, sport_label),
         eyebrow=esc(eyebrow),
         url=esc(url), title=esc(article.get("title")),
-        description=esc(article.get("meta_description")),
+        description=esc(meta_desc),
         og_title=esc(article.get("og_title") or article.get("title")),
-        og_description=esc(article.get("og_description") or article.get("meta_description")),
+        og_description=esc(og_desc),
         og_image=esc(og_image), hero_image=esc(hero_image), hero_alt=esc(hero_alt),
         sport=esc(sport), sport_label=esc(sport_label), matchup=esc(matchup),
         h1=esc(article.get("h1") or matchup), dek=esc(article.get("dek") or ""),
