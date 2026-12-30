@@ -175,7 +175,7 @@ window.ZooPolls=kit=>{
    return `<label class="${mine?'on':''}${won?' won':''}"><input type="radio" name="q_${id}" value="${Number(o.id)}"${mine?' checked':''}${shut?' disabled':''}><span>${safe(o.option_text)}</span>${won?'<em>Correct</em>':q.graded&&mine?'<em class="no">Your pick</em>':''}${seen?`<b>${Math.round(Number(o.vote_percentage)||0)}%</b>`:''}</label>`}).join('')}</fieldset>`;
  }
  async function answer(form){
-  const f=new FormData(form),out=form.querySelector('.error'),send=form.querySelector('button.gold'),score=form.dataset.score==='1',id=Number(form.dataset.id);
+  const f=new FormData(form),out=form.querySelector('.error'),score=form.dataset.score==='1',id=Number(form.dataset.id);
   const answers=board.questions.flatMap(q=>{
    const num=f.get('n_'+q.id),one=f.get('q_'+q.id);
    if(q.scoring_mode==='closest')return num==null||num===''?[]:[score?{question_id:q.id,numeric_answer:Number(num)}:{question_id:q.id,numeric_value:Number(num)}];
@@ -183,15 +183,15 @@ window.ZooPolls=kit=>{
   });
   out.textContent='';
   if(!answers.length||score&&answers.length<board.questions.length){out.textContent=score?'Set the answer to every question first.':'Answer at least one question first.';return}
-  if(send.disabled)return;
-  send.disabled=true;
   try{
    const d=await apiCall('/polls/'+id+(score?'/game/resolve':'/game/vote'),score?'PUT':'POST',{answers});
+   if(!d?.success){out.textContent='Could not confirm the update. Refresh the quiz to check it.';return}
+   if(!score&&d.saved===0){out.textContent='No picks were saved. Refresh the quiz to check which questions are open.';return}
    const late=Array.isArray(d.locked)?d.locked.length:Number(d.locked)||0;
    scoring=false;
    notify(score?'Scored. The standings are final.':late?'Saved. '+count(late,'question')+' had already locked.':'Your picks are in.');
    if(poll===id&&kit.on('polls')&&d.game)await drawGame(d.game,()=>kit.on('polls')&&poll===id);
-  }catch(e){out.textContent=e?.message||'Not saved. Please try again.';send.disabled=false}
+  }catch(e){out.textContent=e?.message||'Not saved. Please try again.'}
  }
 
  /* ---------- write a quiz ---------- */
@@ -201,23 +201,22 @@ window.ZooPolls=kit=>{
   dialog('Make a prediction quiz',`<form id="quizMake" class="fields"><p>Three to ten questions on one card. You enter the results when the games end, and the standings score themselves.</p><input name="title" required minlength="5" maxlength="120" placeholder="Name your quiz" aria-label="Quiz name"><div class="two"><label>League<select name="sport">${SPORTS.map(s=>`<option>${s}</option>`).join('')}</select></label><label>Picks close<input type="datetime-local" name="closes" required></label></div><div id="quizQs">${[1,2,3].map(quizBlock).join('')}</div>${btn('quizMore','Add a question','plus')}<button class="gold">Publish quiz</button></form>`);
  }
  async function publishQuiz(form){
-  const out=popup.querySelector('.error'),send=form.querySelector('button.gold'),f=new FormData(form),closes=new Date(f.get('closes'));
+  const out=popup.querySelector('.error'),f=new FormData(form),closes=new Date(f.get('closes'));
   const qs=[...form.querySelectorAll('.quizwrite')].map(b=>({title:b.querySelector('[name=ask]').value.trim(),scoring_mode:'binary',base_points:10,options:[...b.querySelectorAll('[name=choice]')].map(i=>i.value.trim()).filter(Boolean).map(text=>({text}))})).filter(q=>q.title||q.options.length);
   out.textContent='';
   const bad=qs.findIndex(q=>q.title.length<5||new Set(q.options.map(o=>o.text.toLowerCase())).size<2);
   if(!(closes>new Date())){out.textContent='Choose a closing time that has not passed.';return}
   if(bad>=0){out.textContent=`Question ${bad+1} needs at least 5 characters and two different choices.`;return}
   if(qs.length<MIN_Q){out.textContent=`Add at least ${MIN_Q} questions.`;return}
-  if(send.disabled)return;
-  send.disabled=true;
   try{
    const league=f.get('sport'),title=String(f.get('title')).trim();
    let category=0;try{category=(await apiCall('/polls/categories')).categories?.find(c=>[c.name,c.slug].some(v=>String(v||'').toUpperCase()===league))?.id||0}catch{ /* the league still files it */ }
    const made=await apiCall('/polls','POST',{title,question:title,sport:league,league,scoring_mode:'binary',options:[],sub_questions:qs,voting_deadline:closes.toISOString(),...(category?{category_id:category}:{})});
+   const id=Number(made?.poll?.id||made?.id);
+   if(!Number.isSafeInteger(id)||id<1){out.textContent='Could not confirm publication. Check open polls before retrying.';return}
    popup.close();notify('Your quiz is live. Make your own picks.');
-   const id=made?.poll?.id||made?.id;
-   kit.go('polls',id?{poll:id}:{});
-  }catch(e){out.textContent=e?.message||'Your quiz was not published. Please try again.';send.disabled=false}
+   kit.go('polls',{poll:id});
+  }catch(e){out.textContent=e?.data?.errors?.[0]?.msg||e?.message||'Your quiz was not published. Please try again.'}
  }
 
  /* ---------- fantasy polls ---------- */
