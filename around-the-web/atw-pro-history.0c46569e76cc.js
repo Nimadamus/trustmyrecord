@@ -21,7 +21,7 @@
     .then(function (d) {
       if (!d || !d.picks) return;
       if (!d.picks.length) {
-        card.innerHTML = '<div><span class="wdp-pro-k">TMR Pro &middot; Pick history</span><h2>No graded picks yet</h2><p>This handicapper&#39;s picks appear here, with price, result and units, as soon as TMR grades them. Pending picks are on the <a href="/pro/board/" style="color:#f5c542">Watchdog board</a>.</p></div>';
+        card.innerHTML = '<div><span class="wdp-pro-k">TMR Pro &middot; Pick history</span><h2>No graded picks yet</h2><p>This handicapper&#39;s picks appear here, with price, result and units, as soon as TMR grades them. Pending picks are on the <a href="/pro/picks/" style="color:#f5c542">Watchdog board</a>.</p></div>';
         return;
       }
       var step = innerWidth < 640 ? 25 : 50, all = d.picks, league = '', shown = step;
