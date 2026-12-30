@@ -409,6 +409,11 @@
    "game_id": 2026020630,
    "score": 33.5,
    "selected_at": "2026-12-28T22:50:03Z"
+  },
+  "2026-12-30": {
+   "game_id": 2026020638,
+   "score": 34.4,
+   "selected_at": "2026-12-30T06:50:02Z"
   }
  },
  "games": {
@@ -41613,27 +41618,27 @@
    "away": "CAR",
    "cache": {
     "goalies": {
-     "at": "2026-12-29T20:20:02Z",
+     "at": "2026-12-30T06:50:02Z",
      "data": {
       "away": {
        "name": "Brandon Bussi",
        "profile": {
         "career": {
-         "gaa": 2.444278,
-         "gp": 54,
-         "record": "40-10-4",
+         "gaa": 2.472415,
+         "gp": 55,
+         "record": "41-10-4",
          "so": 3,
-         "sv": 0.898462
+         "sv": 0.897048
         },
         "catches": "R",
         "current": {
-         "ga": 36,
-         "gaa": 2.3895,
-         "gp": 15,
-         "record": "9-4-2",
-         "sa": 388,
+         "ga": 40,
+         "gaa": 2.49,
+         "gp": 16,
+         "record": "10-4-2",
+         "sa": 409,
          "so": 1,
-         "sv": 0.90722
+         "sv": 0.9022
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CAR/8483548.png",
@@ -41660,6 +41665,15 @@
         },
         "name": "Brandon Bussi",
         "recent": [
+         {
+          "date": "2026-12-29",
+          "dec": "W",
+          "ga": 4,
+          "ha": "R",
+          "opp": "PIT",
+          "sa": 21,
+          "sv": 0.809524
+         },
          {
           "date": "2026-12-21",
           "dec": "L",
@@ -41695,65 +41709,64 @@
           "opp": "TOR",
           "sa": 25,
           "sv": 0.88
-         },
-         {
-          "date": "2026-11-30",
-          "dec": "W",
-          "ga": 0,
-          "ha": "R",
-          "opp": "NYR",
-          "sa": 29,
-          "sv": 1.0
          }
         ],
         "road": {
-         "ga": 25,
-         "gaa": 2.2856,
-         "gp": 11,
-         "record": "7-3-1",
-         "sa": 282,
+         "ga": 29,
+         "gaa": 2.4295,
+         "gp": 12,
+         "record": "8-3-1",
+         "sa": 303,
          "so": 1,
-         "sv": 0.91135
+         "sv": 0.90429
         },
         "split_label": "2026-27",
-        "vs": null,
+        "vs": {
+         "ga": 4,
+         "gaa": 4.0056,
+         "gp": 1,
+         "record": "1-0-0",
+         "sa": 21,
+         "so": 0,
+         "sv": 0.80952
+        },
         "vs_span": "2024-25 through 2026-27"
        },
-       "reported_at": "2026-12-29T13:03:45.519Z",
+       "reported_at": "2026-12-29T23:33:02.063Z",
        "roster": [],
-       "source": "Daily Faceoff, citing Walt Ruff",
-       "status": "expected"
+       "source": "Daily Faceoff, citing Josh Getzoff",
+       "status": "confirmed"
       },
       "home": {
        "name": "Sergei Murashov",
        "profile": {
         "career": {
-         "gaa": 2.983277,
-         "gp": 21,
-         "record": "7-9-4",
+         "gaa": 3.122964,
+         "gp": 22,
+         "record": "7-10-4",
          "so": 1,
-         "sv": 0.893836
+         "sv": 0.889251
         },
         "catches": "R",
         "current": {
-         "ga": 50,
-         "gaa": 3.1067,
-         "gp": 16,
-         "record": "6-8-2",
-         "sa": 468,
+         "ga": 56,
+         "gaa": 3.2775,
+         "gp": 17,
+         "record": "6-9-2",
+         "sa": 498,
          "so": 0,
-         "sv": 0.89316
+         "sv": 0.88755
         },
         "current_label": "2026-27",
         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/PIT/8483703.png",
         "home": {
-         "ga": 22,
-         "gaa": 3.1514,
-         "gp": 7,
-         "record": "2-4-1",
-         "sa": 217,
+         "ga": 28,
+         "gaa": 3.512,
+         "gp": 8,
+         "record": "2-5-1",
+         "sa": 247,
          "so": 0,
-         "sv": 0.89862
+         "sv": 0.88664
         },
         "id": 8483703,
         "last_label": "2025-26",
@@ -41769,6 +41782,15 @@
         },
         "name": "Sergei Murashov",
         "recent": [
+         {
+          "date": "2026-12-29",
+          "dec": "L",
+          "ga": 6,
+          "ha": "H",
+          "opp": "CAR",
+          "sa": 30,
+          "sv": 0.8
+         },
          {
           "date": "2026-12-22",
           "dec": "L",
@@ -41804,15 +41826,6 @@
           "opp": "CHI",
           "sa": 21,
           "sv": 0.857143
-         },
-         {
-          "date": "2026-12-06",
-          "dec": "W",
-          "ga": 2,
-          "ha": "H",
-          "opp": "SJS",
-          "sa": 31,
-          "sv": 0.935484
          }
         ],
         "road": {
@@ -41825,7 +41838,15 @@
          "sv": 0.88845
         },
         "split_label": "2026-27",
-        "vs": null,
+        "vs": {
+         "ga": 6,
+         "gaa": 6.0504,
+         "gp": 1,
+         "record": "0-1-0",
+         "sa": 30,
+         "so": 0,
+         "sv": 0.8
+        },
         "vs_span": "2024-25 through 2026-27"
        },
        "reported_at": "2026-12-29T16:12:30.543Z",
@@ -41836,7 +41857,7 @@
      }
     },
     "injuries": {
-     "at": "2026-12-29T19:20:04Z",
+     "at": "2026-12-30T06:50:02Z",
      "data": {
       "away": [],
       "home": [
@@ -41884,15 +41905,15 @@
      }
     },
     "model": {
-     "at": "2026-12-29T20:20:02Z",
+     "at": "2026-12-30T06:50:02Z",
      "data": {
       "drivers": [
        {
-        "detail": "Carolina Hurricanes scored 0.69 more goals a game.",
+        "detail": "Carolina Hurricanes scored 0.72 more goals a game.",
         "label": "Scoring"
        },
        {
-        "detail": "Carolina Hurricanes allowed 0.96 fewer goals a game.",
+        "detail": "Carolina Hurricanes allowed 1 fewer goals a game.",
         "label": "Defence"
        },
        {
@@ -41900,11 +41921,11 @@
         "label": "Goaltending"
        },
        {
-        "detail": "Pittsburgh Penguins run a 20.3% power play against a 82% kill; Carolina Hurricanes run 25.4% against 79.7%. Roughly 3.1 and 3 power plays are expected.",
+        "detail": "Pittsburgh Penguins run a 20.1% power play against a 82.2% kill; Carolina Hurricanes run 25.3% against 79.8%. Roughly 3.1 and 3 power plays are expected.",
         "label": "Special teams"
        },
        {
-        "detail": "Projected shots on goal of 24.7 for Pittsburgh Penguins and 31.5 for Carolina Hurricanes, against a league average of 27.5.",
+        "detail": "Projected shots on goal of 24.6 for Pittsburgh Penguins and 31.6 for Carolina Hurricanes, against a league average of 27.5.",
         "label": "Shot volume"
        }
       ],
@@ -41916,30 +41937,30 @@
        "away": "Brandon Bussi",
        "home": "Sergei Murashov"
       },
-      "ot": 0.206,
+      "ot": 0.187,
       "puckline": {
-       "away_minus_1_5": 0.463,
-       "home_minus_1_5": 0.17
+       "away_minus_1_5": 0.541,
+       "home_minus_1_5": 0.126
       },
       "score": {
-       "away": 3.75,
-       "home": 2.61
+       "away": 4.08,
+       "home": 2.45
       },
       "sims": 10000,
-      "so": 0.068,
+      "so": 0.06,
       "stats_season": "2025-26",
       "total": {
-       "mean": 6.36,
+       "mean": 6.53,
        "p10": 3,
        "p25": 5,
-       "p50": 6,
+       "p50": 7,
        "p75": 8,
        "p90": 9
       },
       "version": "tmr-nhl-sim-1.1.0",
       "win": {
-       "away": 0.68,
-       "home": 0.32
+       "away": 0.748,
+       "home": 0.252
       }
      }
     },
@@ -41971,7 +41992,13 @@
    },
    "date": "2026-12-29",
    "et_time": "7:00 PM",
-   "hash": "1e77e7bb145cd8fe",
+   "final": {
+    "away": 7,
+    "ended": "REG",
+    "home": 4
+   },
+   "frozen": true,
+   "hash": "ccc87db888806680",
    "headline": "Hurricanes vs. Penguins Preview, Prediction, Stats and Trends",
    "home": "PIT",
    "logos": {
@@ -41986,28 +42013,7 @@
     "home": "Pittsburgh Penguins",
     "home_common": "Penguins"
    },
-   "odds": {
-    "book": "DraftKings",
-    "ml": {
-     "away": -225,
-     "home": 185
-    },
-    "pl": {
-     "away": {
-      "point": -1.5,
-      "price": 110
-     },
-     "home": {
-      "point": 1.5,
-      "price": -135
-     }
-    },
-    "total": {
-     "over": -105,
-     "point": 6.5,
-     "under": -115
-    }
-   },
+   "odds": null,
    "pt_time": "4:00 PM",
    "published": "2026-12-28T22:50:03Z",
    "records": {
@@ -42106,10 +42112,774 @@
    },
    "slug": "hurricanes-penguins-blake-vs-karlsson",
    "start": "2026-12-30T00:00:00Z",
-   "state": "FUT",
+   "state": "OFF",
    "teaser": "The Hurricanes are 8-2-0 in their last 10 games, with 44 goals for and 20 against.",
    "title": "Hurricanes vs. Penguins Prediction, Odds & Preview (Dec 29, 2026)",
-   "updated": "2026-12-29T19:20:04Z",
+   "updated": "2026-12-30T06:50:02Z",
+   "validation": null
+  },
+  "2026020638": {
+   "away": "BUF",
+   "cache": {
+    "goalies": {
+     "at": "2026-12-30T06:50:02Z",
+     "data": {
+      "away": {
+       "profile": null,
+       "reported_at": null,
+       "roster": [
+        {
+         "career": {
+          "gaa": 3.004283,
+          "gp": 32,
+          "record": "16-9-3",
+          "so": 2,
+          "sv": 0.893365
+         },
+         "catches": "L",
+         "current": {
+          "ga": 46,
+          "gaa": 3.1148,
+          "gp": 16,
+          "record": "8-5-1",
+          "sa": 389,
+          "so": 1,
+          "sv": 0.88175
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/BUF/8481551.png",
+         "home": {
+          "ga": 28,
+          "gaa": 3.2317,
+          "gp": 10,
+          "record": "3-5-0",
+          "sa": 227,
+          "so": 0,
+          "sv": 0.87665
+         },
+         "id": 8481551,
+         "last_label": "2025-26",
+         "last_name": "Ellis",
+         "last_season": {
+          "ga": 44,
+          "gaa": 2.8969,
+          "gp": 16,
+          "record": "8-4-2",
+          "sa": 455,
+          "so": 1,
+          "sv": 0.9033
+         },
+         "name": "Colten Ellis",
+         "recent": [
+          {
+           "date": "2026-12-28",
+           "dec": "L",
+           "ga": 4,
+           "ha": "H",
+           "opp": "DET",
+           "sa": 23,
+           "sv": 0.826087
+          },
+          {
+           "date": "2026-12-26",
+           "dec": "W",
+           "ga": 1,
+           "ha": "H",
+           "opp": "NJD",
+           "sa": 26,
+           "sv": 0.961538
+          },
+          {
+           "date": "2026-12-22",
+           "dec": "W",
+           "ga": 3,
+           "ha": "R",
+           "opp": "PIT",
+           "sa": 33,
+           "sv": 0.909091
+          },
+          {
+           "date": "2026-12-18",
+           "dec": "W",
+           "ga": 3,
+           "ha": "H",
+           "opp": "MTL",
+           "sa": 26,
+           "sv": 0.884615
+          },
+          {
+           "date": "2026-12-14",
+           "dec": "W",
+           "ga": 3,
+           "ha": "R",
+           "opp": "OTT",
+           "sa": 23,
+           "sv": 0.869565
+          }
+         ],
+         "road": {
+          "ga": 18,
+          "gaa": 2.9488,
+          "gp": 6,
+          "record": "5-0-1",
+          "sa": 162,
+          "so": 1,
+          "sv": 0.88889
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 5,
+          "gaa": 3.5757,
+          "gp": 2,
+          "record": "0-1-0",
+          "sa": 40,
+          "so": 0,
+          "sv": 0.875
+         },
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 2.970194,
+          "gp": 211,
+          "record": "105-80-21",
+          "so": 9,
+          "sv": 0.899087
+         },
+         "catches": "L",
+         "current": {
+          "ga": 61,
+          "gaa": 3.0782,
+          "gp": 21,
+          "record": "12-6-3",
+          "sa": 546,
+          "so": 1,
+          "sv": 0.88828
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/BUF/8480045.png",
+         "home": {
+          "ga": 30,
+          "gaa": 3.1065,
+          "gp": 11,
+          "record": "7-4-0",
+          "sa": 235,
+          "so": 0,
+          "sv": 0.87234
+         },
+         "id": 8480045,
+         "last_label": "2025-26",
+         "last_name": "Luukkonen",
+         "last_season": {
+          "ga": 85,
+          "gaa": 2.5151,
+          "gp": 35,
+          "record": "22-9-3",
+          "sa": 930,
+          "so": 1,
+          "sv": 0.9086
+         },
+         "name": "Ukko-Pekka Luukkonen",
+         "recent": [
+          {
+           "date": "2026-12-20",
+           "dec": "W",
+           "ga": 2,
+           "ha": "H",
+           "opp": "LAK",
+           "sa": 28,
+           "sv": 0.928571
+          },
+          {
+           "date": "2026-12-15",
+           "dec": "W",
+           "ga": 3,
+           "ha": "H",
+           "opp": "CGY",
+           "sa": 31,
+           "sv": 0.903226
+          },
+          {
+           "date": "2026-12-12",
+           "dec": "W",
+           "ga": 2,
+           "ha": "H",
+           "opp": "ANA",
+           "sa": 22,
+           "sv": 0.909091
+          },
+          {
+           "date": "2026-12-06",
+           "dec": "L",
+           "ga": 4,
+           "ha": "R",
+           "opp": "SEA",
+           "sa": 21,
+           "sv": 0.809524
+          },
+          {
+           "date": "2026-12-03",
+           "dec": "W",
+           "ga": 0,
+           "ha": "R",
+           "opp": "CGY",
+           "sa": 35,
+           "sv": 1.0
+          }
+         ],
+         "road": {
+          "ga": 31,
+          "gaa": 3.0513,
+          "gp": 10,
+          "record": "5-2-3",
+          "sa": 311,
+          "so": 1,
+          "sv": 0.90032
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 11,
+          "gaa": 3.0772,
+          "gp": 4,
+          "record": "1-2-1",
+          "sa": 114,
+          "so": 0,
+          "sv": 0.90351
+         },
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 2.939771,
+          "gp": 154,
+          "record": "71-51-16",
+          "so": 7,
+          "sv": 0.903164
+         },
+         "catches": "L",
+         "current": {
+          "ga": 14,
+          "gaa": 3.0996,
+          "gp": 5,
+          "record": "0-3-1",
+          "sa": 136,
+          "so": 0,
+          "sv": 0.89706
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/BUF/8479312.png",
+         "home": {
+          "ga": 1,
+          "gaa": 1.7341,
+          "gp": 1,
+          "record": "0-0-0",
+          "sa": 18,
+          "so": 0,
+          "sv": 0.94444
+         },
+         "id": 8479312,
+         "last_label": "2025-26",
+         "last_name": "Lyon",
+         "last_season": {
+          "ga": 92,
+          "gaa": 2.7711,
+          "gp": 36,
+          "record": "20-10-4",
+          "sa": 979,
+          "so": 3,
+          "sv": 0.90603
+         },
+         "name": "Alex Lyon",
+         "recent": [
+          {
+           "date": "2026-11-27",
+           "dec": "ND",
+           "ga": 1,
+           "ha": "H",
+           "opp": "PIT",
+           "sa": 18,
+           "sv": 0.944444
+          },
+          {
+           "date": "2026-11-21",
+           "dec": "L",
+           "ga": 4,
+           "ha": "R",
+           "opp": "FLA",
+           "sa": 30,
+           "sv": 0.866667
+          },
+          {
+           "date": "2026-11-17",
+           "dec": "L",
+           "ga": 4,
+           "ha": "R",
+           "opp": "PHI",
+           "sa": 33,
+           "sv": 0.878788
+          },
+          {
+           "date": "2026-11-14",
+           "dec": "L",
+           "ga": 2,
+           "ha": "R",
+           "opp": "DAL",
+           "sa": 30,
+           "sv": 0.933333
+          },
+          {
+           "date": "2026-11-12",
+           "dec": "O",
+           "ga": 3,
+           "ha": "R",
+           "opp": "CHI",
+           "sa": 25,
+           "sv": 0.88
+          }
+         ],
+         "road": {
+          "ga": 13,
+          "gaa": 3.2995,
+          "gp": 4,
+          "record": "0-3-1",
+          "sa": 118,
+          "so": 0,
+          "sv": 0.88983
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 9,
+          "gaa": 2.2753,
+          "gp": 4,
+          "record": "3-1-0",
+          "sa": 133,
+          "so": 1,
+          "sv": 0.93233
+         },
+         "vs_span": "2024-25 through 2026-27"
+        }
+       ],
+       "source": null,
+       "status": "unknown"
+      },
+      "home": {
+       "profile": null,
+       "reported_at": null,
+       "roster": [
+        {
+         "career": {
+          "gaa": 2.726122,
+          "gp": 602,
+          "record": "280-236-66",
+          "so": 27,
+          "sv": 0.906352
+         },
+         "catches": "L",
+         "current": {
+          "ga": 60,
+          "gaa": 2.5622,
+          "gp": 24,
+          "record": "16-5-2",
+          "sa": 610,
+          "so": 2,
+          "sv": 0.90164
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/FLA/8474593.png",
+         "home": {
+          "ga": 34,
+          "gaa": 2.8823,
+          "gp": 12,
+          "record": "8-4-0",
+          "sa": 288,
+          "so": 1,
+          "sv": 0.88194
+         },
+         "id": 8474593,
+         "last_label": "2025-26",
+         "last_name": "Markstrom",
+         "last_season": {
+          "ga": 130,
+          "gaa": 3.066,
+          "gp": 44,
+          "record": "23-19-1",
+          "sa": 1113,
+          "so": 1,
+          "sv": 0.8832
+         },
+         "name": "Jacob Markstrom",
+         "recent": [
+          {
+           "date": "2026-12-26",
+           "dec": "W",
+           "ga": 1,
+           "ha": "H",
+           "opp": "TBL",
+           "sa": 16,
+           "sv": 0.9375
+          },
+          {
+           "date": "2026-12-21",
+           "dec": "L",
+           "ga": 6,
+           "ha": "H",
+           "opp": "STL",
+           "sa": 28,
+           "sv": 0.785714
+          },
+          {
+           "date": "2026-12-19",
+           "dec": "W",
+           "ga": 1,
+           "ha": "H",
+           "opp": "CGY",
+           "sa": 31,
+           "sv": 0.967742
+          },
+          {
+           "date": "2026-12-15",
+           "dec": "O",
+           "ga": 4,
+           "ha": "R",
+           "opp": "BOS",
+           "sa": 36,
+           "sv": 0.888889
+          },
+          {
+           "date": "2026-12-12",
+           "dec": "W",
+           "ga": 4,
+           "ha": "R",
+           "opp": "DET",
+           "sa": 39,
+           "sv": 0.897436
+          }
+         ],
+         "road": {
+          "ga": 26,
+          "gaa": 2.2373,
+          "gp": 12,
+          "record": "8-1-2",
+          "sa": 322,
+          "so": 1,
+          "sv": 0.91925
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 6,
+          "gaa": 2.5782,
+          "gp": 3,
+          "record": "2-0-0",
+          "sa": 61,
+          "so": 0,
+          "sv": 0.90164
+         },
+         "vs_span": "2024-25 through 2026-27"
+        },
+        {
+         "career": {
+          "gaa": 2.69577,
+          "gp": 97,
+          "record": "39-33-13",
+          "so": 3,
+          "sv": 0.896875
+         },
+         "catches": "L",
+         "current": {
+          "ga": 42,
+          "gaa": 2.8442,
+          "gp": 15,
+          "record": "7-5-3",
+          "sa": 380,
+          "so": 0,
+          "sv": 0.88947
+         },
+         "current_label": "2026-27",
+         "headshot": "https://assets.nhle.com/mugs/nhl/20262027/FLA/8481033.png",
+         "home": {
+          "ga": 12,
+          "gaa": 2.4007,
+          "gp": 5,
+          "record": "4-1-0",
+          "sa": 123,
+          "so": 0,
+          "sv": 0.90244
+         },
+         "id": 8481033,
+         "last_label": "2025-26",
+         "last_name": "Schmid",
+         "last_season": {
+          "ga": 85,
+          "gaa": 2.5944,
+          "gp": 34,
+          "record": "16-10-6",
+          "sa": 791,
+          "so": 2,
+          "sv": 0.89254
+         },
+         "name": "Akira Schmid",
+         "recent": [
+          {
+           "date": "2026-12-28",
+           "dec": "W",
+           "ga": 2,
+           "ha": "H",
+           "opp": "NSH",
+           "sa": 32,
+           "sv": 0.9375
+          },
+          {
+           "date": "2026-12-14",
+           "dec": "O",
+           "ga": 3,
+           "ha": "R",
+           "opp": "PHI",
+           "sa": 19,
+           "sv": 0.842105
+          },
+          {
+           "date": "2026-12-05",
+           "dec": "L",
+           "ga": 3,
+           "ha": "R",
+           "opp": "MTL",
+           "sa": 29,
+           "sv": 0.896552
+          },
+          {
+           "date": "2026-11-28",
+           "dec": "L",
+           "ga": 2,
+           "ha": "H",
+           "opp": "TBL",
+           "sa": 21,
+           "sv": 0.904762
+          },
+          {
+           "date": "2026-11-15",
+           "dec": "O",
+           "ga": 2,
+           "ha": "R",
+           "opp": "DAL",
+           "sa": 22,
+           "sv": 0.909091
+          }
+         ],
+         "road": {
+          "ga": 30,
+          "gaa": 3.0711,
+          "gp": 10,
+          "record": "3-4-3",
+          "sa": 257,
+          "so": 0,
+          "sv": 0.88327
+         },
+         "split_label": "2026-27",
+         "vs": {
+          "ga": 6,
+          "gaa": 3.7261,
+          "gp": 2,
+          "record": "0-2-0",
+          "sa": 49,
+          "so": 0,
+          "sv": 0.87755
+         },
+         "vs_span": "2024-25 through 2026-27"
+        }
+       ],
+       "source": null,
+       "status": "unknown"
+      }
+     }
+    },
+    "injuries": {
+     "at": "2026-12-30T06:50:02Z",
+     "data": {
+      "away": [
+       {
+        "date": "2026-12-29",
+        "name": "Josh Norris",
+        "pos": "C",
+        "return": "2027-01-28",
+        "status": "Out",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-12-20",
+        "name": "Jason Zucker",
+        "pos": "LW",
+        "return": "2026-12-30",
+        "status": "Injured Reserve",
+        "type": "Upper Body"
+       },
+       {
+        "date": "2026-12-28",
+        "name": "Mattias Samuelsson",
+        "pos": "D",
+        "return": "2027-01-02",
+        "status": "Injured Reserve",
+        "type": "Lower Body"
+       },
+       {
+        "date": "2026-12-18",
+        "name": "Noah Ostlund",
+        "pos": "C",
+        "return": "2027-01-02",
+        "status": "Injured Reserve",
+        "type": "Lower Body"
+       }
+      ],
+      "home": []
+     }
+    },
+    "model": {
+     "at": "2026-12-30T06:50:02Z",
+     "data": {
+      "drivers": [
+       {
+        "detail": "Buffalo Sabres scored 0.15 more goals a game.",
+        "label": "Scoring"
+       },
+       {
+        "detail": "Neither team separates itself on goals against.",
+        "label": "Defence"
+       },
+       {
+        "detail": "Jacob Markstrom saves 0.08 goals above expected per 100 unblocked shots; Colten Ellis saves 0.00 goals above expected per 100 unblocked shots. The two starters grade about even once shot danger is counted.",
+        "label": "Goaltending"
+       },
+       {
+        "detail": "Florida Panthers run a 21.8% power play against a 78.8% kill; Buffalo Sabres run 16.1% against 81.7%. Roughly 3.3 and 3.5 power plays are expected.",
+        "label": "Special teams"
+       },
+       {
+        "detail": "Projected shots on goal of 29 for Florida Panthers and 26.6 for Buffalo Sabres, against a league average of 27.5.",
+        "label": "Shot volume"
+       }
+      ],
+      "goalies": {
+       "away": "Colten Ellis",
+       "home": "Jacob Markstrom"
+      },
+      "named_goalies": {},
+      "ot": 0.217,
+      "puckline": {
+       "away_minus_1_5": 0.225,
+       "home_minus_1_5": 0.389
+      },
+      "score": {
+       "away": 2.91,
+       "home": 3.54
+      },
+      "sims": 10000,
+      "so": 0.07,
+      "stats_season": "2025-26",
+      "total": {
+       "mean": 6.45,
+       "p10": 3,
+       "p25": 5,
+       "p50": 6,
+       "p75": 8,
+       "p90": 9
+      },
+      "version": "tmr-nhl-sim-1.1.0",
+      "win": {
+       "away": 0.395,
+       "home": 0.605
+      }
+     }
+    }
+   },
+   "date": "2026-12-30",
+   "et_time": "7:00 PM",
+   "hash": "ddfa058aadef65a1",
+   "headline": "Sabres vs. Panthers Preview, Prediction, Stats and Trends",
+   "home": "FLA",
+   "logos": {
+    "away": "https://a.espncdn.com/i/teamlogos/nhl/500/buf.png",
+    "home": "https://a.espncdn.com/i/teamlogos/nhl/500/fla.png"
+   },
+   "long_date": "Wednesday, December 30, 2026",
+   "matchup": "Buffalo Sabres at Florida Panthers",
+   "names": {
+    "away": "Buffalo Sabres",
+    "away_common": "Sabres",
+    "home": "Florida Panthers",
+    "home_common": "Panthers"
+   },
+   "odds": null,
+   "pt_time": "4:00 PM",
+   "published": "2026-12-30T06:50:02Z",
+   "records": {
+    "away": "20-14-5",
+    "home": "23-11-5"
+   },
+   "selection": {
+    "board": [
+     {
+      "id": 2026020638,
+      "matchup": "BUF at FLA",
+      "score": 34.4
+     },
+     {
+      "id": 2026020637,
+      "matchup": "WSH at NYI",
+      "score": 32.5
+     },
+     {
+      "id": 2026020639,
+      "matchup": "EDM at BOS",
+      "score": 30.0
+     },
+     {
+      "id": 2026020640,
+      "matchup": "SEA at VAN",
+      "score": 23.9
+     },
+     {
+      "id": 2026020641,
+      "matchup": "TOR at LAK",
+      "score": 9.7
+     }
+    ],
+    "factors": [
+     {
+      "detail": "Combined points percentage this season of 0.615",
+      "label": "Team quality",
+      "points": 17.2
+     },
+     {
+      "detail": "Even the weaker side sits at 0.577",
+      "label": "Two good teams",
+      "points": 3.1
+     },
+     {
+      "detail": "Combined points rate over the last ten of 0.700",
+      "label": "Recent form",
+      "points": 5.6
+     },
+     {
+      "detail": "Both clubs play in the Atlantic Division",
+      "label": "Division game",
+      "points": 6
+     },
+     {
+      "detail": "The moneyline makes it close to a coin flip (home side 60.2% with the margin removed)",
+      "label": "Betting interest",
+      "points": 2.5
+     }
+    ],
+    "score": 34.4,
+    "selected_at": "2026-12-30T06:50:02Z",
+    "selected_pt": "December 29, 2026, 10:50 PM PT",
+    "slate_games": 5
+   },
+   "slug": "sabres-panthers-thompson-vs-tkachuk",
+   "start": "2026-12-31T00:00:00Z",
+   "state": "FUT",
+   "teaser": "The Sabres are 7-3-0 in their last 10 games, with 35 goals for and 31 against.",
+   "title": "Sabres vs. Panthers Prediction, Odds & Preview (Dec 30, 2026)",
+   "updated": "2026-12-30T06:50:02Z",
    "validation": null
   }
  }
