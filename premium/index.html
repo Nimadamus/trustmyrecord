@@ -856,7 +856,7 @@ body.pmx .pm .pm-head-grid > *{min-width:0}
 body.pmx .pm #proHeroCta{height:auto !important;min-height:48px !important;white-space:normal;text-align:center}
 body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 @media(max-width:740px){
- /* Phone first screen: headline, concise value bullets, plan picker and upgrade button all above the fold. Visitors only. */
+ /* Phone first screen: lead with the plan picker and terms, then show the detailed benefits. Visitors only. */
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id .pm-eyebrow,
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id #pmTag,
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pm-card-top{display:none!important}
@@ -866,7 +866,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id #pmLead{font-size:15.5px!important;line-height:1.25!important}
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id #pmoTease{order:0;font-size:13px!important;line-height:1.25!important}
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus{display:flex;flex-direction:column;padding:14px!important}
- html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-points{order:0;margin:0 0 10px;gap:5px}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-points{order:6;margin:14px 0 0;gap:5px}
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-points li{font-size:12.5px;line-height:1.28;padding-left:19px}
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-points li::before{left:2px;top:.28em;width:9px;height:5px;border-left-width:2.5px;border-bottom-width:2.5px}
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-pick{order:1;margin:0 0 10px;gap:6px}
@@ -1555,6 +1555,19 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             offerState = state;
             setTimeout(function () { runPending(state); }, 0);
             proDiagnostic('pro_offer_ready', { mode: state });
+            // Report exposure separately from readiness. No user or account identifiers.
+            if ((state === 'signin' || state === 'buy') && heroCta && window.IntersectionObserver) {
+                try {
+                    var seen = new IntersectionObserver(function (entries) {
+                        if (!entries.some(function (e) { return e.intersectionRatio >= 0.95; })) return;
+                        seen.disconnect();
+                        if (mode === state && !confirming && heroCta.getAttribute('aria-disabled') !== 'true') {
+                            proDiagnostic('pro_checkout_visible', { mode: state, placement: 'hero' });
+                        }
+                    }, { threshold: 0.95 });
+                    seen.observe(heroCta);
+                } catch (_) {}
+            }
         }
         var busy = false;
         var busyKind = '';           // the plan whose checkout is opening
@@ -1728,7 +1741,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             else if (hold && !sub.cancel_at_period_end) {
                 if (hold.from) rows.push([hold.started ? 'Paused since' : 'Pro until', hold.from]);
                 if (hold.next) rows.push(['Next charge', hold.next]);
-            } else if (when) rows.push([dateLabel, when]);
+            } else if (when && !(sub.status === 'past_due' && dateLabel === 'Renews')) rows.push([dateLabel, when]);
             box.innerHTML = rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
             box.hidden = false;
         }
@@ -1817,12 +1830,15 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 } else if (hold) {
                     line = 'Your next renewal is skipped. You keep ' + tname + (hold.from ? ' until ' + hold.from : ' until your paid time ends') + ', then it is off' + (hold.next ? ' until ' + hold.next + ', when it comes back at ' + money(sub) : ' for one billing month') + '. Resume now and nothing changes: no charge today.';
                 } else if (sub.status === 'past_due') {
-                    line = 'Your last payment did not go through. Update your card with Manage membership to keep access.';
+                    line = me.can_manage_billing
+                        ? 'Your renewal payment failed. Update your payment method in billing. You do not need a new subscription.'
+                        : 'Your renewal payment failed. Contact support@trustmyrecord.com for help with your existing subscription.';
                 } else {
                     line = sub.tier === 'ultimate' ? 'Everything in TMR Ultimate, including all of TMR Pro, is unlocked.' : 'Everything in TMR Pro is unlocked on your account.';
                 }
                 paintStatus(isLifetime ? 'TMR Pro \u00b7 Founding Lifetime' : tname, line, true, !!me.can_manage_billing);
-                if (manageEl) manageEl.textContent = isLifetime ? 'Receipts and billing details' : manageLabel;
+                if (manageEl) manageEl.textContent = isLifetime ? 'Receipts and billing details'
+                    : sub.status === 'past_due' && !sub.cancel_at_period_end && !hold ? 'Update payment method' : manageLabel;
                 if (cancelEl) cancelEl.hidden = !(me.can_manage_billing && sub.source === 'stripe' && !sub.cancel_at_period_end);
                 if (resumeEl) resumeEl.hidden = !(me.can_manage_billing && sub.source === 'stripe' && (sub.cancel_at_period_end || (hold && !hold.started)));
                 if (resumeEl) resumeEl.textContent = 'Resume ' + tname;
@@ -2338,7 +2354,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             manageEl.addEventListener('click', function () {
                 manageEl.disabled = true;
                 ga('pro_manage_click', {});
-                S.authFetch(API + '/premium/portal', { method: 'POST' }).then(function (r) {
+                withDeadline(S.authFetch(API + '/premium/portal', { method: 'POST' }), 30000).then(function (r) {
                     return r.json().then(function (b) { return { r: r, b: b }; });
                 }).then(function (x) {
                     if (x.r.ok && x.b.url) { window.location.href = x.b.url; return; }

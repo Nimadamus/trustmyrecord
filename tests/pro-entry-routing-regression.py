@@ -159,8 +159,8 @@ def run():
                             if label == 'mobile':
                                 pts = page.locator('.pmo-points').bounding_box()
                                 cta = page.locator('#proHeroCta').bounding_box()
-                                check('TMR mobile: value bullets render ABOVE #proHeroCta',
-                                      pts and cta and (pts['y'] + pts['height']) <= cta['y'] + 4,
+                                check('TMR mobile: full #proHeroCta visible before value bullets',
+                                      pts and cta and pts['height'] > 0 and cta['height'] >= 44 and 0 <= cta['y'] and cta['y'] + cta['height'] <= min(pts['y'], page.evaluate('window.innerHeight')),
                                       f'pts={pts} cta={cta}')
 
                         if hero_opt != 'monthly':
