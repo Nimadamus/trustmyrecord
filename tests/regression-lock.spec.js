@@ -318,7 +318,12 @@ test.describe('homepage approved-baseline geometry', () => {
     test(`hero/stripe/card layout locked @ ${width}x${height}`, async ({ page }, testInfo) => {
       test.skip(testInfo.project.name === 'mobile', 'sizes are set explicitly; run once per size on desktop project');
       await page.setViewportSize({ width, height });
-      await gotoRoute(page, '/');
+      // Only PR geometry checks use the checkout served by Playwright.
+      // Pushes to main and scheduled runs keep the configured live URL.
+      const homepage = process.env.GITHUB_EVENT_NAME === 'pull_request'
+        ? testInfo.config.webServer.url
+        : '/';
+      await gotoRoute(page, homepage);
 
       // Layout stability. The homepage ships prerendered content and then swaps
       // in live data, so SOME shift during initial hydration is by design and is
