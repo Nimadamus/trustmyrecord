@@ -55,18 +55,23 @@ window.ZooPolls=kit=>{
  }
  async function publish(form){
   const f=new FormData(form),title=String(f.get('content')||'').trim(),choices=f.getAll('option').map(v=>String(v).trim()).filter(Boolean);
-  const out=form.querySelector('.error'),send=form.querySelector('.gold');
+  const out=form.querySelector('.error');
   out.textContent='';
   if(title.length<5){out.textContent='Use at least 5 characters for your question.';return}
   if(new Set(choices.map(c=>c.toLowerCase())).size<Math.max(2,choices.length)){out.textContent='Add at least two choices, each one different.';return}
-  if(send.disabled)return;
-  send.disabled=true;
+  // The shared submit listener already locks the form and disables the submitter.
   try{
    const made=await apiCall('/polls','POST',{title,options:choices.map(text=>({text})),sport:'Other',poll_type:'opinion',expiresIn:Number(f.get('expires'))||86400,root_zoo:true});
+   const id=Number(made?.poll?.id||made?.id);
+   if(!Number.isSafeInteger(id)||id<1)throw new Error('Missing poll ID');
    notify('Your poll is live.');show='open';sport='';find='';
-   const id=made?.poll?.id||made?.id;
-   kit.go('polls',id?{poll:id}:{});
-  }catch(e){out.textContent=e?.message||'Your poll was not posted. Please try again.';send.disabled=false}
+   kit.go('polls',{poll:id});
+  }catch(e){
+   const reason=e?.data?.errors?.[0]?.msg;
+   out.textContent=e?.status===401?'Please sign in again to post your poll.':
+    !e?.status||e.status>=500?'Could not confirm publication. Check open polls before retrying.':
+    reason||e.message||'Your poll was not posted. Please try again.';
+  }
  }
 
  /* ---------- the list ---------- */
