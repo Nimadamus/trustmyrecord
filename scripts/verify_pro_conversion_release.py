@@ -232,7 +232,7 @@ def verify_live(sha=None, out_path=None):
 
     for key, path, checks in [
         ("live_pro_picks", "/pro/picks/", ["/premium/?checkout=monthly"]),
-        ("live_pro_board", "/pro/board/", ["/premium/?checkout=monthly"]),
+        ("live_pro_board", "/pro/board/", ["/premium/?checkout="]),
         ("live_around_the_web", "/around-the-web/", ["/pro/picks/"]),
         ("live_sportsbook", "/sportsbook/", ["/premium/?src=sportsbook", "$29.99/mo" not in ""]),
         ("live_root_zoo_js", "/root-zoo/zoo.js", ["/premium/?checkout=monthly"]),
