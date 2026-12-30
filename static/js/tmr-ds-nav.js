@@ -131,7 +131,7 @@
      the union of every destination from both — nothing dropped, renamed, or
      redirected — grouped to match the homepage's dropdown shape, with the
      items that only existed here (Sports Talk, Chat, Challenges, Contact Us,
-     Report a Bug, Rules, the /tools/ hub itself) folded into the closest
+     Report a Bug, the /tools/ hub itself) folded into the closest
      matching dropdown, plus a new Support dropdown for the two that didn't
      fit elsewhere. ------------------------------------------------------- */
   var SPORTSBOOK = [
@@ -378,7 +378,6 @@
     ]],
     ['Support', [
       ['/how-it-works/', 'How It Works'],
-      ['/rules/', 'Rules'],
       ['/about/', 'About'],
       ['/contact/', 'Contact'],
       ['/report-bug/', 'Report a Bug']
@@ -546,6 +545,8 @@
           '<div class="ds-mainnav">' +
             todayLink() +
             zooLink() +
+            '<a class="ds-navitem ds-navitem--link" href="/rules/"' +
+              (isCurrent('/rules/') ? ' aria-current="page"' : '') + '>Rules</a>' +
             /* 'Picks Board', not 'Sportsbook' (2026-09-13): TrustMyRecord takes no wagers, and the
                old label implied it did. Keep visible on /sportsbook/ (NAV_CONSISTENCY_20261215) so
                Featured Matchups and Handicapping Hub stay reachable from the board itself. */

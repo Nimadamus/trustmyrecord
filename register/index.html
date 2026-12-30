@@ -354,8 +354,8 @@ body.is-pro-checkout-reg .content { padding: 20px 24px; }
 .pro-reg-sub { font-size: 13px; line-height: 1.45; color: #c7d6ea; margin: 0; }
 .pro-reg-login { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: 700; color: #54e6ff; text-decoration: none; }
 .pro-reg-login:hover { text-decoration: underline; }
-.reg-integrity-note { margin-bottom: 16px; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(127, 184, 255, 0.24); background: rgba(15, 29, 52, 0.55); font-size: 12.5px; line-height: 1.5; color: #b8c9de; }
-.reg-integrity-note strong { color: #eef5ff; }
+.reg-integrity-note { margin-bottom: 16px; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(127, 184, 255, 0.24); background: rgba(15, 29, 52, 0.55); font-size: 14px; line-height: 1.5; color: #b8c9de; }
+.reg-integrity-note strong { color: #fff; }
 .reg-integrity-note a { color: #54e6ff; font-weight: 700; }
 body.is-pro-checkout-reg h1 { font-size: clamp(1.45rem, 3vw, 1.85rem); margin-bottom: 6px; }
 body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
@@ -371,7 +371,6 @@ body.is-pro-checkout-reg .sub { margin-bottom: 14px; }
 .email-typo b { color: #fff; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .email-typo[hidden] { display: none; }
 body.is-pro-checkout-reg #direct-register-form { display: flex; flex-direction: column; }
-body.is-pro-checkout-reg #direct-register-form .reg-integrity-note { order: 20; margin: 14px 0 0; }
 body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
 @media (max-width: 760px) {
   .shell { padding-top: 10px !important; }
@@ -383,7 +382,6 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
   #direct-register-form .field { margin-bottom: 10px; }
   #direct-register-form .field > label { margin-bottom: 5px; }
   #direct-register-form input, #direct-register-form select#heardAboutValue { padding: 12px 16px; min-height: 46px; }
-  #direct-register-form .reg-integrity-note { order: 23; margin: 14px 0 0; }
   #direct-register-form .reg-terms-note { order: 24; }
 }
 </style>
@@ -412,6 +410,10 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
             <h1 id="regHeading">Create Your <span class="accent">Free Account</span></h1>
             <p class="sub" id="regSub">Free, and it takes under a minute. Your picks, your verified record.</p>
 
+            <div class="reg-integrity-note">
+                <strong>Strictly one account per person.</strong> One per household.
+                <a href="/rules/" target="_blank" rel="noopener">Read the Rules</a> or <a href="/contact/">contact support</a>.
+            </div>
             <form id="direct-register-form">
                 <div class="field">
                     <label for="usernameValue">Username</label>
@@ -478,9 +480,7 @@ body.is-pro-checkout-reg #direct-register-form .reg-terms-note { order: 21; }
                     </select>
                 </div>
 
-                <div class="reg-integrity-note">
-                    <strong>One account per person &amp; household:</strong> To keep verified records and leaderboards fair, TrustMyRecord enforces one account per person and household. Need help for a shared household? Contact <a href="/contact/">support</a> or read the <a href="/rules/" target="_blank" rel="noopener">Platform Rules</a>.
-                </div>
+
 
                 <!--
                   SIGNUP_HARDENING_20260823: honeypot.
