@@ -1672,7 +1672,7 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
                     <a href="/model-builder/" style="padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#dbe8fb;font:700 12.5px/1 Inter,sans-serif;text-decoration:none;">Model Builder</a>
                     <a href="/trendspotter/" style="padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#dbe8fb;font:700 12.5px/1 Inter,sans-serif;text-decoration:none;">Trend Spotter</a>
                     <a href="/my-sims/" style="padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#dbe8fb;font:700 12.5px/1 Inter,sans-serif;text-decoration:none;">My Saved Sims</a>
-                    <a href="/premium/#account" data-pro-manage="1" style="padding:7px 11px;border-radius:8px;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.32);color:#fde68a;font:700 12.5px/1 Inter,sans-serif;text-decoration:none;margin-left:auto;">Manage Plan</a>
+                    <a id="boardPlanLink" href="/premium/?src=watchdog_board&amp;return_to=%2Fpro%2Fpicks%2F" style="padding:7px 11px;border-radius:8px;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.32);color:#fde68a;font:700 12.5px/1 Inter,sans-serif;text-decoration:none;margin-left:auto;">View Plans</a>
                 </nav>
                 <div id="tmrProBrief" hidden style="display:none;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;margin:0 0 12px;border-radius:10px;background:rgba(84,230,255,.08);border:1px solid rgba(84,230,255,.24);font:600 12.5px/1.35 Inter,sans-serif;color:#dbe8fb;">
                     <span style="width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.75);flex:none;" aria-hidden="true"></span>
@@ -2023,7 +2023,25 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
             btn.textContent = label;
         }
         var foundingFull = false;
+        // Premium independently checks eligibility before opening its dialog.
+        // Preserve the guest's selection even when the board status call is slow.
+        var checkingGuestOffer = false;
+        function boardPlanHref() {
+            return '/premium/?' + (mode === 'signin' || checkingGuestOffer ? 'checkout=monthly&' : '')
+                + 'src=watchdog_board&return_to=%2Fpro%2Fpicks%2F';
+        }
         function paintButtons(foundingOffered) {
+            // The embedded pricing section is hidden on this route.
+            var paid = mode === 'subscribed';
+            var link = document.getElementById('boardPlanLink');
+            if (link) {
+                link.href = paid ? '/premium/#account' : boardPlanHref();
+                link.textContent = paid ? 'Manage Plan' : mode === 'signin' ? 'Get TMR Pro' : 'View Plans';
+                if (paid) link.setAttribute('data-pro-manage', '1');
+                else link.removeAttribute('data-pro-manage');
+            }
+            var offer = document.querySelector('.wdv-stage a.wdv-cta[href^="/premium/"]');
+            if (offer && !paid) offer.href = boardPlanHref();
             Array.prototype.forEach.call(buttons, function (btn) {
                 var kind = btn.getAttribute('data-pro-buy');
                 if (mode === 'buy') {
@@ -2202,7 +2220,7 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
                 + (summary && summary.posted_last_24h > 0 ? '<p class="wdv-sub">' + fmt(summary.posted_last_24h) + ' of them posted in the last 24 hours.</p>' : '')
                 + (lgs ? '<ul class="wdv-lgs">' + lgs + '</ul>' : '')
                 + (isMember ? '<a class="wdv-cta" href="/pro/picks/">Open the Betting Board</a>'
-                    : '<a class="wdv-cta" href="/premium/?src=watchdog_board#pricing" onclick="try{window.proPulse(\'click\',\'watchdog_board\',\'pro\');sessionStorage.setItem(\'tmr_pro_entry\',\'watchdog_board\')}catch(e){}">Get TMR Pro</a><p class="wdv-note">$49.99/mo. Cancel any time.</p><p class="wdv-note"><a href="/web-watchdog/">What is Web Watchdog?</a></p>')
+                    : '<a class="wdv-cta" href="' + esc(boardPlanHref()) + '" onclick="try{window.proPulse(\'click\',\'watchdog_board\',\'pro\');sessionStorage.setItem(\'tmr_pro_entry\',\'watchdog_board\')}catch(e){}">Get TMR Pro</a><p class="wdv-note">$49.99/mo. Cancel any time.</p><p class="wdv-note"><a href="/web-watchdog/">What is Web Watchdog?</a></p>')
                 + (signedOut ? '<p class="wdv-note">Already a member? <a href="/login/?next=' + encodeURIComponent(location.pathname) + '">Log in</a></p>' : '')
                 + '</div>';
         }
@@ -2851,9 +2869,13 @@ html body.pro-board-page main .wdv-stage .wdv-note a{color:#fff!important;-webki
             if (!S) { paintStatus('Not signed in', 'Pick a plan below, then sign in or create a free account. Checkout opens right after, with the plan you picked.', false, false); return; }
             if (!S.hasTokens || !S.hasTokens()) {
                 paintStatus('Not signed in', 'Pick a plan below, then sign in or create a free account. Checkout opens right after, with the plan you picked.', false, false);
+                checkingGuestOffer = true;
+                paintButtons(false);
                 loadBoard(false);
                 fetch(API + '/premium/checkout-status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (b) {
-                    if (b && b.open_to_public) { mode = 'signin'; paintButtons(false); }
+                    checkingGuestOffer = false;
+                    if (b && b.open_to_public) mode = 'signin';
+                    paintButtons(false);
                 }).catch(function () {});
                 return;
             }

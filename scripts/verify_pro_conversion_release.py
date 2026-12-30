@@ -19,6 +19,7 @@ Modes:
 import argparse
 import datetime
 import fnmatch
+import hashlib
 import json
 import os
 import pathlib
@@ -62,6 +63,15 @@ PROTECTED_CHECKOUT_PATTERNS = (
     "tests/verify-pro-conversion-release-test.py",
     "scripts/verify_pro_conversion_release.py",
     "docs/PRO_CONVERSION_RELEASE_RECORD.md",
+    ".github/workflows/public-pro-journey.yml",
+    "register/**",
+    "static/js/analytics.js",
+    "tests/pro-funnel-local.py",
+    "tests/pro-board-visible.py",
+    "tests/studio-candidates/win32/**",
+    "tests/fixtures/premium-rotation.json",
+    "tests/pro-visual.spec.cjs",
+    "tests/pro-journey-edge.py",
     ".github/workflows/pro-checkout-regression.yml",
     ".github/workflows/pro-checkout-live-verification.yml",
 )
@@ -77,13 +87,15 @@ PIN_TOKEN_RE = re.compile(
     r"(/static/(?:js|css)/[A-Za-z0-9._-]+?)(?:\.[0-9a-f]{12})?(\.(?:js|css))(?:\?v=[A-Za-z0-9._-]+)?"
 )
 FMENU_LINE_RE = re.compile(r"^\s*/\*FMENU\s+[A-Za-z0-9_-]+\*/\s*\[\s*['\"][^'\"]+['\"]")
-THEME_BOOT_LINE_RE = re.compile(r"tmr-theme|data-tmr-theme|tmr_theme|prefers-color-scheme", re.IGNORECASE)
-THEME_BOOT_BLOCK_RE = re.compile(r"<!--\s*TMR_THEME_BOOT\s*-->.*?<!--\s*/TMR_THEME_BOOT\s*-->")
+# ATW publisher emits an empty block. Only the exact reviewed restoration
+# in 277e152c284b3 qualifies. Changes to script or surrounding HTML need CI.
+ATW_EMPTY = '    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><!-- /TMR_THEME_BOOT -->'
+ATW_FILLED_SHA256 = "9525bef5cac892dd5c1bb40dc9840551c8506bd586a57cd9c80210db08ed2472"
 APPROVED_ATW_HUB_CTA = 'href="/premium/?src=atw_directory&amp;return_to=%2Fpro%2Fpicks%2F#pricing"'
 
 
 def path_matches_any(rel_path, patterns=PROTECTED_CHECKOUT_PATTERNS):
-    norm = rel_path.replace("\\", "/").lstrip("./")
+    norm = rel_path.replace("\\", "/").removeprefix("./")
     for pat in patterns:
         if pat.endswith("/**"):
             prefix = pat[:-3]
@@ -167,33 +179,18 @@ def _diff_hunk_lines(repo_dir, commit_sha, rel_path):
     return removed, added
 
 
-def _is_pure_asset_pin_diff(removed, added):
+def _is_pure_asset_pin_diff(removed, added, rel=None):
     """True iff every changed line ONLY rewrites /static/ asset hashes/?v= stamps or injects theme-boot."""
     if not removed and not added:
         return True
-    # Pure theme-boot head injection (added lines only, never mutating body/CTA)
-    if not removed and added and all(THEME_BOOT_LINE_RE.search(a) and "<a " not in a.lower() and "/premium" not in a for a in added):
+    if (rel == "around-the-web/index.html" and removed == [ATW_EMPTY] and len(added) == 1
+            and hashlib.sha256(added[0].encode()).hexdigest() == ATW_FILLED_SHA256):
         return True
     if len(removed) != len(added):
         return False
     for r, a in zip(removed, added):
-        if PIN_TOKEN_RE.sub(r"\1__PIN__\2", r) == PIN_TOKEN_RE.sub(r"\1__PIN__\2", a):
-            continue
-        # Strictly allow inline <!-- TMR_THEME_BOOT -->...<!-- /TMR_THEME_BOOT --> injection
-        # (from scripts/inject_theme_boot.py) only when surrounding HTML is byte-identical
-        # and the injected snippet touches zero checkout/CTA/anchor markup.
-        if (
-            THEME_BOOT_BLOCK_RE.search(r)
-            and THEME_BOOT_BLOCK_RE.search(a)
-            and THEME_BOOT_BLOCK_RE.sub("__THEME_BOOT__", r) == THEME_BOOT_BLOCK_RE.sub("__THEME_BOOT__", a)
-            and THEME_BOOT_LINE_RE.search(a)
-            and "<a " not in a.lower()
-            and "/premium" not in a
-            and "/pro/" not in a
-            and "wddProCta" not in a
-        ):
-            continue
-        return False
+        if PIN_TOKEN_RE.sub(r"\1__PIN__\2", r) != PIN_TOKEN_RE.sub(r"\1__PIN__\2", a):
+            return False
     return True
 
 
@@ -250,7 +247,7 @@ def _is_verified_mechanical_bot_commit(repo_dir, sha, touched_protected, assets_
             if rel == "static/ds-assets.json" or HASHED_DS_ASSET_RE.match(rel):
                 continue
             rem, add = _diff_hunk_lines(repo_dir, sha, rel)
-            if rem is None or not _is_pure_asset_pin_diff(rem, add):
+            if rem is None or not _is_pure_asset_pin_diff(rem, add, rel):
                 return False, f"{sha[:12]} modified non-pin content in protected file {rel}"
         return True, f"verified asset-pin bot commit {sha[:12]}"
 

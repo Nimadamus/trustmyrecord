@@ -170,7 +170,7 @@ def run(browser,width):
     for reject,plan in [(True,"annual"),(False,"monthly"),(False,""),(False,"annual")]:
         p,h,end=check(browser,width,"/register/?plan="+plan,reject=reject)
         for field,value in [("username","fixture"),("email","test@example.invalid"),
-                            ("password","ExampleOnly1"),("confirm","ExampleOnly1")]:
+                            ("password","ExampleOnly1")]:
             p.locator("#"+field+"Value").fill(value)
         p.locator("#heardAboutValue").select_option("google_search")
         p.locator("#direct-register-form").dispatch_event("submit")

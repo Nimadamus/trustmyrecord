@@ -17,6 +17,24 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import verify_pro_conversion_release as vpr
 
 
+# Preserve the leading dot in .github for local diffs and API comparisons.
+for protected in vpr.PROTECTED_CHECKOUT_PATTERNS:
+    sample = protected.replace("**", "index.html").replace("*", "test")
+    for variant in (sample, "./" + sample, sample.replace("/", chr(92))):
+        assert vpr.path_matches_any(variant), variant
+assert not vpr.path_matches_any("github/workflows/unrelated.yml")
+
+
+# Captured publisher pair from the failed production verification on Dec 30.
+atw = "around-the-web/index.html"
+empty = ['    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><!-- /TMR_THEME_BOOT -->']
+filled = ['    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(w,d){var K=\'tmr_theme\',S=[\'/static/css/tmr-theme-light.css?v=9d19c92e1b5c\'],e=d.documentElement,Q=\'(prefers-color-scheme: light)\';function g(){try{return localStorage.getItem(K)||\'dark\'}catch(_){return \'dark\'}}function f(t){return (t===\'light\'||(t===\'system\'&&w.matchMedia&&w.matchMedia(Q).matches))?\'light\':\'dark\'}function L(on){for(var i=0;i<S.length;i++){var l=d.getElementById(\'tmrThemeLight\'+i);if(on&&!l){l=d.createElement(\'link\');l.rel=\'stylesheet\';l.id=\'tmrThemeLight\'+i;l.href=S[i];(d.head||e).appendChild(l)}if(l)l.disabled=!on}}function a(t){if(f(t)===\'light\'){e.setAttribute(\'data-tmr-theme\',\'light\');L(1)}else{e.removeAttribute(\'data-tmr-theme\');L(0)}}w.TMRTheme={get:g,effective:function(){return f(g())},apply:a,set:function(v){try{localStorage.setItem(K,v)}catch(_){}a(v)}};if(f(g())===\'light\'){e.setAttribute(\'data-tmr-theme\',\'light\');for(var i=0;i<S.length;i++)d.write(\'<link rel="stylesheet" id="tmrThemeLight\'+i+\'" href="\'+S[i]+\'">\')}try{w.matchMedia(Q).addEventListener(\'change\',function(){if(g()===\'system\')a(\'system\')})}catch(_){}})(window,document);</script><!-- /TMR_THEME_BOOT -->']
+assert vpr._is_pure_asset_pin_diff(empty, filled, atw)
+assert not vpr._is_pure_asset_pin_diff(empty, filled, "premium/index.html")
+assert not vpr._is_pure_asset_pin_diff(empty, [filled[0] + "<a>changed</a>"], atw)
+assert not vpr._is_pure_asset_pin_diff([], ["<script>/* tmr_theme */</script>"], atw)
+
+
 def _git(repo, *args, env=None):
     merged_env = dict(os.environ, **(env or {}))
     r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True, env=merged_env)
@@ -215,13 +233,14 @@ def main():
         print(f"[PASS] 300-file GitHub API truncation fails closed: {d}")
 
         # 10. Genuine inline TMR_THEME_BOOT replacement passes; tampered TMR_THEME_BOOT fails closed
-        assert vpr._is_pure_asset_pin_diff(
-            ['    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><!-- /TMR_THEME_BOOT -->'],
-            ['    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>(function(){var K="tmr_theme";})();</script><!-- /TMR_THEME_BOOT -->'],
-        ), "Valid inline TMR_THEME_BOOT injection should pass"
+        # Use the actual deployed script and path. A generic theme string is insufficient.
+        assert vpr._is_pure_asset_pin_diff(empty, filled, atw), "Valid inline TMR_THEME_BOOT injection should pass"
+        assert not vpr._is_pure_asset_pin_diff(empty, filled)
+        assert not vpr._is_pure_asset_pin_diff(empty, [filled[0].replace('tmr_theme', 'tmr_theme_extra')], atw)
         assert not vpr._is_pure_asset_pin_diff(
             ['    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><!-- /TMR_THEME_BOOT -->'],
             ['    <meta charset="UTF-8"><!-- TMR_THEME_BOOT --><script>location="/premium/#watchdog";var K="tmr_theme";</script><!-- /TMR_THEME_BOOT -->'],
+            atw,
         ), "Tampered TMR_THEME_BOOT referencing /premium MUST fail closed"
         print("[PASS] inline TMR_THEME_BOOT allowed strictly when non-checkout; tampered snippet rejected")
 

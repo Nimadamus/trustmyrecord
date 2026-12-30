@@ -22,6 +22,10 @@ for(const width of [390,1440])for(const route of ['premium','pro/picks']){
        if(u.pathname.endsWith('/watchdog/examples'))json={verified_at:moment,examples:[0,1,2,3].map(i=>({account:'Test '+i,platform:'X',market:'Spread',selection:'Home +3',matchup:'Game '+(i%3),odds:-110,result:i===1?'lost':'won',game_at:moment}))};
        return json?r.fulfill({json,headers:{'access-control-allow-origin':origin,'access-control-allow-credentials':'true'}}):r.abort();
      }
+     // The scheduled rotation changes these figures daily. Keep the visual fixture
+     // reproducible and check the published input independently below.
+     if(route==='premium' && u.pathname==='/data/rotation-samples.json')
+       return r.fulfill({path:path.join(__dirname,'fixtures','premium-rotation.json')});
      const name=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
      if(!name.startsWith(root+path.sep)||!fs.existsSync(name)||!fs.statSync(name).isFile())return r.abort();
      if(u.pathname==='/pro/picks/'){
@@ -53,8 +57,26 @@ for(const width of [390,1440])for(const route of ['premium','pro/picks']){
      await expect(page.locator('.grades .selection')).toHaveCount(4);
      await expect(page.locator('#researchEvidence')).toHaveScreenshot(route.replace('/','-')+'-grades-'+width+'.png');
      if(route==='premium'){
+       const published=JSON.parse(fs.readFileSync(path.join(root,'data/rotation-samples.json'),'utf8'));
+       for(const [tool,key] of [['watchdog','watchdog'],['trends','trends'],['models','models']]){
+         expect(published[key].length).toBeGreaterThan(0);
+         const card=page.locator('#tools [data-tool="'+tool+'"]');
+         await card.scrollIntoViewIfNeeded();
+         await expect(card.locator('.trot-card')).toBeVisible();
+       }
+       await expect(page.locator('#tools .pm-tool')).toHaveCount(6);
+       // Capture tall sections from their heading, with the sticky header above the content.
+       async function alignSection(selector){
+         await page.locator(selector).evaluate(el=>window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-96,behavior:'instant'}));
+         const heading=page.locator(selector+' h2').first();
+         await expect(heading).toBeInViewport();
+         expect((await heading.boundingBox()).y).toBeGreaterThan(78);
+       }
+       await alignSection('#tools');
        await expect(page.locator('#tools')).toHaveScreenshot('tools-'+width+'.png');
+       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
        await expect(page.locator('.pm-head')).toHaveScreenshot('offer-'+width+'.png');
+       await alignSection('#pricing');
        await expect(page.locator('#pricing')).toHaveScreenshot('pricing-'+width+'.png');
      }
    }

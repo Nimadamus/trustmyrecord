@@ -23,6 +23,15 @@ on:
       - 'tests/verify-pro-conversion-release-test.py'
       - 'scripts/verify_pro_conversion_release.py'
       - 'docs/PRO_CONVERSION_RELEASE_RECORD.md'
+      - '.github/workflows/public-pro-journey.yml'
+      - 'register/**'
+      - 'static/js/analytics.js'
+      - 'tests/pro-funnel-local.py'
+      - 'tests/pro-board-visible.py'
+      - 'tests/studio-candidates/win32/**'
+      - 'tests/fixtures/premium-rotation.json'
+      - 'tests/pro-visual.spec.cjs'
+      - 'tests/pro-journey-edge.py'
       - '.github/workflows/pro-checkout-regression.yml'
       - '.github/workflows/pro-checkout-live-verification.yml'
   workflow_dispatch:
@@ -70,4 +79,8 @@ jobs:
           pip install --quiet playwright
           playwright install --with-deps chromium
       - name: All subscription entry points desktop & mobile E2E regression
-        run: python -B tests/pro-entry-routing-regression.py
+        run: |
+          python -B tests/pro-entry-routing-regression.py
+          python -B tests/pro-funnel-local.py
+          python -B tests/pro-board-visible.py
+          python -B tests/pro-journey-edge.py
