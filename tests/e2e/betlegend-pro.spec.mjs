@@ -544,7 +544,7 @@ test.describe('access', () => {
   test('a free user sees the daily allowance and an upgrade route', async ({ page }) => {
     await open(page, { entitled: false });
     await expect(page.locator('#upgradeBtn')).toBeVisible();
-    await expect(page.locator('#upgradeBtn')).toHaveAttribute('href', '/betlegend-pro/#pricing');
+    await expect(page.locator('#upgradeBtn')).toHaveAttribute('href', '/premium/?checkout=monthly&src=betlegend_pro');
     await expect(page.locator('#allowanceNotice')).toContainText(/free report/i);
   });
 
