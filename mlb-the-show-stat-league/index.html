@@ -348,7 +348,8 @@
 
 #player-stats td:first-child {color:#0c2b4e!important}
 #player-stats th button {color:#fff!important}
-#player-stats .sl-tot-scroll {background:#fff;color:#173753}
+/* Keep this light surface out of the global A+ dark background pass. */
+#player-stats #slTotBody.aplus-stage {position:relative!important;inset:auto;pointer-events:auto;overflow:auto;background:#fff;color:#173753}
 #player-stats .sl-tot-scroll .sl-lb-foot {color:#294a6d!important;padding:24px}
 #player-stats .stats-meta {background:#153453}
 #player-stats .stats-tools {padding-block:20px}
@@ -566,7 +567,7 @@
                 <button type="button" class="sl-tot-tab" aria-pressed="false" data-v="ap">Pitchers Against</button>
             </div>
             <div class="stats-meta"><span id="slTotNote" role="status"></span><span id="stats-tip">Select a column to sort</span></div>
-            <div class="sl-tot-scroll" id="slTotBody" tabindex="0" role="region" aria-label="Player results">Loading stats…</div>
+            <div class="sl-tot-scroll aplus-stage" id="slTotBody" tabindex="0" role="region" aria-label="Player results">Loading stats…</div>
             <div id="stats-key"></div>
         </div>
     </section>
