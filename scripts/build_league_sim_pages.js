@@ -78,15 +78,15 @@ function shellAssets() {
     /<link rel="stylesheet" href="\/static\/css\/tmr-light-surface\.css[^"]*">/,
     /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2[^"]*">/,
     /<link rel="stylesheet" href="\/static\/css\/tmr-navbar\.css[^"]*">/,
-    /<script src="\/static\/js\/tmr-analytics\.js[^"]*"><\/script>/,
-    /<script src="\/static\/js\/config\.js[^"]*"><\/script>/,
-    /<script src="\/static\/js\/backend-api\.js[^"]*"><\/script>/,
+    /<script (?:defer )?src="\/static\/js\/tmr-analytics\.js[^"]*"><\/script>/,
+    /<script (?:defer )?src="\/static\/js\/config\.js[^"]*"><\/script>/,
+    /<script (?:defer )?src="\/static\/js\/backend-api\.js[^"]*"><\/script>/,
     /<script defer src="\/static\/js\/sim-auth-gate\.js[^"]*"><\/script>/,
   ].map(pick).filter(Boolean);
   const tail = [
-    /<script src="\/static\/js\/tmr-session\.[0-9a-f]+\.js"><\/script>/,
-    /<script src="\/static\/js\/tmr-ds-nav\.[0-9a-f]+\.js"><\/script>/,
-    /<script src="\/static\/js\/tmr-live-chat\.js[^"]*"><\/script>/,
+    /<script (?:defer )?src="\/static\/js\/tmr-session\.[0-9a-f]+\.js"><\/script>/,
+    /<script (?:defer )?src="\/static\/js\/tmr-ds-nav\.[0-9a-f]+\.js"><\/script>/,
+    /<script (?:defer )?src="\/static\/js\/tmr-live-chat\.js[^"]*"><\/script>/,
   ].map(pick).filter(Boolean);
   if (head.length < 8 || tail.length < 2) throw new Error('could not read the simulator shell from nba-simulator/index.html');
   return { head: head.join('\n'), tail: tail.join('\n') };
