@@ -157,17 +157,6 @@
             width: min(1760px, calc(100vw - 32px));
             margin-left: calc(50% - min(880px, 50vw - 16px));
         }
-        .sl-tot-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; }
-        .sl-tot-bar select {
-            background:#102033; color:#F4F8FF; border:1px solid rgba(255,201,60,.55); border-radius:10px;
-            padding:11px 14px; min-height:46px; font-family:Inter, system-ui, sans-serif; font-weight:700; font-size:15px; }
-        .sl-tot-bar .sl-tot-tab {
-            flex:1 1 150px; text-align:center; background:#102033 !important; color:#F4F8FF !important; opacity:1 !important;
-            border:1px solid rgba(255,201,60,.55) !important; border-radius:10px !important; padding:11px 16px !important;
-            min-height:46px; font-family:Inter, system-ui, sans-serif !important; font-weight:700; font-size:15px !important;
-            letter-spacing:0.01em; cursor:pointer; box-shadow:none !important; }
-        .sl-tot-bar .sl-tot-tab:hover { border-color:#FFC93C !important; color:#FFC93C !important; }
-        .sl-tot-bar .sl-tot-tab.on { background:#FFC93C !important; border-color:#FFC93C !important; color:#1A1200 !important; font-weight:800; }
         .sl-lb-card { background:#0A1626; border:1px solid rgba(95,176,255,.28); border-radius:18px; padding:18px 16px 14px; position:relative; }
         .sl-lb-badge { display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border-radius:999px; background:rgba(255,201,60,.12); border:1px solid rgba(255,201,60,.45); color:#FFC93C; font-family:Inter, system-ui, sans-serif; font-size:13px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:14px; }
         .sl-lb-scroll, .sl-tot-scroll {
@@ -257,7 +246,6 @@
         @media (max-width: 720px) {
             .sl-wide { width:calc(100vw - 16px); margin-left:calc(50% - 50vw + 8px); }
             .sl-lb-card { padding:12px 8px; }
-            .sl-tot-bar .sl-tot-tab { flex:1 1 140px; font-size:14px !important; padding:10px 12px !important; }
             body.tmr-dark.tmr-aplus main.sl-wrap table.sl-lb-table th,
             body.tmr-dark.tmr-aplus main.sl-wrap .sl-th-label { font-size:13px !important; padding:12px 10px !important; }
             body.tmr-dark.tmr-aplus main.sl-wrap table.sl-lb-table td { font-size:14px !important; padding:12px 10px !important; }
@@ -300,6 +288,80 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-aplus.css?v=8b894834b70c">
 <script defer src="/static/js/tmr-aplus.js?v=642522ce8b7c"></script>
+<style>
+#player-stats {width:min(1680px,96vw);margin-left:calc(50% - min(840px,48vw));font-family:Inter,system-ui,sans-serif}
+#player-stats .sl-section-head {text-align:left; margin:0 0 18px; max-width:none}
+#player-stats .sl-section-head p {margin:3px 0 0; font-size:14px}
+#player-stats .sl-lb-card {background:linear-gradient(115deg,#203f61,#102840 75%);border:1px solid #253e59;padding:0;border-radius:16px;overflow:hidden;box-shadow:0 16px 34px #0003}
+#player-stats .stats-tools,#player-stats .stats-meta,#stats-key {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px}
+#player-stats label {display:flex;gap:12px;align-items:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#d6e6f6}
+#player-stats select,#player-stats input {margin:0!important;height:46px!important;background:#f8fbff!important;border:1px solid #b8cbdf!important;border-radius:9px!important;color:#102944!important;font:600 16px Inter,system-ui!important;padding:0 14px!important;width:210px; color-scheme:light}
+#player-stats input {padding-left:36px!important;width:260px}
+#player-stats input::placeholder {color:#465f79!important;opacity:1!important}
+#player-stats .stats-search {position:relative}
+#player-stats .stats-search i {position:absolute;left:13px;top:16px;color:#526b87;font-size:14px}
+#player-stats .sl-tot-bar {display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #304760}
+#player-stats button {box-shadow:none!important;transform:none!important;border:0!important;border-radius:0!important;cursor:pointer;background:transparent!important;text-transform:none!important;color:#e3efff!important;font:600 16px Inter,system-ui!important;letter-spacing:0!important;padding:14px 4px!important}
+#player-stats button:hover {color:white!important;background:#203c5a!important}
+#player-stats button.on {background:linear-gradient(transparent,#ffca3c21)!important;color:#ffcf55!important;box-shadow:inset 0 -3px #ffc93c!important}
+#player-stats :focus-visible {outline:2px solid #f7c448;outline-offset:-2px}
+#player-stats .stats-meta,#stats-key {font:500 14px/1.5 Inter,system-ui;color:#d5e6fa;padding:11px 20px;flex-wrap:wrap;gap:4px 12px}
+#stats-key {justify-content:flex-start;border-top:1px solid #253951}
+#stats-key b {color:#ffcf55}
+#stats-key span {margin-left:auto}
+#player-stats .sl-tot-scroll {max-height:min(69vh,720px);scrollbar-color:#8fa7be #edf3f9;scrollbar-width:thin;border:0;border-radius:0;overscroll-behavior-x:contain}
+#player-stats table {width:max-content!important;min-width:100%;border:0!important;border-spacing:0!important;border-collapse:separate!important;overflow:visible!important}
+#player-stats :is(td,th) {white-space:nowrap;text-align:right!important;min-width:42px;padding:0 9px!important;background:#ffffff!important;color:#243d58!important;font:500 16px/44px Inter,system-ui!important;font-variant-numeric:tabular-nums!important;border:0!important;border-bottom:1px solid #d9e4ee!important}
+#player-stats th {position:sticky;top:0;z-index:2;background:#285077!important;padding:0!important}
+#player-stats th button {width:100%;min-width:0!important;text-align:inherit!important;font-size:14px!important;font-weight:700!important;padding:14px 9px!important}
+#player-stats th[aria-sort]:not([aria-sort=none]) button {color:#ffd464!important}
+#player-stats :is(td,th):first-child {position:sticky;left:0;text-align:left!important;z-index:1;box-shadow:1px 0 #cdddea,6px 0 12px #06132322;color:#fff!important;font-weight:650!important}
+#player-stats td:first-child,#player-stats th:first-child button {padding-left:20px!important}
+#player-stats th:first-child {z-index:3}
+#player-stats tr:nth-child(even) td {background:#f0f5fb!important}
+#player-stats tr:hover td {background:#d6eafb!important}
+#player-stats td.rate {font-weight:700!important;color:#0a2c51!important}
+#player-stats td.standout {color:#754600!important;background:#ffedb8!important;font-weight:750!important}
+#player-stats small {font-size:11px;color:#526b87;display:inline-block;margin-left:7px}
+@media(max-width:720px){
+ #player-stats .stats-tools {padding:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px}
+ #player-stats label {font-size:0;gap:0}
+ #player-stats input,#player-stats select {width:100%;min-width:0;font-size:14px!important}
+ #player-stats .sl-tot-bar {grid-template-columns:1fr 1fr}
+ #player-stats button {font-size:14px!important}
+ #player-stats .stats-meta,#stats-key {font-size:12px;padding:10px 12px}
+ #player-stats td:first-child,#player-stats th:first-child button {padding-left:10px!important;max-width:40vw;white-space:normal;line-height:1.3!important;overflow-wrap:anywhere}
+ #player-stats small {display:block;margin:0}
+ #player-stats :is(td,th) {font-size:14px!important}
+}
+#player-stats .stats-grid {display:table!important}
+#player-stats thead {display:table-header-group!important}
+#player-stats tbody {display:table-row-group!important}
+#player-stats tr {display:table-row!important}
+#player-stats :is(th,td) {display:table-cell!important}
+@media(max-width:720px) {
+ #player-stats label {font-size:0!important;letter-spacing:0!important}
+ #player-stats td:first-child,#player-stats th:first-child {width:36vw;min-width:36vw;max-width:36vw}
+ #player-stats input {padding-right:5px!important}
+}
+
+
+#player-stats td:first-child {color:#0c2b4e!important}
+#player-stats th button {color:#fff!important}
+#player-stats .sl-tot-scroll {background:#fff;color:#173753}
+#player-stats .sl-tot-scroll .sl-lb-foot {color:#294a6d!important;padding:24px}
+#player-stats .stats-meta {background:#153453}
+#player-stats .stats-tools {padding-block:20px}
+#player-stats .stats-grid tr:hover td.standout {background:#ffe195!important}
+#player-stats .stats-grid td:last-child,#player-stats .stats-grid th:last-child button {padding-right:20px!important}
+@media(max-width:720px){
+ #player-stats input,#player-stats select {font-size:16px!important}
+ #player-stats td,#player-stats th button {padding-inline:7px!important}
+ #player-stats td:first-child {padding-block:6px!important}
+ #player-stats .stats-tools {padding:12px}
+ #player-stats input::placeholder {font-size:13px}
+}
+</style>
 </head>
 <body class="tmr-site-shell tmr-ds-shell tmr-dark tmr-aplus" data-aplus="arena"><noscript data-tmr-nav><nav aria-label="Main" style="padding:12px 16px;background:#fff;line-height:2.6"><a href="/" style="color:#0b3d75;margin-right:16px">TrustMyRecord</a> <a href="/root-zoo/" style="color:#0b3d75;margin-right:16px">The Root Zoo</a> <a href="/sportsbook/" style="color:#0b3d75;margin-right:16px">Make a Pick</a> <a href="/handicappers/" style="color:#0b3d75;margin-right:16px">Handicappers</a> <a href="/handicapping/" style="color:#0b3d75;margin-right:16px">Handicapping Hub</a> <a href="/sports-simulators/" style="color:#0b3d75;margin-right:16px">Simulators</a> <a href="/premium/" style="color:#0b3d75;margin-right:16px">TMR Pro</a></nav></noscript>
 
@@ -490,19 +552,22 @@
     <section class="sl-section sl-wide" id="player-stats">
         <div class="sl-section-head">
             <h2>Cumulative <span class="gold">Player Stats</span></h2>
-            <p>Season totals built from every box score. Pick a member to see their own hitters and pitchers across all their games, plus every opposing player's totals against them.</p>
+            <p>Season totals from game box scores</p>
         </div>
         <div class="sl-lb-card">
-            <div class="sl-tot-bar">
-                <select id="slTotUser" aria-label="Member"></select>
-                <button type="button" class="sl-tot-tab on" data-v="mb">My Hitters</button>
-                <button type="button" class="sl-tot-tab" data-v="mp">My Pitchers</button>
-                <button type="button" class="sl-tot-tab" data-v="ab">Hitters Against</button>
-                <button type="button" class="sl-tot-tab" data-v="ap">Pitchers Against</button>
+            <div class="stats-tools">
+                <label>Member <select id="slTotUser" aria-label="Member"></select></label>
+                <div class="stats-search"><i class="fas fa-search" aria-hidden="true"></i><input type="search" aria-label="Search players" id="stats-search" placeholder="Search players"></div>
             </div>
-            <div class="sl-tot-scroll" id="slTotBody"><p class="sl-lb-foot"><i class="fas fa-circle-notch fa-spin"></i> Loading stats...</p></div>
-            <p class="sl-hscroll-hint">Scroll sideways for every stat. Hover a heading for the definition. Player names and the header stay locked.</p>
-            <p class="sl-lb-foot" id="slTotNote"></p>
+            <div class="sl-tot-bar" role="group" aria-label="Player statistics">
+                <button type="button" class="sl-tot-tab on" aria-pressed="true" data-v="mb">My Hitters</button>
+                <button type="button" class="sl-tot-tab" aria-pressed="false" data-v="mp">My Pitchers</button>
+                <button type="button" class="sl-tot-tab" aria-pressed="false" data-v="ab">Hitters Against</button>
+                <button type="button" class="sl-tot-tab" aria-pressed="false" data-v="ap">Pitchers Against</button>
+            </div>
+            <div class="stats-meta"><span id="slTotNote" role="status"></span><span id="stats-tip">Select a column to sort</span></div>
+            <div class="sl-tot-scroll" id="slTotBody" tabindex="0" role="region" aria-label="Player results">Loading stats…</div>
+            <div id="stats-key"></div>
         </div>
     </section>
 
@@ -559,7 +624,8 @@
 
 </main>
 
-<script src="show-names.js?v=19295cd28aee"></script>
+
+<script src="./show-totals.js?v=20261230"></script>
 <script>
 (function () {
     var API = 'https://api.trustmyrecord.com';
@@ -703,8 +769,8 @@
 
     var totSel = document.getElementById('slTotUser'), totBody = document.getElementById('slTotBody'), totNote = document.getElementById('slTotNote');
     var totView = 'mb', totData = null;
-    function f3(x) { return x == null ? '' : Number(x).toFixed(3).replace(/^0\./, '.'); }
-    function f2(x) { return x == null ? '' : Number(x).toFixed(2); }
+    function f3(x) { return x == null ? '—' : Number(x).toFixed(3).replace(/^0\./, '.'); }
+    function f2(x) { return x == null ? '—' : Number(x).toFixed(2); }
     function td(v, cls) { return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(v == null ? 0 : v) + '</td>'; }
     var STAT_TIP = {
         name: 'Player name', g: 'Games', ab: 'At bats', r: 'Runs', h: 'Hits', doubles: 'Doubles', triples: 'Triples',
@@ -719,76 +785,130 @@
     // [key, header, formatter, sort value]. Click a header: highest first; click again: lowest first.
     var TOT_BAT = [['name', 'Player'], ['g', 'G'], ['ab', 'AB'], ['r', 'R'], ['h', 'H'], ['doubles', '2B'], ['triples', '3B'], ['hr', 'HR'], ['rbi', 'RBI'], ['bb', 'BB'], ['so', 'SO'], ['sb', 'SB'], ['cs', 'CS'], ['sh', 'SH'], ['sf', 'SF'], ['e', 'E'], ['avg', 'AVG', f3], ['obp', 'OBP', f3], ['slg', 'SLG', f3], ['ops', 'OPS', f3]];
     var TOT_PIT = [['name', 'Pitcher'], ['g', 'G'], ['w', 'W'], ['l', 'L'], ['sv', 'SV'], ['ip', 'IP', null, function (p) { return p.outs; }], ['h', 'H'], ['r', 'R'], ['er', 'ER'], ['bb', 'BB'], ['so', 'SO'], ['era', 'ERA', f2], ['whip', 'WHIP', f2]];
-    var totSort = { b: { k: 'ab', d: 1 }, p: { k: 'ip', d: 1 } };
+    const search = document.getElementById('stats-search');
+    const tip = document.getElementById('stats-tip');
+    const legend = document.getElementById('stats-key');
+    const sorts = {};
+    const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    search.addEventListener('input', () => totTable());
+    window.matchMedia('(max-width:720px)').addEventListener('change', () => totTable());
+    function explain(e) {
+        const th = e.target.closest('th');
+        if (th) tip.textContent = STAT_TIP[th.dataset.k];
+    }
+    totBody.addEventListener('mouseover', explain);
+    totBody.addEventListener('focusin', explain);
     totBody.addEventListener('click', function (e) {
-        var th = e.target.closest && e.target.closest('th[data-k]');
+        const th = e.target.closest('th');
         if (!th) return;
-        var s = totSort[totView.charAt(1) === 'b' ? 'b' : 'p'], k = th.getAttribute('data-k');
-        if (s.k === k) s.d = -s.d; else { s.k = k; s.d = 1; }
-        totTable();
+        const k = th.dataset.k, current = sorts[totView];
+        const asc = current.k === k ? !current.asc : ['name', 'era', 'whip'].includes(k);
+        sorts[totView] = { k, asc };
+        totTable(true);
+        totBody.querySelector('th[data-k="' + k + '"] button').focus({preventScroll:true});
     });
-    function totTable() {
-        var c = totData;
-        if (!c || !c.games_with_box) { totBody.innerHTML = '<p class="sl-lb-foot">No box scores yet for this member.</p>'; totNote.textContent = ''; return; }
-        var side = totView.charAt(0) === 'm' ? c.mine : c.against, bat = totView.charAt(1) === 'b';
-        var list = ((side && (bat ? side.batting : side.pitching)) || []).slice();
-        var cols = bat ? TOT_BAT : TOT_PIT, sk = totSort[bat ? 'b' : 'p'];
-        var col = cols.filter(function (x) { return x[0] === sk.k; })[0];
-        if (col) {
-            list.sort(function (a, b) {
-                var va = col[3] ? col[3](a) : a[col[0]], vb = col[3] ? col[3](b) : b[col[0]];
-                if (col[0] === 'name') return sk.d * String(shownName(a) || '').localeCompare(String(shownName(b) || ''));
-                va = va == null ? -Infinity : Number(va); vb = vb == null ? -Infinity : Number(vb);
-                if (va === vb) return 0;
-                return sk.d * (vb > va ? 1 : -1);
-            });
+
+    function totTable(keepColumn) {
+        if (!totData) return;
+        const bat = totView[1] === 'b';
+        const side = totView[0] === 'm' ? totData.mine : totData.against;
+        const query = normalize(search.value.trim());
+        const list = (bat ? side.batting : side.pitching).filter(r => normalize(r.name).includes(query));
+        const cols = (bat ? TOT_BAT : TOT_PIT).slice();
+        if (window.matchMedia('(max-width:720px)').matches) {
+            const priority = bat ? ['name','ab','h','avg','ops'] : ['name','ip','era','whip','so'];
+            const rank = col => priority.includes(col[0]) ? priority.indexOf(col[0]) : priority.length;
+            cols.sort((a,b) => rank(a) - rank(b));
         }
-        var h = '<table class="sl-lb-table sl-tot-table"><thead><tr>' + cols.map(function (x) {
-            var on = x[0] === sk.k;
-            var tip = STAT_TIP[x[0]] || x[1];
-            var cls = 'sl-sort' + (on ? ' on ' + (sk.d > 0 ? 'sl-desc' : 'sl-asc') : '') + (STAT_KEY[x[0]] ? ' sl-key' : '');
-            return '<th class="' + cls + '" data-k="' + x[0] + '" scope="col" title="' + esc(tip) + '" aria-sort="' + (on ? (sk.d > 0 ? 'descending' : 'ascending') : 'none') + '"><span class="sl-th-label sl-tip" data-tip="' + esc(tip) + '">' + esc(x[1]) + '</span></th>';
-        }).join('') + '</tr></thead><tbody>';
-        list.forEach(function (r) {
-            h += '<tr data-player="' + esc(r.name) + '">' + cols.map(function (x, i) {
-                var v = x[2] ? x[2](r[x[0]]) : r[x[0]];
-                if (i === 0) return '<td class="sl-name"><b>' + esc(shownName(r)) + '</b></td>';
-                return td(v, STAT_KEY[x[0]] ? 'sl-key' : '');
-            }).join('') + '</tr>';
+        const sort = sorts[totView] ||= { k: bat ? 'ab' : 'ip', asc:false };
+        const field = sort.k === 'ip' ? 'outs' : sort.k;
+        list.sort((a,b) => {
+            const x = a[field], y = b[field];
+            if (x == null || y == null) return (x == null) - (y == null);
+            const cmp = field === 'name' ? x.localeCompare(y) : x - y;
+            return (sort.asc ? cmp : -cmp) || a.name.localeCompare(b.name);
         });
-        totBody.innerHTML = list.length ? h + '</tbody></table>' : '<p class="sl-lb-foot">Nothing here yet.</p>';
-        totNote.textContent = 'Totals from ' + c.games_with_box + (c.games_with_box === 1 ? ' game' : ' games') + ' with a full box score. Opposing players are combined across every opponent.';
+        const headings = cols.map(([k,label]) => {
+            const order = sort.k !== k ? 'none' : sort.asc ? 'ascending' : 'descending';
+            const arrow = order === 'none' ? '' : sort.asc ? ' ↑' : ' ↓';
+            return '<th scope="col" data-k="'+k+'" aria-sort="'+order+'"><button type="button" title="'+esc(STAT_TIP[k])+'" aria-label="'+esc(STAT_TIP[k])+'">'+label+arrow+'</button></th>';
+        });
+        const rows = list.map(r => {
+            const note = r.unresolved ? '<small title="Unconfirmed identity">#'+esc(String(r.game_id))+'</small>' : '';
+            return '<tr><td>'+esc(r.name)+note+'</td>'+cols.slice(1).map(([k,label,format]) => {
+                const star = r[k] != null && ((k === 'avg' && r.ab >= 20 && r.avg >= .300) ||
+                    (k === 'ops' && r.ab >= 20 && r.ops >= .900) ||
+                    (k === 'era' && r.outs >= 27 && r.era < 3) || (k === 'whip' && r.outs >= 27 && r.whip < 1));
+                return td(format ? format(r[k]) : r[k], star ? 'standout' : STAT_KEY[k] ? 'rate' : '');
+            }).join('')+'</tr>';
+        });
+        const left = keepColumn ? totBody.scrollLeft : 0;
+        totBody.innerHTML = rows.length ? '<table class="stats-grid"><thead><tr>'+headings.join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>' :
+            '<p class="sl-lb-foot">'+(query ? 'No matching players.' : 'No box scores available.')+'</p>';
+        totBody.scrollTo(left,0);
+        totNote.textContent = totData.games_with_box+' games  ·  '+list.length+(list.length === 1 ? ' row' : ' rows');
+        tip.textContent = 'Select a column to sort';
+        legend.innerHTML = '<b>Gold</b> '+(bat ? 'AVG ≥ .300 or OPS ≥ .900 with 20+ AB' : 'ERA under 3 or WHIP under 1 with 9+ IP')+
+            (list.some(r => r.unresolved) ? '<span># Game ID marks a single appearance with an unconfirmed identity.</span>' : '');
     }
-    var nameMap = {}, nameGen = 0;
-    function shownName(r) {
-        var side = totView.charAt(0) === 'm' ? 'mine' : 'against';
-        var kind = totView.charAt(1) === 'b' ? 'bat' : 'pit';
-        return (nameMap[side + '|' + kind + '|' + r.name]) || r.name;
+
+    let nameGen = 0;
+    let boxCache;
+    // Historical public stat lines only. The current member response controls
+    // membership, side, game visibility and decisions. Never sum the old totals.
+    async function fromBoxes(user, data, gen) {
+        const games = data.games.filter(g => g.has_box);
+        if (games.length !== data.cumulative.games_with_box) throw new Error('Incomplete game list');
+        if (!boxCache) {
+            boxCache = fetch('./show-boxes-20261230.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+        }
+        const cache = await boxCache;
+        let next = 0;
+        const rows = [];
+        async function worker() {
+            while (next < games.length && gen === nameGen) {
+                const g = games[next++];
+                const mine = [g.home, g.away].find(side => side.member?.toLowerCase() === user.toLowerCase());
+                if (!mine?.tag) throw new Error('Unknown member side');
+                const saved = cache[g.id];
+                let teams;
+                if (saved) {
+                    teams = ['home', 'away'].map(side => ({side, ...saved[side]}));
+                } else {
+                    const res = await fetch(API + '/api/gaming/theshow/game/' + encodeURIComponent(g.id));
+                    if (!res.ok) throw new Error('Box unavailable');
+                    const { game } = await res.json();
+                    if (String(game.id) !== String(g.id)) throw new Error('Wrong box');
+                    teams = game.box.teams;
+                }
+                if (teams.length !== 2 || teams.some(t => !t.batting || !t.pitching)) throw new Error('Incomplete box');
+                rows.push({game_id:g.id, my_tag:mine.tag, home_tag:g.home.tag, away_tag:g.away.tag,
+                    pitcher_info:g.pitchers, box:{teams}});
+            }
+        }
+        await Promise.all(Array.from({length:4},worker));
+        const result = ShowTotals.cumulative(rows);
+        if (result.games_with_box !== games.length) throw new Error('Incomplete results');
+        return result;
     }
-    function loadTotals(u) {
-        var gen = ++nameGen;
-        nameMap = {};
-        totBody.innerHTML = '<p class="sl-lb-foot"><i class="fas fa-circle-notch fa-spin"></i> Loading stats...</p>';
-        fetch(API + '/api/gaming/theshow/player/' + encodeURIComponent(u) + '?_=' + Date.now())
-            .then(function (r) { return r.ok ? r.json() : {}; })
-            .then(function (d) {
-                if (gen !== nameGen) return;
-                totData = (d && d.cumulative) || null;
-                totTable();
-                var ids = ((d && d.games) || []).filter(function (g) { return g && g.has_box && g.id != null; }).map(function (g) { return g.id; });
-                if (!ids.length || !window.SLShowNames) return;
-                return Promise.all(ids.map(function (id) {
-                    return fetch(API + '/api/gaming/theshow/game/' + encodeURIComponent(id) + '?_=' + Date.now())
-                        .then(function (r) { if (!r.ok) throw new Error('box'); return r.json(); });
-                })).then(function (rows) {
-                    if (gen !== nameGen) return;
-                    var games = rows.map(function (x) { return x && x.game; });
-                    if (games.some(function (g) { return !g; })) return;
-                    nameMap = SLShowNames.labelsFromGames(u, games) || {};
-                    totTable();
-                }).catch(function () {});
-            })
-            .catch(function () { if (gen !== nameGen) return; totData = null; totTable(); });
+    async function loadTotals(u) {
+        const gen = ++nameGen;
+        totData = null;
+        search.value = totNote.textContent = legend.textContent = '';
+        totBody.textContent = 'Loading stats…';
+        try {
+            const response = await fetch(API + '/api/gaming/theshow/player/' + encodeURIComponent(u) + '?_=' + Date.now());
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            if (gen !== nameGen) return;
+            const totals = data.cumulative?.identity_version === 2
+                ? data.cumulative : await fromBoxes(u, data, gen);
+            if (gen !== nameGen) return;
+            totData = totals;
+            totTable();
+        } catch (_) {
+            if (gen === nameGen) totBody.textContent = 'Verified totals are unavailable. Please try again later.';
+        }
     }
     function initTotals(rows) {
         var users = rows.filter(function (r) { return r.username; });
@@ -798,7 +918,8 @@
         document.querySelectorAll('.sl-tot-tab').forEach(function (b) {
             b.addEventListener('click', function () {
                 totView = b.getAttribute('data-v');
-                document.querySelectorAll('.sl-tot-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+                search.value = '';
+                document.querySelectorAll('.sl-tot-tab').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
                 totTable();
             });
         });
