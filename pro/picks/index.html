@@ -2362,14 +2362,14 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
                 + (isMember ? '' : '<ul class="wdv-pts"><li>Unlimited Independent Simulators</li><li><span data-monitored>' + fmt(teaser.watched || 5449) + '</span> monitored handicappers</li><li>Every pending pick beside its graded record</li></ul>')
                 + '</div><div class="tbb-offer-b">'
                 + (isMember ? '<a class="wdv-cta" href="/pro/picks/">Open Member Picks</a>'
-                    : '<p class="wdv-price"><b>$49.99</b> a month</p><a class="wdv-cta" id="wdvBuy" href="/premium/?src=watchdog_board#pricing">Upgrade to TMR Pro</a><p class="wdv-note" id="wdvErr" role="alert" hidden></p><p class="wdv-note">Cancel anytime. Secure checkout by Stripe.</p>')
+                    : '<p class="wdv-price"><b>$49.99</b> a month</p><a class="wdv-cta" id="wdvBuy" href="/premium/?checkout=monthly&amp;src=watchdog_board&amp;return_to=%2Fpro%2Fpicks%2F#pricing">Upgrade to TMR Pro</a><p class="wdv-note" id="wdvErr" role="alert" hidden></p><p class="wdv-note">Cancel anytime. Secure checkout by Stripe.</p>')
                 + (signedOut ? '<p class="wdv-note">Already a member? <a href="/login/?next=' + encodeURIComponent(location.pathname) + '">Log in</a></p>' : '')
                 + '</div></div>';
             if (keep) boardEl.appendChild(keep);
             else if (!isMember && window.TMRBettingBoard) {
                 keep = document.createElement('div'); keep.id = 'tbbPreview'; boardEl.appendChild(keep);
                 window.TMRBettingBoard.preview(keep, {
-                    api: API, buyUrl: '/premium/?src=watchdog_board#pricing',
+                    api: API, buyUrl: '/premium/?checkout=monthly&src=watchdog_board&return_to=%2Fpro%2Fpicks%2F#pricing',
                     onBuy: function (ev) { ev.preventDefault(); var b = document.getElementById('wdvBuy'); if (b) b.click(); },
                     event: function (name, o) { ga('pro_board_preview_' + name, o); }
                 });
@@ -3186,7 +3186,7 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
 
         function startCheckout(kind) {
             if (busy) return;
-            if (mode === 'signin') { ga('pro_signin_click', { plan: kind }); saveIntent(kind); window.location.href = REGISTER; return; }
+            if (mode === 'signin') { ga('pro_signin_click', { plan: kind }); saveIntent(kind); window.location.href = '/premium/?checkout=' + encodeURIComponent(kind || 'monthly') + '&src=watchdog_board&return_to=' + encodeURIComponent('/pro/picks/'); return; }
             if (mode !== 'buy') return;
             busy = true;
             ga('pro_checkout_click', { plan: kind, value: PRICE[kind], currency: 'USD' });

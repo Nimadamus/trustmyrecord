@@ -1,0 +1,70 @@
+name: TMR Pro Checkout & Entry Routing Regression
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'premium/**'
+      - 'pro/**'
+      - 'around-the-web/index.html'
+      - 'sportsbook/index.html'
+      - 'web-watchdog/**'
+      - 'root-zoo/zoo.js'
+      - 'static/js/tmr-pro-funnel*.js'
+      - 'static/js/tmr-ds-nav*.js'
+      - 'static/js/sim-auth-gate.js'
+      - 'static/js/tmr-web-watchdog.js'
+      - 'static/ds-assets.json'
+      - 'tests/checkout-recovery-dom-test.js'
+      - 'tests/pro-entry-routing-regression.py'
+      - 'tests/pro-packet27-client.py'
+      - 'tests/pro-packet28-client.py'
+      - 'scripts/verify_pro_conversion_release.py'
+      - 'docs/PRO_CONVERSION_RELEASE_RECORD.md'
+      - '.github/workflows/pro-checkout-regression.yml'
+      - '.github/workflows/pro-checkout-live-verification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pro-checkout-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pro-checkout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm install
+      - name: Existing checkout-recovery safeguards (112 cases)
+        run: node tests/checkout-recovery-dom-test.js
+      - name: Pro board, security, simulator policy, and asset integrity tests
+        run: |
+          node tests/pro-picks-consensus-label-test.js
+          node tests/pro-betting-board-test.js
+          node tests/pro-root-and-security-fixes-test.js
+          node tests/sim-auth-gate-wiring-test.js
+          node tests/sim-run-policy-test.js
+          node tests/sim-anon-run-settle-test.js
+          node tests/sim-season-next-step-test.js
+          node tests/root-zoo-insights-client-test.js
+          node tests/static-control-bytes-test.js
+          node tests/sim-generator-pins.test.js
+      - name: Enforce three-proof deployment standard on release record
+        run: python scripts/verify_pro_conversion_release.py --check-ledger
+      - name: Install Playwright Chromium for offline entry-routing regression
+        run: |
+          pip install --quiet playwright
+          playwright install --with-deps chromium
+      - name: All subscription entry points desktop & mobile E2E regression
+        run: python -B tests/pro-entry-routing-regression.py

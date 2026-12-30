@@ -371,11 +371,15 @@
         return h ? '<div class="tpf-box">' + h + '</div>' : '';
     }
 
-    /* WATCHDOG_UNLOCK_20261225: a signed in free member goes straight to Stripe, like the "Free run used" box
-       in sim-auth-gate.js. A visitor signs up first, then Stripe opens by itself on /premium/. */
-    /* Around the Web visitors choose monthly, yearly or Lifetime on the TMR Pro page, with the email step open. */
+    /* WATCHDOG_UNLOCK_20261225 + P0_ROUTING_20261230: a signed in free member goes straight to Stripe.
+       A signed out visitor lands on /premium/?checkout=monthly with the 1-field email checkout open. */
     function plansFirst(comp) { return comp === 'atw_directory' || comp === 'atw_profile'; }
-    function plansHref(comp, checkout) { return '/premium/?src=' + encodeURIComponent(comp) + (checkout ? '&checkout=annual' : '') + '#pricing'; }
+    function plansHref(comp, checkout, returnTo) {
+        return '/premium/?src=' + encodeURIComponent(comp)
+            + (checkout ? '&checkout=monthly' : '')
+            + (returnTo ? '&return_to=' + encodeURIComponent(returnTo) : '')
+            + '#pricing';
+    }
     function wireUnlock(ov, comp) {
         var btn = ov.querySelector('#tpfUnlock'), err = ov.querySelector('#tpfUnlockErr'), label = btn.textContent, opening = false;
         var open = function () { return document.body.contains(ov); };
@@ -398,35 +402,33 @@
             btn.setAttribute('aria-busy', 'true');
             setSrc(comp);
             track('watchdog_unlock_click', { component: comp, signed_in: signedIn() ? 'yes' : 'no' });
+            track('tmr_pro_cta_click', { component: comp });
             proEvent('watchdog_unlock_click', 'watchdog_preview');
             try {
                 if (here) sessionStorage.setItem('tmr_pro_return_to', here); else sessionStorage.removeItem('tmr_pro_return_to');
             } catch (e) { }
-            if (!signedIn() && plansFirst(comp)) {
-                btn.textContent = 'Opening checkout';
-                window.location.href = plansHref(comp, true);
-                return;
-            }
             if (!signedIn()) {
                 saveIntent();
-                btn.textContent = 'Opening sign up';
-                window.location.href = '/register/?return=' + encodeURIComponent('/premium/?src=watchdog_preview') + '&plan=monthly';
+                btn.textContent = 'Opening checkout';
+                window.location.href = plansHref(comp, true, here || '/pro/picks/');
                 return;
             }
             btn.textContent = 'Opening secure checkout';
+            track('tmr_pro_checkout_click', { component: comp, plan: 'monthly', value: 49.99, currency: 'USD' });
             var timer, late = new Promise(function (_, no) { timer = setTimeout(function () { no(new Error('timeout')); }, 30000); });
             Promise.race([authPost('/premium/upgrade', { tier: 'pro', billing_period: 'monthly', entry: 'watchdog_preview', return_to: here || undefined }), late]).then(function (d) {
                 clearTimeout(timer);
                 if (!open()) return;           // closed while it was opening: stay on the page
                 if (d.url) {
                     try { sessionStorage.setItem('tmr_pro_plan', 'monthly'); } catch (e) { }
+                    track('begin_checkout', { component: comp, plan: 'monthly', value: 49.99, currency: 'USD', items: [{ item_id: 'tmr_pro_monthly', item_name: 'TMR Pro monthly', price: 49.99, quantity: 1 }] });
                     proPulse('checkout_started', 'watchdog_preview', 'pro');
                     window.location.href = d.url;
                     return;
                 }
                 if (d.__status === 401) {
                     saveIntent();
-                    window.location.href = '/login/?next=' + encodeURIComponent('/premium/?src=watchdog_preview');
+                    window.location.href = plansHref(comp, true, here || '/pro/picks/');
                     return;
                 }
                 fail((d.__status === 409 || d.__status === 503) && d.error);

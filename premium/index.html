@@ -812,6 +812,7 @@ html body.pmx .pm .pm-plans{grid-template-columns:minmax(0,1fr)!important;max-wi
 .pro-email-dialog .ped-plans button:focus-visible{outline:3px solid #1E63F0;outline-offset:2px}
 .pro-email-dialog .ped-plans b{font:800 14px/1.2 Inter,system-ui,sans-serif;color:#0b1a30}
 .pro-email-dialog .ped-plans span{font:600 12.5px/1.2 Inter,system-ui,sans-serif;color:#40536e}
+@media(max-width:440px){.ped-plans{gap:6px}.pro-email-dialog .ped-plans button{padding:8px 6px;min-height:54px}.pro-email-dialog .ped-plans b{font-size:13px}.pro-email-dialog .ped-plans span{font-size:11px;white-space:nowrap}}
 .is-pro-member #pmFreeLine{display:none}
 /* PRO_THREE_PLANS_20261227: monthly, yearly and Founding Lifetime side by side, one full width row each on a phone. */
 .pm [data-lifetime][hidden]{display:none!important}
@@ -853,15 +854,27 @@ body.pmx .pm .pm-head-grid > *{min-width:0}
 body.pmx .pm #proHeroCta{height:auto !important;min-height:48px !important;white-space:normal;text-align:center}
 body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 @media(max-width:740px){
- /* Phone first screen: live spot, price and button before any reading. Visitors only. */
+ /* Phone first screen: headline, concise value bullets, plan picker and upgrade button all above the fold. Visitors only. */
  html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id .pm-eyebrow,
- html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id #pmTag{display:none!important}
- html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus{display:flex;flex-direction:column}
- html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-points{order:9;margin:16px 0 0}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id #pmTag,
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pm-card-top{display:none!important}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-head{padding-top:10px!important}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-head-grid{gap:8px!important}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id #pmTitle{font-size:clamp(30px,8.5vw,40px)!important;line-height:1!important}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id #pmLead{font-size:15.5px!important;line-height:1.25!important}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id #pmoTease{order:0;font-size:13px!important;line-height:1.25!important}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus{display:flex;flex-direction:column;padding:14px!important}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-points{order:0;margin:0 0 10px;gap:5px}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-points li{font-size:12.5px;line-height:1.28;padding-left:19px}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-points li::before{left:2px;top:.28em;width:9px;height:5px;border-left-width:2.5px;border-bottom-width:2.5px}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-pick{order:1;margin:0 0 10px;gap:6px}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-opt{min-height:50px;padding:7px 11px;gap:2px 8px}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pmo-opt-n{font-size:11.5px;line-height:1.2}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pm-card-text{order:2}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .pm-card-actions{order:3}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .cv-renew{order:4;margin-top:8px;font-size:12px}
+ html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm #proStatus .cv-login{order:5;margin-top:6px;font-size:13px}
  body.pmx .pm .pm-id .pmo-tease{width:100%}
- /* The live handicappers sit straight under the headline on a phone, then the plans. */
- html:not(.is-pro-member):not(.pro-member-hint) body.pmx:not(.is-pro-member) .pm .pm-id #pmoTease{order:0}
- body.pmx .pm #proStatus .pmo-pick{margin-bottom:14px}
 }
 @media(max-width:740px){
  body.pmx .pm .pm-head-grid{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
@@ -925,22 +938,23 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 </div>
                 <dl class="pm-facts" id="pdxFacts" aria-label="Membership details" hidden></dl>
                 <div class="pmo-pick pmo-only" id="proHeroPrice" role="radiogroup" aria-label="Choose how to pay for TMR Pro">
-                    <button type="button" class="pmo-opt" role="radio" aria-checked="false" tabindex="-1" data-hero-plan="monthly"><span class="pmo-opt-k">Monthly</span><span class="pmo-opt-p"><b>$49.99</b>/month</span><span class="pmo-opt-n">Cancel any time &middot; $599.88 over a year</span></button>
-                    <button type="button" class="pmo-opt" role="radio" aria-checked="true" data-hero-plan="annual"><span class="pmo-opt-k">Yearly <em>Best value</em></span><span class="pmo-opt-p"><b>$500</b>/year</span><span class="pmo-opt-n">Save $100 &middot; 2 months free &middot; $41.67/mo</span></button>
+                    <button type="button" class="pmo-opt" role="radio" aria-checked="true" data-hero-plan="monthly"><span class="pmo-opt-k">Monthly</span><span class="pmo-opt-p"><b>$49.99</b>/month</span><span class="pmo-opt-n">Cancel any time &middot; $599.88 over a year</span></button>
+                    <button type="button" class="pmo-opt" role="radio" aria-checked="false" tabindex="-1" data-hero-plan="annual"><span class="pmo-opt-k">Yearly <em>Save $100</em></span><span class="pmo-opt-p"><b>$500</b>/year</span><span class="pmo-opt-n">Save $100 &middot; 2 months free &middot; $41.67/mo</span></button>
                     <button type="button" class="pmo-opt" role="radio" aria-checked="false" tabindex="-1" data-hero-plan="lifetime" data-lifetime><span class="pmo-opt-k">Founding Lifetime</span><span class="pmo-opt-p"><b>$999</b> once</span><span class="pmo-opt-n">Pay once, never pay again</span></button>
                 </div>
                 <ul class="pmo-points pmo-only">
+                    <li><b>BetLegend Pro included ($49/mo value alone).</b> Filter 130,000+ historical games by spread, venue and rest.</li>
                     <li><b>Unlimited Independent Simulators.</b> MLB, NFL, NBA and NHL, with every what if.</li>
                     <li><b><span data-monitored>5,449</span> monitored handicappers.</b> Every pick graded, wins and losses.</li>
                     <li><b>The full Betting Board.</b> Matchup, side, price and record before the game starts.</li>
                 </ul>
                 <p class="pm-card-text" id="proStatusText">Checking your account.</p>
                 <div class="pm-card-actions">
-                    <a class="pm-btn pm-btn--gold" id="proHeroCta" href="/register/?return=%2Fpremium%2F&amp;plan=annual">Upgrade to TMR Pro</a>
+                    <a class="pm-btn pm-btn--gold" id="proHeroCta" href="/register/?return=%2Fpremium%2F&amp;plan=monthly">Upgrade to TMR Pro</a>
                     <button type="button" class="pm-btn pm-btn--gold" id="proManage" hidden>Manage membership</button>
                     <button type="button" class="pm-btn pm-btn--onDark" id="proResume" hidden>Resume membership</button>
                 </div>
-                <div class="cv-renew" hidden><span id="cvRenewPrice">Renews at $500 a year. Cancel anytime.</span> Secure checkout by Stripe.</div>
+                <div class="cv-renew" hidden><span id="cvRenewPrice">Renews at $49.99 a month. Cancel anytime.</span> Secure checkout by Stripe.</div>
                 <span class="cv-login" id="cvLogin" hidden>Already registered? <a href="/login/?next=%2Fpremium%2F">Sign in</a></span>
                 <div class="pm-card-cancel"><button type="button" class="pm-textbtn" id="proCancel" hidden>Cancel subscription</button></div>
             </aside>
@@ -977,8 +991,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         <form id="proEmailForm" novalidate>
             <h2 id="pedTitle">Continue to checkout</h2>
             <div class="ped-plans" id="pedPlans" role="radiogroup" aria-label="Your plan">
-                <button type="button" role="radio" aria-checked="false" tabindex="-1" data-ped-plan="monthly"><b>Monthly</b><span>$49.99/month</span></button>
-                <button type="button" role="radio" aria-checked="true" data-ped-plan="annual"><b>Yearly</b><span>$500/year</span></button>
+                <button type="button" role="radio" aria-checked="true" data-ped-plan="monthly"><b>Monthly</b><span>$49.99/month</span></button>
+                <button type="button" role="radio" aria-checked="false" tabindex="-1" data-ped-plan="annual"><b>Yearly</b><span>$500/year</span></button>
                 <button type="button" role="radio" aria-checked="false" tabindex="-1" data-ped-plan="lifetime" data-lifetime><b>Lifetime</b><span>$999 once</span></button>
             </div>
             <p id="pedPlan" aria-live="polite"></p>
@@ -1230,8 +1244,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     <h3>TMR Pro</h3>
                     <p class="pm-plan-for">The full research desk for every game.</p>
                     <div class="pmo-prices">
-                        <div class="pmo-price"><span class="pmo-price-k">Monthly</span><div class="pm-price">$49.99<small>/month</small></div><span class="pmo-price-n">Cancel any time. Paid monthly, a full year comes to $599.88.</span><button type="button" class="pm-btn pmo-yearbtn" disabled aria-disabled="true" data-pro-buy="monthly">Get monthly</button></div>
-                        <div class="pmo-price pmo-price--year"><span class="pmo-price-k">Yearly <em>Best value</em></span><div class="pm-price">$500<small>/year</small></div><span class="pmo-price-n"><b>Save $100 a year</b> &middot; 2 months free. Works out to $41.67 a month. Cancel any time.</span><button type="button" class="pm-btn pm-btn--primary" disabled aria-disabled="true" data-pro-buy="annual">Get the year for $500</button></div>
+                        <div class="pmo-price"><span class="pmo-price-k">Monthly</span><div class="pm-price">$49.99<small>/month</small></div><span class="pmo-price-n">Cancel any time. Paid monthly, a full year comes to $599.88.</span><button type="button" class="pm-btn pm-btn--primary" disabled aria-disabled="true" data-pro-buy="monthly">Get monthly</button></div>
+                        <div class="pmo-price pmo-price--year"><span class="pmo-price-k">Yearly <em>Save $100</em></span><div class="pm-price">$500<small>/year</small></div><span class="pmo-price-n"><b>Save $100 a year</b> &middot; 2 months free. Works out to $41.67 a month. Cancel any time.</span><button type="button" class="pm-btn pmo-yearbtn" disabled aria-disabled="true" data-pro-buy="annual">Get the year for $500</button></div>
                         <div class="pmo-price pmo-price--life" data-lifetime><span class="pmo-price-k">Founding Lifetime</span><div class="pm-price">$999<small> once</small></div><span class="pmo-price-n"><b>Pay once, never pay again.</b> Pays for itself in 20 months. Saves $800 over 3 years compared with monthly.</span><button type="button" class="pm-btn pmo-yearbtn" disabled aria-disabled="true" data-pro-buy="lifetime">Get Lifetime for $999</button></div>
                     </div>
                     <p class="pmo-switch" id="proSwitchNote" hidden></p>
@@ -1413,12 +1427,14 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         var REGISTER = '/register/?return=' + encodeURIComponent('/premium/' + (location.search || ''));
         /* PRO_INTENT_20260929: the plan a signed-out visitor picked opens checkout when they come back signed in. 30 minutes. */
         var INTENT_KEY = 'tmr_pro_intent';
-        // Explicit product referrals supersede stale simulator attribution, including after auth.
+        // Explicit product/entry referrals supersede stale attribution, including after auth.
         try {
-            var referral = new URLSearchParams(location.search).get('src');
-            if (referral === 'betlegend_pro' || referral === 'modelbuilder_lock') {
-                localStorage.setItem('tmr_funnel_src', JSON.stringify({src:referral, at:Date.now(),
-                    page:referral === 'betlegend_pro' ? '/betlegend-pro/' : '/model-builder/'}));
+            var referral = (new URLSearchParams(location.search).get('src') || new URLSearchParams(location.search).get('from') || '').trim().toLowerCase();
+            if (/^[a-z0-9_-]{2,40}$/.test(referral)) {
+                var refPage = '';
+                try { refPage = document.referrer && new URL(document.referrer).origin === location.origin ? new URL(document.referrer).pathname : ''; } catch (x) {}
+                if (!refPage) refPage = referral === 'betlegend_pro' ? '/betlegend-pro/' : referral === 'modelbuilder_lock' ? '/model-builder/' : '/' + referral.replace(/_/g, '-') + '/';
+                localStorage.setItem('tmr_funnel_src', JSON.stringify({ src: referral, at: Date.now(), page: refPage }));
             }
         } catch (e) {}
         /* PRO_FUNNEL_20261103 + PRO_CONVERSION_20261223: which entry point brought this buyer here (fixed list on the server). */
@@ -1426,12 +1442,18 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         function checkoutPulse(milestone, entry, plan) { try { var b = JSON.stringify({ milestone: milestone, simulator: 'unknown', detail: entry || 'premium_page', arm: plan || 'pro' }); fetch('https://api.trustmyrecord.com/api/activation/pulse', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: b }).catch(function () { }); } catch (e) { } }
         var PRO_ENTRY = (function () {
             var q = ''; try { q = new URLSearchParams(location.search).get('src') || new URLSearchParams(location.search).get('from') || ''; } catch (e) { }
+            if (!q) { try { q = sessionStorage.getItem('tmr_funnel_src') || ''; } catch (x) { } }
             var map = {
-                watchdog_preview: 'watchdog_preview', leaderboards: 'leaderboards', betlegend_pro: 'betlegend_pro',
-                sim_meter: 'sim_meter', atw_profile: 'handicapper_profile', atw_directory: 'atw_directory',
-                watchdog_board: 'watchdog_board', modelbuilder_lock: 'model_builder', trendspotter: 'trendspotter',
+                watchdog_preview: 'watchdog_preview', watchdog_landing: 'watchdog_preview',
+                leaderboards: 'leaderboards', betlegend_pro: 'betlegend_pro',
+                sim_meter: 'sim_meter', sims_hub: 'simulator',
+                atw_profile: 'handicapper_profile', atw_directory: 'atw_directory',
+                watchdog_board: 'watchdog_board', pro_board: 'watchdog_board', board_preview: 'watchdog_board',
+                modelbuilder_lock: 'model_builder', trendspotter: 'trendspotter', trendspotter_lock: 'trendspotter',
                 welcome: 'welcome', profile_viewers: 'profile_viewers', account_menu: 'account_menu',
-                home_live: 'home', sportsbook_header: 'sportsbook', picks_board_game: 'picks_board'
+                home: 'home', home_live: 'home', home_used: 'home', home_card: 'home',
+                root_zoo: 'root_zoo', sportsbook: 'sportsbook', sportsbook_header: 'sportsbook',
+                picks_board_game: 'picks_board', nav: 'nav', footer: 'footer'
             };
             var e = /^sim_meter_/.test(q) ? 'sim_meter' : /^sim_(controls|postrun)_/.test(q) ? 'simulator' : (Object.prototype.hasOwnProperty.call(map, q) && map[q]) || (/^email/.test(q) ? 'email' : '');
             if (!e && !q) { try { e = sessionStorage.getItem('tmr_pro_entry') || ''; } catch (x) { } }
@@ -1485,8 +1507,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             lifetimeOpen = !!on;
             document.documentElement.classList.toggle('no-lifetime', !lifetimeOpen);
             [].forEach.call(document.querySelectorAll('[data-lifetime]'), function (el) { el.hidden = !lifetimeOpen; });
-            if (!lifetimeOpen && heroPlan === 'lifetime') pickPlan('annual');
-            if (!lifetimeOpen && emailPlan === 'lifetime') pickEmailPlan('annual');
+            if (!lifetimeOpen && heroPlan === 'lifetime') pickPlan('monthly');
+            if (!lifetimeOpen && emailPlan === 'lifetime') pickEmailPlan('monthly');
         }
         /* TMR_PRO_ANALYTICS_20260928 + FUNNEL_EVENTS_20260929: GA4 funnel events, unchanged. */
         var FUNNEL_ALIAS = { pro_page_view: 'tmr_pro_impression', pro_checkout_click: 'tmr_pro_checkout_click', purchase: 'tmr_pro_purchase' };
@@ -1503,7 +1525,12 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             if (typeof window.gtag !== 'function') window.gtag = function () { window.dataLayer.push(arguments); };
             try { window.gtag('event', name, p); if (FUNNEL_ALIAS[name]) window.gtag('event', FUNNEL_ALIAS[name], Object.assign({ component: 'pro_page' }, p)); } catch (e) { }
         }
-        ga('pro_page_view', {surface:'premium'});
+        var pageViewSent = false;
+        function trackBuyerPageView() {
+            if (pageViewSent || confirming) return;
+            pageViewSent = true;
+            ga('pro_page_view', { surface: 'premium', entry: PRO_ENTRY });
+        }
         document.addEventListener('click', function (e) {
             var link = e.target.closest('.cv-start a, [data-go], #pmResume a');
             if (link && document.body.classList.contains('is-pro-member')) {
@@ -1762,6 +1789,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             if (me) setLifetime(me.lifetime_available === true);
             var hold = pz && pz.paused ? { from: fmtDate(pz.paused_from), next: fmtDate(pz.next_charge_at), started: !!pz.skipped_month_started } : null;
             viewer = sub || hold ? 'member' : viewer || 'buyer';
+            if (!sub && !hold) trackBuyerPageView();
             countView();
             if (sub) {
                 mode = 'subscribed';
@@ -1964,7 +1992,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 
         /* EMAIL_CHECKOUT_20261226. The server says whether an email alone may open checkout (email_checkout). Off, or an
            older server: the ordinary sign up page is used, exactly as before. */
-        var emailCheckout = false, optional = [], emailPlan = 'annual', pageOpened = Date.now();
+        var emailCheckout = false, optional = [], emailPlan = 'monthly', pageOpened = Date.now();
         var SETUP_KEY = 'tmr_pro_setup';
         var emailDialog = document.getElementById('proEmailDialog');
         function needsSetup() { try { return !!localStorage.getItem(SETUP_KEY) && localStorage.getItem(SETUP_KEY) === String((S.getCachedUser() || {}).id); } catch (e) { return false; } }
@@ -2018,11 +2046,18 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             if (!emailDialog || !emailDialog.showModal) return false;
             pickEmailPlan(kind);
             emailMsg('');
-            if (!emailDialog.open) emailDialog.showModal();
+            if (!emailDialog.open) {
+                emailDialog.showModal();
+                ga('pro_email_dialog_open', { plan: kind, entry: PRO_ENTRY });
+            }
             document.getElementById('pedEmail').focus();
             return true;
         }
-        function toLogin() { saveIntent(emailPlan); window.location.href = LOGIN + (RETURN_TO ? '&return_to=' + encodeURIComponent(RETURN_TO) : ''); }
+        function toLogin() {
+            saveIntent(emailPlan);
+            var nextUrl = '/premium/?checkout=' + encodeURIComponent(emailPlan) + (PRO_ENTRY ? '&src=' + encodeURIComponent(PRO_ENTRY) : '') + (RETURN_TO ? '&return_to=' + encodeURIComponent(RETURN_TO) : '');
+            window.location.href = '/login/?next=' + encodeURIComponent(nextUrl);
+        }
         function toRegister() { emailCheckout = false; emailDialog.close(); startCheckout(emailPlan, 'resume'); }
         function firstTouch() { try { return JSON.parse(localStorage.getItem('tmr_first_touch')); } catch (e) { return null; } }
         function referrer() {
@@ -2044,7 +2079,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             S.cacheUser(u);
         }
         if (emailDialog) {
-            document.getElementById('pedClose').addEventListener('click', function () { emailDialog.close(); });
+            document.getElementById('pedClose').addEventListener('click', function () { emailDialog.close(); ga('pro_email_dialog_close', { plan: emailPlan, entry: PRO_ENTRY }); });
             document.getElementById('pedLogin').addEventListener('click', function (ev) { ev.preventDefault(); toLogin(); });
             document.getElementById('proEmailForm').addEventListener('submit', function (ev) {
                 ev.preventDefault();
@@ -2060,6 +2095,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     return;
                 }
                 emailMsg('');
+                ga('pro_email_dialog_submit', { plan: emailPlan, entry: PRO_ENTRY });
                 go.disabled = true; go.textContent = 'Opening checkout';
                 var ready = function () { go.disabled = false; go.textContent = 'Go to secure checkout'; };
                 withDeadline(fetch(API + '/auth/pro-start', {
@@ -2192,7 +2228,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         });
         /* DIRECT_CHECKOUT_20261225: an upgrade button never scrolls to the plans. A tap before the offer has loaded is
            remembered and opens checkout (or sign up) the moment it is known. */
-        var heroPlan = 'annual', pending = null, pendingTimer = 0;
+        var heroPlan = 'monthly', pending = null, pendingTimer = 0;
         var options = [].slice.call(document.querySelectorAll('[data-hero-plan]'));
         function pickPlan(kind) {
             heroPlan = kind;
@@ -2248,11 +2284,15 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 upgrade(a, heroPlan, 'pricing');
             });
         });
+        window.__tmrProUpgrade = function (plan, origin) {
+            if (mode === 'subscribed') { window.location.href = '/pro/picks/'; return; }
+            if (mode !== 'paused') upgrade(heroCta, plan || heroPlan, origin || 'board_preview');
+        };
         /* The locked "pending" buttons are drawn after the live preview loads. */
         document.addEventListener('click', function (ev) {
             var b = ev.target.closest && ev.target.closest('[data-upgrade-live]');
             if (!b) return;
-            if (mode === 'subscribed') { window.location.href = '/pro/board/'; return; }
+            if (mode === 'subscribed') { window.location.href = '/pro/picks/'; return; }
             if (mode !== 'paused') upgrade(b, heroPlan, 'live_preview');
         });
 
@@ -2500,7 +2540,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 
         function visitor() {
             setTier('visitor');
-            viewer = 'buyer'; countView();
+            viewer = 'buyer'; trackBuyerPageView(); countView();
             document.documentElement.classList.remove('pro-member-hint');
             var cardK = document.querySelector('.pm-card-k'); if (cardK) cardK.textContent = 'TMR Pro';
             paintStatus('Not signed in', 'The full research desk for every game. Your public record stays free either way.', false, false);
@@ -2582,7 +2622,11 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
   /* PRO_BETTING_BOARD_PREVIEW_20261229 */
   function loadBoard() {
     var el = document.getElementById('tbbPreview');
-    if (el && window.TMRBettingBoard) window.TMRBettingBoard.preview(el, { api: API, buyUrl: '#pricing', event: function (n, o) { ev('pro_board_preview_' + n, o); } });
+    if (el && window.TMRBettingBoard) window.TMRBettingBoard.preview(el, {
+      api: API, buyUrl: '#pricing',
+      onBuy: function (ev) { if (window.__tmrProUpgrade) { ev.preventDefault(); window.__tmrProUpgrade(undefined, 'board_preview'); } },
+      event: function (n, o) { ev('pro_board_preview_' + n, o); }
+    });
     var cta = document.getElementById('wdpUnlockCta');
     if (cta) cta.addEventListener('click', function () { ev('watchdog_preview_cta_click', { placement: 'worked_example' }); });
     fetch(API + '/pro/watchdog/stats', { cache: 'no-store' })

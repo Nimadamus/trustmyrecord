@@ -607,6 +607,19 @@
     nav.addEventListener('click', function (e) {
       var lo = e.target.closest('[data-tmr-logout]');
       if (lo) { e.stopPropagation(); doLogout(lo); }
+      var proA = e.target.closest('a[href^="/premium/"]');
+      if (proA) {
+        try { sessionStorage.setItem('tmr_funnel_src', 'nav'); } catch (_) {}
+        try {
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', 'tmr_pro_cta_click', {
+              component: proA.classList.contains('ds-prolink') ? 'nav_pro' : 'nav_tools_pro',
+              funnel_source: 'nav',
+              page_path: location.pathname
+            });
+          }
+        } catch (_) {}
+      }
     });
     document.addEventListener('click', function () {
       nav.querySelectorAll('.ds-menu.is-open').forEach(closeMenu);
@@ -657,6 +670,20 @@
           '<p>TrustMyRecord is not a gambling platform. No real money is wagered on this site.</p>' +
         '</div>' +
       '</div>';
+    f.addEventListener('click', function (e) {
+      var proA = e.target.closest('a[href^="/premium/"]');
+      if (!proA) return;
+      try { sessionStorage.setItem('tmr_funnel_src', 'footer'); } catch (_) {}
+      try {
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'tmr_pro_cta_click', {
+            component: 'footer_pro',
+            funnel_source: 'footer',
+            page_path: location.pathname
+          });
+        }
+      } catch (_) {}
+    });
     document.body.appendChild(f);
   }
 
@@ -972,7 +999,7 @@
      is). Live Handicapper Watchdog counts on the Picks Board, homepage, Around the Web
      and leaderboards, the one-a-day free reveal, GA4 on pages that lacked it, and funnel
      source tracking. Adds page elements after load only; no URL or metadata change. */
-  loadChain(['/static/js/tmr-pro-funnel.6d62195a715d.js']);
+  loadChain(['/static/js/tmr-pro-funnel.f5d4b1e26a6c.js']);
 
   // ACCOUNT_SETTINGS_20261115: Light appearance contrast guard. A coloured
   // fill (active tab, primary button) keeps its hue in light mode; where a page

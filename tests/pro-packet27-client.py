@@ -371,11 +371,13 @@ def unlock_failure(b, n, w):
 
 
 def unlock_signed_out(b, n, w):
+    # Approved email-first checkout design: signed-out Watchdog preview unlocks route to /premium/?checkout=monthly
+    # (opening the 1-field email modal) instead of the 4-field /register/ detour, while preserving tmr_pro_intent.
     t = Tab(b, n, w, False)
     p = open_preview(t)
     p.click("#tpfUnlock")
-    p.wait_for_url("**/register/**")
-    assert "plan=monthly" in p.url and "watchdog_preview" in p.url and not sent("/premium/upgrade")
+    p.wait_for_url("**/premium/**", wait_until="commit")
+    assert "checkout=monthly" in p.url and "/register/" not in p.url and not sent("/premium/upgrade"), p.url
     assert json.loads(p.evaluate("localStorage.getItem('tmr_pro_intent')"))["plan"] == "monthly"
     e = events("watchdog_unlock_click")
     assert len(e) == 1 and not e[0]["_auth"]

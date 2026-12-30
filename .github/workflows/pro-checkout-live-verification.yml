@@ -1,0 +1,35 @@
+name: TMR Pro Checkout Live Production Verification
+
+# Permanently enforces Proof 2 + Proof 3 of the three-proof deployment standard on
+# https://trustmyrecord.com after GitHub Pages finishes deploying.
+on:
+  workflow_run:
+    workflows: ["pages-build-deployment", "pages build and deployment"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tmr-pro-checkout-live-verification
+  cancel-in-progress: false
+
+jobs:
+  verify-live:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify release ledger 3-proof policy
+        run: python scripts/verify_pro_conversion_release.py --check-ledger
+      - name: Verify live production commit, deployment receipts, and every checkout entry point
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/verify_pro_conversion_release.py --live --attempts 8 --delay 15 --sha "${{ github.event.workflow_run.head_sha || github.sha }}"

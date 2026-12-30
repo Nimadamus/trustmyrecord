@@ -561,7 +561,7 @@
             '<button type="button" class="tsg-btn is-primary" id="tsgSignup">Create Free Account &amp; Run It</button>' +
             '<a class="tsg-btn is-ghost" id="tsgLogin" href="#">I already have an account, log in</a>' +
             '</div>' +
-            '<a class="tsg-pro" id="tsgPro" href="/premium/">Want unlimited runs? <b>TMR Pro ' + PRO_PRICE + '/mo &middot; $500/yr</b></a>' +
+            '<a class="tsg-pro" id="tsgPro" href="/premium/?checkout=monthly&amp;src=sim_meter&amp;return_to=' + esc(encodeURIComponent(location.pathname + location.search)) + '">Want unlimited runs? <b>TMR Pro ' + PRO_PRICE + '/mo &middot; $500/yr</b></a>' +
             '<button type="button" class="tsg-later" id="tsgLater">Not right now</button>' +
             '<p class="tsg-note">No credit card. No spam. Your picks stay yours.</p>' +
             '</div>';
@@ -1027,6 +1027,7 @@
                 proBtn.setAttribute('aria-busy', 'true');
                 proBtn.textContent = 'Opening secure checkout';
                 track('simulator_pro_clicked', { simulator: meterKey(), direct_trial: trialDays ? 'yes' : 'no' });
+                track('tmr_pro_checkout_click', { component: 'sim_meter', plan: 'monthly', value: 49.99, currency: 'USD', simulator: meterKey() });
                 proPulse('click', 'sim_meter', 'pro');
                 try {
                     sessionStorage.setItem('tmr_pro_entry', 'sim_meter');
@@ -1038,6 +1039,7 @@
                 }, 30000).then(function (d) {
                     if (settled) return;   // closed while it was opening: stay on the page
                     if (!d || !d.url) throw new Error('');
+                    track('begin_checkout', { component: 'sim_meter', plan: 'monthly', value: 49.99, currency: 'USD', items: [{ item_id: 'tmr_pro_monthly', item_name: 'TMR Pro monthly', price: 49.99, quantity: 1 }] });
                     pulse('checkout_started', 'sim_meter', 'pro');
                     try { sessionStorage.setItem('tmr_pro_plan', 'monthly'); } catch (e) { }
                     setTimeout(function () { if (!settled) window.location.href = d.url; }, 120);
@@ -1045,7 +1047,7 @@
                     if (settled) return;
                     if (e && e.status === 401) {
                         try { localStorage.setItem('tmr_pro_intent', JSON.stringify({ plan: 'monthly', return_to: here, at: Date.now() })); } catch (x) { }
-                        window.location.href = '/login/?next=' + encodeURIComponent('/premium/');
+                        window.location.href = '/premium/?checkout=monthly&src=sim_meter&return_to=' + encodeURIComponent(here);
                         return;
                     }
                     ready();

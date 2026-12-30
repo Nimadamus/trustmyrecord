@@ -34,7 +34,12 @@
   }
   $('wd').addEventListener('click', e => {
     const link = e.target.closest('a');
-    if (link) track(link.id === 'profile' ? 'profile' : link.pathname);
+    if (!link) return;
+    track(link.id === 'profile' ? 'profile' : link.pathname);
+    if (link.pathname === '/premium/' || link.pathname === '/premium') {
+      try { localStorage.setItem('tmr_funnel_src', JSON.stringify({ src: 'watchdog_landing', at: Date.now(), page: '/web-watchdog/' })); } catch (_) {}
+      if (typeof window.gtag === 'function') window.gtag('event', 'tmr_pro_cta_click', { component: 'watchdog_landing' });
+    }
   });
 
   // Only read fields used in the public directory. Never fetch individual pick histories.

@@ -1390,7 +1390,7 @@ let proTeaser=null;
 function proCard(){
  const key='pro:'+pacificDay();if(!proTeaser?.show||gone(key,0,'community'))return '';
  const c=proTeaser.consensus,n=proTeaser.monitored?Number(proTeaser.monitored).toLocaleString('en-US')+' monitored handicappers · ':'';
- return `<section class="card pad proteaser"${tagged(key,0,'','community')}><div class="title"><h2>${icon('shield-check')}TMR Pro</h2><small>Live</small>${dots('TMR Pro card')}</div>${c?`<p><b>Sharp Consensus:</b> ${Number(c.handicappers)} profitable handicappers agree on 1 ${safe(c.league)} side${c.today?' today':''}</p><div class="locked" aria-hidden="true">${icon('lock')}<i></i><i></i></div>`:''}<p class="muted">${n}Independent game simulators</p><a class="gold" href="/pro/picks/">Unlock TMR Pro →</a></section>`;
+ return `<section class="card pad proteaser"${tagged(key,0,'','community')}><div class="title"><h2>${icon('shield-check')}TMR Pro</h2><small>Live</small>${dots('TMR Pro card')}</div>${c?`<p><b>Sharp Consensus:</b> ${Number(c.handicappers)} profitable handicappers agree on 1 ${safe(c.league)} side${c.today?' today':''}</p><div class="locked" aria-hidden="true">${icon('lock')}<i></i><i></i></div>`:''}<p class="muted">${n}Independent game simulators</p><a class="gold" href="/premium/?checkout=monthly&src=root_zoo&return_to=%2Fpro%2Fpicks%2F">Unlock TMR Pro →</a></section>`;
 }
 async function loadTeaser(ticket){
  if(proTeaser)return;
