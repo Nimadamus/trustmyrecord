@@ -77,7 +77,7 @@
     }
 
     function mount(el, opts) {
-        var member = opts.mode === 'member', hooks = opts.hooks || {}, data = null, caps = [], picks = [], live = null, demoGame = null, failed = false, follows = opts.follows || {};
+        var member = opts.mode === 'member', hooks = opts.hooks || {}, data = null, caps = [], picks = [], live = null, demoGame = null, demoGames = {}, failed = false, follows = opts.follows || {};
         var S = { page: 'games', lg: 'all', src: 'all', wager: 'all', min: 0, sort: 'time', q: '', game: null, side: null, mkt: 'all', ms: { k: 'units', d: -1 }, rows: ROWS, ls: { k: 'units', d: -1 }, lp: 0, sel: null, sheet: false, reveal: false, open: {}, drawer: null };
         var backY = 0, lastFocus = null;
         el.className = 'tbb ' + (member ? 'is-member' : 'is-public');
@@ -116,14 +116,22 @@
             picks = addPicks(caps);
         }
         function setDemo(d) {
-            var g = d.game, base = { league: g.league, away: g.away, home: g.home, start: g.start };
-            demoGame = g;
+            var list = [{ game: d.game, handicappers: d.handicappers, picks: d.picks }].concat(Array.isArray(d.demos) ? d.demos : []);
+            demoGame = d.game;
+            demoGames = {};
             var R = function (a) { return a ? { record: { w: a[0], l: a[1], p: a[2] }, graded: a[0] + a[1] + a[2], units: a[3], roi: a[4] } : { record: null, graded: 0, units: null, roi: null }; };
-            caps = d.handicappers.map(function (h, i) {
-                return Object.assign({ key: 'd' + i, name: 'Handicapper ' + String(i + 1).padStart(3, '0'), source: h[0], picks: [], scoped: {}, lg: R(h[1]) }, R(h[2]));
-            });
-            d.picks.forEach(function (p) {
-                caps[p[0]].picks.push(Object.assign({ bet_type: p[1], market: p[2], period: p[3] === 'full' ? 'game' : p[3], side: p[4], team_side: p[5], selection: p[6], line: p[7], odds: p[8], ref: p[9], units: p[10], result: p[11], result_units: p[12] }, base));
+            caps = [];
+            list.forEach(function (entry, di) {
+                var g = entry.game, base = { league: g.league, away: g.away, home: g.home, start: g.start };
+                var gk = gameKey(base);
+                demoGames[gk] = g;
+                var localCaps = entry.handicappers.map(function (h, i) {
+                    return Object.assign({ key: (di ? 'd' + di + '_' : 'd') + i, name: 'Handicapper ' + String(i + 1).padStart(3, '0'), source: h[0], picks: [], scoped: {}, lg: R(h[1]), lgName: g.league }, R(h[2]));
+                });
+                entry.picks.forEach(function (p) {
+                    localCaps[p[0]].picks.push(Object.assign({ bet_type: p[1], market: p[2], period: p[3] === 'full' ? 'game' : p[3], side: p[4], team_side: p[5], selection: p[6], line: p[7], odds: p[8], ref: p[9], units: p[10], result: p[11], result_units: p[12] }, base));
+                });
+                caps = caps.concat(localCaps);
             });
             picks = addPicks(caps);
         }
@@ -137,7 +145,7 @@
         /* The handicapper's own record in one league, or across every sport. */
         function scope(c, lg) {
             if (!lg || lg === 'all') return c;
-            if (!c.scoped[lg]) c.scoped[lg] = member ? hooks.sportRow(c, lg) : lg === demoGame.league ? c.lg : { record: null, graded: 0, units: null, roi: null };
+            if (!c.scoped[lg]) c.scoped[lg] = member ? hooks.sportRow(c, lg) : (c.lgName ? lg === c.lgName : lg === demoGame.league) ? c.lg : { record: null, graded: 0, units: null, roi: null };
             return c.scoped[lg];
         }
         function roiOf(r) { return r.roi != null ? r.roi : r.flat_roi != null ? r.flat_roi : null; }
@@ -170,7 +178,10 @@
             if (member) picks.forEach(function (p) { if (shows(p, true)) n[p.league] = (n[p.league] || 0) + 1; });
             else if (live) (live.leagues || []).forEach(function (l) { n[l.league] = l.games; });
             if (S.lg !== 'all' && n[S.lg] == null) n[S.lg] = 0;
-            if (!member && demoGame && n[demoGame.league] == null) n[demoGame.league] = 0;
+            if (!member) {
+                Object.keys(demoGames).forEach(function (k) { var lg = demoGames[k].league; if (n[lg] == null) n[lg] = 0; });
+                if (demoGame && n[demoGame.league] == null) n[demoGame.league] = 0;
+            }
             return Object.keys(n).sort(function (a, b) { var i = LEAGUES.indexOf(a), j = LEAGUES.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.localeCompare(b); }).map(function (k) { return [k, n[k]]; });
         }
 
@@ -269,11 +280,18 @@
             var t = live && live.totals, q = S.q.trim().toLowerCase();
             var up = (live && live.games || []).filter(function (x) { return Date.parse(x.start) > Date.now() && (S.lg === 'all' || x.league === S.lg) && (!q || (x.away + ' ' + x.home).toLowerCase().indexOf(q) >= 0); });
             var lgn = S.lg === 'all' ? 0 : (leagueList().filter(function (l) { return l[0] === S.lg; })[0] || [0, 0])[1];
-            return '<div class="tbb-head"><h2>Try a settled matchup <span>One real graded game, open in full. Winners and losers included.</span></h2></div>'
-                + (g.length ? '<div class="tbb-cards is-one">' + g.map(gameCard).join('') + '<aside class="tbb-how"><h3>What members see on every upcoming game</h3><ol><li><b>Who is on each side.</b> Every tracked pick, by team and by total.</li><li><b>Their record in that league.</b> Wins, losses, units and ROI, graded by TMR.</li><li><b>The exact pick.</b> Line, odds and stake as posted, before the game starts.</li></ol></aside></div>' : empty('The settled game does not match these filters', 'Clear a filter to bring it back.'))
+            var demoCount = Object.keys(demoGames).length || (demoGame ? 1 : 0);
+            var upMeta = function (x) {
+                var bits = [];
+                if (x.handicappers > 0) bits.push(some(x.handicappers, 'handicapper'));
+                if (x.picks > 0) bits.push(some(x.picks, 'pending pick'));
+                return bits.length ? bits.join(' · ') + ' in TMR Pro' : 'Pending picks are in TMR Pro';
+            };
+            return '<div class="tbb-head"><h2>Try a settled matchup <span>' + (demoCount > 1 ? some(demoCount, 'real graded game') + ' across active leagues, open in full. Winners and losers included.' : 'One real graded game, open in full. Winners and losers included.') + '</span></h2></div>'
+                + (g.length ? '<div class="tbb-cards' + (g.length === 1 ? ' is-one' : '') + '">' + g.map(gameCard).join('') + (g.length === 1 ? '<aside class="tbb-how"><h3>What members see on every upcoming game</h3><ol><li><b>Who is on each side.</b> Every tracked pick, by team and by total.</li><li><b>Their record in that league.</b> Wins, losses, units and ROI, graded by TMR.</li><li><b>The exact pick.</b> Line, odds and stake as posted, before the game starts.</li></ol></aside>' : '') + '</div>' : empty('No settled demo game matches these filters', 'Clear a filter or choose another league chip above to inspect a settled matchup.'))
                 + '<div class="tbb-head"><h2>Upcoming games with pending picks <span>' + (t ? '<b>' + num(t.picks) + '</b> live picks · <b>' + num(t.handicappers) + '</b> handicappers · <b>' + num(t.games) + '</b> games' : 'Live totals are not available right now') + '</span></h2></div>'
                 + (up.length ? '<div class="tbb-cards">' + up.map(function (x) {
-                    return '<article class="tbb-card is-live"><div class="tbb-c1"><span class="tbb-lg">' + esc(x.league) + '</span><time>' + starts(x.start) + '</time></div>' + teams(x) + '<div class="tbb-open"><span>Pending picks are in TMR Pro</span><a href="' + esc(opts.buyUrl) + '" data-tbb-buy>See the picks →</a></div></article>';
+                    return '<article class="tbb-card is-live"><div class="tbb-c1"><span class="tbb-lg">' + esc(x.league) + '</span><time>' + starts(x.start) + '</time></div>' + teams(x) + '<div class="tbb-open"><span>' + upMeta(x) + '</span><a href="' + esc(opts.buyUrl) + '" data-tbb-buy>See the picks →</a></div></article>';
                 }).join('') + '</div>' : lgn ? empty(some(lgn, esc(S.lg) + ' game') + ' with pending picks', 'The next games to start are listed under All. Members see every game.') : empty('No upcoming games to list', 'New games are listed as picks post.'));
         }
 
@@ -298,8 +316,12 @@
             rows.sort(function (a, b) { return by(cell(a, S.ms.k), cell(b, S.ms.k), S.ms.d) || by(cell(a, 'units'), cell(b, 'units'), -1) || a.cap.name.localeCompare(b.cap.name); });
             var show = !member && S.reveal, cols = COLS.concat(show ? [['result', 'Result']] : []);
             var tile = function (k, lab) { return '<button type="button" class="tbb-tile t-' + k + '" data-side="' + k + '" aria-pressed="' + (S.side === k) + '"><span>' + esc(lab) + '</span><b>' + n[k] + '<small> ' + (n[k] === 1 ? 'pick' : 'picks') + '</small></b>' + (show && w[k] ? '<em>' + w[k][0] + ' won, ' + w[k][1] + ' lost</em>' : '') + '</button>'; };
+            var curDemo = demoGames[g.key] || demoGame;
+            var finalTxt = curDemo && Array.isArray(curDemo.final) && curDemo.final.length === 2
+                ? '<b>Final: ' + esc(g.away) + ' ' + curDemo.final[0] + ', ' + esc(g.home) + ' ' + curDemo.final[1] + '.</b> '
+                : '<b>Graded results:</b> ';
             return back + '<div class="tbb-mhead"><div><span class="tbb-lg">' + esc(g.league) + '</span> <time>' + (member ? starts(g.start, true) : dated(g.start)) + '</time>' + (member ? '' : ' <span class="tbb-done">Settled game</span>') + '</div><h2 tabindex="-1">' + esc(g.away) + ' <i>at</i> ' + esc(g.home) + '</h2><p>' + some(g.top.length, 'handicapper') + ' · ' + some(all.length, 'pick') + '. Records, units and ROI are ' + esc(g.league) + ' only' + (member ? '.' : ', from games before this one.') + '</p></div>'
-                + (member ? '' : '<div class="tbb-reveal">' + (show ? '<p><b>Final: ' + esc(g.away) + ' ' + demoGame.final[0] + ', ' + esc(g.home) + ' ' + demoGame.final[1] + '.</b> ' + won + ' of these picks won and ' + lost + ' lost.</p><button type="button" class="tbb-btn" data-reveal>Hide the results</button>' : '<p>This is the board as it stood at kickoff. Decide who you would follow, then check.</p><button type="button" class="tbb-btn is-main" data-reveal>Reveal the results</button>') + '</div>')
+                + (member ? '' : '<div class="tbb-reveal">' + (show ? '<p>' + finalTxt + won + ' of these picks won and ' + lost + ' lost.</p><button type="button" class="tbb-btn" data-reveal>Hide the results</button>' : '<p>This is the board as it stood before game time. Decide who you would follow, then check.</p><button type="button" class="tbb-btn is-main" data-reveal>Reveal the results</button>') + '</div>')
                 + '<div class="tbb-quick">' + tile('away', g.away) + tile('home', g.home) + tile('over', 'Over') + tile('under', 'Under') + '</div>' + bar(n)
                 + '<div class="tbb-chips is-mkt" role="group" aria-label="Market"><button type="button" data-mkt="all" aria-pressed="' + (S.mkt === 'all') + '">All markets <em>' + base.length + '</em></button>' + MARKETS.filter(function (m) { return mk[m[0]] || S.mkt === m[0]; }).map(function (m) { return '<button type="button" data-mkt="' + m[0] + '" aria-pressed="' + (S.mkt === m[0]) + '">' + m[1] + ' <em>' + (mk[m[0]] || 0) + '</em></button>'; }).join('') + '</div>'
                 + (rows.length ? '<div class="tbb-tw"><table class="tbb-table tbb-mt"><thead><tr><th class="tbb-n">#</th>' + cols.map(function (c) { return th(c, S.ms, 'ms'); }).join('') + '<th><span class="tbb-sr">Details</span></th></tr></thead><tbody>' + rows.slice(0, S.rows).map(function (p, i) { return matchRow(p, i, show); }).join('') + '</tbody></table></div>'
@@ -372,7 +394,8 @@
         function drawer() {
             var c = S.drawer && caps.filter(function (x) { return x.key === S.drawer; })[0];
             if (!c) return '';
-            return '<div class="tbb-scrim" data-dx></div><aside class="tbb-drawer" role="dialog" aria-modal="true" aria-label="Handicapper profile"><button type="button" class="tbb-close" data-dx aria-label="Close">×</button><p class="tbb-k">Handicapper profile</p><h3>' + esc(c.name) + '</h3><p>' + srcTag(c.source) + '</p><h4>' + esc(demoGame.league) + ' record before this game</h4>' + tiles(c.lg, esc(demoGame.league)) + '<h4>All sports record before this game</h4>' + tiles(c, 'All') + '<h4>' + some(c.picks.length, 'pick') + ' on this game</h4><ul class="tbb-picks">' + c.picks.map(pickCard).join('')
+            var lgLabel = c.lgName || (demoGame && demoGame.league) || 'League';
+            return '<div class="tbb-scrim" data-dx></div><aside class="tbb-drawer" role="dialog" aria-modal="true" aria-label="Handicapper profile"><button type="button" class="tbb-close" data-dx aria-label="Close">×</button><p class="tbb-k">Handicapper profile</p><h3>' + esc(c.name) + '</h3><p>' + srcTag(c.source) + '</p><h4>' + esc(lgLabel) + ' record before this game</h4>' + tiles(c.lg, esc(lgLabel)) + '<h4>All sports record before this game</h4>' + tiles(c, 'All') + '<h4>' + some(c.picks.length, 'pick') + ' on this game</h4><ul class="tbb-picks">' + c.picks.map(pickCard).join('')
                 + '</ul><p class="tbb-note">A real tracked handicapper with the name replaced by a number. Members see names, unit charts, splits by sport, bet type, odds and month, and the full graded history.</p></aside>';
         }
 

@@ -1390,16 +1390,17 @@
     try {
       signedIn = Boolean(window.TMRSession && window.TMRSession.hasTokens && window.TMRSession.hasTokens());
     } catch (e) { signedIn = false; }
-    return '<p class="ts-pro-note">' +
-      '<strong>Units, ROI, average price, the market-implied rate and the profitability chart are part of TMR Pro.</strong> ' +
-      'The record, the sample, the win rate, the season splits and every qualifying game are free, so you can check this trend yourself. ' +
-      'TMR Pro unlocks units, ROI and average price on every trend, plus the full Handicapper Watchdog board, Bet Legend Pro, 15 Model Builder models and unlimited simulations. ' +
-      '<a href="' + PRO_LOCK_HREF + '">See what TMR Pro includes</a>' +
-      (signedIn ? '' : ' · <a href="/login/?next=/trendspotter/">Sign in</a>') +
-      /* Live Watchdog count, filled by tmr-pro-funnel.js from the public summary. Stays hidden
-         when the count is 0 or the API does not answer. */
+    return '<div class="ts-pro-note" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid rgba(245,197,66,.35);background:rgba(16,30,58,.75)">' +
+      '<div style="flex:1 1 320px;min-width:0">' +
+      '<strong>Unlock units, ROI, average price &amp; the profitability chart with TMR Pro.</strong> ' +
+      'Every record, sample and qualifying game stays free. TMR Pro ($49.99/mo, $500/yr, or $999 Lifetime) adds full Trend Spotter money metrics plus BetLegend Pro ($49/mo value alone), the live Betting Board across 5,400+ graded handicappers, unlimited 4-sport simulators and 15 Model Builder models.' +
       '<span class="ts-pro-live" data-tpf-live="trendspotter_lock" hidden></span>' +
-      '</p>';
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+      '<a href="/premium/?checkout=monthly&amp;src=trendspotter" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:9px;background:#f5c542;color:#081427;font-weight:800;text-decoration:none">Upgrade to TMR Pro</a>' +
+      '<a href="' + PRO_LOCK_HREF + '" style="font-weight:700">See all tools</a>' +
+      (signedIn ? '' : ' · <a href="/login/?next=/trendspotter/">Sign in</a>') +
+      '</div></div>';
   }
 
   function statTile(label, value, tone) {

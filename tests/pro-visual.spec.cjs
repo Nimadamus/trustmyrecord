@@ -14,6 +14,8 @@ for(const width of [390,1440])for(const route of ['premium','pro/picks']){
    await page.clock.setFixedTime(new Date(moment));
    await page.route('**/*',async r=>{
      const u=new URL(r.request().url());
+     if(u.pathname.endsWith('/premium/checkout-status'))
+       return r.fulfill({json:{open_to_public:true,email_checkout:true,lifetime_available:true},headers:{'access-control-allow-origin':origin,'access-control-allow-credentials':'true'}});
      if(u.origin!==origin){
        let json=null;
        if(u.pathname.endsWith('/watchdog/stats')) json={accounts_monitored:5000,with_record:4000,graded_picks:150000,generated_at:moment};
@@ -64,6 +66,9 @@ for(const width of [390,1440])for(const route of ['premium','pro/picks']){
          await card.scrollIntoViewIfNeeded();
          await expect(card.locator('.trot-card')).toBeVisible();
        }
+       await expect(page.locator('#proHeroCta')).toHaveText('Continue for $49.99/month');
+       await expect(page.locator('#pricing [data-pro-buy="monthly"]')).toHaveText('Continue for $49.99/month');
+       await expect(page.locator('#pricing [data-pro-buy="monthly"]')).toBeEnabled();
        await expect(page.locator('#tools .pm-tool')).toHaveCount(6);
        // Capture tall sections from their heading, with the sticky header above the content.
        async function alignSection(selector){
