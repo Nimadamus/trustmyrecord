@@ -20,6 +20,7 @@ on:
       - 'tests/pro-entry-routing-regression.py'
       - 'tests/pro-packet27-client.py'
       - 'tests/pro-packet28-client.py'
+      - 'tests/verify-pro-conversion-release-test.py'
       - 'scripts/verify_pro_conversion_release.py'
       - 'docs/PRO_CONVERSION_RELEASE_RECORD.md'
       - '.github/workflows/pro-checkout-regression.yml'
@@ -60,8 +61,10 @@ jobs:
           node tests/root-zoo-insights-client-test.js
           node tests/static-control-bytes-test.js
           node tests/sim-generator-pins.test.js
-      - name: Enforce three-proof deployment standard on release record
-        run: python scripts/verify_pro_conversion_release.py --check-ledger
+      - name: Enforce three-proof deployment standard and verifier non-bypass tests
+        run: |
+          python scripts/verify_pro_conversion_release.py --check-ledger
+          python tests/verify-pro-conversion-release-test.py
       - name: Install Playwright Chromium for offline entry-routing regression
         run: |
           pip install --quiet playwright

@@ -307,6 +307,27 @@ def run():
                       page.evaluate('() => sessionStorage.getItem("tmr_funnel_src")') == 'footer')
                 ctx.close()
 
+                # 7b. /around-the-web/ DOM test: logged-out #wddProCta -> /premium/ & Pro hint -> /pro/picks/
+                for is_pro in (False, True):
+                    st = {'me': {'subscription': None}, 'pro_starts': [], 'upgrades': [], 'signed_in': False}
+                    ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, service_workers='block')
+                    page = ctx.new_page()
+                    page.set_default_timeout(10000)
+                    if is_pro:
+                        page.add_init_script("localStorage.setItem('tmr_pro_member_hint', '1');")
+                    page.route('**/*', make_route(st))
+                    page.goto(origin + '/around-the-web/', wait_until='domcontentloaded')
+                    page.wait_for_selector('#wddProCta')
+                    page.wait_for_timeout(400)
+                    href = page.locator('#wddProCta').get_attribute('href')
+                    if is_pro:
+                        check('TMR /around-the-web/ DOM (Pro member hint): #wddProCta -> /pro/picks/',
+                              href == '/pro/picks/', href)
+                    else:
+                        check('TMR /around-the-web/ DOM (logged-out): #wddProCta -> /premium/?src=atw_directory&return_to=%2Fpro%2Fpicks%2F#pricing',
+                              href == '/premium/?src=atw_directory&return_to=%2Fpro%2Fpicks%2F#pricing', href)
+                    ctx.close()
+
                 # 8. Static source contract locks across remaining entry points
                 pro_board = (ROOT / 'pro' / 'board' / 'index.html').read_text(encoding='utf-8')
                 check('TMR /pro/board/: startCheckout routes logged-out to /premium/?checkout= (not /register/)',
