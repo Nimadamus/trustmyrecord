@@ -7,7 +7,7 @@ const path = require('path');
  *
  * Rewritten 2026-08-01 for the redesign. This drives the real production page
  * against the real production API and asserts the guarantees a user relies on:
- * the tool loads, the locked markets explain themselves, a real query returns a
+ * the tool loads, only supported markets appear, a real query returns a
  * real record with its evidence, and nothing on the page is invented.
  */
 
@@ -80,14 +80,9 @@ test('live Trend Spotter workspace returns source-backed results', async ({ page
 
   // Capability-driven chrome.
   await expect(page.locator('.ts-tab:not([aria-disabled="true"])').first()).toBeVisible({ timeout: 20000 });
-  const lockedTabs = page.locator('.ts-tab[aria-disabled="true"]');
-  expect(await lockedTabs.count(), 'unavailable markets must be shown as locked').toBeGreaterThan(0);
-  const firstLockedReason = await lockedTabs.first().getAttribute('title');
-  expect(firstLockedReason.length).toBeGreaterThan(40);
+  await expectAvailableTabs(page, caps);
 
-  // Every market tab has to answer a real click. The open ones select and
-  // swap the filter row; the locked ones stay unselected but say why, which
-  // is what a disabled attribute could never do (it eats the click).
+  // Every offered market must select and update the query.
   const openTabs = page.locator('.ts-tab:not([aria-disabled="true"])');
   const openCount = await openTabs.count();
   expect(openCount, 'at least the three settleable markets must be open').toBeGreaterThan(2);
@@ -106,11 +101,7 @@ test('live Trend Spotter workspace returns source-backed results', async ({ page
     expect(ranges.every((v) => v === ''), 'range boxes must reset with the market').toBe(true);
   }
 
-  const before = await page.locator('.ts-tab[aria-selected="true"]').textContent();
-  await lockedTabs.first().click({ force: true });
-  await expect(page.locator('#marketNotice')).toHaveText(/\S/);
-  expect(await page.locator('.ts-tab[aria-selected="true"]').textContent(),
-    'a locked market must not become the selection').toBe(before);
+  await expectAvailableTabs(page, caps);
 
   // Back and forth, twice, to prove nothing sticks.
   for (const id of ['moneyline', 'total', 'spread', 'moneyline', 'spread', 'total']) {
@@ -130,7 +121,7 @@ test('live Trend Spotter workspace returns source-backed results', async ({ page
   await page.waitForSelector('.ts-result', { timeout: 45000 });
 
   const statement = (await page.locator('.ts-statement').textContent()).trim();
-  expect(statement).toMatch(/Los Angeles Dodgers are \d+-\d+ on the moneyline on the road as a favorite since 2024\./);
+  expect(statement).toMatch(/Los Angeles Dodgers are \d+-\d+ on the moneyline on the road as a favorite since the 2024 season\./);
 
   // What the page shows must equal what the API returned.
   const shown = await page.$$eval('.ts-metric', (els) => {
@@ -278,34 +269,28 @@ test('one back press moves state', async ({ page }) => {
   expect(new URL(page.url()).searchParams.get('venue')).toBe('home');
 });
 
-test('locked league tabs answer a click', async ({ page }) => {
+async function expectAvailableTabs(page, caps) {
+  const leagues = page.locator('#leagueTabs button[data-league]');
+  const selected = await page.locator('#leagueTabs [aria-selected="true"]').getAttribute('data-league');
+  expect(await leagues.evaluateAll(nodes => nodes.map(n => n.dataset.league).sort())).toEqual(caps.sports.map(s => s.id).sort());
+  const sport = caps.sports.find(s => s.id === selected);
+  expect(sport).toBeTruthy();
+  const markets = page.locator('#marketTabs .ts-tab');
+  expect(await markets.evaluateAll(nodes => nodes.map(n => n.dataset.market).sort())).toEqual([...sport.markets].sort());
+  await expect(page.locator('#marketTabs [aria-selected="true"]')).toHaveCount(1);
+  await expect(page.locator('#marketTabs :disabled, #leagueTabs :disabled, #marketTabs [aria-disabled="true"], #leagueTabs [aria-disabled="true"]')).toHaveCount(0);
+}
+
+test('only available leagues and markets render and each league selects', async ({ page }) => {
   await ready(page);
-  const locked = page.locator('#leagueTabs button[aria-disabled="true"]');
-  const n = await locked.count();
-  expect(n, 'at least one locked league is expected').toBeGreaterThan(0);
-
-  const before = await page.locator('#leagueTabs button[aria-selected="true"]').textContent();
-  const reasons = new Set();
-  for (let i = 0; i < n; i += 1) {
-    const b = locked.nth(i);
-    expect(await b.getAttribute('aria-label')).toMatch(/not available\..+\S/);
-    await b.click({ force: true });
-    await expect(page.locator('#leagueNotice')).toHaveText(/\S/);
-    reasons.add(await page.locator('#leagueNotice').textContent());
-    expect(await page.locator('#leagueTabs button[aria-selected="true"]').textContent(),
-      'a locked league must not become the selection').toBe(before);
+  const caps = await (await page.request.get(API_BASE + '/capabilities')).json();
+  await expectAvailableTabs(page, caps);
+  for (const sport of caps.sports) {
+    const tab = page.locator('#leagueTabs button[data-league="' + sport.id + '"]');
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    await expectAvailableTabs(page, caps);
   }
-  expect(reasons.size, 'each locked league states its own reason').toBe(n);
-
-  // Visually locked: struck through and faded relative to an open league.
-  const style = await locked.first().evaluate((e) => {
-    const c = getComputedStyle(e);
-    return { o: parseFloat(c.opacity), d: c.textDecorationLine, cur: c.cursor };
-  });
-  expect(style.o).toBeLessThan(1);
-  expect(style.d).toContain('line-through');
-  expect(style.cur).toBe('not-allowed');
-
   // An open league still selects.
   await page.locator('#leagueTabs button[data-league="NBA"]').click();
   await expect(page.locator('#leagueTabs button[data-league="NBA"]')).toHaveAttribute('aria-selected', 'true');
@@ -334,9 +319,6 @@ test('market tabs still behave (regression guard)', async ({ page }) => {
     await expect(page.locator(`.ts-tab[data-market="${id}"]`)).toHaveAttribute('aria-selected', 'true');
     expect(await page.locator('.ts-tab[aria-selected="true"]').count()).toBe(1);
   }
-  const lockedMarket = page.locator('.ts-tab[aria-disabled="true"]').first();
-  const sel = await page.locator('.ts-tab[aria-selected="true"]').textContent();
-  await lockedMarket.click({ force: true });
-  await expect(page.locator('#marketNotice')).toHaveText(/\S/);
-  expect(await page.locator('.ts-tab[aria-selected="true"]').textContent()).toBe(sel);
+  const caps = await (await page.request.get(API_BASE + '/capabilities')).json();
+  await expectAvailableTabs(page, caps);
 });

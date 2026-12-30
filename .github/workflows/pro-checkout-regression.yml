@@ -5,6 +5,18 @@ on:
   push:
     branches: [main]
     paths:
+      - 'betlegend-pro/app/index.html'
+      - 'betlegend-pro/index.html'
+      - 'consensus/index.html'
+      - 'static/css/tmr-betting-board.css'
+      - 'static/data/pro-board-demo.json'
+      - 'static/js/account-settings.js'
+      - 'static/js/model-builder-shell.js'
+      - 'static/js/tmr-betting-board.js'
+      - 'static/js/tmr-profile-viewers.js'
+      - 'static/js/trendspotter.js'
+      - 'tests/cx-sprint12-test.js'
+      - 'today/index.html'
       - 'premium/**'
       - 'pro/**'
       - 'around-the-web/index.html'
@@ -62,6 +74,7 @@ jobs:
         run: |
           node tests/pro-picks-consensus-label-test.js
           node tests/pro-betting-board-test.js
+          node tests/cx-sprint12-test.js
           node tests/pro-root-and-security-fixes-test.js
           node tests/sim-auth-gate-wiring-test.js
           node tests/sim-run-policy-test.js

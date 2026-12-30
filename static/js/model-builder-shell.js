@@ -140,7 +140,7 @@
     box.hidden = false;
     box.innerHTML = 'Free members track ' + (lim > 0 ? lim : 2) + ' models at a time. '
       + '<strong>Track up to 15 active models with TMR Pro.</strong> Compare different rules over time alongside the rest of the research suite. '
-      + '<a href="/premium/?from=modelbuilder_lock&src=modelbuilder_lock#pricing">See what TMR Pro includes</a>'
+      + '<a href="/premium/?checkout=monthly&amp;from=modelbuilder_lock&amp;src=modelbuilder_lock" style="display:inline-flex;align-items:center;margin-left:8px;padding:6px 12px;border-radius:8px;background:#f5c542;color:#081427;font-weight:800;text-decoration:none">Upgrade to TMR Pro ($49.99/mo)</a> <a href="/premium/?from=modelbuilder_lock&amp;src=modelbuilder_lock#pricing" style="margin-left:6px">See all plans</a>'
       + '<span class="mb-pro-live" data-tpf-live="modelbuilder_lock" hidden></span>';
     /* PRO_FUNNEL_20261103: anonymous Pro prompt counters */
     function proPulse(step) { try { fetch('https://api.trustmyrecord.com/api/activation/pulse', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },

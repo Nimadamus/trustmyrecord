@@ -69,8 +69,8 @@
             body = '<div class="tmr-pv-lock">' +
                 '<i class="fas fa-lock" aria-hidden="true"></i>' +
                 '<div class="tmr-pv-lock-text"><b>' + esc(tease) + '</b>' +
-                '<span>Names and times are included with TMR Pro.</span></div>' +
-                '<a class="tmr-pv-cta" data-tpf-cta="profile_viewers" href="/premium/?src=profile_viewers&from=profile_viewers#pricing">See who viewed you</a>' +
+                '<span>Names, timestamps, deeper personal pick splits, BetLegend Pro ($49/mo value) and the live Betting Board are included with TMR Pro ($49.99/mo or $500/yr).</span></div>' +
+                '<a class="tmr-pv-cta" data-tpf-cta="profile_viewers" href="/premium/?checkout=monthly&amp;src=profile_viewers&amp;from=profile_viewers">Unlock TMR Pro</a>' +
             '</div>';
         }
         var priv = !!d.browse_privately;

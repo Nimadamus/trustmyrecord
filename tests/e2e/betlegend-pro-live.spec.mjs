@@ -188,7 +188,7 @@ test.describe('a free TrustMyRecord member', () => {
     await expect(page.locator('#planChip')).toContainText(/free report/i);
     await expect(page.locator('#planChip')).not.toContainText(/Monthly|Annual|Lifetime|Owner/i);
     await expect(page.locator('#upgradeBtn')).toBeVisible();
-    await expect(page.locator('#upgradeBtn')).toHaveAttribute('href', '/betlegend-pro/#pricing');
+    await expect(page.locator('#upgradeBtn')).toHaveAttribute('href', '/premium/?checkout=monthly&src=betlegend_pro');
     // Priced, not silently free: the submit button says what the next run costs.
     await expect(page.locator('#mSubmit')).toContainText(/free report|TMR Coin|\d/i);
   });

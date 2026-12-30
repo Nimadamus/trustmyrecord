@@ -45,6 +45,18 @@ DATE_RE = re.compile(r"\b20\d{2}-\d{2}-\d{2}\b")
 # TMR Pro Checkout & Entry Routing Regression run unless strictly proven to be a mechanical
 # asset-pin or featured-menu-URL-only bot commit (verified line-by-line from git diff).
 PROTECTED_CHECKOUT_PATTERNS = (
+    "betlegend-pro/app/index.html",
+    "betlegend-pro/index.html",
+    "consensus/index.html",
+    "static/css/tmr-betting-board.css",
+    "static/data/pro-board-demo.json",
+    "static/js/account-settings.js",
+    "static/js/model-builder-shell.js",
+    "static/js/tmr-betting-board.js",
+    "static/js/tmr-profile-viewers.js",
+    "static/js/trendspotter.js",
+    "tests/cx-sprint12-test.js",
+    "today/index.html",
     "premium/**",
     "pro/**",
     "around-the-web/index.html",

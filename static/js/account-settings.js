@@ -109,11 +109,21 @@
     var html = '' +
       '<div class="acct-grid">' +
       '<nav class="acct-nav" aria-label="Settings sections">' +
-        '<a href="#privacy" class="on">' + ICON.eye + 'Picks &amp; Privacy</a>' +
+        '<a href="#membership" class="on">' + ICON.shield + 'Membership</a>' +
+        '<a href="#privacy">' + ICON.eye + 'Picks &amp; Privacy</a>' +
         '<a href="#appearance">' + ICON.sun + 'Appearance</a>' +
         '<a href="#notifications">' + ICON.bell + 'Notifications</a>' +
       '</nav>' +
       '<div class="acct-sections">' +
+
+      '<section class="acct-card" id="membership" aria-labelledby="acctMemH">' +
+        '<div class="acct-card-h"><div><h2 id="acctMemH">Membership &amp; Plan</h2>' +
+        '<p class="acct-card-d">Your TrustMyRecord plan, included research tools, and billing controls.</p></div>' +
+        '<span class="acct-status show ok" id="acctMemBadge">Checking…</span></div>' +
+        '<div class="acct-card-b" id="acctMemBody">' +
+          '<p class="acct-note" style="margin-top:0">Checking your TMR Pro membership status…</p>' +
+        '</div>' +
+      '</section>' +
 
       '<section class="acct-card" id="privacy" aria-labelledby="acctPrivH">' +
         '<div class="acct-card-h"><div><h2 id="acctPrivH">Picks &amp; Privacy</h2>' +
@@ -276,9 +286,42 @@
           links.forEach(function (l) { l.classList.toggle('on', l.getAttribute('href') === '#' + en.target.id); });
         });
       }, { rootMargin: '-30% 0px -60% 0px' });
-      ['privacy', 'appearance', 'notifications'].forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+      ['membership', 'privacy', 'appearance', 'notifications'].forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
     }
+    loadMembership();
     if (location.hash) { var t0 = document.querySelector(location.hash); if (t0) setTimeout(function () { t0.scrollIntoView({ block: 'start' }); }, 50); }
+  }
+
+  function loadMembership() {
+    var badge = document.getElementById('acctMemBadge');
+    var body = document.getElementById('acctMemBody');
+    if (!badge || !body || !window.api || typeof window.api.request !== 'function') return;
+    window.api.request('/premium/me', { method: 'GET' }).then(function (me) {
+      var sub = me && me.subscription;
+      var active = !!(sub && (sub.active || sub.status === 'active' || sub.status === 'trialing' || sub.lifetime));
+      if (active) {
+        badge.className = 'acct-status show ok';
+        badge.textContent = sub.lifetime ? 'Founding Lifetime' : 'TMR Pro Active';
+        body.innerHTML = '<p style="margin:0 0 14px;font-size:14.5px;line-height:1.55">Your TMR Pro membership is active. Open the live Betting Board, unlimited 4-sport simulators, BetLegend Pro, Trend Spotter, and Model Builder anytime.</p>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
+            '<a class="acct-btn" href="/pro/picks/">Open Live Betting Board</a>' +
+            '<a class="acct-link" href="/premium/#proStatus">Manage Billing, Pause or Plan</a>' +
+          '</div>';
+      } else {
+        badge.className = 'acct-status show busy';
+        badge.textContent = 'Free Account';
+        body.innerHTML = '<p style="margin:0 0 12px;font-size:14.5px;line-height:1.55"><strong>Upgrade to TMR Pro ($49.99/mo, $500/yr, or $999 Lifetime)</strong> to unlock the live Betting Board across 5,400+ graded handicappers, BetLegend Pro ($49/mo value alone), unlimited 4-sport simulators, Trend Spotter units/ROI, and 15 tracked models. Cancel anytime or pause 30 days.</p>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
+            '<a class="acct-btn" href="/premium/?checkout=monthly&amp;src=account_settings">Upgrade to TMR Pro</a>' +
+            '<a class="acct-link" href="/premium/?src=account_settings#watchdog-preview">Preview the Betting Board</a>' +
+          '</div>';
+      }
+    }).catch(function () {
+      badge.className = 'acct-status show busy';
+      badge.textContent = 'Plan';
+      body.innerHTML = '<p style="margin:0 0 12px;font-size:14px">View your plan, billing details, or TMR Pro research tools on the membership page.</p>' +
+        '<a class="acct-link" href="/premium/?src=account_settings#proStatus">Open TMR Pro &amp; Billing</a>';
+    });
   }
 
   function gate() {

@@ -287,7 +287,8 @@ html body.pro-board-page main #board .an-tile b{overflow:visible;font-size:16px;
 /* Colours again, stronger: the premium page has a light theme that forces dark text on every p, li, td, th and dd. Same values as above. */
 html body main .tbb :where(p,li,dt,dd,td,th,label,small,span){color:inherit!important}
 html body main .tbb{color:var(--ink2)!important}
-html body main .tbb h2,html body main .tbb h3,html body main .tbb h4,html body main .tbb strong{color:var(--ink)!important}
+html body main .tbb h2,html body main .tbb h3,html body main .tbb h4,html body main .tbb strong{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+html body main .tbb .tbb-team strong{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;display:block;flex:1 1 auto}
 html body main .tbb time{color:var(--mute)!important}
 html body main .tbb sup{color:var(--mute)!important}
 html body main .tbb .pos{color:var(--pos)!important}
