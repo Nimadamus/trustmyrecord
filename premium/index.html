@@ -924,11 +924,11 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             <div class="pm-id">
                 <span class="pm-eyebrow"><i aria-hidden="true"></i><span id="pmEyebrow">Sports research membership</span></span>
                 <h1 class="pm-title" id="pmTitle">TMR <em>Pro</em></h1>
-                <p class="pm-lead" id="pmLead">Compare picks, odds and verified records before the game starts.</p>
-                <p class="pm-tag" id="pmTag">Then run the matchup yourself in our independent simulators, as many times as you want.</p>
-                <p class="pmo-tease pmo-only" id="pmoTease"><a class="pm-link" href="#watchdog-preview">Try the Betting Board on a finished game &darr;</a></p>
+                <p class="pm-lead" id="pmLead">Pro unlocks upcoming picks, graded records and unlimited simulations.</p>
+                <p class="pm-tag" id="pmTag">See who took each side, check wins and losses, then compare the odds with your own simulation.</p>
+                <p class="pmo-tease pmo-only" id="pmoTease"><a class="pm-link" href="#watchdog-preview">Free demo: explore a finished game &darr;</a></p>
                 <nav class="cv-start" aria-label="Pro research shortcuts">
-                    <strong>Your Pro tools</strong>
+                    <strong>Your Pro tools</strong><p>Start with a game on the Betting Board. Compare each pick with the handicapper’s graded record, then run the matchup in Simulators. Return after the game to review results in Pick history.</p>
                     <div><a href="/pro/picks/">Betting Board</a><a href="/sports-simulators/">Simulators</a><a href="/betlegend-pro/app/">BetLegend Pro</a><a href="/model-builder/">Model Builder</a><a href="/trendspotter/">Trend Spotter</a><a href="/around-the-web/">Pick history</a></div>
                 </nav>
             </div>
@@ -2151,10 +2151,11 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                         return;
                     }
                     if (!emailDialog.open) return;
+                    proDiagnostic('pro_email_interrupted', { plan: submittedPlan, reason: x.b.code === 'ACCOUNT_EXISTS' ? 'login' : x.b.code === 'USE_SIGNUP' || x.r.status === 404 ? 'registration' : 'rejected' });
                     if (x.b.code === 'ACCOUNT_EXISTS') { emailMsg('That email already has an account. Sign in and checkout opens with the same plan.', 'Sign in', toLogin); return; }
                     if (x.b.code === 'USE_SIGNUP' || x.r.status === 404) { toRegister(); return; }
                     emailMsg(x.b.error || x.b.message || 'That did not work. Nothing was charged. Please try again.');
-                }, function () { ready(); emailMsg('We could not reach the server. Nothing was charged. Check your connection and try again.'); });
+                }, function () { ready(); proDiagnostic('pro_email_interrupted', { plan: submittedPlan, reason: 'network' }); emailMsg('We could not reach the server. Nothing was charged. Check your connection and try again.'); });
             });
         }
 
@@ -2223,6 +2224,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; });
             }), 30000).then(function (x) {
                 if (x.r.ok && x.b && x.b.url) {
+                    proDiagnostic('pro_checkout_created', { plan: kind, mode: mode });
                     ga('begin_checkout', { plan: kind, value: PRICE[kind], currency: 'USD', items: [{ item_id: 'tmr_pro_' + kind, item_name: 'TMR Pro ' + kind, price: PRICE[kind], quantity: 1 }] });
                     checkoutPulse('checkout_started', PRO_ENTRY, 'pro');
                     try { sessionStorage.setItem('tmr_pro_plan', kind); } catch (e) { }
@@ -2288,7 +2290,10 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             document.getElementById('cvRenewPrice').textContent = kind === 'lifetime' ? 'One payment of $999. It never renews.' : kind === 'annual' ? 'Renews at $500 a year. Cancel anytime.' : 'Renews at $49.99 a month. Cancel anytime.';
             paintButtons();
         }
-        radioKeys(options, 'data-hero-plan', pickPlan);
+        radioKeys(options, 'data-hero-plan', function (kind) {
+            pickPlan(kind);
+            proDiagnostic('pro_plan_option', { plan: kind, mode: mode });
+        });
         function showPlans() { var el = document.getElementById('pricing'); if (el) el.scrollIntoView(); }
         function clearPending() {
             clearTimeout(pendingTimer);
