@@ -2573,7 +2573,7 @@
                             <div class="tmrx-section-title">Trivia Stats</div>
                             <div class="tmrx-section-sub">Career sports-trivia record. Points scale with difficulty and answer speed; wrong, expired and forfeited questions score 0.</div>
                           </div>
-                          <div class="tmrx-meta"><a class="trivia-history-link" id="triviaHistoryLink" href="/trivia/history/">Full trivia history &rarr;</a></div>
+                          <div class="tmrx-meta"><a class="trivia-history-link" id="triviaHistoryLink" href="/root-zoo/?board=trivia&amp;tab=history">Full trivia history &rarr;</a></div>
                         </div>
                         <div class="tmrx-ribbon trivia-ribbon">
                           <div class="tmrx-cell"><div class="tmrx-label">Career Points</div><div class="tmrx-value" id="tvPoints">0</div><div class="tmrx-sub">all-time</div></div>
@@ -2587,7 +2587,7 @@
                           <div class="tmrx-cell"><div class="tmrx-label">Forfeited</div><div class="tmrx-value" id="tvForfeits">0</div><div class="tmrx-sub">left the page mid-question</div></div>
                         </div>
                         <div class="trivia-empty" id="triviaEmpty" hidden>
-                          No trivia questions played yet. <a href="/trivia/">Play sports trivia &rarr;</a>
+                          No trivia questions played yet. <a href="/root-zoo/?board=trivia">Play sports trivia &rarr;</a>
                         </div>
                       </div>
 
@@ -3777,7 +3777,7 @@
 
                         <div class="trivia-recent-head">
                             <div class="trivia-split-title">Recent Questions</div>
-                            <a class="trivia-history-link" id="triviaHistoryLink2" href="/trivia/history/">Full history &amp; filters &rarr;</a>
+                            <a class="trivia-history-link" id="triviaHistoryLink2" href="/root-zoo/?board=trivia&amp;tab=history">Full history &amp; filters &rarr;</a>
                         </div>
                         <div id="triviaRecentList"></div>
                     </div>
@@ -8424,7 +8424,7 @@
                         (pending > 0 ? '<div class="pollpts-stat"><span class="pollpts-num" style="color:#93A4BA;">' + pending.toLocaleString() + '</span><span class="pollpts-lbl">Awaiting Results</span></div>' : '') +
                         '<div class="pollpts-stat"><span class="pollpts-num">' + accDisplay + '</span><span class="pollpts-lbl">Prediction Accuracy' + (qualified ? '' : ' &middot; not yet qualified') + '</span></div>' +
                     '</div>' + catHtml +
-                    '<a class="pollpts-link" href="/polls/#today">Play today\'s prediction quiz <i class="fas fa-arrow-right"></i></a>' +
+                    '<a class="pollpts-link" href="/root-zoo/?board=polls&poll=today">Play today\'s prediction quiz <i class="fas fa-arrow-right"></i></a>' +
                 '</div>';
             if (empty) empty.style.display = 'none';
         } catch (e) { /* leave empty state on any error */ }
@@ -13314,7 +13314,7 @@
         const triviaTab = document.getElementById('profileTriviaTab');
         const pollsTab = document.getElementById('profilePollsTab');
         if (performanceTab) performanceTab.href = '/profile/' + (safeUser ? ('?user=' + safeUser) : '');
-        if (triviaTab) triviaTab.href = '/trivia/' + (safeUser ? ('?user=' + safeUser) : '');
+        if (triviaTab) triviaTab.href = '/root-zoo/?board=trivia' + (safeUser ? ('&user=' + safeUser) : '');
         if (pollsTab) pollsTab.href = '/hangout/' + (safeUser ? ('?user=' + safeUser) : '');
     }
 
@@ -21219,7 +21219,7 @@
     var empty = document.getElementById('triviaEmpty');
     if (empty) empty.hidden = attempts > 0;
 
-    var href = '/trivia/history/?user=' + encodeURIComponent(username);
+    var href = '/root-zoo/?board=trivia&tab=history&user=' + encodeURIComponent(username);
     ['triviaHistoryLink', 'triviaHistoryLink2'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.href = href;
@@ -21272,7 +21272,7 @@
     var list = document.getElementById('triviaRecentList');
     if (!list) return;
     if (!attempts.length) {
-      list.innerHTML = '<div class="trivia-empty">No trivia questions played yet. <a href="/trivia/">Play sports trivia &rarr;</a></div>';
+      list.innerHTML = '<div class="trivia-empty">No trivia questions played yet. <a href="/root-zoo/?board=trivia">Play sports trivia &rarr;</a></div>';
       return;
     }
     list.innerHTML = attempts.map(function (a) {
