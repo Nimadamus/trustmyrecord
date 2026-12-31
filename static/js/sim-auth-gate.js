@@ -492,6 +492,13 @@
             '.tsg-overlay .tsg-card p.tsg-err{margin:12px 0 0 !important;font-size:.9rem !important;font-weight:600 !important;',
             'color:#FFB4A8 !important;-webkit-text-fill-color:#FFB4A8 !important;}',
             '.tsg-overlay .tsg-card #tsgMeterProNote{margin-top:12px !important;color:#9DB0CA !important;-webkit-text-fill-color:#9DB0CA !important;}',
+            '.tsg-overlay .tsg-live{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:rgba(52,211,153,.11);border:1px solid rgba(52,211,153,.35);color:#C9F8E5 !important;-webkit-text-fill-color:#C9F8E5 !important;font:600 .83rem/1.4 Inter,system-ui,sans-serif !important;}',
+            '.tsg-overlay .tsg-live b{color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;}',
+            '.tsg-overlay .tsg-unlocks{margin:0 0 14px !important;padding:0 !important;list-style:none !important;display:grid;grid-template-columns:1fr;gap:6px;}',
+            '.tsg-overlay .tsg-unlocks li{position:relative;padding-left:18px;font:500 .85rem/1.4 Inter,system-ui,sans-serif !important;color:#DCE8F7 !important;-webkit-text-fill-color:#DCE8F7 !important;}',
+            '.tsg-overlay .tsg-unlocks li::before{content:"✓";position:absolute;left:0;color:#2DD4BF;font-weight:900;}',
+            '.tsg-overlay .tsg-unlocks b{color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;}',
+            '.tsg-overlay .tsg-plans-link{display:block;margin:10px auto 0;text-align:center;font:600 .84rem/1.4 Inter,system-ui,sans-serif !important;color:#7FE9DC !important;-webkit-text-fill-color:#7FE9DC !important;text-decoration:underline;}',
             '.tsg-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:100001;',
             'max-width:min(92vw,520px);box-sizing:border-box;padding:13px 19px;border-radius:12px;',
             'background:linear-gradient(135deg,#2DD4BF,#7FEBDC);color:#04211f !important;',
@@ -946,9 +953,12 @@
             if (modalEl) closeModal(null);
             injectStyle();
             var label = (cfg && cfg.label) || 'simulator';
+            var simKey = meterKey();
+            var comp = 'sim_meter_' + simKey;
             var hasBalance = TMR_RUNS && st && st.balance != null;
             var canAfford = TMR_RUNS && !!(st && st.canAfford);
             var here = location.pathname + location.search;
+            var plansUrl = '/premium/?src=' + encodeURIComponent(comp) + '&return_to=' + encodeURIComponent(here) + '#pricing';
             var overlay = document.createElement('div');
             overlay.className = 'tsg-overlay';
             overlay.setAttribute('role', 'dialog');
@@ -959,12 +969,20 @@
                 '<button type="button" class="tsg-x" id="tsgMeterClose" aria-label="Close">&times;</button>' +
                 '<h2 id="tsgMeterTitle">Unlock this ' + esc(label) + ' run</h2>' +
                 lockedResult(label) +
-                '<p class="tsg-used">You used today\'s ' + (FREE_RUNS === 1 ? '' : FREE_RUNS + ' ') + 'free ' + esc(label) + (FREE_RUNS === 1 ? ' run' : ' runs') + '. TMR Pro runs every simulator without limits.</p>' +
+                '<p class="tsg-used">You used today\'s ' + (FREE_RUNS === 1 ? '' : FREE_RUNS + ' ') + 'free ' + esc(label) + (FREE_RUNS === 1 ? ' run' : ' runs') + '. <b>TMR Pro</b> removes all limits and unlocks every research tool:</p>' +
+                '<ul class="tsg-unlocks" id="tsgMeterIncludes">' +
+                '<li><b>No daily run limits</b> across NFL, NBA, MLB &amp; NHL simulators</li>' +
+                '<li><b>Live Handicapper Watchdog board</b> (pending picks &amp; consensus before kickoff)</li>' +
+                '<li><b>BetLegend Pro</b> full historical matchup reports</li>' +
+                '<li><b>Trend Spotter money data</b> (units, ROI, closing odds) &amp; 15 tracked models</li>' +
+                '</ul>' +
+                '<div class="tsg-live" id="tsgMeterLive" hidden></div>' +
                 (hasBalance ? '<div class="tsg-bal"><span>Your TMR balance</span><b>' + fmtTmr(st.balance) + ' TMR</b></div>' : '') +
                 '<div class="tsg-price" id="tsgMeterPrice"><b>' + PRO_PRICE + '</b><span>a month. Cancel anytime.</span></div>' +
                 '<button type="button" class="tsg-btn is-primary" id="tsgMeterPro">Upgrade to TMR Pro</button>' +
                 '<p class="tsg-err" id="tsgMeterErr" role="alert" hidden></p>' +
                 '<p class="tsg-note" id="tsgMeterProNote">Opens secure Stripe checkout. ' + (FREE_RUNS === 1 ? 'Your free run comes back' : 'Free runs come back') + ' at midnight Pacific.</p>' +
+                '<a class="tsg-plans-link" id="tsgMeterPlansLink" href="' + plansUrl + '">Compare Monthly ($49.99) &amp; Yearly ($500) plans</a>' +
                 (canAfford
                     ? '<div class="tsg-actions"><button type="button" class="tsg-btn is-ghost" id="tsgMeterPay">Or run it for ' + METER_COST + ' TMR from your balance</button></div>'
                     : '') +
@@ -999,6 +1017,21 @@
             var proLabel = proBtn.textContent;
             var trialDays = 0;
             var opening = false;
+            /* Live Watchdog availability: real counts only; stays hidden if 0 or unreachable. */
+            fetch(apiBase() + '/pro/pending-board/summary', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (sm) {
+                var el = qs('tsgMeterLive');
+                if (!el || settled || !sm || !(Number(sm.picks) > 0)) return;
+                var cappers = Number(sm.handicappers) || 0, cons = Number(sm.consensus_games) || 0;
+                el.innerHTML = 'Live right now: <b>' + Number(sm.picks).toLocaleString('en-US') + ' pending Watchdog picks</b>'
+                    + (cappers > 0 ? ' from <b>' + cappers.toLocaleString('en-US') + ' tracked handicappers</b>' : '')
+                    + (cons > 0 ? ' (' + cons.toLocaleString('en-US') + ' consensus games forming).' : '.');
+                el.hidden = false;
+            }).catch(function () { });
+            var plansLink = qs('tsgMeterPlansLink');
+            if (plansLink) plansLink.addEventListener('click', function () {
+                if (window.TMRFunnel && window.TMRFunnel.setSrc) window.TMRFunnel.setSrc(comp);
+                track('tmr_pro_cta_click', { component: comp, simulator: simKey, page_path: location.pathname });
+            });
             /* If a trial is ever switched on, the card says so instead of the plain price. */
             meterRequest('/premium/me').then(function (me) {
                 var days = me && me.trial && !me.subscription && me.checkout_open ? Number(me.trial.days) || 0 : 0;
@@ -1026,8 +1059,10 @@
                 proBtn.disabled = true;
                 proBtn.setAttribute('aria-busy', 'true');
                 proBtn.textContent = 'Opening secure checkout';
-                track('simulator_pro_clicked', { simulator: meterKey(), direct_trial: trialDays ? 'yes' : 'no' });
-                track('tmr_pro_checkout_click', { component: 'sim_meter', plan: 'monthly', value: 49.99, currency: 'USD', simulator: meterKey() });
+                if (window.TMRFunnel && window.TMRFunnel.setSrc) window.TMRFunnel.setSrc(comp);
+                track('simulator_pro_clicked', { simulator: simKey, direct_trial: trialDays ? 'yes' : 'no' });
+                track('tmr_pro_cta_click', { component: comp, simulator: simKey, page_path: location.pathname });
+                track('tmr_pro_checkout_click', { component: comp, plan: 'monthly', value: 49.99, currency: 'USD', simulator: simKey, page_path: location.pathname });
                 proPulse('click', 'sim_meter', 'pro');
                 try {
                     sessionStorage.setItem('tmr_pro_entry', 'sim_meter');
@@ -1039,7 +1074,7 @@
                 }, 30000).then(function (d) {
                     if (settled) return;   // closed while it was opening: stay on the page
                     if (!d || !d.url) throw new Error('');
-                    track('begin_checkout', { component: 'sim_meter', plan: 'monthly', value: 49.99, currency: 'USD', items: [{ item_id: 'tmr_pro_monthly', item_name: 'TMR Pro monthly', price: 49.99, quantity: 1 }] });
+                    track('begin_checkout', { component: comp, plan: 'monthly', value: 49.99, currency: 'USD', simulator: simKey, page_path: location.pathname, items: [{ item_id: 'tmr_pro_monthly', item_name: 'TMR Pro monthly', price: 49.99, quantity: 1 }] });
                     pulse('checkout_started', 'sim_meter', 'pro');
                     try { sessionStorage.setItem('tmr_pro_plan', 'monthly'); } catch (e) { }
                     setTimeout(function () { if (!settled) window.location.href = d.url; }, 120);
@@ -1047,7 +1082,7 @@
                     if (settled) return;
                     if (e && e.status === 401) {
                         try { localStorage.setItem('tmr_pro_intent', JSON.stringify({ plan: 'monthly', return_to: here, at: Date.now() })); } catch (x) { }
-                        window.location.href = '/premium/?checkout=monthly&src=sim_meter&return_to=' + encodeURIComponent(here);
+                        window.location.href = '/premium/?checkout=monthly&src=' + encodeURIComponent(comp) + '&return_to=' + encodeURIComponent(here);
                         return;
                     }
                     ready();
@@ -1055,7 +1090,7 @@
                     err.textContent = e && (e.status === 409 || e.status === 503) && e.message
                         ? e.message : 'Checkout could not open. Nothing was charged. Please try again.';
                     err.hidden = false;
-                    track('simulator_checkout_failed', { simulator: meterKey(), status: String((e && e.status) || 'network') });
+                    track('simulator_checkout_failed', { simulator: simKey, status: String((e && e.status) || 'network') });
                 });
             });
             qs('tsgMeterClose').addEventListener('click', function () { finish(false, 'close_button'); });
@@ -1064,7 +1099,9 @@
             var watch = setInterval(function () {
                 if (!overlay.parentNode) { clearInterval(watch); finish(false, null); }
             }, 250);
-            track('simulator_meter_impression', { simulator: meterKey(), can_afford: canAfford ? 'yes' : 'no' });
+            if (window.TMRFunnel && window.TMRFunnel.setSrc) window.TMRFunnel.setSrc(comp);
+            track('simulator_meter_impression', { simulator: simKey, can_afford: canAfford ? 'yes' : 'no' });
+            track('tmr_pro_impression', { component: comp, simulator: simKey, page_path: location.pathname });
             /* PRO_FUNNEL_20261103 */
             document.dispatchEvent(new CustomEvent('tmr:meter-offer', { detail: proBtn }));
             proPulse('view', 'sim_meter', 'pro');

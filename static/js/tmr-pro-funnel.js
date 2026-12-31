@@ -52,10 +52,14 @@
     function proEntry(c) {
         c = String(c || '');
         if (/^atw/.test(c)) return /\/around-the-web\/th-\d+/.test(location.pathname) ? 'handicapper_profile' : 'atw_directory';
+        if (/^sim_meter/.test(c)) return 'sim_meter';
         if (/^sim/.test(c)) return 'simulator';
         if (/^home/.test(c)) return 'home';
         if (/^picks_board/.test(c)) return 'picks_board';
         if (/^sportsbook/.test(c)) return 'sportsbook';
+        if (/^pending_picks/.test(c)) return 'watchdog_board';
+        if (/^trendspotter/.test(c)) return 'trendspotter';
+        if (/^model_?builder/.test(c)) return 'model_builder';
         if (/^leaderboards/.test(c)) return 'leaderboards';
         if (/^profile_viewers/.test(c)) return 'profile_viewers';
         if (/^account_menu/.test(c)) return 'account_menu';
@@ -90,10 +94,25 @@
     /* ------------------------------------------------------------ data */
     function S() { return window.TMRSession || null; }
     function api() { var s = S(); return (s && s.api) || API; }
-    function signedIn() { var s = S(); return !!(s && s.hasTokens && s.hasTokens()); }
-    function authGet(p) { return S().authFetch(api() + p).then(function (r) { return r.json().then(function (b) { b.__status = r.status; return b; }); }); }
+    function token() {
+        try {
+            var keys = ['trustmyrecord_token', 'accessToken', 'access_token', 'token', 'tmr_token'];
+            for (var i = 0; i < keys.length; i++) { var v = localStorage.getItem(keys[i]); if (v) return v; }
+        } catch (e) { }
+        return '';
+    }
+    function signedIn() { var s = S(); return !!((s && s.hasTokens && s.hasTokens()) || token()); }
+    function authGet(p) {
+        if (S() && S().authFetch) return S().authFetch(api() + p).then(function (r) { return r.json().then(function (b) { b.__status = r.status; return b; }); });
+        var t = token();
+        return fetch(api() + p, { headers: t ? { Authorization: 'Bearer ' + t } : {} }).then(function (r) { return r.json().then(function (b) { b.__status = r.status; return b; }); });
+    }
     function authPost(p, body) {
-        return S().authFetch(api() + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+        if (S() && S().authFetch) return S().authFetch(api() + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+            .then(function (r) { return r.json().then(function (b) { b.__status = r.status; return b; }); });
+        var t = token(), h = { 'Content-Type': 'application/json' };
+        if (t) h.Authorization = 'Bearer ' + t;
+        return fetch(api() + p, { method: 'POST', headers: h, body: JSON.stringify(body || {}) })
             .then(function (r) { return r.json().then(function (b) { b.__status = r.status; return b; }); });
     }
     /* PAYWALL_20261024 (Nima): which games the proven handicappers are on is TMR Pro only. The API
@@ -245,6 +264,17 @@
             '.tpf-proof{display:block;margin-top:3px;font-weight:600;font-size:11.5px;color:#cbd8e6}',
             '.tpf-sbhead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid rgba(245,197,66,.45);background:rgba(245,197,66,.08);color:#dce8f5;text-decoration:none;font:600 14px/1.45 Inter,system-ui,sans-serif}',
             '.tpf-sbhead b{color:#fff}.tpf-sbhead u{color:#F5C542;font-weight:800}.tpf-sbhead:hover{border-color:#F5C542}',
+            '.tpf-ctxcard{margin:14px 0 18px;padding:18px 20px;border-radius:16px;border:1px solid rgba(245,197,66,.48);background:linear-gradient(155deg,#0B1D34,#0F2C50);color:#dce8f5;box-shadow:0 16px 36px -22px rgba(3,10,20,.85);font:500 14.5px/1.5 Inter,system-ui,sans-serif;box-sizing:border-box;max-width:100%}',
+            '.tpf-ctxcard-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 18px}',
+            '.tpf-ctxcard h2{margin:4px 0 6px!important;font:800 22px/1.15 Barlow,Inter,sans-serif!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-transform:none!important;letter-spacing:0!important}',
+            '.tpf-ctxcard p{margin:0 0 10px!important;color:#c8d8ea!important;font-size:14px!important;line-height:1.5!important}',
+            '.tpf-ctxcard-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:10px 0 14px!important;padding:0!important;list-style:none!important}',
+            '.tpf-ctxcard-list li{position:relative;padding-left:16px;color:#e6f0fb;font-size:13.5px;line-height:1.4}',
+            '.tpf-ctxcard-list li::before{content:"✓";position:absolute;left:0;color:#34d399;font-weight:900}',
+            '.tpf-ctxcard-list b{color:#fff}',
+            '.tpf-ctxcard-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:4px}',
+            '.tpf-ctxcard-fine{margin:8px 0 0!important;font-size:12px!important;color:#93abc4!important}',
+            '@media (max-width:640px){.tpf-ctxcard{padding:15px 14px}.tpf-ctxcard h2{font-size:19px!important}.tpf-ctxcard-list{grid-template-columns:1fr;gap:5px}.tpf-ctxcard-act .tpf-btn{width:100%;min-height:48px}}',
             '.tpf-ov{position:fixed;inset:0;z-index:99990;background:rgba(3,10,20,.72);display:flex;align-items:center;justify-content:center;padding:16px}',
             '.tpf-card{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#0b1a2e;color:#dce8f5;border:1px solid rgba(140,196,255,.25);border-radius:16px;padding:22px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);font:15px/1.5 Inter,system-ui,sans-serif}',
             '.tpf-card h3{margin:0 0 6px;font:800 21px/1.2 Barlow,Inter,sans-serif;color:#fff}',
@@ -338,7 +368,81 @@
     }
     function wireCtas(root) {
         [].forEach.call(root.querySelectorAll('[data-tpf-cta]'), function (a) {
-            a.addEventListener('click', function () { setSrc(a.getAttribute('data-tpf-cta')); track('tmr_pro_cta_click', { component: a.getAttribute('data-tpf-cta') }); });
+            if (a.getAttribute('data-tpf-wired')) return;
+            a.setAttribute('data-tpf-wired', '1');
+            a.addEventListener('click', function () {
+                var c = a.getAttribute('data-tpf-cta');
+                setSrc(c);
+                track('tmr_pro_cta_click', { component: c, page_path: location.pathname });
+            });
+        });
+    }
+    function observeImpression(el, comp) {
+        if (!el || !comp) return;
+        var fire = function () { once('tmr_pro_impression', { component: comp, page_path: location.pathname }); };
+        if (!('IntersectionObserver' in window)) { fire(); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (e.isIntersecting && e.intersectionRatio >= 0.4) { fire(); io.unobserve(el); }
+            });
+        }, { threshold: [0.4] });
+        io.observe(el);
+    }
+    function wireDirectOfferBtn(btn, errEl, comp, returnTo) {
+        if (!btn) return;
+        var opening = false, label = btn.textContent;
+        function ready() { opening = false; btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = label; }
+        window.addEventListener('pageshow', function (ev) { if (ev.persisted && opening) ready(); });
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (opening) return;
+            opening = true;
+            if (errEl) errEl.hidden = true;
+            btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
+            setSrc(comp);
+            var entry = proEntry(comp);
+            track('tmr_pro_cta_click', { component: comp, page_path: location.pathname, signed_in: signedIn() ? 'yes' : 'no' });
+            try {
+                sessionStorage.setItem('tmr_pro_entry', entry);
+                if (returnTo) sessionStorage.setItem('tmr_pro_return_to', returnTo);
+            } catch (x) { }
+            if (!signedIn()) {
+                try { localStorage.setItem('tmr_pro_intent', JSON.stringify({ plan: 'monthly', return_to: returnTo || undefined, at: Date.now() })); } catch (x) { }
+                btn.textContent = 'Opening checkout';
+                window.location.href = plansHref(comp, true, returnTo);
+                return;
+            }
+            btn.textContent = 'Opening secure checkout';
+            track('tmr_pro_checkout_click', { component: comp, plan: 'monthly', value: 49.99, currency: 'USD', page_path: location.pathname });
+            var timer, late = new Promise(function (_, no) { timer = setTimeout(function () { no(new Error('timeout')); }, 30000); });
+            Promise.race([authPost('/premium/upgrade', { tier: 'pro', billing_period: 'monthly', entry: entry, return_to: returnTo || undefined }), late]).then(function (d) {
+                clearTimeout(timer);
+                if (d && d.url) {
+                    try { sessionStorage.setItem('tmr_pro_plan', 'monthly'); } catch (x) { }
+                    track('begin_checkout', { component: comp, plan: 'monthly', value: 49.99, currency: 'USD', page_path: location.pathname, items: [{ item_id: 'tmr_pro_monthly', item_name: 'TMR Pro monthly', price: 49.99, quantity: 1 }] });
+                    proPulse('checkout_started', entry, 'pro');
+                    window.location.href = d.url;
+                    return;
+                }
+                if (d && d.__status === 401) {
+                    try { localStorage.setItem('tmr_pro_intent', JSON.stringify({ plan: 'monthly', return_to: returnTo || undefined, at: Date.now() })); } catch (x) { }
+                    window.location.href = plansHref(comp, true, returnTo);
+                    return;
+                }
+                ready();
+                if (errEl) {
+                    errEl.textContent = (d && (d.__status === 409 || d.__status === 503) && d.error) || 'Checkout could not open. Nothing was charged. Please try again.';
+                    errEl.hidden = false;
+                }
+            }).catch(function () {
+                clearTimeout(timer);
+                ready();
+                if (errEl) {
+                    errEl.textContent = 'Checkout could not open. Nothing was charged. Please try again.';
+                    errEl.hidden = false;
+                }
+            });
         });
     }
     function revealCard(rv, extra) {
@@ -554,21 +658,62 @@
         return true;
     }
 
-    /* SPORTSBOOK_HEADER_20261016 (Nima): one text line above the board, live count, no price. */
+    /* SPORTSBOOK_HEADER_20261016 + SALES_20261231: contextual Pro offer above the Picks Board
+       with accurate live Watchdog availability, clear benefits, direct checkout, and attribution. */
     function mountBoardHeader(host) {
         if (document.getElementById('tpfSbHead')) return;
-        getJSON('/pro/pending-board/summary').then(function (sm) {
-            var n = sm && sm.handicappers;
-            if (!n || document.getElementById('tpfSbHead')) return;
-            var a = document.createElement('a');
-            a.id = 'tpfSbHead';
-            a.className = 'tpf-sbhead';
-            a.href = proHref('sportsbook_header', '#board');
-            a.setAttribute('data-tpf-cta', 'sportsbook_header');
-            a.innerHTML = '<span class="tpf-dot"></span><b>' + n0(n) + '</b> handicapper' + (n === 1 ? ' outside TMR has a pick' : 's outside TMR have picks') + ' up on games that haven&#39;t started. <u>See the Watchdog board</u>';
-            host.parentNode.insertBefore(a, host);
-            wireCtas(a.parentNode);
-            once('tmr_pro_impression', { component: 'sportsbook_header' });
+        Promise.all([boardFacts(), myStatus()]).then(function (r) {
+            var f = r[0] || {}, st = r[1] || {};
+            if (document.getElementById('tpfSbHead')) return;
+            if (st.pro) {
+                var proLink = document.createElement('a');
+                proLink.id = 'tpfSbHead';
+                proLink.className = 'tpf-sbhead';
+                proLink.href = '/pro/board/';
+                proLink.innerHTML = '<span class="tpf-dot"></span><b>TMR Pro active</b>'
+                    + (f.picks > 0 ? ' &middot; <b>' + n0(f.picks) + '</b> live Watchdog pending picks right now.' : '.')
+                    + ' <u>Open your Pro Watchdog Board &rarr;</u>';
+                host.parentNode.insertBefore(proLink, host);
+                return;
+            }
+            var byLeague = (f.activity && Array.isArray(f.activity.by_league) ? f.activity.by_league : []).slice(0, 4);
+            var leagueBar = byLeague.length
+                ? '<div class="tpf-leagues">' + byLeague.map(function (l) {
+                    return '<span class="tpf-lgpill"><b>' + esc(l.league) + '</b> ' + n0(l.pending_picks) + ' pending</span>';
+                }).join('') + '</div>'
+                : '';
+            var liveLine = f.picks > 0
+                ? '<b>' + n0(f.picks) + ' live pending picks</b> from <b>' + n0(f.handicappers) + ' tracked outside handicappers</b>'
+                  + (f.consensusGames > 0 ? ' across <b>' + n0(f.consensusGames) + ' consensus games</b> right now.' : ' on upcoming games right now.')
+                : 'Live pending picks appear here as tracked outside handicappers post before kickoff — plus full graded records, unlimited simulators and Trend Spotter profit splits are open 24/7.';
+            var box = document.createElement('section');
+            box.id = 'tpfSbHead';
+            box.className = 'tpf-ctxcard';
+            box.setAttribute('aria-label', 'TMR Pro live Watchdog board');
+            box.innerHTML = '<div class="tpf-k"><span class="tpf-dot"></span>TMR Pro &middot; Live Watchdog Board</div>'
+                + '<h2>See who tracked handicappers are backing on tonight&#39;s slate</h2>'
+                + '<p>' + liveLine + '</p>'
+                + leagueBar
+                + '<ul class="tpf-ctxcard-list">'
+                + '<li><b>Exact picks &amp; prices</b> before game time, beside each capper&#39;s graded record</li>'
+                + '<li><b>Consensus spots</b> showing where proven handicappers (25+ grades) line up</li>'
+                + '<li><b>Unlimited simulators</b> across NFL, NBA, MLB &amp; NHL plus BetLegend Pro</li>'
+                + '<li><b>Trend Spotter money data</b> (units, ROI, closing odds) &amp; 15 tracked models</li></ul>'
+                + '<div class="tpf-ctxcard-act">'
+                + '<button type="button" class="tpf-btn gold" id="tpfSbDirect">Unlock live picks &mdash; $49.99/mo</button>'
+                + (f.picks > 0 ? '<button type="button" class="tpf-btn ghost" id="tpfSbPreview">Preview locked board</button>' : '')
+                + '<a class="tpf-btn ghost" data-tpf-cta="sportsbook_header" href="' + plansHref('sportsbook_header', false, '/sportsbook/') + '">See all plans</a></div>'
+                + '<p class="tpf-err" id="tpfSbErr" role="alert" hidden></p>'
+                + '<p class="tpf-ctxcard-fine">$49.99/month or $500/year. Cancel anytime. Past records are not guarantees.</p>';
+            host.parentNode.insertBefore(box, host);
+            wireCtas(box);
+            wireDirectOfferBtn(box.querySelector('#tpfSbDirect'), box.querySelector('#tpfSbErr'), 'sportsbook_header', '/sportsbook/');
+            var prevBtn = box.querySelector('#tpfSbPreview');
+            if (prevBtn) prevBtn.addEventListener('click', function () {
+                if (f.top) preview({ game: f.top, component: 'sportsbook_header' });
+                else preview({ key: null, name: 'Handicapper Watchdog', pending: f.picks, component: 'sportsbook_header' });
+            });
+            observeImpression(box, 'sportsbook_header');
         }).catch(function () { });
     }
 
@@ -1113,6 +1258,109 @@
             .observe(document.body, { childList: true, subtree: true });
     }
 
+    /* PENDING_PICKS_PRO_20261231: contextual Pro offer on /pending-picks/ (#1 US page).
+       Member picks below stay sealed until graded; Watchdog Pro unlocks live tracked outside picks
+       before kickoff alongside unlimited simulators, BetLegend Pro, and Trend Spotter profit data. */
+    function mountPendingPicks() {
+        var bar = document.querySelector('.pp-bar');
+        if (!bar || document.getElementById('tpfPendingOffer')) return;
+        injectStyle();
+        Promise.all([boardFacts(), myStatus()]).then(function (r) {
+            var f = r[0] || {}, st = r[1] || {};
+            if (document.getElementById('tpfPendingOffer')) return;
+            if (st.pro) {
+                var link = document.createElement('a');
+                link.id = 'tpfPendingOffer';
+                link.className = 'tpf-sbhead';
+                link.style.marginTop = '18px';
+                link.href = '/pro/board/';
+                link.innerHTML = '<span class="tpf-dot"></span><b>TMR Pro active</b>'
+                    + (f.picks > 0 ? ' &middot; <b>' + n0(f.picks) + '</b> live Watchdog pending picks open now.' : '.')
+                    + ' <u>Open your Pro Watchdog Board &rarr;</u>';
+                bar.parentNode.insertBefore(link, bar);
+                return;
+            }
+            var byLeague = (f.activity && Array.isArray(f.activity.by_league) ? f.activity.by_league : []).slice(0, 4);
+            var spots = (f.activity && Array.isArray(f.activity.preview_spots) ? f.activity.preview_spots : []).slice(0, 2);
+            var leagueBar = byLeague.length
+                ? '<div class="tpf-leagues">' + byLeague.map(function (l) {
+                    return '<span class="tpf-lgpill"><b>' + esc(l.league) + '</b> ' + n0(l.pending_picks) + ' picks &middot; ' + n0(l.handicappers) + ' cappers</span>';
+                }).join('') + '</div>'
+                : '';
+            var spotsHtml = spots.length
+                ? '<div class="tpf-spots">' + spots.map(function (s) {
+                    var ratio = s.unanimous ? (s.aligned_cappers + ' aligned (unanimous)') : (s.aligned_cappers + ' aligned vs ' + s.opposing_cappers + ' opposing');
+                    return '<div class="tpf-spotcard"><div class="tpf-spothead"><span class="tpf-spotlg">' + esc(s.league) + ' &middot; ' + esc(s.market) + '</span><span class="tpf-muted">' + esc(s.tip_window) + '</span></div>'
+                        + '<div><b>' + esc(ratio) + '</b>' + (s.proven_aligned > 0 ? ' &middot; <span class="tpf-muted">' + n0(s.proven_aligned) + ' proven (25+ grades)</span>' : '') + '</div>'
+                        + '<div class="tpf-spotlock">&#128274; Matchup, side &amp; graded record unlock in TMR Pro</div></div>';
+                }).join('') + '</div>'
+                : '';
+            var liveLead = f.picks > 0
+                ? 'Member counts below stay sealed until graded — but <b>TMR Pro</b> unlocks <b>' + n0(f.picks) + ' live pending picks</b> from <b>' + n0(f.handicappers) + ' tracked outside handicappers</b> right now'
+                  + (f.consensusGames > 0 ? ' (including <b>' + n0(f.consensusGames) + ' consensus games</b> forming before kickoff).' : ' before kickoff.')
+                : 'Member counts below stay sealed until graded. <b>TMR Pro</b> unlocks live Watchdog pending picks as tracked outside handicappers post before kickoff, plus full graded histories, unlimited simulators and Trend Spotter profit data right now.';
+            var box = document.createElement('section');
+            box.id = 'tpfPendingOffer';
+            box.className = 'tpf-ctxcard';
+            box.style.marginTop = '20px';
+            box.setAttribute('aria-label', 'Unlock live pending picks with TMR Pro');
+            box.innerHTML = '<div class="tpf-k"><span class="tpf-dot"></span>TMR Pro &middot; Live Pending Picks Before Kickoff</div>'
+                + '<h2>Want to see live picks before the games start?</h2>'
+                + '<p>' + liveLead + '</p>'
+                + leagueBar + spotsHtml
+                + '<ul class="tpf-ctxcard-list">'
+                + '<li><b>Live Watchdog picks &amp; consensus</b> with each handicapper&#39;s graded units, ROI &amp; streak</li>'
+                + '<li><b>Unlimited simulations</b> on NFL, NBA, MLB &amp; NHL (no 1-run daily cap)</li>'
+                + '<li><b>BetLegend Pro research engine</b> for historical matchup &amp; situational edge</li>'
+                + '<li><b>Trend Spotter profit metrics</b> (units, ROI, closing price) &amp; 15 tracked models</li></ul>'
+                + '<div class="tpf-ctxcard-act">'
+                + '<button type="button" class="tpf-btn gold" id="tpfPendingDirect">Unlock TMR Pro &mdash; $49.99/mo</button>'
+                + '<a class="tpf-btn ghost" data-tpf-cta="pending_picks" href="' + plansHref('pending_picks', false, '/pro/picks/') + '">Compare Monthly &amp; Yearly plans</a></div>'
+                + '<p class="tpf-err" id="tpfPendingErr" role="alert" hidden></p>'
+                + '<p class="tpf-ctxcard-fine">$49.99/month or $500/year. Cancel anytime. Instant access after Stripe checkout.</p>';
+            bar.parentNode.insertBefore(box, bar);
+            wireCtas(box);
+            wireDirectOfferBtn(box.querySelector('#tpfPendingDirect'), box.querySelector('#tpfPendingErr'), 'pending_picks', '/pro/picks/');
+            observeImpression(box, 'pending_picks');
+        }).catch(function () { });
+    }
+
+    /* TRENDSPOTTER_PRO_20261231: contextual Pro offer on /trendspotter/ demonstrating the exact
+       money/ROI metrics unlocked in Pro plus live Watchdog availability. */
+    function mountTrendSpotter() {
+        var slate = document.querySelector('section.ts-slate') || document.querySelector('header.ts-hero');
+        if (!slate || document.getElementById('tpfTsOffer')) return;
+        injectStyle();
+        Promise.all([boardFacts(), myStatus()]).then(function (r) {
+            var f = r[0] || {}, st = r[1] || {};
+            if (st.pro || document.getElementById('tpfTsOffer')) return;
+            var liveNote = f.picks > 0
+                ? ' Plus instant access to <b>' + n0(f.picks) + ' live Watchdog pending picks</b> from <b>' + n0(f.handicappers) + ' tracked handicappers</b> right now.'
+                : ' Plus instant access to the live Watchdog board whenever upcoming tracked picks are posted.';
+            var box = document.createElement('section');
+            box.id = 'tpfTsOffer';
+            box.className = 'tpf-ctxcard';
+            box.setAttribute('aria-label', 'Unlock Trend Spotter profit metrics with TMR Pro');
+            box.innerHTML = '<div class="tpf-k"><span class="tpf-dot"></span>TMR Pro &middot; Trend Spotter Money &amp; ROI</div>'
+                + '<h2>See whether a trend actually made money &mdash; not just its win rate</h2>'
+                + '<p>Free Trend Spotter shows the record and game log. <b>TMR Pro</b> unlocks the real betting math on every filter you run.' + liveNote + '</p>'
+                + '<ul class="tpf-ctxcard-list">'
+                + '<li><b>Units won/lost &amp; ROI %</b> graded at every game&#39;s actual closing line</li>'
+                + '<li><b>Average closing odds &amp; break-even rate</b> so heavy chalk never misleads you</li>'
+                + '<li><b>Cumulative profitability chart</b> across seasons and situational splits</li>'
+                + '<li><b>All TMR Pro tools included</b>: Watchdog board, BetLegend Pro &amp; unlimited simulators</li></ul>'
+                + '<div class="tpf-ctxcard-act">'
+                + '<button type="button" class="tpf-btn gold" id="tpfTsDirect">Unlock Trend Spotter Pro &mdash; $49.99/mo</button>'
+                + '<a class="tpf-btn ghost" data-tpf-cta="trendspotter" href="' + plansHref('trendspotter', false, '/trendspotter/') + '">See all plans</a></div>'
+                + '<p class="tpf-err" id="tpfTsErr" role="alert" hidden></p>'
+                + '<p class="tpf-ctxcard-fine">$49.99/month or $500/year. Cancel anytime. Returns you straight back to Trend Spotter.</p>';
+            slate.parentNode.insertBefore(box, slate.nextSibling);
+            wireCtas(box);
+            wireDirectOfferBtn(box.querySelector('#tpfTsDirect'), box.querySelector('#tpfTsErr'), 'trendspotter', '/trendspotter/');
+            observeImpression(box, 'trendspotter');
+        }).catch(function () { });
+    }
+
     /* ------------------------------------------------------------ public API (BLP app, Pro page) */
     window.TMRFunnel = {
         track: track, setSrc: setSrc, src: src, preview: preview,
@@ -1129,11 +1377,13 @@
         if (path === '/' || path === '/index.html') mountHome();
         else if (path.indexOf('/sportsbook') === 0) {
             if (!mountBoard()) { var n = 0, t = setInterval(function () { if (mountBoard() || ++n > 40) clearInterval(t); }, 500); }
-        } else if (path === '/around-the-web/' || path === '/around-the-web') mountAtw();
+        } else if (path.indexOf('/pending-picks') === 0) mountPendingPicks();
+        else if (path === '/around-the-web/' || path === '/around-the-web') mountAtw();
         else if (path.indexOf('/leaderboards') === 0) mountLeaderboards();
         else if (/^\/around-the-web\/[^/]+\/?$/.test(path)) mountAtwProfile();
         else if (SIMS[path] || SIMS[path + '/']) mountResearch(SIMS[path] || SIMS[path + '/']);
-        else if (path.indexOf('/trendspotter') === 0 || path.indexOf('/model-builder') === 0) mountLockLines();
+        else if (path.indexOf('/trendspotter') === 0) { mountLockLines(); mountTrendSpotter(); }
+        else if (path.indexOf('/model-builder') === 0) mountLockLines();
         /* NO_SIM_BANNERS_20261007 (Nima): no Watchdog line on the simulator pages.
            It mounted on /sports-simulators and the MLB, NFL, NBA and NHL hubs and
            showed an unrelated (often college football) consensus. Removed. */
