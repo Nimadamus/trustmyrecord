@@ -195,10 +195,15 @@ console.log('\n2. Sitemap, canonical, metadata & stub-link ratchets');
   if (!rzHtml.includes('<!-- RZ_HUB_SSR -->') || !rzHtml.includes('/root-zoo/daily-pickem/') || !rzHtml.includes('/root-zoo/streaks/') || !rzHtml.includes('/root-zoo/teams/nfl/')) {
     fail('/root-zoo/index.html lost its server-rendered crawlable hub directory (AP-2)');
   }
-  for (const stubUrl of [SITE + '/polls/', SITE + '/trivia/', SITE + '/chat/']) {
-    const sp = pages.get(stubUrl);
-    if (!sp || sp.can !== SITE + '/root-zoo/') {
-      fail(`canonical chain regression on ${stubUrl}: expected ${SITE}/root-zoo/, got ${sp ? sp.can : 'missing'}`);
+  for (const relDoor of [
+    'polls/index.html', 'polls/history/index.html', 'polls/preview/index.html', 'polls-trivia/index.html',
+    'trivia/index.html', 'trivia/history/index.html', 'trivia/nfl/index.html', 'trivia/nba/index.html',
+    'trivia/mlb/index.html', 'trivia/nhl/index.html', 'sports-talk/index.html', 'chat/index.html',
+  ]) {
+    const doorPath = path.join(ROOT, relDoor);
+    const doorCan = fs.existsSync(doorPath) ? canonicalHref(read(doorPath)) : 'missing';
+    if (doorCan !== SITE + '/root-zoo/') {
+      fail(`canonical chain regression on ${relDoor}: expected ${SITE}/root-zoo/, got ${doorCan}`);
     }
   }
   // AP-4: verify /affiliates/ is in sitemap.xml

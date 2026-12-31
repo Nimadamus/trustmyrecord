@@ -75,6 +75,11 @@ def page(folder):
     else:
         to, name = DOORS[folder]
         href, script = ZOO + "?" + to, SCRIPT % to
+    # AP-2 (2026-12-30): /root-zoo/?board=... serves /root-zoo/ whose own canonical is
+    # https://trustmyrecord.com/root-zoo/. Canonicalize query-string doors directly to
+    # /root-zoo/ (eliminating 2-hop canonical chains) while keeping JS redirect,
+    # <noscript> refresh, and <a> href pointed at the exact ?board=... view.
+    canon_path = href.split("?", 1)[0]
     href = href.replace("&", "&amp;")
     return """<!DOCTYPE html>
 <html lang="en">
@@ -82,7 +87,7 @@ def page(folder):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>%(name)s | The Root Zoo | TrustMyRecord</title>
-<link rel="canonical" href="%(site)s%(href)s">
+<link rel="canonical" href="%(site)s%(canon)s">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <script>%(script)s</script>
@@ -91,7 +96,7 @@ def page(folder):
 </head>
 <body><a href="%(href)s">Continue to %(name)s in The Root Zoo</a></body>
 </html>
-""" % {"name": name, "site": SITE, "href": href, "script": script}
+""" % {"name": name, "site": SITE, "canon": canon_path, "href": href, "script": script}
 
 
 def main():

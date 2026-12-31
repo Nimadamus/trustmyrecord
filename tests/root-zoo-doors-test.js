@@ -22,7 +22,9 @@ check('every old address opens its Root Zoo view, with or without JavaScript', (
   for (const [folder, to] of Object.entries(HOME)) {
     assert.strictEqual(go(folder), to, folder);
     const page = read(folder + '/index.html'), href = '/root-zoo/?' + to.replace(/&/g, '&amp;');
-    assert.ok(page.includes(`<link rel="canonical" href="https://trustmyrecord.com${href}">`), folder + ' canonical');
+    // AP-2 (2026-12-30): canonicalize directly to /root-zoo/ (no 2-hop chain through ?board=...),
+    // while JS redirect, <noscript> refresh, and <a> link still open the exact ?board=... view.
+    assert.ok(page.includes('<link rel="canonical" href="https://trustmyrecord.com/root-zoo/">'), folder + ' canonical');
     assert.ok(page.includes(`<noscript><meta http-equiv="refresh" content="0; url=${href}"></noscript>`), folder + ' without scripts');
     assert.ok(page.includes(`<a href="${href}">`), folder + ' plain link'); assert.doesNotMatch(page, /noindex/);
   }
@@ -62,7 +64,8 @@ const follow = (folder, tail = '') => {
 check('old Sports Talk, Chat and contest addresses open their Root Zoo home, with or without JavaScript', () => {
   for (const [folder, to] of Object.entries(MOVED)) {
     assert.strictEqual(follow(folder), to, folder); const page = read(folder + '/index.html');
-    assert.ok(page.includes(`<link rel="canonical" href="https://trustmyrecord.com${to}">`), folder + ' canonical');
+    const canonPath = to.split('?')[0];
+    assert.ok(page.includes(`<link rel="canonical" href="https://trustmyrecord.com${canonPath}">`), folder + ' canonical');
     assert.ok(page.includes(`<noscript><meta http-equiv="refresh" content="0; url=${to}"></noscript>`), folder + ' without scripts'); assert.doesNotMatch(page, /noindex/);
     if (!to.includes('?')) assert.ok(read(to.slice(1) + 'index.html').length > 5000, folder + ' lands on a real page');
   }
