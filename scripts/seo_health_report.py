@@ -28,7 +28,11 @@ import re
 import subprocess
 import sys
 
-SITE_PROPERTY = "sc-domain:trustmyrecord.com"
+SITE_PROPERTY = "https://trustmyrecord.com/"
+FALLBACK_PROPERTIES = (
+    "https://trustmyrecord.com/",
+    "sc-domain:trustmyrecord.com",
+)
 SITE_URL = "https://trustmyrecord.com"
 
 
@@ -57,7 +61,26 @@ def classify_template(url):
     return "Guides & Other Core Pages"
 
 
-def fetch_gsc_live(creds_path, end_date):
+def resolve_site_property(svc, preferred=None):
+    """Pick the best authorized Search Console property for TrustMyRecord."""
+    if preferred:
+        return preferred
+    try:
+        entries = svc.sites().list().execute().get("siteEntry", [])
+        avail = {
+            e.get("siteUrl")
+            for e in entries
+            if e.get("permissionLevel") != "siteUnverifiedUser" and e.get("siteUrl")
+        }
+        for cand in FALLBACK_PROPERTIES:
+            if cand in avail:
+                return cand
+    except Exception:
+        pass
+    return SITE_PROPERTY
+
+
+def fetch_gsc_live(creds_path, end_date, site_property=None):
     from google.oauth2 import service_account
     from googleapiclient.discovery import build
 
@@ -65,6 +88,7 @@ def fetch_gsc_live(creds_path, end_date):
         creds_path, scopes=["https://www.googleapis.com/auth/webmasters.readonly"]
     )
     svc = build("searchconsole", "v1", credentials=creds, cache_discovery=False)
+    prop = resolve_site_property(svc, preferred=site_property)
 
     def query_pages(start_d, end_d):
         rows = []
@@ -77,7 +101,7 @@ def fetch_gsc_live(creds_path, end_date):
                 "rowLimit": 25000,
                 "startRow": start_row,
             }
-            resp = svc.searchanalytics().query(siteUrl=SITE_PROPERTY, body=body).execute()
+            resp = svc.searchanalytics().query(siteUrl=prop, body=body).execute()
             batch = resp.get("rows", [])
             rows.extend(batch)
             if len(batch) < 25000:
@@ -92,8 +116,9 @@ def fetch_gsc_live(creds_path, end_date):
     cur7_start = end_date - dt.timedelta(days=6)
     cur90_start = end_date - dt.timedelta(days=89)
 
-    sitemaps = svc.sitemaps().list(siteUrl=SITE_PROPERTY).execute().get("sitemap", [])
+    sitemaps = svc.sitemaps().list(siteUrl=prop).execute().get("sitemap", [])
     return {
+        "property": prop,
         "window": {
             "end_date": cur28_end.isoformat(),
             "cur7": [cur7_start.isoformat(), cur28_end.isoformat()],
@@ -227,7 +252,7 @@ def build_report(gsc_data, live_audit=None, conversions_summary=None):
 
     return {
         "generated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-        "property": SITE_PROPERTY,
+        "property": gsc_data.get("property") or SITE_PROPERTY,
         "window": gsc_data.get("window", {}),
         "totals": {
             "cur7": summarize_rows(cur7) if cur7 else None,
@@ -324,6 +349,7 @@ def render_markdown(rep):
 def main():
     ap = argparse.ArgumentParser(description="Generate TrustMyRecord recurring SEO health report")
     ap.add_argument("--credentials", help="Path to Google Search Console service-account JSON")
+    ap.add_argument("--property", help="Optional explicit Search Console siteUrl override (defaults to auto-detect)")
     ap.add_argument("--offline-gsc-dir", help="Directory containing cached gsc_*.json files")
     ap.add_argument("--out-dir", required=True, help="Output directory for Markdown and JSON report")
     ap.add_argument("--with-live-audit", action="store_true", help="Also run scripts/seo_audit.py --include-root-zoo --rz-limit 30")
@@ -334,7 +360,7 @@ def main():
         gsc = load_offline_gsc(args.offline_gsc_dir)
     elif args.credentials:
         end_d = dt.date.today() - dt.timedelta(days=1)
-        gsc = fetch_gsc_live(args.credentials, end_d)
+        gsc = fetch_gsc_live(args.credentials, end_d, site_property=args.property)
     else:
         raise SystemExit("Provide either --credentials or --offline-gsc-dir")
 

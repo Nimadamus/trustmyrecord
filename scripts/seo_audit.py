@@ -17,7 +17,9 @@ Exit 0 = ALL SEO CHECKS PASSED. Exit 2 = failures listed.
 """
 import argparse
 import concurrent.futures
+import datetime as dt
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -85,6 +87,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--include-root-zoo", action="store_true", help="Also crawl URLs from /sitemap-root-zoo.xml")
     ap.add_argument("--rz-limit", type=int, default=60, help="Max Root Zoo sitemap URLs to crawl (0 = all; rate-limited to 4 workers)")
+    ap.add_argument("--json-out", help="Optional file path to write a structured JSON audit report")
     args = ap.parse_args()
 
     failures = []
@@ -134,6 +137,25 @@ def main():
         with concurrent.futures.ThreadPoolExecutor(4) as ex:
             for errs in ex.map(check_url, rz_batch):
                 failures.extend(errs)
+
+    if args.json_out:
+        out_dir = os.path.dirname(os.path.abspath(args.json_out))
+        if out_dir:
+            os.makedirs(out_dir, exist_ok=True)
+        payload = {
+            "generated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "base": BASE,
+            "passed": len(failures) == 0,
+            "summary": {
+                "sitemap_urls": len(urls),
+                "root_zoo_urls_total": len(rz_urls),
+                "root_zoo_urls_checked": checked_rz,
+                "failures_count": len(failures),
+            },
+            "failures": failures,
+        }
+        with open(args.json_out, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(payload, fh, indent=2)
 
     print()
     if failures:
