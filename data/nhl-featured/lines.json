@@ -249254,6 +249254,11 @@
  "2026020640": {
   "away": "SEA",
   "date": "2026-12-30",
+  "final": {
+   "away": 1,
+   "ended": "REG",
+   "home": 3
+  },
   "first": {
    "at": "2026-12-29T10:20:00Z",
    "book": "DraftKings",
@@ -250424,11 +250429,11 @@
   },
   "home": "OTT",
   "last": {
-   "at": "2026-12-31T04:50:07Z",
+   "at": "2026-12-31T05:20:01Z",
    "book": "DraftKings",
    "ml": {
-    "away": 175,
-    "home": -205
+    "away": 170,
+    "home": -210
    },
    "pl": {
     "away": {
@@ -250447,29 +250452,6 @@
    }
   },
   "moves": [
-   {
-    "at": "2026-12-30T16:50:04Z",
-    "book": "ESPN BET",
-    "ml": {
-     "away": 150,
-     "home": -192
-    },
-    "pl": {
-     "away": {
-      "point": 1.5,
-      "price": -156
-     },
-     "home": {
-      "point": -1.5,
-      "price": 122
-     }
-    },
-    "total": {
-     "over": -100,
-     "point": 6.5,
-     "under": -125
-    }
-   },
    {
     "at": "2026-12-30T17:20:01Z",
     "book": "ESPN BET",
@@ -250982,6 +250964,29 @@
     "ml": {
      "away": 175,
      "home": -205
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -150
+     },
+     "home": {
+      "point": -1.5,
+      "price": 124
+     }
+    },
+    "total": {
+     "over": 105,
+     "point": 6.5,
+     "under": -125
+    }
+   },
+   {
+    "at": "2026-12-31T05:20:01Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": 170,
+     "home": -210
     },
     "pl": {
      "away": {
@@ -251739,11 +251744,11 @@
   },
   "home": "CBJ",
   "last": {
-   "at": "2026-12-31T04:50:07Z",
+   "at": "2026-12-31T05:20:01Z",
    "book": "DraftKings",
    "ml": {
-    "away": -114,
-    "home": -106
+    "away": -115,
+    "home": -105
    },
    "pl": {
     "away": {
@@ -252044,6 +252049,29 @@
     "ml": {
      "away": -114,
      "home": -106
+    },
+    "pl": {
+     "away": {
+      "point": -1.5,
+      "price": 210
+     },
+     "home": {
+      "point": 1.5,
+      "price": -250
+     }
+    },
+    "total": {
+     "over": -115,
+     "point": 6.5,
+     "under": -105
+    }
+   },
+   {
+    "at": "2026-12-31T05:20:01Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": -115,
+     "home": -105
     },
     "pl": {
      "away": {
@@ -252594,10 +252622,10 @@
   },
   "home": "CGY",
   "last": {
-   "at": "2026-12-31T04:50:07Z",
+   "at": "2026-12-31T05:20:01Z",
    "book": "DraftKings",
    "ml": {
-    "away": -134,
+    "away": -135,
     "home": 114
    },
    "pl": {
@@ -253030,6 +253058,29 @@
      "point": 6.5,
      "under": -125
     }
+   },
+   {
+    "at": "2026-12-31T05:20:01Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": -135,
+     "home": 114
+    },
+    "pl": {
+     "away": {
+      "point": -1.5,
+      "price": 185
+     },
+     "home": {
+      "point": 1.5,
+      "price": -230
+     }
+    },
+    "total": {
+     "over": 105,
+     "point": 6.5,
+     "under": -125
+    }
    }
   ],
   "season": 20262027,
@@ -253063,11 +253114,11 @@
   },
   "home": "DAL",
   "last": {
-   "at": "2026-12-31T04:50:07Z",
+   "at": "2026-12-31T05:20:01Z",
    "book": "DraftKings",
    "ml": {
     "away": 135,
-    "home": -159
+    "home": -160
    },
    "pl": {
     "away": {
@@ -253460,6 +253511,29 @@
     "ml": {
      "away": 135,
      "home": -159
+    },
+    "pl": {
+     "away": {
+      "point": 1.5,
+      "price": -200
+     },
+     "home": {
+      "point": -1.5,
+      "price": 165
+     }
+    },
+    "total": {
+     "over": -118,
+     "point": 5.5,
+     "under": -102
+    }
+   },
+   {
+    "at": "2026-12-31T05:20:01Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": 135,
+     "home": -160
     },
     "pl": {
      "away": {
