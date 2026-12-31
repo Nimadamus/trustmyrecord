@@ -987,7 +987,17 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 <p class="pm-tag" id="pmTag">See who took each side, check wins and losses, then compare the odds with your own simulation.</p>
                 <p class="pmo-tease pmo-only" id="pmoTease"><a class="pm-link" href="#watchdog-preview">Free demo: explore a finished game &darr;</a></p>
                 <nav class="cv-start" aria-label="Pro research shortcuts">
-                    <strong>Your Pro tools</strong><p>Start with a game on the Betting Board. Compare each pick with the handicapper’s graded record, then run the matchup in Simulators. Return after the game to review results in Pick history.</p>
+                    <strong>Your Pro tools</strong>
+                    <section id="proDaily" hidden aria-label="Your daily research">
+                        <label for="dailySport">Favorite sport on this browser</label>
+                        <select id="dailySport" style="display:block;width:100%;max-width:22rem;min-height:44px;font-size:16px;background:#0b2a4d;color:white;border:1px solid #87b5db;border-radius:8px;padding:6px">
+                            <option value="">All sports</option><option>NBA</option><option>NHL</option><option>MLB</option><option>NFL</option>
+                        </select>
+                        <span id="dailySaved" role="status"></span>
+                        <button type="button" id="dailyLoad" style="margin:8px 0 0;border:1px solid #87b5db;background:#12395e;color:white;border-radius:8px;padding:9px;min-height:44px;cursor:pointer">Show latest simulation</button>
+                        <p id="dailyExample" role="status" style="margin:6px 0">Compare a public simulation from the last 24 hours with your saved runs.</p>
+                        <div style="display:flex;flex-wrap:wrap;margin-top:8px"><a style="flex:1 1 130px" id="dailySim" href="/sports-simulators/">Run a matchup</a><a style="flex:1 1 130px" href="/sports-simulators/today/">Last 24 hours</a><a style="flex:1 1 130px" href="/sports-simulators/saved/">Saved simulations</a></div>
+                    </section><p>Start with a game on the Betting Board. Compare each pick with the handicapper’s graded record, then run the matchup in Simulators. Return after the game to review results in Pick history.</p>
                     <div><a href="/pro/picks/">Betting Board</a><a href="/sports-simulators/">Simulators</a><a href="/betlegend-pro/app/">BetLegend Pro</a><a href="/model-builder/">Model Builder</a><a href="/trendspotter/">Trend Spotter</a><a href="/around-the-web/">Pick history</a></div>
                 </nav>
             </div>
@@ -1683,6 +1693,60 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             document.body.setAttribute('data-tier', tier);
             var paid = tier === 'pro' || tier === 'ultimate';
             document.getElementById('pmResume').hidden = !paid;
+            var daily = document.getElementById('proDaily');
+            daily.hidden = !paid;
+            if (paid && !daily.dataset.ready) {
+                daily.dataset.ready = '1';
+                var sport = document.getElementById('dailySport'), shortcut = document.getElementById('dailySim');
+                var pref = 'tmr_daily_sport';
+                var loadDaily = document.getElementById('dailyLoad'), example = document.getElementById('dailyExample');
+                var serial = 0;
+                function sportLink(value) {
+                    serial++;
+                    loadDaily.disabled = false;
+                    example.textContent = 'Compare a public simulation from the last 24 hours with your saved runs.';
+                    var selected = ['NBA','NFL','NHL','MLB'].includes(value) ? value : '';
+                    sport.value = selected;
+                    shortcut.href = selected ? '/' + selected.toLowerCase() + '-simulator/' : '/sports-simulators/';
+                    shortcut.textContent = selected ? 'Run ' + selected + ' simulator' : 'Run a matchup';
+                }
+                loadDaily.addEventListener('click', async function () {
+                    if (daily.hidden || loadDaily.disabled) return;
+                    var token = ++serial, lg = sport.value.toLowerCase();
+                    var controller = new AbortController();
+                    var timer = setTimeout(function () { controller.abort(); }, 8000);
+                    loadDaily.disabled = true;
+                    example.textContent = 'Checking the simulation archive…';
+                    try {
+                        var res = await fetch(API + '/sim-archive/today?limit=1' + (lg ? '&sport=' + encodeURIComponent(lg) : ''), {credentials:'omit',cache:'no-store',signal:controller.signal});
+                        if (!res.ok) throw Error('archive');
+                        var data = await res.json();
+                        if (token !== serial || daily.hidden) return;
+                        if (!Array.isArray(data.runs)) throw Error('format');
+                        var run = data.runs[0];
+                        if (!run) { example.textContent = 'No simulations in this view in the last 24 hours. Try another sport.'; return; }
+                        var stamp = Date.parse(run.recorded_at), age = Date.now() - stamp;
+                        function valid(team) { return team && /^[A-Z0-9]{2,5}$/.test(team.abbr) && Number.isInteger(team.score) && team.score >= 0; }
+                        if (!(age >= 0 && age <= 86400000) || !['nba','nfl','mlb','nhl'].includes(run.sport) || (lg && lg !== run.sport) || !valid(run.away) || !valid(run.home) || run.away.abbr === run.home.abbr) throw Error('invalid');
+                        example.textContent = run.sport.toUpperCase() + ' simulation • ' + run.away.abbr + ' ' + run.away.score + ' vs ' + run.home.abbr + ' ' + run.home.score + ' • ' + new Date(stamp).toLocaleString() + '. Simulated score only.';
+                    } catch (_) {
+                        if (token === serial) example.textContent = 'The latest simulation is unavailable. Try again or open your saved simulations.';
+                    } finally {
+                        clearTimeout(timer);
+                        if (token === serial) loadDaily.disabled = false;
+                    }
+                });
+                try { sportLink(localStorage.getItem(pref)); } catch (_) { sportLink(''); }
+                sport.addEventListener('change', function () {
+                    sportLink(sport.value);
+                    var feedback = document.getElementById('dailySaved');
+                    try {
+                        if (sport.value) localStorage.setItem(pref, sport.value);
+                        else localStorage.removeItem(pref);
+                        feedback.textContent = sport.value ? 'Saved on this browser.' : 'Preference cleared.';
+                    } catch (_) { feedback.textContent = 'Selection applies to this page only.'; }
+                });
+            }
             [].forEach.call(document.querySelectorAll('[data-go]'), function (a) {
                 var href = a.getAttribute(paid ? 'data-pro-href' : 'data-free-href');
                 var label = a.getAttribute(paid ? 'data-pro-label' : 'data-free-label');
