@@ -235,9 +235,17 @@ console.log('\nalias redirect stubs');
     const target = refreshTarget(refresh);
     const canon = canonical(html);
     if (!canon) fail('redirect stub has no canonical: ' + url);
-    else if (norm(canon) !== norm(target))
-      fail('stub canonical disagrees with its refresh target: ' + url +
-           ' canonical=' + canon + ' refresh=' + target);
+    else {
+      // AP-2 (2026-12-30): /polls/, /trivia/, /chat/ refresh to /root-zoo/?board=*
+      // so users land on the right tab, while canonicalizing directly to /root-zoo/
+      // (avoiding a 2-hop canonical chain through the query-string URL).
+      const targetNoQuery = target.split('?')[0];
+      const allowedDirectRootZooCanon =
+        targetNoQuery === SITE + '/root-zoo/' && norm(canon) === norm(SITE + '/root-zoo/');
+      if (norm(canon) !== norm(target) && !allowedDirectRootZooCanon)
+        fail('stub canonical disagrees with its refresh target: ' + url +
+             ' canonical=' + canon + ' refresh=' + target);
+    }
     if (metaRobots(html).includes('noindex') && !OWNER_APPROVED_NOINDEX_STUBS.has(url))
       fail('redirect stub is noindex (owner rule: never noindex): ' + url);
   }
@@ -317,6 +325,31 @@ console.log('\nnoindex allowlist');
     SITE + '/login/',
     SITE + '/register/',
     SITE + '/reset-password/',
+    // AP-2 (2026-12-30): owner-approved noindex for empty query-parameter JS shells
+    // and private/utility routes that return HTTP 200 without meaningful static content
+    // (Soft 404 prevention). The 4 populated parent /*-simulator/results/ archive hubs
+    // remain indexable.
+    SITE + '/mlb-simulator/results/matchup/',
+    SITE + '/mlb-simulator/results/run/',
+    SITE + '/mlb-simulator/results/team/',
+    SITE + '/nba-simulator/results/matchup/',
+    SITE + '/nba-simulator/results/run/',
+    SITE + '/nba-simulator/results/team/',
+    SITE + '/nfl-simulator/results/matchup/',
+    SITE + '/nfl-simulator/results/run/',
+    SITE + '/nfl-simulator/results/team/',
+    SITE + '/nhl-simulator/results/matchup/',
+    SITE + '/nhl-simulator/results/run/',
+    SITE + '/nhl-simulator/results/team/',
+    SITE + '/arena/challenge/',
+    SITE + '/sim/r/',
+    SITE + '/contests/justbet-mlb/admin/registrations/',
+    SITE + '/account/finish/',
+    SITE + '/online-gaming/h2h/',
+    SITE + '/online-gaming/match/',
+    SITE + '/marketplace/seller/',
+    SITE + '/profile-market.html',
+    SITE + '/profile-widget.html',
   ]);
   let atwNoindex = 0;
   for (const file of htmlFiles) {
@@ -659,8 +692,8 @@ console.log('\ninternal link integrity');
       if (p.includes(U_FALLBACK_PLACEHOLDER)) continue;
       // Cloudflare injects its own /cdn-cgi/ assets at the edge.
       if (p.startsWith('/cdn-cgi/')) continue;
-      // Root Zoo team pages are built by the API and served here by the Cloudflare Worker (Packet 31), not from a file.
-      if (/^\/root-zoo\/teams\/(nfl|nba|mlb|nhl)\/[a-z0-9-]+\/$/.test(p)) continue;
+      // Root Zoo SSR pages (teams, streaks, daily-pickem) are built by the API and served here by the Cloudflare Worker (Packet 31), not from a file.
+      if (/^\/root-zoo\/(teams\/(nfl|nba|mlb|nhl)\/[a-z0-9-]+|streaks(\/(nfl|nba|mlb|nhl|ncaaf|ncaab))?|daily-pickem)\/$/.test(p)) continue;
       checked += 1;
       if (!resolves(p)) {
         if (!bad.has(p)) bad.set(p, []);

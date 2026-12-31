@@ -135,6 +135,9 @@ jobs:
           python scripts/repoint_ds_assets.py
           python scripts/version_static_refs.py
 
+      - name: Permanent SEO regression guard (AP-6)
+        run: node tests/seo-permanent-regression-guard-test.js
+
       - name: Prove every hashed build matches its own name
         # Fail closed: a hashed filename whose bytes are not what the name says is
         # the precise failure content hashing exists to prevent.

@@ -307,7 +307,7 @@ def handi_row(r, now):
         f'<div class="hm-row hm-member-row" data-username="{e(r["username"])}" data-profile-href="{href}" data-official-rank="{official_rank_text(r)}" title="{e(r.get("ranking_status") or "Not Ranked")}" role="link" tabindex="0" aria-label="{e(label)}">'
         f'<div class="hm-user">'
         f'<a class="hm-avatar-link" href="{href}" aria-label="{e(label)}" title="{e(label)}">'
-        f'<img class="hm-avatar" src="{e(r["avatar_url"])}" alt="{e(r["display_name"])} avatar"{avatar_onerror(r["username"])}></a>'
+        f'<img class="hm-avatar" src="{e(r["avatar_url"])}" alt="{e(r["display_name"])} avatar" width="30" height="30" loading="lazy" decoding="async"{avatar_onerror(r["username"])}></a>'
         f'<div class="hm-name"><a class="hm-profile-name" href="{href}" aria-label="{e(label)}" title="{e(label)}">'
         f'<strong data-tmr-username="{e(r["username"])}">{e(r["display_name"])}</strong></a><span>@{e(r["username"])}</span>{badge_html}</div>'
         f'</div>'
@@ -333,7 +333,7 @@ def lead_row(r, idx):
     # NO LETTER TILE (2026-09-08). Every row is an <img> on the member's own
     # identity: clean_avatar() has already turned an absent upload into the
     # resolver route, so a baked leaderboard row shows the club mark with no JS.
-    avatar = f'<img class="avatar" src="{e(r["avatar_url"] or clean_avatar("", r["username"]))}" alt="{e(r["display_name"])} avatar"{avatar_onerror(r["username"])}>'
+    avatar = f'<img class="avatar" src="{e(r["avatar_url"] or clean_avatar("", r["username"]))}" alt="{e(r["display_name"])} avatar" width="34" height="34" loading="lazy" decoding="async"{avatar_onerror(r["username"])}>'
     return (
         f'<tr>'
         f'<td><span class="rank {rank_cls}" title="{status}" aria-label="{status}">{rank_txt}</span></td>'

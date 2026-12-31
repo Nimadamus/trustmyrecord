@@ -251,7 +251,7 @@ def author_block(name, when, is_op=False, headline=None):
     return f'<div class="ft-meta">{prof}{tag}{time_h}</div>'
 
 
-def page_html(t, posts):
+def page_html(t, posts, disambiguate=False):
     e = html.escape
     tid = t["id"]
     slug = public_slug(tid, t.get("slug") or slugify(t.get("title")))
@@ -275,7 +275,10 @@ def page_html(t, posts):
     # every other sports forum does; that is normal and harmless -- each thread
     # still has its own unique canonical URL. Do NOT bolt category/date/keyword
     # strings onto these titles.
-    page_title = f"{title_txt} | TrustMyRecord Forum"
+    # Keep every unique thread title verbatim; only append (#<id>) when two or more
+    # live threads share an identical title so every indexed page has a unique <title> (AP-5).
+    title_display = f"{title_txt} (#{tid})" if disambiguate else title_txt
+    page_title = f"{title_display} | TrustMyRecord Forum"
     desc = plain_excerpt(t.get("content")) or (
         f"{title_txt} - sports betting discussion in {cat_name} on the TrustMyRecord forum.")
 
@@ -393,7 +396,7 @@ def page_html(t, posts):
 <title>{e(page_title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta property="og:type" content="article">
-<meta property="og:title" content="{e(title_txt)} | TrustMyRecord Forum">
+<meta property="og:title" content="{e(title_display)} | TrustMyRecord Forum">
 <meta property="og:url" content="{url}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:site_name" content="TrustMyRecord">
@@ -733,11 +736,17 @@ def main():
     # PRERENDER_ISOLATION_20260915: one thread that cannot render is skipped and
     # logged; its previous page (if any) stays on disk and every other thread is
     # still written. An empty render used to raise SystemExit for the whole run.
+    # AP-5 (2026-12-30): count normalized thread titles so collisions get (#<id>) disambiguation.
+    title_counts = {}
+    for _tid, _slug, _t, _posts in built:
+        tk = (_t.get("title") or "Thread").strip().lower()
+        title_counts[tk] = title_counts.get(tk, 0) + 1
     written = 0
     for tid, slug, t, posts in built:
         d = os.path.join(TDIR, str(tid), slug)
         try:
-            html_out = page_html(t, posts)
+            tk = (t.get("title") or "Thread").strip().lower()
+            html_out = page_html(t, posts, disambiguate=title_counts.get(tk, 0) > 1)
             if not html_out.strip():
                 raise ValueError("empty HTML generated")
             os.makedirs(d, exist_ok=True)
