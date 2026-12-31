@@ -69,7 +69,7 @@ const KNOWN_LINKED_STUB_TARGETS = new Set([
 ]);
 
 const MAX_KNOWN_DUP_TITLE_GROUPS = 0;
-const MAX_KNOWN_DUP_DESC_GROUPS = 1; // Only Codex-owned /pro/board/ vs /pro/picks/ (AP-8 handoff)
+const MAX_KNOWN_DUP_DESC_GROUPS = 0; // Codex PR #116 resolved /pro/board/ vs /pro/picks/
 
 let failures = 0;
 function fail(msg) {
