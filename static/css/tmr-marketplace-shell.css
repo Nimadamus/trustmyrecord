@@ -86,3 +86,10 @@ html body .mpx.mpx .mpx-top .mpx-sub b{color:#fff !important}
 body.mp-sell-page main > h1,body.mp-purchases-page main > h1{font:italic 800 clamp(26px,3vw,36px)/1.1 Montserrat,Inter,system-ui,sans-serif !important;letter-spacing:-.02em !important;text-transform:none !important;color:#fff !important;-webkit-text-fill-color:#fff !important;margin:24px 0 10px !important}
 body.mp-sell-page main > h1 .accent,body.mp-purchases-page main > h1 .accent{background:linear-gradient(180deg,#ffdf7e,#f5c84c 60%,#d99a1e) !important;-webkit-background-clip:text !important;background-clip:text !important;color:transparent !important;-webkit-text-fill-color:transparent !important;padding-right:.06em}
 body.mp-sell-page main > p.lede{color:#c9d6ea !important;-webkit-text-fill-color:#c9d6ea !important;max-width:72ch}
+/* Keep the white fee panel legible when the outer .mpx wrapper carries .aplus-hero. */
+html body.tmr-aplus .mpx.aplus-hero .mpx-fees,
+html body.tmr-aplus .mpx.aplus-hero .mpx-fees h3,
+html body.tmr-aplus .mpx.aplus-hero .mpx-fees .mpx-fee-n,
+html body.tmr-aplus .mpx.aplus-hero .mpx-fees .mpx-fee-why b{color:var(--mpx-text) !important;-webkit-text-fill-color:var(--mpx-text) !important}
+html body.tmr-aplus .mpx.aplus-hero .mpx-fees p,
+html body.tmr-aplus .mpx.aplus-hero .mpx-fees .mpx-fee-why{color:var(--mpx-muted) !important;-webkit-text-fill-color:var(--mpx-muted) !important;font-size:12.5px !important;line-height:1.55 !important;max-width:none !important}

@@ -933,6 +933,13 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
           "price": "500.00",
           "priceCurrency": "USD",
           "url": "https://trustmyrecord.com/premium/#pricing"
+        },
+        {
+          "@type": "Offer",
+          "name": "Founding Lifetime membership",
+          "price": "999.00",
+          "priceCurrency": "USD",
+          "url": "https://trustmyrecord.com/premium/#pricing"
         }
       ]
     },
@@ -1021,7 +1028,7 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 </ul>
                 <p class="pm-card-text" id="proStatusText">Checking your account.</p>
                 <div class="pm-card-actions">
-                    <a class="pm-btn pm-btn--gold" id="proHeroCta" href="/register/?return=%2Fpremium%2F&amp;plan=monthly">Upgrade to TMR Pro</a>
+                    <a class="pm-btn pm-btn--gold" id="proHeroCta" href="/premium/?checkout=monthly">Upgrade to TMR Pro</a>
                     <button type="button" class="pm-btn pm-btn--gold" id="proManage" hidden>Manage membership</button>
                     <button type="button" class="pm-btn pm-btn--onDark" id="proResume" hidden>Resume membership</button>
                 </div>
@@ -1815,6 +1822,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
             /* PRO_HERO_TRIAL_20261101: the header leads with the offer that is actually live. */
             if (heroCta && (mode === 'buy' || mode === 'signin')) {
                 heroCta.textContent = busy ? 'Opening checkout' : heroLabel();
+                if (mode === 'signin' && emailCheckout) heroCta.href = '/premium/?checkout=' + encodeURIComponent(heroPlan)
+                    + '&src=' + encodeURIComponent(PRO_ENTRY) + (RETURN_TO ? '&return_to=' + encodeURIComponent(RETURN_TO) : '');
                 if (heroPrice && trialDays > 0) heroPrice.querySelector('[data-hero-plan="monthly"] .pmo-opt-n').textContent = trialDays + ' days free first. Cancel before it ends and pay nothing.';
             }
             var login = document.getElementById('cvLogin');
