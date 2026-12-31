@@ -250409,6 +250409,11 @@
  "2026020642": {
   "away": "PIT",
   "date": "2026-12-31",
+  "final": {
+   "away": 3,
+   "ended": "REG",
+   "home": 6
+  },
   "first": {
    "at": "2026-12-30T07:20:20Z",
    "book": "DraftKings",
@@ -251016,6 +251021,11 @@
  "2026020643": {
   "away": "CAR",
   "date": "2026-12-31",
+  "final": {
+   "away": 5,
+   "ended": "REG",
+   "home": 3
+  },
   "first": {
    "at": "2026-12-30T07:20:20Z",
    "book": "DraftKings",
@@ -251600,6 +251610,11 @@
  "2026020644": {
   "away": "MTL",
   "date": "2026-12-31",
+  "final": {
+   "away": 4,
+   "ended": "REG",
+   "home": 1
+  },
   "first": {
    "at": "2026-12-30T07:20:20Z",
    "book": "DraftKings",
@@ -252207,6 +252222,11 @@
  "2026020645": {
   "away": "WSH",
   "date": "2026-12-31",
+  "final": {
+   "away": 8,
+   "ended": "REG",
+   "home": 3
+  },
   "first": {
    "at": "2026-12-30T07:20:20Z",
    "book": "DraftKings",
@@ -253285,10 +253305,10 @@
   },
   "home": "UTA",
   "last": {
-   "at": "2026-12-31T19:50:01Z",
+   "at": "2026-12-31T21:50:01Z",
    "book": "DraftKings",
    "ml": {
-    "away": -130,
+    "away": -131,
     "home": 110
    },
    "pl": {
@@ -253658,6 +253678,29 @@
     "book": "DraftKings",
     "ml": {
      "away": -130,
+     "home": 110
+    },
+    "pl": {
+     "away": {
+      "point": -1.5,
+      "price": 185
+     },
+     "home": {
+      "point": 1.5,
+      "price": -230
+     }
+    },
+    "total": {
+     "over": -115,
+     "point": 6.5,
+     "under": -105
+    }
+   },
+   {
+    "at": "2026-12-31T21:50:01Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": -131,
      "home": 110
     },
     "pl": {
