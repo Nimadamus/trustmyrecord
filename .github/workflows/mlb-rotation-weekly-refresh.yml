@@ -91,7 +91,7 @@ jobs:
           # someone dispatched the job by hand (the 2026-08-10 failure, which left
           # 15 of 30 teams showing a pitcher no longer in their top five).
           for attempt in 1 2 3 4 5; do
-            if git push; then
+            if python3 -B scripts/publish_checked.py data; then
               echo "pushed on attempt $attempt"
               exit 0
             fi

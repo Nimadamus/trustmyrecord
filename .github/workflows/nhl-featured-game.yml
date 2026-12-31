@@ -106,6 +106,10 @@ jobs:
               python scripts/nhl_featured_game.py run > nhl_run.log 2>&1 || { tail -30 nhl_run.log; return 1; }
               grep -E '"(notes|written)"' -A6 nhl_run.log | head -20
               python scripts/featured_matchups.py sync > sync.log 2>&1 || { tail -20 sync.log; return 1; }
+              # Restore the appearance boot only on generated NHL pages.
+              git ls-files -mo --exclude-standard -- 'nhl/*.html' > "$RUNNER_TEMP/nhl-pages.txt" || return 1
+              python scripts/inject_theme_boot.py --from-file="$RUNNER_TEMP/nhl-pages.txt" || return 1
+              python scripts/inject_theme_boot.py --check --from-file="$RUNNER_TEMP/nhl-pages.txt" || return 1
               # THE GATE runs before the commit: a failing gate publishes nothing.
               node tests/seo-indexability-regression-test.js > gate.log 2>&1 || { tail -40 gate.log; return 1; }
               git add -A nhl data/nhl-featured static/img/nhl-featured static/og/nhl-featured matchup-of-the-day/nhl data/featured-matchups.json index.html sitemap.xml handicapping/nhl/index.html static/js/tmr-ds-nav.js static/js/tmr-sitewide.js
@@ -115,7 +119,7 @@ jobs:
                 return 0
               fi
               git commit -q -m "chore(nhl-featured): refresh the NHL Featured Game of the Day [skip ci]"
-              if git push -q origin HEAD:main; then
+              if python3 -B scripts/publish_checked.py features; then
                 git show --stat --oneline HEAD | head -20
                 return 0
               fi

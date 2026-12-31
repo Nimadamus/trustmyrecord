@@ -106,7 +106,7 @@ jobs:
             # Other bake jobs push to main while this one runs (10-13: two runs rejected
             # with "fetch first"). Rebase and retry; a real conflict fails loudly, never --force.
             for attempt in 1 2 3 4 5; do
-              if git push origin HEAD:main; then
+              if python3 -B scripts/publish_checked.py data; then
                 git show --stat --oneline HEAD
                 exit 0
               fi
