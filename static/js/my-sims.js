@@ -208,7 +208,7 @@
       if (projection && projection.away != null && projection.home != null) {
         b.appendChild(el('span', null, 'Your sim ' + projection.away + '–' + projection.home));
       }
-      b.appendChild(el('span', 'ms-game-time', startPT(it.game.start) + '  →'));
+      b.appendChild(el('span', 'ms-game-time', startPT(it.game.start) + (action === 'final' ? ' · Compare scores →' : ' · Review sim →')));
       b.addEventListener('click', function () {
         track('my_sims_recap_open', { action: action, sport: it.sport });
         showRow(it);
