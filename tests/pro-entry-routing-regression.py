@@ -152,8 +152,8 @@ def run():
                         if plan_key == 'monthly':
                             check(f'TMR {label}: /premium/ Monthly ($49.99) selected by default',
                                   page.locator('[data-hero-plan="monthly"][aria-checked="true"]').count() == 1)
-                            check(f'TMR {label}: BetLegend Pro is bullet #1',
-                                  'BetLegend Pro' in page.locator('.pmo-points li').first.inner_text())
+                            check(f'TMR {label}: Handicapper Watchdog is bullet #1',
+                                  'Handicapper Watchdog' in page.locator('.pmo-points li').first.inner_text())
                             check(f'TMR {label}: /premium/ zero horizontal overflow',
                                   page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'))
                             if label == 'mobile':
