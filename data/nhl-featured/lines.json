@@ -255701,10 +255701,10 @@
   },
   "home": "ANA",
   "last": {
-   "at": "2027-01-01T00:20:01Z",
+   "at": "2027-01-01T01:20:02Z",
    "book": "DraftKings",
    "ml": {
-    "away": -143,
+    "away": -141,
     "home": 123
    },
    "pl": {
@@ -256074,6 +256074,29 @@
     "book": "DraftKings",
     "ml": {
      "away": -143,
+     "home": 123
+    },
+    "pl": {
+     "away": {
+      "point": -1.5,
+      "price": 160
+     },
+     "home": {
+      "point": 1.5,
+      "price": -196
+     }
+    },
+    "total": {
+     "over": -128,
+     "point": 6.5,
+     "under": 106
+    }
+   },
+   {
+    "at": "2027-01-01T01:20:02Z",
+    "book": "DraftKings",
+    "ml": {
+     "away": -141,
      "home": 123
     },
     "pl": {
