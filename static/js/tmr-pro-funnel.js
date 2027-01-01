@@ -551,9 +551,11 @@
         setSrc(comp);
         var g = opts.game, what = g ? esc(g.away) + ' at ' + esc(g.home) : esc(opts.name || 'this handicapper');
         var count = g ? g.handicappers : (opts.pending || 1);
-        var head = '<div class="tpf-k">Handicapper Watchdog &middot; live</div><h3>' + what + '</h3>'
-            + '<p class="tpf-muted">' + (g ? count + ' handicapper' + (count === 1 ? ' outside TMR has a' : 's outside TMR have') + ' pending pick' + (g.picks === 1 ? '' : 's') + ' on this game' + (g.proven ? ', ' + g.proven + ' of them with 25+ graded picks' : '') + '.'
-                : count + ' pending pick' + (count === 1 ? '' : 's') + ' right now.') + ' Collected from Covers, X, Reddit and other public sources, with each handicapper&#39;s graded record.</p>'
+        var pickCount = g ? (g.picks || count) : count;
+        var head = '<div class="tpf-k">Handicapper Watchdog &middot; Live Betting Board</div><h3>' + what + '</h3>'
+            + '<p class="tpf-muted">' + (g ? '<b>' + count + ' tracked handicapper' + (count === 1 ? '' : 's') + '</b> across the internet posted <b>' + pickCount + ' pick' + (pickCount === 1 ? '' : 's') + '</b> on this matchup' + (g.proven ? ' (<b>' + g.proven + '</b> with established graded records)' : '') + '.'
+                : '<b>' + count + ' upcoming pick' + (count === 1 ? '' : 's') + '</b> locked before game time.')
+            + ' Monitored across X, Reddit, Covers, TheRX, Sportsbook Review and Predictem — independently graded with losses included.</p>'
             + (g && proofText(g) ? '<p class="tpf-muted" style="margin-top:-2px">' + proofText(g) + '.</p>' : '');
         var ov = openModal(head + '<div id="tpfBody"><p class="tpf-muted">Loading&hellip;</p></div>');
         var body = ov.querySelector('#tpfBody');
@@ -568,28 +570,31 @@
                         });
                     });
                     body.innerHTML = (rows.length ? rows.join('') : '<p>No pending pick is open for this game right now.</p>')
-                        + '<div class="tpf-row"><a class="tpf-btn gold" href="' + proHref(comp, '#board') + '">Open the full Watchdog board</a></div>';
+                        + '<div class="tpf-row"><a class="tpf-btn gold" href="' + proHref(comp, '#board') + '">Open Live Betting Board</a></div>';
                 });
             }
             if (st.pro) {
                 return authPost('/pro/watchdog/reveal', g ? { home: g.home, away: g.away, source: comp } : { key: opts.key, source: comp }).then(function (r) {
-                    body.innerHTML = r.reveal ? revealCard(r.reveal) + '<div class="tpf-row"><a class="tpf-btn gold" href="' + proHref(comp, '#board') + '">Open the full Watchdog board</a></div>'
+                    body.innerHTML = r.reveal ? revealCard(r.reveal) + '<div class="tpf-row"><a class="tpf-btn gold" href="' + proHref(comp, '#board') + '">Open Live Betting Board</a></div>'
                         : '<p>No pending pick is open for this right now.</p>';
                 });
             }
             track('watchdog_paywall_view', { component: comp, signed_in: st.signedIn ? 'yes' : 'no' });
             track('watchdog_preview_open', { component: comp, signed_in: st.signedIn ? 'yes' : 'no' });
             proEvent('watchdog_preview_open', 'watchdog_preview');
-            /* PAYWALL_20261024 (Nima): the free daily reveal is closed. Anyone without TMR Pro sees the
-               counts above, locked rows and the Pro offer; the API returns no pick to them. */
-            body.innerHTML = lockedRows(count)
-                + '<p><b>Unlock ' + (g ? 'every pick on this game' : 'every pick from ' + esc(opts.name || 'this handicapper')) + ' with TMR Pro.</b> See the handicapper, the exact pick and price, their graded record, units, ROI and streak, and where the tracked handicappers line up.</p>'
-                + '<div class="tpf-row">' + '<button type="button" class="tpf-btn gold" id="tpfUnlock">' + (plansFirst(comp) && !st.signedIn ? 'Unlock with TMR Pro' : 'Unlock with TMR Pro, $49.99/month') + '</button>'
-                + (plansFirst(comp) ? '<a class="tpf-btn" style="min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box" href="' + plansHref(comp, false) + '">See all plans</a>' : '') + '</div>'
+            /* PAYWALL_20261024 (Nima): upcoming selections stay protected server-side; only safe public aggregates show here. */
+            body.innerHTML = '<div class="tpf-stats" style="margin:10px 0 12px">'
+                + '<div><small>Tracked Accounts</small><b>' + n0(count) + '</b></div>'
+                + '<div><small>Posted Picks</small><b>' + n0(pickCount) + '</b></div>'
+                + '<div><small>Platforms</small><b>6 Sources</b></div></div>'
+                + lockedRows(count)
+                + '<p><b>See who took each side and investigate their complete tracked betting histories in TMR Pro.</b> Every selection is independently graded on final scores — losses stay in — plus unlimited 4-sport simulators and BetLegend Pro.</p>'
+                + '<div class="tpf-row"><button type="button" class="tpf-btn gold" id="tpfUnlock">Unlock Full History &amp; Live Picks — $49.99/mo</button>'
+                + '<a class="tpf-btn ghost" href="/premium/?src=' + encodeURIComponent(comp) + '#watchdog-preview">Explore a finished game free</a></div>'
                 + '<p class="tpf-err" id="tpfUnlockErr" role="alert" hidden></p>'
-                + '<p class="tpf-muted" style="margin-top:10px">TMR Pro: every pending pick from every tracked handicapper, full histories and records. $49.99/month or $500/year, cancel anytime.</p>';
+                + '<p class="tpf-muted" style="margin-top:10px">TMR Pro: $49.99/month, $500/year or $999 lifetime. Cancel anytime. Past results don&#39;t predict future outcomes. 21+. Gambling problem? Call 1-800-GAMBLER.</p>';
             wireUnlock(ov, comp);
-        }).catch(function () { body.innerHTML = '<p>The Watchdog could not answer right now. Try again in a minute.</p>'; });
+        }).catch(function () { body.innerHTML = '<p>Handicapper Watchdog could not answer right now. Try again in a minute.</p>'; });
     }
 
     /* ------------------------------------------------------------ picks board */
@@ -615,9 +620,9 @@
                 btn.className = 'tpf-chip';
                 var proof = isPublic ? '' : proofText(g);
                 var consTag = g.has_consensus ? ' <span class="tpf-chip-cons">Consensus</span>' : '';
-                btn.innerHTML = '<span>&#128274; <b>' + g.handicappers + '</b> handicapper' + (g.handicappers === 1 ? ' outside TMR has a pending pick' : 's outside TMR have pending picks') + ' on this game'
-                    + (!isPublic && g.proven ? ' &middot; <b>' + g.proven + '</b> with 25+ graded picks' : '')
-                    + consTag + ' &middot; <u>See who and what they picked</u>'
+                btn.innerHTML = '<span>&#128274; <b>' + g.handicappers + '</b> tracked handicapper' + (g.handicappers === 1 ? ' across the internet has posted a pick' : 's across the internet have posted picks') + ' on this matchup'
+                    + (!isPublic && g.proven ? ' &middot; <b>' + g.proven + '</b> with established records' : '')
+                    + consTag + ' &middot; <u>Preview their records</u>'
                     + (proof ? '<small class="tpf-proof">' + proof + '</small>' : '') + '</span>';
                 btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); preview({ game: g, component: 'picks_board_game' }); });
                 var wrap = document.createElement('div');
@@ -690,21 +695,21 @@
             box.id = 'tpfSbHead';
             box.className = 'tpf-ctxcard';
             box.setAttribute('aria-label', 'TMR Pro live Watchdog board');
-            box.innerHTML = '<div class="tpf-k"><span class="tpf-dot"></span>TMR Pro &middot; Live Watchdog Board</div>'
-                + '<h2>See who tracked handicappers are backing on tonight&#39;s slate</h2>'
+            box.innerHTML = '<div class="tpf-k"><span class="tpf-dot"></span>Handicapper Watchdog &middot; Live Betting Board (TMR Pro)</div>'
+                + '<h2>See who the internet is betting on — and check their entire tracked record</h2>'
                 + '<p>' + liveLine + '</p>'
                 + leagueBar
                 + '<ul class="tpf-ctxcard-list">'
-                + '<li><b>Exact picks &amp; prices</b> before game time, beside each capper&#39;s graded record</li>'
-                + '<li><b>Consensus spots</b> showing where proven handicappers (25+ grades) line up</li>'
-                + '<li><b>Unlimited simulators</b> across NFL, NBA, MLB &amp; NHL plus BetLegend Pro</li>'
-                + '<li><b>Trend Spotter money data</b> (units, ROI, closing odds) &amp; 15 tracked models</li></ul>'
+                + '<li><b>Upcoming picks before game time</b> across X, Reddit, Covers, TheRX, Sportsbook Review &amp; Predictem</li>'
+                + '<li><b>Complete independently graded histories</b> — wins, losses, odds, units &amp; ROI</li>'
+                + '<li><b>Unlimited 4-sport simulators</b> + BetLegend Pro (130,000+ historical games)</li>'
+                + '<li><b>Trend Spotter money data</b> &amp; 15 Model Builder tracked models</li></ul>'
                 + '<div class="tpf-ctxcard-act">'
-                + '<button type="button" class="tpf-btn gold" id="tpfSbDirect">Unlock live picks &mdash; $49.99/mo</button>'
-                + (f.picks > 0 ? '<button type="button" class="tpf-btn ghost" id="tpfSbPreview">Preview locked board</button>' : '')
-                + '<a class="tpf-btn ghost" data-tpf-cta="sportsbook_header" href="' + plansHref('sportsbook_header', false, '/sportsbook/') + '">See all plans</a></div>'
+                + '<button type="button" class="tpf-btn gold" id="tpfSbDirect">Unlock Full History &amp; Live Picks — $49.99/mo</button>'
+                + (f.picks > 0 ? '<button type="button" class="tpf-btn ghost" id="tpfSbPreview">Preview their records</button>' : '')
+                + '<a class="tpf-btn ghost" data-tpf-cta="sportsbook_header" href="/premium/?src=sportsbook_header#watchdog-preview">Explore a finished game free</a></div>'
                 + '<p class="tpf-err" id="tpfSbErr" role="alert" hidden></p>'
-                + '<p class="tpf-ctxcard-fine">$49.99/month or $500/year. Cancel anytime. Past records are not guarantees.</p>';
+                + '<p class="tpf-ctxcard-fine">TMR Pro: $49.99/month, $500/year or $999 lifetime. Cancel anytime. Past results don&#39;t predict future outcomes.</p>';
             host.parentNode.insertBefore(box, host);
             wireCtas(box);
             wireDirectOfferBtn(box.querySelector('#tpfSbDirect'), box.querySelector('#tpfSbErr'), 'sportsbook_header', '/sportsbook/');
@@ -1373,7 +1378,17 @@
         document.addEventListener('click', function (e) {
             var cta = e.target && e.target.closest && e.target.closest('[data-tpf-cta="profile_viewers"]');
             if (cta) { setSrc('profile_viewers'); track('tmr_pro_cta_click', { component: 'profile_viewers' }); }
+            var mkt = e.target && e.target.closest && e.target.closest('[data-tmr-track]');
+            if (mkt) {
+                var slot = String(mkt.getAttribute('data-tmr-track') || '').slice(0, 48);
+                if (slot) {
+                    setSrc(slot);
+                    track('watchdog_marketing_click', { component: slot, page_path: location.pathname, originating_site: 'trustmyrecord.com' });
+                }
+            }
         });
+        var homeSpot = document.getElementById('homeWatchdogSpotlight');
+        if (homeSpot) observeImpression(homeSpot, 'home_watchdog_spotlight');
         if (path === '/' || path === '/index.html') mountHome();
         else if (path.indexOf('/sportsbook') === 0) {
             if (!mountBoard()) { var n = 0, t = setInterval(function () { if (mountBoard() || ++n > 40) clearInterval(t); }, 500); }
