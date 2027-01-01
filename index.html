@@ -2469,7 +2469,8 @@ body.tmr-ds .ticker .tkcontest .tkc-msg #tkWdMsg{font-size:var(--wd-s);font-weig
       </style>
       <div class="cta">
         <a class="btn p lg" href="/register/">Start Your Free Record</a>
-        <a class="hx-try" href="/sports-simulators/">Try Free Game Simulator <span aria-hidden="true">&rarr;</span></a>
+        <a class="hx-try" href="/web-watchdog/" data-tmr-track="home_hero_watchdog">See Who the Internet Is Betting On <span aria-hidden="true">&rarr;</span></a>
+        <a class="hx-how" href="/sports-simulators/">Try Free Game Simulator</a>
         <a class="hx-how" href="/how-it-works/">See how it works</a>
       </div>
       <ul class="hx-checks" aria-label="What you get"><li>Verified Results</li><li>Real Data</li><li class="g">Advanced Analytics</li><li>Trusted Community</li></ul>
@@ -2558,6 +2559,56 @@ var av=window.innerHeight-top-parseFloat(getComputedStyle(n).paddingTop)-gap-c.o
 if(av<nat)g.style.setProperty('--hxs',Math.max(0.74,av/nat).toFixed(3));else g.style.setProperty('--hxrow',Math.round(Math.min(av,nat+170))+'px');}catch(e){}})();</script>
 
 <div class="wrap dash">
+  <!-- HOME_WATCHDOG_HERO_PROMO_20261231: flagship Handicapper Watchdog promotion powered by live /api/pro/watchdog/stats -->
+  <section class="card" id="homeWatchdogSpotlight" aria-labelledby="homeWdSpotH" style="margin-bottom:26px;border:1px solid rgba(245,197,66,.38);background:radial-gradient(90% 120% at 100% 0%,rgba(47,155,255,.16),transparent 60%),linear-gradient(155deg,#0d1d38 0%,#081326 100%);padding:clamp(20px,2.8vw,32px)">
+    <div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:24px;align-items:center" class="hwd-spot-grid">
+      <div>
+        <span style="display:inline-flex;align-items:center;gap:8px;font:800 11.5px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f5c542"><span class="pulse" style="margin:0"></span>Handicapper Watchdog &middot; Included with TMR Pro</span>
+        <h2 id="homeWdSpotH" style="margin:10px 0 8px;font:900 clamp(24px,3vw,36px)/1.06 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;color:#fff;letter-spacing:-.01em">What Is the Internet Betting On Today?</h2>
+        <p style="margin:0 0 14px;font:500 15px/1.55 Inter,sans-serif;color:#cfe0f5;max-width:60ch">Thousands of handicappers post picks across X, Reddit, Covers, TheRX, Sportsbook Review and Predictem. <strong style="color:#fff">TMR Pro</strong> brings their upcoming selections and independently graded histories together on one Live Betting Board — losses included.</p>
+        <ul style="list-style:none;margin:0 0 18px;padding:0;display:grid;gap:7px;font:600 14px/1.4 Inter,sans-serif;color:#e5f0fc">
+          <li>&#10003; See upcoming picks before game time on the Live Betting Board</li>
+          <li>&#10003; Explore complete tracked wagering histories — every recorded win, loss and push</li>
+          <li>&#10003; Discover how handicappers perform by sport and bet type</li>
+          <li>&#10003; Compare historical results behind opposing selections</li>
+          <li>&#10003; Research the matchup using TMR&rsquo;s simulators, BetLegend Pro &amp; Model Builder</li>
+        </ul>
+        <div style="display:flex;flex-wrap:wrap;gap:10px" id="homeWdSpotCtas">
+          <a class="btn p" href="/premium/?src=home_spotlight#watchdog-preview" data-tmr-track="home_wd_demo">Explore a Real Game Free &rarr;</a>
+          <a class="btn tmr-nonpro-only" style="background:linear-gradient(135deg,#f5c542,#e0a91d);color:#1a1200;font-weight:800;border-color:transparent" href="/premium/?src=home_spotlight#pricing" data-tmr-track="home_wd_pro">Get TMR Pro ($49.99/mo)</a>
+          <a class="btn tmr-pro-only" style="display:none;background:linear-gradient(135deg,#f5c542,#e0a91d);color:#1a1200;font-weight:800;border-color:transparent" href="/pro/picks/">Open Live Betting Board &rarr;</a>
+          <a class="btn" style="background:transparent;border:1px solid rgba(148,163,184,.35);color:#dbeafe" href="/around-the-web/" data-tmr-track="home_wd_records">Browse Tracked Records</a>
+        </div>
+      </div>
+      <div style="background:rgba(6,15,31,.76);border:1px solid rgba(90,169,255,.26);border-radius:16px;padding:18px 20px">
+        <div style="font:800 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7fd4ff;margin-bottom:12px">Live Handicapper Watchdog Database</div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px">
+          <div style="padding:12px;border-radius:11px;background:rgba(15,31,58,.82);border:1px solid rgba(148,163,184,.16)"><b style="display:block;font:800 24px/1 'Barlow Condensed',Inter,sans-serif;color:#f5c542" data-hwd="pending_picks">&hellip;</b><span style="display:block;margin-top:4px;font:600 11.5px/1.2 Inter,sans-serif;color:#9eb7d4">Upcoming Picks Live</span></div>
+          <div style="padding:12px;border-radius:11px;background:rgba(15,31,58,.82);border:1px solid rgba(148,163,184,.16)"><b style="display:block;font:800 24px/1 'Barlow Condensed',Inter,sans-serif;color:#fff" data-hwd="accounts_monitored">&hellip;</b><span style="display:block;margin-top:4px;font:600 11.5px/1.2 Inter,sans-serif;color:#9eb7d4">Accounts Monitored</span></div>
+          <div style="padding:12px;border-radius:11px;background:rgba(15,31,58,.82);border:1px solid rgba(148,163,184,.16)"><b style="display:block;font:800 24px/1 'Barlow Condensed',Inter,sans-serif;color:#4ade80" data-hwd="graded_picks">&hellip;</b><span style="display:block;margin-top:4px;font:600 11.5px/1.2 Inter,sans-serif;color:#9eb7d4">Independently Graded Picks</span></div>
+          <div style="padding:12px;border-radius:11px;background:rgba(15,31,58,.82);border:1px solid rgba(148,163,184,.16)"><b style="display:block;font:800 24px/1 'Barlow Condensed',Inter,sans-serif;color:#7fd4ff" data-hwd="posts_captured">&hellip;</b><span style="display:block;margin-top:4px;font:600 11.5px/1.2 Inter,sans-serif;color:#9eb7d4">Public Posts Captured</span></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font:700 11.5px/1 Inter,sans-serif;color:#d6e7fa">
+          <span style="padding:5px 9px;border-radius:999px;background:rgba(47,155,255,.14);border:1px solid rgba(47,155,255,.3)">X</span>
+          <span style="padding:5px 9px;border-radius:999px;background:rgba(47,155,255,.14);border:1px solid rgba(47,155,255,.3)">Reddit</span>
+          <span style="padding:5px 9px;border-radius:999px;background:rgba(47,155,255,.14);border:1px solid rgba(47,155,255,.3)">Covers</span>
+          <span style="padding:5px 9px;border-radius:999px;background:rgba(47,155,255,.14);border:1px solid rgba(47,155,255,.3)">TheRX</span>
+          <span style="padding:5px 9px;border-radius:999px;background:rgba(47,155,255,.14);border:1px solid rgba(47,155,255,.3)">Sportsbook Review</span>
+          <span style="padding:5px 9px;border-radius:999px;background:rgba(47,155,255,.14);border:1px solid rgba(47,155,255,.3)">Predictem</span>
+        </div>
+        <div style="margin:10px 0;padding:11px 13px;border-radius:11px;background:rgba(12,26,50,.9);border:1px solid rgba(245,197,66,.28)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#f5c542;margin-bottom:6px"><span>Verified Example &middot; Why Breakdowns Matter</span><span>@SnowsPicks (X)</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font:700 12.5px/1.3 Inter,sans-serif">
+            <div style="padding:7px 9px;border-radius:8px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.25);color:#e6f4ff">NBA: 81&ndash;37 <span style="display:block;color:#4ade80">+8.09u (+7.3% ROI)</span></div>
+            <div style="padding:7px 9px;border-radius:8px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);color:#e6f4ff">MLB: 27&ndash;22 <span style="display:block;color:#f87171">&minus;4.99u (&minus;10.4% ROI)</span></div>
+          </div>
+        </div>
+        <p style="margin:0;font:500 12.5px/1.45 Inter,sans-serif;color:#9eb7d4">Anyone can show you their winners. We show you their losses too. Past results don&rsquo;t predict future outcomes.</p>
+      </div>
+    </div>
+    <style>@media(max-width:860px){#homeWatchdogSpotlight .hwd-spot-grid{grid-template-columns:1fr!important}}#homeWdSpotCtas .btn{padding:11px 16px;font-size:13.5px;min-height:42px}body.is-pro-member #homeWatchdogSpotlight .tmr-nonpro-only,html.pro-member-hint #homeWatchdogSpotlight .tmr-nonpro-only{display:none!important}body.is-pro-member #homeWatchdogSpotlight .tmr-pro-only,html.pro-member-hint #homeWatchdogSpotlight .tmr-pro-only{display:inline-flex!important}</style>
+  </section>
+
   <div class="sec-head">
     <div><h2>Happening right now</h2><p>Live from the platform. Nothing on this page is self-reported.</p></div>
     <a class="tlink" href="/sportsbook/">Open the full board &rarr;</a>
@@ -2596,19 +2647,19 @@ if(av<nat)g.style.setProperty('--hxs',Math.max(0.74,av/nat).toFixed(3));else g.s
            GET /api/pro/watchdog/stats (the Watchdog ledger); nothing is typed in. -->
       <div class="cch"><span class="ic" style="background:rgba(255,201,60,.15);border:1px solid rgba(255,201,60,.38)">&#128269;</span><h4>Handicapper <em>Watchdog</em></h4><span class="st">Live</span></div>
       <div class="cbody">
-        <p>Anyone can claim they hit 70%. We check. The Watchdog tracks public handicappers across Reddit, Covers, X and the betting forums, grades every qualifying pick on the final score, and keeps the whole record, wins and losses. No deleted posts, no cherry picked screenshots.</p>
+        <p>Anyone can show you their winners. We show you their losses too. Handicapper Watchdog monitors public handicappers across X, Reddit, Covers, TheRX, Sportsbook Review and Predictem, grades qualifying picks on the final score, and publishes complete Tracked Records.</p>
         <div class="kv" id="homeWdKv">
-          <span class="k"><b class="num g" data-hwd="accounts">&nbsp;</b><span>Discovered</span></span>
-          <span class="k"><b class="num" data-hwd="platforms">&nbsp;</b><span>Sources</span></span>
+          <span class="k"><b class="num g" data-hwd="accounts_monitored">&nbsp;</b><span>Monitored</span></span>
+          <span class="k"><b class="num" data-hwd="platforms">&nbsp;</b><span>Platforms</span></span>
           <span class="k"><b class="num" data-hwd="graded_picks">&nbsp;</b><span>Graded Picks</span></span>
         </div>
         <div class="grow">
-          <div class="crow"><i>&#10003;</i><span id="wdSnapshot">External accounts are separate from TMR members.</span></div>
-          <div class="crow"><i>&#10003;</i>Full records, losses included, every pick graded</div>
-          <div class="crow"><i>&#10003;</i>Pending picks before the game with TMR Pro</div>
+          <div class="crow"><i>&#10003;</i><span id="wdSnapshot">External accounts tracked separately from TMR members.</span></div>
+          <div class="crow"><i>&#10003;</i>Tracked Records: wins, losses, odds &amp; ROI — independently graded</div>
+          <div class="crow"><i>&#10003;</i>Live Betting Board: upcoming picks before game time in TMR Pro</div>
         </div>
-        <a class="btn d" style="width:100%;margin-top:18px" href="/web-watchdog/">Open the Watchdog</a>
-        <a href="/around-the-web/" style="display:block;margin-top:10px;text-align:center;font-weight:700;font-size:14px;color:#8CC4FF;text-decoration:none">Look up a handicapper &rarr;</a>
+        <a class="btn d" style="width:100%;margin-top:18px" href="/web-watchdog/">Explore Handicapper Watchdog</a>
+        <a href="/around-the-web/" style="display:block;margin-top:10px;text-align:center;font-weight:700;font-size:14px;color:#8CC4FF;text-decoration:none">Browse Tracked Records &rarr;</a>
         <script>
         (function () {
           fetch('https://api.trustmyrecord.com/api/pro/watchdog/stats').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {

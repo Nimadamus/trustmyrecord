@@ -2497,20 +2497,25 @@ html body.pro-board-page main #board .dk-dhead h3.dk-an{cursor:pointer}html body
             return Object.keys(n).filter(sport=>sport!=='Other'&&n[sport]);
         }
         function sportRow(c,sport) {
-            const row=Object.assign({},c,{record:{},graded:null,units:null,units_risked:null,roi:null,flat_roi:null,last10:null,last10_results:null,streak:null});
+            const row=Object.assign({},c,{record:{},graded:null,priced:null,price_coverage_thin:false,units:null,units_risked:null,roi:null,flat_roi:null,last10:null,last10_results:null,streak:null});
             if (!c.splits?.k) return row;
-            let w=0,l=0,p=0,u=0,risk=0,priced=false;
+            let w=0,l=0,p=0,u=0,risk=0,pricedN=0,hasPk=false,priced=false;
             Object.entries(c.splits.k).forEach(([k,a])=>{
                 if (k.slice(0,k.indexOf('|'))!==sport || !(a[0]+a[1]+a[2])) return;
                 const q=c.splits.rk?.[k]?.[0];
-                w+=a[0];l+=a[1];p+=a[2];u+=a[3];if (a[3]) priced=true;
+                const pc=c.splits.pk?.[k]?.[0];
+                w+=a[0];l+=a[1];p+=a[2];u+=a[3];if (a[3] || (pc!=null && pc>0)) priced=true;
+                if (pc!=null) { pricedN+=pc; hasPk=true; }
                 risk=risk===null||q==null?null:risk+q;
             });
             const pctOf=n=>n>0?Math.round(u/n*1000)/10:null;
             row.record={w,l,p};
             row.graded=w+l+p;
-            /* all zero across every market means the picks were posted without a price: show a dash, not 0.00u */
-            if (row.graded && (priced || !(w+l))) Object.assign(row,{units:Math.round(u*100)/100,units_risked:risk,roi:pctOf(risk),flat_roi:pctOf(w+l)});
+            const thin=hasPk ? (pricedN<=0 || (pricedN<row.graded && (pricedN<5 || pricedN*2<row.graded))) : false;
+            row.priced=hasPk ? pricedN : null;
+            row.price_coverage_thin=thin;
+            /* Canonical priced-risk ROI: net units / priced units risked (hidden when <5 priced or <50% coverage or 0 priced). */
+            if (row.graded && (priced || !(w+l))) Object.assign(row,{units:Math.round(u*100)/100,units_risked:risk,roi:thin?null:pctOf(risk),flat_roi:thin?null:pctOf(w+l)});
             return row;
         }
         function dedupPicks(c) {
