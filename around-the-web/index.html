@@ -1186,7 +1186,7 @@ var WD_ADJ=["Amber","Arctic","Ashen","Atlantic","Autumn","Azure","Birch","Bronze
     var href = h.slug ? "/around-the-web/" + h.slug + "/" : "/around-the-web/";
     var s = state.sport === "all" ? h : (h.by_sport[state.sport] || h);
     var streak = h.streak ? (h.streak > 0 ? "W" + h.streak : "L" + Math.abs(h.streak)) : "0";
-    var u = hasUnits(s) ? signed(s.units, 2) : "n/a", roi = s.priced ? signed(s.roi, 1) + "%" : "n/a", wr = s.win_rate == null ? "n/a" : s.win_rate.toFixed(1) + "%";
+    var u = hasUnits(s) ? signed(s.units, 2) : "n/a", roi = (s.priced && s.roi != null) ? signed(s.roi, 1) + "%" : "n/a", wr = s.win_rate == null ? "n/a" : s.win_rate.toFixed(1) + "%";
     var sc = h.streak > 0 ? " pos" : h.streak < 0 ? " neg" : " mut";
     return '<a class="wdd-row" href="' + href + '">'
       + '<span class="wdd-rank"><i' + (i <= 3 ? ' class="r' + i + '"' : '') + '>' + i + '</i></span>'
