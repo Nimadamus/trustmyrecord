@@ -241,3 +241,11 @@ html body.wd-page main#wd{--cyan:#61dbff;--paper:#f7faff;--line:#275879;--muted:
 #wd .wd-rec-head .wd-sg-badge{display:none}
 @media(min-width:781px) and (max-width:920px){#wd .wd-hero p{max-width:56%}#wd .wd-hero:before{background-position:right center}}
 @media(max-width:540px){#wd .wd-hero p{max-width:100%}#wd .wd-hero{padding-top:20px}}
+
+/* Keep comparison and form tables legible with either site theme. */
+#wd table,#wd table tr,#wd table td,#wd table th{background:transparent!important;color:#ddecff!important}
+#wd table th,#wd .label{color:#8de4ff!important}
+#wd table td.up{color:#40f4c5!important}
+#wd table td.down{color:#ff9b93!important}
+#wd #performance strong,#wd #performance b,#wd .wd-sg-card b,#wd #researchEvidence article b{color:#f5faff!important}
+#wd #performance>div,#wd article{color:#ddecff!important}
