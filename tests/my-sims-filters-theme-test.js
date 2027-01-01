@@ -64,6 +64,60 @@ async function check(name, fn) {
 (async () => {
   console.log('\nmy sims filters and theme');
 
+  await check('daily recap selects the nearest future start and latest eligible final across sports', async () => {
+    const iso = hours => new Date(Date.now() + hours * 3600000).toISOString();
+    const game = (base, hours, run) => ({ ...base, recorded_at: iso(run),
+      simulated_score: { away: 90, home: 95 }, game: { ...base.game, start: iso(hours) } });
+    const next = game(ITEMS.pending, 2, -5);
+    const latest = game(ITEMS.final, -2, -4);
+    const old = game(ITEMS.final, -22, -23);
+    const waiting = game(ITEMS.pending, -1, -3);
+    const p = await boot([game(ITEMS.pending, 9, -7), old, waiting, next, latest,
+      game(ITEMS.final, -2, -1), game(ITEMS.conflict, -1, -2), { ...ITEMS.none, recorded_at: iso(-0.5) }]);
+    const cards = p.root.querySelectorAll('.ms-daily button');
+    assert.equal(cards.length, 2);
+    assert.match(cards[0].textContent, /Latest final.*99.*104.*Your sim 90.*95/);
+    assert.match(cards[1].textContent, /Up next/);
+    assert.match(p.root.querySelector('.ms-sports a').href, /nhl-simulator/);
+    p.w.HTMLElement.prototype.scrollIntoView = function () {};
+    p.click('Not graded');
+    cards[1].click();
+    assert.equal(p.w.document.activeElement, p.root.querySelectorAll('.ms-row')[3]);
+    cards[0].click();
+    assert.equal(p.w.document.activeElement, p.root.querySelectorAll('.ms-row')[4]);
+    p.w.close();
+    const q = await boot([waiting, ITEMS.none]);
+    assert.match(q.root.querySelector('.ms-daily').textContent, /Awaiting final/);
+    assert.ok(!q.root.querySelector('.ms-daily').textContent.includes('Up next'));
+    assert.match(q.root.querySelector('.ms-daily a').href, /sports-simulators.*today/);
+    q.w.close();
+  });
+
+  await check('sport records use one pregame score per game and compose with status filters', async () => {
+    const saved = { ...ITEMS.final, recorded_at: '2026-11-29T00:00:00Z', simulated_score: { away: 101, home: 103 },
+      earlier_runs: [{ recorded_at: '2026-11-28T19:00:00Z', simulated_score: { away: 85, home: 104 } }] };
+    const p = await boot([saved, ITEMS.pending, ITEMS.none, { ...saved, recorded_at: saved.game.start },
+      { ...saved, simulated_score: { away: null, home: 105 } }]);
+    const select = p.root.querySelector('select');
+    const choose = sport => { select.value = sport; select.dispatchEvent(new p.w.Event('change')); };
+    choose('nba');
+    assert.equal(p.root.querySelectorAll('.ms-compare').length, 1);
+    assert.equal(p.root.querySelectorAll('.ms-stat b')[1].textContent, '1-0');
+    assert.match(p.root.querySelector('.ms-row .ms-history').textContent, /BOS 85/);
+    assert.match(p.root.textContent, /Margin 3.0 .* Total 1.0/);
+    assert.match(p.root.querySelector('.ms-sports a').href, /nba-simulator/);
+    p.click('Pending');
+    assert.equal(p.visibleRows().length, 1);
+    choose('nhl');
+    assert.ok(p.emptyMsg());
+    p.click('Not graded');
+    assert.equal(p.visibleRows().length, 1);
+    choose('');
+    p.click('All');
+    assert.equal(p.visibleRows().length, 5);
+    p.w.close();
+  });
+
   await check('every row is reachable from a filter other than All (no-game and under-review rows included)', async () => {
     const p = await boot([ITEMS.final, ITEMS.pending, ITEMS.none, ITEMS.conflict]);
     const seen = new Set();

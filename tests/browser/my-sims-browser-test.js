@@ -69,6 +69,25 @@ async function heroContrast(page) {
       await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
       const visibleRows = () => page.$$eval('#msRoot .ms-list > *', (rs) => rs.filter((r) => r.style.display !== 'none').map((r) => r.getAttribute('data-status')));
       C.check(tag + ': 3 rows under All', (await visibleRows()).length === 3, JSON.stringify(await visibleRows()));
+      const sport = page.locator('.ms-sports select');
+      const recap = page.locator('.ms-daily button');
+      C.check(tag + ': saved final and next matchup visible', await recap.count() === 2);
+      await press(recap.last());
+      C.check(tag + ': next game opens the saved NHL matchup', await sport.inputValue() === 'nhl' &&
+        await page.locator('.ms-row:focus').getAttribute('data-status') === 'pending');
+      await press(recap.first());
+      C.check(tag + ': final opens the NBA score comparison', await sport.inputValue() === 'nba' &&
+        await page.locator('.ms-row:focus .ms-compare').count() === 1);
+      await sport.selectOption('nba');
+      await press(page.locator('.ms-filters button', { hasText: 'Final' }));
+      const comparison = page.locator('.ms-row:visible .ms-compare');
+      C.check(tag + ': filtered final scores stay inside the result card', await comparison.evaluate(t => {
+        const cell = t.rows[2].cells[2];
+        return cell.textContent === '109' && cell.getBoundingClientRect().right <= t.closest('.ms-list').getBoundingClientRect().right
+          && cell.getBoundingClientRect().right <= window.innerWidth;
+      }));
+      await sport.selectOption('');
+      await press(page.locator('.ms-filters button', { hasText: 'All' }));
       const expect = { Final: ['final'], Pending: ['pending'], 'Not graded': ['none'], All: ['final', 'pending', 'none'] };
       for (const name of ['Final', 'Pending', 'Not graded', 'All']) {
         const b = page.locator('#msRoot .ms-filters button', { hasText: name });

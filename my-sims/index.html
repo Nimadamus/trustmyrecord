@@ -26,6 +26,28 @@
       .ms-hero .ms-eyebrow{display:block;font:800 12px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7FB6FF;margin-bottom:10px}
       .ms-wrap .ms-hero h1{color:#fff !important;margin:0;font-family:'Barlow Condensed',Inter,sans-serif;font-weight:800;font-size:clamp(32px,5.5vw,44px);line-height:1.04}
       .ms-wrap .ms-hero p{margin:10px 0 0;font-size:15.5px;line-height:1.55;color:#D3E1F0 !important;max-width:62ch}
+      .ms-wrap .ms-hero #ms-title{color:white !important;-webkit-text-fill-color:white !important}
+      html[data-tmr-theme="light"] #ms-hero{background:linear-gradient(135deg,#E4EEFF,#C9DDF6) !important}
+      html[data-tmr-theme="light"] #ms-hero :is(#ms-title,p,.ms-eyebrow){color:#0B2341 !important;-webkit-text-fill-color:#0B2341 !important}
+      .ms-history{font-size:13px;line-height:1.65;margin-top:6px}
+      .ms-history summary{font-weight:700;cursor:pointer;padding:9px 0}
+      .ms-daily{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px;margin:14px 0}
+      #msRoot .ms-game{display:grid;gap:5px;align-content:center;border-radius:14px;border:1px solid #355982;background:#0D2039;color:#F2F7FC;text-align:left;padding:13px 16px;cursor:pointer;text-decoration:none;font:600 13px/1.35 Inter,sans-serif;overflow-wrap:anywhere}
+      #msRoot .ms-game-time{font-size:12px;font-weight:500}
+      #msRoot .ms-game strong{font-size:17px;font-variant-numeric:tabular-nums;color:inherit}
+      #msRoot .ms-game span:first-child{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#80CAFF}
+      html[data-tmr-theme="light"] #msRoot .ms-game{background:#F5F9FF;color:#0B2341;border-color:#B9CFE6}
+      html[data-tmr-theme="light"] #msRoot .ms-game span:first-child{color:#134F91}
+      #msRoot .ms-game:hover,#msRoot .ms-game:focus-visible,#msRoot .ms-row:focus{outline:2px solid #428BDC;outline-offset:2px}
+      .ms-row{scroll-margin-top:100px}
+      .ms-sports{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px}
+      .ms-sports select{border-radius:10px;min-height:44px;padding:0 12px;background:#0A1626;color:#F2F7FC;border:1px solid #5279A3;font:700 15px Inter,sans-serif}
+      html[data-tmr-theme="light"] .ms-sports select{background:#fff;color:#0B1B2E}
+      .ms-sports a.ms-rerun{display:inline-flex;align-items:center;min-height:44px;margin:0}
+      #msRoot table.ms-compare{min-width:0 !important;width:100%;table-layout:fixed;border-collapse:collapse;color:inherit;font-variant-numeric:tabular-nums;margin:0 0 6px}
+      .ms-compare :is(th,td){padding:3px 6px;text-align:right;border-bottom:1px solid rgba(121,150,181,.3)}
+      .ms-compare th:first-child{text-align:left}
+      .ms-compare td{font-size:16px;font-weight:700}
       .ms-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
       .ms-stat{background:var(--tdk-panel,#0A1626);border:1px solid var(--tdk-line,rgba(95,176,255,.16));border-radius:14px;padding:14px 16px}
       .ms-stat b{display:block;font-family:'Barlow Condensed',Inter,sans-serif;font-size:30px;font-weight:800;line-height:1;color:#F2F7FC}
@@ -76,7 +98,7 @@
       html[data-tmr-theme="light"] a.ms-rerun{color:#0B4FA8}
       @media(max-width:640px){
         .ms-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-        .ms-row{grid-template-columns:1fr;gap:10px}
+        .ms-row{grid-template-columns:minmax(0,1fr);gap:10px}
         .ms-badge{justify-self:start}
       }
     </style>
@@ -89,10 +111,10 @@
 <body class="tmr-ds-shell tmr-polished-page tmr-dark tmr-aplus" data-aplus="picks"><noscript data-tmr-nav><nav aria-label="Main" style="padding:12px 16px;background:#fff;line-height:2.6"><a href="/" style="color:#0b3d75;margin-right:16px">TrustMyRecord</a> <a href="/root-zoo/" style="color:#0b3d75;margin-right:16px">The Root Zoo</a> <a href="/sportsbook/" style="color:#0b3d75;margin-right:16px">Make a Pick</a> <a href="/handicappers/" style="color:#0b3d75;margin-right:16px">Handicappers</a> <a href="/handicapping/" style="color:#0b3d75;margin-right:16px">Handicapping Hub</a> <a href="/sports-simulators/" style="color:#0b3d75;margin-right:16px">Simulators</a> <a href="/premium/" style="color:#0b3d75;margin-right:16px">TMR Pro</a></nav></noscript>
 <main class="tmr-shell">
   <div class="ms-wrap">
-    <header class="ms-hero">
+    <header class="ms-hero" id="ms-hero">
       <span class="ms-eyebrow">My simulations</span>
-      <h1>Your sims vs the real results</h1>
-      <p>Every game you simulated, paired with the official final score once settled. Grading tracks the winner of your saved simulated box score (kept strictly separate from the 10,000-run pregame win probability, which is shown alongside it for full context).</p>
+      <h1 id="ms-title">Your sims vs the real results</h1>
+      <p>Compare your pregame projections with final scores, then pick your next matchup.</p>
     </header>
     <div id="msRoot"><p class="ms-loading">Loading your simulations&hellip;</p></div>
   </div>
@@ -100,6 +122,6 @@
 <script src="/static/js/config.js?v=1812e2a5d8a4"></script>
 <script src="/static/js/analytics.js?v=dbf63563eb65"></script>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.ff20997a4cbb.js"></script>
-<script src="/static/js/my-sims.js?v=ffde5b441aa2"></script>
+<script src="/static/js/my-sims.js?v=406aa799a103"></script>
 </body>
 </html>
