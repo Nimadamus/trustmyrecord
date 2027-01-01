@@ -1053,7 +1053,7 @@ const trustCard=()=>`<section class="card pad trust"><div class="title"><h2>${ic
 function sidebar(){
  const hot=items.slice().sort((a,b)=>b.comments_count-a.comments_count).filter(p=>p.comments_count>0&&!postGone(p)).slice(0,4);
  const rail=railBox(),held=rail.contains(document.activeElement)?document.activeElement:null;
- $('#right').innerHTML=`${playVoteCard()}${topCard()}${streakCard()}${proCard()}${pickTab()?'':hot.length?`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map(p=>btn('comments',shorten(p.title||p.content||pickWords(p.pickem),70),'',p.id,'trend')).join('')}</section>`:featuredCard()}
+ $('#right').innerHTML=`${playVoteCard()}${topCard()}${streakCard()}${proCard()}${pickTab()?'':hot.length?`<section class="card pad"><div class="title"><h2>${icon('messages-square')}Active discussions</h2></div>${hot.map(p=>btn('comments',shorten(p.title||postContent(p)||pickWords(p.pickem),70),'',p.id,'trend')).join('')}</section>`:featuredCard()}
  <section class="card pad"><div class="title"><h2>${icon('users-round')}Fan hubs</h2></div>${clubs.slice(0,4).map(t=>teamBtn(t.team)).join('')}${btn('clubs','Browse hubs →','','','more')}</section><section class="card pad"><div class="title"><h2>${icon('compass')}Around TMR</h2></div><a class="menu" href="${polls.link()}">${icon('chart-column')}Opinion Polls</a><a class="menu" href="${trivia.link()}">${icon('brain')}Sports Trivia</a><a class="menu" href="/forum/">${icon('messages-square')}Fan forums</a><a class="menu" href="/leaderboard/">${icon('trophy')}Verified records</a><a class="menu" href="/feed/">${icon('activity')}TMR Activity</a></section>${trustCard()}`;
  $('#right').prepend(rail);showPickem();held?.focus({preventScroll:true});
 }
@@ -1071,9 +1071,11 @@ function said(text,names){
  }
  return out+safe(t.slice(at));
 }
+function postContent(p){return p.author_persona?String(p.content??'').replace(/^\s*(?:TMR bot\s*•\s*)+/i,''):p.content}
 function articleText(p){
- if(p.post_type!=='link')return said(p.content,p.mentions);
- const parts=p.content.split('\n');
+ const content=postContent(p);
+ if(p.post_type!=='link')return said(content,p.mentions);
+ const parts=content.split('\n');
  try{
   const url=new URL(parts.pop());
   const sim=/^https:\/\/trustmyrecord\.com\/(nfl|nba|nhl|mlb)-simulator\/$/.exec(url.href);
@@ -1081,7 +1083,7 @@ function articleText(p){
   if(clipUrl(url))return said(parts.join('\n'),p.mentions)+'<section class="clip"><div class="clipstage">'+btn('play','Play video','circle-play',url.href,'playclip')+'</div><a rel="noopener noreferrer" target="_blank" href="'+safe(url.href)+'">Open on '+safe(url.host)+' ↗</a></section>';
   if(url.protocol==='https:'&&!url.username&&!url.password)return said(parts.join('\n'),p.mentions)+'<a class="external" target="_blank" rel="noopener noreferrer" href="'+safe(url.href)+'">'+safe(url.hostname)+' ↗</a>';
  }catch{}
- return said(p.content,p.mentions)
+ return said(content,p.mentions)
 }
 function followButton(p){
  if(viewer&&Number(p.user_id)===Number(viewer.id))return '';
