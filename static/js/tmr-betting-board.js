@@ -148,10 +148,15 @@
             if (!c.scoped[lg]) c.scoped[lg] = member ? hooks.sportRow(c, lg) : (c.lgName ? lg === c.lgName : lg === demoGame.league) ? c.lg : { record: null, graded: 0, units: null, roi: null };
             return c.scoped[lg];
         }
-        function roiOf(r) { return r.roi != null ? r.roi : r.flat_roi != null ? r.flat_roi : null; }
+        function roiOf(r) {
+            if (r.roi != null) return r.roi;
+            if (r.price_coverage_thin || r.priced === 0) return null;
+            return r.flat_roi != null ? r.flat_roi : null;
+        }
         function roiTxt(r) {
             var v = roiOf(r);
-            return v == null ? '—' : '<span class="' + tone(v) + '">' + signed(v, 1) + '%' + (r.roi == null ? '<sup title="Return at one unit on every pick, because some stakes were not posted">f</sup>' : '') + '</span>';
+            if (v == null) return r.price_coverage_thin ? '<span title="ROI is hidden when fewer than 5 picks or fewer than 50% of graded picks carry a price">n/a</span>' : '—';
+            return '<span class="' + tone(v) + '" title="' + (r.roi != null ? 'Net units divided by priced units risked (min 5 priced &amp; 50% price coverage)' : 'Flat-stake estimate: net units per decided pick') + '">' + signed(v, 1) + '%' + (r.roi == null ? '<sup>f</sup>' : '') + '</span>';
         }
         function winPct(r) { var n = r.record ? r.record.w + r.record.l : 0; return n ? 100 * r.record.w / n : null; }
         function unitsTxt(r) { return r.units == null || !r.graded ? '—' : '<b class="' + tone(r.units) + '">' + signed(r.units, 2) + 'u</b>'; }
@@ -396,7 +401,7 @@
             if (!c) return '';
             var lgLabel = c.lgName || (demoGame && demoGame.league) || 'League';
             return '<div class="tbb-scrim" data-dx></div><aside class="tbb-drawer" role="dialog" aria-modal="true" aria-label="Handicapper profile"><button type="button" class="tbb-close" data-dx aria-label="Close">×</button><p class="tbb-k">Handicapper profile</p><h3>' + esc(c.name) + '</h3><p>' + srcTag(c.source) + '</p><h4>' + esc(lgLabel) + ' record before this game</h4>' + tiles(c.lg, esc(lgLabel)) + '<h4>All sports record before this game</h4>' + tiles(c, 'All') + '<h4>' + some(c.picks.length, 'pick') + ' on this game</h4><ul class="tbb-picks">' + c.picks.map(pickCard).join('')
-                + '</ul><p class="tbb-note">A real tracked handicapper with the name replaced by a number. Members see names, unit charts, splits by sport, bet type, odds and month, and the full graded history.</p></aside>';
+                + '</ul><p class="tbb-note">We show public handles where available and use tracking IDs for other accounts. TMR Pro unlocks upcoming picks on the Live Betting Board, full graded histories, and breakdowns by sport, bet type and odds.</p></aside>';
         }
 
         /* ---------- draw ---------- */
@@ -405,7 +410,7 @@
             return S.page === 'leaderboard' ? pageLeaders() : S.page === 'following' ? pageFollowing() : S.game ? pageMatch() : pageGames();
         }
         function foot() {
-            return '<p class="tbb-note">' + (member ? 'Pending picks from handicappers outside TMR, tracked and graded by TMR. ' : 'The settled game is real. Names are replaced with numbers. <sup>r</sup> marks a TMR reference price where the source gave none. ') + 'Units are net of the price. <sup>f</sup> marks ROI at one unit on every pick. Past results do not predict future results.</p>';
+            return '<p class="tbb-note">' + (member ? 'Upcoming picks from tracked public handicappers, independently graded by TMR. ' : 'Settled demonstration using real graded picks. We show public handles where available and use tracking IDs for other accounts. <sup>r</sup> marks a TMR reference price where the source gave none. ') + 'Units are net of the price. Past results don&rsquo;t predict future outcomes.</p>';
         }
         function draw() {
             if (member && data && S.lg !== 'all') {

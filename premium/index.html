@@ -906,6 +906,10 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
 /* VISUAL_QA_20261215: keep 6-7 digit graded pick counters cleanly inside Watchdog hero tiles with breathing room. */
 #pxhPanel > div > strong { font-size: clamp(20px, 2.05vw, 27px) !important; white-space: nowrap; letter-spacing: -0.02em; }
 #pxhPanel > div { min-width: 0; overflow: hidden; }
+html body.pmx .pm #pmTitle.pm-title { font-size: clamp(34px, 3.3vw, 48px) !important; line-height: 1.02 !important; letter-spacing: 0.01em !important; max-width: 18ch; }
+@media (max-width: 740px) {
+  html body.pmx .pm #pmTitle.pm-title { font-size: clamp(28px, 7.6vw, 38px) !important; line-height: 1.04 !important; max-width: 100%; }
+}
 </style>
 <link rel="stylesheet" href="/static/css/studio.css?v=f86cb5616284">
 <link rel="stylesheet" href="/static/css/tmr-betting-board.css?v=be6194b7be99">
@@ -988,11 +992,12 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         <div class="pmx-stage" aria-hidden="true"><i class="pmx-photo"></i><i class="pmx-shade"></i><i class="pmx-glow"></i><i class="pmx-glow2"></i><i class="pmx-floor"></i><i class="pmx-beam b1"></i><i class="pmx-beam b2"></i><i class="pmx-fade"></i></div>
         <div class="pm-wrap pm-head-grid">
             <div class="pm-id">
-                <span class="pm-eyebrow"><i aria-hidden="true"></i><span id="pmEyebrow">Sports research membership</span></span>
-                <h1 class="pm-title" id="pmTitle">TMR <em>Pro</em></h1>
-                <p class="pm-lead" id="pmLead">Pro unlocks upcoming picks, graded records and unlimited simulations.</p>
-                <p class="pm-tag" id="pmTag">See who took each side, check wins and losses, then compare the odds with your own simulation.</p>
-                <p class="pmo-tease pmo-only" id="pmoTease"><a class="pm-link" href="#watchdog-preview">Free demo: explore a finished game &darr;</a></p>
+                <span class="pm-eyebrow"><i aria-hidden="true"></i><span id="pmEyebrow">Handicapper Watchdog + TMR Research Desk</span></span>
+                <style>#pmTitle.pm-title{font-size:clamp(30px,3.15vw,46px)!important;line-height:1.08!important;letter-spacing:-.02em!important;max-width:19ch}</style>
+                <h1 class="pm-title" id="pmTitle">See Who the Internet Is Betting On. <em>Then Investigate Their Entire Tracked Record.</em></h1>
+                <p class="pm-lead" id="pmLead">TMR Pro gives you access to upcoming picks from thousands of tracked public handicappers across X, Reddit, Covers and betting forums, independently graded historical records — losses included — and powerful research tools to investigate the numbers yourself.</p>
+                <p class="pm-tag" id="pmTag">See who took each side before game time, audit every win, loss and price behind their record, then test the matchup yourself with TMR&rsquo;s simulators and BetLegend Pro.</p>
+                <p class="pmo-tease pmo-only" id="pmoTease"><a class="pm-link" href="#watchdog-preview">Explore a finished game free first &darr;</a></p>
                 <nav class="cv-start" aria-label="Pro research shortcuts">
                     <strong>Your Pro tools</strong>
                     <section id="proDaily" hidden aria-label="Your daily research">
@@ -1021,14 +1026,14 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     <button type="button" class="pmo-opt" role="radio" aria-checked="false" tabindex="-1" data-hero-plan="lifetime" data-lifetime><span class="pmo-opt-k">Founding Lifetime</span><span class="pmo-opt-p"><b>$999</b> once</span><span class="pmo-opt-n">Pay once, never pay again</span></button>
                 </div>
                 <ul class="pmo-points pmo-only">
-                    <li><b>BetLegend Pro included.</b> Filter 130,000+ games by spread, venue and rest.</li>
-                    <li><b>Unlimited simulations.</b> Test MLB, NFL, NBA and NHL matchups.</li>
-                    <li><b><span data-monitored>5,449</span> monitored handicappers.</b> See wins and losses.</li>
-                    <li><b>Live Betting Board.</b> See who agrees and compare prices.</li>
+                    <li><b>Live Betting Board (Handicapper Watchdog).</b> See upcoming picks across <span data-monitored>5,700+</span> monitored accounts before game time.</li>
+                    <li><b>Complete Tracked Records.</b> Inspect full independently graded pick histories — every win, loss, push and price.</li>
+                    <li><b>BetLegend Pro included.</b> Filter 130,000+ historical games by spread, venue and rest.</li>
+                    <li><b>Unlimited simulations + Model Builder + Trend Spotter.</b> Test MLB, NFL, NBA and NHL matchups yourself.</li>
                 </ul>
                 <p class="pm-card-text" id="proStatusText">Checking your account.</p>
                 <div class="pm-card-actions">
-                    <a class="pm-btn pm-btn--gold" id="proHeroCta" href="/premium/?checkout=monthly">Upgrade to TMR Pro</a>
+                    <a class="pm-btn pm-btn--gold" id="proHeroCta" href="/premium/?checkout=monthly">Unlock Full History &amp; Live Picks with TMR Pro</a>
                     <button type="button" class="pm-btn pm-btn--gold" id="proManage" hidden>Manage membership</button>
                     <button type="button" class="pm-btn pm-btn--onDark" id="proResume" hidden>Resume membership</button>
                 </div>
@@ -1122,9 +1127,9 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         <div class="pm-wrap">
             <div class="pm-sec-head">
                 <div>
-                    <span class="pm-sec-k" id="pmToolsK">What is included</span>
-                    <h2 class="pm-h2" id="pmToolsH">Inside the membership</h2>
-                    <p class="pm-sec-lede" id="pmToolsLede">Explore a graded pick, a simulation result and a historical trend.</p>
+                    <span class="pm-sec-k" id="pmToolsK">Handicapper Watchdog + Research Toolkit</span>
+                    <h2 class="pm-h2" id="pmToolsH">Start with Handicapper Watchdog. And that&rsquo;s only part of TMR Pro.</h2>
+                    <p class="pm-sec-lede" id="pmToolsLede">Investigate upcoming picks and complete tracked histories across the internet — then independently verify every matchup with Unlimited Simulators, BetLegend Pro, Trend Spotter and Model Builder.</p>
                     <nav id="pmResume" aria-label="Resume research" hidden>
                         <a class="pm-btn pm-btn--ghost" href="/sports-simulators/saved/">Saved simulations</a>
                         <a class="pm-btn pm-btn--ghost" href="/betlegend-pro/app/#library">My reports</a>
@@ -1141,12 +1146,12 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                         <span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
                         <span class="pm-badge is-pro" data-badge>TMR Pro</span>
                     </div>
-                    <h3>Betting Board</h3>
-                    <p>See pregame picks alongside each handicapper’s graded history, net units and return on investment.</p>
-                    <div class="pmx-vis"><a href="/around-the-web/">Explore public records →</a></div>
+                    <h3>Live Betting Board (Handicapper Watchdog)</h3>
+                    <p>See upcoming picks from thousands of tracked public handicappers across X, Reddit, Covers and betting forums before game time — paired with each account&rsquo;s independently graded record, net units and ROI.</p>
+                    <div class="pmx-vis"><a href="/around-the-web/">Explore Tracked Records →</a></div>
                     <div class="pm-wdlive" id="pdxWdLive" hidden><i aria-hidden="true"></i><span id="pmWdLiveText"></span></div>
-                    <a class="pm-btn pm-btn--gold" data-go data-upgrade href="#pricing" data-free-href="#pricing" data-free-label="Upgrade to TMR Pro" data-pro-href="/pro/picks/" data-pro-label="Open today's board">Upgrade to TMR Pro</a>
-                    <a class="pm-btn pm-btn--ghost" href="/web-watchdog/">How grading works</a>
+                    <a class="pm-btn pm-btn--gold" data-go data-upgrade href="#pricing" data-free-href="#pricing" data-free-label="Unlock Full History &amp; Live Picks with TMR Pro" data-pro-href="/pro/picks/" data-pro-label="Open Live Betting Board">Unlock Full History &amp; Live Picks with TMR Pro</a>
+                    <a class="pm-btn pm-btn--ghost" href="/web-watchdog/">How Handicapper Watchdog works</a>
                 </article>
 <article class="pm-tool pm-tool--lead" data-tool="sims">
                     <div class="pm-tool-top">
@@ -1180,9 +1185,9 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                         <span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span>
                         <span class="pm-badge" data-badge data-free-badge="Free records" data-pro-badge="Full history">Free records</span>
                     </div>
-                    <h3>Handicapper Records</h3>
-                    <p>Compare units and ROI over the same sample. Open the individual graded picks with Pro to check the record yourself.</p>
-                    <a class="pm-btn pm-btn--ghost" data-go href="/around-the-web/">Browse records</a>
+                    <h3>Tracked Records (Full Graded History)</h3>
+                    <p>Investigate complete tracked histories across X, Reddit, Covers, TheRX, Sportsbook Review and Predictem. Open every graded pick behind the record — losses included — with sport and wager-type breakdowns.</p>
+                    <a class="pm-btn pm-btn--ghost" data-go href="/around-the-web/">Browse Tracked Records</a>
                 </article>
 
 
@@ -1273,15 +1278,23 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                     .wdp-foot-cta{width:100%}.wdp-foot-cta .pm-btn{width:100%}
                 }
             </style>
-            <h2 id="pmExH" class="tbb-sec-h">The Betting Board, before you join</h2>
-            <p class="tbb-sec-p">This is the board members use. Open the finished game, sort every handicapper who had a pick on it, then reveal how they did.</p>
+            <h2 id="pmExH" class="tbb-sec-h">Explore a real finished game free — before you subscribe</h2>
+            <p class="tbb-sec-p">See who took each side, inspect each handicapper&rsquo;s pre-game record, and reveal how every pick was graded. Then unlock today&rsquo;s upcoming games on the Live Betting Board in TMR Pro.</p>
             <div class="tbb-host" id="tbbPreview"></div>
+            <div style="margin-top:16px;padding:16px 20px;border-radius:14px;background:linear-gradient(135deg,rgba(245,197,66,.12),rgba(10,28,52,.92));border:1px solid rgba(245,197,66,.35);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px">
+                <div style="max-width:68ch">
+                    <span style="display:inline-block;font:800 11px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#f5c542;margin-bottom:5px">Why Detailed Grading Matters &middot; Verified Example</span>
+                    <h3 style="margin:0 0 6px;font:800 17px/1.25 Inter,sans-serif;color:#fff">Same handicapper. Two very different records.</h3>
+                    <p style="margin:0;font:500 13.5px/1.5 Inter,sans-serif;color:#d6e6f6">In the verified <a href="/around-the-web/th-1003/" style="color:#7fd4ff;text-decoration:underline">SnowsPicks</a> record, NBA was <strong>81&ndash;37 (+8.09u, +7.3% ROI)</strong> across 118 picks, while MLB was <strong>27&ndash;22 (&minus;4.99u, &minus;10.4% ROI)</strong> across 49 picks. How can someone win 27 bets, lose 22 and still lose money? Open the individual wagers and see the prices.</p>
+                </div>
+                <a class="pm-btn pm-btn--ghost" href="/around-the-web/th-1003/">Inspect SnowsPicks&rsquo; Record &rarr;</a>
+            </div>
             <div id="wdPreviewCard">
                 <div class="wdp-foot">
-                    <p class="wdp-foot-copy">Every pending pick on the Pro board shows the exact matchup, side, line, price, and the handicapper&#39;s graded record, net units, ROI, and last 10. Records are graded from settled results, never self reported.</p>
+                    <p class="wdp-foot-copy">That was a settled board. With TMR Pro ($49.99/mo, $500/yr or $999 lifetime), see today&rsquo;s upcoming games on the Live Betting Board before tip-off, inspect every capper&rsquo;s full graded history, and test every game with Unlimited Simulators and BetLegend Pro.</p>
                     <div class="wdp-foot-cta">
-                        <a class="pm-btn pm-btn--gold" id="wdpUnlockCta" href="#pricing" data-upgrade>Unlock All Live Pending Picks &rarr;</a>
-                        <a class="pm-btn pm-btn--ghost" href="/around-the-web/">Browse free records</a>
+                        <a class="pm-btn pm-btn--gold" id="wdpUnlockCta" href="#pricing" data-upgrade>Unlock Full History &amp; Live Picks with TMR Pro &rarr;</a>
+                        <a class="pm-btn pm-btn--ghost" href="/around-the-web/">Browse Tracked Records</a>
                     </div>
                 </div>
             </div>
@@ -1407,23 +1420,23 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
         </div>
     </section>
 
-    <!-- PRO_WHY_20261102 content, folded by PRO_DARK_20261105. Matches the live product; no performance claim. -->
+    <!-- PRO_WHY_20261102 + HONEST_GRADING_20261231: open by default so honest grading is never buried. -->
     <section class="pm-why pm-folds" id="why" aria-labelledby="pmWhyH">
         <div class="pm-wrap">
-            <details class="pm-fold" id="pmWhyMore">
-                <summary><h2 id="pmWhyH">How records are graded</h2></summary>
+            <details class="pm-fold" id="pmWhyMore" open>
+                <summary><h2 id="pmWhyH">Anyone can show you their winners. We show you their losses too.</h2></summary>
                 <div class="pm-fold-body">
                 <div class="pm-why-grid">
                 <ol class="pm-flow" aria-label="How TMR grades">
-                    <li><b>Read</b><span>Public picks on Covers, X, Reddit, TheRX and other forums, collected around the clock.</span></li>
-                    <li><b>Stamp</b><span>Each pick is saved with the time it was posted. A pick posted after the game starts never counts.</span></li>
-                    <li><b>Grade</b><span>Graded on the final score at the posted price, 1 unit risked per pick.</span></li>
-                    <li><b>Publish</b><span>Record, units, ROI, win rate, recent form and league splits on a free public profile.</span></li>
+                    <li><b>01 — We Monitor</b><span>Public handicappers across X, Reddit, Covers, TheRX, Sportsbook Review and Predictem.</span></li>
+                    <li><b>02 — We Record</b><span>Qualifying selections, posting times, lines and prices where available — picks after game start never count.</span></li>
+                    <li><b>03 — We Grade</b><span>Independently settled against final scores under published rules — losing selections stay in the record.</span></li>
+                    <li><b>04 — You Investigate</b><span>Full Tracked Records, individual wagers, sport and bet-type splits, and the Live Betting Board.</span></li>
                 </ol>
                 <div class="pm-principles">
-                    <article class="pm-principle"><h3>Independent, not self reported</h3><p>No handicapper submits or edits their own record. Deleted posts, forgotten losses and picks made after kickoff cannot change it.</p></article>
-                    <article class="pm-principle"><h3>Verified, transparent attribution</h3><p>Every handicapper record is tied to timestamped public posts graded independently against final scores. TMR grades records honestly — winning streaks and losing stretches alike — and never sells picks on anyone's behalf.</p></article>
-                    <article class="pm-principle"><h3>The picks behind the number</h3><p>A record tells you how someone did. The pick history tells you how: which leagues, which prices, which stretch of the season.</p></article>
+                    <article class="pm-principle"><h3>Independently calculated, never self-reported</h3><p>Handicappers do not submit their own winning percentages and cannot pay for higher rankings. Sample sizes and price coverage are disclosed on every profile.</p></article>
+                    <article class="pm-principle"><h3>Public handles where available</h3><p>We show public handles where available and use tracking IDs for other accounts. Losing records are published right alongside winning records.</p></article>
+                    <article class="pm-principle"><h3>Every stat traces to real wagers</h3><p>A headline win rate hides short-price favorites and hot streaks. Full graded pick histories let you check the prices, leagues and stretches behind every record.</p></article>
                 </div>
                 </div>
                 </div>
@@ -1459,7 +1472,8 @@ body.pmx .pm #proStatus .pmo-points{margin-bottom:20px}
                 <div class="pm-faq-group">
                     <h3>Data and methodology</h3>
                     <div class="pm-acc">
-                        <details><summary>How are handicapper records graded?</summary><p>Each pick is captured from the original public post before the game and graded on the final score. Records are never self reported, and every record opens to the graded picks behind it.</p></details>
+                        <details><summary>How are handicapper records graded?</summary><p>Each pick is captured from the original public post before the game and graded on the final score. Records are never self reported, losses stay in, and every record opens to the graded picks behind it.</p></details>
+                        <details><summary>How is ROI calculated?</summary><p>ROI equals net units divided by actual priced units risked (posted odds, or TMR Reference Odds when a post omits the price). Where verified stake sizes are recorded, actual risked stakes are used; standard Watchdog straight picks risk 1 unit per priced pick. Priced pushes return 0.00u on their risked stake, while unpriced picks and unpriced pushes stay in the W-L-P record and sample size without entering units or ROI. To prevent distortion, ROI displays n/a whenever fewer than 5 picks or fewer than 50% of graded picks carry a price.</p></details>
                         <details><summary>Do the handicappers on the board win?</summary><p>Some do and many do not. When verified figures are available, this page shows the graded result of the group with 25 or more graded picks with the dates it covers, whichever way it goes. It describes past picks only.</p></details>
                         <details><summary>Is Model Builder a backtester?</summary><p>Mainly no. A model tracks forward from the moment you build it, graded as games settle. An optional preview shows how the same conditions did in the graded history.</p></details>
                         <details><summary>Does a membership change my record or ranking?</summary><p>No. A subscription buys research tools only. It does not change your verification, badges, grading or leaderboard rank.</p></details>
