@@ -157,6 +157,8 @@
     body.tmr-light .pm .pm-tool h3{color:var(--ink) !important}
     body.tmr-light .pm .pm-tool p{margin:0 0 18px;font:500 14px/1.55 Inter,sans-serif;color:var(--ink-2) !important}
     .pm-tool .pm-btn{margin-top:auto;align-self:stretch}
+    /* Keep long Watchdog actions readable within their card at every width. */
+    .pm #tools .pm-tool .pm-btn{white-space:normal;max-width:100%;height:auto;line-height:1.2;text-align:center;padding-block:10px;overflow-wrap:anywhere}
     .pm-tool-meta{display:block;margin:-8px 0 16px;font:600 12.5px/1.4 Inter,sans-serif;color:var(--ink-3)}
     .pm-tool--lead{grid-column:span 2;background:linear-gradient(160deg,#0E2547 0%,#0A1A33 70%);border-color:#1C3A66;color:#fff}
     .pm-tool--lead:hover{border-color:#3D6BB0}
