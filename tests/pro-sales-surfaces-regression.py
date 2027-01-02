@@ -102,6 +102,18 @@ def run():
                         return r.fulfill(json={'pro': state['is_pro'], 'used': False}, headers=hdrs)
                     if p == '/pro/watchdog/games':
                         return r.fulfill(json={'games': []}, headers=hdrs)
+                    if p == '/pro/watchdog/examples':
+                        return r.fulfill(json={
+                            'verified_at': '2026-12-31T18:00:00Z',
+                            'examples': [
+                                {'account': 'Tracked #1', 'platform': 'X', 'matchup': 'Bills @ Chiefs', 'selection': 'Bills +2.5', 'odds': -110, 'result': 'won'},
+                                {'account': 'Tracked #2', 'platform': 'Covers', 'matchup': 'Lakers @ Celtics', 'selection': 'Lakers +5.5', 'odds': -108, 'result': 'lost'},
+                                {'account': 'Tracked #3', 'platform': 'X', 'matchup': 'Live Game', 'selection': 'LEAKED -3.5', 'odds': -110, 'result': 'pending'},
+                            ],
+                        }, headers=hdrs)
+                    if p == '/pro/consensus-signup' and q.method == 'POST':
+                        state.setdefault('signups', []).append(q.post_data_json or {})
+                        return r.fulfill(json={'ok': True}, headers=hdrs)
                     if p == '/transparency/pending-picks':
                         return r.fulfill(json={'totals': {'pending': 12, 'handicappers': 3, 'leagues': [{'id': 'nba', 'label': 'NBA', 'count': 12}]}, 'handicappers': [], 'latest_run': None}, headers=hdrs)
                     if p == '/premium/me':
@@ -138,6 +150,14 @@ def run():
                     txt = page.locator('#tpfPendingOffer').inner_text()
                     overflow = page.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1')
                     check(f'TMR {vp_name} /pending-picks/: contextual Pro card shows live counts', '142' in txt and '38' in txt and '7 consensus' in txt, txt[:160])
+                    check(f'TMR {vp_name} /pending-picks/: settled Watchdog receipts show W & L with zero pending leak',
+                          'Bills +2.5' in txt and 'Lakers +5.5' in txt and 'WON' in txt and 'LOST' in txt and 'LEAKED -3.5' not in txt, txt[:260])
+                    page.locator('#tpfCapPending input[name="email"]').fill('lead@gmail.com')
+                    page.locator('#tpfCapPending input[name="consent"]').check()
+                    page.locator('#tpfCapPending button[type="submit"]').click()
+                    page.wait_for_function('() => { var f = document.getElementById("tpfCapPending"); return f && f.textContent.includes("You are on the list"); }', timeout=5000)
+                    check(f'TMR {vp_name} /pending-picks/: non-buyer email capture submits source=pending_picks',
+                          len(state.get('signups', [])) == 1 and state['signups'][0].get('source') == 'pending_picks', str(state.get('signups')))
                     check(f'TMR {vp_name} /pending-picks/: zero horizontal overflow', not overflow)
                     if shot_dir and vp_name == 'mobile':
                         page.locator('#tpfPendingOffer').screenshot(path=str(pathlib.Path(shot_dir) / 'tmr_pending_picks_mobile.png'))
@@ -165,6 +185,8 @@ def run():
                     overflow = page.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1')
                     check(f'TMR {vp_name} /trendspotter/: contextual Pro card shows ROI/units + live Watchdog count',
                           'ROI' in ts_txt and '142' in ts_txt, ts_txt[:160])
+                    check(f'TMR {vp_name} /trendspotter/: settled Watchdog receipts + lead capture present',
+                          'Bills +2.5' in ts_txt and 'Lakers +5.5' in ts_txt and 'LEAKED -3.5' not in ts_txt and page.locator('#tpfCapTs').count() == 1, ts_txt[:220])
                     check(f'TMR {vp_name} /trendspotter/: zero horizontal overflow', not overflow)
                     if shot_dir and vp_name == 'mobile':
                         page.locator('#tpfTsOffer').screenshot(path=str(pathlib.Path(shot_dir) / 'tmr_trendspotter_mobile.png'))
@@ -183,8 +205,8 @@ def run():
                     page.goto(origin + '/sportsbook/', wait_until='domcontentloaded')
                     page.wait_for_selector('#tpfSbDirect', timeout=8000)
                     sb_txt = page.locator('#tpfSbHead').inner_text()
-                    check(f'TMR {vp_name} /sportsbook/: contextual board Pro card shows live counts & unlock benefits',
-                          '142' in sb_txt and '38' in sb_txt and 'Consensus spots' in sb_txt, sb_txt[:180])
+                    check(f'TMR {vp_name} /sportsbook/: contextual board Pro card shows live counts, settled receipts & unlock benefits',
+                          '142' in sb_txt and '38' in sb_txt and 'Bills +2.5' in sb_txt and 'Lakers +5.5' in sb_txt and 'LEAKED -3.5' not in sb_txt, sb_txt[:220])
                     ctx.close()
 
                     # 4. Simulator paywall modal (/nfl-simulator/) with live Watchdog count + 4 unlock bullets + attribution

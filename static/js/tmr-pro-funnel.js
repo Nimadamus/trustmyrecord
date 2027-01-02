@@ -136,6 +136,32 @@
     function publicActivity() {
         return getJSON('/pro/watchdog/activity').catch(function () { return null; });
     }
+    /* PHASE3_SETTLED_RECEIPTS_20261231: strictly settled (won/lost) Watchdog receipts only.
+       Requires both a win and a loss so receipts never cherry-pick; zero pending/future picks. */
+    function settledExamples() {
+        return getJSON('/pro/watchdog/examples').then(function (d) {
+            var list = (d && Array.isArray(d.examples) ? d.examples : []).filter(function (x) {
+                return x && (x.result === 'won' || x.result === 'lost') && x.matchup && x.selection;
+            }).slice(0, 4);
+            var hasW = list.some(function (x) { return x.result === 'won'; });
+            var hasL = list.some(function (x) { return x.result === 'lost'; });
+            return (hasW && hasL) ? list : [];
+        }).catch(function () { return []; });
+    }
+    function renderSettledReceipts(items) {
+        if (!Array.isArray(items) || items.length < 2) return '';
+        var cards = items.slice(0, 3).map(function (x) {
+            var won = x.result === 'won';
+            return '<div class="tpf-settled-item">'
+                + '<div class="tpf-settled-top"><span class="tpf-settled-tag ' + (won ? 'is-w' : 'is-l') + '">' + (won ? 'WON' : 'LOST') + '</span><span>' + esc(x.platform || 'Tracked') + '</span></div>'
+                + '<div class="tpf-settled-pick">' + esc(x.selection) + (x.odds != null ? ' (' + esc(odds(x.odds)) + ')' : '') + '</div>'
+                + '<div class="tpf-settled-match">' + esc(x.matchup) + '</div></div>';
+        }).join('');
+        return '<div class="tpf-settled" aria-label="Recent settled Watchdog receipts">'
+            + '<div class="tpf-settled-head"><b>Recent settled Watchdog receipts</b><span>Wins &amp; losses shown equally &middot; zero live picks leaked</span></div>'
+            + '<div class="tpf-settled-grid">' + cards + '</div>'
+            + '<div class="tpf-settled-foot">Settled results graded on final scores. Past results do not guarantee future outcomes.</div></div>';
+    }
     var hashMemo = {};
     function matchupHash(a, b) {
         var x = norm(a), y = norm(b);
@@ -342,7 +368,20 @@
             '.tpf-ctx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0;padding:11px 14px;border-radius:12px;border:1px solid rgba(245,197,66,.45);background:linear-gradient(90deg,#0b1a2e,#10305a);color:#dce8f5;box-shadow:0 10px 26px -14px rgba(3,10,20,.7);font:600 14px/1.45 Inter,system-ui,sans-serif;cursor:pointer;text-align:left;width:100%;box-sizing:border-box}',
             '.tpf-ctx b{color:#fff}.tpf-ctx u{color:#F5C542;font-weight:800;white-space:nowrap}.tpf-ctx:hover{border-color:#F5C542}',
             '.tpf-ctx .tpf-dot{margin-right:2px}',
-            '@media (max-width:560px){.tpf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tpf-live h2{font-size:22px}}'
+            '.tpf-settled{margin:12px 0 14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(148,163,184,.2);background:rgba(6,13,25,.78)}',
+            '.tpf-settled-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;margin-bottom:8px;font-size:12px;color:#94a3b8}',
+            '.tpf-settled-head b{color:#f8fafc;font-size:13px}',
+            '.tpf-settled-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px}',
+            '.tpf-settled-item{padding:8px 10px;border-radius:9px;border:1px solid rgba(148,163,184,.16);background:rgba(15,23,42,.75);font-size:12px;line-height:1.4}',
+            '.tpf-settled-top{display:flex;justify-content:space-between;gap:6px;margin-bottom:3px;color:#94a3b8;font-size:11px}',
+            '.tpf-settled-tag{font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:999px;font-size:10.5px}',
+            '.tpf-settled-tag.is-w{background:rgba(52,211,153,.18);color:#6ee7b7}',
+            '.tpf-settled-tag.is-l{background:rgba(248,113,113,.18);color:#fca5a5}',
+            '.tpf-settled-pick{color:#f8fafc;font-weight:700}',
+            '.tpf-settled-match{color:#cbd5e1;font-size:11.5px;margin-top:2px}',
+            '.tpf-settled-foot{margin-top:7px;font-size:11px;color:#94a3b8}',
+            '.tpf-ctxcard .tpf-cap{margin:14px 0 0;padding:12px 0 0;border:0;border-top:1px solid rgba(148,163,184,.2);border-radius:0;background:transparent}',
+            '@media (max-width:560px){.tpf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tpf-live h2{font-size:22px}.tpf-settled-grid{grid-template-columns:1fr}}'
         ].join('\n');
         document.head.appendChild(st);
     }
@@ -667,8 +706,8 @@
        with accurate live Watchdog availability, clear benefits, direct checkout, and attribution. */
     function mountBoardHeader(host) {
         if (document.getElementById('tpfSbHead')) return;
-        Promise.all([boardFacts(), myStatus()]).then(function (r) {
-            var f = r[0] || {}, st = r[1] || {};
+        Promise.all([boardFacts(), myStatus(), settledExamples()]).then(function (r) {
+            var f = r[0] || {}, st = r[1] || {}, settled = r[2] || [];
             if (document.getElementById('tpfSbHead')) return;
             if (st.pro) {
                 var proLink = document.createElement('a');
@@ -699,6 +738,7 @@
                 + '<h2>See who the internet is betting on — and check their entire tracked record</h2>'
                 + '<p>' + liveLine + '</p>'
                 + leagueBar
+                + renderSettledReceipts(settled)
                 + '<ul class="tpf-ctxcard-list">'
                 + '<li><b>Upcoming picks before game time</b> across X, Reddit, Covers, TheRX, Sportsbook Review &amp; Predictem</li>'
                 + '<li><b>Complete independently graded histories</b> — wins, losses, odds, units &amp; ROI</li>'
@@ -1270,8 +1310,8 @@
         var bar = document.querySelector('.pp-bar');
         if (!bar || document.getElementById('tpfPendingOffer')) return;
         injectStyle();
-        Promise.all([boardFacts(), myStatus()]).then(function (r) {
-            var f = r[0] || {}, st = r[1] || {};
+        Promise.all([boardFacts(), myStatus(), settledExamples()]).then(function (r) {
+            var f = r[0] || {}, st = r[1] || {}, settled = r[2] || [];
             if (document.getElementById('tpfPendingOffer')) return;
             if (st.pro) {
                 var link = document.createElement('a');
@@ -1313,6 +1353,7 @@
                 + '<h2>Want to see live picks before the games start?</h2>'
                 + '<p>' + liveLead + '</p>'
                 + leagueBar + spotsHtml
+                + renderSettledReceipts(settled)
                 + '<ul class="tpf-ctxcard-list">'
                 + '<li><b>Live Watchdog picks &amp; consensus</b> with each handicapper&#39;s graded units, ROI &amp; streak</li>'
                 + '<li><b>Unlimited simulations</b> on NFL, NBA, MLB &amp; NHL (no 1-run daily cap)</li>'
@@ -1323,6 +1364,8 @@
                 + '<a class="tpf-btn ghost" data-tpf-cta="pending_picks" href="' + plansHref('pending_picks', false, '/pro/picks/') + '">Compare Monthly &amp; Yearly plans</a></div>'
                 + '<p class="tpf-err" id="tpfPendingErr" role="alert" hidden></p>'
                 + '<p class="tpf-ctxcard-fine">$49.99/month or $500/year. Cancel anytime. Instant access after Stripe checkout.</p>';
+            var capPending = captureForm('pending_picks');
+            if (capPending) { capPending.id = 'tpfCapPending'; box.appendChild(capPending); }
             bar.parentNode.insertBefore(box, bar);
             wireCtas(box);
             wireDirectOfferBtn(box.querySelector('#tpfPendingDirect'), box.querySelector('#tpfPendingErr'), 'pending_picks', '/pro/picks/');
@@ -1336,8 +1379,8 @@
         var slate = document.querySelector('section.ts-slate') || document.querySelector('header.ts-hero');
         if (!slate || document.getElementById('tpfTsOffer')) return;
         injectStyle();
-        Promise.all([boardFacts(), myStatus()]).then(function (r) {
-            var f = r[0] || {}, st = r[1] || {};
+        Promise.all([boardFacts(), myStatus(), settledExamples()]).then(function (r) {
+            var f = r[0] || {}, st = r[1] || {}, settled = r[2] || [];
             if (st.pro || document.getElementById('tpfTsOffer')) return;
             var liveNote = f.picks > 0
                 ? ' Plus instant access to <b>' + n0(f.picks) + ' live Watchdog pending picks</b> from <b>' + n0(f.handicappers) + ' tracked handicappers</b> right now.'
@@ -1349,6 +1392,7 @@
             box.innerHTML = '<div class="tpf-k"><span class="tpf-dot"></span>TMR Pro &middot; Trend Spotter Money &amp; ROI</div>'
                 + '<h2>See whether a trend actually made money &mdash; not just its win rate</h2>'
                 + '<p>Free Trend Spotter shows the record and game log. <b>TMR Pro</b> unlocks the real betting math on every filter you run.' + liveNote + '</p>'
+                + renderSettledReceipts(settled)
                 + '<ul class="tpf-ctxcard-list">'
                 + '<li><b>Units won/lost &amp; ROI %</b> graded at every game&#39;s actual closing line</li>'
                 + '<li><b>Average closing odds &amp; break-even rate</b> so heavy chalk never misleads you</li>'
@@ -1359,6 +1403,8 @@
                 + '<a class="tpf-btn ghost" data-tpf-cta="trendspotter" href="' + plansHref('trendspotter', false, '/trendspotter/') + '">See all plans</a></div>'
                 + '<p class="tpf-err" id="tpfTsErr" role="alert" hidden></p>'
                 + '<p class="tpf-ctxcard-fine">$49.99/month or $500/year. Cancel anytime. Returns you straight back to Trend Spotter.</p>';
+            var capTs = captureForm('trendspotter');
+            if (capTs) { capTs.id = 'tpfCapTs'; box.appendChild(capTs); }
             slate.parentNode.insertBefore(box, slate.nextSibling);
             wireCtas(box);
             wireDirectOfferBtn(box.querySelector('#tpfTsDirect'), box.querySelector('#tpfTsErr'), 'trendspotter', '/trendspotter/');
