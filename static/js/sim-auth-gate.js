@@ -448,6 +448,7 @@
             '.tsg-overlay a.tsg-pro{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px;min-height:46px;',
             'margin:8px 0 0;font:500 .86rem/1.4 Inter,system-ui,sans-serif !important;text-align:center;text-decoration:none !important;',
             'color:#A7BAD4 !important;-webkit-text-fill-color:#A7BAD4 !important;}',
+            '.tsg-overlay #tsgPro{padding:9px 12px;box-sizing:border-box;border:1px solid #876832;border-radius:12px;background:rgba(255,209,102,.06);}',
             '.tsg-overlay a.tsg-pro b{font-weight:700;color:#FFD166 !important;-webkit-text-fill-color:#FFD166 !important;text-decoration:underline;text-underline-offset:3px;}',
             '.tsg-overlay a.tsg-pro:focus-visible{outline:2px solid #7FE9DC;outline-offset:2px;}',
             '.tsg-overlay a.tsg-pro + .tsg-later{margin-top:2px;}',
@@ -470,6 +471,7 @@
             'background:rgba(255,255,255,.07);}',
             '.tsg-overlay .tsg-x:focus-visible{outline:2px solid #7FE9DC;outline-offset:2px;}',
             /* RUN4_CARD_20261224 */
+            '.tsg-overlay .tsg-card #tsgMeterPro{min-height:48px;white-space:normal;line-height:1.25 !important;}',
             '.tsg-overlay .tsg-card h2#tsgMeterTitle{padding-right:34px;margin-bottom:16px !important;}',
             '.tsg-overlay .tsg-locked{margin:0 0 18px;padding:16px;border-radius:14px;background:rgba(0,174,255,.06);',
             'border:1px solid rgba(0,174,255,.24);}',
@@ -494,7 +496,7 @@
             '.tsg-overlay .tsg-card #tsgMeterProNote{margin-top:12px !important;color:#9DB0CA !important;-webkit-text-fill-color:#9DB0CA !important;}',
             '.tsg-overlay .tsg-live{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:rgba(52,211,153,.11);border:1px solid rgba(52,211,153,.35);color:#C9F8E5 !important;-webkit-text-fill-color:#C9F8E5 !important;font:600 .83rem/1.4 Inter,system-ui,sans-serif !important;}',
             '.tsg-overlay .tsg-live b{color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;}',
-            '.tsg-overlay .tsg-unlocks{margin:0 0 14px !important;padding:0 !important;list-style:none !important;display:grid;grid-template-columns:1fr;gap:6px;}',
+            '.tsg-overlay .tsg-unlocks{margin:16px 0 14px !important;padding:0 !important;list-style:none !important;display:grid;grid-template-columns:1fr;gap:6px;}',
             '.tsg-overlay .tsg-unlocks li{position:relative;padding-left:18px;font:500 .85rem/1.4 Inter,system-ui,sans-serif !important;color:#DCE8F7 !important;-webkit-text-fill-color:#DCE8F7 !important;}',
             '.tsg-overlay .tsg-unlocks li::before{content:"✓";position:absolute;left:0;color:#2DD4BF;font-weight:900;}',
             '.tsg-overlay .tsg-unlocks b{color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;}',
@@ -511,6 +513,7 @@
             '.tsg-overlay .tsg-bal{padding:13px 15px;}.tsg-overlay .tsg-bal b{font-size:1.2rem !important;}',
             '.tsg-overlay .tsg-cost{padding:0 15px;}',
             '.tsg-overlay .tsg-btn{min-height:50px;font-size:.96rem !important;}}',
+            '@media (max-width:600px),(max-height:760px){.tsg-overlay .tsg-locked{padding:10px 12px;margin-bottom:12px}.tsg-overlay .tsg-lhead{margin-bottom:5px}.tsg-overlay .tsg-lrow{min-height:21px}.tsg-overlay .tsg-list{margin-bottom:12px !important}.tsg-overlay .tsg-card p.tsg-used{margin-bottom:12px !important;line-height:1.4 !important;}}',
             '@media (max-height:640px){.tsg-overlay{align-items:flex-start;}}'
         ].join('');
         document.head.appendChild(s);
@@ -551,7 +554,7 @@
             '<span class="tsg-badge">Free account &middot; unlocks now</span>' +
             '<h2 id="tsgTitle">' + esc(headline) + '</h2>' +
             (ctxLine ? '<div class="tsg-ctx">' + ctxLine + '</div>' : '') +
-            '<p>Your ' + esc(label) + ' setup is already saved. Finish in about 30 seconds and it runs the moment you land back here, with nothing to re-pick.</p>' +
+            '<p>Your ' + esc(label) + ' setup is already saved. Create an account or log in to run it with your settings.</p>' +
             '<ul class="tsg-list">' +
             /* (Republished under a new hash 11/01: the previous hash URL was fetched before its deploy
                landed and Cloudflare cached the old bytes for 4 hours. Never GET a hashed URL early.) */
@@ -561,14 +564,14 @@
                SIM_RUN_POLICY. The second line now names what an account actually adds:
                every run graded against the real final score on /my-sims/. */
             '<li>' + esc(SIM_RUN_POLICY.short) + '</li>' +
-            '<li>Every run saved and checked against the real final score</li>' +
+            '<li>Compare your saved projections with final scores in My Sims</li>' +
             '<li>Turn a projection into a timestamped, auto-graded verified pick</li>' +
             '</ul>' +
             '<div class="tsg-actions">' +
             '<button type="button" class="tsg-btn is-primary" id="tsgSignup">Create Free Account &amp; Run It</button>' +
             '<a class="tsg-btn is-ghost" id="tsgLogin" href="#">I already have an account, log in</a>' +
             '</div>' +
-            '<a class="tsg-pro" id="tsgPro" href="/premium/?checkout=monthly&amp;src=sim_meter&amp;return_to=' + esc(encodeURIComponent(location.pathname + location.search)) + '">Want unlimited runs? <b>TMR Pro ' + PRO_PRICE + '/mo &middot; $500/yr</b></a>' +
+            '<a class="tsg-pro" id="tsgPro" href="/premium/?checkout=monthly&amp;src=sim_meter&amp;return_to=' + esc(encodeURIComponent(location.pathname + location.search)) + '"><b>Unlimited runs with TMR Pro</b> ' + PRO_PRICE + '/month</a>' +
             '<button type="button" class="tsg-later" id="tsgLater">Not right now</button>' +
             '<p class="tsg-note">No credit card. No spam. Your picks stay yours.</p>' +
             '</div>';
@@ -967,19 +970,12 @@
             overlay.innerHTML =
                 '<div class="tsg-card">' +
                 '<button type="button" class="tsg-x" id="tsgMeterClose" aria-label="Close">&times;</button>' +
-                '<h2 id="tsgMeterTitle">Unlock this ' + esc(label) + ' run</h2>' +
+                '<h2 id="tsgMeterTitle">Keep simulating with TMR Pro</h2>' +
                 lockedResult(label) +
-                '<p class="tsg-used">You used today\'s ' + (FREE_RUNS === 1 ? '' : FREE_RUNS + ' ') + 'free ' + esc(label) + (FREE_RUNS === 1 ? ' run' : ' runs') + '. <b>TMR Pro</b> removes all limits and unlocks every research tool:</p>' +
-                '<ul class="tsg-unlocks" id="tsgMeterIncludes">' +
-                '<li><b>No daily run limits</b> across NFL, NBA, MLB &amp; NHL simulators</li>' +
-                '<li><b>Live Handicapper Watchdog board</b> (pending picks &amp; consensus before kickoff)</li>' +
-                '<li><b>BetLegend Pro</b> full historical matchup reports</li>' +
-                '<li><b>Trend Spotter money data</b> (units, ROI, closing odds) &amp; 15 tracked models</li>' +
-                '</ul>' +
-                '<div class="tsg-live" id="tsgMeterLive" hidden></div>' +
+                '<p class="tsg-used">You used today\'s ' + (FREE_RUNS === 1 ? '' : FREE_RUNS + ' ') + 'free ' + esc(label) + (FREE_RUNS === 1 ? ' run' : ' runs') + '. <b>Run unlimited matchups</b> across NBA, NFL, NHL and MLB with Pro.</p>' +
                 (hasBalance ? '<div class="tsg-bal"><span>Your TMR balance</span><b>' + fmtTmr(st.balance) + ' TMR</b></div>' : '') +
                 '<div class="tsg-price" id="tsgMeterPrice"><b>' + PRO_PRICE + '</b><span>a month. Cancel anytime.</span></div>' +
-                '<button type="button" class="tsg-btn is-primary" id="tsgMeterPro">Upgrade to TMR Pro</button>' +
+                '<button type="button" class="tsg-btn is-primary" id="tsgMeterPro">Get TMR Pro &middot; Continue to Stripe</button>' +
                 '<p class="tsg-err" id="tsgMeterErr" role="alert" hidden></p>' +
                 '<p class="tsg-note" id="tsgMeterProNote">Opens secure Stripe checkout. ' + (FREE_RUNS === 1 ? 'Your free run comes back' : 'Free runs come back') + ' at midnight Pacific.</p>' +
                 '<a class="tsg-plans-link" id="tsgMeterPlansLink" href="' + plansUrl + '">Compare Monthly ($49.99) &amp; Yearly ($500) plans</a>' +
@@ -988,6 +984,13 @@
                     : '') +
                 (st && st.bonusRun ? '<div class="tsg-bonus" id="tsgBonus" hidden></div>' : '') +
                 '<button type="button" class="tsg-later" id="tsgMeterLater">Not right now</button>' +
+                '<ul class="tsg-unlocks" id="tsgMeterIncludes">' +
+                '<li><b>No daily run limits</b> across NFL, NBA, MLB &amp; NHL simulators</li>' +
+                '<li><b>Live Handicapper Watchdog board</b> (pending picks &amp; consensus before kickoff)</li>' +
+                '<li><b>BetLegend Pro</b> full historical matchup reports</li>' +
+                '<li><b>Trend Spotter money data</b> (units, ROI, closing odds) &amp; 15 tracked models</li>' +
+                '</ul>' +
+                '<div class="tsg-live" id="tsgMeterLive" hidden></div>' +
                 '</div>';
             document.body.appendChild(overlay);
             modalEl = overlay;
