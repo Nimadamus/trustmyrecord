@@ -334,6 +334,9 @@ html.tmr-sbnext #sbnSlip {
         padding-bottom: calc(13px + env(safe-area-inset-bottom, 0px));
     }
     html.sbn-slip-open .sbn-slip { transform: translateY(0); }
+    /* Keep the background upgrade panel out of focus and hit testing while
+       the phone slip covers it. Preserve its space so closing restores scroll. */
+    html.sbn-slip-open #tpfSbHead, html.sbn-slip-open #tpfSbHead * { visibility: hidden; transition: none; }
     .sbn-sliphead { border-radius: 18px 18px 0 0; }
     .sbn-bar {
         position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 35;
