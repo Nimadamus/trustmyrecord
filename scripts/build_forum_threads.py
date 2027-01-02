@@ -61,6 +61,20 @@ _SHARE_ICON = (
 )
 
 
+_GA4_HEAD_SNIPPET = (
+    '<script>(function(){if(navigator.webdriver||!/^(www\\.)?trustmyrecord\\.com$/i.test(location.hostname))return;'
+    'try{if(!localStorage.getItem("tmr_first_touch")){var p=new URLSearchParams(location.search),'
+    't={referrer:(document.referrer||"").slice(0,500),landing:(location.pathname+location.search).slice(0,500),ts:new Date().toISOString()};'
+    '["utm_source","utm_medium","utm_campaign","utm_term","utm_content","gclid","fbclid"].forEach(function(k){var v=p.get(k);if(v)t[k]=v.slice(0,500);});'
+    'localStorage.setItem("tmr_first_touch",JSON.stringify(t));}}catch(e){}'
+    'if(document.querySelector(\'script[src*="googletagmanager.com/gtag/js"]\'))return;'
+    'window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments);};'
+    'gtag("js",new Date());gtag("config","G-V5MCVXS2HE",{transport_type:"beacon"});'
+    'var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-V5MCVXS2HE";'
+    'document.head.appendChild(s);})();</script>'
+)
+
+
 def share_button(tid, title_txt, url):
     e = html.escape
     return (
@@ -441,6 +455,7 @@ def page_html(t, posts, disambiguate=False):
 .ft-links{{margin-top:16px;font-size:14px;color:#8890ad;}}
 @media(max-width:640px){{.ft-title{{font-size:22px;}}.ft-wrap{{padding:16px 14px 60px;}}}}
 </style>
+{_GA4_HEAD_SNIPPET}
 </head>
 <body>
 <main class="ft-wrap">
@@ -603,6 +618,7 @@ def cat_page_html(cat, cat_threads):
 .fc-links{{margin-top:16px;font-size:14px;color:#8890ad;}}
 @media(max-width:640px){{.fc-title{{font-size:22px;}}.fc-wrap{{padding:16px 14px 60px;}}}}
 </style>
+{_GA4_HEAD_SNIPPET}
 </head>
 <body>
 <main class="fc-wrap">

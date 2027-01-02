@@ -55,8 +55,18 @@
     // This function just confirms gtag is available for custom event tracking.
     // =========================================================================
 
+    function isTrackableHost() {
+        try {
+            if (typeof navigator !== 'undefined' && navigator.webdriver) return false;
+            return /^(www\.)?trustmyrecord\.com$/i.test(window.location.hostname || '');
+        } catch (e) {
+            return false;
+        }
+    }
+
     function initGA4() {
         if (!ANALYTICS_CONFIG.enabled) return;
+        if (!isTrackableHost()) return;
 
         const measurementId = ANALYTICS_CONFIG.measurementId;
         if (!measurementId) return;
@@ -65,18 +75,28 @@
 
         if (typeof window.gtag !== 'function') {
             window.gtag = function () { window.dataLayer.push(arguments); };
-            window.gtag('js', new Date());
-            window.gtag('config', measurementId, {
-                debug_mode: ANALYTICS_CONFIG.debug
-            });
+        }
 
+        if (!window.__tmrGa4Configured) {
             const existing = document.querySelector('script[src*="googletagmanager.com/gtag/js"]');
             if (!existing) {
+                window.gtag('js', new Date());
+                window.gtag('config', measurementId, {
+                    debug_mode: ANALYTICS_CONFIG.debug,
+                    transport_type: 'beacon'
+                });
                 const script = document.createElement('script');
                 script.async = true;
                 script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
                 (document.head || document.documentElement).appendChild(script);
+            } else {
+                window.gtag('config', measurementId, {
+                    debug_mode: ANALYTICS_CONFIG.debug,
+                    transport_type: 'beacon',
+                    send_page_view: false
+                });
             }
+            window.__tmrGa4Configured = true;
             window.__tmrGa4Bootstrapped = true;
         }
 
@@ -141,6 +161,24 @@
         return window.location.pathname + window.location.search + window.location.hash;
     }
 
+    const RESERVED_GA4_PARAM_MAP = {
+        source: 'ui_surface',
+        medium: 'ui_medium',
+        campaign: 'ui_campaign',
+        term: 'ui_term',
+        content: 'ui_content'
+    };
+
+    const BEACON_EVENTS = {
+        begin_checkout: true,
+        purchase: true,
+        tmr_pro_purchase: true,
+        signup_completed: true,
+        sign_up_completed: true,
+        sign_up: true,
+        account_created: true
+    };
+
     function sanitizeParams(params) {
         const clean = {};
         Object.keys(params || {}).forEach(function (key) {
@@ -148,7 +186,8 @@
             if (/^user_?(name|id)$/i.test(key)) return;
             const value = params[key];
             if (value === undefined || value === null || typeof value === 'function') return;
-            clean[key] = value;
+            const outKey = RESERVED_GA4_PARAM_MAP[key] || key;
+            if (clean[outKey] === undefined) clean[outKey] = value;
         });
         return clean;
     }
@@ -180,6 +219,9 @@
         const user = getCurrentUser();
         const id = analyticsUserId(user);
         if (id !== null) eventParams.user_id = id;
+        if (BEACON_EVENTS[eventName] && !eventParams.transport_type) {
+            eventParams.transport_type = 'beacon';
+        }
 
         // Send to GA4
         if (typeof window.gtag === 'function') {
@@ -860,6 +902,8 @@
          * Auto-track scroll depth at 25%, 50%, 75%, 90%
          */
         bindScrollDepth: function () {
+            if (window.__tmrScrollBound) return;
+            window.__tmrScrollBound = true;
             const self = this;
             const thresholds = [25, 50, 75, 90];
             const reached = new Set();

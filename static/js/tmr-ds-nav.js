@@ -609,13 +609,16 @@
       if (lo) { e.stopPropagation(); doLogout(lo); }
       var proA = e.target.closest('a[href^="/premium/"]');
       if (proA) {
+        var navComp = proA.classList.contains('ds-prolink') ? 'nav_pro' : 'nav_tools_pro';
         try { sessionStorage.setItem('tmr_funnel_src', 'nav'); } catch (_) {}
+        try { localStorage.setItem('tmr_funnel_src', JSON.stringify({ src: navComp, page: location.pathname, at: Date.now() })); } catch (_) {}
         try {
           if (typeof window.gtag === 'function') {
             window.gtag('event', 'tmr_pro_cta_click', {
-              component: proA.classList.contains('ds-prolink') ? 'nav_pro' : 'nav_tools_pro',
+              component: navComp,
               funnel_source: 'nav',
-              page_path: location.pathname
+              page_path: location.pathname,
+              transport_type: 'beacon'
             });
           }
         } catch (_) {}
@@ -674,12 +677,14 @@
       var proA = e.target.closest('a[href^="/premium/"]');
       if (!proA) return;
       try { sessionStorage.setItem('tmr_funnel_src', 'footer'); } catch (_) {}
+      try { localStorage.setItem('tmr_funnel_src', JSON.stringify({ src: 'footer_pro', page: location.pathname, at: Date.now() })); } catch (_) {}
       try {
         if (typeof window.gtag === 'function') {
           window.gtag('event', 'tmr_pro_cta_click', {
             component: 'footer_pro',
             funnel_source: 'footer',
-            page_path: location.pathname
+            page_path: location.pathname,
+            transport_type: 'beacon'
           });
         }
       } catch (_) {}
@@ -1151,4 +1156,24 @@
         });
         localStorage.setItem('tmr_first_touch', JSON.stringify(touch));
     } catch (e) { /* storage unavailable */ }
+})();
+
+/* DIRECT_GA4_BOOT_20270101: boot GA4 directly from the shared nav script so pages
+   do not wait for the 3-hop tmr-ds-nav -> tmr-pro-funnel -> tmr-analytics chain.
+   Skips non-prod/webdriver traffic and no-ops when gtag/js is already present. */
+(function () {
+    try {
+        if (navigator.webdriver || !/^(www\.)?trustmyrecord\.com$/i.test(location.hostname || '')) return;
+        if (window.__tmrGa4Configured || document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) return;
+        var id = 'G-V5MCVXS2HE';
+        window.dataLayer = window.dataLayer || [];
+        if (typeof window.gtag !== 'function') window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', id, { transport_type: 'beacon' });
+        window.__tmrGa4Configured = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+        (document.head || document.documentElement).appendChild(s);
+    } catch (e) {}
 })();

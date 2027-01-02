@@ -35,11 +35,21 @@
     function setSrc(component, creative) {
         try { localStorage.setItem(SRC_KEY, JSON.stringify({ src: component, creative: creative, page: location.pathname, at: Date.now() })); } catch (e) { }
     }
+    function firstTouch() {
+        try { return JSON.parse(localStorage.getItem('tmr_first_touch') || 'null'); } catch (e) { return null; }
+    }
     function track(name, params) {
-        var p = params || {};
+        var p = Object.assign({}, params || {});
+        if (p.source !== undefined) {
+            if (p.ui_surface === undefined) p.ui_surface = p.source;
+            delete p.source;
+        }
         var s = src();
         p.page_path = p.page_path || location.pathname;
         if (s && !p.funnel_source) { p.funnel_source = s.src; p.funnel_page = s.page; }
+        if (/^(begin_checkout|tmr_pro_checkout_click|tmr_pro_cta_click|watchdog_unlock_click)$/.test(name)) {
+            p.transport_type = 'beacon';
+        }
         try {
             window.dataLayer = window.dataLayer || [];
             if (typeof window.gtag !== 'function') window.gtag = function () { window.dataLayer.push(arguments); };
@@ -416,7 +426,7 @@
             btn.textContent = 'Opening secure checkout';
             track('tmr_pro_checkout_click', { component: comp, plan: 'monthly', value: 49.99, currency: 'USD', page_path: location.pathname });
             var timer, late = new Promise(function (_, no) { timer = setTimeout(function () { no(new Error('timeout')); }, 30000); });
-            Promise.race([authPost('/premium/upgrade', { tier: 'pro', billing_period: 'monthly', entry: entry, return_to: returnTo || undefined }), late]).then(function (d) {
+            Promise.race([authPost('/premium/upgrade', { tier: 'pro', billing_period: 'monthly', entry: entry, return_to: returnTo || undefined, attribution: firstTouch() || undefined }), late]).then(function (d) {
                 clearTimeout(timer);
                 if (d && d.url) {
                     try { sessionStorage.setItem('tmr_pro_plan', 'monthly'); } catch (x) { }
@@ -520,7 +530,7 @@
             btn.textContent = 'Opening secure checkout';
             track('tmr_pro_checkout_click', { component: comp, plan: 'monthly', value: 49.99, currency: 'USD' });
             var timer, late = new Promise(function (_, no) { timer = setTimeout(function () { no(new Error('timeout')); }, 30000); });
-            Promise.race([authPost('/premium/upgrade', { tier: 'pro', billing_period: 'monthly', entry: 'watchdog_preview', return_to: here || undefined }), late]).then(function (d) {
+            Promise.race([authPost('/premium/upgrade', { tier: 'pro', billing_period: 'monthly', entry: 'watchdog_preview', return_to: here || undefined, attribution: firstTouch() || undefined }), late]).then(function (d) {
                 clearTimeout(timer);
                 if (!open()) return;           // closed while it was opening: stay on the page
                 if (d.url) {

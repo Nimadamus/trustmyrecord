@@ -525,12 +525,17 @@
     </style>
 
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V5MCVXS2HE"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-V5MCVXS2HE');
+      if(!navigator.webdriver && /^(www\.)?trustmyrecord\.com$/i.test(location.hostname || '')){
+        gtag('js', new Date());
+        gtag('config', 'G-V5MCVXS2HE', { transport_type: 'beacon' });
+        window.__tmrGa4Configured = true;
+        var _gs = document.createElement('script'); _gs.async = true;
+        _gs.src = 'https://www.googletagmanager.com/gtag/js?id=G-V5MCVXS2HE';
+        document.head.appendChild(_gs);
+      }
     </script>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://trustmyrecord.com/"}, {"@type": "ListItem", "position": 2, "name": "TMR Pro", "item": "https://trustmyrecord.com/premium/"}]}
@@ -1606,7 +1611,14 @@ html body.pmx .pm #pmTitle.pm-title { font-size: clamp(34px, 3.3vw, 48px) !impor
         /* TMR_PRO_ANALYTICS_20260928 + FUNNEL_EVENTS_20260929: GA4 funnel events, unchanged. */
         var FUNNEL_ALIAS = { pro_page_view: 'tmr_pro_impression', pro_checkout_click: 'tmr_pro_checkout_click', purchase: 'tmr_pro_purchase' };
         function ga(name, params) {
-            var p = params || {};
+            var p = Object.assign({}, params || {});
+            if (p.source !== undefined) {
+                if (p.ui_surface === undefined) p.ui_surface = p.source;
+                delete p.source;
+            }
+            if (/^(pro_checkout_click|begin_checkout|purchase|tmr_pro_purchase|account_created|pro_signup_click)$/.test(name)) {
+                p.transport_type = 'beacon';
+            }
             try { var fs = JSON.parse(localStorage.getItem('tmr_funnel_src') || 'null'); if (fs && Date.now() - fs.at < 7 * 864e5) { p.funnel_source = fs.src; p.funnel_page = fs.page;
                 var origin = /^sim_(controls|postrun|meter)_(nba|nfl|mlb|nhl)$/.exec(fs.src);
                 if (origin) { p.placement = origin[1]; p.sport = origin[2]; if (fs.creative) p.creative = fs.creative; }
@@ -2364,8 +2376,8 @@ html body.pmx .pm #pmTitle.pm-title { font-size: clamp(34px, 3.3vw, 48px) !impor
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(PRICE[kind] && kind !== 'lifetime'
-                    ? { tier: 'pro', billing_period: kind === 'annual' ? 'yearly' : 'monthly', entry: PRO_ENTRY, return_to: RETURN_TO || undefined }
-                    : { plan: kind, entry: PRO_ENTRY, return_to: RETURN_TO || undefined })
+                    ? { tier: 'pro', billing_period: kind === 'annual' ? 'yearly' : 'monthly', entry: PRO_ENTRY, return_to: RETURN_TO || undefined, attribution: firstTouch() || undefined }
+                    : { plan: kind, entry: PRO_ENTRY, return_to: RETURN_TO || undefined, attribution: firstTouch() || undefined })
             }).then(function (r) {
                 return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; });
             }), 30000).then(function (x) {
@@ -2719,17 +2731,20 @@ html body.pmx .pm #pmTitle.pm-title { font-size: clamp(34px, 3.3vw, 48px) !impor
                     // A checkout return can be replayed. Stripe invoices remain the accounting source.
                     var key = 'tmr_paid_' + sessionId, seen = false;
                     try { seen = !!localStorage.getItem(key); } catch (e) {}
+                    var firedPurchase = false;
                     if (!seen && /^cs_live_[a-zA-Z0-9]+$/.test(sessionId || '') &&
                         (life || (me.subscription.source === 'stripe' && me.subscription.status === 'active' && me.subscription.amount > 0))) {
                         try { localStorage.setItem(key, '1'); } catch (e) {}
-                        ga('purchase', { transaction_id: sessionId, value: val, currency: 'USD', items: [{ item_id: 'tmr_' + ptier + '_' + plan, item_name: (ptier === 'ultimate' ? 'TMR Ultimate ' : 'TMR Pro ') + plan, price: val, quantity: 1 }] });
+                        ga('purchase', { transaction_id: sessionId, value: val, currency: 'USD', transport_type: 'beacon', items: [{ item_id: 'tmr_' + ptier + '_' + plan, item_name: (ptier === 'ultimate' ? 'TMR Ultimate ' : 'TMR Pro ') + plan, price: val, quantity: 1 }] });
+                        firedPurchase = true;
                     }
                     var dest = RETURN_TO && !/^\/(premium|pro\/picks)\b/i.test(RETURN_TO)
                         ? RETURN_TO + (RETURN_TO.indexOf('?') === -1 ? '?pro_unlocked=1' : '&pro_unlocked=1')
                         : '/pro/picks/?from=checkout';
                     try { sessionStorage.removeItem('tmr_pro_return_to'); } catch (e) { }
                     if (needsSetup()) dest = '/account/finish/?next=' + encodeURIComponent(dest);
-                    window.location.replace(dest);   /* PRO_RETURN_CONTINUITY_20261215: return subscribers to their intended product */
+                    if (firedPurchase) setTimeout(function () { window.location.replace(dest); }, 200);
+                    else window.location.replace(dest);   /* PRO_RETURN_CONTINUITY_20261215: return subscribers to their intended product */
                     return;
                 }
                 if (tries > 0) setTimeout(function () { pollUntilActive(tries - 1); }, 2000);
