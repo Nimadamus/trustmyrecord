@@ -920,6 +920,10 @@
       <div class="wdd-pro-head"><i class="wdd-pro-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5 7.5 12 12 5l4.5 7L21 8.5 19.2 18H4.8z" fill="currentColor" stroke="none"/><path d="M5 20.5h14"/></svg></i><div><strong>TMR Pro</strong>
         <p>Unlock pending picks, full pick history and recent form analytics.</p></div></div>
       <a class="wdd-pro-cta" id="wddProCta" href="/premium/?src=atw_directory&amp;return_to=%2Fpro%2Fpicks%2F#pricing">Upgrade Now <span aria-hidden="true">&rarr;</span></a>
+      <script>
+      /* signed in TMR Pro members go straight to their board */
+      try { if (localStorage.getItem("tmr_pro_member_hint")) { var c = document.getElementById("wddProCta"); c.textContent = "Open today’s pending picks"; c.href = "/pro/picks/"; } } catch (e) {}
+      </script>
     </aside>
     <nav class="wdd-views" id="wddViews" aria-label="Leaderboards"></nav>
   </div>
@@ -1294,8 +1298,6 @@ var WD_ADJ=["Amber","Arctic","Ashen","Atlantic","Autumn","Azure","Birch","Bronze
       document.getElementById("wddViews").innerHTML = VIEWS.map(function(v){ return '<button type="button" data-view="' + v.k + '">' + IC[v.k] + v.t + '</button>'; }).join("");
       readUrl();
       render(false);
-      /* signed in TMR Pro members go straight to their board */
-      try { if (localStorage.getItem("tmr_pro_member_hint")) { var c = document.getElementById("wddProCta"); c.textContent = "Open today’s pending picks"; c.href = "/pro/picks/"; } } catch (e) {}
     });
   }
   document.addEventListener("click", function(e){

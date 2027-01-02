@@ -97,6 +97,20 @@ def apply(folder, board=None, dry=False):
     if board is None:
         board = json.loads(_read(os.path.join(folder, "atw-board.json")))["handicappers"]
     graded = {h["slug"]: int(h.get("graded") or 0) for h in board if h.get("slug")}
+    # Two independent records can share a public handle. Qualify only collisions
+    # among indexable profiles, keeping ID aliases and named pages consistent.
+    groups = {}
+    for h in board:
+        name = str(h.get("real") or h.get("handle") or "").strip()
+        if name and graded.get(h.get("slug"), 0) >= MIN_INDEXED:
+            groups.setdefault(name.casefold(), {})[h["slug"]] = h
+    qualifiers = {}
+    for group in groups.values():
+        if len(group) < 2:
+            continue
+        for slug, h in group.items():
+            source = str(h.get("source_label") or h.get("source") or slug)
+            qualifiers[slug] = html.escape(source)
     named = {}                                       # public id slug -> the address its page calls canonical
     for slug in graded:
         p = os.path.join(folder, slug, "index.html")
@@ -112,6 +126,11 @@ def apply(folder, board=None, dry=False):
                 continue
             old = _read(p)
             new = set_robots(old, g >= MIN_INDEXED)
+            if slug in qualifiers:
+                suffix = " Betting Record, ROI &amp; Pick History | TMR"
+                label = " on " + qualifiers[slug] + " |" + suffix
+                if label not in new:
+                    new = new.replace(suffix, label)
             count["index" if g >= MIN_INDEXED else "noindex"] += 1
             if new != old:
                 count["changed"] += 1

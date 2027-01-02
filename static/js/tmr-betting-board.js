@@ -410,7 +410,7 @@
             return S.page === 'leaderboard' ? pageLeaders() : S.page === 'following' ? pageFollowing() : S.game ? pageMatch() : pageGames();
         }
         function foot() {
-            return '<p class="tbb-note">' + (member ? 'Upcoming picks from tracked public handicappers, independently graded by TMR. ' : 'Settled demonstration using real graded picks. We show public handles where available and use tracking IDs for other accounts. <sup>r</sup> marks a TMR reference price where the source gave none. ') + 'Units are net of the price. Past results don&rsquo;t predict future outcomes.</p>';
+            return '<p class="tbb-note">' + (member ? 'Pending picks from handicappers outside TMR, tracked and graded by TMR. ' : 'Settled demonstration using real graded picks. We show public handles where available and use tracking IDs for other accounts. <sup>r</sup> marks a TMR reference price where the source gave none. ') + 'Units are net of the price. <sup>f</sup> marks ROI at one unit on every pick. Past results do not predict future results.</p>';
         }
         function draw() {
             if (member && data && S.lg !== 'all') {
