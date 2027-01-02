@@ -37,39 +37,62 @@
 <link rel="stylesheet" href="/static/css/tmr-light.css?v=21433b023833">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap">
 <link rel="stylesheet" href="/static/css/tmr-navbar.css?v=6cf1ec145b8d">
-<link rel="stylesheet" href="/static/css/tmr-web-watchdog.css?v=d82fcfe3e7a5">
+<link rel="stylesheet" href="/web-watchdog/landing.css?v=a37fc8e66305">
 </head>
 <body class="tmr-site-shell tmr-ds-shell tmr-light wd-page"><noscript data-tmr-nav><nav aria-label="Main" style="padding:12px 16px;background:#fff;line-height:2.6"><a href="/" style="color:#0b3d75;margin-right:16px">TrustMyRecord</a> <a href="/root-zoo/" style="color:#0b3d75;margin-right:16px">The Root Zoo</a> <a href="/sportsbook/" style="color:#0b3d75;margin-right:16px">Make a Pick</a> <a href="/handicappers/" style="color:#0b3d75;margin-right:16px">Handicappers</a> <a href="/handicapping/" style="color:#0b3d75;margin-right:16px">Handicapping Hub</a> <a href="/sports-simulators/" style="color:#0b3d75;margin-right:16px">Simulators</a> <a href="/premium/" style="color:#0b3d75;margin-right:16px">TMR Pro</a></nav></noscript>
 <main id="wd" class="wd">
-<section class="lead"><div class="frame split">
-  <div>
-    <div class="label"><i class="signal"></i> Handicapper Watchdog</div>
-    <h1>What are handicappers across the internet<br><em>taking tonight?</em></h1>
-    <p class="intro">Handicapper Watchdog brings public picks from X, Reddit, Covers, TheRX, Sportsbook Review and Predictem into one Live Betting Board. With TMR Pro, see upcoming picks beside each account&rsquo;s independently graded Tracked Record — losses included — then run the matchup through TMR&rsquo;s simulators.</p>
-    <div class="actions"><a class="gold" id="wdHeroFree" href="/premium/?src=watchdog_preview&amp;return_to=%2Fpro%2Fpicks%2F#watchdog-preview" data-plan>Explore a Finished Game Free</a><a class="ghost" href="/premium/?src=watchdog_preview&amp;return_to=%2Fpro%2Fpicks%2F#pricing">See TMR Pro Plans</a><a class="ghost" href="/around-the-web/">Browse Tracked Records</a></div>
-    <small>Tracked Records are free to browse. TMR Pro unlocks the Live Betting Board (upcoming picks before game time) and full graded pick histories.</small>
+<section class="wd-hero">
+ <div class="frame">
+  <div class="wd-eyebrow"><i></i>Handicapper Watchdog</div>
+  <h1>See tonight’s picks.<br><em>Check the record.</em></h1>
+  <p>Compare public picks from six platforms with each handicapper’s independently graded record before game time. Every tracked win and loss counts.</p>
+  <div class="actions"><a class="gold" href="/pro/picks/">Open Live Board ↗ <span>PRO</span></a><a href="/around-the-web/">Browse free records →</a></div>
+ </div>
+</section>
+<div class="frame">
+ <div class="metrics"><div><strong id="graded">—</strong>Graded picks</div><div><strong id="monitored">—</strong>Monitored accounts</div><div><strong id="pendingTotal">—</strong>Pending picks</div></div>
+ <section class="dashboard" aria-labelledby="inside">
+  <div class="row"><h2 id="inside">Inside Watchdog</h2><small id="fresh" role="status">Updating…</small></div>
+  <div role="tablist" aria-label="Inside Watchdog">
+   <button id="tab-records" role="tab" aria-selected="true" aria-controls="recordsPanel">Tracked records</button>
+   <button id="tab-board" role="tab" aria-selected="false" aria-controls="boardPanel" tabindex="-1">Upcoming picks <span><svg width="13" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="7" width="12" height="9" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg> PRO</span></button>
+   <button id="tab-sources" role="tab" aria-selected="false" aria-controls="sourcePanel" tabindex="-1">Sources</button>
   </div>
+  <div role="tabpanel" id="recordsPanel" aria-labelledby="tab-records">
   <div class="console" id="explore">
-    <div class="row wd-console-bar"><span class="label">Record explorer</span><div class="wd-console-selects"><select aria-label="Account sort lens" id="lens" disabled><option value="volume">Most graded</option><option value="top_roi">Top ROI (25+)</option><option value="cold_roi">Cold / negative (25+)</option></select><select aria-label="Record breakdown" id="view" disabled><option value="sports">Top sports</option><option value="recent">Recent form</option></select></div></div>
-    <div class="wd-lens-pills" id="wdLensPills" role="group" aria-label="Quick record lenses"><button type="button" data-lens="volume" class="is-on" disabled>Most graded</button><button type="button" data-lens="top_roi" disabled>Top ROI (25+)</button><button type="button" data-lens="cold_roi" disabled>Cold / Losers (25+)</button></div>
-    <div id="sample" aria-live="polite"><a href="/around-the-web/">Browse the full directory →</a></div>
+    <div class="recordgrid"><div class="summary">    <div id="sample" aria-live="polite"><a href="/around-the-web/">Browse the full directory →</a></div>
     <div class="row" id="controls" hidden>
       <a id="profile" href="/around-the-web/">View full record →</a>
       <div><button id="prev" aria-label="Previous record">←</button> <button id="next" aria-label="Next record">→</button></div>
     </div>
-
+    </div>
+    <div class="history">
+     <div class="row"><b>Units over time</b><select id="range" aria-label="Chart period" disabled><option value="0">All time</option><option value="90">90 days</option><option value="30">30 days</option><option value="7">7 days</option></select></div>
+     <div id="plot">Loading public results…</div><small id="chartNote" aria-live="polite"></small>
+    </div>
+   </div>
+   <details id="filters"><summary>Record Explorer <span>Rankings, sports &amp; recent form</span></summary>
+    <div class="wd-console-selects"><select aria-label="Account sort lens" id="lens" disabled><option value="volume">Most graded</option><option value="top_roi">Top ROI (25+)</option><option value="cold_roi">Cold / negative (25+)</option></select><select aria-label="Record breakdown" id="view" disabled><option value="sports">Top sports</option><option value="recent">Recent form</option></select></div>
+    <div class="wd-lens-pills" id="wdLensPills" role="group" aria-label="Quick record lenses"><button type="button" data-lens="volume" class="is-on" disabled>Most graded</button><button type="button" data-lens="top_roi" disabled>Top ROI (25+)</button><button type="button" data-lens="cold_roi" disabled>Cold / Losers (25+)</button></div>
+    <div id="position"></div><small>ROI rankings require 25 graded picks and at least 20 with unit results.</small><div id="accountDetail"></div>
+    <details><summary>How to read the chart</summary>
+     <p>Public points use the profile’s all-time units minus units from the last 90, 30 or 7 days, grouped by posting date. The dashed line connects those checkpoints. Results between points may vary. Shorter ranges start at zero. Pro shows cumulative units for priced results when the ledger summary matches the account total. Rounding after each result can produce a small difference from the record total.</p>
+    </details>
+   </details>
   </div>
-</div></section>
-<!-- STAT_SNAPSHOT_20261225: real totals read December 25, 2026. The live feed replaces them on load; they stay if the feed is slow or down. -->
-<div class="strip"><div class="frame metrics" data-as-of="December 25, 2026">
-  <div><strong id="posts">1,773,174</strong>Public posts captured</div>
-  <div><strong id="monitored">5,490</strong>Accounts actively monitored</div>
-  <div><strong id="records">4,656</strong>Accounts with graded records</div>
-  <div><strong id="graded">144,378</strong>Watchdog picks graded</div>
-</div></div>
-<section class="frame split block">
+  </div>
+  <div role="tabpanel" id="boardPanel" aria-labelledby="tab-board" hidden>
+   <div class="console split">
+    <div><h3>Live Betting Board</h3><p>Filter upcoming selections by sport and compare each handicapper’s picks with their graded record. Run a matchup through <a href="/tools/">TMR’s simulators</a> for another perspective.</p>
+     <div class="actions"><a class="gold" href="/premium/?src=watchdog_preview&amp;return_to=%2Fpro%2Fpicks%2F#pricing" data-plan>See Pro plans →</a><a id="wdHeroFree" href="/premium/?src=watchdog_preview&amp;return_to=%2Fpro%2Fpicks%2F#watchdog-preview">Explore a finished game free →</a></div>
+    </div>
+    <div><h3 id="pending">Checking board…</h3><div id="mix"></div><small>Individual upcoming selections require TMR Pro.</small></div>
+   </div>
+  </div>
+  <div role="tabpanel" id="sourcePanel" aria-labelledby="tab-sources" hidden>
+   <div class="console split">
   <div><div class="label">Tracking coverage</div>
-    <h2>Where the picks come from</h2>
+    <h3>Where the picks come from</h3><p><b id="posts">—</b> public posts captured · <b id="records">—</b> accounts with graded records</p>
     <p id="coverage">Watchdog tracks qualifying public picks across forums and social platforms.</p>
     <div id="activity"></div>
     <small id="clock" role="status"></small>
@@ -81,10 +104,19 @@
     <div id="sources" aria-live="polite">Source totals require JavaScript.</div>
     <small>Source breakdown from the monitoring feed.</small>
   </div>
-</section>
-<section class="band"><div class="frame block">
-  <div class="label">Independent Grading</div><div class="row title"><h2>Anyone can show you their winners. We show you their losses too.</h2><a href="/methodology/">Full methodology →</a></div>
-  <ol><li><b>01 — We Monitor</b>We monitor public handicappers across X, Reddit, Covers, TheRX, Sportsbook Review and Predictem.</li><li><b>02 — We Record</b>We document qualifying public selections, posting times, lines and prices where available.</li><li><b>03 — We Grade</b>We independently settle qualifying wagers using final results and published grading rules — losses stay in.</li><li><b>04 — You Investigate</b>Explore historical performance, individual wagers, betting tendencies and upcoming selections.</li></ol>
+   </div>
+  </div>
+  <div class="platforms"><b>Tracking picks from</b><span>𝕏</span><span>Reddit</span><span>Covers</span><span>TheRX</span><span>Sportsbook Review</span><span>PredictEm</span></div>
+ </section>
+ <section class="trust">
+  <h2>Anyone can show you their winners.<br><em>We show you their losses too.</em></h2>
+  <ol>
+   <li><svg viewBox="0 0 32 32" aria-hidden="true" width="42" height="42" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><path d="M4 4h24q2 0 2 2v16H2V6q0-2 2-2M3 18h26M16 22v6M9 28h14"/></svg><h3>Capture public picks</h3>We record public selections across six platforms, including posting times, lines and odds where available.</li>
+   <li><svg viewBox="0 0 32 32" aria-hidden="true" width="42" height="42" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><path d="M10 5H6v24h20V5h-4M11 3h10v5H11zM10 14l2 2 4-5M10 22l2 2 4-5M19 14h3M19 22h3"/></svg><h3>Grade the results</h3>We independently grade qualifying bets using final results and published rules. Losses stay on the record.</li>
+   <li><svg viewBox="0 0 32 32" aria-hidden="true" width="42" height="42" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><path d="M3 28v-9h5v9zM13 28V12h5v16zM23 28V4h5v24z"/></svg><h3>Compare records</h3>Compare results by sport, check profitability and betting tendencies, and see upcoming selections with Pro.</li>
+  </ol>
+  <a href="/methodology/">How grading works →</a>
+  <details><summary>Verified performance, sample sizes &amp; price coverage</summary>
   <details><summary>How do odds affect units and ROI?</summary><p>Results use a one-unit risk at the posted price, or a TMR reference price when available. A graded pick with neither price can count toward the record without affecting units or ROI. Win rate excludes pushes.</p></details>
   <div class="wd-sample-guide" id="wdSampleGuide" aria-label="Sample-size qualification guide">
     <div class="wd-sg-card"><span class="wd-sg-badge is-early">&lt;25 graded</span><b>Early sample</b><p>Too small to separate skill from short-term variance. Watch for consistency first.</p></div>
@@ -92,31 +124,30 @@
     <div class="wd-sg-card"><span class="wd-sg-badge is-deep">100+ graded</span><b>Deep track record</b><p>Meaningful volume across sports &amp; streaks — check 7/30/90-day form and price coverage.</p></div>
   </div>
   <div id="performance" role="status"><a href="/around-the-web/">Check published performance →</a></div>
-</div></section>
-<section id="researchEvidence" style="box-sizing:border-box;width:94%;max-width:1100px;margin:24px auto;padding:18px;border-radius:16px;background:#09172a;color:#e5effa;overflow-wrap:anywhere;line-height:1.55">
-      <h2 style="color:#fff;font-size:1.35rem">Inside the Watchdog record</h2>
+  </details>
+  <details><summary>Recent wins and losses with original odds</summary>
+<section id="researchEvidence">
+      <h2>Inside the Watchdog record</h2>
       <p data-status>Checking settled picks...</p>
-      <a style="color:#93ceff" href="/around-the-web/">Browse full records &rarr;</a>
+      <a href="/around-the-web/">Browse full records &rarr;</a>
     </section>
     <script src="/static/js/research-evidence.js?v=bc3c74860b9c"></script>
-    <section class="frame block split" id="plans">
-  <div><div class="label pro">TMR Pro &middot; Live Betting Board</div><h2>See upcoming picks before game time.</h2>
-    <p>Compare upcoming selections on the Live Betting Board with each account&rsquo;s independently graded Tracked Record. Filter by sport and open the complete pick history to inspect every win, loss and price behind the numbers.</p>
-    <div class="actions"><a data-plan id="wdFinalFree" class="gold" href="/premium/?src=watchdog_preview&amp;return_to=%2Fpro%2Fpicks%2F#pricing">Unlock Full History &amp; Live Picks with TMR Pro</a><a href="/around-the-web/">Browse Tracked Records →</a></div>
-  </div>
-  <div class="console plans">
-    <div class="row"><b>Live Betting Board</b><span class="chip" id="pending">TMR Pro</span></div>
-    <div id="mix"></div>
-    <small>Safe board summary only. Individual upcoming selections require TMR Pro.</small>
-    <table><thead><tr><th>What’s included</th><th>Free</th><th>TMR Pro</th></tr></thead><tbody>
+  </details>
+ </section>
+ <section id="plans">
+  <div class="banner"><strong>TMR PRO</strong><div><h2>See upcoming picks before game time.</h2><p>Browse records free. Pro adds upcoming selections and full graded histories so you can compare each pick with past results.</p></div><a data-plan id="wdFinalFree" class="gold" href="/premium/?src=watchdog_preview&amp;return_to=%2Fpro%2Fpicks%2F#pricing">See Pro plans →</a></div>
+  <details><summary>Compare Free and TMR Pro</summary>
+      <table><thead><tr><th>What’s included</th><th>Free</th><th>TMR Pro</th></tr></thead><tbody>
       <tr><td>Tracked Records directory &amp; headline stats</td><td>Yes</td><td>Yes</td></tr>
       <tr><td>ROI, units, recent form &amp; league splits</td><td>Yes</td><td>Yes</td></tr>
       <tr><td>Complete graded pick history</td><td>—</td><td>Yes</td></tr>
       <tr><td>Live Betting Board (upcoming picks before start)</td><td>—</td><td>Yes</td></tr>
     </tbody></table>
-  </div>
-</section>
-<section class="band"><div class="frame block faq">
+  <p>Filter the Live Betting Board by sport. Check each account’s prices, wins and losses, then explore the <a href="/tools/">tools and simulators</a>.</p>
+  <a href="/premium/?src=watchdog_preview&amp;return_to=%2Fpro%2Fpicks%2F#watchdog-preview">Explore a finished game free →</a>
+  </details>
+ </section>
+ <section class="faq">
   <h2>Common questions</h2>
   <details><summary>Who are the tracked handicappers?</summary><p>These are external accounts posting public picks across supported platforms. Tracking does not imply TMR membership, endorsement or affiliation. We show public handles where available and use tracking IDs for other accounts.</p></details>
   <details><summary>Can someone edit their record?</summary><p>Tracked accounts cannot edit their own results. TMR grades eligible picks independently. Records may change after review or correction.</p></details>
@@ -124,11 +155,12 @@
   <details><summary>How do I report a mistake?</summary><p>Send the tracking ID, event date and details of the issue to <a href="/contact/">TMR support</a> for review.</p></details>
   <div class="row closing"><a href="/around-the-web/">Browse free records →</a><a class="gold" href="/premium/?src=watchdog_preview&amp;return_to=%2Fpro%2Fpicks%2F#pricing" data-plan>See TMR Pro plans</a></div>
   <small>Past performance does not predict future results. Please bet responsibly. For gambling help, call 1-800-GAMBLER.</small>
-</div></section>
+ </section>
+</div>
 </main>
 <script src="/static/js/tmr-session.66e52858e490.js"></script><script src="/static/js/tmr-ds-nav.ff20997a4cbb.js"></script>
 <script src="/static/js/tmr-live-chat.js?v=b86b2be9b7bc"></script>
-<script defer src="/static/js/tmr-web-watchdog.js?v=1de420ad5ac7"></script>
+<script defer src="/web-watchdog/landing.js?v=3bf5a2a39532"></script>
 <link rel="stylesheet" href="/static/hwd-research.css?v=e4fcdc99b6fc">
 <script src="/static/js/hwd-research.js?v=3f782bad6060" defer></script>
 </body>
