@@ -1582,6 +1582,9 @@
             });
             Object.keys(seen).forEach(function (k) { count[k] = (count[k] || 0) + 1; });
         });
+        // Keep a real, selectable category on populated slates. When no prices
+        // are posted, the existing player props view explains that for each game.
+        if (count.game_lines && !count.player_props) count.player_props = 0;
         var keys = Object.keys(count).sort(function (a, b) {
             var ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
             if (ia < 0) ia = 99; if (ib < 0) ib = 99;

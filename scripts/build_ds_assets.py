@@ -42,6 +42,7 @@ MANIFEST = ROOT / "static" / "ds-assets.json"
 # do it for assets whose references are generated, like this one.
 EXTRA_SOURCES = (
     "static/js/tmr-profile-hydrate.js",
+    "static/js/tmr-pro-funnel.js",
 )
 
 # ASSETS THAT NAME OTHER ASSETS MUST BE HASHED LAST (2026-09-08).
